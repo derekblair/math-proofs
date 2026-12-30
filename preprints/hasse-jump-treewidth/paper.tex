@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 88)}
+\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 89)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -83,7 +83,10 @@ at one corner, even this layer can require arbitrarily long
 membership traces. Nevertheless we give an exact FPT algorithm
 for these grids as the side length and path length vary.
 A pendant path can be shortened to four edges while preserving
-the minimum palette.
+the minimum palette. We extend the grid algorithm to arbitrary
+attached trees. In general we adapt Balab\'an's reduction to
+height two. Distinguishing minimum palettes 151 and 152 is
+NP-hard for either interpretation of the covers.
 \end{abstract}
 
 \section{Introduction}
@@ -126,7 +129,11 @@ statements, including their hypotheses. Written arguments and
 finite experiments have separate status. The new results in
 Sections~\ref{sec:growth}, \ref{sec:pendant} and
 \ref{sec:pendant-search} are written proofs with uncompiled
-Lean drafts. They are outside that audit. Section~\ref{sec:open}
+Lean drafts. They are outside that audit. The same applies to
+the tape simulation of Section~\ref{sec:clock}. Its external
+treewidth theorem is not formalized here. Sections~\ref{sec:fringe}
+and~\ref{sec:fixed-palette} give written results. The full
+reduction for the palette gap has no Lean verification. Section~\ref{sec:open}
 summarizes the remaining questions.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
@@ -2960,6 +2967,20 @@ edgelessness or a forest. In the other direction take the
 undirected covers. Thus the sharper joint bound would also
 improve exact treewidth decision on unrestricted graphs.
 The external theorem above gives the quadratic exponent only.
+
+\paragraph{Formal scope.}
+The draft \lean{Incidence.Coded.Clock} uses a finite list of
+transition pairs and either clock. It charges the entire run for
+any list (\lean{reply\_time}), and compares two finite stacks to
+infinite streams (\lean{solves\_iff}). The premise of
+\lean{report\_spec} and \lean{report\_time} asks for correct
+halting by the clock on consecutive questions, including the
+floor at two. The drafts use the prefix scan to recover the
+general decision procedure. They do not construct the transition
+table for the cited algorithm. The finite tests compared 20,226
+runs to a separate indexed tape. A small table recognizing
+bounded examples gave 25,598 correct replies across the two
+clocks. These tests do not run the external treewidth algorithm.
 
 \subsection{Signed counting and partial assignments}
 
@@ -8339,8 +8360,8 @@ recolour one to zero and two to one. Read the same links
 symmetrically for undirected covers. Exponential growth rules
 out a polynomial bound on these lists (\lean{chain\_width},
 \lean{chain\_demand}, \lean{no\_chain\_writer}, \lean{no\_writer}).
-The obstruction concerns explicit lists. Finding a single
-least-palette expression in FPT time in $k$ remains open here.
+The obstruction concerns explicit lists. For a single expression
+see Section~\ref{sec:fixed-palette}.
 \end{proof}
 
 \subsection{Sweeping the numbered profiles (tranche 75)}
@@ -8974,8 +8995,8 @@ bound of three is attained in both readings
 \lean{Pentagon.short}, \lean{Pentagon.three}).
 \end{proof}
 
-The lower bound on time concerns the explicit list. General fixed-parameter discovery
-of one minimum-palette expression remains open here.
+The lower bound on time concerns the explicit list. Theorem~\ref{thm:fixed-palette}
+concerns discovery of just one expression.
 
 \subsection{Shortest expressions on listed supports (tranche 79)}
 \label{sec:exterior}
@@ -9604,8 +9625,7 @@ with $j$. The Boolean reply already has constant size
 (\lean{Numeric.Decides}, \lean{Numeric.rejections\_spec},
 \lean{Numeric.decision\_iff}, \lean{Numeric.decision}).
 Exact synthesis on these intervals can still use more
-than the unrestricted minimum. Fixed-parameter discovery at that
-minimum remains open here.
+than the unrestricted minimum.
 
 \subsection{A numerical terminal rank machine (tranche 82)}
 \label{sec:probe-machine}
@@ -9794,8 +9814,7 @@ guide attains the unrestricted minimum in $8{,}162$ of the $8{,}948$
 readings. The other $622$ directed and $164$ undirected readings
 each cost one extra colour. For example, on $0<2<4<3<1$ the
 directed minimum is four on the combined guide and three with all
-supports. These are finite checks. Unrestricted minimum-palette
-discovery in fixed-parameter time remains open here.
+supports. These are finite checks.
 
 \subsection{Binary supports on the remaining components (tranche 83)}
 \label{sec:local-supports}
@@ -10483,8 +10502,8 @@ More generally one may use any FPT reference order and initial
 hint generator. Only components on which both the component and
 its quotient miss the screen require further work. There it
 suffices for the hinted quotient terms to fit the \emph{global}
-minimum (\lean{local\_of\_hints}, \lean{local\_exact}). We lack a
-generator covering the hard supports in general.
+minimum (\lean{local\_of\_hints}, \lean{local\_exact}). For the
+consequence of a general generator see Section~\ref{sec:fixed-palette}.
 
 \paragraph{Finite checks.}
 The rank replay compares against direct elimination for all 408
@@ -11003,6 +11022,487 @@ partition optimization in 294 comparisons on six and seven
 vertices. The greedy scan found the prescribed prefix in 140
 renumbered grid examples. These checks concern palette size.
 The construction does not claim globally shortest tapes.
+
+\subsection{Keeping a bounded part of each attached forest (tranche 89)}
+\label{sec:fringe}
+
+The $2$-core remains after repeatedly removing vertices of degree at
+most one. In a connected cover graph with nonempty core, the removed
+vertices form trees rooted towards the core. In reverse deletion order
+each has exactly one earlier neighbour, its parent.
+
+\begin{theorem}[trees at the core]\label{thm:fringe}
+For a connected order with $c>0$ vertices in the $2$-core of its
+cover graph, polynomial preprocessing gives a suborder on at most
+$6c$ vertices in the undirected reading, or $31c$ in the directed
+reading, preserving feasibility at every palette. A tape for the
+suborder lifts in polynomial time at the same palette.
+\end{theorem}
+
+\begin{proof}
+All deletions can be ordered from leaves inwards, so no new
+covers appear. One direction follows by replacing deleted leaves
+of a term by empty terms. For the converse, erasing vertices
+always means making this replacement \emph{throughout} the old
+tape, even in branches above the link being edited.
+
+Two observations will be useful. In a connected set of watched
+edges, the highest link acting on any of them has all their
+vertices present, by the fork argument of Theorem~\ref{thm:pendant}.
+Count repeated links too. Also, a rooted tree on $m$ names can
+expose its root alone in colour $a$, with all others in $b$, in
+$4m-3$ instructions on three colours. Start with the root.
+Recursively make each child tree with the third colour exposed
+and $b$ unchanged as the retired colour. Fork it in, link in the
+required direction and retire the child into $b$. Both edits
+below that use this construction retain an induced four-vertex
+path, forcing at least three colours.
+
+\paragraph{Depth.}
+Remove a leaf at depth at least five, writing $v_0,\ldots,v_4$
+for its last five ancestors in order towards the leaf.
+To restore it find the highest link $J$ acting on the four
+spine edges in the shorter tape.
+
+First suppose no link strictly above $J$ acts on any of
+$v_1,\ldots,v_4$. Choose a spine edge $xy$ hit by $J$ with $y$
+the child. As in Theorem~\ref{thm:pendant}, one of $v_1,v_4$
+has a colour $b$ outside the linked pair, since they have distance
+three along the spine. Erase the whole subtree at $y$ and fork
+its restored version in just below $J$, exposing $y$ in its old
+colour and using $b$ for all others. The only retained neighbour
+of $y$ is $x$, and $J$ supplies this edge. Neither old colour
+has any higher contact, so the new vertices are safe even if
+the old owner of $b$ was erased.
+
+Otherwise take the highest such later link $L$. It joins
+$w=v_j$, $j>0$, to a child $t$ off the spine. Erase every strict
+descendant of $w$. Just below $L$ the colour of $w$ now contains
+only $w$, since all other neighbours of $t$ were erased. The
+colour of $t$ is vacant, since the only retained neighbour of $w$
+is its predecessor and a link to it would contradict the choice
+of $J$. Choose any other vertex among $v_1,\ldots,v_4$. Its
+old colour $b$ is outside the pair, since it is neither a
+neighbour of $t$ nor joined to $w$ by $L$. Replace $L$ itself
+by successive insertions of all restored child trees of $w$,
+exposing each child in the vacant colour, linking it to $w$ and
+retiring it into $b$. This removes no edge between retained
+vertices, and no higher link acts on the old owner of $b$.
+
+\paragraph{Siblings.}
+Group children of $w$ by the direction of their edge to $w$,
+using just one group in the undirected reading. A group consisting
+of leaves needs only one representative, restored by duplicating
+its leaf in the term. Leave singleton groups unchanged.
+For any other group keep two roots and one private child of one
+of them, removing all remaining vertices of that group and its
+descendants. In the reduced expression take the highest link $J$
+acting on either root edge at $w$. If only one is hit, take its
+root as $y$ and the other as $z$. If both are hit, take $y$ to
+be the root without the private child and $z$ the private child.
+Indeed $z$ is then present, since after the roots share a colour
+no link can give just one of them this child.
+
+In either case $y,z$ are nonadjacent and $z$ has a colour $b$
+outside the linked pair. For a single hit this follows from the
+missed edge and nonadjacency to $y$. For a double hit $z$ is
+adjacent to neither $w$ nor $y$. Erase the three names and fork
+in the entire original group with its trees below $J$, all roots
+in the old colour of $y$ and all others in $b$. The opposite
+class now contains just $w$ since every other neighbour of $y$
+was erased. Thus $J$ gives exactly the required new cross edges.
+Above $J$ neither old colour can link to a retained vertex.
+The only possible retained neighbour is $w$, excluded by the
+choice of $J$ or by nonadjacency. Nor can the two colours link
+to each other since $y,z$ were nonadjacent. Paints preserve
+these comparisons with the old owners.
+
+\paragraph{Size and cost.}
+Trim to depth four, then process groups from the core outwards.
+For $q=1,2$ possible groups per parent, one group within $h$
+levels uses at most $M_1=1$ and
+$M_h=\max\{3,1+qM_{h-1}\}$ for $h>1$.
+Thus $1+qM_4$ is respectively $6$ or $31$.
+Undo the edits in reverse. Each scan of the parsed tape takes
+polynomial time and each edit adds $O(n)$ instructions, for
+$O(n^2)$ total growth on $n$ names.
+\end{proof}
+
+By Theorems~\ref{thm:palette-forest} and~\ref{thm:expression-search}
+and the component maximum, this gives exact FPT discovery when
+each component's core size is bounded by a computable function
+of the minimum palette $k$. In particular a square of side
+$6h$, $h\ge3$, may carry arbitrary trees at every vertex.
+The induced square still gives $h\le k$ as in
+Corollary~\ref{cor:pendant-grid}, so $c\le36k^2$.
+This is a written argument for the minimum palette.
+
+
+\subsection{A fixed palette gap at height two (tranche 89)}
+\label{sec:fixed-palette}
+
+We now address unrestricted discovery. Our starting point is
+Jakub Balab\'an's \href{https://arxiv.org/abs/2612.33509}{\emph{Clique-width
+is para-NP-complete}}, Sections~2--3. We adapt his reduction from
+Unary 3-Partition, including its ordered copies, timing of joins,
+and counting argument for thirteen temporary colours. His result
+at 92 colours concerns general graphs. In particular his groups
+contain cliques. For orders we need a different graph. We use two
+sets of guards per group, alternating roles on paths, and two
+terminal vertices per copy with a further test joining the sides
+of the construction. We give the details to check bipartiteness
+and the exact palette in both readings.
+
+\begin{theorem}[151 versus 152]\label{thm:fixed-palette}
+On numbered height-two orders it is NP-complete to decide
+$k_U\le151$, and likewise to decide $k_D\le151$.
+The reduction has $k_U=k_D=151$ on yes instances and
+$k_U=k_D=152$ on no instances. A presentation with at most
+152 colours in either reading can be supplied with the question.
+\end{theorem}
+
+\begin{proof}
+Membership follows from Theorem~\ref{thm:expression-search}.
+Use the NP-complete Unary 3-Partition problem as in Section~2
+of the cited paper. The $3m$ positive sizes $a_h$ sum to $n=mb$
+and $b/4<a_h<b/2$. Here $m\ge1$. Double the sizes and target
+first so that all are even. We ask for $m$ triples of sum $b$.
+
+\paragraph{Roles.}
+Each vertex has a role and requests a set of opposite-side roles.
+Each role has a fixed side, left or right. The 138 roles are
+\begin{itemize}
+\item $A_X,A_Y$ on the left and $P_0,P_1$ on the left and
+right respectively,
+\item $C_p^j$ on the right for $p=0,1$ and $1\le j\le10$,
+collectively denoted by $C$,
+\item fourteen roles in each of $B_{F,s}$, one set for every
+$F\in\{X,T,Y,Z\}$ and side $s\in\{L,R\}$, on side $s$,
+\item a sink role $D_s$ on each side $s$.
+\end{itemize}
+Indices on $C$ and $P$ indicating parity are read modulo two.
+Different entries in this list are disjoint.
+
+\paragraph{The middle layer $H$.}
+Form groups in the reference order
+\[
+          X_0,\ Y_1,\ X_1,\ \ldots,\ Y_n,\ X_n
+\]
+and, separately, groups $Z_{h,l}$ for $1\le l\le a_h$.
+The type of a group is its letter except that $X_n$ has type
+$T$. Each group of type $F$ has one guard of each role in
+$B_{F,L}\cup B_{F,R}$, requesting nothing. It has one control
+$u_W$ for group $W$, as follows.
+\[
+\begin{array}{lll}
+ W & \text{role} & \text{request}\\ \hline
+ X_0 & A_X & B_{Y,R}\cup B_{Z,R}\\
+ X_i,\ i>0 & A_X & B_{Y,R}\\
+ Y_i & A_Y & B_{X,R}\cup B_{T,R}\cup C\\
+ Z_{h,l} & P_l & B_{T,s}\quad(s\text{ opposite }P_l)
+\end{array}
+\]
+The remaining vertices are all on the right. Only $y$ requests
+nothing, and each other row requests $\{A_Y\}$.
+\[
+\begin{array}{llll}
+ W & \text{vertex} & \text{role} & \text{range}\\ \hline
+ X_i & w_i^j & C_{i+1}^j & 0\le i\le n,\ 1\le j\le5\\
+ X_i & x_i^j,\ y_i^j & C_i^j & 1\le i\le n,\ 1\le j\le5\\
+ X_i & d_i & C_0^6 & i>0,\ b\mid i\\
+ Z_{h,l} & z_{h,l}^j & C_l^j & 1\le j\le10
+\end{array}
+\]
+
+Inside $H$ use exactly the following edges.
+\begin{enumerate}
+\item Each guard sees every opposite-side member of its own group.
+\item In the reference order each control sees the guards of
+earlier groups whose roles it requests.
+\item Join consecutive controls on each item path
+$Z_{h,1},\ldots,Z_{h,a_h}$.
+\item Each $u_{Y_i}$ sees all $z$ and $d$, all $w$ except
+$w_{i-1}^j$, all $x$ except $x_i^j$, and precisely those
+$y_r^j$ with $r\le i$ among the $y$ vertices.
+\end{enumerate}
+In particular the second rule never gives edges to a $Z$ group.
+
+\paragraph{Copies and tests.}
+Let $k=151$, $\beta=6k$ and use $4\beta+1=3625$ copies in order.
+Within each copy use these layers in order.
+\begin{enumerate}
+\item An independent set of anchors $s_r$, one of each role $r$,
+with empty requests.
+\item The graph $H$.
+\item One singleton layer per test $t_f$ requesting $f$, for
+all 136 nonsink singleton roles and twenty distinct pairs from
+$B_{X,L}$. Take the first twenty pairs in a fixed ordering.
+\item Two final singleton layers, one for each side in order
+$L,R$, requesting all roles of that side.
+\end{enumerate}
+Every vertex after $H$ has the sink role opposite its request.
+Across layers, including across copies, put an edge just when
+the later vertex requests the role of the earlier one.
+All edges are between sides. Directing them from left to right
+therefore gives the entire strict relation and all its covers.
+Each copy uses $112n+m+330$ vertices, so even the full order matrix
+takes polynomial time to write.
+
+\paragraph{Constructing the expression.}
+Reserve a base colour for each role. The thirteen others are
+$\gamma,\delta_0,\delta_1$ and $\tau_p^j$ for $p=0,1$ and
+$1\le j\le5$. Subscripts on temporary colours use parity.
+Releasing a class means painting it into its base colour.
+All vertices of a class will have the same role. Hence each
+link can be directed left to right.
+
+In a yes instance order the items triple by triple, and expand
+each item into its groups by increasing $l$. Let $\alpha_i$
+be group $i$ in this list. If $\alpha_i=Z_{h,l}$ then $l$ and
+$i$ have the same parity. Every multiple of $b$ ends an item.
+For each copy first take the independent anchors in base colours.
+Then process $X_0$ and, for $i=1,\ldots,n$, the two batches
+$Y_i\cup\alpha_i$ and $X_i$ in that order. Build each batch
+separately with the indicated colours and all its internal edges,
+then fork it into the expression so far. In particular
+$u_{Y_i}$ sees all ten $z$ in its batch before the fork.
+Guards and $y$ use base colours. The following instructions specify
+all other colours and actions after the fork.
+
+\begin{itemize}
+\item In $X_i$ use $\delta_{i+1}$ for the control,
+$\tau_{i+1}^j$ for $w_i^j$, $\tau_i^j$ for $x_i^j$ and
+$\delta_i$ for $d_i$ when present. Join the control to its
+requested base classes and release it. For $i>0$ first join
+all $\tau_i^j$ to $A_Y$, then join $\gamma$ to all five base
+colours $C_i^j$ with $j\le5$. Release these $\tau_i^j$ and
+$\gamma$. Now join all $\tau_{i+1}^j$ and the marker $d_i$
+if present to $A_Y$. Release the marker, and at $i=n$ release
+the remaining $\tau$ classes.
+\item In $Y_i\cup\alpha_i$ use $\gamma$ for $u_{Y_i}$ and
+$\delta_i$ for the item control. Use $\tau_i^j$ for the first
+five $z$ and $\tau_{i+1}^j$ for the last five, indexing each
+half by $1\le j\le5$. Join each control to its requested base
+classes. If $l>1$ link the two $\delta$ classes and release
+the preceding item control. If $l=a_h$ release the current
+one. Join all ten $\tau$ classes to $A_Y$, then release
+$\tau_{i+1}^j$ for all $j$.
+\end{itemize}
+
+Within each batch the initial colours are distinct, so individual
+links suffice to build it. At a fork the only overlaps outside
+the base colours are in $\tau_i^j$, first uniting $w_{i-1}^j$
+with the corresponding $z$ and then with $x_i^j$, all of
+role $C_i^j$. Indeed a path control carried through $X_i$ is in
+$\delta_i$, and in that case $b\nmid i$ so no marker competes
+for its colour. This proves the class invariant by induction.
+The joins to guard roles make exactly the prescribed contacts.
+In particular $X_0$ precedes all item groups and no item control
+encounters guards of $X_n$ in its own copy. Only consecutive
+controls of one item get a path link.
+
+At its arrival $u_{Y_i}$ joins the base $C$ classes. This misses
+$w_{i-1}^j$, whose class it must avoid, and the current $z$,
+which already have their edges inside the batch. The delayed
+join to $C_i^j$ adds $y_i^j$ while $x_i^j$ and $w_{i-1}^j$
+are still outside that base class. The control is released
+before $w_i^j$ and the possible $d_i$ join $A_Y$. All later
+$w,x,z,d$ join this base class and later $y$ do not. This
+checks the fourth rule. All colours are now base colours.
+Add the tests and final vertices singly in $\gamma$, joining
+their requests and releasing each in turn. At the start of
+every layer all earlier layers have base colours. The instructions
+for vertices with requests join precisely the requested earlier
+roles, and no later operation joins two base classes. This also
+checks the edges between copies.
+
+With an arbitrary item order, use one more temporary colour
+exclusively for each successive $d_i$, releasing it immediately
+after its join. This removes the only need for aligned item ends.
+It gives the claimed polynomially constructible 152-colour input
+even without a partition.
+
+\paragraph{Locating a copy.}
+Conversely suppose there is an undirected expression using at
+most $k$ colours. This also covers any directed solution by
+forgetting directions. At a subterm, vertices of one colour have
+identical neighbourhoods outside its support. A copy is complete,
+outside or split according as all, none or some but not all of
+its vertices belong to that support.
+
+At most $\beta$ copies are split. For each side, each nonfinal
+vertex on that side in copy $c$ sees the final vertex requesting
+that side in copy $d$ exactly when $c\le d$. Here nonfinal
+excludes both final vertices. Indeed no nonfinal vertex requests
+a sink. A third such relation holds between one fixed left
+anchor of nonsink role and its singleton test, since anchors
+request nothing. The two stars and this third edge connect
+each copy. Thus a split separates some pair in one of these
+three relations. In a fixed relation and a fixed direction
+of separation choose one pair per affected copy. For $c<d$,
+if the first endpoints are inside, the outside second endpoint
+of $c$ distinguishes them. If the second endpoints are inside,
+the outside first endpoint of $d$ distinguishes them. This gives
+at most $k$ copies per case and $6k$ altogether.
+
+No complete copy can have an earlier outside copy. Its 156 tests
+would have distinct neighbourhoods on the earlier anchors. Thus
+all nodes containing complete copies are comparable in the parse
+tree. At the first such node $D_0$ from below, every complete
+copy was split at both children. At subsequent forks on this path
+every newly completed copy was split at the preceding path child,
+since the sibling contains no complete copy. Hence the count
+starts at most $\beta$ and increases by at most $\beta$ per fork.
+Take $D_1$ where it first exceeds $2\beta$. Choose a complete
+copy at $D_0$, a copy outside $D_0$ and complete at $D_1$, and
+a copy outside $D_1$. They exist by the split bounds and the
+$4\beta+1$ copies, and occur in this order.
+
+Use the anchors of the first copy, $H$ of the second, and tests
+and final vertices of the third. At each fork from $D_0$ up to
+$D_1$ the path child is old and the sibling arrives. Inspect
+colours immediately after union. A required edge between children
+must come from a later link. Thus its colours differ and the
+entire rectangle between their present classes consists of edges.
+In particular if an arriving $y$ shares a colour with $x$ and
+$q$ sees $y$ but misses $x$, then $q$ also arrives now. A future
+$q$ is excluded by equality of outside neighbourhoods, and an
+old one by the rectangle.
+
+\paragraph{Forcing the groups.}
+Distinct roles among the anchors and present middle vertices
+have distinct colours, by the future singleton tests and the
+two final vertices, which distinguish the sinks. Call the 138
+anchor colours base colours at this step. Only thirteen others
+are available. An arriving vertex with a nonempty request cannot
+have a base colour. Its edge to an old anchor would force an
+edge between anchors. Once a vertex shares an anchor colour it
+continues to do so because recolourings affect whole classes.
+
+At the last arrival of a group, on \emph{each} side at least one
+of the fourteen guards shares its own anchor's colour. Neither
+anchor sees any member of this group. The two chosen guards must
+lie in the same operand, since they are adjacent and a crossing
+edge would force an anchor contact. Every other member must
+lie there too by its edge to the opposite chosen guard. Thus the
+entire group arrives together.
+
+If one control requests the fourteen guard roles on one side
+of another group but sees none of those guards, its group
+must arrive strictly earlier. Otherwise at its arrival a guard
+already shares its anchor colour and the crossing edge to that
+anchor forces the forbidden adjacency. Applying this to successive
+reference groups forces the reference order strictly. Applying
+it with $X_0$ and each item group, and then with each item group
+and $X_n$, places all item groups strictly between these endpoints.
+
+\paragraph{The count at $X_i$.}
+For $i\ge1$, its control and the five $x_i^j$ and five $w_i^j$
+all arrive in extra colours. The old $u_{Y_i}$ still has one,
+since it sees the arriving $y_i^1$ which misses the $A_Y$ anchor.
+These twelve roles are distinct and neither path role occurs.
+At a multiple of $b$ the marker needs a thirteenth such colour.
+In particular $X_n$ forces at least 151 colours.
+
+If $w_{i-1}^j$ already has its base colour here, then $y_i^j$
+cannot have this colour or that of $x_i^j$. Indeed the crossing
+edge from $u_{Y_i}$ to $y_i^j$ would force one of two missing
+edges. As these three share a role, $y_i^j$ now costs an extra
+colour beyond the twelve. Different such indices cost different
+colours. There can be at most one, so at least four $w_{i-1}^j$
+retain distinct extra colours throughout the interval from
+$X_{i-1}$ through $X_i$.
+
+Consider any $Z_{h,l}$ arriving after $X_{i-1}$ and at or before
+$X_i$. Its ten $z$ arrive in distinct extra colours. Since
+$10+4>13$, one shares a colour with a $w_{i-1}^j$. Equality
+of roles forces $l\equiv i\pmod2$. Moreover $u_{Y_i}$ sees that
+$z$ but misses this $w$. By the arriving-vertex observation it
+arrives at that very step. Thus every item group is assigned
+to a position $Y_i$ of the correct parity.
+
+\paragraph{Recovering triples.}
+Path neighbours arrive at different steps by parity. The earlier
+control retains an extra colour through the other's arrival,
+since the latter misses the earlier control's anchor. Distinct
+path controls have distinct open path neighbourhoods. The paths
+are disjoint, nontrivial and of even order, excluding a path of
+order three. If two controls arrive together, a path neighbour
+of just one cannot arrive with them, so they have different
+colours by the arriving-vertex observation.
+
+Suppose two arrive with $Y_i$. If one has an earlier path
+neighbour, that neighbour still uses an extra colour of opposite
+parity role. These three, the ten $z$ from one group and the
+$Y_i$ control require fourteen extra colours. Otherwise both
+have only future path neighbours, all arriving after $X_i$.
+At $X_i$ both still have extra colours and a future path neighbour
+distinguishes them. Together with the twelve nonpath colours
+this again exceeds thirteen. Thus there is at most one group
+per position, hence exactly one by counting.
+
+At $X_i$ with $b\mid i$ all thirteen extra colours are in use
+by nonpath roles. No path edge can cross this boundary, since
+its earlier endpoint would still require an extra colour.
+Consequently all groups of each item lie in one block of $b$
+positions. Each block sums to $b$ and has exactly three items
+by the strict size bounds. This proves the converse and the
+two exact palette values.
+\end{proof}
+
+\begin{corollary}\label{cor:discovery-hard}
+In the ordinary deterministic bit model, unrestricted exact
+discovery in either reading is FPT in the optimum if and only
+if $\mathrm{P}=\mathrm{NP}$. Even a guarantee strictly below
+$152/151$ for the ratio of returned to optimal palette would
+imply this equality if achieved in FPT time.
+\end{corollary}
+\begin{proof}
+Both parameters are bounded by 152 throughout the reduction, so
+take a maximum of the time factors over this finite range. On yes
+instances the ratio forces at most 151 colours by integrality.
+Conversely under the equality, polynomially decide existence of
+an expression extending a given instruction prefix with length
+at most $n^2+3n+1$ and palette at most $j$. This is in NP by
+direct evaluation. Try $j=1,\ldots,n+1$ until success, then extend
+one instruction at a time while checking whether to stop. The
+alphabet of named instructions in this range is polynomial.
+The same argument allows minimization of length as a second goal.
+\end{proof}
+
+The complexity statement concerns ordinary machines. The lower
+bound applies also to a proposed algorithm for \emph{every}
+cost model by specializing to a polynomially bit-simulable model.
+It makes no assertion that an arbitrary relation satisfying only
+the closure laws lacks faster operations.
+
+
+In particular the concrete tree machine of PR~\#191 suffices
+for this specialization. Store immutable nodes by indices, sharing
+unchanged subtrees. A pairing creates one node, a projection follows
+a pointer and the fixed program's literals have bounded size.
+Each leaf operation is charged quadratically in the input bit lengths,
+and its result has polynomial bit length in that charge. A stack
+of calls and linear scans of this store thus simulate a bounded
+run with polynomial bit overhead. For discovery read only the palette
+or the list of instructions. Each list cell costs at least one unit
+of depth, depth increases by at most a program constant per step,
+and each instruction has fixed arity. There is no need to expand
+an arbitrary shared output tree. By the earlier reductions, a
+general FPT generator of the sufficient supports, positions or
+traces on this machine would likewise imply $\mathrm{P}=\mathrm{NP}$.
+
+\paragraph{Finite checks.}
+For three partition instances we compared the strict matrix
+with the oriented links and the symmetric matrix with their
+undirected interpretation. Two copies per instance suffice to
+exercise the interface between successive copies. The two examples
+with $b=30$ have 14,104 vertices each in this test. The six sizes
+$8,8,10,10,12,12$ have 288 successful item permutations out of
+720. For $8,8,8,12,12,12$ there are none. The constructions
+use 151 and 152 colours respectively. Separately, among 244,080
+small placements, including interleaved paths, 3,072 respect the
+boundaries. The tests do not establish optimality.
 
 \subsection{A linear expression for the lower bound (tranche 28)}
 \label{sec:thin}
@@ -13331,8 +13831,11 @@ The grids of Section~\ref{sec:grid-sparse} exclude any fixed limit
 on hint length in this formulation. Corollary~\ref{cor:pendant-grid}
 gives exact FPT discovery on the same examples. The written
 reduction of Corollary~\ref{cor:pendant-core} permits us to
-exclude long pendant paths. Exact FPT discovery on all remaining
-orders is open here. Polynomial generation of the earlier
+exclude long pendant paths. Theorem~\ref{thm:fringe} bounds
+all trees attached to the $2$-core. For unrestricted exact
+discovery Theorem~\ref{thm:fixed-palette} and
+Corollary~\ref{cor:discovery-hard} give an obstruction even
+at height two, unless $\mathrm{P}=\mathrm{NP}$. Polynomial generation of the earlier
 sparse and signed packets at every fixed palette remains separate.
 
 \item \textbf{Conditional lower bounds.}
