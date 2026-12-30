@@ -24,7 +24,7 @@ theorem normalize (r : CallTable M P target qs) :
   obtain ⟨f,e,lim⟩ := sum_time (sum_time (r.sum_cost small) r.count) (fixed _ 1)
   have written (x : P.base.I) :
       csize ((qs x).map clip) ≤ f (P.base.param x) * (P.base.size x+1)^e := by
-    rw [csize_list,List.length_map,List.map_map]
+    erw [csize_list,List.length_map,List.map_map]
     exact lim x
   obtain ⟨b,param⟩ := r.parameter
   obtain ⟨read,u,correct,finish,hu⟩ := r.decode
@@ -36,9 +36,9 @@ theorem normalize (r : CallTable M P target qs) :
     exact param x a ha
   · intro x
     have eq : ((qs x).map clip).map target.answer = (qs x).map target.answer := by
-      rw [List.map_map]
+      erw [List.map_map]
       exact List.map_congr_left fun q _ => clip_answer q
-    rw [eq]
+    erw [eq]
     exact correct x
 
 theorem positions_iff :

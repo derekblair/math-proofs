@@ -105,6 +105,12 @@ theorem Matches.liftMap {C D : Type} [DecidableEq C] [DecidableEq D]
 
 theorem Matches.store (h : Matches e d r t) (s : StoreData K) :
     storeRead d (r.applyStore s) = engine.remap t.send t.add (storeRead e s) := by
+  letI := ground.lift.eq (((I × Bool) × Bool) × Bool)
+  letI := ground.lift.eq (((J × Bool) × Bool) × Bool)
+  letI := ground.lift.lift.eq ((I × Bool) × Bool)
+  letI := ground.lift.lift.eq ((J × Bool) × Bool)
+  letI := ground.lift.lift.lift.eq (I × Bool)
+  letI := ground.lift.lift.lift.eq (J × Bool)
   let a := marked e
   let b := marked a
   let c := marked b

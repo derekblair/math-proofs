@@ -81,12 +81,13 @@ theorem fpt (M : CostModel) :
   obtain ⟨⟨t,run,a⟩,b⟩ := time d M
   obtain ⟨C,e,le⟩ := a.add b
   let f := fun r : ℕ => (r+2)^r
-  refine ⟨t,run,fun r => C * (f r + 1)^e,e,fun q => ?_⟩
+  refine ⟨t,run,fun r => C * (f r + 1)^e,e,?_⟩
+  change ∀ q : Poset, t q + csize (assemble d q) ≤ C * (f (residual d q)+1)^e * (q.code.N+1)^e
+  intro q
   have small : peak d q ≤ f (residual d q) := residual_bound d q
   have big : budget d q + 1 ≤ (f (residual d q)+1) * (q.code.N+1) := by
     rw [budget,Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]
     omega
-  change _ ≤ C * (f (residual d q)+1)^e * (q.code.N+1)^e
   rw [Nat.mul_assoc,← mul_pow]
   exact (le q).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left big _))
 

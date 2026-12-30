@@ -30,7 +30,7 @@ private theorem one (i : ℕ) :
   obtain ⟨u,hu,eq⟩ := Parts.extend (Parts.width_part p i d) ht
   let v := Parts.move (name p i) u
   have mem (x : Fin p.code.N) : x ∈ v.verts ↔ label p x.val = i := by
-    rw [show v = Parts.move (name p i) u from rfl,Parts.move_verts,Finset.mem_image]
+    erw [Parts.move_verts (name p i) u,Finset.mem_image]
     constructor
     · rintro ⟨a,_,rfl⟩
       exact Parts.name_label p i a

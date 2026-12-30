@@ -23,23 +23,26 @@ private theorem finish {A B C : Type} [Code A] [Code B] [Code C]
 theorem report_time : Within M (fun q : Source => csize q + allowance (width q.1)) report := by
   have input : PTS M fun q : Source => q := PTS.ident
   have start := (prepare_time input 0).post Orientation.pts_erase
-  exact finish (v := fun q : ℕ × Tape => allowance q.1) start evaluate_time (fun _ => rfl)
+  have run := finish (v := fun q : ℕ × Tape => allowance q.1) start evaluate_time (fun _ => rfl)
+  exact run
 
 theorem conditioned_time :
     Within M (fun q : Input => csize q + allowance (width q.1.1+2)) conditioned := by
   have input : PTS M fun q : Input => q.1 := PTS.fst
   have arg : Within M (fun q : Input => csize q + allowance (width q.1.1+2))
       (fun q => q.2) := Within.of_pts PTS.snd (fun _ => Nat.le_add_right _ _)
-  exact finish (v := fun q : Input => allowance (q.1.1+2))
+  have run := finish (v := fun q : Input => allowance (q.1.1+2))
     ((prepare_time input 2).pair arg) (indexing_time (M := M)).1 (fun _ => rfl)
+  exact run
 
 theorem index_time :
     Within M (fun q : Query => csize q + allowance (width q.1.1+2)) indexWalk := by
   have input : PTS M fun q : Query => q.1 := PTS.fst
   have arg : Within M (fun q : Query => csize q + allowance (width q.1.1+2))
       (fun q => q.2) := Within.of_pts PTS.snd (fun _ => Nat.le_add_right _ _)
-  exact finish (v := fun q : Query => allowance (q.1.1+2))
+  have run := finish (v := fun q : Query => allowance (q.1.1+2))
     ((prepare_time input 2).pair arg) (indexing_time (M := M)).2.1 (fun _ => rfl)
+  exact run
 
 theorem vertices_time :
     Within M (fun q : Input => csize q + allowance (width q.1.1+2)) vertices := by
@@ -49,8 +52,9 @@ theorem vertices_time :
     Within.of_pts PTS.snd (fun _ => Nat.le_add_right _ _)
   have data : Within M s (fun q => matrix q.1) :=
     Within.of_pts (input.comp pts_matrix) (fun _ => Nat.le_add_right _ _)
-  exact finish (v := fun q : PosetCode × Source × Word => allowance (q.2.1.1+2))
+  have run := finish (v := fun q : PosetCode × Source × Word => allowance (q.2.1.1+2))
     (data.pair ((prepare_time input 2).pair arg)) (indexing_time (M := M)).2.2 (fun _ => rfl)
+  exact run
 
 theorem first_time :
     Within M (fun q : Source => csize q + allowance (width q.1+2)) firstList :=

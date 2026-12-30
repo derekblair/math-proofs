@@ -84,6 +84,7 @@ private theorem pts_initialMore [Code K] [Code (G (K × Bool))]
   pts_initialBase.pair (PTS.cons' ((PTS.ident.pair (PTS.const false)).comp h)
     (PTS.cons' ((PTS.ident.pair (PTS.const true)).comp h) (PTS.const [])))
 
+set_option synthInstance.maxSize 1024 in
 theorem pts_startData [Code K] : PTS M fun x : K => startData (some x) :=
   pts_initialMore (K := K) (G := More (More (More BaseData))) (f := initial3)
     (pts_initialMore (K := (K × Bool)) (G := More (More BaseData)) (f := initial2)

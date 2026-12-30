@@ -34,14 +34,17 @@ theorem plain_cost (h : r.StarCost) : r.PlainCost := by
     obtain ⟨g,d,lim⟩ := cost
     refine ⟨g,d,fun x => ?_⟩
     have := lim x
+    dsimp only at this ⊢
     omega
   have input : FPTBound P.base fun x => csize (r.envelopes x,replies (r.ordinary x)) := by
     obtain ⟨g,d,lim⟩ := sum_time cost (fixed 1)
     refine ⟨g,d,fun x => ?_⟩
     have small : csize (replies (r.ordinary x)) ≤ csize ((r.envelopes x).map receive) :=
       replies_size _
+    dsimp only
     rw [csize_prod]
     have := lim x
+    dsimp only at this
     omega
   have external := charge (B := P.base) r.envelopes (time.add size) prep
   have localTime := charge (B := P.base) (fun x => (r.envelopes x,replies (r.ordinary x))) work input
@@ -49,7 +52,8 @@ theorem plain_cost (h : r.StarCost) : r.PlainCost := by
     (sum_time localTime (fixed (a+a+b)))
   let finish := fun z : P.base.I × Words => read (z.1,restore (r.envelopes z.1,z.2))
   have run := M.comp (M.pair first (M.comp (M.pair (M.comp first make) second) tag)) decode
-  refine ⟨finish,_,_,?_,M.comp make emit,run,g,d,fun x => ?_⟩
+  have sendAll := M.comp make emit
+  refine ⟨finish,_,_,?_,sendAll,run,g,d,fun x => ?_⟩
   · intro x
     change read (x,restore (r.envelopes x,replies (questions (r.envelopes x)))) = _
     rw [restore_eq]

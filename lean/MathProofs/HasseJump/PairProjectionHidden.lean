@@ -99,7 +99,7 @@ theorem double_bounds (P : Poset) :
       (ForestAfter.pull e mem adj forest) (FourAfter.pull e mem adj four)
   refine (Intrinsic.distance_le P _ good).trans (card_image_le.trans_eq ?_)
   unfold C
-  rw [card_map,num]
+  erw [card_map,num]
 
 theorem pts_halve {M : CostModel} : PTS M halve := by
   have raw : PTS M fun x : Input => x.val := PTS.ident.recode fun _ => rfl

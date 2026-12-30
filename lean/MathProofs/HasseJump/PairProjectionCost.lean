@@ -25,7 +25,8 @@ theorem star_cost (h : r.WordCost) : r.StarCost := by
   obtain ⟨⟨v,pack,time⟩,size⟩ := pts_send (M := M)
   have extra := CountingPosition.charge (B := P.base) r.ask (time.add size) r.question_size
   obtain ⟨a,d,lim⟩ := sum_time cost extra
-  refine ⟨read,_,u,?_,M.comp ask pack,decode,a,d,fun x => ?_⟩
+  have run := M.comp ask pack
+  refine ⟨read,_,u,?_,run,decode,a,d,fun x => ?_⟩
   · intro x
     rw [envelopes,mail]
     exact correct x

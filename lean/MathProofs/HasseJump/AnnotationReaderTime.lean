@@ -52,7 +52,8 @@ theorem Advised.slices (h : Advised M g f) :
   obtain ⟨a,keep⟩ := M.ident (α := Routes.Input × A)
   refine ⟨e,fun k => ?_⟩
   obtain ⟨d,book⟩ := M.const (α := Routes.Input × A) (g k,k)
-  refine ⟨_,d+a+c k,M.comp (M.pair book keep) run,fun x => ?_⟩
+  have program := M.comp (M.pair book keep) run
+  refine ⟨_,d+a+c k,program,fun x => ?_⟩
   change d + a + τ ((g k,k),x) ≤ (d+a+c k) * (csize x+1)^e
   rw [Nat.add_mul (d+a)]
   exact Nat.add_le_add (Nat.le_mul_of_pos_right _ (Nat.pow_pos (Nat.succ_pos _))) (le k x)
@@ -65,7 +66,8 @@ theorem Advised.generate (h : Advised M g f) {u : ℕ → ℕ} (gen : M.Runs g u
   obtain ⟨a,key⟩ := M.fst (α := ℕ) (β := Routes.Input × A)
   obtain ⟨d,rest⟩ := M.snd (α := ℕ) (β := Routes.Input × A)
   have prep := M.pair (M.pair (M.comp key gen) key) rest
-  refine ⟨_,M.comp prep run,fun k => a + u k + a + d + c k,e,fun x => ?_⟩
+  have program := M.comp prep run
+  refine ⟨_,program,fun k => a + u k + a + d + c k,e,fun x => ?_⟩
   change a + u x.1 + a + d + τ ((g x.1,x.1),x.2) ≤
     (a + u x.1 + a + d + c x.1) * (csize x.2+1)^e
   rw [Nat.add_mul (a + u x.1 + a + d)]

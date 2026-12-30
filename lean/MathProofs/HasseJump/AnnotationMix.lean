@@ -104,6 +104,7 @@ private theorem pts_combineMore [Code K] [Code (G (K × Bool))]
   ((PTS.fst.fst'.pair PTS.snd.fst').comp pts_combineBase).pair
     ((PTS.product' PTS.fst.snd' PTS.snd.snd').comp (PTS.map' h))
 
+set_option synthInstance.maxSize 1024 in
 theorem pts_mergeData [Code K] :
     PTS M fun z : StoreData K × StoreData K => mergeData z.1 z.2 :=
   pts_combineMore (K := K) (G := More (More (More BaseData))) (f := combine3)

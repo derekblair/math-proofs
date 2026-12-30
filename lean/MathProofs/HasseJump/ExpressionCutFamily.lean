@@ -43,6 +43,7 @@ theorem fits_iff : Fits d F ↔ ByPalette d F budget := by
       by_contra! lt
       exact (Nat.pow_lt_pow_right (by decide : 1 < 2) lt).not_ge cmp
     rw [Nat.add_mul,one_mul] at le
+    dsimp only
     omega
 
 theorem by_palette (M : CostModel) (h : Fits d F) :

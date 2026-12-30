@@ -43,7 +43,7 @@ theorem trial : Within M charge (Numeric.endpoints d) := by
   refine ((n.add n).add (PolyIn.const 5)).mono fun p => ?_
   obtain ⟨l,r,_⟩ := interval d p
   have u : upper d p ≤ max 1 p.code.N := by
-    simpa only [Fintype.card_fin] using paired_size (Profiles.target d p)
+    simpa only [Fintype.card_fin] using! paired_size (Profiles.target d p)
   rw [Numeric.endpoints,csize_prod,csize_nat,csize_nat]
   omega
 

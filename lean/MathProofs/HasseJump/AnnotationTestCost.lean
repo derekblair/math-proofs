@@ -94,6 +94,9 @@ theorem pts_pairTest (a : PTS M p) (b : PTS M q) :
     ((pts_implies sel cov).and' ((pts_degreeTest a b).and'
       (pts_implies cov (pts_implies sel.not' (back true).not'))))
 
+-- Construct the product codes for the four nested marking levels.
+set_option synthInstance.maxSize 1024
+
 theorem pts_rootTest : PTS M (rootTest (K := K)) :=
   pts_atPoints (K := K) (G := More (More BaseData))
     (pts_atPoints (K := K × Bool) (G := More BaseData)
@@ -107,6 +110,7 @@ theorem pts_closedTest : PTS M (closedTest (K := K)) := by
 
 end Tests
 
+set_option synthInstance.maxSize 1024 in
 theorem pts_finalTest : PTS M (finalTest (K := K)) :=
   Tests.pts_closedTest.and' Tests.pts_rootTest
 

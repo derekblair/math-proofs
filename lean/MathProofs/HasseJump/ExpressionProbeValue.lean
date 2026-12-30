@@ -66,8 +66,8 @@ variable {f : Value} {b : Bases} {M : CostModel}
 
 theorem reconstruct_eq (h : Values f) (p : Poset) (T W : Finset (Fin p.code.N))
     (sub : W ⊆ T) : reconstruct f (p,code T,code W) = code (solve (target false p) T W) := by
-  rw [reconstruct,← List.map_coe_finRange_eq_range,List.filter_map,code (solve _ _ _),
-    Frontier.Exact.row,Frontier.listing]
+  rw [reconstruct,← List.map_coe_finRange_eq_range,List.filter_map]
+  conv_rhs => rw [code,Frontier.Exact.row,Frontier.listing]
   refine congrArg (List.map Fin.val) (List.filter_congr fun x _ => Bool.eq_iff_iff.mpr ?_)
   simp only [Function.comp_def,decide_eq_true_eq,inside,← singleton_code x,merge_eq,
     singleton_union,h p T W sub,h p (insert x T) W (sub.trans (subset_insert x T))]

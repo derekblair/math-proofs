@@ -72,13 +72,15 @@ theorem Can.expand {f : X → List A} (p : Can M f) :
   have prep : Can M fun x => ((),([[]] : List (List A)),(f x).reverse) :=
     (can_pts (PTS.const ())).pair ((can_pts (PTS.const [[]])).pair (p.comp (can_pts rev)))
   obtain ⟨_,a⟩ := prep
-  exact ⟨_,M.comp a (M.foldl r)⟩
+  have build := M.comp a (M.foldl r)
+  exact ⟨_,build⟩
 
 theorem Can.raw {f : X → List A} (p : Can M f) :
     Can M fun x => rawLists (f x) := by
   have r := (p.cross p).expand
   exact p.expand.cross (r.cross (r.cross r))
 
+set_option synthInstance.maxSize 1024 in
 theorem can_entries (M : CostModel) : Can M entries := by
   have bits : Can M fun _ : ℕ => [false,true] := can_pts (PTS.const _)
   have u := (can_pts (M := M) PTS.range).cross (bits.cross bits)

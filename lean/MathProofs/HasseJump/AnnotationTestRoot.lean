@@ -81,6 +81,8 @@ theorem pairTest_eq (e : K → I) (s : More (More BaseData) K) (p q : I → Bool
 
 theorem rootTest_eq (e : K → I) (s : StoreData K) :
     rootTest s = acceptBit (storeRead e s) := by
+  letI := ground.lift.eq (((I × Bool) × Bool) × Bool)
+  letI := ground.lift.lift.eq ((I × Bool) × Bool)
   unfold rootTest acceptBit
   refine atPoints_eq (G := More (More BaseData)) (F := Next (Next Raw))
     e (readThree (marked e)) s (fun _ => rfl) ?_

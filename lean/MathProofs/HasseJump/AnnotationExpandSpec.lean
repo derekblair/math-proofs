@@ -78,6 +78,9 @@ theorem writes_colours (k : ℕ) [NeZero k] :
 
 theorem entries_eq (k : ℕ) [NeZero k] :
     (entries k).map (entryRead (colour k)) = (reports k).xs := by
+  letI := ground.lift.eq (((Ports (Fin k) × Bool) × Bool) × Bool)
+  letI := ground.lift.lift.eq ((Ports (Fin k) × Bool) × Bool)
+  letI := ground.lift.lift.lift.eq (Ports (Fin k) × Bool)
   have u := (writes_colours k).pair (Writes.bits.pair Writes.bits)
   have v := u.mark
   have w := v.mark

@@ -52,7 +52,7 @@ theorem Tests.pair (h : Tests k p e) (g : Tests k q f) :
   intro x y
   unfold Tests at h g
   rw [together,Bool.and_eq_true,h,g]
-  exact Prod.ext_iff.symm
+  simp only [Prod.map,Prod.mk.injEq]
 
 theorem contained_iff [DecidableEq I] (h : Tests k p e) (xs ys : List A) :
     contained p k xs ys = true ↔ setRead e xs ⊆ setRead e ys := by
@@ -79,16 +79,21 @@ theorem Tests.raw [DecidableEq I] (h : Tests k p e) :
   have t := (h.pair h).sets
   intro x y
   refine ((h.sets.pair (t.pair (t.pair t))) x y).trans ?_
-  simp only [baseRead,Raw.mk.injEq,Prod.map,Prod.mk.injEq,setRead,Raw.relabel] <;> rfl
+  simp only [baseRead,Raw.mk.injEq,Prod.map,Prod.mk.injEq,setRead]
+  rfl
 
 theorem tests_bit : Tests k sameBit id := fun _ _ => decide_eq_true_iff
 
 variable [NeZero k]
 
-theorem tests_colour : Tests k sameColour (colour k) :=
-  fun _ _ => decide_eq_true_iff.trans Fin.ext_iff.symm
+theorem tests_colour : Tests k sameColour (colour k) := by
+  intro i j
+  simp only [sameColour,decide_eq_true_eq,Fin.ext_iff,colour]
 
 theorem tests_entry : Tests k sameEntry (entryRead (colour k)) := by
+  letI := ground.lift.eq (((Ports (Fin k) × Bool) × Bool) × Bool)
+  letI := ground.lift.lift.eq ((Ports (Fin k) × Bool) × Bool)
+  letI := ground.lift.lift.lift.eq (Ports (Fin k) × Bool)
   have u := (tests_colour (k := k)).pair (tests_bit.pair tests_bit)
   have v := u.pair tests_bit
   have w := v.pair tests_bit

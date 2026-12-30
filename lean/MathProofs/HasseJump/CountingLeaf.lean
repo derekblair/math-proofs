@@ -46,9 +46,7 @@ theorem start (M : CostModel) : WordTable M source initial first := by
   refine ⟨FPTComputable.of_pt p natural,⟨fun _ => 3,1,?_⟩,⟨fun _ => 0,fun _ _ _ => le_rfl⟩,
     ⟨fun _ => 1,1,?_⟩,read,_,?_,runs,fun _ => t+4,0,?_⟩
   · intro n
-    change n+1+1+1 ≤ 3*(n+1)^1
-    rw [pow_one]
-    omega
+    exact (show ∀ m : ℕ, m+1+1+1 ≤ 3*(m+1)^1 from by intro m; rw [pow_one]; omega) n
   · intro n q h
     change q ∈ [n] at h
     obtain rfl := List.mem_singleton.mp h

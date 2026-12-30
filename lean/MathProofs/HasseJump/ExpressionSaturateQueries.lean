@@ -71,19 +71,24 @@ def QueryCost (M : CostModel) (f : Orientation.Data × A → B) :=
 theorem query_time {f : Orientation.Data × A → B}
     (h : Within M (fun q : Orientation.Data × A =>
       csize q + Compiler.allowance (4*q.1.2.1+2)) f) : QueryCost M f := by
-  let s := fun q : Poset × A => budget false q.1 + csize q.2
+  have base := (copy_time M).2
+  have prep := data_time M
+  have power := extra_time 2 le_rfl
+  unfold QueryCost
+  generalize budget false = cost, data = g at base prep power ⊢
+  let s := fun q : Poset × A => cost q.1 + csize q.2
   have self : PolyIn s s := PolyIn.self
-  have left : PolyIn (fun q : Poset × A => budget false q.1) s :=
+  have left : PolyIn (fun q : Poset × A => cost q.1) s :=
     self.mono fun _ => Nat.le_add_right _ _
   have right : PolyIn (fun q : Poset × A => csize q.2) s :=
     self.mono fun _ => Nat.le_add_left _ _
   have size : PolyIn (fun q : Poset × A => csize q) s :=
-    ((PolyIn.comp (f := Prod.fst) (copy_time M).2 left).add right).add (PolyIn.const 1)
+    ((PolyIn.comp (f := Prod.fst) base left).add right).add (PolyIn.const 1)
   obtain ⟨u,copy,pu⟩ := (PTS.ident (M := M) (α := Poset × A)).1
   have input : Within M s (fun q : Poset × A => q) :=
     ⟨⟨u,copy,PolyIn.comp (f := id) pu size⟩,size⟩
-  have pack := ((input.post PTS.fst).comp (data_time M) left).pair (input.post PTS.snd)
-  exact pack.comp h (pack.2.add (PolyIn.comp (f := Prod.fst) (extra_time 2 le_rfl) left))
+  have pack := ((input.post PTS.fst).comp prep left).pair (input.post PTS.snd)
+  exact pack.comp h (pack.2.add (PolyIn.comp (f := Prod.fst) power left))
 
 theorem indexing_time (M : CostModel) :
     QueryCost M Orientation.conditioned ∧ QueryCost M Orientation.indexWalk ∧

@@ -34,7 +34,8 @@ theorem iterate_fast {B : Type} [Code B] {M : CostModel} {d : Bool} {A : Poset â
   let time := fun p => setup p + (((history p).map fun q => fee + t (p,q.1)).sum +
     (xs p).length + 1)
   have exec : M.Runs (fun p => (f p)^[ticks p] (seed p)) time := by
-    refine M.of_eq (M.comp start (M.foldl tick)) ?_
+    have run := M.comp start (M.foldl tick)
+    refine M.of_eq run ?_
     intro p
     change _ = (List.range (ticks p)).foldl (fun s _ => f p s) (seed p)
     rw [fold_ticks,List.length_range]

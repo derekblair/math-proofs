@@ -40,9 +40,11 @@ def readTwo (e : K → I) : More (More BaseData) K → Next (Next Raw) I :=
   moreRead (G := More BaseData) (F := Next Raw) e (readOne (marked e))
 
 def readThree (e : K → I) : More (More (More BaseData)) K → Next (Next (Next Raw)) I :=
+  letI := ground.lift.lift.eq (I × Bool)
   moreRead (G := More (More BaseData)) (F := Next (Next Raw)) e (readTwo (marked e))
 
 def storeRead (e : K → I) : StoreData K → Store I :=
+  letI := ground.lift.lift.lift.eq (I × Bool)
   moreRead (G := More (More (More BaseData))) (F := Next (Next (Next Raw)))
     e (readThree (marked e))
 

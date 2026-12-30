@@ -75,8 +75,17 @@ theorem absorbs (ok : Layers x f) : cut (splitAt x f) = cut x := by
   refine Prod.ext (Poset.code_injective (equal_cut x (order (splitAt x f)).code.lt ?_)) rfl
   intro a b
   change (order (splitAt x f)).code.rel a b ↔ (order x).code.rel a b
-  rw [rel_iff (splitAt x f),split_rel,rel_iff x,same_split x f ok]
-  exact ⟨fun h => ⟨h.1.1,h.2⟩,fun h => ⟨⟨h.1,(forced_iff x a b).mp h.2 f ok⟩,h.2⟩⟩
+  have split := rel_iff (splitAt x f) a b
+  have base := rel_iff x a b
+  have layer := split_rel x f a b
+  have labels := same_split x f ok a b
+  constructor
+  · intro h
+    obtain ⟨edge,same⟩ := split.mp h
+    exact base.mpr ⟨(layer.mp edge).1,labels.mp same⟩
+  · intro h
+    obtain ⟨edge,same⟩ := base.mp h
+    exact split.mpr ⟨layer.mpr ⟨edge,(forced_iff x a b).mp same f ok⟩,labels.mpr same⟩
 
 theorem minimizes (ok : Layers x f) :
     width x ≤ Interval.width (splitAt x f) ∧ side x ≤ Interval.side (splitAt x f) := by

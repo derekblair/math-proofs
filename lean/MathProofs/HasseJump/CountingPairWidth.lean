@@ -58,7 +58,7 @@ theorem irrelevant (q : Question) (h : relevant q ≠ true) : target.answer q = 
   have bits : countFour q.1 < 2^span (fours.size q.1 / 2) :=
     Nat.size_le.mp (Nat.size_le_size (count_bound q.1))
   apply Bool.eq_false_iff.mpr
-  rw [target.answer_eq_true]
+  refine mt (target.answer_eq_true q).mp ?_
   change ¬ digit 2 (countFour q.1) q.2 = 1
   rw [digit_eq_zero_of_ge bits le]
   decide

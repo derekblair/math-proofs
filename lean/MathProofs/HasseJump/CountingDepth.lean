@@ -17,7 +17,7 @@ open WordTable (product fixed)
 variable {P : Problem} {T U : ParamProblem} {qs : P.base.I → List T.I}
 
 def DepthTable (P : Problem) (T : ParamProblem) (qs : P.base.I → List T.I) : Prop :=
-  CallTable treeModel P T qs ∧ FPTBound P.base (fun x => depth (enc (qs x)))
+  CallTable treeModel P T qs ∧ FPTBound P.base (fun x => HasseJump.Clique.Verifier.PacketDepth.depth (enc (qs x)))
 
 theorem WordTable.depths (r : WordTable treeModel P T qs) : DepthTable P T qs := by
   obtain ⟨f,d,h⟩ := r.2.1
@@ -34,7 +34,7 @@ theorem substitute (r : DepthTable P T qs) (R : TTReduction treeModel T U) :
   obtain ⟨f,d,h⟩ := sum_time start extra
   refine ⟨r.1.substitute R,f,d,fun x => le_trans ?_ (h x)⟩
   obtain ⟨_,eval,le⟩ := exec (qs x)
-  have cap := eval_bound eval (depth (enc (qs x)) + literalBudget p)
+  have cap := eval_bound eval (HasseJump.Clique.Verifier.PacketDepth.depth (enc (qs x)) + literalBudget p)
     (Nat.le_add_left _ _) (Nat.le_add_right _ _)
   exact cap.trans (Nat.add_le_add_left le _)
 

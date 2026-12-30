@@ -16,7 +16,8 @@ def limit (y : Four) := fours.size y * fours.size y + 1
 def clip (q : Four × ℕ) := (q.1,min q.2 (limit q.1))
 
 theorem clip_answer (q : Four × ℕ) : target.answer (clip q) = target.answer q := by
-  rw [Bool.eq_iff_iff,target.answer_eq_true,target.answer_eq_true]
+  apply Bool.eq_iff_iff.mpr
+  refine (target.answer_eq_true (clip q)).trans (Iff.trans ?_ (target.answer_eq_true q).symm)
   change digit 2 (countFour q.1) (min q.2 (limit q.1)) = 1 ↔ digit 2 (countFour q.1) q.2 = 1
   by_cases h : q.2 ≤ limit q.1
   · rw [min_eq_left h]

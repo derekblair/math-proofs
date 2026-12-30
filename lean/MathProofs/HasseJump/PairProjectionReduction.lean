@@ -66,7 +66,7 @@ noncomputable def down (M : CostModel) : Parsimonious M big small :=
     (FPTComputable.of_pt (pts_compress (M := M)).1 ⟨12,2,CountingPosition.Flat.four_code⟩)
     id param_compress ⟨fun _ => 1,1,fun y => by
       change stars.size (compress y) ≤ 1 * (fours.size y+1)^1
-      rw [size_compress,one_mul,pow_one]
+      erw [size_compress,one_mul,pow_one]
       omega⟩
 
 noncomputable def up (M : CostModel) : Parsimonious M small big :=

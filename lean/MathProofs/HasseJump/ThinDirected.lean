@@ -63,8 +63,9 @@ theorem data_injective : Function.Injective data := by
   rintro ⟨x⟩ ⟨y⟩ eq
   have orderEq := (matrix_eq ⟨x⟩).symm.trans
     ((congrArg Shortcut.matrix eq).trans (matrix_eq ⟨y⟩))
+  have palette := congrArg Prod.fst eq
   have pair : x.val.2 = y.val.2 :=
-    Prod.ext (congrArg Prod.fst eq) (congrArg (fun s : Source => s.2.2) eq)
+    Prod.ext palette (congrArg (fun s : Source => s.2.2) eq)
   have first : x.val.1 = y.val.1 := Subtype.ext (Poset.code_injective orderEq)
   exact congrArg Directed.mk (Subtype.ext (Prod.ext first pair))
 

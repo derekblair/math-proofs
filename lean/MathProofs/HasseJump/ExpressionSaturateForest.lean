@@ -68,7 +68,10 @@ theorem chain_forest (n : ℕ) : ForestAfter (HasseAdj (chain n).code.rel) ∅ :
   refine ⟨x,s.min'_mem hs,fun y hy z hz a b => Fin.ext ?_⟩
   have l : x.val ≤ y.val := s.min'_le _ hy
   have r : x.val ≤ z.val := s.min'_le _ hz
-  simp only [HasseAdj,Parts.chain_edge] at a b
+  have ay : x.val + 1 = y.val ∨ y.val + 1 = x.val :=
+    (or_congr (Parts.chain_edge (n := n) x y) (Parts.chain_edge (n := n) y x)).mp a
+  have az : x.val + 1 = z.val ∨ z.val + 1 = x.val :=
+    (or_congr (Parts.chain_edge (n := n) x z) (Parts.chain_edge (n := n) z x)).mp b
   omega
 
 theorem chain_peak (n : ℕ) : peak d (chain n) ≤ 1 :=

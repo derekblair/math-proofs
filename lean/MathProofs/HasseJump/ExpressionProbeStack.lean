@@ -56,8 +56,8 @@ def jobs (d : Division (Fin n)) := (job d.left d.first,job d.right d.second)
 
 theorem merge_eq (S T : Finset (Fin n)) :
     merge n (code S) (code T) = code (S ∪ T) := by
-  rw [merge,← List.map_coe_finRange_eq_range,Frontier.listing,List.filter_map,
-    code (S ∪ T),Frontier.Exact.row,Frontier.listing]
+  rw [merge,← List.map_coe_finRange_eq_range,Frontier.listing,List.filter_map]
+  conv_rhs => rw [code,Frontier.Exact.row,Frontier.listing]
   refine congrArg (List.map Fin.val) (List.filter_congr fun x _ => Bool.eq_iff_iff.mpr ?_)
   simp only [Function.comp_def,decide_eq_true_eq,List.mem_toFinset,List.mem_append,inside,mem_union]
 

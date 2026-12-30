@@ -33,16 +33,17 @@ theorem prefixRank_eq (p : Poset) (S : Finset (Fin p.code.N)) (m : ℕ) :
   let r := masked (p,code S,m)
   have hit := h r univ S (subset_univ _)
   have unique := (solve_spec (G := target false r) (subset_univ S)).1
-  rw [univ_inter] at unique
-  rw [full,unique] at hit
-  refine hit.trans (masked_rank (target false p) S (target false r) m ?_)
+  erw [univ_inter] at unique
+  erw [full,unique] at hit
+  refine hit.trans (@masked_rank p.code.N (target false p) (Cuts.targetDecidable false p) S
+    (target false r) (Cuts.targetDecidable false r) m ?_)
   intro x hx y hy
   exact masked_edge p (code S) m x y ((inside S x).mpr hx) (fun z => hy ((inside S y).mp z))
 
 theorem indices_eq (p : Poset) (S : Finset (Fin p.code.N)) :
     indices f (p,code S) = code (pivots (target false p) S) := by
-  rw [indices,← List.map_coe_finRange_eq_range,List.filter_map,code (pivots _ _),
-    Frontier.Exact.row,Frontier.listing]
+  rw [indices,← List.map_coe_finRange_eq_range,List.filter_map]
+  conv_rhs => rw [code,Frontier.Exact.row,Frontier.listing]
   refine congrArg (List.map Fin.val) (List.filter_congr fun x _ => Bool.eq_iff_iff.mpr ?_)
   simp only [Function.comp_def,Bool.and_eq_true,Bool.not_eq_true',decide_eq_false_iff_not,
     decide_eq_true_eq,inside,prefixRank_eq h,pivots,mem_filter,mem_sdiff,mem_univ,true_and]
@@ -55,6 +56,6 @@ theorem extracts : Extracts (bases f) := by
   rw [rank_complement _ sym A] at b
   have outside : takeOut (List.range p.code.N) (code A) = code (univ \ A) := by
     simpa only [full,univ_inter] using (project_code univ A).2
-  exact ⟨_,_,⟨l,r⟩,max_le a b,by simp only [bases,outside,indices_eq h]⟩
+  exact ⟨_,_,⟨l,r⟩,max_le a b,by simp only [bases,outside,indices_eq h]; rfl⟩
 
 end HasseJump.Clique.Search.Probe.Numeric

@@ -46,6 +46,7 @@ theorem liftMap (h : RuleTime M r) (f : X → A → B)
   ((PTS.fst.pair PTS.snd.fst').comp h.base).pair ((PTS.fst.pair PTS.snd.snd').comp
     (PTS.map (f := fun z : X × A => f z.1 z.2) lower))
 
+set_option synthInstance.maxSize 1024 in
 theorem store (h : RuleTime M r) :
     PTS M fun z : X × StoreData K => (r z.1).applyStore z.2 := by
   let a := fun x => (r x).up.up.up.up.base
