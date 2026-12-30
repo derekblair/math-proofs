@@ -15,8 +15,8 @@ run through halt remains open.
 division and probes 33, 34, 35 and 37, adding **19,685,789,987,429,293** positions.
 The union covers **93,306,245,964,719,318** with **72,953 gaps**. These
 include 119 later sample interiors and 17 gaps in the final division.
-Probe 38 is next. The [overlapping audits](#tranche-97-verification-totals)
-cover 475 modules, 369 built here and 106 with prior receipts.
+Probe 38 is next. The [combined audit](#tranche-97-verification-totals)
+covers 488 freshly built modules with only the standard axioms.
 The [degree-six computation](#the-last-degree-six-job)
 proves one subtotal of 6,150,368,727 set bits. For one edge on
 three labels, the [first sufficient power of two](#three-label-threshold)
@@ -773,13 +773,9 @@ historical reconstruction gave identical combined results.
 | Combined two terms, 87,190,679,442,688,568 positions, 6,759 gaps | `377120635303f03566d3d51f1dd044d364914834e80716b182df46f7b5b0e9ec` |
 | Combined first halt, 92,316,100,786,000,520 positions, 72,954 gaps | `1c605751d5e1437185316a23ba345edade7c440562b4b23277579d195b26f60c` |
 
-To reproduce the last division run use `--first 26 --end 27 --jobs 8`.
-Resume at probe 37 with `--first 27 --end 28` and the probe-only
-stream `inc27`. Compare both new streams in `inc28` with an independent
-reconstruction. Add their probe-only counts and hashes to `BASES` in
-`check_probe_resume.py` before running `check_zero_union.py "$work/inc28"
---checkpoint 28 --historical` once for [cumulative coverage](#closing-the-first-outside-gap). No grouped row
-is counted as an individually checked position.
+To reproduce probe 35 use `--first 26 --end 27 --jobs 8`.
+The probe-only result `inc27` is the starting stream for probe 37.
+No grouped row is counted as an individually checked position.
 
 ### Probe 37
 
@@ -873,30 +869,80 @@ TeX reported no errors or layout warnings.
 
 ### Tranche 97 verification totals
 
-The 469-module and three-label audits together cover **475** distinct
-modules. The six additions are `HasseEdgeController`, `HasseEdgeNodes`,
-`HasseEdgeReduction`, `HasseEdgeShared`, `HasseEdgeThree` and `HasseEdgeUnit`.
-The two sets of named requests have **3,282** distinct members. The
-dispatch and degree-six requests are subsets. Regenerating all four
-drivers from the final sources gave byte-identical files. Their logs
-passed the individual report and declaration-union checks again.
+The [route calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRoute.lean)
+first hit deep recursion in the kernel. Exchanging the two closing
+charges with the subcalls still symbolic removed that reduction.
+The revised proof and the [recurrence](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRecurrence.lean)
+passed. The driver rooted at `HasseEdgeRecurrence` matched 2,895 axiom
+reports in 358 modules. The [machine equation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeEquations.lean)
+identifies the sparse determinant for even row and column reorderings.
+The [level sum](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeLevels.lean)
+reduces all advances to the first charge and the common difference.
+Together those two roots gave 2,916 matched reports across 367 modules.
+Both declaration unions used only the three standard axioms.
 
-Within those 475, **369** had successful fresh builds, including all
-66 changed or added report modules. This comprises 118 beyond the
-previous 357 and 251 rebuilt with byte-identical objects. The other
-106 are precisely the members of the previous 357 whose import tree,
-including its root, contains `HassePositiveSolver`. They used matching
-tranche 96 receipts. For 282 modules the entire import tree had fresh
-builds by the close of this check, including all 224 in the dispatch
-audit. Six further successful builds outside these audits are excluded.
-The expensive `HasseEdgeRoute` and `HasseEdgeDrainBounds` checks were
-still running at the cutoff. Neither is counted.
+After a queue run exited with status 143, the same graph resumed
+from successful logs, with no concurrent second build. The final
+combined driver waited for **488 fresh module builds**. This includes
+all 357 from tranche 96, rebuilt with byte-identical objects, and 131
+more. All 71 changed or added report modules are in the scope. The
+earlier overlapping 469-module and three-label checks had covered
+475 modules, 369 then fresh and 106 then using prior receipts.
 
-| Sorted module names, one per line with final LF | SHA-256 |
+The combined driver checked **3,292 distinct named reports** and found
+exactly `Classical.choice`, `Quot.sound` and `propext` across declarations.
+There were 17,580 stored entries, 17,537 declarations, 11,052 theorem
+entries, 17,400 replay-eligible entries and 137 recursive companions.
+The driver was regenerated from the final sources and its output
+checked again. Use the [degree-six audit commands](#tranche-97-lean-checks)
+with driver name `FullerAudit` and these roots in order.
+
+```bash
+roots=(
+  AuxiliaryLift
+  BinaryTreeProductionSize
+  BoundedFibreDegree
+  CartierDigitArithmetic
+  CayleyCarry
+  ClockBinomial
+  CoMoMExactLoop
+  ExactBumpScore
+  ExtensionFibre
+  FacetDeficit
+  HasseCommonTime
+  HasseDispatchPaired
+  HasseDispatchRestore
+  HasseDrainHalt
+  HasseEdgeEquations
+  HasseEdgeLevels
+  HasseEdgeOutputs
+  HasseEdgePairDepth
+  HasseEdgePivotData
+  HasseEdgeRange252
+  HasseEdgeThree
+  HasseEdgeValue252
+  HasseEdgeWeights
+  HasseProbePrefix
+  HasseSuffixCover
+  JumpMoments
+  ModularJumpExchange
+  ModularMarkerOrder
+  ModularPrefix
+  ModularRankPolynomial
+  VertexCoverGap
+)
+```
+
+| Final combined check | SHA-256 |
 | --- | --- |
-| Union | `1a38ade00d98c4d70eb48909caef5867cdfa8693b67149958800ac5c2ac5a69f` |
-| Fresh in union | `bf2a1a4450e2f810572ee1106fc570477bd2e7468c496766bf7ae4168d65df96` |
-| Prior receipts only | `daa50ec331af569666fc9fd8ca434e0295556449341701f84046567ad667db0c` |
+| Sorted module names, one per line with final LF | `825999611da4be8b045ae84dfc64d1285ad9a9557379aa912d231ba9d5bc822d` |
+| Generated driver | `3c803cda66a83f508b7fe4aa7b6e49a9e542e387b608128276c455c9b1a7d5dc` |
+| Lean output | `93ced3a76e57de7dd3a2107614fcc9aa3e5f12b86d38e7814a2ca67e379e1bf0` |
+| Driver body and ordered inputs | `475fb1579f4cda2fd79fef195698f57394771122ab73cdb6c8fb85370d6f5ba0` |
+
+A separate `HasseEdgeDrainBounds` experiment had no successful
+receipt at cutoff. The trial source was set aside in private scratch
+and the PR keeps the original file. No result from that run is used.
 
 The static plan passed for 896 report modules and three drivers,
 with 4,343 distinct axiom requests, including 1,769 public sample
@@ -905,7 +951,7 @@ only the static check in this run. The complete one-edge bit total
 and continuous physical replay through halt remain open too.
 
 All **59** focused Python tests passed without skips. The 44 phase
-tests took 75.588 seconds and the other 15 took 13.897 seconds.
+tests took 58.175 seconds and the other 15 took 10.062 seconds.
 The time-bound checker verified 94 size bindings and fields and
 50 polynomial differences. The shell syntax check passed. To repeat
 from the report directory with the three native binaries in `$work`,

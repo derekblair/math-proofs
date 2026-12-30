@@ -224,9 +224,9 @@ also verifies the trace with arbitrary unused branch code.
 Native checks cover **93,306,245,964,719,318** distinct positions on empty input.
 The **72,953** [remaining gaps](#individual-coverage-in-tranche-97)
 include 119 later sample interiors and 17 gaps in the final division.
-The [overlapping audits](../../../VERIFY-187.md#tranche-97-verification-totals)
-cover 475 modules, with 369 fresh builds and 106 earlier receipts.
-They include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
+The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
+covers 488 freshly built modules with 3,292 named checks.
+These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 [initial zero words](#the-first-gap-outside-division) and the
 [three-label budget](#literal-replay-budgets).
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
@@ -1176,7 +1176,7 @@ negative count. Only the parent needs the $m$ advances.
 At $n=3$ the [unit calculation](HasseEdgeUnit.lean) gives the whole
 recursive time $U(W)=5688W^2+206049W+839536$ for any retained point.
 The same source calculates the unit part at the three larger widths.
-For $3\le n\le6$ the proposed [price](HasseEdgeRecurrence.lean) is
+For $3\le n\le6$ the [root price](HasseEdgeRecurrence.lean) is
 
 $$
 U(W)+A(W-1,m)+384m(W+1)\,\mathbf{1}_{D(t)<0}.
@@ -1197,7 +1197,7 @@ one level to the next. Each convolution row there converts one more
 unary cell, costing $9W+11$. Preparing the divisor adds one more
 conversion. Across the 168 cells the increment is
 $168\cdot127(9W+11)=192024W+234696$. For $w=W-1$ the
-[proposed total](HasseEdgeLevels.lean) is
+[level sum](HasseEdgeLevels.lean) is
 
 $$A(w,m)=mB(w)+\binom{m}{2}(192024W+234696).$$
 
