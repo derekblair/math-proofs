@@ -133,6 +133,25 @@ struct Search {
     // row outside the classes. Branch on the first such occurrence.
     Bits loops{};
     void colour(Bits pool, int r, int slack) {
+        // Separate out repeatable rows before colouring. Once a row
+        // occurs twice, any third row must hit every independent six
+        // missed by the repeated row. Check this even for a third copy.
+        if (repeat && r<7) {
+            for (int w=0; w<words; ++w)
+                for (Word t=pool[w] & loops[w]; t; t &= t-1) {
+                    int i=64*w+first(t);
+                    enlarged[r] = rows[i];
+                    Bits next = pool;
+                    if (r && enlarged[r-1]==rows[i]) {
+                        for (int j=0; j<words; ++j)
+                            for (Word m=next[j]; m; m &= m-1)
+                                if (independent(full & ~(rows[i] | rows[64*j+first(m)]),6))
+                                    next[j] ^= m & -m;
+                    }
+                    colour(next,r+1,slack+size(rows[i])-7);
+                    pool[w] ^= t & -t;
+                }
+        }
         Bits branch = pool;
         if (r && r<7) {
             for (int w=0; w<words; ++w) branch[w] &= ~loops[w];
@@ -167,7 +186,7 @@ struct Search {
                         next[j] = pool[j] & common[i][j];
                         count += __builtin_popcountll(next[j]);
                     }
-                    if (count+r>=7 || (repeat && count))
+                    if (count+r>=7)
                         colour(next,r+1,left);
                 }
                 pool[w] ^= t & -t;
