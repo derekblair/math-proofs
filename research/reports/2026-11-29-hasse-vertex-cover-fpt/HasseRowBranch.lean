@@ -22,7 +22,7 @@ theorem subtractU_exact {X Y T : Reg} (h : [X,Y,T].Nodup) {x y : ℕ}
     refine (drop_runs Y (S i)).congr ?_ rfl
     simp only [S,Function.update_self,Layout.tail_unary,Function.update_idem,Nat.sub_sub]
   have run := times_runs (I := X) (I' := T) (p := drop Y) (by assumption)
-    (by simp [drop,Flow.Avoids,Code.avoids,*]) (by simp [drop,Flow.Avoids,Code.avoids,*])
+    (by simp [drop,Flow.Avoids,Code.avoids, *]) (by simp [drop,Flow.Avoids,Code.avoids, *])
     x S (fun _ => 1) body
   rw [Finset.sum_const,Finset.card_range,smul_eq_mul,
     show x*(1+1)+1+(x+1) = x*(1+1)+x+2 by omega] at run
@@ -105,7 +105,7 @@ theorem decoded_pc (s : Store Reg) (x : OffsetBelow (Alphabet r) (Fintype.card (
 
 theorem erase_exact {X : Reg} (empty : s X = []) (xs : List Bool) :
     Runs (dropAll X) (s[X ↦ xs]) s (xs.length+1) := by
-  refine (dropAll_eq (A := X) xs (s := s[X ↦ xs]) rfl).congr ?_ rfl
+  refine (dropAll_eq (A := X) xs (s := s[X ↦ xs]) (by simp)).congr ?_ rfl
   rw [Function.update_idem,← empty,Function.update_eq_self]
 
 theorem erase_runs {X : Reg} (empty : s X = []) (xs : List Bool) :
@@ -117,7 +117,7 @@ theorem transfer_exact {X Y : Reg} (ne : [X,Y,tmp].Nodup)
     Runs (moveWord X Y tmp) (s[X ↦ enc W z]) (s[Y ↦ enc W z]) (2*W+2) := by
   have h := ne
   nodup_ne h
-  have tr := moveWord_runs ne (enc W z) (s := s[X ↦ enc W z]) rfl (by simp [*])
+  have tr := moveWord_runs ne (enc W z) (s := s[X ↦ enc W z]) (by simp) (by simp [*])
   rw [enc_length,Function.update_idem,Function.update_of_ne (show Y ≠ X by assumption),
     hy,List.append_nil,← hx,Function.update_eq_self] at tr
   exact tr

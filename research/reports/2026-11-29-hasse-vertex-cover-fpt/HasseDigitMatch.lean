@@ -68,7 +68,7 @@ private theorem sameBit_step (s : Store Reg) (xs ys : List Bool) :
     · subst k; rfl
     by_cases g : k = work 61
     · subst k; rfl
-    simp [pairBits,Function.update_apply,h,g]
+    simp [pairBits,h,g]
   have left : pairBits s xs ys (work 62) = xs := rfl
   have right : (pairBits s xs ys)[work 62 ↦ xs.tail] (work 61) = ys := rfl
   simp only [sameBit,execute,left,right,e]
@@ -77,7 +77,7 @@ private theorem sameBit_step (s : Store Reg) (xs ys : List Bool) :
 /-- The loop continues once per shared bit. Its last comparison pops
 one further bit from each nonempty suffix, even on a mismatch. -/
 def sharedBits : List Bool → List Bool → ℕ
-  | b :: xs, c :: ys => if b = c then sharedBits xs ys + 1 else 0
+  | bit :: xs, other :: ys => if bit = other then sharedBits xs ys + 1 else 0
   | _, _ => 0
 
 def matchBitsTicks (xs ys : List Bool) :=
@@ -89,10 +89,10 @@ theorem matchBitsTicks_le (xs ys : List Bool) :
   have le : sharedBits xs ys ≤ xs.length := by
     induction xs generalizing ys with
     | nil => cases ys <;> simp [sharedBits]
-    | cons b xs ih =>
+    | cons bit xs ih =>
       cases ys with
       | nil => simp [sharedBits]
-      | cons c ys =>
+      | cons other ys =>
         have := ih ys
         rw [sharedBits,List.length_cons]
         split <;> omega
@@ -109,25 +109,25 @@ private theorem matchLoop_exact (s : Store Reg) (xs ys : List Bool) :
   | nil =>
     cases ys with
     | nil => exact ⟨[],[],rfl,rfl,.exit (by simp [sameBit_step])⟩
-    | cons b ys =>
+    | cons bit ys =>
       exact ⟨[],ys,rfl,by simp [sharedBits],.exit (by simp [sameBit_step])⟩
-  | cons b xs ih =>
+  | cons bit xs ih =>
     cases ys with
     | nil =>
       exact ⟨xs,[],by simp [sharedBits],rfl,.exit (by simp [sameBit_step])⟩
-    | cons c ys =>
-      by_cases h : b = c
-      · subst c
+    | cons other ys =>
+      by_cases h : bit = other
+      · subst other
         obtain ⟨us,vs,hu,hv,run⟩ := ih ys
-        have test : execute sameBit (pairBits s (b::xs) (b::ys)) = (some true,pairBits s xs ys) := by
+        have test : execute sameBit (pairBits s (bit::xs) (bit::ys)) = (some true,pairBits s xs ys) := by
           simp [sameBit_step]
-        have eq : decide (b::xs = b::ys) = decide (xs = ys) :=
+        have eq : decide (bit::xs = bit::ys) = decide (xs = ys) :=
           decide_eq_decide.mpr (by simp)
         rw [sharedBits,ite_eq_left rfl,eq,List.length_cons,List.length_cons]
         exact ⟨us,vs,by omega,by omega,(Runs.again test Runs.nop run).congr rfl (by omega)⟩
-      · have test : execute sameBit (pairBits s (b::xs) (c::ys)) =
+      · have test : execute sameBit (pairBits s (bit::xs) (other::ys)) =
             (some false,flag (pairBits s xs ys) false) := by simp [sameBit_step,h]
-        rw [sharedBits,ite_eq_right h,decide_eq_false (by simp [h] : b::xs ≠ c::ys)]
+        rw [sharedBits,ite_eq_right h,decide_eq_false (by simp [h] : bit::xs ≠ other::ys)]
         exact ⟨xs,ys,by simp,by simp,.exit test⟩
 
 theorem matchBits_exact (a0 : s (work 61) = []) (b0 : s (work 62) = [])
@@ -137,12 +137,12 @@ theorem matchBits_exact (a0 : s (work 61) = []) (b0 : s (work 62) = [])
   let v := flag (pairBits s us vs) (decide (xs = ys))
   have first := dropAll_eq (A := work 61) vs (s := v) rfl
   have second := dropAll_eq (A := work 62) us (s := v[work 61 ↦ []]) rfl
-  refine (run.seq (first.seq second)).congr ?_ (by rw [hu,hv] <;> rfl)
-  funext b
-  by_cases ha : b = work 61
-  · subst b; exact a0.symm
-  by_cases hb : b = work 62
-  · subst b; exact b0.symm
+  refine (run.seq (first.seq second)).congr ?_ (by rw [hu,hv]; rfl)
+  funext reg
+  by_cases ha : reg = work 61
+  · subst reg; exact a0.symm
+  by_cases hb : reg = work 62
+  · subst reg; exact b0.symm
   simp [v,flag,pairBits,Function.update_apply,ha,hb]
 
 theorem matchBits_runs (a0 : s (work 61) = []) (b0 : s (work 62) = [])

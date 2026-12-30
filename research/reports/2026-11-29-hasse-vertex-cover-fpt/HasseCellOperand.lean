@@ -93,11 +93,11 @@ theorem extraCell_exact (f : (Alphabet r → ℕ) → Fin M → ℤ) (old : List
   let z := (withRank u i)[work 27 ↦ []][total ↦ enc (w+1) (f x k)]
   have clear := Layout.dropU_exact (A := work 31) (s := z) (a := i) rfl
   refine (copy.seq (move.seq (rd.seq clear))).congr ?_ rfl
-  · funext b
-    by_cases a : b = work 27
-    · subst b; exact cp.idx.symm
-    by_cases hq : b = work 31
-    · subst b; exact cp.rank.symm
+  · funext reg
+    by_cases a : reg = work 27
+    · subst reg; exact cp.idx.symm
+    by_cases hq : reg = work 31
+    · subst reg; exact cp.rank.symm
     simp [z,u,v,withRank,Function.update_apply,a,hq]
 
 theorem extraCell_runs (f : (Alphabet r → ℕ) → Fin M → ℤ) (old : List ℤ)
@@ -125,8 +125,8 @@ theorem borrow_exact {X Y T : Reg} (h : [X,Y,T].Nodup) {x : ℕ}
   rw [reverse_unary,length_unary,show (s[Y ↦ unary y]) T = [] by simp [*],List.append_nil] at first
   let v := s[Y ↦ unary y][X ↦ []][T ↦ unary x]
   have second := moveAll_eq (A := Y) (B := X) (by assumption) (unary y)
-    (s := v) (by simp [v,*])
-  rw [reverse_unary,length_unary,show v X = [] by simp [v,*],List.append_nil] at second
+    (s := v) (by simp [v, *])
+  rw [reverse_unary,length_unary,show v X = [] by simp [v, *],List.append_nil] at second
   refine (first.seq second).congr ?_ rfl
   funext i
   simp only [v,borrowed]
@@ -147,6 +147,7 @@ theorem repay_exact {X T : Reg} (h : X ≠ T) {x : ℕ}
   refine (first.seq second).congr ?_ rfl
   funext i
   simp only [u,borrowed]
+  have rev := h.symm
   chain_at i [X,T]
 
 theorem repay_runs {X T : Reg} (h : X ≠ T) {x : ℕ}
