@@ -33,7 +33,8 @@ theorem scan_script (v : Tree P) (A : ℕ) (a : Frame k P.k) (y : State t) :
     have h := plus_size P Q le_rfl
     have left := hl (push a (by decide : 0 ≤ 1) h.1).1 y
     rw [stay] at left
-    simp only [script,scan_append,left,scan,step,enter a h.2.1,hr,leave,Tree.run]
+    simp only [script,scan_append,left,scan,step,rise_eq a h.2.1,
+      hr (push a (by decide : 1 ≤ 1) h.2.1).1,fall_eq a h.2.1,Tree.run]
     erw [scan_gates A a]
     rfl
   | @minus P l hl =>
