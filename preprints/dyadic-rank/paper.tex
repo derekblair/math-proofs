@@ -23920,4 +23920,495 @@ their allocation. The emission price $\omega$ is a parameter.
 Program construction, wiring, remaining control and movement
 of these objects still leave unrestricted bit time open.
 \endgroup
+\page{Building the paths in the bank}
+\begingroup\normalsize
+Section 509 writes a forest after its shapes have been determined.
+Here we construct each path from the two old child words and the
+identifier being inserted. This also gives the ordered rows a
+place in the image.
+
+\head{Layout.}
+Keep the address width $A$ of Section 509. Write $w=\code{Route.height}(m)$,
+$S=2A+1$, $F(t)=t(2A+1)+A$, and put
+\[
+ J=2F(A)+F(1),\qquad
+ Z=A+1+\max\{1+F(A),F(1)\}.
+\]
+Bit zero is reserved. Each other address in use points to a
+record of two words and a tag. In a trie at positive remaining
+depth the words in a record name children, with tag zero. At
+depth zero an occupied terminal has tag one and two payload
+words. A null pointer needs no record at any depth.
+
+\head{Insertion.}
+Use the low bit of the name first. Read both children, keep the
+sibling, and continue with the selected child and the remaining
+bits. A null parent gives two null children. At depth zero append
+a terminal. On the way back append a fresh parent with the
+saved sibling and the new root in the chosen position.
+Even replacement of an existing value uses a fresh path.
+
+For depth $j$ reserve $j+1$ records and $(j+1)D$ work, where
+\[
+ D=2Z+J+2A+5 .
+\]
+Each internal position pays for two child operations, a write
+and a local allowance $2A+5$. At the bottom $J$ suffices.
+The proof of \code{StoredPath.insert\_spec} keeps a protected
+prefix ending at the old frontier. The recursive call preserves
+the sibling and the two payload arguments. Appending their
+parent preserves both children. This proves the insertion
+identity for any stable payload relation. It also makes every
+old root usable after the update. Section 517 accounts separately
+for a bank that holds the saved siblings.
+\endgroup
+
+\page{One record for each source}
+\begingroup\normalsize
+\head{Two representations of the row.}
+For membership, use a trie of depth $w$ with two zero words
+in each terminal. For enumeration, use a linked list. Each
+list cell has the vertex name, the next absolute pointer and
+tag zero. A present source stores the membership root and
+list head in its terminal. In particular $(0,0,1)$ is a
+present source with empty support. A missing source returns
+$(0,0,0)$ without a terminal load.
+
+\head{Building a directed panel.}
+First form a membership set and list for the target shore.
+For each source scan its prepared neighbor row from the end.
+Test the name against both the target set and the row's current
+membership tree. If allowed and new, insert into the tree and
+prepend a cell to the list. Then insert the two resulting
+pointers in the source trie. The target scan uses the same
+procedure with the first test always true. These operations
+use one append frontier, even for temporary sets.
+
+On an arbitrary row this keeps the last allowed occurrence
+of each distinct name in its original order. The operation on
+a cleaned row gives the sorted support of Section 504. Induction
+over suffixes proves both conclusions needed from a row, namely
+the original membership tree and the original key sequence.
+A source update preserves all the records referenced by its
+payload. The same argument permits repeated source names.
+
+\head{Why the garbage fits.}
+Measure an allocation or work allowance in units of $S$ bits
+and $D$ work. Two probes and the decision fit $2(w+1)$ units.
+An acceptance uses $w+1$ further records for the path and one
+for the link. The total fits the accepted charge $3(w+1)+1$
+of \code{Route.insertKey}. The rejected charge is $2(w+1)+1$.
+A source update including one control step fits $w+2$.
+Thus \code{StoredPath.panel\_spec} bounds the entire allocation
+and charge by the logical panel count in these units. No
+reclamation of obsolete paths is assumed.
+\endgroup
+
+\page{Streaming the two orientations}
+\begingroup\normalsize
+\head{Construction.}
+At each split process the forward and reverse panels before
+either subtree. Push the two resulting roots in that order to
+a second bank. Start the left subtree at the returned pair of
+frontiers and start the right subtree at the pair returned by
+the left. A leaf changes neither bank. This writes one word
+for each directed panel, including a zero for an empty source
+shore.
+
+Let $R=\code{StoredStream.routing}(m,E)$ and let $K$ count
+the directed panels. With depth $d$, we have
+$K+2=2^{d+1}$ and $K\le 4m$. Use the width chosen with
+$\max(2R,8m)$ as in Section 509. The new sufficient capacities,
+in bits, are
+\[
+ \text{data}\quad 1+RS,\qquad
+ \text{roots}\quad 4mA.
+\]
+Both frontiers fit $A$ bits. The data allocation includes the
+linked rows, the target masks and all path copies. For the
+two banks together the setup allowance is
+\[
+ RD+4mF(A).
+\]
+These bounds precede the frame charge of Section 517.
+
+\head{Proof.}
+For induction one may collect a reference list of roots.
+Each entry has a joint tree and list interpretation in the
+final data bank. The parent entries retain this interpretation
+after the two subtrees have been constructed, and the left
+entries retain it after the right subtree. Add the allowances
+of Section 514 over the directed cuts and use the routing
+inequality on cleaned rows. The resulting data window starts
+at bit one. Its unused suffix and bit zero retain their old values.
+
+Pushing the concatenation of two lists has the same effect as
+pushing each one in turn. Thus the streaming construction
+has the same final banks, positions and charges as the reference
+calculation. This is \code{StoredPath.stream\_eq}. The reference
+list is absent from the arguments and return type of the writer.
+\endgroup
+
+\page{Reopening a row without a key table}
+\begingroup\normalsize
+\head{Lookup.}
+Read one path of length $w$, then read the terminal tag and
+the two fields, allowing null returns for all three.
+The source query costs at most $(w+3)Z$. Testing an ordered
+pair adds at most $(w+1)Z$ for the second trie. For a list
+of length $k$, after the source query the exact read fee is
+\[
+ kH_1+(A+1),\qquad H_1=2(A+1+F(A)).
+\]
+Each link pays for a null test and branch, two addressed
+fields and the vertex range test allowance. The null link
+pays only for the first test and branch. Fuel $m+1$ suffices
+by distinctness. In particular the fee for a short row does
+not include a scan to the fuel limit.
+
+\head{Each batch.}
+Set $H_2=(w+3)Z+H_1$. The whole read costs at most
+$(k+1)H_2$. Sum over the actual candidates, including empty
+rows. The multiplier of $H_2$ is the count of terminated
+cells already bounded by the slot count in Section 504.
+The slot count is at most the field scan fee.
+Thus \code{StoredPath.priced\_spec} replaces $U$ by
+$U+H_2$ in the packet supplier. This includes repeated
+openings, including the final replay.
+
+\head{Consumption order.}
+At each split pop exactly two root words, charging one ripple
+advance per word. Construct views from those roots and the
+shared data bank. Each view returns precisely the three logical
+operations, even on a name outside the source shore. The
+left child returns the cursor for the right child. Induction
+splits the unread interval at their common boundary.
+By \code{StoredPath.compile\_eq} the final cursor, field net,
+workspace and logical charge agree with this traversal.
+The compiler needs no table of decoded views. The lifetime
+of individual views captured by expressions still matters.
+\endgroup
+
+\page{Where to keep the sibling}
+\begingroup\normalsize
+\head{Two passes.}
+Section 513 describes insertion by recursion. Each suspended
+call needs enough information to reassemble the parent. Use
+a separate bank with the same record format as the heap.
+Start with top zero and free position one. On the way down
+write the old top, the sibling and the side bit, then set
+the top to the old free position. At depth zero append the
+new terminal in the heap. On the way up, read a frame,
+append the indicated parent and restore the two stack pointers
+from the predecessor field and the frame's address.
+
+\head{Accounting.}
+For a descent of $j$ levels reserve $1+jS$ bits. The extra fee
+is exactly
+\[
+ j(2J+1).
+\]
+A push and the three field reads cost $J$ each. A pop
+also pays one for the branch. The heap pays the two child
+fees immediately on descent. Moving those charges forward
+commutes with every subsequent insertion and parent write,
+so a frame needs no price field.
+
+\head{Restoration.}
+Suppose the top is strictly below the free position and
+the exclusive end of the proposed stack extension fits the
+bank and is below $2^A$. A push establishes these hypotheses
+for one fewer level. All deeper pushes preserve the new
+frame, so its three fields read back exactly. Applying
+the induction hypothesis first and then popping gives
+the required join and restores both pointers. This proves
+\code{StoredStack.run\_spec} and \code{StoredStack.restored}
+for an initially empty stack. The new root, heap contents,
+frontier and heap fee agree with recursive insertion.
+Bit zero and the suffix from $1+jS$ are unchanged.
+The interior can contain arbitrary old frames after a return.
+\endgroup
+
+\page{Reusing the frame bank for packets}
+\begingroup\normalsize
+\head{Paying for the whole construction.}
+Let $c$ be the accumulated frame fee and $f$ the heap fee.
+For a transition from state $0$ to state $1$ maintain
+\[
+ c_1+2f_0\le c_0+2f_1.
+\]
+Each internal level contributes $2J+1$ to the left increment.
+The parent write and its local allowance put at least this
+much in twice the heap increment. A terminal needs no frame.
+Other heap operations only increase the right allowance.
+The inequality composes by addition and cancellation of
+the middle terms.
+
+Carry this invariant through a rejected or accepted key,
+the end of a row, the source update and the two orientations
+at each split. The two subtrees then compose in sequence.
+The final extra fee is at most $2RD$, since both counters
+start at zero. In particular the three setup allowances for
+heap, frames and root writes sum to at most $3RD+4mF(A)$.
+
+\head{One lifetime ends before the next begins.}
+The insertion depth is $w\le R$ so the address proof for
+the heap also covers the stack. The packet supplier of
+Section 504 accepts a bank of arbitrary contents. Its
+first use follows the last insertion. Thus a single
+temporary bank of size
+\[
+ \max\{1+wS,\ (3E+m+1)\beta(m)\}
+\]
+suffices for these two uses. The two directory banks remain
+separate and survive all requests.
+
+In \code{StoredThread.generate\_spec} the reference plan
+receives the actual returned bank. All its fields then
+agree, including the prime-dependent computation.
+This equality avoids assuming that an old frame is zero
+or that a later read of unused space is harmless.
+\endgroup
+
+\page{Writing the source without a tally pass}
+\begingroup\normalsize
+\head{An exclusive cursor.}
+Let $L$ be the uniform gate bound of Section 507. Give the
+source writer a $\beta(L+1)$-bit cursor initially zero.
+For a program with scratch parameter $k$ put
+$a=\lceil\log_2|\code{Reg}(n,p,k)|\rceil$, $u=3+3a$.
+Use source address width $A_s=\beta(\code{capacity}(n,p,L))$
+from \code{StoredSource}. Each instruction writes one $u$-bit
+record at the current index and advances by one. Emit a single
+stop at the end, advancing once more. The returned cursor
+supplies the playback length.
+
+A literal uses one destination computation with the same
+word in three fields. Addition and multiplication use three
+label computations each. For $\ell$ instructions with $c$
+literals, put $\lambda=3\ell-2c$. With $W$ the source
+\code{writeFee} and $Y$ the register \code{labelFee}, the
+exact fee in \code{StoredSink.prepare\_eq} is
+\[
+ (\ell+1)W(A_s,L+1,u)+\lambda Y(n,p,k).
+\]
+The proof compares two cursors of possibly different widths.
+Equality of their values implies equality of the edited
+intervals. Both advances fit through the final stop.
+Under $\ell\le L$ and $k+1\le L$, the charge fits
+$\code{StoredPhysical.save}(n,p,L)$. The untouched suffix
+starts at bit $(\ell+1)u$ even in a larger bank.
+
+\head{What changes.}
+Holding the program generator fixed, the workspace and reply
+function agree with the counted version. At the same uniform
+write allowance the tally term disappears, saving
+$\code{requests}(B)L\beta(L+1)$ in the bound.
+The new cursor may be wider on short programs.
+There is no corresponding pointwise speed comparison.
+\endgroup
+
+\page{Closing one writer around the computation}
+\begingroup\normalsize
+\head{A compositional interface.}
+A producer for symbolic code $P$ acts on the current bank,
+position and fee, given any final naming of the registers.
+It must give exactly the state obtained by sending the
+renamed $P$ without a stop. This specification allows an
+empty producer, a single instruction followed by another
+producer, and sequential composition by passing on the state.
+A relocation composes its name map with the final naming.
+The proof uses composition on all gate inputs as well as
+the destination.
+
+\head{Inside the field calculation.}
+Apply the interface recursively to formulas and to tables
+in output order. Serial composition, parallel composition
+and binding a table to a subsequent calculation all admit
+the same construction. For example, the second part of a
+binding has access to both the old input and the first
+part's output. Its producer uses the corresponding two
+cases of the input map.
+
+The routed compiler returns the chosen net together with
+a producer for it. Each rectangle uses its measured branch.
+Thus the program and producer agree even if two primes
+choose different computations for the same panel.
+
+\head{Outside the field calculation.}
+Initialize the auxiliary registers for a padded call, route
+the body through the call ports and emit the return copy.
+Sums place the two computations in their prescribed ranges
+and append the combining gate. Signs and the recursive
+collision sum are handled by the same interface.
+Only the enclosing writer sends a stop.
+
+By \code{StoredSink.Driver.close\_eq} this gives the state
+of Section 519. The proof still uses symbolic programs as
+indices and reference values. It gives neither a space bound
+for all live producers nor a bit charge for constructing
+all their arguments.
+\endgroup
+
+\page{Counting the collision maps}
+\begingroup\normalsize
+\head{Which occurrences move.}
+Name substitution preserves the count $\lambda$ of Section 519.
+For a padded call count $\lambda$ of its body plus one for
+the port used to copy the result. This fits the label count
+of the initialized call. At a sum count the two previous
+totals and each operand's labels once more. At a sign change
+add the one operand's labels. Include a map even if its
+scratch shift is zero.
+
+If each subtotal is at most $s$ times its label count, a
+sum or sign change raises the common multiplier to at most
+$s+1$. Accumulating a list costs at most one such layer per
+entry. The collision recursion of \code{StoredSink.Links}
+therefore has a bound
+\[
+ H(0)=1,\quad H(j+1)=H(j)+j+2,\qquad
+ 2H(p)=(p+1)(p+2).
+\]
+Each repeated call contributes afresh. The total number of
+these map applications is at most $3LH(p)$.
+
+\head{Local arithmetic.}
+A shift by zero or one leaves an input alone. For a scratch
+index, add the shift as an initial carry and retain the
+final carry. Containment of the two intervals in a sum, or
+of the single interval under a sign, rules out reduction
+modulo the larger size. Including the tag test costs at most
+$\lceil\log_2 L\rceil+1$, even for a one-slot source.
+The existing call target calculation gives the other term in
+\[
+ \rho=\max\{\lceil\log_2 L\rceil+1,\,
+ 2\,\code{StoredPhysical.label}(m,p,L)\}.
+\]
+Thus reserve $3LH(p)\rho$ in addition to the source writer.
+This covers the indicated local shifts and port arithmetic.
+It leaves open the cost of supplying the maps, finding their
+arguments and traversing the compiler structures.
+\endgroup
+
+\page{A signed run with the frame charge}
+\begingroup\normalsize
+Keep the inputs of Section 503 and the quantities $Q,B,b,C,L$
+of Section 507. Use the capacities of Sections 515 and 518
+and the other input, execution and output capacities as in
+\code{StoredThread.run\_spec}.
+
+\head{At each prime.}
+Write $F'$ for the factor $F$ in Section 506 with $U+H_2$
+in place of $U$. The source test costs at most $3(w+1)Z$,
+the pair test at most $6(w+1)Z$. These are covered by
+scaling the old path units by $3Z$. Use $3Z+1$ on the entire
+working allowance, including unrelated work. With $F_A$
+as in Section 509 put
+\[
+ \begin{aligned}
+ G_*={}&4QF'(3Z+1)+4mF_A(A)\\
+       &+\code{StoredNet.relocation}(n,p,b,Q)+3LH(p)\rho .
+ \end{aligned}
+\]
+The root term allows a fresh traversal. The relocation term
+retains the earlier schedule price. The last argument of
+\code{StoredPhysical.charge} is now
+$\code{StoredPhysical.save}(n,p,L)+G_*$.
+There is no free per-instruction price in this expression.
+
+\head{Once per run.}
+Add the two input writes and the raw read of Section 503.
+For preparation and the directory add
+\[
+ 2\,\code{MomentTwin.transposePrice}(m,E,\beta(m))+3RD+4mF_A(A)
+\]
+with $D$ from Section 513. For returned fee $\tau$,
+\[
+ \tau+\code{StoredPhysical.paid}(n,p,B)
+ \le \code{StoredThread.charge}(n,e,h,p,r,M,j,l,i).
+\]
+Apply the plan identity of Section 518 to the signed run of
+\code{StoredPath.run\_spec}. The replies and output protection
+are exactly those of Section 510. This estimate covers the
+stated schedule. Section 524 lists costs still to be proved.
+\endgroup
+
+\page{Checking old paths after new writes}
+\begingroup\normalsize
+\head{Directory check.}
+The finite model in \code{check\_cut\_bank\_paths.py}
+keeps a record of each replacement. After construction it
+checks the old and new paths in the final heap. It also
+checks the saved siblings, the two restored stack pointers
+and the untouched exterior bits after each insertion.
+It uses the larger capacities of Section 509 and collects
+the roots before writing and reopening them.
+
+On 689 rectangles the model made 22,252 pair tests and
+found 289 present empty rows. It tried 56 orders on 28 hosts.
+Nine further panels with repeated names gave 3,515 duplicate
+events. These tests check the last-occurrence rule against
+a separate list calculation. Including the signed example
+below there were 33,608 frame pushes and as many pops.
+
+\head{An audit by hand.}
+In the example of Section 511, $A=34$, $w=4$ and $S=69$.
+There were 127 accepted names including the target masks,
+and 64 source updates. Thus the number of heap records is
+\[
+ 127(5+1)+64\cdot5=1082.
+\]
+The 191 paths used $764$ frames in all and only $277$
+stack bits at a time. With $F_A(A)=2380$ and $F_A(1)=103$
+we obtain $J=4863$. The frame fee is $764\cdot9727=7{,}431{,}428$.
+The measured heap fee was $8{,}910{,}689$. Each of the
+17 rounds read the 30 roots for $71{,}400$ units.
+
+All 40 pinned responses agreed with direct enumeration
+on 1,848 injections, giving total $-38$. The model stages
+packets separately. It keeps the test emitter of Section 511,
+which shares expressions and folds constants. It checks the
+directory inside that run. The next check isolates the writer.
+\endgroup
+
+\page{Checking the source image and its use}
+\begingroup\normalsize
+\head{Two ways to write.}
+The model in \code{check\_cut\_bank\_sink.py} compares the
+streaming image with the exact-length writer on the same
+dirty bits. It splits the stream at every possible boundary
+for lengths through two and at a sampled boundary otherwise.
+It checks the position and untouched suffix before resuming.
+Closing once must give the same image, stop, cursor and fee
+as writing without a split.
+
+The short census contains 4,571 programs over one to three
+registers, each tested with two capacities. There are also
+176 boundary cases and 80 direct table constructions.
+The latter send 535 formulas in 320 tables through parallel
+composition, binding and a final table. The comparison uses
+the materialized code. All 9,398 runs passed, including
+4,719 with a wider cursor and 4,598 filling the record limit.
+The test made 27,523 comparisons at split points.
+
+\head{Counts.}
+The 25,960 gates required 66,078 label computations,
+saving 11,802 by reusing literal destinations. The measured
+fee was 12,559,269 against an allowance of 43,595,845.
+Playback at 2 and 17 gave 18,796 comparisons with forward
+Jacobian calculations. The source reads cost 20,856,968.
+This check does not exercise the whole collision recursion.
+
+\head{Remaining question.}
+The signed estimate starts with input values and an order.
+A full bit bound must cover access to those inputs, the
+preparation and traversal of lists and sets, the remaining
+temporary vectors and expressions, field wiring and map
+construction, and allocation and control throughout.
+In particular a symbolic producer can retain inputs long
+after the root cursor has advanced. A bound on the emitted
+records alone does not price those lifetimes.
+Unrestricted bit time from the original lists remains open.
+\endgroup
 \end{document}
