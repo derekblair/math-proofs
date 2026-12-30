@@ -37,7 +37,8 @@ theorem geometric_eq (w B k : ℕ) (f : ℕ → ℤ) (hw : 0 < w)
       sub_ne_zero.mpr (one_lt_pow₀ (by decide : (1 : ℤ) < 2) hw.ne').ne'
     have top : (((1 : ℕ) <<< (w*B) : ℕ) : ℤ) = ((2 : ℤ)^w)^B := by
       rw [Nat.shiftLeft_eq, one_mul, ← pow_mul]
-      push_cast <;> rfl
+      push_cast
+      rfl
     rw [geometric, ih (fun i => f (i+1) - f i) stop, top]
     simp only [pow_mul]
     rw [telescope, Int.mul_ediv_cancel _ ne]

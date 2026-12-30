@@ -7,6 +7,7 @@ Thus the 65,536 mask prices need only two column totals at each size. -/
 namespace HasseCounting.Stack.Minor.Fixed
 open Odometer
 set_option maxHeartbeats 1800000
+set_option maxRecDepth 8000
 
 def columnFee (u : List ℕ) :=
   let ps := picks u 0 10
@@ -84,6 +85,7 @@ theorem grouped_price (W : ℕ) :
       Finset.card_range, smul_eq_mul, ← Finset.sum_mul, size, address, fees, rates, Nat.add_assoc]
   rw [minorsFixed, sweep_price]
   simp only [one]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, grouped (fees W) (rates W)] <;> rfl
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, grouped (fees W) (rates W)]
+  rfl
 
 end HasseCounting.Stack.Minor.Fixed

@@ -12,7 +12,8 @@ theorem one_bit : ones 1 = 1 := by
   have digits : Nat.digits 2 1 = [1] := by
     exact Nat.digits_add 2 (by decide) _ _ (by decide : 1 < 2)
       (by decide : 1 ≠ 0 ∨ (0 : ℕ) ≠ 0)
-  rw [ones, encodeCount, digits] <;> rfl
+  rw [ones, encodeCount, digits]
+  rfl
 
 theorem split_bits (x w : ℕ) :
     ones x = ones (x % 2^w) + ones (x / 2^w) := by

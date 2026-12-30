@@ -48,7 +48,8 @@ private theorem pack_sum (w B : ℕ) (f : ℕ → ℕ) :
   | succ B ih =>
     rw [List.range_succ,List.map_append,List.map_singleton,pack_snoc,List.length_map,
       List.length_range,Finset.sum_range_succ,Nat.cast_add,ih]
-    push_cast <;> rfl
+    push_cast
+    rfl
 
 theorem expanded_ones (d : ℕ) (p : ℕ → ℤ) (w B : ℕ) (x : ℤ)
     (fit : ∀ i < B, 0 ≤ poly d p (x+i) ∧ poly d p (x+i) < 2^w) :
@@ -65,7 +66,8 @@ theorem expanded_ones (d : ℕ) (p : ℕ → ℤ) (w B : ℕ) (x : ℤ)
     obtain ⟨lo,up⟩ := fit i (List.mem_range.mp hi)
     have h : (f i : ℤ) < (2 : ℤ)^w := (Int.toNat_of_nonneg lo).trans_lt up
     exact_mod_cast h
-  rw [eq,Int.toNat_natCast,ones_pack w _ fields,List.map_map,sum_range_list] <;> rfl
+  rw [eq,Int.toNat_natCast,ones_pack w _ fields,List.map_map,sum_range_list]
+  rfl
 
 private theorem vanish (x s : ℤ) (j k : ℕ) (small : k < j) (a : ℕ) :
     difference j (fun b => (x + s*(b : ℤ))^k) a = 0 := by
@@ -73,7 +75,7 @@ private theorem vanish (x s : ℤ) (j k : ℕ) (small : k < j) (a : ℕ) :
   | zero => omega
   | succ j ih =>
     have shift : (fun b : ℕ => (x + s*((b+1 : ℕ) : ℤ))^k - (x+s*(b : ℤ))^k) =
-        fun b => ∑ i ∈ Finset.range k,
+        fun b : ℕ => ∑ i ∈ Finset.range k,
           (s^(k-i) * (k.choose i : ℤ)) * (x+s*(b : ℤ))^i := by
       funext b
       rw [show x + s*((b+1 : ℕ) : ℤ) = (x+s*(b : ℤ))+s by push_cast; ring,
@@ -98,7 +100,7 @@ theorem poly_vanish (d : ℕ) (p : ℕ → ℤ) (x s : ℤ) (j : ℕ) (large : d
 
 private theorem beyond (d : ℕ) (p : ℕ → ℤ) (w B : ℕ) (x : ℤ)
     (j : ℕ) (large : d < j) (a : ℕ) : difference j (valueAt d p w B x) a = 0 := by
-  have eq : valueAt d p w B x = fun b =>
+  have eq : valueAt d p w B x = fun b : ℕ =>
       ∑ i ∈ Finset.range B, (2 : ℤ)^(w*i) * poly d p ((x+i) + B*(b : ℤ)) := by
     funext b
     rw [valueAt,expanded_eq]
@@ -181,6 +183,7 @@ theorem inspections_eq (d : ℕ) (p : ℕ → ℤ) (w B : ℕ) (x : ℤ) (n W e 
     obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hy
     exact (ok i (List.mem_range.mp hi)).2.2
   rw [inspection_packed W pairs singles e w B (f a) ok,ones_pack _ _ width,
-    List.map_map,sum_range_list] <;> rfl
+    List.map_map,sum_range_list]
+  rfl
 
 end HasseCounting.Stack.Minor.Packing
