@@ -866,6 +866,7 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 #print axioms SixCycle.runs_extract
 #print axioms SixCycle.runs_feedback_of_order
 
+set_option synthInstance.maxSize 1024 in
 #eval show IO Unit from do
   let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
   let w : Binary.Matrix := [[[],[true],[false,true]]]
@@ -7610,6 +7611,8 @@ example (i : K) (ys : List (K × V)) (all : ∀ x, x ∈ ys) :
       (Weighted.table ys (fun _ => 0) (Weighted.Blocks.line i ys)).card :=
   Weighted.Blocks.lower all _ i
 
+open scoped HasseJump.Clique.Verifier.Weighted in
+set_option synthInstance.maxSize 1024 in
 #eval show IO Unit from do
   let l : Term (Fin 3) (Fin 2) := .fork (.leaf 0 0) (.leaf 1 0)
   let r : Term (Fin 3) (Fin 2) := .leaf 2 1
@@ -7628,7 +7631,7 @@ example (i : K) (ys : List (K × V)) (all : ∀ x, x ∈ ys) :
   unless kept true 0 == none && kept false 1 == none do
     throw (IO.userError "paired endpoints still exposed")
   let key := (Weighted.start (Fin 3) (Fin 2)).1
-  let rows := Weighted.prune {(key,2),(key,5),(key,0)}
+  let rows := Weighted.prune {(key,(2 : ℕ)),(key,(5 : ℕ)),(key,(0 : ℕ))}
   unless rows.card == 1 && decide ((key,5) ∈ rows) do
     throw (IO.userError "pruning should keep the maximum")
 
@@ -11502,6 +11505,8 @@ end AssemblyAudit
 #print axioms HasseJump.Clique.Active.Interval.count_same
 #check HasseJump.Clique.Active.Interval.index_same
 #print axioms HasseJump.Clique.Active.Interval.index_same
+#check HasseJump.Clique.Active.Interval.packet_tests
+#print axioms HasseJump.Clique.Active.Interval.packet_tests
 #check HasseJump.Clique.Active.Interval.ask_same
 #print axioms HasseJump.Clique.Active.Interval.ask_same
 #check HasseJump.Clique.Active.Interval.member_same
@@ -13954,13 +13959,18 @@ example (n : ℕ) (d : Bool) :
       Search.Saturated.Numeric.trial true PosetCode.empty 2 == [[(0,0,0),(4,1,0),(4,0,1)]] do
     throw (IO.userError "shared colours or empty rectangles")
 
+-- Check the quotient obstruction in the kernel. Recomputing its
+-- representatives inside every adjacency test is expensive in the interpreter.
+example : Search.Woods.eligible (Search.Saturated.Pentagon.tail 2) = false :=
+  Search.Saturated.Pentagon.cyclic 2
+
 #eval show IO Unit from do
   let p := Search.Parts.chain 3
   let q := Search.Saturated.Pentagon.tail 2
   unless Search.Saturated.Pentagon.base.nodes == 15 &&
       Search.legal Search.Saturated.Pentagon.base && Search.Woods.passes (Search.Parts.chain 0) &&
       Search.Woods.order p == [0,1,2] && (Search.Woods.raw p).2.2.length == 13 &&
-      !Search.Woods.eligible q && Search.Woods.order q == [6,5] &&
+      !Search.Woods.passes q && Search.Woods.order q == [6,5] &&
       (Search.Profiles.quotient q).code.N == 7 && Search.Band.spread q == 3 do
     throw (IO.userError "peeling, reconstruction or pentagon obstruction")
 
@@ -14362,6 +14372,54 @@ example (M : CostModel) (d : Bool) (F : Poset → Prop)
       (fun p => t p + csize (Search.Cuts.Local.bounds d p)) :=
   Search.Cuts.Local.by_palette M ((Search.Cuts.Local.writer_iff d F).mp h)
 
+/- Both induced orders close over a list. Share that list between matrix lookups
+   in the interpreter, so that a single bit does not rerun the component search
+   and the profile search. The two changes of evaluation order are definitional. -/
+namespace ComponentAudit
+open HasseJump.Clique.Search Frontier.Exact.Blocks
+
+@[noinline] private def induced (p : Poset) (xs : List ℕ)
+    (h : ∀ i : Fin xs.length, xs.getD i.val 0 < p.code.N) : PosetCode :=
+  ⟨xs.length,fun i j => p.code.lt ⟨xs.getD i.val 0,h i⟩ ⟨xs.getD j.val 0,h j⟩⟩
+
+private def part (p : Poset) (i : ℕ) : Poset :=
+  ⟨induced p (members p i) (fun x => (Parts.name p i x).isLt), (Parts.part p i).isPoset⟩
+
+private def quotient (p : Poset) : Poset :=
+  ⟨induced p (Profiles.roots p) (fun x => (Profiles.embed p x).isLt),
+    (Profiles.quotient p).isPoset⟩
+
+private def coarse (d : Bool) (p : Poset) :=
+  Cuts.Local.span ((List.range p.code.N).map fun i => Cuts.Numeric.endpoints d (quotient (part p i)))
+
+private def size (p : Poset) :=
+  maxList ((List.range p.code.N).map fun i => (quotient (part p i)).code.N)
+
+private def masks (p : Poset) := Cuts.Numeric.bank (size p)
+
+private def test (L e : ℕ) (p : Poset) :=
+  let r := size p
+  decide (1 ≤ Frontier.Exact.District.shrink
+    (Frontier.Exact.District.shrink (Two.reserve L e p) (r+2) r) 2 ((r+1)*(r+1)))
+
+private def band (p : Poset) := Band.spread (quotient p)
+
+private def sweep (p : Poset) := Profiles.inflate p (Band.script (quotient p))
+
+private def discover (L e : ℕ) (d : Bool) (p : Poset) :=
+  bif test L e p then Parts.assemble d (Two.input L e p) else sweep p
+
+example : @part = @Parts.part := rfl
+example : @quotient = @Profiles.quotient := rfl
+example : @coarse = @Cuts.Local.coarse := rfl
+example : @masks = @Cuts.Local.masks := rfl
+example : @test = @Two.test := rfl
+example : @band = @Band.band := rfl
+example : @sweep = @Band.discover := rfl
+example : @discover = @Two.discover := rfl
+
+end ComponentAudit
+
 private def cutChain : Poset :=
   ⟨⟨3,fun i j => decide (i < j)⟩,by
     show IsStrictOrder (Fin 3) (fun i j => decide (i < j) = true)
@@ -14374,8 +14432,8 @@ private def cutChain : Poset :=
   unless Search.Cuts.Numeric.endpoints true e == (1,1) &&
       Search.Cuts.Numeric.endpoints true p == (2,3) &&
       Search.Cuts.Numeric.endpoints false p == (1,2) &&
-      Search.Cuts.Local.coarse true p == (2,3) &&
-      (Search.Cuts.Local.masks p).length == 27 &&
+      ComponentAudit.coarse true p == (2,3) &&
+      (ComponentAudit.masks p).length == 27 &&
       !Search.Cuts.Numeric.probe true p 2 2 &&
       Search.Cuts.Numeric.probe true p 2 3 &&
       Search.Cuts.Numeric.probe false p 1 2 do
@@ -14454,9 +14512,11 @@ example (M : CostModel) (d : Bool) : PTS M (Two.discover 4 0 d) := Two.pts_disco
 
 #eval show IO Unit from do
   let y := Parts.chain 5
-  unless Band.band chainOrder == 1 && (Band.discover chainOrder).2.2.length == 16 &&
-      Two.test 4 0 chainOrder && !(Two.test 4 0 y) && Two.test 4 6 y &&
-      (Two.discover 4 0 false y).1 == 3 do
+  unless ComponentAudit.band chainOrder == 1 &&
+      (ComponentAudit.sweep chainOrder).2.2.length == 16 &&
+      ComponentAudit.test 4 0 chainOrder && !(ComponentAudit.test 4 0 y) &&
+      ComponentAudit.test 4 6 y &&
+      (ComponentAudit.discover 4 0 false y).1 == 3 do
     throw (IO.userError "representative sweep, cutoff or fallback")
 
 end SweepAudit
@@ -15826,7 +15886,8 @@ example (M : CostModel) (h : FPTComputable M AnchorOrder.fours AnchorOrder.count
   let odd : PosetCode := ⟨1,fun _ _ => false⟩
   let empty : PosetCode := ⟨0,fun _ _ => false⟩
   unless PairProjection.test chain && !(PairProjection.bit chain 0 2) &&
-      (PairProjection.code chain).lt (0 : Fin 3) (2 : Fin 3) &&
+      (PairProjection.code chain).N == 3 &&
+      HasseJump.entry (HasseTreedepth.Param.rowsOf (PairProjection.code chain).lt) 0 2 &&
       !PairProjection.test cycle && !PairProjection.test odd && PairProjection.test empty &&
       PairProjection.owners [2,0,3,5,4] == [0,1,2] do
     throw (IO.userError "pair projection, strict closure or deletion owners")
@@ -16807,6 +16868,12 @@ end IntrinsicAudit
 #print axioms HasseJump.Clique.Search.LocalSupports.charge
 #check HasseJump.Clique.Search.LocalSupports.adaptive_time
 #print axioms HasseJump.Clique.Search.LocalSupports.adaptive_time
+#check HasseJump.Clique.Search.LocalSupports.cap
+#print axioms HasseJump.Clique.Search.LocalSupports.cap
+#check HasseJump.Clique.Search.LocalSupports.capped_tapes
+#print axioms HasseJump.Clique.Search.LocalSupports.capped_tapes
+#check HasseJump.Clique.Search.LocalSupports.capped_orders
+#print axioms HasseJump.Clique.Search.LocalSupports.capped_orders
 #check HasseJump.Clique.Search.LocalSupports.optimal_tapes
 #print axioms HasseJump.Clique.Search.LocalSupports.optimal_tapes
 #check HasseJump.Clique.Search.LocalSupports.optimal_orders
@@ -16980,6 +17047,10 @@ end LocalSupportAudit
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.joint_time
 #check HasseJump.Frontier.Exact.Incidence.Coded.Writer.fpt_joint
 #print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.fpt_joint
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.decision
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.decision
+#check HasseJump.Frontier.Exact.Incidence.Coded.Writer.from_decision
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Writer.from_decision
 
 #check HasseJump.Clique.Search.LocalSupports.rows
 #print axioms HasseJump.Clique.Search.LocalSupports.rows
