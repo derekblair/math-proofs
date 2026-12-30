@@ -49,7 +49,8 @@ counts only observed positions and lists the remaining gaps.
 * The [64 certificate groups](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePositiveTotal.lean)
   feed `positive_bits`, then [`edge_tail_exact` and `edge_grids_exact`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeExact.lean).
   That complete Lean reduction is **open**. The [scalar computation](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_scalar.py)
-  checks numerical values separately.
+  matched [all 159,520 distinct slices](../../VERIFY-187.md#direct-signed-inspection-count)
+  and all four grid predictions numerically.
 
 The [audit plan](../../VERIFY-187.md#two-stages-of-the-declaration-audit)
 shows how to check 830 modules before the long reductions and all

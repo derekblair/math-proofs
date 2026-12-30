@@ -19,7 +19,9 @@ include 119 later sample interiors and 17 gaps in the final division.
 **94,878,811,392,012,489** positions with **72,952 gaps**. The [combined audit](#tranche-97-verification-totals)
 covers 488 freshly built modules with only the standard axioms.
 The [degree-six computation](#the-last-degree-six-job)
-proves one subtotal of 6,150,368,727 set bits. For one edge on
+proves one subtotal of 6,150,368,727 set bits. The [direct scalar count](#direct-signed-inspection-count)
+matched all **37,278,589,560,845** positive tail bits numerically.
+The full Lean reduction remains open. For one edge on
 three labels, the [first sufficient power of two](#three-label-threshold)
 is $2^{2472}$ for both machines.
 
@@ -491,6 +493,115 @@ version query.
 
 ```bash
 python3 -B check_clock_queue.py "$work/queue" --compiler "$compiler" --packages "$packages"
+```
+
+### Direct signed inspection count
+
+**Numerically checked, Lean reduction open.** The
+[Python driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_scalar.py)
+recovered each oriented minor from its values at $0,\ldots,6$ and
+compared the result with its determinant at $60{,}555{,}268$. At
+most six columns are affine, so seven values suffice. The 26,025
+visits give 16,682 different signed polynomials. We retained their
+multiplicities and counted the two signs separately.
+
+For $t=2,\ldots,60{,}555{,}268$ the [scalar loop](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_scalar.c)
+counts one value at a time, then advances the differences in ascending
+order. For a $b$-bit signed word the loop counts all $b$ bits, adds
+$321-b$ if the sign is negative and charges two for zero. Here
+$b\in\{64,128,192,256\}$. Evaluating the polynomial with absolute
+coefficients at the right endpoint bounds the value strictly below
+$2^{b-1}$ in magnitude. The differences can be taken modulo $2^b$
+because each update is an addition. At every stop Python evaluated
+the entire difference table anew and compared every limb.
+
+The run used eight workers, Python 3.12.3 and GCC 13.3.0. It returned
+zero after 1,628.89 seconds, with peak RSS 103,328 KiB. It evaluated
+1,010,182,964,094 polynomial and point pairs representing
+1,575,950,823,675 visits. The sum was computed before looking up
+the proposed slice values.
+
+| Contribution | Count |
+| --- | ---: |
+| Affine and constant visits | 2,961,841,881,949 |
+| Nonlinear visits $R$ | 186,901,709,434,827 |
+| All 321-bit inspections $S$ | **189,863,551,316,776** |
+| Positive unpaired tails $Q$ included in $R$ | **37,278,589,560,845** |
+
+After cancellation and normalization the same computation matched
+all 159,520 distinct slices of 9,970 jobs. With multiplicity there
+are 161,712 slices of 10,107 jobs. It reproduced all 64
+[certificate group sources](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_certificates.py)
+and the [joining source](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePositiveTotal.lean)
+byte for byte. No packed polynomial fields or parity recursion were
+used to obtain the direct sum. This comparison neither compiles
+the sources nor proves the proposed controller times.
+
+| Scalar evidence | SHA-256 |
+| --- | --- |
+| Signed rows in coefficient order, including multiplicities and slices | `5455897f5b33b68428cb475058f1e4641093b1692fc567d80dd3274d4cf26ea7` |
+| Native library | `412d2e120d532301eea796971df9e0c9c54a0c366142e1751ade9a761832f00a` |
+| Run log including timings | `3661266ab16f1f23013f887fcd4d4bdba548abb34af51293e3ca1411ed8e66c0` |
+
+Use the report directory on a host with POPCNT. The row digest is
+independent of worker completion order.
+
+```bash
+set -euo pipefail
+cc -O3 -mpopcnt -fPIC -shared -std=c11 -Wall -Wextra -Werror \
+  check_edge_scalar.c -o "$work/scalar.so"
+nice -n 10 python3 -Bu check_edge_scalar.py "$work/scalar.so" \
+  --workers 8 --full > "$work/scalar.log"
+```
+
+### Four grid prices from the signed count
+
+At 21, every forward difference through the degree has the sign
+of the leading coefficient. Addition preserves this condition, so
+there are 7,926 negative words per point from 21 onwards. The first
+20 points add 1,075 negatives beyond that rate. Adding the first
+point and up to three extra points to $S$, widening each negative
+word and adding the [fixed cost](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_grid_growth.py)
+gave these numerical matches to [the proposed grid clocks](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeExact.lean).
+
+| Labels | Inspections at actual width | Grid transitions |
+| ---: | ---: | ---: |
+| 3 | 319706316430859650156 | 710165170465262000532056530098754 |
+| 4 | 319706326990010300323 | 710165205647893852300841982062874 |
+| 5 | 319706337549161104112 | 710165240830526866069319012620044 |
+| 6 | 319706348108312103984 | 710165276013161041837506810872637 |
+
+```bash
+python3 -B - "$work/scalar.log" <<'PY'
+import json, re, sys
+from pathlib import Path
+from check_edge_scalar import END, polynomials, differences, at, cost
+from check_grid_growth import dimensions, fixed
+text = Path(sys.argv[1]).read_text()
+assert text.splitlines()[-1] == "Scalar rows SHA-256 5455897f5b33b68428cb475058f1e4641093b1692fc567d80dd3274d4cf26ea7"
+total, = map(int, re.findall(r"^Affine \d+ nonlinear \d+ all (\d+)$", text, re.M))
+weights = polynomials()
+rate = correction = 0
+for p, w in weights.items():
+    assert at(tuple(map(abs, p)), END+3) < 2**320
+    ds = differences([at(p, 21+i) for i in range(len(p))])
+    assert all(d*p[-1] > 0 for d in ds)
+    rate += w*(p[-1] < 0)
+    correction += w*sum((at(p,t) < 0)-(p[-1] < 0) for t in range(1, 21))
+assert (rate, correction) == (7926, 1075)
+expected = json.loads(Path("clock-predictions.json").read_text())["one_edge"]
+assert [r["n"] for r in expected] == [3, 4, 5, 6]
+for row in expected:
+    n = row["n"]
+    _, _, width, size = dimensions(2, n)
+    assert size == END+n-3
+    extra = sum(w*cost(at(p,t)) for t in (1, *range(END+1, size+1)) for p,w in weights.items())
+    inspections = total + extra + (width-320)*(size*rate + correction)
+    grid = fixed(2, n) + inspections
+    assert grid == int(row["grid"])
+    assert f"gridTicks 2 {n} = {grid}" in Path("HasseEdgeExact.lean").read_text()
+    print(n, inspections, grid)
+PY
 ```
 
 ### Probe 38

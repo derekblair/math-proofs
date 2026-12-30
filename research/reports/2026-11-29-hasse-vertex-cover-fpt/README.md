@@ -1341,11 +1341,29 @@ each slice. It compares the full natural count with a 29-bit entry.
 The [smallest group](HasseEdgeProof63.lean) has one job and three empty
 batches. The [total](HasseEdgePositiveTotal.lean) combines all 256 batches.
 The [Python check](check_edge_certificates.py) can reuse equal jobs.
-It has 9,970 distinct ranges for 10,107 occurrences. The proposed
-$Q=37278589560845$ gives $R=186901709434827$ and $S=189863551316776$.
+It has 9,970 distinct ranges for 10,107 occurrences. The [direct numerical check](../../../VERIFY-187.md#direct-signed-inspection-count)
+gives $Q=37278589560845$, $R=186901709434827$ and $S=189863551316776$.
 The complete Lean reduction remains open. Independently, the
 [field widths](HasseEdgeTailBounds.lean) give
 $152584961755931\le S\le230547687755321$.
+
+#### Direct count of signed words
+
+The [scalar check](check_edge_scalar.py) interpolates every oriented
+determinant from its first seven values, starting at zero. There are
+16,682 distinct signed polynomials among 26,025 visits. It evaluates
+each distinct polynomial at all 60,555,267 common retained points,
+without cancelling opposite signs. The [native loop](check_edge_scalar.c)
+advances by forward differences and counts one value at a time.
+For a signed value in $b$ bits, add $321-b$ to the popcount if negative.
+Zero costs two. Exact endpoint checks compare every difference.
+
+This gave **189,863,551,316,776** inspections with multiplicities.
+The positive tails matched all 159,520 distinct certificate slices
+and all 161,712 occurrences. The [grid calculation](../../../VERIFY-187.md#four-grid-prices-from-the-signed-count)
+also matched the four predictions for three through six labels.
+These are numerical checks. The [joining proof](HasseEdgePositiveTotal.lean)
+still requires the full certificate build.
 
 #### The degree-six job in batch 252
 
@@ -1366,7 +1384,7 @@ The [sixteen kernel comparisons](HasseEdgeRange252.lean) give
 The [source check](check_verify_phases.py) matches the coefficients
 and every slice with group 63 and checks that batches 253 through
 255 are empty. This independent computation can be checked before
-the large-minor enumeration. The full sum still needs all the other
+the large-minor enumeration. The full Lean proof still needs the other
 jobs and their connection to the grid visits.
 
 ### Literal replay budgets
