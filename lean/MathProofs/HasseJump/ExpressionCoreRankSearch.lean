@@ -15,7 +15,7 @@ open Exterior (Listed Guided AdmitsOn trial wins)
 open Profiles (target width)
 open Probe (cutRank)
 
-variable {p : Poset} {j : ℕ} {d : Bool} {t : Term (Fin p.code.N) (Fin j)}
+variable {d : Bool} {p : Poset} {j : ℕ} {t : Term (Fin p.code.N) (Fin j)}
 
 def Low (p : Poset) (j : ℕ) (S : Finset (Fin p.code.N)) :=
   cutRank (target false p) S ≤ j

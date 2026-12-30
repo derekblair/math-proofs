@@ -51,13 +51,13 @@ theorem centers (S : Finset V) :
     refine Submodule.span_induction (p := fun (w : ↥S → ZMod 2) _ => w u = 0)
       ?_ rfl ?_ ?_ mem
     · rintro _ ⟨i,rfl⟩
-      exact if_neg (fun e => none ⟨f i,mem_image_of_mem f (mem_univ i),e⟩)
+      exact ite_eq_right (fun e => none ⟨f i,mem_image_of_mem f (mem_univ i),e⟩)
     · intro l r _ _ hl hr
       rw [Pi.add_apply,hl,hr,add_zero]
     · intro c w _ hw
       rw [Pi.smul_apply,hw,smul_zero]
   change (if G x y then (1 : ZMod 2) else 0) = 0 at zero
-  exact one_ne_zero ((if_pos edge).symm.trans zero)
+  exact one_ne_zero ((ite_eq_left edge).symm.trans zero)
 
 def Confined (S R : Finset V) :=
   ∀ x ∈ S, ∀ y ∉ S, G x y → x ∈ R ∧ y ∈ R
