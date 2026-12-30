@@ -512,6 +512,93 @@ from the build queue at one-second resolution. The Python source test
 also compared the exact job, coefficient list, packed word and every
 individual slice with group 63 of the generated certificates.
 
+### Tranche 97 Lean checks
+
+All compiler commands on bakkie, including the version query, used
+Lean 4.35.0 at `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` with
+`-M49152 -j2 --trust=0 -DwarningAsError=true`. The nine package
+revisions matched the manifest. A single import graph used a fresh
+object directory and private per-module logs. To advance new branches
+while rebuilding unchanged imports it also had access to the 357
+tranche 96 objects, after checking each source hash, compiler flags
+and successful log. Each rebuilt predecessor object had to match the
+previous SHA-256. Pilot files that passed in private scratch were
+copied byte for byte to the report. The source and log checks reject
+`sorry`, `admit`, `native_decide`, warnings, errors and unexpected
+axioms. Unsuccessful attempts do not count as receipts.
+
+The [dispatch driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_lean.py)
+includes the actual imports of the two new word proofs and requests
+all 19 new public theorems. The compiled driver found 11,461 stored
+entries, 11,442 declarations and 7,127 theorem entries in 224 modules.
+It counted 11,360 replay-eligible entries and identified 82 recursive
+companions. Its 123 named reports and declaration union used only
+`propext`, `Classical.choice` and `Quot.sound`. All four boundaries
+of each sample and all 9,800 predicted returns at the 196 probes
+matched independent Python calculations and the grouped run.
+The eligibility counts describe a scan, without claiming a separate
+replay of all those kernel declarations.
+
+| Dispatch evidence | SHA-256 |
+| --- | --- |
+| Generated driver | `538df352f1d037567c6871dfd8518631ad5b3de8143aca29988965253d6e8e24` |
+| Lean output | `8c48793c6d631cde07f6016437f76feef3964f8ebff9576e13b868f470154947` |
+| Return rows only | `f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2` |
+
+Reproduce with the [dispatch commands](#reproducing-the-dispatch-check)
+at this revision. Using the same compiler flags and search path, also
+compile the following short driver as `Subtotal.lean` after importing
+the [three job files](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeBlock252.lean)
+and their dependencies in build order. All four axiom reports gave
+exactly the standard three. The source and output hashes were
+`c958333bd32df928c3c79eef841e407993c5d51e087442fa82f6616f99957f4d`
+and `60cede7491fa0381667897ad70b65c1501435ff66a9550f6051c79b8b3da747d`.
+
+```lean
+import HasseEdgeRange252
+import HasseEdgeValue252
+
+namespace HasseCounting.Stack.Minor.Tails.Block252
+
+theorem subtotal :
+    (∑ i ∈ Finset.range 60555267, bits i) = 6150368727 :=
+  (sum_eq 16).symm.trans total
+
+#print axioms first
+#print axioms total
+#print axioms sum_eq
+#print axioms subtotal
+end HasseCounting.Stack.Minor.Tails.Block252
+```
+
+The [scoped declaration driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+with roots `HasseEdgeRange252 HasseEdgeValue252` reported 329 modules,
+13,712 stored entries, 13,694 declarations and 8,446 theorem entries.
+There were 13,611 replay-eligible entries and 83 recursive companions.
+All 2,796 requested axiom reports matched. The union over declarations
+was again exactly the three standard axioms. The driver binds the
+ordered input names and their source hashes to its completion marker.
+
+| Degree-six audit | SHA-256 |
+| --- | --- |
+| Generated driver | `fd9a0fbed3f435b06d4250c0af7ba6b625ad52908cb121e96ee71528f02b3208` |
+| Lean output | `7fd9d9f6c56f205657b5da4c471ed6501d6ebf9e6a8ba14e8b4c9672d9d29eb3` |
+| Driver body and ordered inputs | `e152ac0953ca274b688977b0aa6a0381900d52ad91f34492a83adc2429c8a9eb` |
+
+In the report directory, set the object path and compiler flags as in
+the dispatch commands. Compile the files in `paths` in order, reusing
+only objects already built from the same sources in this run.
+
+```bash
+roots=(HasseEdgeRange252 HasseEdgeValue252)
+python3 -B check_clock_lean.py "${roots[@]}" --order > "$work/paths"
+python3 -B check_clock_lean.py "${roots[@]}" --driver > "$work/BlockAudit.lean"
+# After the listed modules are built
+lean -M49152 -j2 --trust=0 -DwarningAsError=true --root="$work" \
+  "$work/BlockAudit.lean" > "$work/BlockAudit.out" 2>&1
+python3 -B check_clock_lean.py "${roots[@]}" --check "$work/BlockAudit.out"
+```
+
 ## Tranche 96 empty paired execution
 
 On bakkie the fetched draft head matched the clean
