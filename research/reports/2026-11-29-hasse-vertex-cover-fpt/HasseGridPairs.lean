@@ -86,7 +86,7 @@ private theorem complement_count (xs : List Bool) :
     have step : (runMap negStep false (b :: xs)).2 =
         (!b) :: (runMap negStep false xs).2 := by cases b <;> rfl
     rw [step]
-    cases b <;> simp [List.count_cons] <;> omega
+    cases b <;> simp <;> omega
 
 /-- The initial carry copies the low zeros and the first one. The
 remaining bits are complementary, even when the tail is empty. -/
@@ -104,12 +104,14 @@ private theorem pair_count (xs : List Bool) (pos : 0 < value xs) :
           false :: (runMap negStep true xs).2 := rfl
       rw [step,lowZeros]
       unfold valuation at prev
-      simp [List.count_cons] <;> omega
+      simp
+      omega
     · have tail := complement_count xs
       have step : (runMap negStep true (true :: xs)).2 =
           true :: (runMap negStep false xs).2 := rfl
       rw [step,lowZeros]
-      simp [List.count_cons] <;> omega
+      simp
+      omega
 
 private theorem positive_word {W x : ℕ} (pos : 0 < x) (fit : x ≤ 2^W) :
     value (enc (W+1) x) = x ∧ bad W x = 0 := by

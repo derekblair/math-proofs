@@ -55,7 +55,7 @@ adds eight to the decrement of the suffix, even at wrap. -/
 private theorem decrements (n : ℕ) :
     (∑ i ∈ Finset.range (2^n), decrementTicks 2 (unrank 2 n i)) + 7 = 11*2^n := by
   induction n with
-  | zero => rw [pow_zero, Finset.sum_range_one] <;> rfl
+  | zero => rw [pow_zero, Finset.sum_range_one]; rfl
   | succ n ih =>
     have pair (q : ℕ) :
         (∑ d ∈ Finset.range 2, decrementTicks 2 (unrank 2 (n+1) (d+2*q))) =

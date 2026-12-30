@@ -41,17 +41,20 @@ private theorem det_three (A : Matrix (Fin 3) (Fin 3) ℤ) :
 private theorem det_four (A : Matrix (Fin 4) (Fin 4) ℤ) :
     A.det = four (A · 0) (A · 1) (A · 2) (A · 3) := by
   rw [Matrix.det_succ_row_zero]
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, det_three] <;> rfl
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, det_three]
+  rfl
 
 private theorem det_five (A : Matrix (Fin 5) (Fin 5) ℤ) :
     A.det = five (A · 0) (A · 1) (A · 2) (A · 3) (A · 4) := by
   rw [Matrix.det_succ_row_zero]
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, det_four] <;> rfl
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, det_four]
+  rfl
 
 private theorem det_six (A : Matrix (Fin 6) (Fin 6) ℤ) :
     A.det = six (A · 0) (A · 1) (A · 2) (A · 3) (A · 4) (A · 5) := by
   rw [Matrix.det_succ_row_zero]
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, det_five] <;> rfl
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, det_five]
+  rfl
 
 /-- Only orders 3 to 6 occur in the remaining masks. -/
 def largeDet (n : ℕ) (A : ℕ → ℕ → ℤ) : ℤ :=
@@ -67,9 +70,13 @@ def largeDet (n : ℕ) (A : ℕ → ℕ → ℤ) : ℤ :=
 theorem largeDet_eq {n : ℕ} (lo : 3 ≤ n) (hi : n ≤ 6) (A : ℕ → ℕ → ℤ) :
     largeDet n A = (Matrix.of fun i j : Fin n => A i j).det := by
   interval_cases n
-  · rw [det_three] <;> rfl
-  · rw [det_four] <;> rfl
-  · rw [det_five] <;> rfl
-  · rw [det_six] <;> rfl
+  · rw [det_three]
+    rfl
+  · rw [det_four]
+    rfl
+  · rw [det_five]
+    rfl
+  · rw [det_six]
+    rfl
 
 end HasseCounting.Stack.Minor

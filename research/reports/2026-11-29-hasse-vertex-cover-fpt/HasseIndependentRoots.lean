@@ -38,9 +38,9 @@ private theorem strip_run {s : Store Reg} {v : List Bool} {m : ℕ}
     (run : Runs rootFlow s (s[total ↦ v]) m) :
     Runs rootFlow (strip s) ((strip s)[total ↦ v]) m := by
   have off (x : Reg) (hx : rootPort x = false) := Flow.avoids_of_onStacks hx rootFlow root_support
-  have a := (run.frame (off tab rfl) []).1
-  have b := (a.frame (off samples rfl) []).1
-  have c := (b.frame (off idx rfl) []).1
+  have a := (run.frame (off tab rfl) List.nil).1
+  have b := (a.frame (off samples rfl) List.nil).1
+  have c := (b.frame (off idx rfl) List.nil).1
   refine c.congr ?_ rfl
   funext i
   cases i <;> rfl
@@ -49,8 +49,8 @@ theorem single_reaches (I : Input) (d : Cut) (t : ℕ) (ok : AtRoot I d t) :
     Reaches (singleTrial I d t) := by
   have ht := ok.2.2
   rw [nodes, Reader.tableNodes_eq] at ht
-  obtain ⟨_, run⟩ := root_run I d ok.1 ok.2.1 t ht [] []
-  exact reaches_of_cutoff (Replay.flowTrial_cutoff (strip_run run) (strip_start I d t [] []))
+  obtain ⟨_, run⟩ := root_run I d ok.1 ok.2.1 t ht List.nil List.nil
+  exact reaches_of_cutoff (Replay.flowTrial_cutoff (strip_run run) (strip_start I d t List.nil List.nil))
 
 /-- The proof of reachability is erased. Only h, n, the census and t
 are used by the standalone trial. -/
@@ -100,7 +100,8 @@ theorem independent_clock (I : Input) (pos : 0 < (Exec.core I).length) :
   have eq : perOrder I d = (rootTimes I d).sum := by
     rw [perOrder, dite_eq_left (And.intro valid pos), rootTimes]
     exact congrArg List.sum (solveLog_independent I d (nodes I).reverse
-      (fun _ ht => ⟨valid, pos, List.mem_reverse.mp ht⟩) []).symm
+      (fun _ ht => ⟨valid, pos, List.mem_reverse.mp ht⟩) List.nil).symm
+  dsimp only
   rw [eq, ← call_roots I d valid pos]
   exact run
 
