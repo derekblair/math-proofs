@@ -30,7 +30,9 @@ theorem select_eq (N : Input n) (p U : ℕ) :
   · rw [ite_eq_left h,ite_eq_left h]
   · simp only [ite_eq_right h,(over_spec (loops N) (labels (loops N)) U).1,
       decide_eq_true_eq,visits,generate]
-    split <;> split <;> first | rfl | omega
+    split
+    next hu => erw [ite_eq_right (not_le.mpr hu)]
+    next hu => erw [ite_eq_left (le_of_not_gt hu)]
 
 theorem miss (h : U < load N) (p : ℕ) : select N p U = none := by
   obtain ⟨ha,hb⟩ := lt_min_iff.mp h

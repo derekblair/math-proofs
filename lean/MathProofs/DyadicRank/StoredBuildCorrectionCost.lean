@@ -18,7 +18,7 @@ theorem short_tree (o : Order (Fin n)) (hr : 1 ≤ r) (hp : 3 ≤ p)
     letI : Fact q.val.Prime := ⟨q.property⟩
     let A := compileCuts q.val b N (prepare N).1 (depth o) o.vertices 0 (fun _ => []) zs
     A.Simple ∧ A.cost ≤ 4*(quota n (Arena.entries N) r p * leafRate (depth o) p b) := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   obtain ⟨hs,hc⟩ := tree_spec q.val b N zs (le_refl zs.length) hz (depth o) o.vertices
     0 0 (fun _ => []) le_rfl (fun _ _ _ h => (List.not_mem_nil h).elim)
   simp only [compileCuts_eq]
@@ -33,7 +33,7 @@ theorem correction_spec (o : Order (Fin n)) (hr : 1 ≤ r) (hp : 3 ≤ p) (ht : 
   have hv : 0 < leafRate (depth o) p b := by
     unfold leafRate StoredCut.stretch
     positivity
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   unfold correction
   have he := sieve_bound (L := 4*(Q*leafRate (depth o) p b))
     (n := n) (p := p) (fun zs => if zs.length < p then

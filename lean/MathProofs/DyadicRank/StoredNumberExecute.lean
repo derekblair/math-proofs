@@ -34,7 +34,7 @@ theorem execute_eq (D m A b q B : ℕ) (x : Reg n p k → ℕ) (src d a : Bank) 
   have add (t s z v y w N c h : ℕ) :
       t+(s+N*c)+z+(v+N*h)+y+w = t+s+z+v+y+w+N*(c+h) := by ring
   simp only [execute,StoredOnce.execute,init_eq,reset_eq,startup,width]
-  <;> exact ⟨by trivial,by trivial,add _ _ _ _ _ _ _ _ _⟩
+  exact ⟨by trivial,by trivial,add _ _ _ _ _ _ _ _ _⟩
 
 theorem move_regs (q : ℕ) (x : Reg n p k → ZMod q) :
     move (perm n p k) (regs x) = regs (move (perm n p k) x) := rfl

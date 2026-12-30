@@ -22,6 +22,7 @@ theorem adjoint_eq (e : I ≃ I) (ps : Code I) (x : I → R) (j i : I) :
     obtain ⟨v,rfl⟩ := e.surjective v
     rw [at_move]
     simp only [jet,unitAt,e.injective.eq_iff,at_move]
+    rfl
   rw [unit_eq,unit_eq,he,run_eq]
 
 end DyadicRank.StoredNumber

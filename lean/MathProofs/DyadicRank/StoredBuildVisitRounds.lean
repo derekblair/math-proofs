@@ -28,7 +28,7 @@ theorem visits_root (o : Order (Fin n)) (N : Route.Input n)
 
 def inspections (σ : PrimeTable.Screening) (B : ℕ) (o : Order (Fin n))
     (N : Route.Input n) (p : ℕ) :=
-  (σ.run 2 (requests B)).1.attach.map fun a =>
+  (σ.run 2 (requests B)).1.attach.map fun a : {x // x ∈ (σ.run 2 (requests B)).1} =>
     letI : Fact a.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos a.val a.property⟩
     visits a.val N (prepare N).1 p (depth o) o.vertices 0
 
@@ -42,7 +42,7 @@ theorem inspections_bound (σ : PrimeTable.Screening) (B : ℕ) (o : Order (Fin 
     intro x hx
     unfold inspections at hx
     obtain ⟨a,_,rfl⟩ := List.mem_map.mp hx
-    letI : Fact a.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos a.val a.property⟩
+    let : Fact a.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos a.val a.property⟩
     exact visits_root (q := a.val) o N hr hp ha
   rw [rescan_eq]
   refine (Nat.mul_le_mul_left _ (List.sum_le_length_nsmul _ _ h)).trans_eq ?_

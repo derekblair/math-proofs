@@ -32,10 +32,10 @@ theorem prepare_spec (P : Program n p) (hl : P.code.length ≤ L) (hk : P.k+1 �
   have len : (translated P).code.length = P.code.length := length _ _
   have ha := (StoredSource.fits P hl hk).1
   obtain ⟨hw,_,hs,hc⟩ := StoredSource.save_spec (ha.trans_lt (lt_two_pow _)) (ha.trans hd)
-    (translated P).code i (by rw [hz,len,Nat.zero_add])
+    (translated P).code i (by erw [hz,len,Nat.zero_add])
   obtain ⟨he,ht⟩ := save_eq D 0 m P.code i src
   rw [hz] at hs
-  rw [len] at hc
+  erw [len] at hc
   dsimp only [prepare]
   rw [he]
   exact ⟨hw,hs,ht.trans_le (Nat.add_le_add_right (hc.trans_le (StoredOnce.fits P hl hk).1) _)⟩
