@@ -24411,4 +24411,444 @@ after the root cursor has advanced. A bound on the emitted
 records alone does not price those lifetimes.
 Unrestricted bit time from the original lists remains open.
 \endgroup
+
+\page{One image for the graph and the order}
+\begingroup\normalsize
+\head{Entry conditions.}
+Keep the loopless raw input, integer weights and rank promise
+of Section 503. The vertex names are $0,\ldots,n-1$.
+Let $e$ count all occurrences, including repetitions.
+The graph, order and weights can now enter as bit images.
+The reader knows $n,e,p,r,M$ and the field offsets. The graph
+and weight encodings remain promises. The reader checks the
+permutation. It does not check the rank promise.
+
+\head{The last row.}
+Use $W,I,\beta$ of Section 503 and put
+\[
+ u=\beta(n),\quad S=(n+e)u,\quad T=S+(n+1)u,\quad a=\beta(T).
+\]
+Write the raw rows in bits $[0,S)$. At $S$ append the vertices
+in dyadic order and a final null, each in $u$ bits. The second
+write preserves all raw fields and leaves the suffix from $T$
+onwards unchanged. With arbitrary dirty initial contents the
+two writes cost exactly
+\[
+ (n+e)W(\beta(S),n)+(n+1)W(a,n).
+\]
+Use the wider cursor only for the last row. Its reader uses at
+most $n+1$ words. If the decoded list has length $t$, it takes
+exactly $\min(n+1,t+1)(I(a,n)+1)$ units. This includes exhaustion
+without a null. In particular it covers all bit strings of the
+specified length. A word at least $n$ stops the reader. The
+writer uses $n$ itself.
+
+\head{Reclaiming the row.}
+Put $m=2n$, $E=e+2n$. By monotonicity of $\beta$,
+\[
+ S+n\le T\le (3E+m+1)\beta(m).
+\]
+The first inequality also holds for $n=0$, with no bits used.
+Thus the old packet bank already suffices. We will use its
+order field for $n$ marks, consume the raw prefix, then pass
+the whole bank to the insertion stack and the packet writer.
+\endgroup
+
+\page{Checking a permutation in its own space}
+\begingroup\normalsize
+\head{Clear and mark.}
+Keep the decoded order list. Clear $[S,S+n)$ from right to left.
+Then scan the list from the left, matching its spine against a
+countdown from $n$. For each name $x$, form the address $S+x$
+once, read its bit and write one to that same bit. Clear the
+success flag on a repeated name. Continue marking even if the
+flag has gone down. Require simultaneous exhaustion.
+
+For arbitrary incoming marks and $j$ remaining steps,
+\code{StoredOrder.scan\_spec} characterizes success. The incoming
+flag must be true, the list must have length $j$ and no repeat,
+and each name on it must initially have its bit clear. Indeed,
+after marking $x$ the free names are precisely the previously
+free ones other than $x$. Induction on $j$ gives the claim.
+After clearing, $n$ distinct elements of $\{0,\ldots,n-1\}$
+cover the set. Thus a successful test constructs the required
+order directly. Every edit preserves the raw prefix.
+
+\head{Control.}
+Represent a positive count $j$ by a live tag and the $u$-bit
+word $j-1$. A missing tag denotes zero. Subtract one from
+the live word with an adder of width $u$. The final carry
+distinguishes the next live index from exhaustion. Seed both
+passes with one such step from the word for $n$.
+For a decoded list of length $t$ the two passes, including
+the seed, cost
+\[
+ u+n(3a+u+4)+\min(n,t)(5a+u+8)+3.
+\]
+Each transfer uses $a+2$ units and advances its cursor for
+$a$ more. Each address sum costs $a$. The fixed terms include
+the flag and branch allowances. The word loops give the same
+flag, image and pass charges as the natural count recursion.
+On rejection \code{StoredArena.reject} needs no valid workspace
+and returns the original output bank. The fee is bounded
+by $(n+1)(I(a,n)+1)$ plus the displayed amount at $t=n$.
+Processing the decoded list as a data structure remains a separate cost.
+\endgroup
+
+\page{Counting the two directory operations}
+\begingroup\normalsize
+Use the padded host of depth $d=h+1$ when $n>0$.
+The two directions of a split need not have the same rank.
+Neither rank need attain the given rational bound $r$.
+The compiler now returns two counters with the program,
+updated workspace and cursor.
+
+\head{Pair tests.}
+For shore sizes $v,t$ and modular ranks $i,j$ in the two
+directions, the count from Section 505 is
+\[
+ vi(i+1)+ti+tj(j+1)+vj\le (v+t)r(r+2).
+\]
+In each direction subtract the inherited term count from the
+returned one. The difference is exactly the current strip
+length. The disjoint shores partition their parent, so the
+two counts summed down the tree are at most
+\[
+ P_*=mdr(r+2).
+\]
+This estimate for pair tests uses no factor in the raw list length.
+
+\head{Source filters.}
+Let $V$ be the sum of the prepared list widths at a node and
+$s,t'$ the two spans returned there. The filter schedule adds
+$2Vp(s+t')$ slots. It reserves all inspections even when a
+branch skips a test. The root sum of widths is at most $m+2E$.
+The visit bound applied with envelope $(d+1)r+1$ gives
+\[
+ J_*=4d(m+2E)p((d+1)r+1).
+\]
+In \code{StoredMeter.counters} the two counters agree with the
+recursive schedules. The proof passes the bank preservation
+result through the two turns and the left child before applying
+the right induction hypothesis. Dropping both counters recovers
+the reference compiler result and the same remaining cursor.
+The counters describe the schedule. Their own implementation
+is outside this count.
+\endgroup
+
+\page{A smaller directory allowance at each prime}
+\begingroup\normalsize
+\head{Cost at an installed root.}
+Keep $A,w,Z$ of Sections 513--516. The root scan in the final
+bank returns precisely the installed roots. Each points to
+a panel that satisfies the tree invariant there, even if a
+later insertion used the same names. Consequently any two
+lists of tests at these roots, with lengths bounded by the
+respective counters, cost at most the sum of the counters
+times $(2w+4)Z$ and $(w+3)Z$, respectively. This covers
+accesses deferred beyond the turn that fetched a root.
+The read theorem takes the test lists and their length
+bounds as hypotheses. It does not extract a trace of
+physical reads from every compiler operation.
+Linked row reads already have the separate candidate allowance.
+A uniform bound for the two new terms is
+\[
+ D_* = P_*(2w+4)Z + J_*(w+3)Z .
+\]
+
+\head{Comparison.}
+Let $Q'$ be the rank quota on the padded input and $Q$ the
+original one. For $p\ge3,r\ge1$ the rank scale is at least
+$r^2$. Applying this to the $2n$ added occurrences gives
+$Q'\le4Q$. The pair term uses $P_*\le3dQ'$.
+From $(m+2E)r\le2Q'$ and $(d+1)r+1\le(d+2)r$ one obtains
+$J_*\le8dp(d+2)Q'$. Thus
+\[
+ D_*\le Q'\big[3d\cdot 2(w+1)+8dp(d+2)(w+1)\big]3Z .
+\]
+The bracket is strictly smaller than $F'$ in Section 522.
+Indeed the pivot rate exceeds $3d$, the cut rate includes
+$2(w+1)$, and the full filter rate is present in $F'$.
+Since $Q,Z>0$,
+\[
+                 4QF'+D_* < 4QF'(3Z+1).
+\]
+Root reads, relocation and the local map reserve are identical
+in this comparison. The theorem \code{StoredMeter.budget\_lt}
+concerns that part of the bill. Workspace initialization and
+the following stack refinement have separate charges.
+\endgroup
+
+\page{The eight working banks}
+\begingroup\normalsize
+\head{Sizes.}
+Let $L=QC$ as in Section 507, $s=(2+p)n$, $g=s+L$ and
+$c=\lceil\log_2 g\rceil$. Use the residue width $b$, pointer
+width $A_0$ of Section 505 and directory quantities $A,R$
+of Section 515. Put $k=\code{StoredFast.oddWide}(2,B)$.
+Let $H$ be the sum of these eight lengths in bits.
+\[
+\begin{array}{ll}
+\text{directory data} & 1+R(2A+1)\\
+\text{root vector} &4mA\\
+\text{transform or relayed term} &\max(4r^2 b,mb)\\
+\text{matrix pointers} &2rA_0\\
+\text{source} &(L+1)(3+3c)\\
+\text{register values} & gb\\
+\text{playback records} &(L+1)(2+3c+2b)\\
+\text{signed recovery} & sk
+\end{array}
+\]
+The recovery offset is zero. The graph and order bank, weights,
+prime word and output bank are outside $H$.
+
+\head{One supplied region.}
+Starting at zero, the next interval begins at the sum of the
+preceding lengths. A zero length advances nothing. An earlier
+interval ends at or before any later start. For $a_H=\beta(H)$,
+each step adds a local cursor to the base, copies one bit,
+and advances the cursor. Add the final cursor to the base even
+for the last interval. The total charge for this schedule is
+\[
+             H(4a_H+5)+8(a_H+1).
+\]
+The eight results concatenate to the exact prefix of length $H$.
+Together with the unused suffix they reproduce the supplied
+array. Thus one capacity inequality supplies all eight bounds.
+This is a copy. The input region and returned banks can coexist.
+\endgroup
+
+\page{Opening fresh banks after acceptance}
+\begingroup\normalsize
+\head{A writer with two counters.}
+A new workspace needs no source region. For a requested length
+$w_i$ reserve an empty array with that capacity. Initialize a
+local cursor at zero and a remaining count at $w_i$. Use the
+tagged counter of Section 526 at width $a_H$, sharing the
+same width for every bank. A live step appends a zero bit,
+increments the cursor and retires a position.
+
+After $j$ steps the prefix consists of $j$ zeros, the next
+cursor is $j$ and the remaining count is $w_i-j$. Since
+$w_i\le H<2^{a_H}$ even the last increment fits.
+Induction on the remaining count gives the exact bank and
+fee. For every bank there is one initial retreat and one
+final tag test. A live step uses a transfer at $a_H+2$,
+two adders at $a_H$ and a control unit. The total is
+\[
+              U_0=H(3a_H+3)+8(a_H+1).
+\]
+This saves exactly $H(a_H+2)$ compared with copying the
+region of Section 529. The sum of returned sizes is still
+$H$. These prices cover initialization given the sizes.
+They exclude the implementation of array reservation and
+the arithmetic for generating the sizes.
+
+\head{Placement.}
+In \code{StoredArena.execute} both modes delay the eight-bank
+setup until after the permutation check. No prime request
+repeats this setup. On acceptance, use the returned input
+bank for the raw scan, insertion frames and packets, in that
+order. Read signed weights from their separate address range
+at each prime. \code{StoredArena.run\_spec} gives the same
+signed reply contract for either source of working banks,
+using the additive directory price of Section 528.
+\endgroup
+
+\page{One word for a chain of shifts}
+\begingroup\normalsize
+\head{Frame invariant.}
+Let $k$ be the greatest scratch index of the program issued at
+a prime. There are $k+1$ local registers besides the sites.
+For a subprogram with greatest index $u$, store a word $z$ of
+width $\beta(k)$ with $z+u\le k$. Send a site to itself and
+scratch $i$ to scratch $z+i$. The latter sum fits by the
+invariant. Reading the tag and computing the destination costs
+at most $\beta(k)+1$. A one-register file has $k=0$ and
+needs no offset bits.
+
+The initial word is zero. At a sum descend to the left with
+shift $s=0$ and to the right with $s=1$. At a sign change
+use $s=0$. For a child of greatest index $v$, the local file
+layout gives $s+v\le u$. Add $s$ as an initial carry to $z$
+and zero. This costs $\beta(k)$ and yields the exact integer
+$z+s$. Its sum with $v$ is at most $k$. In particular
+\[
+ (z+s)+i=z+(s+i)
+\]
+is an equality before any reduction. This proves
+\code{StoredOffset.compose} on scratch labels. It holds
+immediately on sites. Thus one word implements all shifts
+above the given child.
+
+\head{How many words.}
+Regard a padded call or an empty program as a leaf of depth
+one. At a sign change add one. At a sum add one to the larger
+child depth. A list accumulator needs at most one additional
+level per entry. At stage $j+1$ of collision removal the
+accumulator has $j$ entries, then comes a sign and an addition.
+Consequently $D_0=1$ and $D_{j+1}=D_j+j+2$ suffice.
+The same number $D_p=(p+1)(p+2)/2$ as in Section 521 now
+bounds a stack of live offsets, including the current one.
+The argument is independent of the lengths of the calls.
+\endgroup
+
+\page{Saving the parent before descent}
+\begingroup\normalsize
+\head{Return invariant.}
+Start at level $j$ with a stack of words whose contents are
+arbitrary. Require $j$ plus the depth of the tree to fit.
+An internal node writes its offset in slot $j$ and descends
+at $j+1$. Each child keeps all slots strictly below its
+entry level. Hence the node can reload its own offset from the
+returned stack after each child. The second child of a sum
+can reuse every higher slot left by the first.
+
+Induction gives preservation below $j$ and equality of the
+writer state with that of the recursive producer. The leaf
+uses its own driver with the composed route of Section 531.
+A sum emits the final addition. A sign emits a literal $-1$
+and a multiplication. With the single final stop,
+\code{StoredOffset.write\_eq} includes equality of the bank,
+cursor and writer fee. No read needs an initial stack value.
+
+\head{Counting.}
+Let $u$ count child descents, $t$ count stack word transfers
+and $\lambda$ count labels as in Section 519. A sum adds
+$(2,3)$ to $(u,t)$ and a sign adds $(1,2)$. Each adds at
+least one gate. Thus for length at most $L$ we have
+$u\le2L$, $t\le3L$, $\lambda\le3L$.
+With $k+1\le L$ the extra allowance is
+\[
+\begin{aligned}
+ &u\beta(k)+\lambda(\beta(k)+1)+t\beta(k)\\
+ &\quad\le 2L\beta(L)+3L(\beta(L)+1)+3L\beta(L)=:\Delta .
+\end{aligned}
+\]
+The label term reserves the longer case even for sites.
+The offset words occupy at most $D_p\beta(L)$ bits.
+This accounts for the arithmetic and the bits transferred
+at a word interface. The proof still needs a way to address
+the stack and to store and follow the return instructions.
+\endgroup
+
+\page{Signed replies from the input images}
+\begingroup\normalsize
+\head{One prime.}
+Use the notation and assumptions of Sections 503 and 507.
+For each prime and incoming workspace take the actual padded
+driver returned by the compiler of Section 527. Build its
+collision tree as in Section 531. For the empty host take an
+empty leaf. The type of \code{StoredOffset.binding} fixes the
+resulting program, including its file size. Feed the bank and
+cursor returned by the stack writer to playback. Section 532
+identifies the resulting feed with the earlier one after
+adding the charge for offsets.
+
+In $G_*$ of Section 522 replace $4QF'(3Z+1)$ by $4QF'+D_*$
+to obtain $G$. Retain the entire local map allowance, including
+the call ports, even where the offset calculation overlaps it.
+The last argument of \code{StoredPhysical.charge} becomes
+\[
+             \code{StoredPhysical.save}(n,p,L)+G+\Delta .
+\]
+Use recovery offset zero. Keep the root reads and relocation
+in $G$ as in Section 522.
+
+\head{Once.}
+Supply the combined bank of Section 525 with the capacity
+of Section 518, a weight image at $l$, the odd prime state
+and room for $(2+p)n(\beta(B)+1)$ output bits at $j$.
+Add the raw read and preparation of Section 522, the last
+row read, the seeded check of Section 526 and $U_0$.
+The run starts its own eight banks. For returned fee $\tau$,
+\[
+ \tau+\code{StoredPhysical.paid}(n,p,B)
+ \le\code{StoredOffset.charge}(n,e,p,r,M,j,l).
+\]
+By \code{StoredOffset.run\_spec} the run accepts and returns
+the signed injection sum at each role and vertex, including
+the weight of the pinned role. It preserves the exterior of
+the reply interval. Starting with lists and weight values,
+\code{StoredOffset.fromLists\_spec} adds the two writes in
+Section 525 and the weight packing of Section 503.
+The strict comparison of Section 528 applies only to $G$.
+\endgroup
+
+\page{Reusing the input bits in a signed test}
+\begingroup\normalsize
+\head{Permutation census.}
+For $0\le n\le4$ try every string of $(n+1)\beta(n)$ bits.
+Exactly $n!(2^{\beta(n)}-n)$ should pass for each $n$.
+The first $n$ words must be a permutation and the last must
+decode to null. In \code{check\_cut\_bank\_input.py} the
+33,093 images gave 108 acceptances, including 74 with a last
+word strictly greater than $n$. A stop came too early in
+30,918 images and was missing in 1,114. The other 953
+rejections had the right length and a repeated name.
+
+In 4,416 separate round trips the two writers and readers
+preserved all rows and their order. Of these, 2,197 used
+exactly the combined size and 4,011 had repeated occurrences.
+
+\head{One physical array.}
+In the example of Section 523 start with 1,270 dirty bits.
+Write the 320 input bits for 7,120 units. Read the last row
+for 846. The test uses ordinary countdowns and takes 739
+for validation. The shared seed in Section 526 adds four.
+The raw read then costs 6,682. Reuse the array for the
+277-bit insertion stack and then for 2,176 packet batches.
+
+Across 17 primes, independent modular ranks predicted all
+4,773 pair tests. The 58,665 source tests fit 754,848 filter
+slots. At the test's address width of 34 bits the two kinds
+of directory access together cost
+\[
+ 680{,}197{,}145\le 12{,}904{,}368{,}192
+                 \le 51{,}182{,}940{,}672.
+\]
+The middle number uses the two counters and the last uses
+their uniform bounds. These are sums across the primes.
+The test retained the emitter of Section 523. The 40 pinned
+answers again agreed with enumeration of 1,848 injections,
+with total $-38$.
+\endgroup
+
+\page{Testing the banks and the shift stack}
+\begingroup\normalsize
+\head{Eight lengths.}
+The test in \code{check\_cut\_bank\_frames.py} includes all
+$3^8$ lists with entries in $\{0,1,2\}$ and cases around
+powers of two. The 6,628 layouts contained 17,779 empty
+segments. For the lengths $(0,1,2,3,5,8,13,32)$ we have
+$H=64$ and $a_H=7$. Copying costs $64\cdot33+64=2{,}176$.
+Starting fresh costs $64\cdot24+64=1{,}600$.
+Over all 77,116 bits the saving was 610,578.
+
+\head{Comparing with explicit renaming.}
+Materialize the code with a separate map at every edge.
+Compare it with the stack writer on dirty bits, including
+the stop, unused suffix, cursor, protected stack prefix and
+fee. The test covers 189 shapes and boundary cases and 12
+collision sums with $0\le p\le5$. The latter use small
+products of sums as leaves. Direct enumeration of injections
+of the $p$ roles gives the same signed values. For example
+at $n=6,p=5$ the 8,499 gates give 768.
+
+The 12 sums had 17,382 gates and 41,646 labels. They needed
+2,158 child offsets and 3,498 word transfers moving 33,078
+bits. Offset arithmetic and tag tests took 396,482 units
+against 463,344 reserved. Sites account for the difference.
+These tests isolate the shift mechanism from the graph compiler.
+
+\head{Remaining question.}
+The estimate of Section 533 still needs access costs for the
+values supplied to the writers, list and set processing,
+temporary expressions and live producers, field wiring and
+the remaining port and map construction. Generating lengths
+and counters, reserving arrays, addressing the offset stack
+and implementing general compiler control also need bounds.
+The estimate is for the specified schedule. Unrestricted bit
+time from the original lists remains open.
+\endgroup
 \end{document}
