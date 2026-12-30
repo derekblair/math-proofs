@@ -85,8 +85,8 @@ def offsetScanCost (M r : ℕ) := digitCost M r + testCost M r + 1
 /-- Every candidate pays a rejection test and a decrement. Only accepted
 tuples issue a block and subsequently test for wrap in the continuation. -/
 def fillPrefix (M r : ℕ) (c : ℕ → ℕ) (j : ℕ) :=
-  ∑ i ∈ Finset.range j, degreeTicks (tuple M r i) M + 1 +
-    decrementTicks (M+1) (tuple M r i) + (if (tuple M r i).sum ≤ M then c i + 1 else 0)
+  ∑ i ∈ Finset.range j, (degreeTicks (tuple M r i) M + 1 +
+    decrementTicks (M+1) (tuple M r i) + (if (tuple M r i).sum ≤ M then c i + 1 else 0))
 
 theorem seekOffset_exact (v : ℕ → Store Reg)
     (ready : ∀ i ≤ (M+1)^r, SweepReady M r (v i))
@@ -128,7 +128,8 @@ theorem seekOffset_exact (v : ℕ → Store Reg)
       · have price : fillPrefix M r c (i+1) = fillPrefix M r c i +
             (degreeTicks (tuple M r i) M + 1 + decrementTicks (M+1) (tuple M r i)) := by
           unfold fillPrefix
-          rw [Finset.sum_range_succ,ite_eq_right hd,Nat.add_zero]
+          rw [Finset.sum_range_succ,ite_eq_right hd]
+          rfl
         omega
       · rw [show k-i = k-(i+1)+1 by omega,Nat.succ_mul]
         have bd : decrementTicks (M+1) (tuple M r i) + degreeTicks (tuple M r (i+1)) M + 1 ≤

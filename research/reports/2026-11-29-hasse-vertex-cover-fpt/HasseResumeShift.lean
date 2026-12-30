@@ -121,6 +121,7 @@ theorem traverseShifted {next : Bool → Flow Reg} {finish : Flow Reg} {t : Stor
     gcongr
   have rc : r*(2*xs.sum+4) ≤ r*(2*M+4) := by gcongr
   unfold callTime
+  unfold a at sc
   omega
 
 end HasseCounting.Stack.SampleSweep

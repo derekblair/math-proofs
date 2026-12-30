@@ -11,7 +11,6 @@ theorem emptyCost_le {w n t W : ℕ} (hw : w < W) (ht : t ≤ W) :
   cases W with
   | zero => omega
   | succ u =>
-    change emptyCost w n t ≤ 4096 * (u+1)^2 * (n+1)
     calc
       _ ≤ emptyCost u n (u+1) := by
         unfold emptyCost Two.assembleCost Two.prepCost Two.stepCost Two.dotCost
