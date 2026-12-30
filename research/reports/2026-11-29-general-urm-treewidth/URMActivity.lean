@@ -12,6 +12,7 @@ theorem intro_active (x : Fin b) (u : State b) (hp : p ∈ introduce x u) (i : F
   rcases List.mem_cons.mp hp with rfl|hp
   · exact .inr hi
   · obtain ⟨c,_,rfl⟩ := List.mem_map.mp hp
+    change i = x ∨ u.2.2.1 i = true
     simpa only [key_active,Introduce.activate,Bool.or_eq_true,decide_eq_true_eq] using hi
 
 theorem drop_active (x : Fin b) (u : State b) (hp : p ∈ forget x u) :
@@ -97,10 +98,10 @@ theorem history_activity (a : Input V) (X : R) (h : td.SubtreeValid G t)
         intro eq
         subst i
         simp [Forget.clear,g] at hi
-      rw [Forget.clear,if_neg diff] at hi
+      rw [Forget.clear,ite_eq_right diff] at hi
       obtain ⟨y,hy,ey⟩ := prev i hi
       have ne : y ≠ x := fun eq => diff (ey.symm.trans (congrArg g eq))
-      exact ⟨y,mem_erase.mpr ⟨ne,hy⟩,(show g y = f y from if_neg ne).symm.trans ey⟩
+      exact ⟨y,mem_erase.mpr ⟨ne,hy⟩,(show g y = f y from ite_eq_right ne).symm.trans ey⟩
     refine ⟨support,?_⟩
     intro empty
     change c.bag.erase x = ∅ at empty
@@ -168,7 +169,7 @@ theorem solve_all (a : Input V) (X : R) (h : td.RootValid G t) :
     obtain ⟨⟨p,hp,_,score⟩,bound,mass⟩ := present v hv
     refine ⟨⟨p,hp,score⟩,fun q hq => bound q hq (endKey q hq),mass.trans ?_⟩
     apply congrArg List.sum
-    exact List.map_congr_left (fun q hq => if_pos (endKey q hq))
+    exact List.map_congr_left (fun q hq => ite_eq_left (endKey q hq))
 
 end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.intro_active

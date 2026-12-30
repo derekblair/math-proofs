@@ -38,8 +38,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderMachine URMPostorderBound URMPostorderTemplates URMPostorderDispatch \
         URMPostorderSeeds \
         URMPostorderLayout URMPostorderSolver URMPostorderEnvelope URMPostorderAdvice \
-        URMPostorderPlan URMPostorderPatch \
-        URMSearchCost URMBatches \
+        URMPostorderPlan URMPostorderPatch URMPostorderRoute URMPostorderCodec \
+        URMSearchCost URMPostorderTrials URMPostorderFactory URMBatches \
         URMBatchCount URMRootMass URMScoreCells URMRootReduction URMProfileCensus URMCensusSolver \
         URMMaskFamily URMPartition URMForcedSelection \
         URMActiveReverse URMGuided URMFixedLevels \
