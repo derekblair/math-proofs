@@ -47,7 +47,7 @@ theorem load_le (d : ℕ) (vs : List (Fin n))
     have he := load_step hh ha hb ((volume_le hs h₁).trans hv) ((volume_le hs h₂).trans hv)
     rw [← List.length_append,join] at he
     rw [load]
-    simpa only [sizes vs hn] using he
+    simpa only [sizes vs hn,rank] using he
 
 def stretch (d p : ℕ) := (2*d+12)*(d+2)^p
 

@@ -53,6 +53,7 @@ def staged (K L M : ℕ) (f : Expr n p) (w : Rows n p) (s : Cells)
     (old : InitialBank (WordSieve.bound n M p)) :=
   sendProfile M (recover K L M f w s old)
 
+set_option maxHeartbeats 1000000 in
 theorem staged_spec (o : Order (Fin n)) (N : Route.Input n) (hn : ∀ x, x ∉ N x)
     (M : ℕ) (f : Expr n p) (ha : Agrees f N) (hf : Tape.Ram.SimpleFormula f)
     (hp : f.peak ≤ K) (hk : K ≤ L) (hl : f.size ≤ L)
@@ -62,9 +63,10 @@ theorem staged_spec (o : Order (Fin n)) (N : Route.Input n) (hn : ∀ x, x ∉ N
     let y := staged K L M f w s old
     readInts (Role p) (Fin n) y.1 = Matrix.of (Pinned.entry N w) ∧
       y.1.size = (2+p)*n ∧ y.2 ≤ MomentSingle.charge n L M p + overhead n K L M p := by
+  obtain ⟨ht,hu⟩ := recover_spec o N hn M f ha hf hp hk hl w hm hw hs old
   obtain ⟨he,hy,hc⟩ := sendProfile_spec o N hn w hm hw (recover K L M f w s old)
     0 (MomentSingle.limit n L M p + overhead n K L M p)
-    (recover_spec o N hn M f ha hf hp hk hl w hm hw hs old)
-  exact ⟨he,hy,hc.trans_eq (Nat.add_right_comm _ _ _)⟩
+    ⟨ht,(Nat.add_zero _).trans_le hu⟩
+  exact ⟨he,hy,((Nat.add_zero _).symm.trans_le hc).trans_eq (Nat.add_right_comm _ _ _)⟩
 
 end DyadicRank.MomentWire

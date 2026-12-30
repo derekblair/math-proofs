@@ -23,7 +23,7 @@ theorem bump_spec (i k cap : Word D) :
     (r.1 = true ↔ i.val+k.val ≤ cap.val) ∧
       (i.val+k.val ≤ cap.val → r.2.1.val = i.val+k.val) ∧ r.2.2 = D+D+1 := by
   simp only [bump,Bits.adc_spec D _ _ 0 i.isLt k.isLt (by decide),Nat.add_zero,before_spec]
-  refine ⟨?_,fun h => narrow_ok _ _ (h.trans_lt cap.isLt),rfl⟩
+  refine ⟨?_,fun h => narrow_ok _ _ (h.trans_lt cap.isLt),True.intro⟩
   by_cases h : i.val+k.val < 2^D
   · simp [h,narrow_ok D _ h]
   · have ht := cap.isLt

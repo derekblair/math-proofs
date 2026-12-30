@@ -66,7 +66,11 @@ theorem step_spec (N : Input n) (p : ℕ) (s : State n S) (x : Fin n)
   have hc := hm.nodes.cursor
   rw [padded,Growth.collect_eq N hp,Neighbor.collect_eq (Forward.source_spec N hp).1] at hv hc
   obtain ⟨_,hv',hc'⟩ := Linked.gather_spec _ x (events_spec (Forward.mirror N) x).1 hh
-  simp only [step,host,batch,stage_eq,candidates,payload,ite_eq_right hp]
+  simp only [step,host,batch,stage_eq,candidates,ite_eq_right hp]
+  have he : payload p (group x (events (prepare (Forward.mirror N)).1 x)) =
+      images (group x (events (prepare (Forward.mirror N)).1 x)) := by
+    funext y; simp [payload,hp]
+  rw [he]
   exact ⟨fun _ => ⟨hm.sized,hb⟩,ho,congrArg (s.visits + ·) (hv.trans hv'),
     congrArg (s.pushes + ·) (hc.trans hc'),congrArg (s.touches + ·) (hm.live.cursor.trans hr.live_size)⟩
 

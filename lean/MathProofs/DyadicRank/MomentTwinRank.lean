@@ -60,7 +60,7 @@ theorem Maps.writer_rank (C : Maps n) (N : Input n) (D : Fin n → Bool)
     readInts (Role p) (Fin n) y.1 = Matrix.of (Pinned.entry N w) ∧
       y.1.size = (2+p)*n ∧ y.2 ≤ price n (Arena.entries N) (bits n) (bits M) r p := by
   obtain ⟨he,hs,hc⟩ := C.writer_tail N D o hn w hm hw hp r old
-  rw [Nat.sub_eq_zero_of_le h,Nat.zero_mul,Nat.add_zero] at hc
+  rw [Nat.sub_eq_zero_of_le h,Nat.zero_mul,Nat.add_zero (price n (Arena.entries N) (bits n) (bits M) r p)] at hc
   exact ⟨he,hs,hc⟩
 
 end DyadicRank.MomentTwin

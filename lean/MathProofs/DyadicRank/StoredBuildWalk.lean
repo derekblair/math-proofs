@@ -27,7 +27,7 @@ theorem out_eq (v : I → K) (N : Input n) (s : Finset (Fin n)) (z : Row n I)
     rw [ih,project_eq,hs,sum_filter,sum_mul]
     refine congrArg₂ (· + ·) ?_ rfl
     refine sum_congr rfl fun i _ => ?_
-    by_cases he : i ∈ N x <;> simp [Sparse.edge,he] <;> ring
+    by_cases he : i ∈ N x <;> simp [Sparse.edge,he]; ring
 
 theorem in_eq (v : I → K) (N : Input n) (t : Finset (Fin n)) (z : Row n I)
     (w : Col n I) (x y : Fin n) :
@@ -43,6 +43,6 @@ theorem in_eq (v : I → K) (N : Input n) (t : Finset (Fin n)) (z : Row n I)
     rw [ih,project_eq,ht,sum_filter,mul_sum]
     refine congrArg₂ (· + ·) ?_ rfl
     refine sum_congr rfl fun i _ => ?_
-    by_cases he : y ∈ N i <;> simp [Sparse.edge,he] <;> ring
+    by_cases he : y ∈ N i <;> simp [Sparse.edge,he]; ring
 
 end DyadicRank.StoredBuild

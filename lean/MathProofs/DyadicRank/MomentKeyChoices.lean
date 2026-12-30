@@ -54,6 +54,6 @@ theorem tuples_perm {S : Finset (Key n)} (hs : none ∈ S) (B C : Finset I) :
     (tuples S B C).Perm (univ : Finset (Tuple S B C)).toList := by
   rw [tuples,dite_eq_left hs]
   refine list_exact _ _ (fun f _ => all_mem _ f) ?_
-  rw [all_length,card_univ,Tuple,Fintype.card_fun]
+  rw [all_length,card_univ,Fintype.card_fun]
 
 end DyadicRank.MomentKey
