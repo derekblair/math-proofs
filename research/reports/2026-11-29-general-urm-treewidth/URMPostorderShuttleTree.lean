@@ -8,7 +8,7 @@ variable {p t : ℕ}
 /-- A traversal consumes a flat slot file. At a join, both subtrees
 start with the original file. Every call records the cumulative number
 of instructions executed inside slot sweeps. -/
-def visit (t : ℕ) : NiceTD (BitVec p) → List Bool → Tape p t → ℕ → Option (Tape p t × ℕ)
+def visit (t : ℕ) : NiceTD (BitVec p) → List Bool → Pins.Tape p t → ℕ → Option (Pins.Tape p t × ℕ)
   | .leaf,_,xs,n => some (.fixed (.inl 0) :: xs,n)
   | .introV v c,r,xs,n => do
     let (i,z) ← access .erase t r v
@@ -40,8 +40,8 @@ theorem calls_le {V : Type} (td : NiceTD V) : calls td ≤ 2 * td.nodeCount := b
 def work (td : NiceTD (BitVec p)) (t : ℕ) := calls td * (code p (t+1)).length
 
 theorem visit_eq {td : NiceTD (BitVec p)} {G : SimpleGraph (BitVec p)}
-    {f : BitVec p → Fin (t+1)} {r : Slots p t}
-    (h : td.SubtreeValid G t) (inv : Holds r td.bag f) (xs : Tape p t) (n : ℕ) :
+    {f : BitVec p → Fin (t+1)} {r : Pins.Slots p t}
+    (h : td.SubtreeValid G t) (inv : Holds r td.bag f) (xs : Pins.Tape p t) (n : ℕ) :
     visit t td (file r) xs n = some (walk td r xs,n + work td t) := by
   unfold work
   induction td generalizing r f xs n with

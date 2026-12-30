@@ -22,7 +22,8 @@ theorem cross_succ (p : ℕ) : cross (p+1) = .compare :: (cross p ++ [.restore])
 theorem cross_run (m : Mode) (a b : List Bool) (len : b.length = a.length) (s : State) :
     let h := pick m s.used (s.equal && decide (a = b)) s.taken
     run m (cross a.length) {s with file := a ++ s.file, key := b ++ s.key} =
-      some {s with file := rewriteBits m h a b ++ s.file, key := b ++ s.key,
+      some {s with
+        file := rewriteBits m h a b ++ s.file, key := b ++ s.key,
         equal := s.equal && decide (a = b), hit := h,
         taken := s.taken || h, hits := h :: s.hits} := by
   induction a generalizing b s with
@@ -36,8 +37,9 @@ theorem cross_run (m : Mode) (a b : List Bool) (len : b.length = a.length) (s : 
     | cons y ys =>
       have eq : (s.equal && (x == y) && decide (xs = ys)) =
           (s.equal && decide (x::xs = y::ys)) := by
-        simp [Bool.and_assoc]
-      specialize ih ys (Nat.succ.inj len) {s with saved := (x,y)::s.saved,
+        cases x <;> cases y <;> simp
+      specialize ih ys (Nat.succ.inj len) {s with
+        saved := (x,y)::s.saved,
         equal := s.equal && (x == y)}
       simp only [List.length_cons,cross_succ,List.cons_append,run,step,Option.bind_some,
         append_run,ih,eq,rewrite_cons]
@@ -105,7 +107,8 @@ def update (m : Mode) (hit : Bool) (a : Entry p) (x : BitVec p) : Entry p :=
 theorem field_update (m : Mode) (h : Bool) (a : Entry p) (x : BitVec p) :
     field (update m h a x) =
       changeBit m h a.1 true :: rewriteBits m h (word a.2) (word x) := by
-  cases h <;> cases m <;> simp [field,update,rewriteBits,changeBit,word_zero,word_len]
+  cases h <;> cases m <;> simp [field,update,rewriteBits,changeBit,word_len]
+  exact word_zero p
 
 
 def matchPin (m : Mode) (a : Entry p) (x : BitVec p) (taken : Bool) :=
@@ -132,7 +135,7 @@ theorem row_run (m : Mode) (a : Entry p) (x : BitVec p) (f r h : List Bool)
   rw [show (field (update m g a x)).length = 1+p by
     rw [field,List.length_cons,word_len,add_comm]] at h₂
   refine ⟨(a.1,e,g),?_⟩
-  rw [field_update,List.cons_append] at h₂
+  conv_lhs at h₂ => rw [field_update,List.cons_append]
   simp only [row,field,List.cons_append,port,run,step,Option.bind_some,append_run,h₁]
   exact h₂
 

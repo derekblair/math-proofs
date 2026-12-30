@@ -12,19 +12,19 @@ def access (m : Mode) (t : ℕ) (f : List Bool) (x : BitVec p) :
   let i := s.pins.idxOf true
   if h : i < t+1 then some (⟨i,h⟩,s.file) else none
 
-theorem access_eq (m : Mode) (a u : Slots p t) (x : BitVec p) (k : Fin (t+1))
+theorem access_eq (m : Mode) (a u : Pins.Slots p t) (x : BitVec p) (k : Fin (t+1))
     (ok : ∀ i, matchPin m (a i) x (decide (k < i)) = decide (k = i))
     (out : ∀ i, update m (decide (k = i)) (a i) x = u i) :
     access m t (file a) x = some (k,file u) := by
   obtain ⟨s,v,h⟩ := sweep m a u x k ok out
-  simp only [access,h,Option.bind_eq_bind,Option.bind_some,location k.isLt,dif_pos k.isLt,port]
+  simp only [access,h,Option.bind_eq_bind,Option.bind_some,location k.isLt,dite_eq_left k.isLt,port]
 
-variable {a : Slots p t} {s : Finset (BitVec p)} {f : BitVec p → Fin (t+1)} {x : BitVec p}
+variable {a : Pins.Slots p t} {s : Finset (BitVec p)} {f : BitVec p → Fin (t+1)} {x : BitVec p}
 
 theorem occupied (inv : Holds a s f) (hx : x ∈ s) (i : Fin (t+1)) :
     test a x i = decide (f x = i) := by
   apply Bool.eq_iff_iff.mpr
-  simp only [test_eq,inv,hx,true_and,decide_eq_true_eq]
+  simp only [test_eq,inv i x,hx,true_and,decide_eq_true_eq]
 
 theorem lookup (inv : Holds a s f) (hx : x ∈ s) :
     access .look t (file a) x = some (f x,file a) := by

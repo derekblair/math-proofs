@@ -16,7 +16,7 @@ def height {V : Type} : NiceTD V → ℕ
 
 theorem plan_height {V : Type} [DecidableEq V] (td : NiceTD V) (f : V → Fin (t+1)) :
     (plan td f).rank = height td := by
-  induction td generalizing f <;> simp only [plan,height,*]
+  induction td generalizing f <;> simp only [plan,height, *]
 
 theorem height_log {V : Type} (td : NiceTD V) : height td ≤ Nat.log 2 td.nodeCount := by
   apply Nat.le_log_of_pow_le (by decide)

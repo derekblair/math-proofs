@@ -59,8 +59,7 @@ theorem merge_ok {s : Finset V} {l r : Shape V} {a b : NiceTD V}
   obtain ⟨ob,bb,vb⟩ := bridge hb.1 sub right room
   have ok : c.SubtreeValid G t := by
     refine ⟨ba.trans bb.symm,?_,?_,oa,ob⟩
-    · change (extend a xs).allVerts ∩ (extend b xs).allVerts ⊆ (extend a xs).bag
-      unfold xs
+    · unfold xs
       rw [va,vb,ha.2.2,hb.2.2,ba]
       intro x hx
       rcases mem_inter.mp hx with ⟨hx,hy⟩
@@ -69,8 +68,7 @@ theorem merge_ok {s : Finset V} {l r : Shape V} {a b : NiceTD V}
       rcases mem_union.mp hy with k|k
       · exact k
       exact mem_union_right _ (mem_inter.mpr ⟨h,k⟩)
-    · change Disjoint (extend a xs).introEdges (extend b xs).introEdges
-      rw [extend_edges,extend_edges]
+    · rw [extend_edges,extend_edges]
       exact dis
   have bag : c.bag = j := ba
   have all : c.allVerts = (fork l r).verts := by
@@ -148,6 +146,7 @@ theorem merge_nodes (s : Finset V) (l r : Shape V) (a b : NiceTD V) :
   rw [NiceTD.nodeCount]
   omega
 
+omit [DecidableEq V] in
 theorem nonempty_rows (h : q.Trim) (ne : q ≠ .nil) : 1 ≤ q.rows.length := by
   induction q with
   | nil => contradiction

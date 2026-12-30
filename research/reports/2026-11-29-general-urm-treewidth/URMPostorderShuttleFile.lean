@@ -28,7 +28,7 @@ theorem marks_cons (b k j : ℕ) :
   congr 1
   apply congrArg List.ofFn
   funext i
-  rw [show j + (i.val+1) = j+1+i.val by omega]
+  apply Bool.eq_iff_iff.mpr; simp only [decide_eq_true_eq]; omega
 
 theorem rows_run (m : Mode) (a u : Fin b → Entry p) (x : BitVec p) (k j : ℕ)
     (ok : ∀ i, matchPin m (a i) x (decide (k < j+i.val)) = decide (k = j+i.val))
@@ -39,9 +39,8 @@ theorem rows_run (m : Mode) (a u : Fin b → Entry p) (x : BitVec p) (k j : ℕ)
   induction b generalizing j r h z with
   | zero => exact ⟨_,z,rfl⟩
   | succ b ih =>
-    have head := ok 0
-    have first := out 0
-    simp only [Fin.val_zero,Nat.add_zero] at head first
+    have head : matchPin m (a 0) x (decide (k < j)) = decide (k = j) := ok 0
+    have first : update m (decide (k = j)) (a 0) x = u 0 := out 0
     have next : (decide (k < j) || decide (k = j)) = decide (k < j+1) := by
       apply Bool.eq_iff_iff.mpr
       simp only [Bool.or_eq_true,decide_eq_true_eq]
@@ -51,7 +50,7 @@ theorem rows_run (m : Mode) (a u : Fin b → Entry p) (x : BitVec p) (k j : ℕ)
     rw [head,first,next] at hv
     have add (i : Fin b) : j+1+i.val = j+i.succ.val := by simp; omega
     obtain ⟨t,w,hw⟩ := ih (fun i => a i.succ) (fun i => u i.succ) (j+1)
-      (fun i => by rw [add]; exact ok i.succ) (fun i => by rw [add]; exact out i.succ)
+      (fun i => by simpa only [add] using ok i.succ) (fun i => by simpa only [add] using out i.succ)
       ((field (u 0)).reverse ++ r) (decide (k = j) :: h) v
     refine ⟨t,w,?_⟩
     rw [rows,file_cons,file_cons,append_run,hv,Option.bind_some,marks_cons]
@@ -105,7 +104,7 @@ theorem location {k : ℕ} (h : k < b) : (marks b k 0).idxOf true = k := by
     | succ k =>
       have tail : marks b (k+1) (0+1) = marks b k 0 := by
         unfold marks
-        simp
+        simp [Nat.add_comm 1]
       rw [tail,List.idxOf_cons_ne _ (by simp),ih (by omega)]
 
 end URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Shuttle

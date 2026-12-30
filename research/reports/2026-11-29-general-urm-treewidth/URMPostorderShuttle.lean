@@ -55,14 +55,16 @@ def step (m : Mode) (s : State) : Op → Option State
     | a::xs => some {s with file := xs, used := a, equal := true}
     | _ => none
   | .compare => match s.file,s.key with
-    | a::xs,b::ys => some {s with file := xs, key := ys, saved := (a,b)::s.saved,
+    | a::xs,b::ys => some {s with
+        file := xs, key := ys, saved := (a,b)::s.saved,
         equal := s.equal && (a == b)}
     | _,_ => none
   | .select =>
     let h := pick m s.used s.equal s.taken
     some {s with hit := h, hits := h::s.hits, taken := s.taken || h}
   | .restore => match s.saved with
-    | (a,b)::xs => some {s with file := changeBit m s.hit a b :: s.file,
+    | (a,b)::xs => some {s with
+        file := changeBit m s.hit a b :: s.file,
         key := b::s.key, saved := xs}
     | _ => none
   | .endRow => some {s with file := changeBit m s.hit s.used true :: s.file}
@@ -117,7 +119,8 @@ def cells (s : State) := s.file.length + s.key.length + 2*s.saved.length +
 theorem step_cells {m : Mode} {s z : State} {x : Op} (h : step m s x = some z) :
     cells z ≤ cells s + 1 := by
   cases x <;> simp only [step] at h <;> try split at h
-  all_goals simp_all [cells] <;> omega
+  all_goals simp only [Option.some.injEq,reduceCtorEq] at h
+  all_goals subst z; simp_all [cells]; omega
 
 theorem prefix_cells {m : Mode} {s z : State} {xs : List Op}
     (h : run m xs s = some z) (ys : List Op) :

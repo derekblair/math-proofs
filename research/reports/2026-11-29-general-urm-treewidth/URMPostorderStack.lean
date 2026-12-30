@@ -39,7 +39,7 @@ theorem conserved (u : State p t) :
   · rfl
   cases td <;> simp only [step]
   all_goals try split
-  all_goals simp only [remaining,NiceTD.nodeCount,List.length_cons] <;> omega
+  all_goals simp only [remaining,NiceTD.nodeCount,List.length_cons]; omega
 
 theorem prefix_state (td : NiceTD (BitVec p)) (t n : ℕ) :
     let u := pump n (beginWith td t)

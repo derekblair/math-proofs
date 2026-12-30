@@ -30,7 +30,7 @@ theorem word_write (x : BitVec p) : (Codec.word p).write x = word x := by
   | nil => rfl
   | cons x xs ih => rw [List.flatMap_cons,ih]; rfl
 
-theorem file_write (a : Slots p t) : (codec p t).write a = file a := by
+theorem file_write (a : Pins.Slots p t) : (codec p t).write a = file a := by
   rw [codec,vector_write,file]
   have eq : (Codec.flag.both (Codec.word p)).write = field := by
     funext y
@@ -67,7 +67,7 @@ theorem ready_step {G : SimpleGraph (BitVec p)} {u : Pending.State p t}
 
 /-- The table after the self-delimiting tree is consumed as raw bits.
 The untouched suffix contains the pending siblings. -/
-def node (td : NiceTD (BitVec p)) (r tail : List Bool) (xs : Tape p t) :
+def node (td : NiceTD (BitVec p)) (r tail : List Bool) (xs : Pins.Tape p t) :
     Option (Pending.File p t) :=
   match td with
   | .leaf => some (tail,.fixed (.inl 0) :: xs)
@@ -155,7 +155,7 @@ allowance applies to every prefix of either sweep at an edge. -/
 theorem combined_space (h : td.RootValid G t) (n : ℕ) :
     ∃ u : Pending.File p t,
       pump td.nodeCount n (Pending.file (Pending.beginWith td t)) = some u ∧
-      ∀ (a spare : Slots p t) (m : Mode) (x : BitVec p) (xs ys : List Op) (s : State),
+      ∀ (a spare : Pins.Slots p t) (m : Mode) (x : BitVec p) (xs ys : List Op) (s : State),
         code p (t+1) = xs ++ ys → run m xs (start (file a) x) = some s →
         (Pending.snapshot u spare).length + (cells s + 3*ys.length) ≤
           Pending.space p t td.nodeCount + workspace p (t+1) := by
