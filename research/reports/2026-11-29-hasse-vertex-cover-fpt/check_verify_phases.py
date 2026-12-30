@@ -515,7 +515,8 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_div_gap.c", driver["REPORT"] / "check_div_gaps.py",
                      driver["REPORT"] / "check_div_receipts.py", driver["REPORT"] / "check_probe_slices.py",
                      driver["REPORT"] / "check_probe_replay.py", driver["REPORT"] / "check_probe_resume.py",
-                     driver["REPORT"] / "check_probe_checkpoint.py", driver["REPORT"] / "check_order_tables.py",
+                     driver["REPORT"] / "check_probe_checkpoint.py", driver["REPORT"] / "check_probe_lean.py",
+                     driver["REPORT"] / "check_order_tables.py",
                      driver["REPORT"] / "check_final_order.py",
                      driver["REPORT"] / "check_final_probes.py", driver["REPORT"] / "check_final_receipts.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
@@ -2518,6 +2519,25 @@ class ReceiptTests(TestCase):
                 batch(logs, end, first=start)
         with self.assertRaises(AssertionError):
             batch(logs[56:], 8, first=6)
+
+    def test_probe_lean(self):
+        import check_probe_lean as lean
+        files, owners, requests = lean.scope()
+        self.assertEqual({path.stem for path in files}, owners)
+        self.assertIn("HasseProbeTransfer", owners)
+        self.assertIn("HasseGapWindowTest", owners)
+        self.assertIn("HasseDivisionProbes", owners)
+        code = lean.driver(owners, requests)
+        self.assertEqual(re.findall(r"^#print axioms (\S+)", code, re.M), requests)
+        rows = list(lean.predictions())
+        self.assertEqual(len(rows), 9800)
+        # Synthetic log input for the parser only.
+        with patch.dict(lean.DRIVER, check_audit=lambda *_: None), redirect_stdout(StringIO()):
+            lean.check("\n".join(rows), owners, requests)
+            for bad in (rows[1:], rows + rows[-1:], [rows[1], rows[0], *rows[2:]],
+                        [*rows[:-1], rows[-1]+"1"], ["error: bad proof", *rows]):
+                with self.assertRaises(ValueError):
+                    lean.check("\n".join(bad), owners, requests)
 
     def test_probe_checkpoint(self):
         from check_probe_checkpoint import compare_stop, recover, without_final
