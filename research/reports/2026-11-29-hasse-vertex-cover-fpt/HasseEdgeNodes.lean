@@ -62,15 +62,15 @@ theorem edge_nodes (n : ℕ) :
     induction k with
     | zero => rfl
     | succ k ih =>
-      rw [List.range_succ (k+1), List.filter_append, ih, List.range_succ k, List.map_append]
+      rw [List.range_succ (n := k+1), List.filter_append, ih, List.range_succ (n := k),
+        List.map_append]
       simp
   have size : Layout.points 2 n = n+60555264+1 := by
     change n+1+60555264 = _
     omega
-  change (((List.range (Layout.points 2 n)).filter fun j =>
-    decide (minorsBad (Layout.width 2 n) (pt (acceptZ 2) powerZ (j+1)) 10 6 = 0)).map
-      (· + 1)) = _
-  rw [mask, size, rest, List.map_map] <;> rfl
+  rw [tableNodes, kept, show types 2 - 1 = 10 from rfl, show 2*2+2 = 6 from rfl,
+    mask, size, rest, List.map_map]
+  rfl
 
 /-- The actual point reader has this interval on every input whose
 greedy core has two labels, independently of its census. -/
@@ -100,8 +100,8 @@ theorem edge_node_sum (n : ℕ) :
       ring
   rw [edge_nodes]
   have h := twice (n+60555264)
-  rw [Nat.add_assoc n 60555264 3] at h
-  omega
+  rw [show n+60555264+3 = n+60555267 by omega] at h
+  rw [← h, Nat.mul_div_cancel_left _ (by decide)]
 
 end Reader
 end HasseCounting.Stack
