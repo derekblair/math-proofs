@@ -116,6 +116,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderBitRun URMPostorderPacketHead URMPostorderPacketTime \
         URMPostorderTrialClock URMPostorderTrialOrder URMPostorderTrialGrid \
         URMPostorderTrialService URMPostorderTrialPass URMPostorderPacketPass URMPostorderSeparator \
+        URMPostorderTrialFields URMPostorderFlow URMPostorderVertexCut URMPostorderTerminalSplit \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
