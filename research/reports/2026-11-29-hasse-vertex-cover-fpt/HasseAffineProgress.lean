@@ -54,7 +54,8 @@ theorem literal_effect (c : Code K L) (s : File K) :
     have e := ih t
     have mem : memory t 0 = Function.update (memory s 0) k (b :: memory s 0 k) := by
       unfold t
-      rw [memory_write,push_bits le_rfl (by decide : 0 < Span.one.val 0)] <;> rfl
+      rw [memory_write,push_bits le_rfl (by decide : 0 < Span.one.val 0)]
+      rfl
     rw [mem] at e
     exact ⟨e.1,congrArg ((k,if b then 4 else 3) :: ·) e.2⟩
   | take k f ih =>

@@ -10,12 +10,13 @@ private theorem positive_rows (bs : Row) (s : WordRuns) (m : ℕ)
   induction m with
   | zero =>
     change (expand 0 bs ++ []).foldl one s = _
-    rw [List.append_nil,row bs 0 s (pos 0 le_rfl)] <;> rfl
+    rw [List.append_nil,row bs 0 s (pos 0 le_rfl)]
+    rfl
   | succ m ih =>
     have prev := ih (fun i le => pos i (Nat.le_succ_of_le le))
     have split : (Tile.mk bs (m+1+1)).expand =
         (Tile.mk bs (m+1)).expand ++ expand (m+1) bs := by
-      simp only [Tile.expand,List.range_succ (m+1),List.flatMap_append,List.flatMap_singleton]
+      simp only [Tile.expand,List.range_succ (n := m+1),List.flatMap_append,List.flatMap_singleton]
     rw [split,List.foldl_append,prev,row bs (m+1) _ (pos _ le_rfl),rows_succ]
 
 def visit (s : WordRuns) (t : Tile) : WordRuns :=

@@ -31,7 +31,7 @@ theorem hits_add (h : Tally) (z v n : ℕ) :
 def visit (h : Tally) (t : Tile) : Tally :=
   let totals := match t.count with
     | 0 => h
-    | n+1 => t.runs.foldl (fun (a : Tally) b => a.add b.2 (area b.1 n)) h
+    | n+1 => t.runs.foldl (fun (a : Tally) (b : Band) => a.add b.2 (area b.1 n)) h
   {totals with runs := h.runs.visit t}
 
 theorem runs_fold (h : Tally) (xs : List Tile) :
@@ -39,7 +39,8 @@ theorem runs_fold (h : Tally) (xs : List Tile) :
   induction xs generalizing h with
   | nil => rfl
   | cons t ts ih =>
-    rw [List.foldl_cons,ih,List.flatMap_cons,List.foldl_append,← WordRuns.visit_eq] <;> rfl
+    rw [List.foldl_cons,ih,List.flatMap_cons,List.foldl_append,← WordRuns.visit_eq]
+    rfl
 
 private theorem keep (z v n : ℕ) :
     (List.replicate n v).filter (· == z) =

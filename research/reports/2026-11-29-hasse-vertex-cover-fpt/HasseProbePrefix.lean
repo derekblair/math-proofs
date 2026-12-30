@@ -25,7 +25,8 @@ theorem covered (ok : s.Valid) (k i : ℕ) :
     have step := s.increasing ok k
     rw [show s.windows (k+1) = s.windows k ++ [(s.clock k,s.clock (k+1))] by
       simp only [windows,List.range_succ,List.map_append,List.map_singleton],
-      contains_append,ih,contains_cons]
+      contains_append,contains_cons]
+    refine (or_congr ih Iff.rfl).trans ?_
     have empty : ¬ Contains [] i := by simp [Contains]
     rw [or_iff_left empty]
     omega

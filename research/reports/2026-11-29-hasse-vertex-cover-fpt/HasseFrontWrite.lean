@@ -27,7 +27,8 @@ private theorem put_bits (bs : List Bool) (t : Tape) :
   induction bs with
   | nil => rfl
   | cons b bs ih =>
-    rw [putBits,push_bits le_rfl (by decide : 0 < Span.one.val 0),ih] <;> rfl
+    rw [putBits,push_bits le_rfl (by decide : 0 < Span.one.val 0),ih]
+    rfl
 
 variable {K L : Type} [DecidableEq K]
 

@@ -35,14 +35,17 @@ theorem expose_step (P : Program K L) (l : L) (v : File K) :
   refine ⟨?_,h.2,?_⟩
   · change some (Turing.TM2.stepAux (compile (P l)) none (memory v 0)) =
       some (expose P l v).edge.2
-    rw [compile_exact,h.1] <;> rfl
+    rw [compile_exact,h.1]
+    rfl
   · change Actions.stamp (P l) (memory v 0) = _
-    rw [Actions.stamp,h.2] <;> rfl
+    rw [Actions.stamp,h.2]
+    rfl
 
 omit [DecidableEq K] in
 theorem Shot.time (x : Shot K L) (a : Tally) :
     (x.commit a).acc.steps = a.steps + 1 := by
-  rw [Shot.commit,deposit_time,← Tile.length] <;> rfl
+  rw [Shot.commit,deposit_time,← Tile.length]
+  rfl
 
 /-- Consume exactly the next edge, including an edge to halt. -/
 theorem OnLog.expose {l : L} {v : File K} {a : Tally}
@@ -66,6 +69,7 @@ theorem OnLog.expose {l : L} {v : File K} {a : Tally}
     rw [cut] at links
     have same : e = x.edge := Prod.ext links.1
       (Option.some.inj (links.2.1.symm.trans (expose_step P l v).1))
-    rw [same] <;> rfl
+    rw [same]
+    rfl
 
 end HasseCounting.Stack.Replay.Batch

@@ -33,7 +33,6 @@ private theorem copies (s : WordRuns) (z n : ℕ) (pos : 0 < n) :
     induction n with
     | zero => rfl
     | succ n ih =>
-      change (List.replicate (n+1+1) z).foldl one s = s.one z
       rw [List.replicate_add,List.foldl_append,ih]
       change (s.one z).one z = s.one z
       obtain ⟨a,b,k⟩ := s
@@ -103,7 +102,8 @@ private theorem again (xs : List ℕ) (s : WordRuns) (n : ℕ) :
   change xs.foldl one {u with count := n} = {u with count := n + gain xs u}
   rw [show ({u with count := n} : WordRuns) = {v with count := n} from rfl,h]
   change WordRuns.mk (xs.foldl one v).first (xs.foldl one v).last _ = _
-  rw [a,b] <;> rfl
+  rw [a,b]
+  rfl
 
 /-- Count the first row from the actual incoming word, then the
 remaining rows from the end of that first row. -/

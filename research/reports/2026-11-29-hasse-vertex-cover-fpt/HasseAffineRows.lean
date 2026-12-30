@@ -95,7 +95,8 @@ theorem loop_five {eq : MatchPC L} {m : ℕ} {l j k : L}
     loop P eq m l 5 l v = some (w,[u,r,s,t,z]) := by
   have hj : ¬ eq.same j l = true := fun h => left (eq.sound h)
   have hk : ¬ eq.same k l = true := fun h => right (eq.sound h)
-  simp only [loop,collect,one,two,three,four,five,hj,hk,same,ite_false,ite_true] <;> rfl
+  simp only [loop,collect,one,two,three,four,five,hj,hk,same,ite_true]
+  rfl
 
 theorem loop_ok {eq : MatchPC L} {m : ℕ} {start l : L} {v : File K} {r : Turn K}
     {fuel : ℕ} (ok : loop P eq m start fuel l v = some r) (i : ℕ) (le : i ≤ m) :
