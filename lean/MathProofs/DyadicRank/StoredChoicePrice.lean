@@ -10,6 +10,7 @@ open StoredSink (ports labels)
 open Batch (bits)
 variable {n p L : ℕ} {es : List (Event n p)} {P : Program n p}
 
+set_option maxHeartbeats 800000 in
 theorem Emits.measure (h : Emits es P) (w : ℕ) :
     es.length ≤ 3*P.code.length ∧
     columns w es ≤ 2*P.code.length*w + labels P.code*(w+1) := by
@@ -45,6 +46,7 @@ theorem Emits.cost_le (h : Emits es P) (hl : P.code.length ≤ L) (hk : P.k+1 �
     cost P.k es ≤ bound L := by
   obtain ⟨he,hc⟩ := h.measure (bits P.k)
   have hb := Batch.bits_mono (show P.k ≤ L by omega)
+  rw [cost,bound,StoredOffset.allowance]
   refine Nat.add_le_add (hc.trans (Nat.add_le_add ?_ ?_)) (by omega)
   · exact Nat.mul_le_mul (Nat.mul_le_mul_left 2 hl) hb
   · exact Nat.mul_le_mul ((StoredSink.labels_le P.code).trans (Nat.mul_le_mul_right 3 hl))

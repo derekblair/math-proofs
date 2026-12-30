@@ -55,7 +55,7 @@ theorem zero_chunks (hd : k+ws.sum ≤ d.size)
     rw [List.sum_cons,← Nat.add_assoc] at hd hz
     have he := zero_chunk (by omega : k+w ≤ d.size)
       (fun j hj ht => hz j hj (by omega))
+    change chunks d k (w::ws) = Array.replicate w off :: blanks ws
     rw [chunks,he,ih hd (fun j hj ht => hz j (by omega) ht)]
-    rfl
 
 end DyadicRank.StoredReserve

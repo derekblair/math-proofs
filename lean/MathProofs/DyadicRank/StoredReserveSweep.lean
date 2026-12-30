@@ -45,7 +45,7 @@ theorem sweepLoop_spec (p : ℕ) (hd : k+n ≤ d.size) (ha : k+n < 2^A) :
       refine ⟨hb,?_⟩
       intro j hj
       have hne : k ≠ j := by omega
-      simp [b,hk,hne,Ne.symm hne]
+      exact Array.getElem?_setIfInBounds_ne hne
     obtain ⟨he,hz,ht,hc⟩ := ih (d := b) (k := k+1) (p+zeroFee A)
       (by rw [hb]; omega) (by omega)
     rw [counter,sweepLoop]
@@ -56,7 +56,7 @@ theorem sweepLoop_spec (p : ℕ) (hd : k+n ≤ d.size) (ha : k+n < 2^A) :
       (he.widen (Nat.le_succ _) le_rfl),?_,ht,hc.trans ?_⟩
     · intro j hj hg
       rcases Nat.eq_or_lt_of_le hj with rfl|hlt
-      · exact (he.same _ (Or.inl (Nat.lt_succ_self _))).trans (by simp [b,hk])
+      · exact (he.same _ (Or.inl (Nat.lt_succ_self _))).trans (Array.getElem?_setIfInBounds_self_of_lt hk)
       · exact hz j hlt hg
     · rw [Nat.succ_mul]
       omega

@@ -42,7 +42,8 @@ theorem loop (r : Rates) (hx : Fits p (j+1) xs) (f : Fin j → Program n p)
     have he : d = j := hd.1
     subst d
     rw [List.length_nil,Nat.zero_mul,Nat.add_zero,StoredPad.acc]
-    exact ⟨_,.one (hx.push le_rfl) (by simp only [tick,if_true]),.leaf _⟩
+    refine ⟨_,?_,.leaf _⟩
+    exact .one (hx.push le_rfl) (by rw [tick,if_pos rfl])
   | cons i is ih =>
     obtain ⟨hi,ht⟩ := hd.next
     subst d

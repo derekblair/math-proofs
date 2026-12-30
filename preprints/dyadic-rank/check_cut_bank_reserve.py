@@ -1,6 +1,6 @@
 """Run with python3 -B. Reserve eight spans on a dirty fixed-capacity slab.
 
-Only count the plan, its guard and the absolute clear. The signed example
+Count reservation and clearing, then separately test word access. The signed example
 uses a small pair program generated from the retrieved rows. The transform
 checks run in the same slab but the pair program uses no factorization.
 """
@@ -182,11 +182,68 @@ def signed(rng, stats):
     assert data == before[:base]+bytes(sum(sizes))+before[-7:]
 
 
+def absolute(data, spans, i, j, w, value):
+    """Count down the bank index, add the local offset and transfer one word."""
+    a, h = len(data).bit_length(), len(spans).bit_length()
+    fee, key = 0, i
+    for base, stop in spans:
+        nxt, cells = adc(h, key, (1 << h)-1)
+        fee += cells+2
+        if nxt < 1 << h:
+            break
+        key = nxt-(1 << h)
+    else:
+        raise AssertionError('Invalid bank index')
+    pos, cells = adc(a, base, j)
+    fee += a+1+cells
+    assert base <= pos <= pos+w <= stop
+    result = 0
+    for bit in range(w):
+        if value is None:
+            result |= data[pos] << bit
+        else:
+            data[pos] = value >> bit & 1
+        pos, cells = adc(a, pos, 1)
+        fee += a+1+cells
+    assert fee == (i+1)*(h+2)+2*a+1+w*(2*a+1)
+    return result, fee
+
+
+def adaptive(rng, stats):
+    """Each read feeds the next bank selector and the next write."""
+    for width in range(18):
+        for base in (0, 1, 13):
+            widths = [rng.randrange(width+1) for _ in range(8)]
+            cap = base+sum(widths)+width % 3
+            data = dirty(rng, cap)
+            old = bytes(data)
+            spans, setup, ok = install(data, base, widths)
+            assert ok == 'ok'
+            local = [bytearray(n) for n in widths]
+            prev = 0
+            for step in range(256):
+                i = (step+prev) % 8
+                w = rng.randrange(widths[i]+1)
+                j = rng.randrange(widths[i]-w+1)
+                read = rng.randrange(2)
+                value = None if read else (step+prev) % (1 << w)
+                result, fee = absolute(data, spans, i, j, w, value)
+                if read:
+                    prev = sum(bit << t for t, bit in enumerate(local[i][j:j+w]))
+                    assert result == prev
+                else:
+                    local[i][j:j+w] = bytes(value >> t & 1 for t in range(w))
+                assert data == old[:base]+b''.join(local)+old[base+sum(widths):]
+                stats.update(access=fee, reads=read, writes=1-read, bits=w, empty=w == 0,
+                             last=i == 7, end=j+w == widths[i], dependent=prev > 0)
+            stats.update(traces=1, setup=setup)
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
     rng = Random(182547)
-    for test in (census, signed):
+    for test in (census, signed, adaptive):
         counts = Counter()
         test(rng, counts)
         print(test.__name__, ' '.join(f'{k}={counts[k]}' for k in sorted(counts)), flush=True)

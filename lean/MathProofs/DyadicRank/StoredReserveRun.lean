@@ -23,16 +23,15 @@ def requests (n e p r M : ℕ) :=
   let b := oddBits 2 B
   lengths n e p b r (quota n e r p * coefficient n p b) B
 
-theorem ready (n e p b r L B : ℕ) :
-    let z := bundle (blanks (lengths n e p b r L B)) 0
+theorem ready (n e p b r L B : ℕ) {xs : List Bank}
+    (hs : xs.map Array.size = lengths n e p b r L B) :
+    let z := bundle xs 0
     StoredPath.Fits (n+n) (e+2*n) z.space ∧ StoredDispatch.Ready (n+n) b r z.work ∧
       StoredSource.ready n p b L z.source ∧
       0+(2+p)*n*StoredFast.oddWide 2 B ≤ z.scratch.size := by
-  let ws := lengths n e p b r L B
-  have hs := StoredArena.blanks_sizes ws
   have hl := (StoredArena.bundle_spec 0 hs).1
   have hu := (congrArg (List.map Array.size) hl).trans hs
-  simp only [StoredArena.Banks.list,ws,lengths,List.map_cons,List.map_nil,
+  simp only [StoredArena.Banks.list,lengths,List.map_cons,List.map_nil,
     List.cons.injEq,and_true] at hu
   obtain ⟨h₁,h₂,h₃,h₄,h₅,h₆,h₇,h₈⟩ := hu
   exact ⟨⟨h₁.ge,h₂.ge⟩,⟨h₃.ge,h₄.ge⟩,⟨h₅.ge,h₆.ge,h₇.ge⟩,
@@ -70,8 +69,9 @@ theorem run_short {o : Order (Fin n)} (hg : StoredInput.Image o N d)
   rw [StoredOrder.seeded_eq]
   dsimp only
   rw [he]
-  simp only [hv,hf]
-  rfl
+  dsimp only
+  have hl : (requests n (Arena.entries N) p r M).length = 8 := rfl
+  simp only [hv,hf,hl]
 
 set_option maxHeartbeats 1800000 in
 theorem run_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
@@ -94,6 +94,7 @@ theorem run_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
   obtain ⟨he,hg',hd',hf⟩ := StoredOrder.open_spec hg ((StoredInput.size_le _ _).trans hd)
   obtain ⟨hv,_,_,hc⟩ := install_spec (ws := requests n e p r M) hs
   obtain ⟨hspace,hx,hu,hslot⟩ := ready n e p b r L B
+    (StoredArena.blanks_sizes (lengths n e p b r L B))
   have h := StoredPulse.deliver_spec o hn rows hm hw hi hr hp ha hg' (hd.trans_eq hd'.symm)
     hspace z.work hx z.source hu 0 z.scratch hslot prev a hout
   rw [Arena.depth_eq] at h

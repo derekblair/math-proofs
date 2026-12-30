@@ -8,7 +8,7 @@ noncomputable section
 namespace DyadicRank.StoredChoice
 open Radix
 open StoredJet (Site)
-open StoredPulse (Event gates bound)
+open StoredPulse (Event bound)
 open StoredPath (Plan)
 open StoredDispatch (Work)
 open StoredMeter (generate)

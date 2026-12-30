@@ -35,12 +35,12 @@ theorem build (G : List ℕ → Program n p) (r : Rates) (j : ℕ)
   | succ j ih =>
     rw [StoredPad.build]
     apply node r hx
-    · apply ih _ _ _ (hx.push le_rfl)
+    · apply ih (fun i => w i.succ) (fun zs => F (w 0 :: zs)) (j::xs) (hx.push le_rfl)
       intro ds
       simpa only [List.reverse_cons,List.append_assoc,List.singleton_append,replay,
         dite_eq_right (Nat.lt_irrefl j)] using h (j::ds)
     · intro i
-      apply ih _ _ _ (hx.push i.isLt.le)
+      apply ih (combine w i) F (i.val::xs) (hx.push i.isLt.le)
       intro ds
       simpa only [List.reverse_cons,List.append_assoc,List.singleton_append,replay,
         dite_eq_left i.isLt] using h (i.val::ds)

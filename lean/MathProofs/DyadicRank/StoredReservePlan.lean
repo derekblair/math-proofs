@@ -38,8 +38,11 @@ theorem plan_eq (A k : ℕ) (ws : List ℕ) :
   | nil => simp [plan]
   | cons w ws ih =>
     obtain ⟨he,hl,hc⟩ := ih (k+w)
-    simp only [plan,addAddr_eq,he,hl,hc,List.sum_cons,List.length_cons,Nat.add_assoc,Nat.succ_mul]
-    exact ⟨trivial,trivial,by omega⟩
+    refine ⟨?_,?_,?_⟩
+    · simp only [plan,addAddr_eq,he,List.sum_cons,Nat.add_assoc]
+    · simp only [plan,addAddr_eq,hl,List.length_cons]
+    · simp only [plan,addAddr_eq,hc,List.length_cons,Nat.succ_mul]
+      omega
 
 theorem plan_at (A k : ℕ) (hi : i < ws.length) :
     (plan A ws (addr A k)).spans[i]? =
@@ -63,7 +66,10 @@ theorem checkEnd_eq (hc : cap < 2^A) (x : ℕ) :
     checkEnd cap (addr A x) = (decide (x ≤ cap),A+2) := by
   by_cases h : x < 2^A
   · rw [checkEnd,index_eq h,TileController.below_spec A cap x hc h]
-    simp [addr,h]
+    rw [addr,ite_eq_left h]
+    by_cases hb : x ≤ cap
+    · rw [decide_eq_true hb,decide_eq_false (not_lt.mpr hb)]
+    · rw [decide_eq_false hb,decide_eq_true (lt_of_not_ge hb)]
   · have he : addr A x = none := by simp [addr,h]
     have hz : index (none : Option (Word A)) = 0 :=
       Arena.narrow_ok _ _ (Nat.two_pow_pos _)

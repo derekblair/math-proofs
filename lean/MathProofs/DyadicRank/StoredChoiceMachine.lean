@@ -52,8 +52,8 @@ def tick (G : List ℕ → Program n p) (r : Rates) :
   | .enter (j+1) xs => some (.enter j (j::xs),[],leg r)
   | .back _ [] => none
   | .back j (d::xs) =>
-    let out : List (Event n p) := if d = j then [.up] ++ gates (StoredPad.empty n p).code
-               else [.down] ++ addTail n p 0
+    let out : List (Event n p) :=
+      if d = j then [.up] ++ gates (StoredPad.empty n p).code else [.down] ++ addTail n p 0
     some (.resume j d xs,out,leg r)
   | .resume j 0 xs => some (.back (j+1) xs,negTail n p 0 ++ [.down] ++ addTail n p 0,r.tick)
   | .resume j (d+1) xs => some (.enter j (d::xs),[.up],leg r)
