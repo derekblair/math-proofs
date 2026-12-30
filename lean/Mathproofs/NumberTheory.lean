@@ -1,4 +1,4 @@
--- Root module for `Mathproofs.NumberTheory` (57 modules).
+-- Root module for `Mathproofs.NumberTheory` (58 modules).
 import Mathproofs.NumberTheory.AbsorbedBound
 import Mathproofs.NumberTheory.AbsorbedRegime
 import Mathproofs.NumberTheory.AbstractLock
@@ -51,6 +51,7 @@ import Mathproofs.NumberTheory.SigmaTrans
 import Mathproofs.NumberTheory.TransDAG
 import Mathproofs.NumberTheory.TranslationMarch
 import Mathproofs.NumberTheory.TranslationMarchUnsat
+import Mathproofs.NumberTheory.TwoStepColumn
 import Mathproofs.NumberTheory.VoidDefectHom
 import Mathproofs.NumberTheory.VoidLock
 import Mathproofs.NumberTheory.VoidMonoid
