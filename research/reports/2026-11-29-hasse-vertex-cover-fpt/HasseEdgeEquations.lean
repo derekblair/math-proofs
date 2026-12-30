@@ -56,16 +56,16 @@ private theorem at_index (c : Cell ≃ Fin 168) (j : Fin 168) (x : Cell) (b : �
       rw [h, Equiv.apply_symm_apply]
   by_cases h : x = c.symm j
   · rw [ite_eq_left (hit.mpr h), h]
-    simp [Pi.single_apply]
+    simp
   · rw [ite_eq_right (mt hit.mp h)]
-    simp [Pi.single_apply, h, Ne.symm h]
+    simp [h]
 
 private theorem row_entry (t : ℕ) (c : Cell ≃ Fin 168) (e : Equation) (j : Fin 168) :
     entry ((t : ℤ)-5) (sparseRow c e) j =
       FrameSolve.entry (coefficients 6 2 2 t) (fun _ => 1) (c.symm j) e := by
   rcases e with ⟨k,a⟩ | ⟨u,a⟩
   · rw [sparseRow, entry_cons, list_entry, List.map_ofFn, List.sum_ofFn, FrameSolve.entry]
-    simp only [Function.comp_def, at_index, affine_eq, neg_one_mul, neg_mul,
+    simp only [Function.comp_def, at_index, affine_eq, neg_mul,
       Finset.sum_neg_distrib, value, mul_zero, add_zero, one_mul]
     rw [sub_eq_add_neg, Equiv.sum_comp (Exec.number 2).symm
       (fun u => coefficients 6 2 2 t k u * (Pi.single (c.symm j) 1 : Cell → ℤ) (k,liftStep a u))]
@@ -84,11 +84,13 @@ theorem machine_det (rs cs : List (Fin 168 × Fin 168)) (t : ℕ)
   have link (i : Fin 168) : e (columns.symm i) = equations.symm i := by
     change (rowIndex 6 2 (by decide)).symm
       (columnIndex 6 2 ((columnIndex 6 2).symm (sizeIndex.symm i))) = _
-    rw [Equiv.apply_symm_apply] <;> rfl
+    rw [Equiv.apply_symm_apply]
+    rfl
   have eq : table ((t : ℤ)-5) (machineRow (reorder rs) (reorder cs)) =
       (B.submatrix columns.symm columns.symm).submatrix (reorder rs) (reorder cs) := by
     ext i j
-    rw [table, Matrix.of_apply, machineRow, row_entry, ← link] <;> rfl
-  rw [eq, det_even _ _ _ hr hc, Matrix.det_submatrix_equiv_self, edgeDet, baseDet_eq] <;> rfl
+    rw [table, Matrix.of_apply, machineRow, row_entry, ← link]
+    rfl
+  rw [eq, det_even _ _ _ hr hc, Matrix.det_submatrix_equiv_self, edgeDet, baseDet_eq]
 
 end HasseCounting.Stack.Pivot

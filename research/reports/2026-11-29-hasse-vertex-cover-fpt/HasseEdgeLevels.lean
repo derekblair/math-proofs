@@ -8,7 +8,7 @@ set_option maxRecDepth 5000
 
 private theorem pairs_succ (m : ℕ) : (m+1).choose 2 = m.choose 2 + m := by
   change (m+1).choose (1+1) = _
-  rw [Nat.choose_succ_succ', Nat.choose_one_right] <;> omega
+  rw [Nat.choose_succ_succ', Nat.choose_one_right, Nat.add_comm]
 
 private theorem accumulated (w m l : ℕ) :
     m*(11*w+25) + levelTicks 2 (w+1) (edgeCells w) l m =
@@ -27,7 +27,8 @@ private theorem accumulated (w m l : ℕ) :
 theorem edge_work_total (w m : ℕ) :
     edgeWork w m = m * edgeAdvance w + m.choose 2 * edgeSlope w := by
   have exit : 1 ≤ levelTicks 2 (w+1) (edgeCells w) 0 m := by
-    cases m <;> rw [levelTicks] <;> omega
+    cases m <;> rw [levelTicks]
+    omega
   have total := accumulated w m 0
   rw [Nat.mul_zero, Nat.zero_add] at total
   unfold edgeWork

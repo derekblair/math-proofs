@@ -24,7 +24,7 @@ private theorem slot_price (w i u j : ℕ) (ok : (tuple 6 2 j).sum ≤ 6) (k : F
       edgeWriterAt w j k + i * (126 * (9*(w+1)+11)) := by
     induction i with
     | zero => simp [edgeWriterAt]
-    | succ i ih => rw [edge_writer_succ w i j k ok, ih, Nat.succ_mul, Nat.add_assoc]
+    | succ i ih => rw [edge_writer_succ w i j k ok, ih, Nat.succ_mul i, Nat.add_assoc]
   rw [slotTicks, dite_eq_left k.isLt]
   simp only [edgeCells, price, edge_order, perCell]
   omega
