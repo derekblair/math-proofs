@@ -33,14 +33,14 @@ noncomputable def signCount {b : ℕ} (xs : File b) (w : ℤ) (i : ℕ) (v : ℤ
 theorem signed_difference {b : ℕ} (xs : File b) (w : ℤ) (i : ℕ)
     (unit : ∀ p ∈ xs, (atWeight p.2 w).coeff i = 0 ∨
       (atWeight p.2 w).coeff i = 1 ∨ (atWeight p.2 w).coeff i = -1) :
-    (xs.map fun p => atWeight p.2 w).sum.coeff i =
+    (xs.map fun p : Entry b => atWeight p.2 w).sum.coeff i =
       (signCount xs w i 1 : ℤ) - (signCount xs w i (-1) : ℤ) := by
   induction xs with
   | nil => simp [signCount]
   | cons p ps ih =>
     have tail := ih (fun q hq => unit q (List.mem_cons_of_mem _ hq))
     rw [List.map_cons,List.sum_cons,Polynomial.coeff_add,tail]
-    rcases unit p (by simp) with e|e|e <;> simp [signCount,List.filter_cons,e] <;> omega
+    rcases unit p (by simp) with e|e|e <;> simp [signCount,e] <;> omega
 
 variable {s : Source} {G : SimpleGraph (BitVec s.p)} {a : Input (BitVec s.p)}
     {z : Answer} {w : ℤ} {c : ℕ → ℤ}
@@ -59,7 +59,7 @@ theorem root_term (h : Admissible s G a) {p : Entry (s.t+1)}
     · refine .inr ⟨?_,M,hm,req,allow,score.trans hw,hi⟩
       rcases sign with e|e <;> simp [atWeight,hw,e,Polynomial.coeff_X_pow,hi]
     · left
-      rcases sign with e|e <;> simp [atWeight,hw,e,Polynomial.coeff_X_pow,hi,Ne.symm hi]
+      rcases sign with e|e <;> simp [atWeight,hw,e,Polynomial.coeff_X_pow,Ne.symm hi]
   · exact .inl (by simp [atWeight,hw])
 
 /-- The decoded coefficient is a difference of two unsigned history
