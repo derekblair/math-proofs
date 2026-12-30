@@ -50,11 +50,9 @@ noncomputable def net : Network k (copies g k) where
   hB := (mkNetwork (copies g k) hk).hB
   hC := (mkNetwork (copies g k) hk).hC
   hU := by
-    change (shape g hk).m * _ * _ ≤ _
     rw [pair_count]
     exact (mkNetwork (copies g k) hk).hU
   hHm := by
-    change 2 * (shape g hk).m + 2 < _
     rw [pair_count]
     exact (mkNetwork (copies g k) hk).hHm
   hHe := by

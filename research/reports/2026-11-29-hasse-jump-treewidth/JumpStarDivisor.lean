@@ -38,7 +38,7 @@ theorem bit_iff (hU : 1 ≤ net.U) (i : Fin k) :
       selected k (primeBound net) i ∣ mcliqueCount G := by
   let p := selected k (primeBound net) i
   have spec := selected_spec k (primeBound_pos net)
-  letI : Fact p.Prime := ⟨spec.1 i⟩
+  let : Fact p.Prime := ⟨spec.1 i⟩
   change p ∣ HasseJump.Modulator.countTarget ((family net).lifted r p (shift net)) ↔ _
   rw [JumpStar.query_count _ _ _ r (forward_family net)]
   exact divides_iff net hU (p := p) (spec.2.2.1 i)

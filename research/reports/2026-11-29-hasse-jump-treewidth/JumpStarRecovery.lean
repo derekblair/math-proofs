@@ -51,7 +51,7 @@ theorem read_join (hk : 0 < k) (hU : 1 ≤ net.U) :
     rw [Arithmetic.rows,(family net).packet_reports r k (primeBound net) (shift net),List.map_map]
     apply congrArg (fun f => (List.finRange k).map f)
     funext i
-    letI : Fact (ps i).Prime := ⟨hp i⟩
+    let : Fact (ps i).Prime := ⟨hp i⟩
     exact congrArg (fun a => (ps i,a)) (read_one net r hU (p := ps i) (lo i))
   rw [rows]
   obtain ⟨small,mods⟩ := Arithmetic.join_spec ps rs hp inj
