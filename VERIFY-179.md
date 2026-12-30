@@ -1,8 +1,83 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 96 · PARTIAL · Full Lean build UNVERIFIED.** Two further 25/68 branches passed the full external search. Eight of twelve have external coverage. The [checked reduction](lean/MathProofs/Erdos151/RamseyPartition96.lean) leaves exclusions on 18/33–34 and 19/39–40, conditional on the first copy test. The complete 19/38 and 20/45 Lean exclusions remain unverified.
+**Tranche 97 · PARTIAL · Full Lean build UNVERIFIED.** Ten of the twelve 25/68 branches at 130 edges have external coverage. The two remaining branches are 18/34 and 19/39. Lean proves the 64-edge floor at order 25 and forces nine 19/38 cuts at equality. The complete certificate families, the original four tests and the copy conclusions remain open in Lean.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-96) · [Replays](preprints/erdos151-h13/checks/README.md#the-two-branches-at-score-76)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-97) · [Replays](preprints/erdos151-h13/checks/README.md#price-certificates-and-spanning-maps)
+
+## Tranche 97 (2026-12-30)
+
+**PARTIAL.** The unconditional kernel-checked K₄-free range at H(n) = 13 still begins at 65. The order-free argument and the two-small-vertex extension remain written. The short test and the long tests at 129 and 132 have external exclusions. At 130 the marked reduction retains 70 profiles under `Copy67`. At 131 there are 22 in source and seventeen after external exclusions. The four original hypotheses, the separate copy tests and general Erdős #151 remain open in Lean.
+
+The bakkie worktree was clean at fetched PR head `54a7f41703d75172e85984dd5a0c0c97e08a4f8b` before edits. Both build checks were queued. The PR stays a draft. All the following checkpoints are on the existing PR branch.
+
+### Budget families
+
+* `74402a7b1`, `37b3918df`, `aee3d16b3`, `a281e2b20`, `b48a63695` and `0f1d9ed5c` cover the price proof, generators, joins and new supporting line. [weights97.py](preprints/erdos151-h13/checks/weights97.py) verified all integer inequalities with assertions enabled. Its 1,362 records cover 404 of 417 decisions at 19/38 and all 1,437 at 20/45, including the 479 shared proofs for degrees six and seven. Each shared proof gives both exclusions. The thirteen other tables at 19/38 retain their 527 first-row intervals.
+* [chain97.py](preprints/erdos151-h13/checks/chain97.py) generated and compared 584 + 958 parts and two roots in scratch, 1,544 files and 1,854 conclusions. This is a second source route, separate from the committed interval chains. The generated first part of each family passed Lean, as did both higher-order decisions on index 272. [joins97.py](preprints/erdos151-h13/checks/joins97.py) checked the 76 joins in isolation with explicit hypotheses in place of the component proofs. **Neither full family was built.**
+* The alternative at order 25 verifies the only 18/30 table and excludes it by six units. This removes the order-25 use of 20/45 in [the active inputs](lean/MathProofs/Erdos151/RamseyActiveInputs.lean). The uses at orders 27 and 28 remain. [RamseyJoin97](lean/MathProofs/Erdos151/RamseyJoin97.lean) gives all six inputs from the 404 price checks, thirteen exceptions and 479 joint prices as hypotheses.
+* `b35262369` and `b1f0638b1` prove the unconditional 64-edge floor, nine roots leaving 19/38 at equality, and the degree counts for minimum degree at least five. Under the 404 price checks and the minimum-degree assumption, four exception indices fail in Lean. For the other nine the proof gives the degrees and common-neighbor labels at position zero. The [external paired-deletion check](preprints/erdos151-h13/checks/paired97.py) found 41 possible opposite unions, 8,814 pairs of length-three rows and no completing row of length four. This last calculation assumes the minimum-degree restriction.
+
+### Spanning maps and the short test
+
+* `90a68aaa6`, `a3d2a6f69` and `a281e2b20` separate numbering, absence on the other tables and pair-list coverage. [positive97.py](preprints/erdos151-h13/checks/positive97.py) recovered the five tables and compared all 39 generated definitions. Lean checked the eight spanning maps using only forced edges. It excluded the ninth list by the independent pair with mask 17825792. The 129-edge floor in `cover_of_tests` is explicit.
+* `957810ce5` proves the missed-seven price bound and checks the reduced lists on layouts 1–4. [pin97.py](preprints/erdos151-h13/checks/pin97.py) checked the weights on all maximal rows, including the strict gaps 28, 22, 142 and 140. [pinparts97.py](preprints/erdos151-h13/checks/pinparts97.py) generated the 36 small modules and their join. Lean verified `covered1` through `covered4`, including all maximal rows and all prices, and `cover_with_zero` from the remaining assumptions. These are generated scratch proofs. The [four-layout implication](lean/MathProofs/Erdos151/RamseyFour97.lean) is in the checkout. Layout zero still needs the full pair test in Lean. The numbering at 25/67 and exclusions at 54–56 entries outside the five tables remain unverified. **No unconditional `Copy67` is claimed.**
+* `b48a63695` gives the contact bound at 80 edges. At eighteen contacts only three patterns are possible. The general implication `Contact97.sharpen` passed Lean. Its [adapter](lean/MathProofs/Erdos151/RamseyPocket97.lean) to the original pocket test remains unbuilt.
+
+### Two external exclusions at 130
+
+The [18/33 replay](preprints/erdos151-h13/checks/README.md#completing-the-1833-stream) and [19/40 replay](preprints/erdos151-h13/checks/README.md#all-minimum-roots-at-1940) use the tie rule from tranche 96. The initial 128 inputs of each stream were reused. New outer inputs matched the earlier files. The counts below pertain to the branches assigned by that rule. The Lean proofs of the parity and overlap bounds do not certify the C++ searches.
+
+* **18/33.** With the adjacent range from `37b3918df` the 8,652 inputs give 25,118,697 lists, 12,834,371 at a minimum and 5,224,235 numbered tables. Remove 1,863 ties with a seven. Of the remaining 5,222,372, the initial 112,651 and the 257,475 with at most eight low scores overlap in 4,190. The intersection has no enlarged lists. The other 4,856,436 were tested in ten ordered parts. The total is **9,068 tables giving 1,178,858 enlarged lists and no actual list**. See `merge.log`, `1833.hist`, `stream.log`, `joined.log`, `sha-check.log` and `totals.log`. The priority stream has SHA-256 `b2e2181901c9d5fafd4f62d8bc8803ad692d55f72d8c998c838e22ceebddc2de`.
+* **19/40.** The alternative in `b48a63695` matched the ordered core cache and reproduced the five retained tables on inputs 128–639. All 172,534 inputs were then accounted for by the two unrestricted prefixes and 42 restricted ranges. The full stream has **251 tables, no enlarged list** and SHA-256 `8d4bae56bdf5a837a2b384c6f4c0df846161bc020fb889dab4b9f1d0b49d152e`. The [reverse check](preprints/erdos151-h13/checks/roots97.py) in `5be967927` recovered the range outputs from all 2,043 roots and independently repeated the maximal-row search. See `forty.log`, `1940.summary`, `1940.check` and `rootcheck.log`. Recompiling the final source under the original scratch basename for the C++ assertions reproduced the binary byte for byte (`cpp-audit/report`).
+* Several long processes exited 143. Only completed 4,096-table batches were reused within interrupted 18/33 parts. Parts 04 and 05 were rejoined at 237,568 + 176,128 + 86,304 and 409,600 + 90,400, checking suffix bytes, offsets, empty outputs and cumulative counts. Unfinished 19/40 ranges were replayed from their starts. The two resulting external exclusions cover **5,222,623** assigned tables. [RamseyTwo97](lean/MathProofs/Erdos151/RamseyTwo97.lean) in `ddd46ac59` proves the local inequality equivalent to the tie rule and gives `two_left` under the three specified exclusions. The assignments at **18/34 and 19/39** still have only sample coverage.
+
+### Bakkie Lean verification
+
+Local logs are under `/home/derekblair/projects/math/scratch/formalize97-179.M7fQ/`. Each fresh check ran the pinned Lean 4.35.0 binary with `-M49152 -j1` in one serialized build. The private search path used the existing package cache and matching imported objects, with source comparisons to the coordinator cache at `92bea04a1258d5c46efb21049548a5eb12e3bfa4` or the predecessor for the five newer dependencies. No package install or whole-project build was performed. Measurements are elapsed seconds and peak RSS in KiB for the named module or scratch check. The table omits separate reader processes used for axiom output.
+
+| Module, omitting Ramsey | Log | Seconds | Peak KiB |
+| --- | --- | ---: | ---: |
+| ForceRows | point2.log | 6.083 | 2,340,000 |
+| ForcePoint | point2.log | 5.765 | 2,347,588 |
+| Spanning97 | span2.log | 9.225 | 2,351,888 |
+| Positive97 | data.log | 3.389 | 2,351,052 |
+| Support97 | support.log | 850.128 | 6,257,892 |
+| Reduce97 | reduce.log | 57.976 | 4,605,796 |
+| Cover97 | cover.log | 3.819 | 2,182,880 |
+| Shortlist97 | short.log | 201.278 | 4,910,572 |
+| Narrow97 | narrow2.log | 4.393 | 2,351,160 |
+| Weighted97 | weight2.log | 6.714 | 2,352,340 |
+| Slope97 | slope4.log | 89.227 | 7,147,400 |
+| Join97 | join3.log | 2.903 | 2,428,076 |
+| Pair97 | many.log | 7.543 | 2,439,728 |
+| Nine97 | cleanline.log | 1.196 | 2,417,272 |
+| Degree97 | cleanline.log | 1.077 | 2,416,736 |
+| Parity97 | parity2.log | 2.499 | 2,372,700 |
+| Overlap97 | overlap.log | 10.191 | 2,356,220 |
+| Contact97 | contact.log | 22.430 | 2,318,136 |
+| Weight97Q19E38Part000 | batch97.log | 320.691 | 11,169,052 |
+| Weight97Q20E45Part000 | batch97.log | 273.318 | 13,115,604 |
+| Shared.lean, index 272 | shared.log | 492.410 | 14,214,712 |
+| Joins.lean, conditional | joins.log | 18.263 | 2,322,768 |
+| Glue.lean, conditional | glue.log | 4.458 | 2,326,412 |
+| Instances.lean, conditional | inputs2.log | 12.267 | 2,392,796 |
+| Pin layout 1, nine modules | see below | 62.778 | 7,574,528 |
+| Pin layout 2, nine modules | see below | 156.882 | 7,094,512 |
+| Pin layout 3, nine modules | see below | 77.337 | 7,346,956 |
+| Pin layout 4, nine modules | see below | 139.848 | 7,148,156 |
+| Four97 | four.log | 1.273 | 2,337,852 |
+| Two97 | two2.log | 1.372 | 2,359,520 |
+| Pin join | finalpins/RamseyPin97Join.log | 0.822 | 2,346,744 |
+
+`Glue.lean` isolates the new `Copy67.of_cover` and `of_tests` with the 129-edge floor supplied. `Instances.lean` checks the active-input deductions through `Thin.bound125` with three explicit `Blocked` parameters. The actual `RamseyCopy67Bridge`, `RamseyActiveInputs` and dependent modules remain **UNVERIFIED**. Initial elaboration failures in the supporting line, sum arguments and implicit parameters were corrected in the successful logs above. Conditional tests do not supply their premises.
+
+The first two attempts on layout two were interrupted. The successful split checks each weighted seven, then seven pools of up to 96 rows and their concatenation. Each pin row above sums the nine run times and takes the largest RSS. Logs are `RamseyPin97Q{1,2,3,4}Valid.log` (use `pin2-valid.log` for two), `RamseyPin97Q{1,2,3,4}Part00.log` through `Part06.log` and `finalpins/RamseyPin97Q{1,2,3,4}End.log`. The last run rebuilt the four endpoints and their join after simplifying the final tactic. All earlier parts matched the regenerated bytes. The latest line proofs use `ite_eq_left` and passed again.
+
+The local import and token audit found 10,735 Lean files, a complete topological order and no `sorry`, `sorryAx`, `admit` or `native_decide` hits. The same token scan passed on 1,585 generated and isolated files, including the unbuilt chain sources. The individual `#print axioms` checks reported no axioms outside `propext`, `Classical.choice` and `Quot.sound`. In `axioms-clean.log` the separate `Lean.collectAxioms` audit checked all **446 declarations across 59 freshly built modules**, including the two first weighted parts, 36 pin modules and their join, against the same allowlist. This does not audit unbuilt imports of the full project.
+
+### Paper state
+
+Checkpoint `badf3f2e1` extends [both manuscripts](preprints/erdos151-h13/) through §827 and rebuilds the PDFs. The main renderer produced 412 A4 pages and cached Tectonic produced 200 letter pages. Fontconfig printed host configuration warnings. The TeX log had no overfull or underfull boxes or missing characters. The new pages were checked by text extraction and selected raster previews. SHA-256 is `4a4af219e5406740a73334552ecacc3594061ef169c22a07cd0cdf6b70f650fa` for the main PDF and `4ac2d100be32f00910e662e6e774ab3443f78db8ee85576cb5e4e663fe792a9b` for the supplement.
 
 ## Tranche 96 (2026-12-30)
 

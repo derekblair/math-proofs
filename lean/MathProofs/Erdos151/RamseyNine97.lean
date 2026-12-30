@@ -41,7 +41,7 @@ theorem many38 (h : Thin G S 7) (n : S.card = 25) (budget : mass G S ≤ 128) :
     · exact block25_20_44.exclude covered20_44 h i d (by omega) eq budget
     · exact block25_19_37.exclude covered19_37 h i d (by omega) eq budget
     · have u : hit v := ⟨d,eq⟩
-      rw [if_pos u,d,eq] at lt
+      rw [ite_eq_left u,d,eq] at lt
       omega
     exact (Blocked.cons Slope97.blocked Blocked.nil).exclude
       Slope97.single h i d (by omega) eq budget

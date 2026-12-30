@@ -50,7 +50,7 @@ def sources(i):
     body += f'theorem bound{i} : restrict7 graph{i} {keep} charge{i} {price} = true := by\n'
     body += f'  change (rows graph{i}).all check{i} = true\n  rw [pool{i}]\n'
     body += '  simp only [List.all_append,' + ',\n    '.join(
-        'checked_' + name for name in names) + '] <;> rfl\n\n'
+        'checked_' + name for name in names) + ']\n  rfl\n\n'
     body += text[text.index(f'theorem covered{i}'):]
     yield stem + 'End', body + f'#print axioms {NS}.covered{i}\n'
 
