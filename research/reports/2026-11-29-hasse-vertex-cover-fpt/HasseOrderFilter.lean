@@ -194,12 +194,12 @@ private def pairsLoopTicks (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → �
 /-- The outer loop scans each reversed prefix, then returns the whole tuple.
 Each comparison charges one push per violation. -/
 def pairsTicks (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → ℕ) (w : List ℕ) :=
-  pairsLoopTicks rel cq [] w + restoreTicks w
+  pairsLoopTicks rel cq List.nil w + restoreTicks w
 
 /-- Only a tuple with no violations runs the payload. Otherwise the
 unary violation register incurs a drain tick for each failed test. -/
 def orderedTicks (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → ℕ) (w : List ℕ) (cp : ℕ) :=
-  let v := violations rel [] w
+  let v := violations rel List.nil w
   pairsTicks rel cq w + ((if v = 0 then cp else 0) + 2 + v)
 
 /-- Visiting an earlier digit `y` from a later digit `x` includes restoring
@@ -214,7 +214,7 @@ private theorem step_charges (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → 
   simp only [pairStepTicks, scanTicks, scanLoopTicks, restoreTicks, List.map_reverse,
     List.sum_reverse]
   induction acc with
-  | nil => simp <;> ring
+  | nil => simp; ring
   | cons y acc ih =>
     simp only [List.map_cons, List.sum_cons, pairVisitTicks, pairCharge, Nat.add_mul,
       Nat.mul_add, Nat.mul_one] at ih ⊢
@@ -224,7 +224,7 @@ private theorem step_charges (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → 
 is a sum over pairs of positions, including `k` extra ticks per violation. -/
 theorem pairsTicks_charges (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → ℕ)
     (k : ℕ) (w : List ℕ) :
-    pairsTicks rel cq w + violations rel [] w * k =
+    pairsTicks rel cq w + violations rel List.nil w * k =
       2 + (w.map fun x => 7*x+14).sum +
         ∑ i ∈ Finset.range w.length, ∑ j ∈ Finset.range i,
           pairCharge rel cq k (w.getD i 0) (w.getD j 0) := by
@@ -252,7 +252,7 @@ theorem pairsTicks_charges (rel : ℕ → ℕ → Bool) (cq : ℕ → ℕ → �
       simp only [shift, List.getD_cons_zero, Finset.range_zero, Finset.sum_empty]
       simp only [f, List.map_cons, List.sum_cons] at tail ⊢
       omega
-  have total := loop w []
+  have total := loop w List.nil
   simp only [f, List.map_nil, List.sum_nil, zero_add] at total
   rw [pairsTicks, restoreTicks, List.map_reverse, List.sum_reverse]
   omega
@@ -327,13 +327,13 @@ end
 theorem pairsTicks_le (rel : ℕ → ℕ → Bool) {cq : ℕ → ℕ → ℕ} {dm b : ℕ}
     (le : ∀ x y, x < dm → y < dm → cq x y ≤ b) (w : List ℕ) (hw : ∀ y ∈ w, y < dm) :
     pairsTicks rel cq w ≤ w.length*(5*dm+12+w.length*(10*dm+b+19))+1+(w.length*(2*dm+4)+1) :=
-  Nat.add_le_add (pairsLoopTicks_le rel le w.length w [] hw (by simp) (by simp)) (restoreTicks_le hw)
+  Nat.add_le_add (pairsLoopTicks_le rel le w.length w List.nil hw (by simp) (by simp)) (restoreTicks_le hw)
 
 theorem orderedTicks_le {dm cqMax cp : ℕ} {rel : ℕ → ℕ → Bool} {cq : ℕ → ℕ → ℕ} {w : List ℕ}
     (hw : ∀ y ∈ w, y < dm) (leQ : ∀ x y, x < dm → y < dm → cq x y ≤ cqMax) :
     orderedTicks rel cq w cp ≤ w.length*(5*dm+12+w.length*(10*dm+cqMax+19))+1+
       (w.length*(2*dm+4)+1)+(cp+2+2*w.length*w.length) := by
-  have hv := violations_le rel [] w
+  have hv := violations_le rel List.nil w
   simp only [List.length_nil,zero_add] at hv
   simp only [orderedTicks]
   refine Nat.add_le_add (pairsTicks_le rel leQ w hw) ?_

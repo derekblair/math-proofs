@@ -470,6 +470,33 @@ also identifies the ordered physical addresses of the two reads
 and two writes. These theorems are conditional. The grouped run
 does not discharge the trace premises in Lean.
 
+### Sparse interpreter
+
+**VERIFIED within this scope at `4a4ea1a31`.**
+[HasseDispatchRun](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDispatchRun.lean)
+adds a statement about the interpreter itself. For any probe offset
+through the inclusive right endpoint, `Caller.live_run` gives zero
+unused fuel, the next instruction and the full store. Resuming
+with the returned list of cells for any further fuel gives exactly
+the result of the uninterrupted run, including the order of the
+cells. This needs the caller alone. Given the last continuation,
+`Caller.live_halt` also proves the unused fuel and final store
+when the supplied budget exceeds the halt clock.
+
+We extended the same clean build to 139 modules with roots
+`HasseDispatchRun` and `HasseProbePrefix`. Every source digest and
+compiler log passed the same checks. There were 4,754 stored
+entries, 4,747 declarations and 2,934 theorem entries. All 54 axiom
+reports matched and the union remained the three standard axioms.
+Of the declarations, 4,687 were eligible for separate replay and
+60 were recursive companions. We did not run that separate replay.
+Both comparisons of clock rows and predicted returns passed again.
+
+| File | SHA-256 |
+| --- | --- |
+| Generated driver | `e0f00c2c1b40cce416c6fc0220da3257479830f330cde748a503acc889e54123` |
+| Successful audit log | `90641a4fdd5a479de49acdc29876b27cdabbeba21b2daadc8429dd6a8fb5d2d5` |
+
 ### Probe 15
 
 Job 11 completed the four probe interiors of sample 3. The first
