@@ -559,6 +559,9 @@ import HasseProbeTransfer
 import HasseProbeFields
 import HasseProbeReceipt
 import HasseSampleTwoReceipts
+import HasseProbeFile
+import HasseGapFrontier
+import HasseProbePrefix
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1109,6 +1112,9 @@ open Lean
     `HasseProbeFields,
     `HasseProbeReceipt,
     `HasseSampleTwoReceipts,
+    `HasseProbeFile,
+    `HasseGapFrontier,
+    `HasseProbePrefix,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5609,3 +5615,10 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.sample_valid
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.Scan.total
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.comparison
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.sample_file
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.file_valid
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes.file_receipt
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.furthest_le
+#print axioms HasseCounting.Stack.Replay.Batch.Issued.frontier_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.Scan.covered
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.Scan.restart
