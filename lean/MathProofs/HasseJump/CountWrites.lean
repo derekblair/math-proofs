@@ -89,10 +89,10 @@ theorem writes_eq (readKey : K → Row) (p : Program) (t : List K) (f : K → Ro
     · unfold Aligned at names ⊢
       rw [label_cons,List.map_cons,List.map_cons,names]
       refine congrArg₂ List.cons ?_ (List.map_congr_left ?_)
-      · simp only [decodeNamed,namePair,if_pos rfl,len]
+      · simp only [decodeNamed,namePair,ite_true,len]
       · intro y hy
         have ne : y ≠ readKey x := fun e => fresh (e ▸ hy)
-        rw [if_neg ne]
+        simp only [ite_eq_right ne]
     · simp only [storePair,List.length_append,List.length_cons,List.length_nil]
       omega
 

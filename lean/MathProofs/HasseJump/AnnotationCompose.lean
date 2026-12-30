@@ -9,7 +9,7 @@ noncomputable section
 variable {A B : Type} [DecidableEq A] [DecidableEq B]
   {a : Ledger A} {b : Ledger B} {s : Writer A} {t : Writer B}
 
-def gather (a : Ledger A) (g : A → B) (i : A → Names) (u : B) : RowLine :=
+def gather (a : Ledger A) (g : A → B) (i : A → Builder.Names) (u : B) : RowLine :=
   mark [] (a.layout.flatMap fun x => wire (i x).1 (decide (g x = u)))
 
 def transfer (a : Ledger A) (g : A → B) (s : Writer A) : Writer B :=
@@ -33,7 +33,7 @@ theorem Works.transfer (h : Works a s) (g : A → B) :
     ((a.map g).coeff (w.drop o)) lines
   exact ⟨keep.trans extn,rows⟩
 
-def crossLine (i : A → Names) (j : B → Names) (u : A × B) : RowLine :=
+def crossLine (i : A → Builder.Names) (j : B → Builder.Names) (u : A × B) : RowLine :=
   mark [] [((i u.1).1,(j u.2).1)]
 
 def cross (a : Ledger A) (b : Ledger B) (s : Writer A) (t : Writer B) : Writer (A × B) :=

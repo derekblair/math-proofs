@@ -54,6 +54,7 @@ theorem present [DecidableRel (HasseAdj P.code.rel)] (le : k ≤ K)
     let R := I \ part P C i
     obtain ⟨count,cover,meet,atLeft,edges⟩ := Slices.parts (G := HasseAdj P.code.rel)
       z.sep sub hv hf cap (fun x hx y hy e => cross x hx y hy (e.elim id Or.symm))
+    change I.card = A.card + R.card + 1 at count
     obtain ⟨l,ml,hl⟩ := ih A F za la (by omega)
     obtain ⟨u,mu,hu⟩ := ih R C zr lr (by omega)
     refine keep (P := P) (k := k) (j := j) (T := .fork (row C) l u) kin

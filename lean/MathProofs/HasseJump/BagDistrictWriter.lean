@@ -9,6 +9,7 @@ tape can be much smaller than the table.
 
 namespace HasseJump.Frontier.Exact.District
 open HasseTreedepth Param
+open Transfer.Traversal (jumpProblem)
 open HasseJump.Clique.Verifier.PacketDepth (list_depth machine)
 
 variable {A : Poset → Prop}

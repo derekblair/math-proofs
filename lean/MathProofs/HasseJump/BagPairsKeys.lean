@@ -56,7 +56,7 @@ theorem located_key (S B : Finset (Fin P.code.N))
     rw [← List.map_coe_finRange_eq_range,List.filter_map,row,listing]
     refine congrArg (List.map Fin.val) (List.filter_congr fun x _ => Bool.eq_iff_iff.mpr ?_)
     simp only [Function.comp_def,Slices.select,Bool.and_eq_true,Bool.or_eq_true,Bool.not_eq_true',
-      Bool.eq_false_iff,decide_eq_true_eq,names_mem,eq,tag]
+      Bool.eq_false_iff,ne_eq,decide_eq_true_eq,names_mem,eq,tag]
   rw [entries,e] <;> rfl
 
 end HasseJump.Frontier.Exact.Pairs

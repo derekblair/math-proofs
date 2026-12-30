@@ -19,7 +19,8 @@ private theorem vertices :
     (g := fun y : Four => (y.val.val.1.code.toData,y.val.val.2)) fun _ => rfl
   obtain ⟨b,first⟩ := M.fst (α := ℕ × List (List Bool)) (β := List ℕ × ℕ)
   obtain ⟨c,n⟩ := M.fst (α := ℕ) (β := List (List Bool))
-  exact ⟨a+b+c,M.comp (M.comp raw first) n⟩
+  have extract := M.comp (M.comp raw first) n
+  exact ⟨a+b+c,extract⟩
 
 theorem counter_width : HasWidth M fours countFour := by
   have cap : PTS M fun n : ℕ => n*n + 1 :=
@@ -30,8 +31,9 @@ theorem counter_width : HasWidth M fours countFour := by
   have sz : PolyIn (fun y => csize (fours.size y)) fours.size := n.add (PolyIn.const 1)
   obtain ⟨c,e,h⟩ := (PolyIn.const a).add (PolyIn.comp (f := fours.size) pt sz)
   obtain ⟨d,r,h'⟩ := (n.mul n).add (PolyIn.const 1)
+  have compute := M.comp read make
   exact ⟨fun y => fours.size y * fours.size y + 1,
-    ⟨_,M.comp read make,fun _ => c,e,h⟩,⟨fun _ => d,r,h'⟩,answer_bits⟩
+    ⟨_,compute,fun _ => c,e,h⟩,⟨fun _ => d,r,h'⟩,answer_bits⟩
 
 theorem counter_iff :
     FPTComputable M fours binaryAnswer ↔ FPTComputable M fours countFour :=

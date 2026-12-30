@@ -57,7 +57,7 @@ theorem leaf_small (h : Frontier.Valid (HasseAdj P.code.rel) r k) (le : k ≤ L)
       rcases h.2.2.2.2.1 z b zb with up | down
       · exact h.2.2.2.1 z a b za up
       exact .inr (h.2.1 b z a down za)
-    have ab := cmp.resolve_right (fun ba => (lo b hb).not_gt (below_strict _ r h ba eq.symm))
+    have ab := cmp.resolve_right (fun ba => (lo b hb).not_gt (below_strict _ r h ba (Ne.symm eq)))
     exact (Frontier.mem _ _ _ _).mpr ⟨ab,.inr ⟨z,za,.inl zb⟩⟩
   have out : x ∉ common P x x := by
     intro m

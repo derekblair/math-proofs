@@ -86,7 +86,8 @@ theorem queryGrid_eq (h : t.Presents true (fun x y => C x y = true))
     apply congrArg (Grid.weights (copies i) (marks p false).card (pick (marks p false).card) a * ·)
     apply sum_congr rfl
     intro b hb
-    rw [read_eq h d hd p (mem_range.mp ha) (mem_range.mp hb)]
+    exact congrArg (Grid.weights (copies i) (marks p true).card (pick 0) b * ·)
+      (read_eq h d hd p (mem_range.mp ha) (mem_range.mp hb) i)
   rw [← query_eq h d hd j p,queryGrid,eq,query]
 
 end

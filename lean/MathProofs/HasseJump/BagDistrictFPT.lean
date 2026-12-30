@@ -67,6 +67,7 @@ theorem slices_poly (M : CostModel) (A : Poset → Prop) :
     apply (Blocks.largest_le_iff x.val _).mpr
     intro i
     simpa only [Fintype.card_fin] using Finset.card_le_univ (Blocks.group x.val i)
+  change demand x.val ≤ 1 * (Power.scale x + 1)^(w+1)
   rw [one_mul,demand,x.property.2]
   exact Nat.pow_le_pow_left (Nat.succ_le_succ (m.trans n)) _
 

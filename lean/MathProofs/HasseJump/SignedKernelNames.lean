@@ -108,7 +108,7 @@ theorem retained_le : (retained x).length ≤ amount x + amount x * amount x := 
   refine (length_flatMap_le_one _ (fun e => takeFirst (choices x e))
     (fun e _ => length_cond_le_one (decide (0 < (choices x e).length))
       ((choices x e).getD 0 0))).trans_eq ?_
-  rw [List.length_product]
+  exact List.length_product (endpoints x) (endpoints x)
 
 theorem in_range (i : ℕ) (h : i ∈ retained x) : i < x.1.code.N := by
   rw [retained,List.mem_dedup,List.mem_append] at h

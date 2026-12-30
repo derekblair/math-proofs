@@ -43,6 +43,7 @@ theorem legal (mono : ∀ a b, R a b → c a ≤ c b)
     have le := mono a b ((coversB_eq_true _).mp e).1
     rcases le.eq_or_lt with eq | lt
     · have h := ok a b ((inside a b).mpr ⟨e,eq⟩)
+      dsimp only
       rw [eq]
       exact ⟨fun s => congrArg (c b * m + ·) (h.1 s),fun s => Nat.add_lt_add_left (h.2 s) _⟩
     · have bound : f a < m := Nat.lt_succ_of_le (le_sup (f := f) (mem_univ a))

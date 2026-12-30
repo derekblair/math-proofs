@@ -70,13 +70,16 @@ theorem score_readback [Fintype W] (inj : Function.Injective name)
   unfold score
   refine sum_bij (fun p _ => (name p.1,name p.2)) ?_ ?_ ?_ ?_
   · rintro ⟨i,j⟩ e
-    exact mem_arcsOf.mpr (mem_arcsOf.mp e)
+    have hit := mem_arcsOf.mp e
+    exact mem_arcsOf.mpr hit
   · intro a _ b _ e
     exact Prod.ext (inj (congrArg Prod.fst e)) (inj (congrArg Prod.snd e))
   · rintro ⟨a,b⟩ e
     obtain ⟨⟨i,rfl⟩,⟨j,rfl⟩⟩ := support S h a b (mem_arcsOf.mp e)
-    exact ⟨(i,j),mem_arcsOf.mpr (mem_arcsOf.mp e),rfl⟩
+    have hit := mem_arcsOf.mp e
+    exact ⟨(i,j),mem_arcsOf.mpr hit,rfl⟩
   · rintro ⟨i,j⟩ e
-    exact weight S h i j (mem_arcsOf.mp e)
+    have hit := mem_arcsOf.mp e
+    exact weight S h i j hit
 
 end HasseJump.Clique.Active

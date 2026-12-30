@@ -40,6 +40,7 @@ theorem word_size (h : HasWidth M B f) :
   obtain ⟨g,e,b⟩ := size
   refine ⟨g,e,fun x => ?_⟩
   have bx := b x
+  dsimp only at bx
   rw [write_eq _ _ (le x)] at bx
   exact bx
 

@@ -13,7 +13,8 @@ private theorem extend_values (inj : Function.Injective ι) (f : W → ℕ) :
   classical
   refine ⟨fun a => if h : ∃ i, ι i = a then f h.choose else 0,fun i => ?_⟩
   have e : ∃ j, ι j = ι i := ⟨i,rfl⟩
-  rw [dif_pos e,inj e.choose_spec]
+  dsimp only
+  rw [dite_eq_left e,inj e.choose_spec]
 
 variable [Fintype V] [Fintype W] [DecidableRel R] [DecidableRel T]
   [IsStrictOrder V R] [IsStrictOrder W T]

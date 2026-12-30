@@ -17,6 +17,10 @@ abbrev Inputs (V K : Type) := (Cell V K × Cell V K) × Panel K × Panel K
 
 variable {V K : Type} [DecidableEq V] [DecidableEq K] [Fintype K]
 
+scoped instance cellEq : DecidableEq (Cell V K) := by
+  letI : DecidableEq (Row V K) := inferInstance
+  exact inferInstanceAs (DecidableEq (Option (Row V K)))
+
 def advance (best : Finset (Row V K)) (g : Row V K → Row V K) : Cell V K → Cell V K
   | none => none
   | some a => if g a ∈ best then some (g a) else none

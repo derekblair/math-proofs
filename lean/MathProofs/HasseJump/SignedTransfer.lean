@@ -61,6 +61,7 @@ theorem transfer :
 
 theorem transfer_value :
     maxSel (clip w) (coversB R) = maxSel (clip v) (coversB T) := by
+  classical
   obtain ⟨S,ok,eq,upper⟩ := clipped_optimum w R
   have win : S ∈ winners w R :=
     (mem_winners w R S).mpr ⟨ok,fun Y h => (upper Y h).trans_eq eq.symm⟩

@@ -70,6 +70,7 @@ variable (P : Poset) (v : Weight (Fin P.code.N))
 def effective := onArcs (coversB P.code.rel) v
 
 theorem family_effective (z : ℤ) : family P (effective P v) z = family P v z := by
+  classical
   apply Finset.ext
   intro T
   rw [family,family,mem_filter,mem_filter]

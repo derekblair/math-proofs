@@ -1,4 +1,6 @@
 import MathProofs.HasseJump.WeightedBlocks
+import Mathlib.Data.Fintype.Option
+import Mathlib.Data.Fintype.BigOperators
 
 /-! # A lower bound for the materialized table, even at zero weights
 
@@ -64,6 +66,7 @@ variable [Fintype K]
 theorem realize_marks (all : ∀ x, x ∈ xs) (w : (K × A) × (K × A) → ℕ)
     (i : K) (u : Bank A K) (ys : List (K × A)) :
     ∃ z ∈ table xs w (line i ys), load (line i ys) z.1.2 = marks (line i ys) u := by
+  letI : DecidableEq (Bank (K × A) K) := inferInstance
   induction ys with
   | nil => exact ⟨start (K × A) K,mem_singleton_self _,vacant i u⟩
   | cons v ys ih =>

@@ -76,7 +76,7 @@ private theorem extent_poly (M : CostModel) : PolyIn (fun s => extent (input s))
   refine (data.add self).mono fun s => ?_
   change (input s).1 + csize (input s).2 + count (input s) ≤
     csize ((input s).1,(input s).2) + (Targets.extent s + count (input s))
-  rw [csize_prod,csize_nat]
+  rw [csize_prod (input s).1 (input s).2,csize_nat]
   omega
 
 theorem covered_cost (M : CostModel) :
@@ -85,7 +85,8 @@ theorem covered_cost (M : CostModel) :
   have room := extent_poly M
   obtain ⟨_,prep,p⟩ := (pts_input (M := M)).1
   obtain ⟨_,run,r⟩ := generate_time M
-  exact ⟨⟨_,M.comp prep run,(PolyIn.comp (f := fun s : Source => s) p input_poly).add
+  have execute := M.comp prep run
+  exact ⟨⟨_,execute,(PolyIn.comp (f := fun s : Source => s) p input_poly).add
     (PolyIn.comp (f := input) r room)⟩,PolyIn.comp (f := input) size_poly room⟩
 
 end HasseJump.CountProgram.Window.Scores

@@ -55,9 +55,8 @@ private theorem one_sheet {l : List (Sheet K)} {v : Bool} {m : Word} {b : List �
     | cons y ys => simp at h
     | nil =>
       have eq : (d,z,a,t.map readKey) = (v,m,b,rs) := (List.cons.inj h).1
-      obtain ⟨rfl,eq⟩ := Prod.mk.inj eq
-      obtain ⟨rfl,eq⟩ := Prod.mk.inj eq
-      obtain ⟨rfl,rows⟩ := Prod.mk.inj eq
+      simp only [Prod.mk.injEq] at eq
+      obtain ⟨rfl,rfl,rfl,rows⟩ := eq
       exact ⟨t,rfl,rows⟩
 
 end

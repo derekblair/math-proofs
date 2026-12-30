@@ -55,7 +55,7 @@ theorem top_ranked {E : Sheets.Arcs V} (pres : t.Presents true (fun x y => E x y
       unfold ws
       rw [bins_eq,getD_of_lt [] bound,List.getElem_map,List.getElem_range]
     rw [atIndex,positiveWord_iff,bin_ranked pres d hd,histogram_ranked pres d hd]
-    omega
+    exact Int.natCast_pos.symm
   have mem (j : ℕ) :
       j ∈ ((List.range ws.length).filter fun i => positiveWord (ws.getD i [])) ↔
       j ∈ ((Finset.range (Fintype.card V+1)).filter fun i => 0 < histogram t i) := by

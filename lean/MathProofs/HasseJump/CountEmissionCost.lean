@@ -62,6 +62,7 @@ private theorem log_size (l : List (Sheet K)) :
         unfold record
         cases t.1 <;> rfl
       rw [eq]
+      change q.1 ≤ _ at pos
       omega
     · refine (record_size q t).trans ?_
       let m := csize (l ++ [t])
