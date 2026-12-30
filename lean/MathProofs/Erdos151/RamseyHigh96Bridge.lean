@@ -1,5 +1,5 @@
 import MathProofs.Erdos151.RamseyWindow96
-import MathProofs.Erdos151.RamseyHigh96
+import MathProofs.Erdos151.RamseyPartition96
 
 /-! The unmarked hypotheses at 130 split into eight tested branches
 and the four branches with an exact score balance. -/
@@ -10,28 +10,20 @@ namespace Erdos151
 open MarkSums
 namespace Window96
 
-def CopyHigh : Prop :=
-  ∀ {X : Point → Finset Point} (r : ResidualGraph 130 130 X) (x : Point),
-    cut68 r.graph univ x → High r.graph (dual r.graph univ x) → Contains34 X
-
-theorem cover (first : Copy68At through76) (last : CopyHigh) (cuts : List (ℕ × ℕ)) :
+theorem cover (first : Copy68At through76) (last : NoHigh) (cuts : List (ℕ × ℕ)) :
     Copy68At cuts := by
   intro X r x cut _
-  have size := dual_size (G := r.graph) (mem_univ x)
-  rw [card_univ,Fintype.card_fin,cut.1] at size
-  have n : (dual r.graph univ x).card = 25 := by omega
-  exact (alternative (r.thin34.away (mem_univ x)) n cut.2).elim
-    (first r x cut) (last r x cut)
+  exact cover_cut last r x cut.1 cut.2 (first r x cut)
 
 end Window96
 
 theorem bound_from_high96 {V : Type*} [Fintype V] (G : SimpleGraph V)
     (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V) (h : H13 V)
     (short : PocketContactTest 258) (copy : Copy67)
-    (small : Window96.Copy68At Window96.through76) (large : Window96.CopyHigh)
+    (small : Window96.Copy68At Window96.through76) (large : Window96.NoHigh)
     (first : Endpoint117 131 forty131) (second : Endpoint117 132 only132) :
     ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T := by
-  exact bound_from_windows96 G hk n h short copy (Window96.cover small large _)
-    (Window96.cover small large _) first second
+  have full := Window96.cover small large
+  exact bound_from_windows96 G hk n h short copy (full _) (full _) first second
 
 end Erdos151
