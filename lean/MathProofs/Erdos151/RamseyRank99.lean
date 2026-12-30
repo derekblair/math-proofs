@@ -30,11 +30,7 @@ theorem restore (test : Stage V k n e d c R P)
   obtain ⟨base,known,check⟩ := test
   have := dual_size (G := G) i
   obtain ⟨g,u,f,r⟩ := known (h.away i) (by omega) cut
-  have low : (neighborsIn G S v).card ≤ rowsum G S v := by
-    have le := sum_le_sum (s := neighborsIn G S v) (fun w j =>
-      show 1 ≤ (neighborsIn G S w).card from card_pos.mpr
-        ⟨v,mem_neighbors.mpr ⟨i,(mem_neighbors.mp j).2.symm⟩⟩)
-    simpa only [sum_const,smul_eq_mul,mul_one,rowsum] using le
+  have := h.cross i
   have := h.mass_split i
   obtain ⟨ws,p,nd,allW,enc,found⟩ := complete h i r deg (t := e-(c+d)) (by omega)
   have pass : ∀ b ∈ slots g (ws.map p),

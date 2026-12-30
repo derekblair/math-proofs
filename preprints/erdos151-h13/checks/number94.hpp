@@ -4,6 +4,8 @@
 struct Number {
     const Graph& g;
     Graph best;
+    // A reverse replay may request every map to the selected numbering.
+    std::vector<std::array<unsigned,25>>* maps = nullptr;
 
     void visit(std::array<unsigned,25> color, int parts) {
         std::array<int,25> order;
@@ -30,7 +32,11 @@ struct Number {
                 for (int i=0; i<n; ++i)
                     for (Mask m=g[i]; m; m &= m-1)
                         out[color[i]] |= 1u << color[first(m)];
-                if (best.empty() || out < best) best = out;
+                if (best.empty() || out < best) {
+                    best = out;
+                    if (maps) maps->clear();
+                }
+                if (maps && out == best) maps->push_back(color);
                 return;
             }
             if (count == parts) break;

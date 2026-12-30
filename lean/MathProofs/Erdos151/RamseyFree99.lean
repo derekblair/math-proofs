@@ -36,7 +36,7 @@ theorem copy {outside : Family}
     (cut : (neighborsIn r.graph univ v).card = 8 ∧
       mass r.graph (dual r.graph univ v) = 134) : Contains34 X := by
   have size := dual_size (G := r.graph) (mem_univ v)
-  rw [card_univ,Fintype.card_fin] at size
+  rw [card_univ,Fintype.card_fin,cut.1] at size
   obtain ⟨g,i,f,layout⟩ := known (r.thin34.away (mem_univ v)) (by omega) cut.2
   exact of_layout r layout cut.1 (support negative i)
 

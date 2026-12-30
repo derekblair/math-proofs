@@ -49,6 +49,8 @@ theorem read (h : Thin G S k) (m : v ∈ S) (r : Layout G (dual G S v) g f)
   let F := value v f ws
   have inj : Set.InjOn F ↑(slots g (ws.map p)) :=
     fun _ j _ l eq => injective r nd allW (p := p) (legal.mp j) (legal.mp l) eq
+  have localInj (b : Slot) : Set.InjOn F ↑(neighborhood g (ws.map p) b) :=
+    inj.mono (show neighborhood g (ws.map p) b ⊆ slots g (ws.map p) from filter_subset _ _)
   have image_eq (b) (j : b ∈ slots g (ws.map p)) :
       (neighborhood g (ws.map p) b).image F = neighborsIn G S (F b) := by
     rw [neighborsIn,← full m r allW p,filter_image]
@@ -56,10 +58,10 @@ theorem read (h : Thin G S k) (m : v ∈ S) (r : Layout G (dual G S v) g f)
     exact filter_congr fun _ l => link_correct h m r allW enc (legal.mp j) (legal.mp l)
   have eq (b) (j : b ∈ slots g (ws.map p)) :
       degree g (ws.map p) b = (neighborsIn G S (F b)).card := by
-    rw [degree,← image_eq b j,card_image_of_injOn (inj.mono (filter_subset _ _))]
+    rw [degree,← image_eq b j,card_image_of_injOn (localInj b)]
   refine ⟨eq a i,?_⟩
   change _ = ∑ y ∈ neighborsIn G S (F a), (neighborsIn G S y).card
-  rw [← image_eq a i,sum_image (inj.mono (filter_subset _ _))]
+  rw [← image_eq a i,sum_image (localInj a)]
   exact sum_congr rfl fun b j => eq b (mem_filter.mp j).1
 
 end
