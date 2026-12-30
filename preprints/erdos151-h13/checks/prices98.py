@@ -1,5 +1,6 @@
-"""Replay the 883 packed price checks and emit both independent Lean chains.
+"""Replay the active price families or the separate degree-four test.
 
+Use --four for the older 479 degree-four checks alone.
 --write DIR creates the modules in a private source directory. Build each
 family's Part modules in lexical order, then its root. --check DIR compares
 their bytes. --joins FILE emits a separate Lean check of the joins from
@@ -58,7 +59,9 @@ def record(q, i, name, data, graph):
     c, b, sixes, fives = data
     ps, count = packed(graph, c, b, sixes, fives)
     allowance = sum((7-s)*w for _, s, w in ps)
-    if q == 19:
+    if q == 4:
+        assert c*15 + allowance < 4*b
+    elif q == 19:
         assert c*21 + allowance < 5*b
     else:
         assert 9*c <= b and allowance < 23*c
@@ -77,16 +80,17 @@ def join(label, params, statement, term, conditional):
 
 
 def family(q, edges, data, joins):
-    members = load(q, edges)
+    order = 20 if q == 4 else q
+    members = load(order, edges)
     names = list(members)
     module = 'Nineteen' if q == 19 else 'Twenty'
     pack = (FAMILY / f'RamseyPack{module}.lean').read_text()
-    literal = pack.split(f'def family{q}_{edges} : Family :=', 1)[1].split(']', 1)[0]
+    literal = pack.split(f'def family{order}_{edges} : Family :=', 1)[1].split(']', 1)[0]
     assert re.findall(r'mask\d+_\d+_\d+', literal) == names
     skip = LEFT if q == 19 else set()
     assert set(data) == set(range(len(names))) - skip
     stem = f'RamseyPrice98Q{q}'
-    previous = IMPORT
+    previous = 'MathProofs.Erdos151.RamseyFourPrice98' if q == 4 else IMPORT
     parts = []
     rows = tests = 0
     for start in range(0, len(names), BLOCK):
@@ -95,7 +99,7 @@ def family(q, edges, data, joins):
         params = []
         terms = []
         for i, name in enumerate(block, start):
-            assert name == f'mask{q}_{edges}_{i}'
+            assert name == f'mask{order}_{edges}_{i}'
             if i in skip:
                 terms.append(f'(skip19 {name} (by decide +kernel))')
                 continue
@@ -116,7 +120,7 @@ def family(q, edges, data, joins):
     term = f'done{q} (' + ''.join(f'Batch.append {x} (\n  ' for x, _ in parts[:-1])
     term += parts[-1][0] + ')'*len(parts)
     label = f'prices{q}'
-    statement = f'Join97.priced{q}'
+    statement = 'Blocked family20_45 6 4 15' if q == 4 else f'Join97.priced{q}'
     joins.append(join(label, parts, statement, term, True) + f'#print axioms {label}\n\n')
     body = header(previous) + join(label, parts, statement, term, False)
     yield stem, body + f'#print axioms {label}\n' + END
@@ -124,16 +128,17 @@ def family(q, edges, data, joins):
           'parts', len(parts), 'exceptions', sorted(skip))
 
 
-def generate():
+def generate(four=False):
     records = json.loads((HERE / 'weights97.json').read_text())
     results = {}
-    joins = [header(IMPORT)]
-    for q, edges, degree in [(19, 38, 5), (20, 45, 6)]:
+    joins = [header('MathProofs.Erdos151.RamseyFourPrice98' if four else IMPORT)]
+    tasks = [(4, 45, 4)] if four else [(19, 38, 5), (20, 45, 6)]
+    for q, edges, degree in tasks:
         relevant = [(i, xs) for d, i, *xs in records if d == degree]
         assert len(relevant) == len(dict(relevant)) == (404 if q == 19 else 479)
         results.update(family(q, edges, dict(relevant), joins))
     text = ''.join(results.values())
-    assert text.count(' (by decide +kernel)') == 404 + 479 + len(LEFT)
+    assert text.count(' (by decide +kernel)') == (479 if four else 404 + 479 + len(LEFT))
     assert not re.search(r'\b(sorry|sorryAx|admit|native_decide|axiom|unsafe)\b', text)
     return results, ''.join(joins) + END
 
@@ -144,8 +149,9 @@ def main():
     mode.add_argument('--write', type=Path)
     mode.add_argument('--check', type=Path)
     parser.add_argument('--joins', type=Path)
+    parser.add_argument('--four', action='store_true')
     args = parser.parse_args()
-    files, joins = generate()
+    files, joins = generate(args.four)
     folder = args.write or args.check
     if args.write:
         folder.mkdir(parents=True, exist_ok=True)
