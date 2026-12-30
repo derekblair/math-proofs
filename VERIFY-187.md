@@ -1,6 +1,8 @@
 # Verification of PR #187
 
-**Tranche 94 is PARTIAL, UNVERIFIED.** [Sample 2](#tranche-94-sample-2-divisions)
+**Tranche 94 is PARTIAL.** The [bakkie resume](#bakkie-resume)
+has a fresh Lean receipt for four modules on calculated tape states.
+The full machine proof remains **UNVERIFIED**. [Sample 2](#tranche-94-sample-2-divisions)
 has two new checks, probes 9 and 10. Together they added
 2,562,710,606,009,327 distinct positions from calculated states
 with shared control. At this checkpoint 47,876,988,892,037,223
@@ -545,6 +547,54 @@ and tranche 93 restarts again gave identical bytes. They counted
 | Probe 10 log | `325c643998f7bff05d51e5b80cbe7a8a7776c2b068676c3b3c38f04fbdeb3eec` |
 | First 6,779 remaining gaps | `bc046d4a69deb82070fb4da968cf61da612c3058b38685b6b481a5173d48ce02` |
 | All 72,974 remaining gaps | `c73946a5fa2c0aba56938d32fa34f94909469d98e57e2dd26dda2d791a426441` |
+
+### Bakkie resume
+
+The first fetch found the draft branch at
+`4d5db3608e7766a610d2814429152881fcb1f4d7`, matching the clean
+resume worktree. Checkpoints `8d6194cfc` and `07c341f7f` add the
+job 8 restart and a [checkpoint reconstruction](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py).
+The reconstruction starts at the ordered stream after the first 49
+probes. It checks the old frequency and run tables and removes the
+eight later sample interiors and four final interiors already counted.
+The old observations are inherited. Only the new records are supplied
+to the native log validator. The two-term stop precedes all four
+final interiors.
+
+#### Calculated tape states
+
+The four new modules in `54fd11204` compiled from source in a fresh
+private object directory with Lean 4.35.0 (`eb6cafb7290e`),
+`-M49152 -j2 --trust=0 -DwarningAsError=true`. All nine cached
+dependency revisions matched the manifest, including Mathlib
+`56a005855ea17e0b0958f73ec801ae140b0a1679`. The source scan and
+scoped declaration audit passed. The four-module audit reported
+136 declarations, 59 theorem entries and one recursive companion.
+All ten public proofs were printed individually. The axiom union
+was `propext` and `Quot.sound`. The exact comparison counts used
+no axioms. This audit restricted the combined driver's owner list
+to the four modules and checked 59 theorem entries in that scope.
+
+* [Transfer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeTransfer.lean)
+  defines the two directions of a zero-control column on six bit lists.
+  Both active sources lose a zero and both destinations gain one.
+  The proof keeps the full saved suffix and the factor and quotient.
+* [Fields](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeFields.lean)
+  derives all six pairs of heights and leading-zero counts. The
+  factor and saved tapes have a single one under the zero prefix.
+* [Receipt](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeReceipt.lean)
+  connects any two floor-rounded cuts by exactly their clock
+  difference in columns. A slice has positive length and returns
+  the file from which the next slice starts.
+* [Sample 2](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSampleTwoReceipts.lean)
+  computes the cuts from the width and dispatch polynomial. The 56
+  lengths telescope to the gap size. An independent Lean run printed
+  168 predicted native rows. The two blocks for probes 9 and 10
+  reproduced their published SHA-256 values above.
+
+These are local transfer theorems. They assume the calculated file
+at the first cut. They do not prove that the paired machine reached
+that file or that a native process executed the test.
 
 ## Tranche 93 resumed sample divisions
 
