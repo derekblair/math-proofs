@@ -121,8 +121,9 @@ theorem schedule_edges (a : Input V) (cost : Bool → Bool → ℤ → ℕ)
   | introE u v c ih =>
     rw [schedule,total,edgeCost,ih h.2.2.2.2,NiceTD.introEdges,sum_insert h.2.2.2.1,add_comm]
   | join l r hl hr =>
-    rw [schedule,total,edgeCost,add_zero,hl h.2.2.2.1,hr h.2.2.2.2,
+    rw [schedule,total,hl h.2.2.2.1,hr h.2.2.2.2,
       NiceTD.introEdges,sum_union h.2.2.1]
+    rfl
 
 theorem root_fits {td : NiceTD V} (h : td.RootValid G t) :
     InjectiveOnBag td.bag (fun _ => (0 : Fin (t+1))) := by
