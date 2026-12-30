@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 101 resume on bakkie](#tranche-101-resume-on-bakkie).** All eight former failure targets and all 20 new packed-transform modules passed strict Lean compilation and individual kernel replay. The 565-module import closure passed the axiom audit. The complete branch remains UNVERIFIED. The [paper](preprints/dyadic-rank/paper.pdf) reaches Section 497. Unrestricted bit time remains open.
+**PARTIAL · [Tranche 102 on bakkie](#tranche-102-on-bakkie).** All seven inherited failure targets and the new scan through routed local cursor reconstruction pass the 828-module audit. Verification of the complete branch is in progress. The [paper](preprints/dyadic-rank/paper.pdf) reaches Section 502. Unrestricted bit time remains open.
 
 **Through tranche 35.** Section 40 computes exact rank, a reflexive generalized inverse and original pivot indices for arbitrary rectangles on canonical prime-field words. At two it also returns the determinant and adjugate of every square without a pivot promise. Section 41 computes determinants and adjugates at every order over odd prime fields with a rank-48 arithmetic schedule. Section 42 selects rational row bases from integer squares. Section 43 counts ordering and sign operations, integrates the ballot overhead and stores its winners in signed boards. Section 44 counts index movement and supplies uniform coefficients. Section 45 screens the determinants of those boards and uses them for signed paths, injections and normalized copies. Section 46 computes board determinants on words and forms the exclusion product with framed multiplication before screening. The end-to-end bit-time theorem remains open.
 
@@ -2253,6 +2253,30 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 **Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
 
+## Tranche 102 on bakkie
+
+On 2026-12-30 the worktree started clean at `7db01220176ea96a1b78690b417e5f9a71031f8e`. Lean Action CI was queued. The fresh local build resolved the seven failures in the [tranche 101 record](#tranche-101-resume-on-bakkie).
+
+| Modules | Repair |
+|---|---|
+| `CompactBoot`, `CompactRead` | Simplify the boot proof and split the read proof by index and width. |
+| `MomentPackedBoot`, `MomentPackedPatch`, `MomentRediscoverPlan` | Transport size bounds across writes, identify the initial links pointwise and reduce the rediscovery scores. |
+| `SlabNested`, `SlabClaimFee` | Disambiguate nested storage and establish the required fee bound. |
+
+The wider build exposed further proof failures in their dependents. The repairs include explicit induction steps for `MomentPacked.loop_spec`, qualified names, corrected simplifications of successful branches, and arithmetic on lengths and addresses. The earlier attempt at `MomentPackedLoop` developed heavy swap traffic and was interrupted. The explicit proof checked on the next attempt. The driver retains the earlier diagnostics separately from the logs accepted for the current sources.
+
+**Sections 498–501.** The packed transform itself now supplies the next elimination step. Ripple addition computes both offset vectors. A scan keeps the two banks between keys and recovers the entire transform only after locating a pivot. The charge includes testing the sampled words, normalization, update and replacement. The induction identifies the ordered transcript, including the chosen rows and normalized words. Each merge reuses the two scratch regions. Interpolation uses the last transcript once. With sorted keys and binary entries from the same routed panel, the resulting coefficient words reconstruct the cut. [The finite check](#tranche-102-checks) covers this local cursor scan.
+
+**Section 502.** The addressed variant writes the terminated support rows, polls the heads and advances the cursor vector on each candidate set. The strip construction reads the selected binary rows from the routed panel and takes the other factor from the coefficient words. It processes both directions in postorder, then repeats the traversal in screen order on the same directory. The read charge counts openings, interpolation probes and the selected rows on the actual field plans. A rational rank bound of at least one, a fitting prime width and adequate banks are hypotheses. The cleaned rows, logical orders, temporary vectors, program storage, physical trie representation and remaining controller costs prevent an unrestricted bit-time conclusion. This is a separate supplier of ordered strips. The prior signed caller does not invoke this new supplier.
+
+**Build and audit evidence.** A single dependency-ordered build starts with empty family output and the nine existing package checkouts at the manifest revisions. Lean 4.35.0 runs with `-M49152 -DElab.async=false --trust=0 -DwarningAsError=true`. The driver admits only jobs whose dependencies passed, with one Lean thread per compiler. It preserves completed outputs through graph extensions, retrying failed files after source edits. The [full recipe](#reproduction-and-evidence) gives the serial order. The private bakkie directory is `~/projects/math/scratch/math-formalize102-182-1QPFDeCl`. It contains `pins.log`, `build.log`, per-file commands, inputs identified by SHA-256, exit codes and timings under `logs/`.
+
+For a smaller check, follow the [scoped recipe](#reproduce-the-scoped-audit) and add `--bank` or `--heads` to each of its three Python commands. The former covers the seven repairs and twelve new modules through `StoredBankPanel`. It checks 828 modules, 18,521 declarations and 10,880 theorems. All 40 explicit axiom reports use only `propext`, `Classical.choice` and `Quot.sound`. The latter adds addressed support rows and `StoredBankDirected`.
+
+**Checkpoint scope.** The addressed extensions, aggregate and signed caller remain UNVERIFIED at this checkpoint.
+
+**Paper through Section 502.** Two fresh cached, untrusted Tectonic 0.17.0 runs at `SOURCE_DATE_EPOCH=1797292800` produced the same 506-page, 1,471,194-byte [PDF](preprints/dyadic-rank/paper.pdf). Both and the repository copy passed `qpdf --check`. All 24 fonts are embedded. No box diagnostics or missing characters appeared. Fontconfig warned about the system `49-sansserif.conf` file. See [reproduction and hashes](preprints/dyadic-rank/README.md#reproduction).
+
 ## Remaining proof obligations
 
 The front claim in [parallel paths](research/rational-parallel-path-homs/PROOF.md) is deterministic $\widetilde O(mr+nr^E)$ bit time for fixed $p\ge3$, including true $K_{2,p}$ injections, signed/list weights and role profiles. For theta this is $\widetilde O(mr+nr^w)$. Here $w\in[2,3]$ must be a realizable uniform exact square multiplication exponent for the required fields, allowing any stipulated exponent slack. To obtain this conclusion all of the following are still needed.
@@ -2279,6 +2303,16 @@ The other packets add distinct claims. In this table $\Delta$ is maximum degree 
 The explicit separation families, numerical matrix-multiplication coefficients and comparisons with other algorithms in these packets have no Lean validation here. No unrestricted speedup, timing result or end-to-end implementation follows from this verification.
 
 ## Independent checks
+
+### Tranche 102 checks
+
+From `preprints/dyadic-rank`, run `python3 -B check_cut_bank_scan.py` with assertions enabled. On bakkie Python 3.14.10 covered all 689 binary rectangles with each dimension from zero through three at each of 2, 3 and 5. Another 56 cases with seed 182102 varied the dimensions between calls at 2, 7, 17 and 31, using both tight words and two padding bits. The reference field steps determine the expected final image and an independent charge. They matched the local cursor implementation, including 1,198 misses without a reload. This model checks single batches. It omits addressed head polling and the signed caller.
+
+```text
+active=5623 batches=2123 carries=226 charge=33597617 comparisons=22013 cursor_columns=21027 empty=20 empty_streams=60 head_columns=57508 hits=9403 id_columns=78535 images=6548 misses=1198 pivots=4425 reloaded_words=46439 reloads=4425 reserve=297985181 shared=3003 shorter=1051 skipped=5143 streams=2123 tests=12776
+```
+
+Output SHA-256 including the trailing newline is `570f092aaf9c9c4eb34be3fabbc8f38340ade0f9b54b1e0f0e7f93b61705c539`.
 
 ### Tranche 101 checks
 
@@ -3692,7 +3726,7 @@ In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vert
 
 ## Reproduction and evidence
 
-The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
+The [tranche 102 record](#tranche-102-on-bakkie) gives the current scope. The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
 
 Tranche 33 verified the Lean sources through `ab23a45fc1d0fced05f773aae7801873a4d0f43e` on nibbles on 2026-12-22. Master `0129199622` was already included. PanelFeed, PanelArchive, PanelSolve, PanelInject and PanelProduct compiled with `--trust=0 -DElab.async=false -DwarningAsError=true` using existing dependency objects and passed direct kernel replay. The first aggregate replay covered 165 names before adding PanelProduct. Nine direct replays including PanelProduct completed the exact 174-name source set. The final import-only aggregate and audit compiled under the same flags. The audit counted 7,469 declarations, 4,703 theorems and 1,206 explicit axiom reports. Only propext, Classical.choice and Quot.sound occurred. All 177 Lean files changed against master passed the sorry/admit/native_decide scan. Builds used the shared lock and a 102 GB decimal stop threshold.
 

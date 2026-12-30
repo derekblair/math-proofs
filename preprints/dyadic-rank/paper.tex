@@ -23259,4 +23259,232 @@ state, computing updates, interpolation, allocation and wiring
 the coefficients into the numbered program. The partial charges
 do not establish unrestricted bit time from raw lists.
 \endgroup
+
+\page{Recovering the transform only at a pivot}
+\begingroup\normalsize
+\head{Two address vectors.}
+In Section 494 the recursion kept a field matrix beside its bit
+image. We can discard the matrix between active keys. Let $d$ be
+the number of candidate rows. Use the banks of Section 493, with
+starts $c,k$, address width $A$ and residue width $b$. Keep the
+fixed order of the candidates. For row and column positions
+$x,y\in\{0,\ldots,d-1\}$ generate
+\[
+ r_x=xb,\qquad u_y=c+y(db).
+\]
+The first walk starts at zero and adds $b$ after each position.
+The second starts at $c$ and adds the column stride $db$.
+The two walks take $2dA$ adder columns in total. Both final
+increments fit since $db\le d^2b$ and $c+d^2b<2^A$.
+At $d=0$ neither walk takes a step.
+
+\head{What remains between keys.}
+Write the identity once. Given the current key and its hits, use
+$r_x$ in the short-list sum of Section 493. Test the resulting
+words in candidate order. A miss leaves the matrix bank untouched.
+The pointer bank may still hold a tail from an earlier, longer list.
+No logical entry of the transform is passed to the next scan step.
+
+\head{Successful test.}
+On the first nonzero word, read the square into temporary words.
+For each $(x,y)$ add $u_y$ and $r_x$, then load $b$ bits.
+The operation costs $d^2 E$ with $E=C(b)+A$ as in Section 494.
+To justify the read, fix $x$ and follow the column invariant for the
+bank. Removing a column from the front shifts the base by $db$ and
+decreases each later position by one. Thus the cell at the first
+occurrence of column $y$ is at $u_y+r_x$ and contains the least
+representative of $P_{xy}$. The order contains each identifier once.
+
+Use the recovered square and the sample words for the reciprocal,
+normalization and multiply-subtract updates of Section 478. The
+updated words are already canonical. Reading them as residues for
+the image writer and taking their representatives preserves every
+word. The new image therefore suffices for the induction at the
+next key. The temporary square and the offset vectors use logical
+indexing. Their physical allocation and access remain separate.
+\endgroup
+
+\page{One charge for sampling and elimination}
+\begingroup\normalsize
+\head{Packet scan.}
+Use $J$ for the active keys, $h_j$ for the number of hits at $j$,
+$t$ for the number of pivots, and $\tau_j$ for the number of
+tested entries at $j$. Keep $B,F$ from Section 493 for pushing
+one address and consuming one hit in one row. Write
+\[
+ L=4(b+1)b,\qquad G=L+2(b+1),\qquad W=2bL+G .
+\]
+For given packets, the scan from the identity costs
+\[
+\begin{aligned}
+ &2dA+I_d+\sum_{j\in J}
+   \bigl[d(A+1)+h_jB+dh_jF+b\tau_j\bigr]\\
+ &\qquad{}+t\bigl[d^2E+2bL+dL+d^2G+I_d\bigr].
+\end{aligned}
+\]
+Here $I_d=d(dE+A)$. The sampled sums already include the modular
+additions. The multiplication by $t$ covers one full reload and
+one image write per pivot, including a pivot on the last key.
+
+\head{Bound.}
+Set
+\[
+ T=(A+1+B+F)+b+E+W+(E+A)+2A,\qquad
+ S=d^2+\sum_{j\in J}(2d+dh_j)+t(d+2d^2).
+\]
+The initial charge fits $d^2T$. For a key, $h_j,\tau_j\le d$
+give the allowance $(2d+dh_j)T$. Each success implies $d\ge1$,
+so the reciprocal, normalization and matrix update together fit
+$(d+2d^2)W$. The $d^2E$ reload and $I_d$ rewrite fit the remaining
+terms of $(d+2d^2)T$. In particular no $d^2$ term per missed key
+is needed.
+
+\head{Correctness.}
+In \code{StoredBank.scan\_spec} the induction hypothesis refers to
+a field matrix whose image is held by the current bank. The sample
+lemma identifies the actual word vector before testing. The tests
+therefore find the same first pivot as in the field, and the
+successful step restores the hypothesis by Section 498.
+The complete list of original row names, key names and normalized
+words agrees with the field transcript, term by term. Both banks
+retain their sizes and every bit outside the specified intervals.
+\endgroup
+
+\page{From sorted rows to coefficient words}
+\begingroup\normalsize
+\head{What a batch needs.}
+For a subset of candidate names a supplier returns the active keys
+in increasing order, each paired with exactly the candidates that
+contain it. Suppose its price is at most $SU$ for that batch,
+with the same $U$ for all batches. Section 499 then gives the
+transcript within $S(U+T)$. The packet list may be empty, even
+with nonempty candidate sets.
+
+There are two ways to obtain these packets. The local cursors of
+Section 481 give $U=\lceil\log_2 n\rceil$ with the zero convention.
+Alternatively, write the terminated rows of Section 487, poll their
+heads and save the cursor vector as in Sections 488--489.
+For raw list length $e$ set $H=\operatorname{bits}((e+n)
+\operatorname{bits}(n))$. With this address width the second
+choice takes $U=\code{StoredHead.rate}(H,n)$. It includes the
+placement, polling and cursor transfers. The row slice can begin
+with arbitrary contents on each call.
+
+\head{Directed cut.}
+Let $v$ be the number of source rows, $M$ their total distinct
+support size and $r\ge1$ a bound on the rational rank of the cut.
+A binary matrix has rank at most $r$ after reduction to any prime
+field. Each child of a merge thus returns at most $r$ names.
+With $D=2r$ take the address width of Section 495. Pass the same
+$D^2 b$ matrix bits and $DA$ pointer bits from the left child to
+the right and then to the parent. Scan the retained rows once
+more and use their normalized words directly in the replay against
+every source row. The routed directory provides both sorted
+support lists and binary entries for the replay.
+
+The selected names agree with the field plan. Reducing the returned
+coefficient words modulo $q$ and multiplying by the corresponding
+original binary rows reconstructs the entire directed cut.
+The scan tree and final scan take the first term below. Word
+interpolation fits the second since $W\le T$. Together they cost
+at most
+\[
+ \bigl[(\lceil\log_2 v\rceil+2)(6rM+16r^2v)+8vr^2\bigr](U+T).
+\]
+The estimate starts with the routed panel. The price of its
+construction and the physical cost of the replay probes are separate.
+\endgroup
+
+\page{Checks of the coupled word scan}
+\begingroup\normalsize
+\head{Finite model.}
+The script \code{check\_cut\_bank\_scan.py} starts with sorted
+supports and uses local cursors. It covers all 689 binary rectangles
+with zero to three rows and zero to three columns at each of
+$2,3,5$. Another 56 seeded batches use up to nine rows and
+32 column names at $2,7,17,31$, with tight words and words
+padded by two bits. The latter runs vary the number of rows
+between batches while reusing the banks at nonzero offsets.
+
+Start each batch by running the two walks. On a successful test,
+use the recovered words to compute the normalized row and the next
+image. Compare the transcript with field elimination. Separately
+replay that reference transcript and compare every bit of the
+final image. Count individual transfers and arithmetic columns,
+then recompute the cost from the support sets and the reference
+pivot positions. Both counts agree in every batch and fit the bound
+of Section 499 with the local cursor charge added.
+
+\begin{center}
+\begin{tabular}{lr@{\qquad}lr}
+Batches & 2,123 & Zero-row batches & 20\\
+Active keys & 5,623 & Hits & 9,403\\
+Shorter lists & 1,051 & Zero tests & 12,776\\
+Pivots & 4,425 & Misses & 1,198\\
+Full reloads & 4,425 & Words reloaded & 46,439\\
+Image writes & 6,548 & Tests skipped & 5,143\\
+Total charge & 33,597,617 & Sum of bounds & 297,985,181
+\end{tabular}
+\end{center}
+Each batch contributes one identity image. The remaining writes
+equal the number of pivots. A shorter list has fewer hits than
+the preceding key in the same batch.
+
+\head{Boundary.}
+These checks cover a single scan at a time. They do not test
+the terminated-row alternative or the full signed computation.
+The formal charges distinguish operations on the banks from
+logical access to candidate orders, packets, offset vectors,
+temporary words and the transcript. Allocation, physical directory
+and program access, wiring and the remaining control costs still
+stand between these estimates and unrestricted bit time from raw
+lists.
+\endgroup
+
+\page{One routed directory for all the primes}
+\begingroup\normalsize
+\head{The two sides of a term.}
+For a selected name $i$, take the corresponding column of
+coefficient words from Section 500 and reduce it modulo $q$.
+Pair it with row $i$ of the binary panel, read from the same
+directory as the support lists. Extend each side by zero outside
+its own shore. The coefficient identity and the panel membership
+identity give exactly the ordered list of rank-one terms in
+\code{StoredPivot.strip}. This also covers an empty list of terms.
+
+In \code{StoredBank.visit}, the inputs at an internal node are its
+two child tables and its two directed panels. Visit the children
+in order and then process the two directions. The matrix and
+pointer regions pass through all four calls. For the terminated
+rows each use starts from an arbitrary image and overwrites its
+own slice before polling. No change to the directory is needed.
+
+\head{Directory charge.}
+For each batch open the candidate rows, including the last batch
+for interpolation. Let $L$ count these openings. Let $P$ count
+the target and basis probes in interpolation and one membership
+probe per target-shore position of each selected row. Write
+$w=\code{StoredStream.width}(n)$ and $V=2(w+1)$. The schedule of
+Section 482 allows $L(w+1)+PV$
+trie nodes. The number of openings and probes is at most
+\code{StoredPivot.cutFee} for this field and cut. Sum these
+charges on the actual field plans, whose ranks can differ.
+
+\head{Across the screen.}
+Let $h$ be the tree depth, $e$ the input length, $Q$ the host
+quota of \code{MomentLocal} at $p\ge3$, and $R_h$ the factor
+\code{StoredPivot.rate} at depth $h$. Use a common bound $r\ge1$
+on the rational ranks and the addressed choice of $U$ from
+Section 500. For the $J$ primes returned by the screen with
+exclusion product two, \code{StoredBank.screened} bounds routing,
+the addressed scans, interpolation and the directory reads by
+\[
+ \code{StoredStream.routing}(n,e)+J Q R_h (U+T+V).
+\]
+The result is a list of strips tagged by modulus, in screen order.
+The same two scratch regions serve every modulus. This estimate
+starts with cleaned rows. It omits the screen itself, permanent
+storage of all strips and their later use in the signed program.
+Node counts still require a physical implementation.
+\endgroup
 \end{document}
