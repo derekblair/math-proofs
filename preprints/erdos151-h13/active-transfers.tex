@@ -10,16 +10,18 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--827}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--843}
 \author{Math Proofs project}
 \date{30 December 2026}
 
 \begin{document}
 \maketitle
 
-\noindent\textbf{Partial result. Lean UNVERIFIED.}
-The complete Lean reduction awaits verification. The kernel-checked unconditional
-range begins at $65$. Proposition 2 gives a written proof from $63$
+\noindent\textbf{Order-free result for the stated hosts.}
+The Lean replay of Sections 842--843 verifies the $K_4$-free
+case and the two-vertex extension using the price certificates
+of Sections 828--831. Earlier verification notes describe the
+checks at those stages. Proposition 2 gives a proof from $63$
 using the counting cutoffs. Section 179 removes the order restriction
 using the smaller cutoffs and a graph on $60$ vertices. Sections
 196--213 extend the bound to hosts with restrictions on the links
@@ -155,6 +157,10 @@ certificates, forced spanning maps and two paired deletions.
 Sections 818--825 return to the minimum at $18/33$, the
 tie rule at $19/40$ and the special cut at $80$ edges.
 Sections 826--827 restrict the rows on four of the five layouts.
+Sections 828--835 give the complete price certificates and reduce
+all five pair searches. Sections 836--841 treat the other layouts,
+the remaining two branches at $130$ and the linked sixes at $132$.
+Sections 842--843 return to the order-free proof.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -316,7 +322,7 @@ q & |E(Q)| & \text{graphs} & \omega=4 & \omega=5\\ \hline
 \]
 Here $\omega$ refers to the graph on rows. Two catalogue searches
 agree after shared canonical relabeling. The Lean statement
-\texttt{bound\_from\_six\_rows} still assumes \NS{}. Sections 140--147 supply that input in source, pending verification.
+\texttt{bound\_from\_six\_rows} still assumes \NS{}. Sections 140--147 supply that input, included in Section 842.
 
 \paragraph{Precise finite input.}
 Section 126 isolates two requirements on the six rows of the table
@@ -986,7 +992,7 @@ which $28$ are empty.
 \paragraph{Verification status.}
 Both \texttt{bound\_from\_catalogue63} and the direct
 \texttt{bound\_from\_63} have no extra finite hypotheses in source.
-Both are UNVERIFIED. The earlier kernel-checked range starts at $65$.
+Both are included in the replay of Section 842.
 
 \section*{A cutoff at 23 (Sections 148--149)}
 A triangle-free graph of order $23$ with independence number at
@@ -1262,8 +1268,7 @@ by blank count from zero to five. At $132$ the remaining triples are
 These are necessary conditions. The short and long tests at
 $126$ through $130$ and the two endpoint tests remain open.
 Proposition 2 is independent of them. Erd\H{o}s \#151 remains open.
-The new Lean sources are UNVERIFIED. The last kernel-checked
-unconditional range begins at $65$.
+For the separate order-free proof see Section 179.
 
 \section*{Lowering the two thresholds (Sections 170--171)}
 
@@ -11511,7 +11516,7 @@ the exclusion of the four branches in Section 801. Together
 they cover all minima. The first eight branches have external
 evidence. Alternatively the marked list retains $70$ profiles at
 $130$. At $131$ there are seventeen after external exclusions.
-The complete Lean exclusions in Section 793 remain unverified.
+For the complete price argument see Sections 828--831.
 All four original hypotheses, the copy hypotheses and general
 Erd\H{o}s \#151 remain open in Lean.
 
@@ -11863,10 +11868,244 @@ Use the weights in \texttt{pin97.json}, checking every listed
 mask and computing the prices on the complete maximal row pool.
 The eight remaining rows on each of tables one, three and four
 form its unique list. The nine on table two give two lists, one
-rejected by the independent pair in Section 813. Table zero still
-uses the full pair search.
+rejected by the independent pair in Section 813. For layout zero use Section 834.
 
-The complete Lean checks on $19/38$ and $20/45$ are outstanding.
-The four original tests, the copy hypotheses and general
-Erd\H{o}s \#151 remain open in Lean.
+\section*{Checking all row prices together (Sections 828--829)}
+
+List the independent rows $R_i$ by increasing mask $x_i$, starting
+at zero with the empty row. Set $F=2^{32}$ and $L=2F$. Form
+\[
+ U=\sum_i L^i,\qquad X=\sum_i x_iL^i,\qquad Y=\sum_i |R_i|L^i .
+\]
+Write $\mathbin{\&}$ for bitwise intersection. For a test set $A$ of
+mask $a$, put
+\[
+ D(a)=((FU-((aU)\mathbin{\&}X))\mathbin{\&}(FU))/F.
+\]
+All masks are below $F$. No digit borrows from another. The high
+bit survives precisely where $a\mathbin{\&}x_i=0$. Thus the division
+is exact and digit $i$ of $D(a)$ indicates $A\cap R_i=\varnothing$.
+
+Use the notation of Section 806. Verify each positive test and its
+size against the enumeration. Check $B\le F$, $|R_i|\le7$ and
+$7C+\sum_A w(A)<F$. In
+\[
+ Z=CY+\sum_A w(A)D(a)+(F-B)U
+\]
+the digits $p(R_i)+F-B$ are nonnegative and less than $L$.
+Consequently $Z\mathbin{\&}(FU)=FU$ if and only if every price
+is at least $B$. This applies also to a sublist.
+The $404$ checks at $19/38$ use $865349$ rows. At $20/45$
+each group of $479$ checks uses $1157408$ rows.
+By Section 807 the second group gives $958$ exclusions.
+
+\section*{Changing the prices (Sections 830--831)}
+
+On each table in Section 809 let $P$ initially contain all independent
+rows. For nonnegative integer prices as in Section 806 put
+\[
+ B=\min_{R\in P}p(R),\qquad T=\max\{B,21C+W+1-4B\}.
+\]
+Delete the block of rows with price at least $T$. If any such row
+occurred in a feasible list in $P$, its four companions, including
+any repeated occurrence, would cost at least $4B$. The total
+would exceed $21C+W$. Change the prices and repeat. The sets used
+for tests may include rows already removed.
+
+In \texttt{reprice98.json} each round specifies $C$ and the positive
+weights. Of the $86084$ entries, $2164,6363,156,77401$ have
+test sizes three through six respectively. The round counts are
+\[
+\begin{array}{c|rrrrrrrrrrrrr}
+i&0&2&4&5&6&7&8&9&10&19&42&43&44\\ \hline
+ &27&60&110&109&100&68&81&135&205&215&166&83&144
+\end{array}
+\]
+Sort the concatenated deletion blocks by mask and check equality
+with the initial rows, including sizes. For each of the $1503$
+rounds check the lower bound $T$ on its block, $B$ on all later
+blocks and $21C+W<T+4B$. This proves exhaustion of the $28792$
+rows even when the checks are divided into segments. A feasible
+list would have a first deleted member. Together with Section 808
+this gives all $417+1437$ decisions.
+
+\section*{The three vertices of degree six (Sections 832--833)}
+
+Suppose the triangle-free graph at order $25$ and cap seven has
+$64$ edges and minimum degree five. There are three sixes $H$,
+and each five sees at most one six. If $H$ were independent, the
+neighbors of one six and the two other sixes would be an independent
+eight. Hence $H$ spans $e=1$ or $2$ edges. The $18-2e$ fives adjacent
+to $H$ are precisely the roots leaving $19/38$, since their
+neighbor sum is $26$. An endpoint of degree one in $H$ leaves
+$18/33$. The remaining vertex leaves $18/34$ if isolated and
+$18/32$ if of degree two in $H$.
+
+If a six $y$ retains its degree on such a $19/38$ cut, it has
+distance greater than two from the root. The six $a$ adjacent
+to the root misses $y$. For fixed $(y,a)$ two roots would be
+independent as neighbors of $a$ and could be added to the six
+neighbors of $y$. At most $6-2e$ roots are lost in this way,
+leaving at least twelve cuts of maximum degree at most five.
+There are $310$ such numbered tables. The single prices cover
+$303$, the common-neighbor test excludes $19,43$, and only
+$0,4,5,7,10$ need the changing prices. This shorter argument
+requires the minimum degree hypothesis. Sections 828--831 do not.
+
+\section*{Six witnesses for seven partners (Sections 834--835)}
+
+For a maximal row $R$ take the signature $\sigma(R)$ of independent
+sevens missed by $R$. This is the intersection of the signatures
+of its singleton subsets. In a compatible list the signatures
+are pairwise disjoint. To discard $R$, find at most six positions
+$J$ such that
+\[
+  \sigma(S)\cap(\sigma(R)\cup J)\ne\varnothing
+  \quad\text{for every remaining row }S,\text{ including }R.
+\]
+Seven partners of $R$ would require seven distinct elements of $J$.
+The test also covers repetitions. Apply it successively, checking
+that all discarded and retained rows together give the full pool.
+\[
+\begin{array}{c|rrrrr}
+\text{Layout}&\text{Sevens}&\text{Rows}&\text{Discarded}&
+\text{Retained}&\text{Lists}\\ \hline
+0&674&676&666&10&4\\
+1&622&628&620&8&1\\
+2&614&625&616&9&2\\
+3&614&621&613&8&1\\
+4&606&616&608&8&1
+\end{array}
+\]
+Search the retained pools. Section 813 rejects one of the two
+lists on layout two by an independent pair and gives a spanning
+copy from the forced entries on each of the other eight lists.
+This handles all five positive layouts without the weights of
+Section 826.
+
+\section*{One search for three budgets (Sections 836--837)}
+
+At a root of degree eight the spokes are independent. If the
+original graph has at least $62$ more edges than the cut, the
+eight rows have at least $54$ entries. Enlarge the rows to
+maximal ones. Every independent set $A$ still misses at most
+$8-|A|$ rows. At cap seven the sum of the deficits $7-|R|$ is
+at most two, so at least six rows are sevens. Search in order
+of increasing deficit, allowing repetitions, using Section 834
+before testing the remaining miss bounds. A negative result
+excludes all three original budgets $54,55,56$. This applies
+at $25/67$ with at least $129$ edges and at $25/68$ with at
+least $130$.
+
+On the first $128$ numbered $25/67$ tables, $353794$ witness
+occurrences remove $81567$ rows, exhausting $125$ tables.
+On index $31$ all $589$ rows are removed, using $2432$ positions
+among $572$ sevens. Indices $28,86,87$ are layouts $0,2,1$.
+The retained pools have $10,9,8$ rows and $4,2,1$ enlarged lists.
+Of these $4,1,1$ pass all miss bounds. This sample does not
+supply the full numbering or all outside exclusions.
+
+\section*{Reserving a last spoke (Sections 838--839)}
+
+Use $(D,b)=(6,27)$ at $18/34$ and $(5,28)$ at $19/39$. Keep the
+designated root and remove a neighbor $w$ of maximum degree $k$
+among its $D$ neighbors. Their degrees sum to $34$ or $29$,
+so $6\le k\le7$. Write $a(x),s(x)$ for the degree and neighbor
+degree sum on the remaining $24$ vertices. Put
+\[
+ B(a)=b+a^2-5a+[5\le a\le D],\qquad h(x)=B(a(x))-s(x).
+\]
+For the independent neighbor set $R$ of $w$ the priority rule is
+equivalent to the three inequalities below.
+\[
+ k+\sum_{y\in R}a(y)\le B(k),\quad
+ s(x)+k\le B(a(x)+1)\ (x\in R),\quad
+ |N(x)\cap R|\le h(x)\ (x\notin R).
+\]
+Here the last two tests concern only the remaining vertices.
+For $x\in R$ its other neighbors retain their degrees. For
+$x\notin R$ the only increases in the sum come from $R$.
+A negative $h$ forces membership in $R$, hence $a\le6$ and
+$0<-h\le B(a+1)-B(a)-k$. Only $a=6$ works and then
+$-h\le13-D-k$. At every vertex at most $\max(h,0)$ neighbors
+belong to $R$. After this many are known forbid all the others.
+An independent seven must meet $R$, forcing its last available
+member.
+
+For the first $1024$ sampled tables of each branch hold back
+one largest spoke. The propagation determines the whole row on
+$795$ and $214$ tables. Among $489736$ and $574661$ replacements
+of the same length, $7154$ and $5107$ pass the pair test. For
+each of these, direct reconstruction agrees with the priority
+test above. After the contact and seven tests $1211$ and $1993$
+remain. The two branches are still open.
+
+\section*{Counting failed deletion bounds (Sections 840--841)}
+
+In a triangle-free graph on $27$ vertices at cap seven with $84+p$
+edges, take any four marks. Let $U$ be the other $23$ vertices.
+Write $d,t$ for degree and number of marked neighbors. Suppose
+five vertices in $U$ have $t=2$ and their degrees sum to at most
+$26-p$. At most two vertices in $U$ have $t=0$.
+
+Put $L=7-d$ and let $e$ count edges after deleting the closed
+neighborhood. Take the positive part $z$ of $T-e$, where
+\[
+ T=\begin{cases}
+ 53&d=5,\ t=2,\\
+ 46&d=6,\\
+ 39&d=7,\ t=0,\\
+ 40&d=7,\ t\ne0,2,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+The sum $A$ of losses over the neighbors is $e+7d-84-p$.
+For $d=0,\ldots,7$ use $e\ge59,51,37$ at $d=4,5,7$ respectively
+to check
+\[
+ (d-t)L+4L[t=2]+5
+ \le A+p+6L+3[t=2]+[t=0]+z.
+\]
+In $\sum_U A$ each member of $U$ contributes $(d-t)L$ and
+each mark at most $6L$. The total loss is $21-2p$. The five
+doubles lose at least $9+p$. Cancelling gives
+\[
+ 4(9+p)+115\le6(21-2p)+23p+15+2+\sum_U z .
+\]
+Thus $\sum_U z\ge8-7p$.
+
+The enlarged-row tests on the four $21/51$ tables and the eleven
+$19/37$ tables work at every budget. Positive $z$ requires
+$21/52$ with $t=2$, $20/45$, $19/38$ with $t\ne2$, or $19/39$
+with $t\ne0,2$. Each counts once and $19/38$ with $t\ne0,2$
+counts twice. There must be at least four such vertices for
+$p=0$ and one for $p=1$. This count leaves the placement
+exclusions of Section 733 separate.
+
+\section*{Returning to the transversal (Sections 842--843)}
+
+The $19/38$ exclusion and the single $18/30$ table give the floor
+of $65$ edges at order $25$. The shared $20/45$ prices give
+$83$ and $93$ at orders $27$ and $28$. Together with the inputs
+at $23,26,29$ these suffice for the independent ten at $43$ and
+the $125$-edge floor at $34$.
+
+The replay replaces only the two interval modules of Section 793.
+All four block statements agree with the earlier ones, including
+the separate degree-four exclusion at $20/45$. The six inputs,
+the graph arguments and the $60$-vertex witness retain their
+original sources. The witness forces $n\ge61$ under $H(n)\ge13$.
+The free set of Section 179 gives a transversal of size at most
+$n-13$ in every $K_4$-free host. The local condition of Section 212
+permits the same bound in the presence of four-cliques.
+
+The replay checks both host conclusions using the two alternative
+block modules. The axiom audit permits only propositional
+extensionality, classical choice and soundness of quotients.
+
+The four formal tests of Section 169 and the complete copy
+hypotheses remain open in Lean. The two unfinished searches at
+$130$ edges concern this separate route. General Erd\H{o}s
+\#151 remains open.
+
 \end{document}
