@@ -516,7 +516,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_div_receipts.py", driver["REPORT"] / "check_probe_slices.py",
                      driver["REPORT"] / "check_probe_replay.py", driver["REPORT"] / "check_probe_resume.py",
                      driver["REPORT"] / "check_probe_checkpoint.py", driver["REPORT"] / "check_probe_lean.py",
-                     driver["REPORT"] / "check_order_tables.py",
+                     driver["REPORT"] / "check_live_dispatch.py", driver["REPORT"] / "check_order_tables.py",
                      driver["REPORT"] / "check_final_order.py",
                      driver["REPORT"] / "check_final_probes.py", driver["REPORT"] / "check_final_receipts.py",
                      driver["REPORT"] / "check_zero_prefix.py", driver["REPORT"] / "check_zero_prefix.c",
@@ -2528,6 +2528,35 @@ class ReceiptTests(TestCase):
             for (n, old, _), (left, count, digest) in zip(BASES[4], base, strict=True):
                 self.assertEqual((n-left, count-old), (first-4, added))
                 self.assertRegex(digest, r"^[0-9a-f]{64}$")
+
+    def test_live_dispatch(self):
+        from check_affine import START, W, seed
+        from check_affine_focus import seek
+        from check_live_dispatch import check_file, follow
+        from check_probe_lean import predictions
+        from check_probe_slices import address, cuts
+        from itertools import islice
+        a, _, start, _, phase = address(15)
+        registers = seed(1, 1, W)
+        rows = []
+        end, returned = follow(3, start, registers, rows)
+        self.assertEqual(end, start + W*(4*W+5)+1)
+        self.assertEqual(returned, ((), registers[1], registers[2], (), (), registers[1]))
+        self.assertEqual(rows, list(islice(predictions(), 600, 800)))
+        pc, tapes, spare = seek(True, START, registers, a-start)
+        self.assertEqual(spare, 0)
+        _, fields = next(cuts(15, 56))
+        check_file(pc, tapes, phase, fields)
+        for bad in (start-1, start+1):
+            with self.assertRaises(AssertionError):
+                follow(3, bad, registers, [])
+        for k in (0, 3):
+            # Keep the height and leading zeros, corrupt the buried bit.
+            damaged = tapes[k][:-1] + ((0, 1, 0),)
+            with self.assertRaises(AssertionError):
+                check_file(pc, tapes[:k]+(damaged,)+tapes[k+1:], phase, fields)
+        with self.assertRaises(AssertionError):
+            check_file(START, tapes, phase, fields)
 
     def test_probe_lean(self):
         import check_probe_lean as lean

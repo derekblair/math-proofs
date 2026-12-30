@@ -1293,7 +1293,7 @@ def source_state():
         "check_guide_files.py", "check_double_lanes.py", "check_zero_prefix.py", "check_zero_prefix.c",
         "check_cube_rows.py", "check_cube_rows.c", "check_width_polynomials.py",
         "check_double_steps.py", "check_double_steps.c",
-        "check_probe_slices.py", "check_probe_replay.py", "check_probe_resume.py", "check_probe_checkpoint.py", "check_probe_lean.py", "check_order_tables.py",
+        "check_live_dispatch.py", "check_probe_slices.py", "check_probe_replay.py", "check_probe_resume.py", "check_probe_checkpoint.py", "check_probe_lean.py", "check_order_tables.py",
         "check_final_probes.py", "check_final_receipts.py", "check_final_order.py",
         "check_div_gap.c", "check_div_gaps.py", "check_div_receipts.py", "check_scan_interiors.py", "check_unit_packets.py",
         "check_gap_partition.py", "check_middle_cycles.py", "check_middle_gaps.py",
