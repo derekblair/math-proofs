@@ -1,6 +1,6 @@
 """Resume from a published pair of ordered complements.
 
-Supply only later logs from job 4 (tranche 92) or job 6 (tranche 93). This incremental
+Supply only later logs from the chosen published restart. This incremental
 check trusts the previous digests and counts. check_probe_replay.py can
 rebuild independently from the original intervals and all the old logs.
 Neither comparison proves that the native processes actually ran.
@@ -23,6 +23,8 @@ BASES = {
     4: BASE,
     6: ((6781, 40188856942715944, "34eae30142acd6051a60a294f01a772f0b0288dafd10a64cbd4a20732003822e"),
         (72976, 45314278286027896, "ced3273ad682b94ee88f0c92b08120484a456540011135f640c60776ac40c364")),
+    8: ((6779, 42751567548725271, "bc046d4a69deb82070fb4da968cf61da612c3058b38685b6b481a5173d48ce02"),
+        (72974, 47876988892037223, "c73946a5fa2c0aba56938d32fa34f94909469d98e57e2dd26dda2d791a426441")),
 }
 LATER = [p for p in range(196) if p % 4]
 UNIT = Columns(True, W, 1, 1)
@@ -163,7 +165,7 @@ if __name__ == "__main__":
     parser.add_argument("stream", type=Path, help="ordered complement through first halt")
     parser.add_argument("logs", type=Path, nargs="+", help="later logs from first to end, exclusive")
     parser.add_argument("--first", type=int, choices=sorted(BASES), default=4,
-                        help="first fresh job, 4 for tranche 92 or 6 for tranche 93")
+                        help="first fresh job after the supplied checkpoint")
     parser.add_argument("--end", type=int, required=True)
     parser.add_argument("--save", type=Path)
     args = parser.parse_args()

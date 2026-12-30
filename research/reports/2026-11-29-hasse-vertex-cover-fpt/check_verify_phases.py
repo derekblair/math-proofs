@@ -2504,6 +2504,15 @@ class ReceiptTests(TestCase):
             spans, lanes = batch(logs[:56*count], 6+count, first=6)
             self.assertEqual(spans, [(a, b) for _, a, b, *_ in plan[:count]])
             self.assertEqual(sum(b-a for a, b in spans), 8192*lanes[0]+256*lanes[1]+lanes[2])
+        # Resume at probe 11 without resubmitting either completed job.
+        for (old, n, _), (new, m, _) in zip(BASES[6], BASES[8], strict=True):
+            self.assertEqual((old-new, m-n), (2, sum(b-a for _, a, b, *_ in plan[:2])))
+        last, lanes = batch(logs[112:], 9, first=8)
+        self.assertEqual(last, spans[-1:])
+        self.assertEqual(8192*lanes[0]+256*lanes[1]+lanes[2], 2154985675866223)
+        for broken in (logs, logs[56:112], logs[113:], logs[112:]+logs[-1:]):
+            with self.assertRaises(AssertionError):
+                batch(broken, 9, first=8)
         for start, end in ((4, 7), (5, 8), (6, 6), (6, 8)):
             with self.assertRaises(AssertionError):
                 batch(logs, end, first=start)
