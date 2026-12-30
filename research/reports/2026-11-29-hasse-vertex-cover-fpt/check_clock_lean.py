@@ -4,7 +4,9 @@ Use the same module names with --order, --driver and --check LOG. Build
 the listed imports from source and compile the driver separately. The
 independent stage is a prefix of the complete order, so one build can
 check both stages without compiling any report module twice. LOG
-must contain the driver's Lean output alone. This script never runs Lean.
+must contain the driver's Lean output alone. --groups N includes the
+first N groups in build order. --stage positive also checks the sum
+before the final clock module. This script never runs Lean.
 """
 from argparse import ArgumentParser
 from contextlib import redirect_stdout
@@ -48,6 +50,7 @@ class Scope:
     minimum: int
     source: str
     marker: str
+    subtotal: str = ""
 
     def check(self, output):
         if re.search(r"error:|warning:|sorryAx|PANIC", output):
@@ -119,6 +122,11 @@ def scope(roots, *, stage=None):
     names, minimum = targets(paths, requests, owners)
     if not names or not minimum:
         raise ValueError("no public proofs in scope")
+    return render(roots, files, names, minimum, stage)
+
+
+def render(roots, files, names, minimum, stage, extra="", subtotal=""):
+    owners = {p.stem for p in files}
     text = DRIVER["AUDIT"].read_text()
     head, _, body = DRIVER["audit_sections"](text)
     # The full driver's fixed lower bound is too large for small imports.
@@ -129,18 +137,76 @@ def scope(roots, *, stage=None):
     body = body.replace(guard, f"theorems ≥ {minimum}")
     modules = ",\n    ".join("`"+name for name in sorted(owners))
     source = "\n".join([*(f"import {name}" for name in roots), head+modules+body,
-                        audit_tail(text, names, stage)])+"\n"
+                        audit_tail(text, names, stage)])+"\n"+extra
     digest = sha256(source.encode())
     for path in files:
         digest.update(path.stem.encode()+b"\0"+sha256(path.read_bytes()).digest())
     marker = "Clock audit complete "+digest.hexdigest()
-    return Scope(files, names, minimum, source+f'#eval IO.println "{marker}"\n', marker)
+    return Scope(files, names, minimum, source+f'#eval IO.println "{marker}"\n', marker, subtotal)
+
+
+def count_stages(early, complete, counts):
+    """Check each selected group at its exact type, even before the final join.
+
+    Reconstruct the job ordering, multiplicities and natural totals from
+    the inputs. The groups are scheduled by source size, not by row number.
+    Their sum in Python is only a proposed subtotal. The positive stage
+    additionally requires the Lean theorem joining all 256 rows.
+    """
+    if not __debug__:
+        raise RuntimeError("enable assertions for certificate source checks")
+    import check_edge_certificates as cert
+
+    counts = tuple(counts)
+    if any(k != "positive" and (type(k) is not int or not 1 <= k <= 64) for k in counts):
+        raise ValueError("expected 1 to 64 certificate groups")
+    first = len(early.files)
+    rest = complete.files[first:]
+    if (complete.files[:first] != early.files or len(rest) != 66
+            or {p.name for p in rest[:64]} != {cert.filename(g) for g in range(64)}
+            or [p.stem for p in rest[64:]] != ["HasseEdgePositiveTotal", "HasseEdgeExact"]):
+        raise ValueError("unexpected certificate queue")
+    roots = re.findall(r"^import (\w+)", early.source, re.M)
+    with redirect_stdout(sys.stderr):
+        rows = cert.ordered()
+        amounts = cert.read(rows)
+        cert.compare(rows, amounts)
+    groups = []
+    for path in rest[:64]:
+        g = int(path.stem[-2:])
+        occurrences = [j for row in rows[4*g:4*g+4] for j in row]
+        groups.append((g, len(occurrences), sum(sum(amounts[j]) for j in occurrences)))
+
+    for count in counts:
+        positive = count == "positive"
+        n = 64 if positive else count
+        included = rest[:n+int(positive)]
+        declarations = set(early.names)
+        checks = [f"namespace {cert.NAMESPACE}"]
+        for g, _, amount in groups[:n]:
+            proof = f"span{g:02}"
+            checks.append(f"example : Span {4*g} 4 {amount} := {proof}")
+            declarations.add(f"{cert.NAMESPACE}.{proof}")
+        jobs = sum(j for _, j, _ in groups[:n])
+        bits = sum(b for _, _, b in groups[:n])
+        if positive:
+            declarations.add(f"{cert.NAMESPACE}.positive_bits")
+            checks.append(f"example : totalJobs Job.count = {bits} := positive_bits")
+        checks.append(f"end {cert.NAMESPACE}")
+        names = [name for name in complete.names if name in declarations]
+        if set(names) != declarations:
+            raise ValueError("missing certificate requests")
+        subtotal = f"Groups {n}, jobs {jobs}, slices {jobs*cert.COUNT}, {bits} proposed bits"
+        print(subtotal, file=sys.stderr)
+        yield render(roots+[p.stem for p in included], early.files+included, names,
+                     early.minimum+len(included), "independent", "\n".join(checks)+"\n", subtotal)
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=("independent", "complete"),
-                        help="audit before the long bit counts or include the whole queue")
+    stage = parser.add_mutually_exclusive_group()
+    stage.add_argument("--stage", choices=("independent", "positive", "complete"))
+    stage.add_argument("--groups", type=int, metavar="N", help="include the first N certificate groups")
     parser.add_argument("roots", nargs="*", metavar="MODULE", help="e.g. HasseEdgeSlices")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--order", action="store_true", help="list sources in build order")
@@ -148,7 +214,13 @@ if __name__ == "__main__":
     action.add_argument("--check", type=Path, metavar="LOG", help="check the Lean audit output")
     args = parser.parse_args()
     try:
-        audit = scope(args.roots, stage=args.stage)
+        if args.groups is not None or args.stage == "positive":
+            if args.roots:
+                parser.error("choose either a stage or explicit roots")
+            audit, = count_stages(scope([], stage="independent"), scope([], stage="complete"),
+                                  [args.stage if args.groups is None else args.groups])
+        else:
+            audit = scope(args.roots, stage=args.stage)
         if args.order:
             print(*audit.files, sep="\n")
         elif args.driver:

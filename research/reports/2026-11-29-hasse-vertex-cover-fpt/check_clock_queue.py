@@ -1,8 +1,10 @@
-"""Serial, restartable report compilation and two declaration audits.
+"""Serial, restartable report compilation and staged declaration audits.
 
 Use a new private directory outside the checkout, then --resume with the
-same directory after an interruption. Requires an installed compiler
-and prebuilt pinned dependencies. No Lake calls, package updates, kernel
+same directory after an interruption. --milestones also audits growing
+certificate prefixes and the positive sum before the final clocks.
+Requires an installed compiler and prebuilt pinned dependencies.
+No Lake calls, package updates, kernel
 replay or controller execution. See check-machine.py for the other phases.
 """
 from argparse import ArgumentParser
@@ -18,7 +20,7 @@ import subprocess
 from tempfile import mkdtemp
 from time import monotonic
 
-from check_clock_lean import DRIVER, scope
+from check_clock_lean import DRIVER, count_stages, scope
 
 
 LEAN = DRIVER["LEAN"]
@@ -218,8 +220,19 @@ def queue(work, stages, state, env, fd, *, resume=False):
             os.link(dest / f"{name}.olean", search / f"{name}.olean")
             objects[name] = json.loads(data)["object"]
         else:
-            print(f"{name} matched through {chain}", flush=True)
+            print(f"{name} matched through {chain}", audit.subtotal, flush=True)
     return chain
+
+
+def audit_stages(milestones):
+    early, full = scope([], stage="independent"), scope([], stage="complete")
+    stages = [("IndependentAudit", early)]
+    if milestones:
+        points = [1, 2, 4, 8, 16, 32, 64, "positive"]
+        audits = count_stages(early, full, points)
+        stages.extend((f"CountAudit{n}", audit) for n, audit in zip(points, audits, strict=True))
+    stages.append(("CompleteAudit", full))
+    return stages
 
 
 def main():
@@ -228,6 +241,7 @@ def main():
     parser.add_argument("--compiler", type=Path, required=True, help="installed Lean binary")
     parser.add_argument("--packages", type=Path, default=LEAN / ".lake/packages")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--milestones", action="store_true")
     args = parser.parse_args()
     compiler = args.compiler.resolve(strict=True)
     if not (compiler.parent.parent / "lib/lean/Init.olean").is_file():
@@ -244,12 +258,12 @@ def main():
         pin = (LEAN / "lean-toolchain").read_text().strip().split(":v")[-1]
         if not version.startswith(f"Lean (version {pin},"):
             raise ValueError(f"wrong compiler version {version}")
-        stages = [("IndependentAudit", scope([], stage="independent")),
-                  ("CompleteAudit", scope([], stage="complete"))]
-        chain = queue(work, stages, dict(state, version=version), env, fd, resume=args.resume)
+        stages = audit_stages(args.milestones)
+        inputs = dict(state, version=version, milestones=args.milestones)
+        chain = queue(work, stages, inputs, env, fd, resume=args.resume)
         if snapshot(compiler, args.packages) != state:
             raise ValueError("inputs changed during the audit")
-        print("Completed both declaration audits", chain)
+        print("Completed all selected declaration audits", chain)
 
 
 if __name__ == "__main__":
