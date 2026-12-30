@@ -10,6 +10,169 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Nibbles math-formalize84-197
+
+**PARTIAL.** [Build.grouping](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGrouping.lean)
+now proves the record-to-shape result at **ordinary treewidth**.
+The separator decision, residual search, recursive construction and
+width guarantee are checked. The end-to-end bit theorem on
+[pages 38–43](preprints/general-urm-treewidth/paper.pdf#page=38)
+remains a written proof. The concrete trial operations below reduce
+the remaining local assumptions.
+
+The clean starting tree matched the fetched draft head
+`02de1b1cf22fe0e01031694279431c43b485bf99`. Both GitHub checks were
+queued at that head and at the documentation checkpoint `151eb5943b`.
+This receipt covers local verification on nibbles, with Lean sources
+and drivers as of `aaef2dea95`. The old Mathlib graph driver was
+unchanged and was not rebuilt.
+
+### What the new proofs establish
+
+* `bb09dc3349`, `fbc2e9bb53` and `027d55b270` check [residual minimum
+  cuts](research/reports/2026-11-29-general-urm-treewidth/URMPostorderFlow.lean),
+  the exact fixed-split vertex deletion problem, three-way terminal
+  enumeration and [component balance](research/reports/2026-11-29-general-urm-treewidth/URMPostorderComponents.lean).
+  For $3k+1$ distinct terminals in the current vertex set, the search
+  succeeds iff deleting at most $k$ vertices can leave at most $2k$
+  terminals in every remaining component. The cut proof accounts for
+  cancellation, parallel arcs and arcs in opposite directions.
+* `662886f741`, `8beda553a3` and `2cd1fa0fad` check the
+  [construction](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md).
+  For $m$ records with arbitrary payloads and a projection to pairs of
+  natural names, the algorithm returns a guess $1\le k\le t+1$
+  and a trimmed tree whose record list is a permutation of the input
+  and whose measured width is at most $4(t+1)$. Here $t$ minimizes
+  the natural width over ordinary rooted bag trees on the incident
+  names. The program takes no decomposition or width as input.
+  The total terminal assignment count, including failed guesses, is
+  at most $(t+1)2m3^{3(t+1)+1}$. For each fixed split on $n$ vertices
+  and budget $r$, [the measured decision](research/reports/2026-11-29-general-urm-treewidth/URMPostorderFlowWork.lean)
+  takes at most $r+1$ residual searches and
+  $(r+1)(n+(r+1)(3n+n^2))^2$ frontier tests. Each test uses list
+  membership. The Lean program uses parallel unit arcs and two
+  children by color. The written tape bound uses a dense matrix and
+  individual components.
+* `fbc2e9bb53`, `662886f741`, `8beda553a3` and `aaef2dea95` check the
+  address gate, masked edge classification with six flags supplied,
+  physical operand fetches and [Reuse.node](research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialReuse.lean).
+  For $a=2J+H$, the address gate restores the word and three unary
+  widths in $2a+2$ steps. With $H>0$, classification through return
+  costs exactly $3a+5$ steps and at most $3a+13$ bits. Independently,
+  for one job with prepared operand tapes, let $F_i=(2J+3)n_i+2C_i+2$
+  for $n_i$ rows and $C_i$ two-bit symbols and put $V=C_1+C_2$.
+  Under the [local worker contract](lean/docs/general-urm-treewidth.md#a-job-with-two-physical-operand-tables)
+  with $T_0$ steps and $P_0$ persistent bits, the job through close
+  and reset uses at most $5\cdot2^a-2+2^a(3a+6+F_1+F_2+T_0+V)$ steps
+  and $3a+16+3V+P_0$ bits at every prefix.
+* `151eb5943b` updates the paper, catalogue, proof map and reports.
+
+**Open formal work.** Implement setup from raw bits through record
+decoding, grouping, nice-tree conversion, slot script, tables and
+clocks. Supply bit-time and space bounds for these operations. Link
+the new list representation to the numbered solver. Switch operand
+tapes between jobs and implement the worker that decodes rows, derives
+the flags, runs the remaining branch, forest and canonical tests,
+performs arithmetic, insertion and node close, and writes the reply.
+Prove its local event and size contracts. The existing verified graph
+histogram driver still pays factorial search cost.
+
+### Fresh verification
+
+Use the installed pinned Lean 4.35.0 toolchain. From the repository
+root choose a fresh absolute output path in private scratch. The
+[serial driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+creates that directory. The second command consumes its serialized
+Lean output and runs the independent Python comparison.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+toolchain="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$toolchain" "$out"
+python3 -B "$d/urm-group-audit.py" "$out/groups.jsonl"
+python3 -B "$d/urm-separator-audit.py"
+python3 -B "$d/urm-packet-histogram-audit.py"
+python3 -B "$d/urm-signed-count-replay.py"
+python3 -B "$d/urm-signed-join-tiny.py"
+python3 -B "$d/urm-repair-log.py" --self-test
+~~~
+
+* The first combined replay detected duplicate generated equations
+  for `Tree.link` and `Gate.need` in sibling imports. Generating each
+  in its defining module resolved both. The replay guard remains in
+  place. A fresh full run in `proof/` exited zero in 157.90 seconds
+  with peak RSS 1,577,208 KiB under the 12 GiB lane cgroup.
+  Every invocation used `-M24576 -j1 --trust=0`, including tests
+  and replay.
+* All **30** modules built from source over `Init`, without warnings.
+  SHA-256 rechecks passed. No `sorry`, `sorryAx`, `admit`,
+  `native_decide`, `axiom` or `unsafe` tokens in those sources.
+  The log matched all **150** distinct `#print axioms` requests.
+  The 20 new modules account for 100 queries and 1,544 declarations.
+* Kernel replay passed for the bundle. Replay skips 32 generated
+  unsafe or partial declarations. `Lean.collectAxioms` covered
+  **all 2,191** declarations including those 32 and found only
+  `propext`, `Classical.choice` and `Quot.sound`. The per-module
+  declaration counts in replay and audit agree.
+* Static checks found 1,493 dossier modules each scheduled once,
+  2,100 local imports in order, 117 Python sources parseable and
+  both shell drivers valid under `bash -n`. The synthetic parser
+  self-test covered 5,848 queries, eight accepted examples and
+  110 rejected examples. No predecessor Lean source changed.
+
+### Executable checks
+
+| Replay | Successful checks |
+|---|---|
+| Lean network | 4,100 directed cuts including a forced reverse cancellation, 320 fixed splits, 96 balanced searches against exhaustive deletion |
+| Lean grouping | 256 subsets of tagged edge occurrences, including an empty shape, repeated endpoints and junctions |
+| Lean trial operations | 147 address splits, 8,064 masked classifications, 1,323 dual fetches, 81 double passes with 2,646 reusable calls |
+| Lean controller regression | 10,536 packets including truncation, 55 clocks, 50 word restoration clients, 476 grids, 54 synthetic job sequences |
+| [Lean outputs in Python](research/reports/2026-11-29-general-urm-treewidth/urm-group-audit.py) | All 1,024 labelled five-vertex graphs and five sparse-label examples. 708 first successes at $k=1$, 321 at $k=2$. All bags validated and widths checked against elimination and independent measurement. All 1,029 signed packet replies matched literal enumeration, with 17 infeasible, 379 tied optima and 4,133 joins. |
+| Python reference construction | All 32,768 six-vertex graphs, 512 nine-vertex split checks, 32 sparse graphs on 20 vertices, three malformed inputs and 394 signed packets |
+| Other Python regressions | 137 histograms and 113 unrank queries, 32 signed optimum histograms and 62 optimum unrank queries, 120 two-child histograms and 3,913 admissible merges |
+
+The first Python run over the Lean outputs was stopped during expensive
+join enumeration. The revised replay indexes rows by their shared weak
+order. When all levels are pinned on both sides only the identity merge
+is possible. A separate comparison against exhaustive interleavings
+passed on 2,360 activity-compatible rank pairs for bag sizes and rank
+counts zero through three. The full replay then passed. The final
+fresh build's graph inputs and serialized outputs matched the replay
+files byte for byte. The histogram evaluation here uses Python.
+
+### Paper and local evidence
+
+Two Tectonic builds with `--only-cached --untrusted --keep-logs`,
+`SOURCE_DATE_EPOCH=1798632000` and an empty fontconfig configuration
+gave byte-identical 125-page PDFs. Checked for undefined references,
+missing characters and box warnings. Verified page count and layout
+text, strict `pypdf` parsing and decoding of all page streams, and
+inspected the rendered additions on pages 41–43.
+
+Local private evidence is under
+`/home/derekblair/projects/math/math-formalize84-197.UMfKGcFB`.
+SHA-256 digests follow.
+
+~~~text
+ba2769c24616eb9d49974a05b49125a04f331dabe70e637ebc60223c18df0403  proof/sources.sha256
+e7ff2c484ea0c2ca7095f25b340598a53c84b74543e0d9751989ac2344fe37af  proof/checked.log
+6aa7bc02c82487f844701accf1e1aff488c3a846eb46cd305443a9883146b2f3  proof/Replay.log
+40e8ae5ca02d00bf299e7116b8f6b945cede86616757ac447918598fea44e756  proof/Audit.log
+42f95dde9add60ed9184d4b2152486d13c0b8d8712d1c4c83dcd95667ed1f7ae  proof/Test.log
+42614f92f31ca9bb95ee67b737a7b146308956973f3c8b110c55862d433b7769  proof/groups.jsonl
+31e50f3b738365191d7fe3be900351ddd1b40325e059a56d3c02eff6dba5ba8e  proof.log
+7ccb520f20d0f179cafe314b11550c7eee330b509b8346316a5e416f4c5164b2  group-opt.log
+2f6ece5a3461316030b6c07afd68ec21e2461d3048d9e3f7e345abd33fb4ce43  sep.log
+f3e8cdb9ebb916e03b5cd4486301dea7349ec32f7f7f42aaa5cdd9ba72646ca4  hist-opt.log
+e514b95e9403e7c1250f2890bb767e280d46f7071e32619af3578aa4382bbdad  signed-opt.log
+9ec45b5b56f08ee3aa09828f888678d49a1c4e2e2e94b2c3a97d534a999509cd  joins.log
+3d1329c9022892f8bc31f06e6b7b240c1ad8a5fac4796ab3ad27b05bbd7f0a3a  compare.log
+46a71f174e5d3f259ee1b6d70e249dbcd70b01a2819b8724c23db5b9b0e4df18  static.log
+54ce118da133fc90a9574f94340e46862b18e16a37884b6745cd7a7f444f885a  preprints/general-urm-treewidth/paper.tex
+85eba27f473557a109ab0f29061762ca92f8520e0b1e826612f818f72ebf3657  preprints/general-urm-treewidth/paper.pdf
+~~~
+
 ## Nibbles math-formalize83-197
 
 **PARTIAL.** The [paper, pp. 38–41](preprints/general-urm-treewidth/paper.pdf#page=38)
