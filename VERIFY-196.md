@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 86 · PARTIAL.** [Exact discovery](#tranche-86) reduces to generating partial membership information for one optimum. The general generator remains open. All 1,179 library modules compiled. The strict full audit covered 25,969 declarations with only standard axioms. See the [checks](#tranche-86-checks) and [174-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries describe their own checkpoints.
+**Tranche 86 · PARTIAL.** [Exact discovery](#tranche-86) reduces to generating partial membership information for one optimum. The general generator remains open. All 1,179 library modules compiled. The strict full audit covered 25,969 declarations with only standard axioms. Kernel replay over a shared imported base passed for all new theorems. See the [checks](#tranche-86-checks) and [174-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries describe their own checkpoints.
 
 **Tranche 85 · PARTIAL.** [Exact minimum-palette discovery](#tranche-85) reduces to approximating leaf positions on a smaller family of connected orders. The general case is open. All 1,159 local library modules compiled, and the strict full audit checked 25,614 declarations with standard axioms only. The new modules and full audit passed kernel replay from imports. See the [checks](#tranche-85-checks) and [169-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries record their own checkpoints.
 
@@ -4404,7 +4404,9 @@ Each audit also ran one declaration sweep. Counts overlap across roots. The full
 
 **Full audit.** The first invocation ended with exit 143 before the declaration totals. The partial log contained no Lean error. The subsequent strict [HasseJumpAudit](lean/HasseJumpAudit.lean) at `c3637d05339f` passed with trust zero and warnings as errors. The Lean sources match the library commit above. It swept 25,969 declarations including 18,456 theorems across 1,179 modules. The 20 new modules account for 355 declarations including 256 theorems. The root contains 7,258 axiom queries, 386 examples and 110 IO checks. The reported names and counts matched the source. Only the three standard axioms occurred. The targeted checks are included in these totals.
 
-**Kernel replay.** Pending at this checkpoint.
+**Kernel replay.** The initial standalone `leanchecker -v` process ended with exit 143 on the first module. The completed check used Lean 4.35.0’s `Lean.Kernel.Environment.replay` with a shared base. The scratch driver read the single-part objects, checked the order of the 20 new modules, umbrella and full audit, imported their unchanged dependencies at trust zero and confirmed that all 22 targets were absent from the 1,158-module project base. It then replayed each target’s constant map into the kernel environment returned by the preceding step. It checked for preloaded names before replay and for missing names afterward. This checks the additions over imported dependencies. It does not repeat the fresh kernel replay of the full dependency closure.
+
+The kernel accepted 439 eligible declarations, comprising 352 from the new files and 87 from the audit. The umbrella contributes no constants. These include all 256 new theorems and all 50 audit theorems. Lean’s replay omits partial and unsafe constants. A separate inventory identified exactly three partial compiler helpers, `Prune.Thin._unsafe_rec`, `Prune.double._unsafe_rec` and `Traces.short._unsafe_rec`. None is a theorem. The full axiom sweep above includes the corresponding project entries.
 
 **Unchanged roots.** Every source and ordered transitive import digest for the focused solution audit and the pinned joint audit matches the [tranche 85 manifest](#tranche-85-checks). The [tranche 84](#tranche-84-checks) strict checks and fresh kernel replays for those two roots carry forward.
 
@@ -4428,3 +4430,7 @@ Each audit also ran one declaration sweep. Counts overlap across roots. The full
 | `jump_core_pruning_replay.py.log` | `ec4678a3b69b977b467ddf521d564fdd6d82ad90b350c4ee2120f50e2e5085ca` |
 | `jump_core_grid_replay.py.log` | `97efe8ab7f62a623a366680ee6a2ed28734c6ec94b9628557a22ce445de2b80f` |
 | `publish.log` | `37ae95b62d9c8ff2774aa3df0a6c817afd32d88356ecc9c591e7e53c56a3c8b1` |
+| `ReplaySet.lean` | `7494e4b0bed2a3b407e04a935ed5608ae7c2eed560e37d49a3e2929849b83755` |
+| `shared.kernel.1.log` | `0f612a7bc0efaa9e45436a541702239601711a8518a6cbd2a4056407c397905c` |
+| `Classify.lean` | `9f5892199c4929ca460e84d2fdc3359d63c16af8845917faeed3077e5ca97bfa` |
+| `classify.1.log` | `1b5919629167664742e9bb69b140743619ff8216701a249a821740ce7602c122` |
