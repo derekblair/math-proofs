@@ -32,6 +32,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMCollectionCost URMTermBudget URMPartialBuckets URMTemporary URMStorage URMValueCalls \
         URMTableOrder URMTableRun URMPostorderRead URMPostorderTape \
         URMPostorderRecords URMPostorderPeak URMPostorderSchedule URMPostorderScratch URMPostorderFiles \
+        URMPostorderGates \
         URMSearchCost URMBatches \
         URMBatchCount URMRootMass URMScoreCells URMRootReduction URMProfileCensus URMCensusSolver \
         URMMaskFamily URMPartition URMForcedSelection \
