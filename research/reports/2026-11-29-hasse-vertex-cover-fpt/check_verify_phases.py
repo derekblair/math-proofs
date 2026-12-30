@@ -2567,6 +2567,8 @@ class ReceiptTests(TestCase):
         self.assertIn("HasseDivisionProbes", owners)
         self.assertIn("HasseDispatchRows", owners)
         self.assertIn("HasseDispatchLog", owners)
+        self.assertIn("HasseDispatchRun", owners)
+        self.assertIn(lean.DIV+"Dispatch.Caller.live_run", requests)
         self.assertIn(lean.DIV+"Dispatch.Caller.continuous", requests)
         code = lean.driver(owners, requests)
         self.assertEqual(re.findall(r"^#print axioms (\S+)", code, re.M), requests)

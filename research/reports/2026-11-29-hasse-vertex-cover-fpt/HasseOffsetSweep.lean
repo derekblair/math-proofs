@@ -246,7 +246,7 @@ def offsetSweep (D E B T F S S' M' R : K) (p : Flow K) : Flow K :=
 
 def offsetTicks (M r : ℕ) (cp : ℕ → ℕ) :=
   (∑ j ∈ Finset.range ((M+1)^r),
-    boundedTicks (tuple M r j) M (cp j) + decrementTicks (M+1) (tuple M r j) + 1) + 1
+    (boundedTicks (tuple M r j) M (cp j) + decrementTicks (M+1) (tuple M r j) + 1)) + 1
 
 theorem offsetSweep_exact {D E B T F S S' M' R : K} (h : [D,E,B,T,F,S,S',M',R].Nodup)
     {p : Flow K} {M r : ℕ} {cp : ℕ → ℕ} (G : ℕ → Store K)
