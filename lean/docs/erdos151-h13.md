@@ -1,6 +1,28 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §843](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §855](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 99 · External copy coverage · New Lean UNVERIFIED
+
+The [order-free theorem](../MathProofs/Erdos151/RamseyAllH13.lean) and [two-vertex extension](../MathProofs/Erdos151/RamseyTwoCenters.lean) retain the audited tranche 98 proof. The additional sources below are conditional and have had static review only. See [the replay](../../preprints/erdos151-h13/checks/README.md#unrestricted-copy-test-and-high-branches) and [external log](../../preprints/erdos151-h13/checks/tranche99-external.log).
+
+### From numbered cuts to the sparse test
+
+1. [RamseyFree99](../MathProofs/Erdos151/RamseyFree99.lean) uses the zero charge on enlarged rows. A negative table needs only the exclusion of every pairwise compatible eight-row list passing the full miss test. A positive table uses [RamseyCover98](../MathProofs/Erdos151/RamseyCover98.lean). This route to a spanning copy avoids the ambient 129-edge floor.
+2. [RamseySlots99](../MathProofs/Erdos151/RamseySlots99.lean) transfers degrees and neighbor sums from root, row and old-vertex positions. [RamseyRank99](../MathProofs/Erdos151/RamseyRank99.lean) asks for an image only after the proposed score is minimal. The 14/23 and 19/40 stages supply smaller covers. The 25/67 stage requires either exclusion or one of the five covered layouts. All three stages still need their finite evidence in Lean.
+3. [RamseyHigh99](../MathProofs/Erdos151/RamseyHigh99.lean) uses the exact tie comparison of [RamseyTwo97](../MathProofs/Erdos151/RamseyTwo97.lean). At high scores either unrestricted exclusion or emptiness of the 54-entry list suffices. [RamseyPair99](../MathProofs/Erdos151/RamseyPair99.lean) separately compares the two deletion orders and gives the Hall inequalities.
+4. [RamseyStageBridge99](../MathProofs/Erdos151/RamseyStageBridge99.lean) states `MarkSums.Copy67.of_stages`, transfers an actual spanning map for each 54-entry list at scores through 76, and combines the three staged hypotheses in `Window96.sparse_of_stages`. No external computation is imported as a theorem.
+
+### Four Lean hypotheses after tranche 99
+
+| Edges | Original hypothesis | Evidence and remaining work |
+| --- | --- | --- |
+| 129–130, short | [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Excluded externally in §255. The contact tests still need Lean proofs. |
+| 129–130, long | [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | Full external 25/67 coverage and all 1,097,404 assignments to 19/39. The first 4,573 inputs of the 18/34 selection give 116,804 excluded tables. Eleven branches are complete externally. The formal coverage and row certificates remain open. |
+| 131 | [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | 22 profiles in source and seventeen after external exclusions. |
+| 132 | [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | Excluded externally in §§728–741. The weighted count of §§840–841 leaves the placement checks. |
+
+All four hypotheses and general Erdős #151 remain open in Lean. Earlier sections below record the scope at the time of each replay.
 
 ## Tranche 98 · Order-free theorem verified · Separate tests PARTIAL
 

@@ -29,11 +29,19 @@ struct Branch {
 
     // For the partial 18/34 stream count the ranges separately.
     std::set<unsigned> leaves, extremes;
+    // A second count for each of the remaining input intervals.
+    std::vector<int> batch;
+    std::array<Word,78> byRange{};
+    unsigned rest=0;
     Word prefix=0, leaf=0, both=0, covered=0, third=0, common=0, checked=0;
     void add(const Graph& core) {
         if (core.size()==18 && std::any_of(core.begin(),core.end(),
                 [](Mask x){ return size(x)==1; })) leaves.insert(indices.size());
         if (core.size()==18 && extreme(core)) extremes.insert(indices.size());
+        if (core.size()==18) {
+            const unsigned i=indices.size();
+            batch.push_back(i<2048 || extremes.count(i) || leaves.count(i) ? -1 : int(rest++/2000));
+        }
         Number label{core,{}};
         label.visit({},1);
         bool fresh=indices.emplace(label.best,indices.size()).second;
@@ -100,6 +108,7 @@ struct Branch {
                 third += c;
                 common += c && (a || b);
                 checked += a || b || c;
+                if (batch.at(item.first)>=0) ++byRange.at(batch[item.first]);
                 found |= a || b || c;
             }
             covered += found;
@@ -111,7 +120,8 @@ struct Branch {
 };
 
 int main(int argc, char** argv) {
-    bool combined=argc==3 && std::string(argv[2])=="--combined";
+    bool full=argc==3 && std::string(argv[2])=="--full";
+    bool combined=full || (argc==3 && std::string(argv[2])=="--combined");
     assert((argc==2 || combined) && (std::string(argv[1])=="67" || std::string(argv[1])=="68"));
     const int e=std::stoi(argv[1]), slope=e==67 ? 6 : 10;
     std::ios::sync_with_stdio(false);
@@ -165,7 +175,8 @@ int main(int argc, char** argv) {
                   << " used " << b.used.size() << " roots " << b.roots
                   << " lists " << b.lists << " tables " << b.tables << '\n';
         if (key==std::make_pair(18,34)) {
-            assert(b.covered==tables && b.leaves.size()==62);
+            assert((full ? b.covered==116804 : b.covered==tables) && b.leaves.size()==62);
+            assert(b.rest==156000 && b.tables==tables);
             std::cout << "prefix " << b.prefix << " leaf " << b.leaf << " both "
                       << b.both << " covered " << b.covered << '\n';
         }
@@ -173,6 +184,11 @@ int main(int argc, char** argv) {
             assert(b.extremes.size()==2498);
             std::cout << "extreme " << b.third << " common " << b.common
                       << " checked " << b.checked << '\n';
+        }
+        if (full && key==std::make_pair(18,34)) {
+            assert(b.checked==198066);
+            for (unsigned i=0; i<b.byRange.size(); ++i)
+                std::cout << "remaining " << i*2000 << ' ' << b.byRange[i] << '\n';
         }
         count += b.lists;
     }

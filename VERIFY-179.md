@@ -1,8 +1,39 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 98 · Order-free theorem verified in Lean · Separate tests PARTIAL.** The 415-module replay checks the K₄-free result at H(n) = 13 without an order restriction, and the extension with two small vertices in each undetermined four-clique. The proof uses two generated block modules. The old interval chains and the whole-project build remain unverified. General Erdős #151 is open.
+**Tranche 99 · Full external 25/67 comparison · New Lean UNVERIFIED · PARTIAL.** The 415-module replay checks the K₄-free result at H(n) = 13 without an order restriction, and the extension with two small vertices in each undetermined four-clique. The proof uses two generated block modules. The old interval chains and the whole-project build remain unverified. General Erdős #151 is open.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-the-order-free-proof) · [Build log](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 99 (2026-12-30)
+
+**PARTIAL. New Lean UNVERIFIED.** Started clean at fetched draft head `09d922f449bcf9e825c934c2fc68bcd31197a865` on nibbles. Both build checks were queued. The previous [415-module replay](#tranche-98-2026-12-30) remains the evidence for the order-free K₄-free result and the two-vertex extension. This tranche concerns the separate copy and layer tests. It makes no whole-project or new CI verification claim.
+
+### What ran
+
+* [Replay instructions](preprints/erdos151-h13/checks/README.md#unrestricted-copy-test-and-high-branches) · [External counts and digests](preprints/erdos151-h13/checks/tranche99-external.log) · [Six new Lean sources and four hypotheses](lean/docs/erdos151-h13.md#from-numbered-cuts-to-the-sparse-test). Private working directory `/home/derekblair/projects/math/formalize99-179.vUuFDKhC/`. Evidence comes from the individual commands now collected in [replay99.sh](preprints/erdos151-h13/checks/replay99.sh). C++17 with assertions and OpenMP, Python 3.12 with assertions, no package installation.
+* The lane's memory limit was 12,884,901,888 bytes. Physical RAM was 32,386,544 KiB with less than 28 GiB available. The required `-M24576` exceeds both the cgroup and the local half-RAM limit. No Lean invocation, build or new axiom audit took place. No lower cap was used. Static whole-word search of all 10,759 local Erdős 151 Lean files found zero occurrences of `sorry`, `sorryAx`, `admit` or `native_decide`. The six new files also have none of `axiom`, `unsafe`, `implemented_by` or `extern`. The new transfer lemmas require compilation, axiom inspection and actual certificates before any formal coverage claim.
+
+### The full 25/67 comparison
+
+`1385e40696`, `a7adb71a24`, `4a2de08db8` and `f87ac98cf5` add the unrestricted row test, colouring and the early check for repeated rows. The restored tables and forward counts reproduce all three old digests. A preliminary run without early repeated-row pruning was stopped after partial batches. Its counts were discarded. The final search restarted at zero. On the first 4,096 tables, for example, both searches give zero passing lists. Early rejection of triples changes 11,034,227 leaves to 13,245. No budgets or minimum pair unions enter the unrestricted calculation.
+
+The complete search checks 19,213,570 leaves across 613,285 tables. Exactly eight lists on five tables pass. [check99.py](preprints/erdos151-h13/checks/check99.py) independently enumerates all nine compatible lists on these tables, verifies the failed pair and checks the forced spanning maps in their actual numberings. The positive and peel generators compare equal to the earlier Lean sources. [reverse99.cpp](preprints/erdos151-h13/checks/reverse99.cpp), first added in `4a318f7f82`, recovers all ten minimum-list counts, 1,781,901 in total. This is **external coverage** of the full cut test without invoking a 129-edge bound. Completing the Lean proof requires numbered covers and the exclusion on 613,280 tables.
+
+### The minimum branches at 130
+
+The first 128 inputs on each branch reproduce both original and filtered SHA-256 values from tranche 96. In the table the initial 18/34 segment, all inputs with a leaf and the two other degree patterns overlap. The last row accounts for duplicates across them.
+
+| Input family | Inputs | Assigned lists | Distinct tables | Passing enlarged lists without a budget |
+| --- | ---: | ---: | ---: | ---: |
+| 19/39, complete | 10,447 | 2,445,667 | 1,097,404 | 0 |
+| 18/34, initial | 2,048 | 39,514 | 36,008 | 0 |
+| 18/34, leaf | 62 | 35,189 | 22,996 | 0 |
+| 18/34, at least three twos or two sixes | 2,498 | 142,478 | 90,516 | 0 |
+| 18/34, selected union | 4,573 | 198,066 | 116,804 | 0 |
+
+* At 19/39 the twelve ranges give 2,054,532 images before merging. Reverse deletion at all 2,306,832 minima matches the assigned count. All minima have degree five. The budgeted test gives no actual list on the original sample of 202,503 tables or the other 894,901. The full unrestricted test gives 132,275,837 leaves and no passing list. This completes the **eleventh of twelve** branches externally.
+* At 18/34, `14e73123c5` and `e6cd5a8b7b` check the selection. The unrestricted test visits 45,006 leaves on the first two groups together and 8,832 on the last. Reverse deletion at 612,910 degree-six minima recovers exactly 198,066 lists on the selected inputs. The other 645,969 minima are fives and do not contribute to the assigned count. This leaves 156,000 inputs to test separately.
+* Both [papers](preprints/erdos151-h13/README.md) were rebuilt in `08dd7d1a26` through §855 with local Pycairo and cached Tectonic. The main PDF has 426 pages and the supplement 207. Both passed text extraction. The renderer reported no overflow and the TeX log had no box warnings. Representative pages were visually checked.
 
 ## Tranche 98 (2026-12-30)
 

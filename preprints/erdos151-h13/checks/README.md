@@ -1,5 +1,7 @@
 # Independent finite checks
 
+[Tranche 99](../../../VERIFY-179.md#tranche-99-2026-12-30) · [Unrestricted copy test and high branches](#unrestricted-copy-test-and-high-branches) · [External log](tranche99-external.log)
+
 [Tranche 98](../../../VERIFY-179.md#tranche-98-2026-12-30) · [Order-free proof](#replaying-the-order-free-proof) · [Layouts](#the-five-layouts-and-a-negative-sample) · [Last spoke](#a-last-spoke-on-the-two-remaining-branches)
 
 [Tranche 97](../../../VERIFY-179.md#tranche-97-2026-12-30) · [Budget certificates](#price-certificates-and-spanning-maps) · [18/33](#completing-the-1833-stream) · [19/40](#all-minimum-roots-at-1940) · [25/67](#fewer-maximal-rows-on-four-of-the-five-layouts)
@@ -2053,3 +2055,30 @@ python3 -IB branch98.py "$previous"
 | All sevens | 1,211 | 1,993 |
 
 Propagation alone reconstructs 795 and 214 held-out rows. The counts refer to labelled trials. The samples leave both complete branches open. The separate [132-edge result](../../../lean/MathProofs/Erdos151/RamseyEndpoint98.lean) proves the counts of §§840–841 under the stated mark hypotheses. Its placement exclusions remain external.
+
+## Unrestricted copy test and high branches
+
+Run [replay99.sh](replay99.sh) from the checks directory with a **new absolute path outside the checkout**. It writes the inputs, executables, tables and logs there. It uses Python with assertions, a C++17 compiler with OpenMP and no Lean process. The separate stages can be expensive. The [external log](tranche99-external.log) contains the checked counts. The tranche 98 Lean replay above has its own scope.
+
+```sh
+OMP_NUM_THREADS=8 bash replay99.sh "$scratch"
+python3 -IB check99.py "$scratch"
+```
+
+### Coverage without an edge floor
+
+[restore94.cpp](restore94.cpp) reconstructs the 25/67 family from [seeds94.py](seeds94.py). The same three SHA-256 checks as [full94.py](full94.py) bind the inputs, branch ledger and 613,285 numbered outputs. The new `--cores` option, used with single-branch inputs from [outer96.py](outer96.py), emits the last input family in the original order after completing the smaller stages. It accepts both directly supplied and computed families.
+
+[spokes94.cpp](spokes94.cpp) with `--colour --free` takes **all** maximal independent rows, including short ones. A repeat is possible exactly at a row with empty signature in the pair test. The recursion chooses these rows first. Two copies of R rule out any subsequent S if the vertices outside their union contain an independent six. On the distinct candidates, after r choices, cover part of the pool by at most 7 − r independent classes in the compatibility graph. Each completion needs an uncovered candidate. Branch on the first such candidate, retaining compatible covered rows. Every leaf tests all nonempty subsets of the eight positions. The leaf count excludes some triples with repeats that have already failed. Compare the passing lists when using different search modes.
+
+The output has a zero-based table index and eight sorted masks per line. The six progress fields count tables, tables reaching a leaf, leaves, distinct passing lists summed over tables, maximal rows and tables where the pair test allows repetition. [check99.py](check99.py) checks the batch boundaries and the digests. On all five surviving tables it enumerates independent sets separately in the actual numbering, compares the accepted lists, checks each forced bit and verifies every edge of each spanning map. The checks against [positive97.py](positive97.py) and [cover98.py](cover98.py) tie those layouts to the five previously checked Lean cases.
+
+### Assignment and reverse counting
+
+[priority99.cpp](priority99.cpp) applies the score bound in §848 during restoration. Its pair test uses **all** independent sixes. The larger subset tests use an independence number table on the old vertex set. The final score test uses the full graph before numbering. The first 128 inputs on each branch are compared byte for byte with unrestricted restoration followed by [score96.cpp](score96.cpp) and its `--priority` filter. [merge99.py](merge99.py) checks the core digest, adjacency of the half-open ranges, log counts and strict numeric ordering. It coalesces only identical output tables. [split99.py](split99.py) verifies that the old 19/39 sample is included before writing its complement.
+
+The budgeted mode `--68` uses §704 and tests all allowable deletions down to 54 entries. Its log has only the first four fields. The unrestricted mode `--colour --free68` drops both the union and length bounds. Neither search finds a passing list on the 1,097,404 assigned 19/39 tables. A negative unrestricted result excludes all actual rows at any budget by enlargement.
+
+At 18/34, [leaf99.py](leaf99.py) checks the four intervals containing all 62 inputs with a leaf. [combined99.py](combined99.py) independently counts the degree patterns of [extreme99.hpp](extreme99.hpp). It joins their images with the first 2,048 inputs and the leaf family. The 4,573 inputs give 116,804 tables. Both row searches exclude the entire union. The `--remaining` option indexes only the 156,000 other cores, retaining their relative order.
+
+[reverse99.cpp](reverse99.cpp) reads batches of cores with order, edge count and size in the header, a zero header and then a sorted table stream. It deletes **all** minimizing roots. [number94.hpp](number94.hpp) now optionally returns every permutation attaining the selected numbering of a core. On a single table count each distinct pair of core and sorted projected rows once. For 25/67 compare all ten branch totals separately. At 19/39 all minimizing roots have degree five. At 18/34 keep the six-root and five-root counts separate. Only the sixes produce lists for the forward 18/34 search. Recovering the same totals tests consistency, while exhaustiveness relies on the forward construction.
