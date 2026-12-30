@@ -10,6 +10,199 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Bakkie math-formalize82-197
+
+**PARTIAL.** The new [graph-only theorem](research/reports/2026-11-29-general-urm-treewidth/URMPostorderTreewidth.lean)
+connects the optimum and histogram to **ordinary treewidth**.
+The search obtains that width exactly but takes factorially many
+trials in the edge count. Full bit-time, global peak storage and
+a decomposition algorithm in the claimed time remain open.
+
+The clean linked worktree and fetched PR head agreed at
+`a7178aeb2b560191d50051d218c72fc898a456bc`. Both Lean Action jobs
+were queued there and on recheck at `c1b672a81`. The PR stayed in draft. All evidence here is local to
+bakkie. The [proof map](lean/docs/general-urm-treewidth.md) and
+[signed report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+give the dependency chain and cost units.
+
+### Increment and limits
+
+* `4f9dd0fd0`, `28c3157b3` and `3258073b1` checkpointed the
+  binary grouping, join traversal and slot machine while replay
+  was pending. `2b38b91ee` completed the bit-stack sweep and job
+  simulation at minimum nice width. The leading job contains a
+  tree and raw slot bits. For $b$ slots and $p$-bit names, a sweep
+  takes $P=b(4p+6)$ instructions. Its stacks, registers and
+  unconsumed code use at most $b(1+p)+p+6+3P$ bits at any prefix.
+  [combined_space](research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttleJobs.lean)
+  retains the serialized boundary state too. The exact peak job
+  count is one plus the root rank.
+* `5a8be7c6c` added the [ordinary bag model](research/reports/2026-11-29-general-urm-treewidth/URMPostorderBags.lean),
+  the [fold](research/reports/2026-11-29-general-urm-treewidth/URMPostorderFold.lean)
+  and the combined statement. Requiring coverage of all vertices,
+  including isolates, gives the same minimum under the natural
+  number convention at zero. At treewidth $t$ the selected nice
+  decomposition has at most $1+5m+\max(m-1,0)(t+3)$ nodes for $m$
+  edges. The fold preserves the first minimum, including ties.
+  `00af35454` added the independent finite width check.
+* `887f7dfb9` added the [sweep counter](research/reports/2026-11-29-general-urm-treewidth/URMPostorderShuttleTrace.lean)
+  on serialized jobs. The observed count plus the sweeps left
+  on the stack is invariant. The [storage estimate](research/reports/2026-11-29-general-urm-treewidth/URMPostorderRetained.lean)
+  in `treewidth_peak` allows simultaneous retention of the graph
+  and one comparison, the cache and active expander, a boundary
+  state and active slot machine, plus the solver peak field.
+  These fit $2B_t(I)+9I^3+15I^2+4N+3$ bits, independently of the
+  number of comparisons. Temporary storage beyond these components
+  remains open.
+* The graph file promises and answer are unchanged. On $N$ bits
+  the program needs no supplied tree or width. It preserves
+  arbitrary suffixes and reports infeasibility or the attained
+  maximum signed weight with the exact number of distinct
+  uniquely restricted optima of each size.
+* Put $I=(t+13)N$, $Q=m!2^m\operatorname{Cat}_{\max(m-1,0)}$
+  and use the previous $B_t$. The checked sum is at most
+  $22B_t(I)+50I^4+3I^2+3+3NQ+6N$. It includes repeated subtree
+  visits, pin scans, boundary transfers, slot instructions, library
+  expansion and the lengths of the three files at each comparison.
+  The $3N$ simultaneous comparison allowance excludes generation
+  frames and width evaluation. The sum mixes visits, trials,
+  gates, bit instructions, transfers and selected storage. Further
+  work includes parsing, control, program generation, trial
+  evaluation, wire access and transient space. No uniform
+  parameterized bit-time bound follows from this sum.
+
+### Checks
+
+The private evidence directory is
+`~/projects/math/scratch/math-formalize82-197.m34DMSm8`. The build
+used Lean 4.35.0 with the revisions in `lean/lake-manifest.json`.
+Each Lean invocation used `-M49152`. The serial compiler command
+was
+
+```sh
+"$T/bin/lean" -M49152 --trust=0 --root="$folder" -o "$dest" "$src"
+```
+
+`fresh.log` covers the build from an empty private output directory
+through the 221 predecessor modules. Its recursive source digest
+agrees with the previous receipt. The continuation checked the
+new imports in the same directory with the private objects first
+on `LEAN_PATH` and pinned package builds after them. Intermediate
+logs include failed drafts. Repairs included structure layout,
+Boolean equality, dependent decisions, name disambiguation,
+the plan rank induction and the permutation fold. A failed attempt
+earned no digest. The final check recomputed the SHA-256 of each
+source followed by the ordered import digests, required nonempty
+objects, and assembled successful module logs in `checked.log`.
+
+`63bf06f0b` completed the Lean fixes, including the comparison
+length induction and the rewrite at fixed vertex width.
+`full.log` closes the chain through `URMPostorderTreewidth` with
+recursive digest
+`36c990688e996bbe7b4333b63bddc3f527ccaed4a3921570f38b882b87e797f9`. The
+247 modules comprise 235 dossier and 12 canonical files. The 343
+warnings were in the predecessor imports. The 26 new modules
+compiled without warnings.
+
+The [log checker](research/reports/2026-11-29-general-urm-treewidth/urm-repair-log.py)
+passed both `--through URMPostorderTreewidth` and `--program`.
+The source scan found no whole-word occurrences of `sorry`,
+`sorryAx`, `admit`, `native_decide` or `axiom` in the build.
+Kernel replay and the imported `Lean.collectAxioms` audit used
+`-M49152 --trust=0`. The audit includes the declarations skipped
+by replay. The only axiom dependencies were among `propext`,
+`Classical.choice` and `Quot.sound`.
+
+```text
+PASS URMPostorderTreewidth Wed Dec 30 10:29:49 2026
+PASS 247 Wed Dec 30 10:29:49 2026
+Matched 1381 queries from 235 dossier modules through URMPostorderTreewidth. Check build exit and kernel replay separately.
+Matched 35 required reports. Check build exit and kernel replay separately.
+PASS 247 modules, 7768 declarations, 125 unsafe or partial skipped
+PASS 7768 declarations across 247 local modules
+```
+
+The dossier's shell driver passed `bash -n`. Its full schedule
+contains 1,463 modules and all 2,064 dossier imports occurred in
+dependency order. All 114 Python sources parsed. The log checker
+self-test covered 5,698 queries, eight accepted synthetic cases
+and 110 rejected. These static checks do not extend the scope
+of the Lean build.
+
+### Executable checks and paper
+
+The scratch Lean tests used `lean -M49152 --trust=0 --run` with
+the same private objects.
+
+* `Sweep.lean` passed 112,431 sweeps over all files and queries for
+  zero through three slots and zero through three name bits. It
+  checked every instruction prefix, the marks and resulting data
+  for the three operations, and short input rejection for a
+  nonempty table.
+* [urm-shape-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-shape-audit.py)
+  passed all 1,024 simple labelled graphs on five vertices. An
+  edge-subset recurrence agreed with all-order vertex elimination
+  minima (120 orders per graph) and the Catalan count. The numbers
+  of graphs by width from zero through four were 1, 290, 622, 110
+  and 1.
+* I interrupted my first scratch `Graph.lean` after 18 minutes
+  without output. It re-encoded entire socket lists at every
+  prefix. Exit 130 supplies no evidence.
+* `GraphFast.lean` compared socket fields directly and checked
+  serialized pending jobs at every prefix. For all 57 graphs on
+  four vertices with up to four edges, it compared the fold
+  against the list minimum, checked widths against cycle detection,
+  and tested the bounds on node count and source size. The selected
+  width improved strictly on the file order in 19 cases. It also
+  tried all 1,920 oriented binary groupings of a four-cycle. The
+  sweep meter, remaining work, peak jobs, sockets, routing charges
+  and routed payloads agreed. Full socket and command encodings
+  were compared on all 57 selected trees and on 24 cycle groupings.
+* `Traffic.lean` checked the graph and selected source readers with
+  a four-bit suffix. It tested six cases, including the empty
+  zero-name-bit input, a disconnected graph, a triangle, a path
+  and a cycle. For a file of $L$ bits per candidate it found
+  $(3Q-1)L$ bits across comparisons, with no initial incumbent.
+
+```text
+PASS 112431 sweeps, all tables and queries 0..3 slots and 0..3 name bits, every prefix and short input
+PASS 57 graphs on four vertices, m ≤ 4, 19 strict improvements over file width, 31108 slot instructions
+PASS 1920 cycle shapes, 2236416 slot instructions, shape suffix, all job prefixes, peak, metering, sockets, route fees and values, full encodings every 80th shape
+PASS p=0, width=0, m=0, trials=1, traffic=4, suffixes
+PASS p=1, width=1, m=1, trials=2, traffic=20, suffixes
+PASS p=3, width=1, m=2, trials=8, traffic=391, suffixes
+PASS p=3, width=2, m=3, trials=96, traffic=7462, suffixes
+PASS p=3, width=1, m=4, trials=1920, traffic=201565, suffixes
+PASS p=3, width=2, m=4, trials=1920, traffic=201565, suffixes
+```
+
+These executable checks stop before materializing the fully padded
+positive-slot libraries. They remain impractical. The earlier
+zero-slot execution is recorded below.
+
+`c1b672a81` updated the paper, proof map, catalogue and READMEs.
+Cached Tectonic with `-C --keep-logs` rebuilt [the paper](preprints/general-urm-treewidth/paper.pdf)
+from [the TeX](preprints/general-urm-treewidth/paper.tex) in a private
+output directory. The tracked PDF matches that output. `pdfinfo`
+reported 119 pages and `qpdf --check` passed. The TeX log had no
+missing glyphs, undefined references or box warnings. Fontconfig
+printed host warnings. Text extraction and page renders were checked
+around the new results on pages 35–37.
+
+SHA-256 values for the final evidence follow.
+
+```text
+17d43c30579bb28cac0c8805729a666459a1ddfcbeb190eed328cdcdfd498f40  checked.log
+40627d36c9b2e708c9629a7b0a7205b1ea1512e5b93656bbfb1debb98180112c  Replay.log
+276b07a4ee1d8a858759bf7be4d0cc34363e7ec8c8e2d694782066b13e969412  Audit.log
+5f47f4d84acc8b813cdd8e274b41083ff54689381f9784396dbe15b8f6b59067  Sweep.log
+3e69a3fce2eab7088e09cfefb553ce69f354672a45cb8193a10f5b97418f7092  GraphFast.log
+524f9a95aa0e83aaba202124c3dbd18980bd70494f0d69f7c0e097a6c0cf26b1  Traffic.log
+378ef5b0a84a02fa3b2fcd451e0d94f160a7cc30ce01c30b425cbdaa115a914c  shape-audit.log
+05db24c2aef62625610bf837a926900dcb1ac6165cdbb730f63b7b93a7cf0ca0  paper.tex
+69c833b267172728d46f01296b23c7d3ce92b564bd705701a872c01dfc8f0c5b  paper.pdf
+```
+
 ## Bakkie math-formalize81-197
 
 **PARTIAL.** The [graph driver](research/reports/2026-11-29-general-urm-treewidth/URMPostorderCarry.lean)
