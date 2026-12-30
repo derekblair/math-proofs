@@ -57,6 +57,7 @@ def check():
             self.base, self.end, self.data = 0, sum(widths[:3]), data
             self.guard = data[:0], data[self.end:]
             self.accesses = self.digits = self.bits = self.merges = 0
+            self.next_accesses = 0
 
         def digit(self, i, value=None):
             self.digits += 1
@@ -65,6 +66,7 @@ def check():
 
         def field(self, i, value=None):
             self.accesses += 1
+            self.next_accesses += i >= 2*p
             self.bits += w
             return transfer(1, i, w, value) if i < 2*p else transfer(2, i-2*p, w, value)
 
@@ -115,6 +117,13 @@ def check():
                 out.put({'const': 0, 'add': 1, 'mul': 2}[op], j+offset, src)
     length = len(out.ops)
     assert not offset and length == 29856343 and stats['calls'] == 6
+    a, h = len(data).bit_length(), len(spans).bit_length()
+    def rate(i, width):
+        return (i+1)*(h+2)+(width+1)*(2*a+1)
+
+    _, _, digits, endpoints, links = choices.counts(p, n)
+    assert stats['access'] == digits*rate(0, v)+endpoints*rate(1, w)+links*rate(2, w)
+    stats['controller'] = stats['access']
     share = length//stats['calls']
     assert size+len(live.ops)+2 <= share
     assert live.fee <= 5*share*(2*share.bit_length()+7)

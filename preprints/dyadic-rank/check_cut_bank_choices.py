@@ -30,6 +30,7 @@ class Workspace:
         self.data = dirty(rng, self.end+13)
         self.guard = self.data[:self.base], self.data[self.end:]
         self.accesses = self.digits = self.bits = self.merges = 0
+        self.next_accesses = 0
 
     def io(self, pos, width, value):
         assert self.base <= pos <= pos+width <= self.end
@@ -51,6 +52,7 @@ class Workspace:
     def field(self, i, value=None):
         assert 0 <= i < 2*self.p+self.links
         self.accesses += 1
+        self.next_accesses += i >= 2*self.p
         return self.io(self.first+i*self.w, self.w, value)
 
     def replay(self):
@@ -107,6 +109,18 @@ class Workspace:
         assert j == dst+1
 
 
+def counts(p, scans):
+    """All paths, counted independently by the number of choices per level."""
+    leaves = factorial(p)
+    internal = sum(leaves//factorial(i) for i in range(1, p+1))
+    edges = internal+leaves-1
+    merges = sum(leaves-leaves//i for i in range(1, p+1))
+    digits = 2*edges+p*leaves
+    endpoints = 6*p*leaves+2*merges+2*scans*(p*leaves-merges)
+    links = 2*(scans+1)*merges
+    return edges, merges, digits, endpoints, links
+
+
 def machine(p, base, rng, stats, invoke, scans):
     space = Workspace(p, rng)
     phase, j, d = 'enter', p, 0
@@ -150,17 +164,16 @@ def machine(p, base, rng, stats, invoke, scans):
             j += 1
             phase = 'back'
 
-    internal = 0
-    for i in range(1, p+1):
-        internal = 1+i*internal
-    edges = internal+factorial(p)-1
+    edges, merges, digits, endpoints, links = counts(p, scans)
     assert ticks == 3*edges+1 and reads == writes == edges and calls == factorial(p)
-    assert space.digits == 2*edges+p*calls
+    assert space.digits == digits and space.merges == merges
+    assert space.next_accesses == links and space.accesses-links == endpoints
     assert space.accesses == (6+2*scans)*p*calls+4*space.merges
     assert space.bits == space.digits*space.v+space.accesses*space.w
     assert space.guard == (space.data[:space.base], space.data[space.end:])
     stats.update(cases=1, ticks=ticks, calls=calls, edges=edges, digits=space.digits,
-                 fields=space.accesses, bits=space.bits, merges=space.merges)
+                 fields=space.accesses, bits=space.bits, merges=merges,
+                 endpoints=endpoints, successors=links)
     stats['peak'] = max(stats['peak'], space.end-space.base)
 
 
