@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 88 · PARTIAL · Lean UNVERIFIED.** The [written arguments](#tranche-88) give exact FPT discovery on the varying grid examples and reduce simultaneous optimum recovery to decisions between consecutive widths. Both general algorithms remain open. The [checks](#tranche-88-checks) cover the source graph, finite replays and two identical builds of the [182-page paper](preprints/hasse-jump-treewidth/paper.pdf). The previous kernel replay ends at tranche 87.
+**Tranche 89 · PARTIAL · Lean UNVERIFIED.** The [written results](#tranche-89) give general FPT recovery of both optima using exact treewidth, reduce attached forests and show a 151 versus 152 gap for palette discovery at height two. The [checks](#tranche-89-checks) cover static sources, repeated finite replays, regressions and two identical builds of the [190-page paper](preprints/hasse-jump-treewidth/paper.pdf). The last full Lean audit remains [tranche 87](#tranche-87-checks). Earlier records refer to their own checkpoints.
+
+**Historical checkpoint, tranche 88 · PARTIAL · Lean UNVERIFIED.** The [written arguments](#tranche-88) give exact FPT discovery on the varying grid examples and reduce simultaneous optimum recovery to decisions between consecutive widths. Both general algorithms were open at this checkpoint. The [checks](#tranche-88-checks) cover the source graph, finite replays and two identical builds of the then 182-page paper. The previous kernel replay ends at tranche 87.
 
 **Tranche 87 · PARTIAL.** The [grid obstruction](#tranche-87) is proved in Lean. The new reduction needs hints on one phase of one optimum. No unrestricted FPT generator is known here. The [strict audit and kernel replay](#tranche-87-checks) covered all 1,199 library modules, including all 282 new theorems. Two builds of the [177-page paper](preprints/hasse-jump-treewidth/paper.pdf) agreed byte for byte. Earlier records refer to their own checkpoints.
 
@@ -4553,3 +4555,66 @@ These are source counts. The full import graph comprises 1,170 HasseJump, 43 Has
 | `final-a/paper.log` | `3d8b71da1baf290f3c58c0313d91f4faa19e57c4a74e97bee385c78457239edd` |
 | `final-b/paper.log` | `3d8b71da1baf290f3c58c0313d91f4faa19e57c4a74e97bee385c78457239edd` |
 | `final-a/fonts.log` | `37f21d4d5f6a7215e533450f4b644108875c0222e2c71a15f3aa4db6a2604761` |
+
+## Tranche 89
+
+| Gap | Status | Scope |
+|---|---|---|
+| G1 | Partial, written FPT solution | Consecutive-width decisions and simultaneous recovery on arbitrary orders with a quadratic exponent. The sharper joint bound and a formal implementation of the decision algorithm remain open here. |
+| G2 | Joint reduction, unchanged | The earlier nonadaptive counting implications retain their hypotheses. |
+| G3 | Closed earlier | Hasse-treewidth counting implication. |
+| G4 | Partial, written classification | Exact discovery on bounded cores with arbitrary attached trees. Unrestricted exact FPT discovery in the optimum is equivalent to $\mathrm{P}=\mathrm{NP}$ in the ordinary deterministic bit model. The reduction has no full formal proof. Fixed-palette generation of sparse and signed packets remains separate and open. |
+| G5 | Closed earlier | Height-two hardness. |
+
+**G1.** In §11.19 of the [paper](preprints/hasse-jump-treewidth/paper.pdf), symmetrize the strict order matrix at height at most two. [Korhonen and Lokshtanov, Theorem 1](https://arxiv.org/pdf/2211.07154#page=3) decides exact graph treewidth at a given budget, including failures. This answers the full consecutive promise and every residual question, even with no witness to the preceding width. A fixed binary program, clock construction and simulation transfer the decision time to every cost model. Theorem 11.50 gives a minimum-jump list and a minimum-width decomposition tape of $2n+1$ records, passing both checks, in $2^{O((w+1)^2)}(n+1)^{O(1)}$ time. The sharper joint target with exponent $O((w+1)\log(w+2))$ is equivalent here to exact graph treewidth decision at that rate.
+
+The [clock drafts](lean/docs/hasse-jump.md#tranche-89) separate charging an arbitrary table from the correctness premise [Solves](lean/MathProofs/HasseJump/BagClockJoint.lean). It requires a correct halt within the stated clock on every consecutive input. The external algorithm and its realization by a particular table are written only. The table used for finite testing covers a small domain.
+
+**G4.** Theorem 11.159 in §11.93 retains at most $6c$ vertices in the undirected reading or $31c$ in the directed reading for a connected cover graph with nonempty 2-core of size $c$. The algorithm first shortens deep branches and then reduces groups of siblings. Restoration handles a last link acting on a side child and a link hitting both surviving roots. The result preserves palette feasibility, with no assertion about shortest tapes. Combined with the forest case it allows arbitrary attached trees when every component's core size is bounded by a computable function of the minimum palette.
+
+Theorem 11.160 in §11.94 adapts [Balabán's general graph reduction](https://arxiv.org/abs/2612.33509) from Unary 3-Partition. Guards on both sides force a common arrival. Alternating roles and two final tests keep the graph bipartite. A budget of 151 leaves thirteen temporary colours. Ten arriving and four waiting colours must overlap, and no item can straddle a saturated block boundary. Conversely a partition gives a 151-colour presentation and one more colour suffices unconditionally. On the resulting height-two orders, both readings have optimum 151 on yes instances and 152 on no instances. Thus the threshold 151 is NP-complete even with a supplied 152-colour presentation.
+
+Corollary 11.161 also rules out an FPT ratio strictly below $152/151$ unless $\mathrm{P}=\mathrm{NP}$. The written lower bound applies to the concrete tree machine by polynomial simulation and therefore to algorithms claimed for every cost model. No separation is asserted. The [transfer draft](lean/MathProofs/HasseJump/ExpressionBipartiteTransfer.lean) assumes the upper constructions and the lower bound and placement extracted from a small expression. [Block recovery](lean/MathProofs/HasseJump/ExpressionBipartiteBins.lean) begins at that placement. The whole reduction, its complexity classification and the attached-forest theorem are written only.
+
+### Tranche 89 checks
+
+**Lean UNVERIFIED.** Final Lean sources at `928904e255da9977c88b3cfa1d77a057276bebf0`. Nibbles reported a hard lane limit of 12,884,901,888 bytes (12 GiB), 32,386,544 KiB physical and 22,824,016 KiB available. The required `-M24576` exceeds the cgroup and half physical RAM. The required 28 GiB including reserve also exceeded available memory. The host rule requires deferral. No lower cap was substituted. No Lean or Lake invocation, build log, new axiom report or kernel replay exists for this lane. The [tranche 87 audit](#tranche-87-checks) predates the 23 drafts from tranche 88 and the ten added here.
+
+**Branch.** Work began on a clean checkout at `79b2779e4c739e602e3dd4721e4ba9870cf07326`. GitHub reported draft PR #196 on `research/hasse-jump-treewidth` with two queued checks. At the paper checkpoint `060511ee7f` and the final source checkpoint `928904e255` it reported mergeable, draft and both checks queued. These snapshots certify no CI success.
+
+**Static checks.** The offline [preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) and [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) passed with PR #194 pinned at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8` and all 43 shared sources matching. The graph contains 1,294 distinct sources including roots. The new files contain 66 explicit theorems including private ones. All ten modules occur once in dependency order in the umbrella and have entries in the [proof map](lean/docs/hasse-jump.md#tranche-89). A raw scan of the ten modules, umbrella and full audit found no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or axiom declarations. The [full audit](lean/HasseJumpAudit.lean) queues 96 new paired name and axiom requests, two examples and one executable test. `git diff --check` passed.
+
+| Audit source | Library imports | Axiom requests | Examples | IO tests |
+|---|---:|---:|---:|---:|
+| HasseJumpAudit | 1,232 | 7,623 | 394 | 113 |
+| HasseJumpSolutionAudit | 312 | 1,010 | 53 | 14 |
+| JumpStarAudit | 276 | 442 | 36 | 10 |
+
+These are source counts. The full audit imports 1,180 HasseJump, 43 HasseTreedepth and nine URMTreewidth modules. Elaboration, kernel acceptance and the standard-only axiom dependency check against `propext`, `Classical.choice` and `Quot.sound` remain pending.
+
+**Finite checks.** All [three new replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-89-replays) at `0edf8fbb95` passed twice with assertions enabled and byte-identical outputs. The clock tests compare 20,226 runs to a signed-index tape and check 25,598 bounded width replies. Forest tests restore 622 edits across 64 mixed cases and compare minima on 156 pairs. The two-copy construction tests compare the directed and undirected matrices for three examples. The placement test tries 244,080 assignments. It does not certify palette optimality or build all 3,625 copies. Eleven earlier replays passed for the width machine, tape, completion, incidence, consecutive questions, matching numerical examples, core grids, pendant paths, support directories, forest palettes and expression search.
+
+**Paper.** At `060511ee7f62e4a34b4d7c3a3ee493a91d3991ad` two fresh cached offline Tectonic 0.17.0 builds produced byte-identical [190-page PDFs](preprints/hasse-jump-treewidth/paper.pdf) and matching TeX logs. The tracked PDF matches both. Neither log has box warnings, missing characters or unresolved references. All 25 fonts are embedded. Visual checks covered pages 1–2, 49–51, 152–159 and 188. See the [rebuild instructions and digests](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper).
+
+**Local evidence.** Nibbles scratch directory `/home/derekblair/projects/math/math-formalize89-196.0DxjUphF`. The manifest covers twelve Lean files, three replay scripts and both paper files. The paired replay outputs have equal digests. The local evidence contains no Lean build log.
+
+| File | SHA-256 |
+|---|---|
+| `memory.log` | `5b85cbf0549878dc3f5bb348a4cb91e9ecce950ff55e67ed004c9a4d0777ed1c` |
+| `initial.json` | `1a1ec63432e412a7a7667de4e5fcc21ed78bc7a6eb3747bba4c89a672c84f9a4` |
+| `branch-check.json` | `32b8d2244d2876d2347c2880182d8143144de25cf3e633cf0074be2632b1ada5` |
+| `docs-check.json` | `b785a5ebbd3fa4f6a9bdaaa746beab6a9da7a9b1839c2627bdc3abe024cc9a69` |
+| `preflight.log` | `e1bae2e75604ca848c2fed3b0a1bf80c2e227aa283b8c78effb72e236c97073e` |
+| `plan.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `sources.sha256` | `145c39a331ac016dc6bb533d15bb1b5f0dafcb0d3c7ca0b60b41ab6ace516b4a` |
+| `check-final.log` | `4ac124def6592f66596680b5ecaf5ccc8d82a8cd42700eaf3bf72551bb7b8219` |
+| `regressions.log` | `b0a94cc585fb2835f8c8921c4a8208f16c18db783d0f4ce79e17c2f2a976dee4` |
+| `compare.log` | `3cc40e9348dc00bd69db0638df4714911e678059e9cbdf38a5117929f39a1cd3` |
+| `clock-1.log` | `982fed063c107379105c31b67471218a9e1be3b4946edff3ead9e23a6d49a6d8` |
+| `fringe-1.log` | `aa89ea7db7cb9348c2c11a24e2c96b345be150e48554d2b41af10133be018f1d` |
+| `bipartite-1.log` | `85b02d342a66aab6d92b609455e8d551a51e56ad83abd5cd14dc33d445f44595` |
+| `final-a/build.log` | `d6893adbe32c314474991f1e9bb7053429c5bf9a18e7b5bb0ae3b0aefc69d34e` |
+| `final-b/build.log` | `2df21cc4faf691d190d9dba8325db7f51a593cdb262aa512cf8036cde660adc1` |
+| `final-a/paper.log` | `cd4a76e85cb7e5c9a0d732e061734939c39cee1943265db283cfe39904ff9563` |
+| `final-b/paper.log` | `cd4a76e85cb7e5c9a0d732e061734939c39cee1943265db283cfe39904ff9563` |
+| `final-a/fonts.log` | `4f2375e4f9960b461bc8c8bdad746594fbe6d9150c6d146c6f29cf98638896c4` |
