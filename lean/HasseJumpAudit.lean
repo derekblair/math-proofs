@@ -17010,6 +17010,74 @@ end IntrinsicAudit
 #print axioms HasseJump.Clique.Search.Cores.NearOrders
 #check HasseJump.Clique.Search.Cores.near_iff
 #print axioms HasseJump.Clique.Search.Cores.near_iff
+#check HasseJump.Clique.Search.Cores.Shift
+#print axioms HasseJump.Clique.Search.Cores.Shift
+#check HasseJump.Clique.Search.Cores.near_of_shift
+#print axioms HasseJump.Clique.Search.Cores.near_of_shift
+#check HasseJump.Clique.Search.Cores.Close
+#print axioms HasseJump.Clique.Search.Cores.Close
+#check HasseJump.Clique.Search.Cores.close_around
+#print axioms HasseJump.Clique.Search.Cores.close_around
+#check HasseJump.Clique.Search.Cores.exact_shift
+#print axioms HasseJump.Clique.Search.Cores.exact_shift
+#check HasseJump.Clique.Search.Cores.ApproxOrders
+#print axioms HasseJump.Clique.Search.Cores.ApproxOrders
+#check HasseJump.Clique.Search.Cores.displacement_iff
+#print axioms HasseJump.Clique.Search.Cores.displacement_iff
+#check HasseJump.Clique.Search.Cores.refineTest
+#print axioms HasseJump.Clique.Search.Cores.refineTest
+#check HasseJump.Clique.Search.Cores.refined
+#print axioms HasseJump.Clique.Search.Cores.refined
+#check HasseJump.Clique.Search.Cores.refined_sound
+#print axioms HasseJump.Clique.Search.Cores.refined_sound
+#check HasseJump.Clique.Search.Cores.refined_time
+#print axioms HasseJump.Clique.Search.Cores.refined_time
+#check HasseJump.Clique.Search.Cores.unresolved
+#print axioms HasseJump.Clique.Search.Cores.unresolved
+#check HasseJump.Clique.Search.Cores.unrestricted_iff
+#print axioms HasseJump.Clique.Search.Cores.unrestricted_iff
+#check HasseJump.Clique.Search.Cores.natural
+#print axioms HasseJump.Clique.Search.Cores.natural
+#check HasseJump.Clique.Search.Cores.natural_time
+#print axioms HasseJump.Clique.Search.Cores.natural_time
+#check HasseJump.Clique.Search.Cores.natural_iff
+#print axioms HasseJump.Clique.Search.Cores.natural_iff
+#check HasseJump.Clique.Search.Cores.pieces
+#print axioms HasseJump.Clique.Search.Cores.pieces
+#check HasseJump.Clique.Search.Cores.pieces_time
+#print axioms HasseJump.Clique.Search.Cores.pieces_time
+#check HasseJump.Clique.Search.Cores.LocalFit
+#print axioms HasseJump.Clique.Search.Cores.LocalFit
+#check HasseJump.Clique.Search.Cores.pieces_spec
+#print axioms HasseJump.Clique.Search.Cores.pieces_spec
+#check HasseJump.Clique.Search.Cores.local_sufficient
+#print axioms HasseJump.Clique.Search.Cores.local_sufficient
+#check HasseJump.Clique.Search.Cores.orderOf
+#print axioms HasseJump.Clique.Search.Cores.orderOf
+#check HasseJump.Clique.Search.Cores.guide
+#print axioms HasseJump.Clique.Search.Cores.guide
+#check HasseJump.Clique.Search.Cores.guide_ok
+#print axioms HasseJump.Clique.Search.Cores.guide_ok
+#check HasseJump.Clique.Search.Cores.both
+#print axioms HasseJump.Clique.Search.Cores.both
+#check HasseJump.Clique.Search.Cores.combined
+#print axioms HasseJump.Clique.Search.Cores.combined
+#check HasseJump.Clique.Search.Cores.combined_time
+#print axioms HasseJump.Clique.Search.Cores.combined_time
+#check HasseJump.Clique.Search.Cores.combined_spec
+#print axioms HasseJump.Clique.Search.Cores.combined_spec
+#check HasseJump.Clique.Search.Cores.dominates
+#print axioms HasseJump.Clique.Search.Cores.dominates
+#check HasseJump.Clique.Search.Cores.ExactCase
+#print axioms HasseJump.Clique.Search.Cores.ExactCase
+#check HasseJump.Clique.Search.Cores.combined_exact
+#print axioms HasseJump.Clique.Search.Cores.combined_exact
+#check HasseJump.Clique.Search.Cores.family
+#print axioms HasseJump.Clique.Search.Cores.family
+#check HasseJump.Clique.Search.Cores.natural_family
+#print axioms HasseJump.Clique.Search.Cores.natural_family
+#check HasseJump.Clique.Search.Cores.combined_of_distance
+#print axioms HasseJump.Clique.Search.Cores.combined_of_distance
 
 section NumberedIncidenceAudit
 open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
@@ -17233,5 +17301,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1154 || decls == 0 then throwError "Expected 1154 project modules, found {mods}"
+  if mods != 1157 || decls == 0 then throwError "Expected 1157 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

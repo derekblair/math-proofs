@@ -1027,3 +1027,6 @@ import MathProofs.HasseJump.ExpressionCoreScreen
 import MathProofs.HasseJump.ExpressionCoreWindows
 import MathProofs.HasseJump.ExpressionCoreWindowTime
 import MathProofs.HasseJump.ExpressionCoreDiscovery
+import MathProofs.HasseJump.ExpressionCoreDisplacement
+import MathProofs.HasseJump.ExpressionCoreResidual
+import MathProofs.HasseJump.ExpressionCoreCombined
