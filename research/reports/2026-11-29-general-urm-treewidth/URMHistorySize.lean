@@ -40,12 +40,21 @@ theorem enumerate_length {E : Type} [Fintype E] (a : Fin b → Bool)
     {q : ℕ} (f : Fin q → E) (hf : Function.Surjective f) (s : Finset (Code (Pins a E))) :
     (enumerate a f hf s).length = s.card := (enumeration a f hf s).2.2
 
+theorem insertCodes_length {n m : ℕ} (s : Row b n m) :
+    (insertCodes s).length = (Introduce.cells s).card := by
+  unfold insertCodes
+  exact enumerate_length s.1 (Fin.cases none some : Fin (m+1) → Option (Fin m)) (by
+    intro v
+    cases v with
+    | none => exact ⟨0,rfl⟩
+    | some i => exact ⟨i.succ,by simp⟩) (Introduce.cells s)
+
 theorem intro_length (x : Fin b) (u : State b) (h : Good u) :
     (introduce (R := R) x u).length ≤ branches b := by
   simp only [introduce]
   split
   · exact Nat.zero_le _
-  · simp only [List.length_cons,List.length_map,insertCodes,enumerate_length,branches]
+  · simp only [List.length_cons,List.length_map,insertCodes_length,branches]
     exact Nat.add_le_add_right (intro_bound u.2.2 h.2.2.1) _
 
 theorem two_branches (b : ℕ) : 2 ≤ branches b := by
@@ -67,7 +76,7 @@ theorem edge_length (X : R) (x y : Fin b) (r a : Bool) (w : ℤ) (u : State b) :
   have q := option_length (Edge.branch u.2.2 x y true)
   apply le_trans _ (two_branches b)
   cases r <;> cases a <;>
-    simp only [edge,Bool.false_eq_true,if_true,if_false,List.length_append,
+    simp only [edge,Bool.false_eq_true,ite_true,ite_false,List.length_append,
       List.length_nil,List.length_map] <;> omega
 
 theorem join_length (u v : State b) (hu : Good u) (hv : Good v) :
@@ -108,6 +117,7 @@ end URMForestLift.Reduction.Summary.Bits.Program
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.history_good
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.bind_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.enumerate_length
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.insertCodes_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.intro_length
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.two_branches
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.option_length
