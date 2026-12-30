@@ -2274,17 +2274,48 @@ Here $B$ is the signed bound of Section 507, $e$ counts input occurrences and $j
 
 **Open cost.** The estimate scales the working allowance by $3Z+1$ even for work unrelated to path probes. The raw inputs and order are supplied as values. Bound their access and the remaining list and set operations, temporary vectors, live expressions and producers, construction and traversal of maps, field wiring, allocation and compiler control. In particular, pricing register labels, writes and local shifts does not pay for creating every symbolic argument to the producer. The fast rank-dependent bound from raw lists remains open.
 
-**Build evidence.** The Lean revision is `e7b117793ea12d5a315cb816e46edcf6d9efc87e`, family tree `2e7bb1ab918c14f0e08fd96b17dcc58aff828967`, umbrella blob `869354a2afb55bf87bd15422c646f4a8483245f8` and audit blob `2d7afe5eee41ab89f551d409de8ade0440b09e54`. Lean 4.35.0 used `LEAN_NUM_THREADS=1` with `lean -M49152 -DElab.async=false --trust=0 -DwarningAsError=true`. The nine external package checkouts were clean at the manifest revisions. All 1,881 inputs matched the [tranche 103](#tranche-103-on-bakkie) manifest before changes, SHA-256 `b36cb2c739add5960829afbf97d80f845d93c641f2f6f0fb3f9b4295420f66df`. The fresh output tree started with 1,878 unchanged family objects. A serial build compiled the 62 additions, umbrella and audit afresh. All 64 final logs match the current source hashes and record exit zero. The first audit included a query parsed from a prose comment. Three follow-up invocations ended during import loading. The completed run used the corrected audit and took 283 seconds. Removing the stray query and checking against declarations outside comments gives **148** new named theorem statements and matching reports.
+**Build evidence.** The Lean revision is `e7b117793ea12d5a315cb816e46edcf6d9efc87e`, family tree `2e7bb1ab918c14f0e08fd96b17dcc58aff828967`, umbrella blob `869354a2afb55bf87bd15422c646f4a8483245f8` and audit blob `2d7afe5eee41ab89f551d409de8ade0440b09e54`. Lean 4.35.0 used `LEAN_NUM_THREADS=1` with `lean -M49152 -DElab.async=false --trust=0 -DwarningAsError=true`. The nine external package checkouts were clean at the manifest revisions. All 1,881 inputs matched the [tranche 103](#tranche-103-on-bakkie) manifest before changes, SHA-256 `b36cb2c739add5960829afbf97d80f845d93c641f2f6f0fb3f9b4295420f66df`. The fresh output tree started with 1,878 unchanged family objects. SHA-256 comparisons confirmed every reused object matched the predecessor build. A serial build compiled the 62 additions, umbrella and audit afresh. All 64 final logs match the current source hashes and record exit zero. The first audit included a query parsed from a prose comment. Three follow-up invocations ended during import loading. The completed run used the corrected audit and took 283 seconds. Removing the stray query and checking against declarations outside comments gives **148** new named theorem statements and matching reports.
 
 The 1,832 direct umbrella imports reach all 1,940 sources through 2,950 internal edges. The [all-declaration audit](lean/DyadicRankAudit.lean) covers 1,941 modules with the umbrella, 30,794 declarations and 18,674 theorems. All 6,542 explicit reports match by name and multiplicity, covering 6,508 distinct names. The only axioms are `propext`, `Classical.choice` and `Quot.sound`. The whole-word scan of 1,943 inputs, including the umbrella, audit and research copy, found no `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp`.
 
-SHA-256 manifests use two spaces between digest and relative path. Sources are relative to the repository and logs to the private build directory.
+SHA-256 manifests use two spaces between digest and relative path. Sources are relative to the repository, logs to the private build directory and inherited objects to the build output root. The inherited manifest lists the sorted digest and path lines for the 1,878 reused `.olean` files.
 
 ```text
 80b840b7b21f1b14500c8f05b11e42a3bf39c030e736f5d412b6024a807158d9  passes.txt
+e4b8bb9c405261766340bbc6188fc06747b41d458a5fe19c931d3d78a3518538  inherited-olean.txt
 62b88c773d939ed407d5d2ab0ad3b95bc5b2bd1333c46b45c9aa8a993d9ec3ac  fresh-sources.txt
 c380ffd7d6b7414976c006cc2bc4b9bb96c0f9edfb203070c694b27d27bfd61e  fresh-logs.txt
 74f381ce5fedc474b07cbc6f3a00fa7002ca7736710ecc8bd744849f9ebae479  logs/DyadicRankAudit.log
+```
+
+**Kernel replay.** The missing-module control failed as expected. Starting with 58 direct external imports, the serial driver rejected preloaded family modules and checked import order and uniqueness. Its output listed exactly the 1,940 sources and umbrella, once each. Of 30,794 declarations, `Lean.Kernel.Environment.replay` checked 30,177, including **all 18,674 theorems**. The 617 exclusions were generated `._unsafe_rec` implementations, all `unsafe=false partial=true`. The axiom audit covers those declarations too. The bundled checker passed separately on each of the six modules below against its own imports.
+
+```text
+addc91ab035a90bacee9e387aebf8139de0aeb4755048174b304f7bb8253c5f0  negative.log
+fad035ff99227988e6f824c69efff6f0eb7973e78308dfaa093cedc8ce1bbc1e  ReplayFamily.lean
+876c3c5e0af92fdc53eacdebf9d27d83a7d3691642cc1ac9bcdf5f832f47d4f0  external
+30822ce66ec902d9593db5a359027a73b70038bc29bc2f5a06499e5467d438cc  order
+4016de5b3feeb32985310c425d8af86a69c5927b60c54f6f923ac786fd420992  actual
+2ff39f38c19cce09b1639f73f939472b564b6d18900e86db54cdcafbe4125de1  replay.log
+8ec60267b43e298703bed355580f0a8407a4e3d18a87d3421bfc36d64e7623d2  individual.txt
+```
+
+**Reproduction.** Use the [full build recipe](#reproduction-and-evidence) with `LEAN_NUM_THREADS=1`. For this host use the [tranche 102 serial replay](#tranche-102-on-bakkie) in place of the final prefix replay. Change its dependency loop header as follows, keeping the indented `visit(dep)` body. The last 107 direct imports are the 45 additions from tranche 103 and 62 from tranche 104. This order also matches a separate traversal of the umbrella and source imports.
+
+```python
+    todo = sorted(set(deps[:-107])) + deps[-107:] if name == 'MathProofs.DyadicRank' else sorted(set(deps))
+    for dep in todo:
+```
+
+Use `unless !ci.isUnsafe && ci.isPartial && n.toString.endsWith "._unsafe_rec" do` for the exclusion test and `unless count == 1941 && other == 0 do` for the final condition. Require 617 matching exclusions in the shell check, compare all three census fields with the audit and run the six checks serially in the same environment.
+
+```bash
+checker="$(lean -M49152 --print-prefix)/src/lean/LeanChecker.lean"
+for m in StoredThreadDelivery StoredPathDelivery StoredStackRun StoredSinkWrapped StoredPathCompile StoredPathInstall; do
+  lean -M49152 -j1 --run "$checker" -v "MathProofs.DyadicRank.$m" > "$S/individual-$m.log" 2>&1
+  grep -Fx "replaying MathProofs.DyadicRank.$m" "$S/individual-$m.log"
+done
+(cd "$S" && sha256sum individual-*.log > individual.txt)
 ```
 
 **Paper.** At `a8fde042e` the [TeX](preprints/dyadic-rank/paper.tex) reaches Section 524. Two fresh cached, untrusted Tectonic 0.17.0 renders produced the same [528-page PDF](preprints/dyadic-rank/paper.pdf) of 1,520,482 bytes. Both renders and the checked-in copy passed `qpdf --check`. All 24 fonts are embedded. The TeX logs showed no box, glyph or LaTeX warnings. Fontconfig warned about the system `49-sansserif.conf`. Text extraction verified Sections 513–524 on pages 517–528. Pages 517, 522, 526 and 528 were also inspected visually. See the [reproduction recipe and hashes](preprints/dyadic-rank/README.md#reproduction).
