@@ -25329,4 +25329,530 @@ of compiler control. In particular the separate field pass
 must be composed with the signed producer. Unrestricted bit
 time remains open.
 \endgroup
+
+\page{Expanding interleaved pairs in place}
+\begingroup\normalsize
+\head{Input convention.}
+Number the vertices from zero to $n-1$. Take $e$ directed
+occurrences and $n$ entries of the order, in any interleaving.
+Each record consists of two low-bit-first words $(x,y)$ of
+width $w=\beta(n)$, with $\beta(t)=\lceil\log_2(t+1)\rceil$.
+Require $x\le n$ and $y<n$. Row $x$ is the subsequence
+of second components at that first component. Thus row $n$
+must be a permutation. The other rows can contain duplicates.
+This promise specifies the abstract input even when two
+encodings interleave the same rows differently.
+
+Put $K=e+n$ and take the address width from Section 537.
+The following addresses are exclusive at the upper end.
+\[
+ A=2(\beta(1+3(n+1+K))+1),\qquad D=2A+1,
+ \qquad s=1+(n+1)A,\qquad U=s+KD .
+\]
+Supply a bank of at least $U$ bits. The pairs occupy
+$[s,s+2Kw)$. The heads occupy $[0,s-1)$, with one bit
+between heads and pairs. Here $w\le A$ and $U<2^A$.
+For $n=0$ the promised tape is empty.
+
+\head{Step.}
+Clear the heads to null. With $k>0$ records still unread,
+the two cursors are $s+2kw$ and $s+kD$. Retreat twice by
+$w$, reading $y$ first and then $x$. Only now retreat the
+second cursor by $D$ to $t=s+(k-1)D$. Compute $xA$,
+read the old head $h$ there, write $(y,h,0)$ at $t$ in
+widths $A,A,1$, and replace that head by $t$.
+
+For example, the records $(1,0),(3,2),(1,2),(3,0),
+(0,1),(3,1),(1,0)$ at $n=3$ give row one equal to
+$[0,2,0]$ and order $[2,0,1]$. The two copies of $(1,0)$
+get different cells. The only vector of heads needed during
+construction is the one used by the final reader.
+\endgroup
+
+\page{The unread prefix and the price of expansion}
+\begingroup\normalsize
+\head{Invariant.}
+With $k$ unread pairs the heads describe the rows of the
+processed suffix in their original order. All reachable
+nonzero pointers are at least $s+kD$. All bits of the unread
+prefix still have their original values. These assertions
+hold after clearing the heads. The next cell ends exactly
+where the old suffix begins. Its start satisfies
+\[
+ s+2(k-1)w\le s+(k-1)D.
+\]
+Thus even a write over the pair just read misses the remaining
+prefix. It also misses every old link. A head update misses
+all cells and the gap. Following the changed head now returns
+$y$ followed by the old row. The other heads give the old
+rows unchanged. Induction down to zero proves stability.
+The argument uses neither a sorting step nor a list of
+saved offsets. The reversed list in the specification only
+indexes the induction.
+
+\head{Exact charge.}
+Write $F_t=t(2A+1)+A$. Charge four additions to obtain
+$n+1,K,2w,D$ and three multiply-adds to obtain $s$ and the
+two initial ends. The setup, clear and insertion prices are
+\[
+ \begin{aligned}
+ S&=4A+3(2A^2+A),\\
+ Z&=(n+1)(F_A+A+1)+1,\\
+ I&=A+2Aw+A(2A+1)+(2F_A+F_1)+F_A .
+ \end{aligned}
+\]
+In $I$ the first two terms retreat the cell cursor and compute
+the head address. The next reads the head. The last two
+groups place the cell and advance through the replacement
+head. Including both pulls, the countdown and final stop,
+the total is
+\[
+ P=S+Z+K(2F_w+I+A+1)+1.
+\]
+Consequently the input charge through the Section 536 reader
+is $P+X+\code{StoredInput.stamp}(n,e)$ with $X$ as there.
+This starts with supplied counts, widths and a valid tape.
+Acquiring that representation and validating arbitrary words
+are outside the charge.
+\endgroup
+
+\page{Reserving a single interval before any write}
+\begingroup\normalsize
+\head{Plan.}
+Let $C$ be the capacity of a dirty bank, $a=\beta(C)$,
+$k$ the requested base, and $h_0,\ldots,h_{m-1}$ the
+requested lengths. Put $H=\sum_i h_i$. Supply the base and
+lengths as tagged $a$-bit words. A missing word represents
+a quantity at least $2^a$. Starting at the base, add one
+length per step and record the two tagged endpoints.
+Propagate a missing operand or carry as a missing result.
+Compare the final end with $C$ even on a failure, substituting
+zero for a missing operand and separately testing its tag.
+
+By induction after $i$ steps the current tag and word encode
+$k+\sum_{j<i}h_j$. Once this sum overflows it cannot decrease.
+Since $C<2^a$, acceptance is equivalent to $k+H\le C$.
+In that case all recorded spans are exact. This includes
+repeated ends for zero lengths. In the eight-bank application
+one may keep the sixteen tagged endpoints in registers.
+
+\head{Clear.}
+Until acceptance there are no writes to the bank. Subtract
+the base from the end and retreat once to seed the countdown.
+A missing countdown means no remaining bit. Otherwise write
+zero, advance the absolute cursor and retreat the countdown.
+After $i$ writes the cleared prefix has length $i$, the cursor
+is $k+i$ and the remaining count is $H-i$. Hence exactly the
+requested interval is cleared, with its exterior preserved.
+
+\head{Price.}
+Each request takes $3(a+1)$ bit transfers, four control units
+and $a$ adder columns. The end of the list and comparison
+cost $1+(a+2)$. Failure costs $G$ and success costs $B$,
+where
+\[
+ G=m(4a+7)+a+3,\qquad B=G+2a+H(3a+3)+1.
+\]
+This also covers $C=0$ with $a=0$. The local views on
+success are the same zero arrays as in Section 529.
+Backing memory and the tagged requests are supplied.
+\endgroup
+
+\page{Translating adaptive reads and writes}
+\begingroup\normalsize
+\head{Client.}
+Consider a finite program on the $m$ local arrays. It returns
+a result, writes a word and continues, or reads a word and
+selects the rest of the program by the value read. On bank
+$i<m$ a transfer of $t$ bits from offset $j$ must satisfy
+$j+t\le h_i$. In particular a zero-width command can use
+the exclusive end. Its result can still determine a branch.
+
+Keep the plan of Section 549. Starting with $i$ in
+$\beta(m)$ bits, retreat once per recorded pair until the
+first underflow. This selects exactly pair $i$, including
+when $i=0$. Copy the tagged base, add $j$, and perform the
+transfer at this absolute address. The rate is
+\[
+ D_i(t)=(i+1)(\beta(m)+2)+2a+1+t(2a+1).
+\]
+The middle term covers the tagged word and one addition.
+The last term includes the cursor step even on the last bit.
+Offsets and write data are inputs to this command.
+
+\head{Equivalence.}
+Relate every local bit to the absolute bit at the corresponding
+base plus its offset. The sweep establishes this relation.
+For a read the two words coincide, so both programs take the
+same continuation. A write changes the same local interval
+and preserves the exterior of its span. Even with empty
+spans this preserves every other view. Induction on the
+program gives equality of results and the relation on the
+final arrays. The bank outside $[k,k+H)$ is unchanged.
+The charge equals $B$ plus the sum of $D_i(t)$ on the
+actual path, without evaluating an untaken continuation.
+Rejection costs $G$ and runs no command.
+
+This is the separate client of \code{StoredReserve.execute}.
+It needs no copies of the arrays. Applying the result to an
+existing algorithm requires its commands and continuations.
+A theorem about its final local arrays alone does not
+supply them.
+\endgroup
+
+\page{A three-phase collision controller}
+\begingroup\normalsize
+\head{State.}
+Use a stack of digits, a count $j$ of unresolved roles
+and the phases enter, back and resume. Start at enter with
+$j=p$ and no digits. In enter and back the stack length
+is $p-j$. In resume the popped digit counts toward this
+length. Each digit fits $v=\beta(p)$ bits. Use the offset
+consumer of Section 538. A zero or an addition acts on local
+slot zero, with the second operand in slot one.
+
+\head{Transitions.}
+Entering with $j+1$ roles pushes $j$ for the free branch
+and enters with $j$. At zero emit the leaf program and
+switch to back. Back with no digits halts. Otherwise pop
+$d$. If $d=j$, move up and emit zero. If $d<j$, move down
+and add. Resume with $j,d$. A positive $d$ pushes $d-1$,
+moves up and enters with $j$. At $d=0$ negate by writing
+$-1$ in slot one and multiplying, then move down, add and
+return in back with $j+1$.
+
+The child digits thus occur in the order $j,j-1,\ldots,0$.
+After the free child the next slot starts at zero. Each
+merger contributes once to this sum, which is negated before
+adding to the free result. For $j=0$ the sum is empty.
+Induction on $j$, with a second induction down the remaining
+merger digits, gives the signed collision recurrence. Label
+shifts affect the two return slots exactly as in Section 539.
+
+\head{Cost.}
+Let $I_0=0$, $I_{j+1}=1+(j+1)I_j$ and $E=I_p+p!-1$.
+The tree has $E$ edges and $p!$ leaves. Each node has one
+enter tick. Each edge has a back tick and a resume tick,
+one push and one pop. The final halt is free. Equivalently,
+the bill satisfies $b_0=T+R$ and
+$b_{j+1}=T+(j+1)(2(T+V)+b_j)$ for tick, digit and leaf
+rates $T,V,R$. It is $(3E+1)T+2EV+p!R$.
+\endgroup
+
+\page{Replaying a leaf in bounded temporary space}
+\begingroup\normalsize
+\head{Storage.}
+Use $u=\max(0,2p-2)$ and $\ell=\beta(u)$. Beside the
+digits, store a pair of endpoints per role and $u$ successor
+fields. This costs
+\[
+ W=pv+(2p+u)\ell
+\]
+bits plus registers. The tokens $0,\ldots,p-1$ denote
+atoms. Higher numbers denote multiplications. Initialize
+each pair to its own atom twice. Only the links strictly
+before the tail of a list need to be valid.
+
+\head{Induction.}
+Read digits from the root. Just before step $i$, let $k$
+rows be complete. They occupy the first $k$ pairs. Pending
+products occupy pairs $i$ through $p-1$. Their lists and
+the completed lists partition the tokens in use and are
+postfix expressions for the current ordered products.
+For a free choice copy pair $i$ to pair $k$ and increment
+$k$. This is safe even when $k=i$.
+
+For a merger of digit $d$, take pair $i$ and pair $i+1+d$.
+Link the first tail to the second head and the second tail
+to fresh token $p+i-k$. Give the target the first head and
+this fresh tail. Exactly $i-k$ products have been formed
+earlier. Hence the new number is unused and both old tails
+are strictly smaller. There are at most $p-1$ mergers for
+$p>0$, so the largest new number is at most $u$. No
+successor at index $u$ is needed. This restores the invariant
+and gives the product of the first expression by the second.
+
+\head{Emission.}
+Follow each head through its tail. An atom copies the
+corresponding original site to the destination and advances.
+A multiplication backs up one slot and overwrites the preceding
+operand by the product. Each expression leaves exactly one
+slot occupied, by induction on its two operands. This procedure
+uses a single destination cursor even for a deep expression.
+It is a written implementation of the replay operation.
+\endgroup
+
+\page{Counting temporary accesses across all leaves}
+\begingroup\normalsize
+\head{One leaf.}
+Suppose $m$ of the $p$ choices are mergers. Initialization
+uses $2p$ endpoint writes. Every step reads a pair and writes
+a pair. Each merger also reads the target pair and writes
+two links. Thus replay uses $p$ digit reads, $6p+2m$
+endpoint transfers and $2m$ successor writes. There are
+$p+m$ tokens in $p-m$ final lists. A full scan uses
+$2(p-m)$ endpoint reads and $(p+m)-(p-m)=2m$ successor
+reads. The signed initializer makes $n$ such scans, one
+copy of each completed row at each original vertex.
+Padding on the other vertices uses constants.
+
+\head{All leaves.}
+Put $f=p!$. At the stage with $i$ choices precisely $f/i$
+paths take the free branch. Indeed the path space is the
+product of the digit alphabets of sizes $p,p-1,\ldots,1$.
+Consequently the number of mergers over all paths is
+$M_*=\sum_{i=1}^p(f-f/i)$. There are $f/i!$ nodes with
+$i$ remaining roles. This gives the independent check
+$I_p=\sum_{i=1}^p f/i!$ on Section 551. Including pushes
+and pops, the three transfer counts are
+\[
+ \begin{aligned}
+ N_0&=2E+pf,\\
+ N_1&=6pf+2M_*+2n(pf-M_*),\\
+ N_2&=2(n+1)M_* .
+ \end{aligned}
+\]
+For the three arrays as the first spans of a fixed plan, the
+absolute accesses cost exactly
+$N_0D_0(v)+N_1D_1(\ell)+N_2D_2(\ell)$.
+Add Section 549 once for installation. This calculation
+assumes local offsets and excludes destination arithmetic,
+dispatch and the emitted gates. In particular, it distinguishes
+two layouts with identical data traffic but different prices
+for locating a successor. For data bits alone an upper bound
+per leaf, excluding pushes and pops, is
+$R_0=pv+(10p+2pn)\ell$, since $m\le p$.
+
+\head{Computing the commands.}
+For a fixed number of spans set $b=1+a+\beta(n+p+W+1)$.
+A constant number of $O(b)$-bit registers suffices for the
+phase, counts, row and vertex loops, endpoints and token
+indices. Each local offset is an index times $v$ or $\ell$.
+Compute it by schoolbook multiplication. A step of replay,
+a loop test, or moving to the next token needs boundedly many
+such products, comparisons and additions. The three counts
+above and $p+m\le2p$ therefore give
+$O((E+1+f(p+1)(n+1))b^2)$ bit operations for this control
+and traffic together, after installation. Stop at delivery
+of the tokens. This excludes building the call and managing
+its private file.
+\endgroup
+
+\page{Wiring the independent program with two bases}
+\begingroup\normalsize
+\head{Interface.}
+In a table, supply each copy as an original site or a local
+number with a side bit. The two available vectors of results
+each have consecutive names. They need not be adjacent.
+At scratch bound $k$ let $w'=\beta(k+1)$, enough to hold
+the exclusive end. A copy from a vector selects the base
+and adds the number. For $c$ gates, $t$ tags before the
+stop, $h$ cursor moves and $b'$ copies the extra fee satisfies
+\[
+ 3(t+1)+hw'+b'(w'+1)+w'\le(c+1)(2w'+7).
+\]
+Use $t\le2c$, $h,b'\le c$ from Section 542. The final
+addition gives the next free position. The gate writer and
+the supply of operands are separate. In particular, an
+original site arrives already named. Its label can be wider
+than the scratch cursor.
+
+\head{Composition.}
+From start $s$ a pass returns the next position $s+c$ and
+a base $g$ naming output $i$ by $g+i$. The whole vector
+ends at or before $s+c$. A table has $g=s$. Sequential
+composition starts the second pass at the returned position,
+using the returned base. A bound table may also refer to
+the original sites. In a fork keep the first base while
+building the second vector and use the two bases at the
+join. The second branch starts at the first free position,
+so both names agree with the recursive offsets. Induction
+gives the same instructions followed by any fixed continuation.
+Only the last vector's base and the final position are
+returned. The number of passes and the fees add.
+
+\head{Empty tables.}
+Each pass incurs its unit overhead even when it emits no
+instructions. For $r'$ passes and $c$ gates, summing gives
+$(c+r')(2w'+7)$. This avoids a dense name table at every
+cut under the copy convention. The live bases during
+recursion and the production of the numbers still require
+storage and access bounds.
+\endgroup
+
+\page{Sharing the field charge among collision calls}
+\begingroup\normalsize
+\head{Pass count.}
+For current rank width $R\ge1$ put $d=R^{\lfloor p/2\rfloor}$
+and $e'=R^{\lceil p/2\rceil}$. Each shore has one feature
+table followed by the grid of Section 543. The number of
+passes is $2\lceil\log_4 d\rceil+4\le4de'$ since
+$\lceil\log_4 d\rceil\le d-1$. Even with zero inner dimension
+the output has $de'$ entries, each costing at least one
+gate. For both shores and the dot product the number is
+$4\lceil\log_4 d\rceil+9\le4c-1$ at combined cost $c$,
+since the dot itself costs at least one. The same inequality
+holds for a direct scalar table. The spare pass pays for the
+coordinate table even if it has no outputs. At each internal
+node three scalar joins each pay their own pass. Induction
+over the dyadic recursion now gives at most $4c$ passes for
+the whole network. With $k=c$ the extra wiring fee is at most
+$5c(2\beta(c+1)+7)$. Copy the returned scalar to slot zero
+in the ordinary writer.
+
+\head{The selected callee.}
+Take a nonempty host and the independent program $P$ chosen
+on its doubling at one screened prime. Use the program length
+allowance $L$ of Section 533 and put $J=\lfloor L/p!\rfloor$.
+Every private file needs at least one instruction per slot
+for initialization, the moved body and two instructions to
+copy the answer. Hence
+\[
+ p!\big(2n(p+2)+(P.k+1)+|P.\mathrm{code}|+2\big)\le L.
+\]
+Indeed each child occurrence contributes its full code
+length to the parent. Thus $P.k+1\le J$. Applying Section
+554 to the actual selected builder gives the same local
+image as \code{StoredSink.prepare} before relocation.
+Even repeating the wiring at every leaf costs at most
+$p!\,5J(2\beta(J)+7)\le5L(2\beta(J)+7)$.
+This uses no assumption that a stored image survives a call.
+\endgroup
+
+\page{Signed replies after consuming the input bank}
+\begingroup\normalsize
+\head{Hypotheses.}
+Use Section 533 with $p\ge3$, $M,r\ge1$, loopless lists,
+a supplied order bounding both directed rational sibling
+ranks by $r$ and signed weights bounded by $M$. Use the
+promised pair tape of Section 547, a packed weight image,
+the odd prime state, the packet bank and sufficient output
+space. Write $H$ for the sum of the eight working lengths
+of Section 529. Require capacity $C\ge\max(U,H)$ in the
+pair bank. The other named banks are separate.
+
+\head{Lifetime.}
+Expand and read the rows, including the order, into the
+packet bank. The permutation check there preserves the
+graph. No subsequent step needs the linked cells or heads.
+Install the eight spans at base zero in their old bank.
+This saves $\min(U,H)$ bits against holding both regions
+disjointly. If $U\le C<H$, the input can already have been
+consumed when the guard fails. Failure leaves the reply
+bank unchanged.
+
+\head{Conditional charge.}
+Use the signed schedule of Section 539 with the same weight
+and reply offsets and scratch base zero. Increase its
+per-prime allowance by the Section 551 bill with
+\[
+ T=1,\qquad V=v,\qquad R=R_0+5J(2\beta(J)+7).
+\]
+Reserve this also on an empty-host bypass. Denote the
+resulting core bound, before checking the order and setting
+up the eight banks, by $D$. For actual returned fee $\tau$
+the target of \code{StoredEdge.run\_spec} is
+\[
+ \begin{aligned}
+ \tau+\mathrm{paid}&\le D+\mathrm{orderFee}+\beta(n)
+       +B+P+X+\mathrm{stamp}.
+ \end{aligned}
+\]
+Here $B$ is Section 549 at $m=8,k=0$ and $P$ is Section 548.
+The zero views allow the previous signed argument. The
+controller gives the same sum and the extra leaf provision
+covers local wiring. Each pin includes its own weight and
+the output exterior is preserved. The access calculation of
+Section 553 is separate. To run that replay alongside the
+eight views one can reserve another $W$ bits, increasing
+the sufficient capacity to $\max(U,H+W)$. Apply Section 549
+to the extra three consecutive spans at base $H$. Their
+installation and subsequent writes miss all eight views.
+This is a written accounting result with unverified Lean sources.
+\endgroup
+
+\page{Checking expansion, allocation and replay}
+\begingroup\normalsize
+\head{Pairs.}
+In \code{check\_cut\_bank\_edges.py} take up to three
+vertices and at most two directed occurrences. Try every
+loopless sequence with repetition, every permutation and
+every interleaving. Reconstruct the heads and links
+independently at each boundary. The 2,374 cases give 14,001
+boundaries, including the initial states. Another 54 tapes
+use sizes around powers of two. In a signed example with
+two repeated entries, expand 78 bits in a 462-bit region.
+The region starts at zero. Installing working arrays at
+offset 13 later clears 449 of these bits and leaves the
+first 13 untouched.
+
+\head{Allocation.}
+In \code{check\_cut\_bank\_reserve.py} the 21,036 requests
+include 13,402 exact fits, 394 overflows and 6,728 further
+rejections. Test one-bit shortages and empty intervals.
+On 54 adaptive traces the two executions agree on 6,886
+reads and 6,938 writes. The 31,869 transferred bits cost
+973,791 access units plus 57,705 for setup. Eight views
+share a 54,080-bit slab on the signed example. A separate
+232-instruction pair program gives all 25 weighted pins
+and total $-4$ over 18 primes. Its answers are independent
+of the 252 transform scans used to exercise the views.
+
+\head{Replay.}
+In \code{check\_cut\_bank\_choices.py} compare all arities
+zero through eight to a recursive oracle, making one scan
+per leaf. There are 46,234 leaves, 238,124 mergers and
+377,001 transition ticks. The three counts of Section 553
+give 614,207 digit, 2,903,032 endpoint and 952,496 successor
+transfers. Test another 96 individual paths through arity
+257. For $p=3,4,5$ compare destructive calls at primes
+3, 17 and 101 on three signed inputs each. All 302,623
+instructions and 990 derivatives and pins agree with their
+respective references.
+\endgroup
+
+\page{Checking a full caller on the doubled host}
+\begingroup\normalsize
+\head{Local comparison.}
+In \code{check\_cut\_bank\_moment.py} generate eight directed
+programs with $0\le n\le8$. Use the same formula generator
+for recursive emission and for the consumer of Section 554.
+All 943,478 instructions and 360 table ends agree. The
+36 grids include six empty batches. Six comparisons of
+packed images cover 432,392 records. Enumeration checks
+32 values and 608 derivatives. In this Python traversal
+all four child results precede the scalar joins. The Lean
+source interleaves joins with the children.
+
+\head{Joining the components.}
+In \code{check\_cut\_bank\_reuse.py} take all directed
+nonloops on five vertices, repeat $(1,0)$ and $(1,3)$,
+and interleave the order $4,1,0,3,2$. Expand the 27 pairs
+in 988 bits. After a rejected placement, reuse the first
+263 bits for digits, endpoints, links, weights, residues,
+derivatives, pins and total. Here $p=q=3$. The first
+three spans use 36 bits. Their transfers cost
+$48\cdot69+232\cdot96+84\cdot102=34{,}152$.
+The complete program contains 29,856,343 instructions,
+including six copies of a 2,487,981-instruction body. Using
+actual length for $L$, the per-call minimum is 4,976,013
+against $J=4{,}976{,}057$. The measured local wiring fee
+is 65,312,098 against 1,318,655,105. Totals $-10,-43,0$
+and all 75 derivatives and pins agree modulo three.
+For the first input a second calculation runs one local
+program six times. It differentiates each initial product
+by multiplying the other factors, so it also covers zero
+inputs. Combining these results by the controller agrees
+with the full forward and reverse sweeps.
+
+\head{Scope.}
+These eight spans are specific to this experiment. The
+program and evaluator use separate storage and relocation
+uses host integers. A full bound still needs acquisition and
+sizing, general input and list operations, live compiler
+storage, coefficient and token supply, transport through
+relocation, and control of the remaining passes. In particular
+one must translate the signed client's actual accesses.
+Unrestricted bit time remains open.
+\endgroup
 \end{document}
