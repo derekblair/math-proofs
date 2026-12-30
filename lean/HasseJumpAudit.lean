@@ -18381,6 +18381,218 @@ open HasseJump.Clique.Search.Pendant in
   unless extras w == [6,5,4] do throw (IO.userError "tail order")
   unless (suffixSet w 4).card == 3 do throw (IO.userError "shortened path")
 
+-- Tranche 89
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.Action
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.Action
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.Program
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.Program
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.Config
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.Config
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.reject
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.reject
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.read
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.read
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.move
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.move
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.step
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.step
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.halted
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.halted
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_read
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_read
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_step
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_step
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.read_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.read_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.move_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.move_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.growth
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.growth
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.step_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.step_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.start
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.start
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.run
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.run
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.accepts
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.accepts
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.run_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.run_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.stable
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.stable
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_run
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_run
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_accepts
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_accepts
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.unary
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.unary
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.word
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.word
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.base
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.base
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.exponent
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.exponent
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.scale
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.scale
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.scale_mono
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.scale_mono
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.ticks
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.ticks
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.reply
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.reply
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_unary
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_unary
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_word
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_word
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_base
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_base
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_exponent
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_exponent
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.Space
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.Space
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_scale
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_scale
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_padded
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.pts_padded
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.reply_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.reply_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.Solves
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.Solves
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.answers
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.answers
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.consecutive_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.consecutive_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.consecutive_fpt
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.consecutive_fpt
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.residual_fpt
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.residual_fpt
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.decision_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.decision_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.decision_ok
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.decision_ok
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.report
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.report
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.report_spec
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.report_spec
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.jump_budget
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.jump_budget
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.report_time
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.report_time
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.joint
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.joint
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.unary_length
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.unary_length
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.unary_bit
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.unary_bit
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.word_length
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.word_length
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.word_budget
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.word_budget
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.word_size
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.word_size
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.word_cell
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.word_cell
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.Stream
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.Stream
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.View
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.View
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.cells
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.cells
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.put
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.put
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.view
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.view
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.shift
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.shift
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.transition
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.transition
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.cells_cons
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.cells_cons
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.cells_tail
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.cells_tail
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.view_move
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.view_move
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.view_step
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.view_step
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.view_run
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.view_run
+#check HasseJump.Frontier.Exact.Incidence.Coded.Clock.solves_iff
+#print axioms HasseJump.Frontier.Exact.Incidence.Coded.Clock.solves_iff
+#check HasseJump.Clique.Bipartite.rectangle
+#print axioms HasseJump.Clique.Bipartite.rectangle
+#check HasseJump.Clique.Bipartite.arrives
+#print axioms HasseJump.Clique.Bipartite.arrives
+#check HasseJump.Clique.Bipartite.same_operand
+#print axioms HasseJump.Clique.Bipartite.same_operand
+#check HasseJump.Clique.Bipartite.together
+#print axioms HasseJump.Clique.Bipartite.together
+#check HasseJump.Clique.Bipartite.split_bound
+#print axioms HasseJump.Clique.Bipartite.split_bound
+#check HasseJump.Clique.Bipartite.six_classes
+#print axioms HasseJump.Clique.Bipartite.six_classes
+#check HasseJump.Clique.Bipartite.distinct
+#print axioms HasseJump.Clique.Bipartite.distinct
+#check HasseJump.Clique.Bipartite.overlap
+#print axioms HasseJump.Clique.Bipartite.overlap
+#check HasseJump.Clique.Bipartite.guard
+#print axioms HasseJump.Clique.Bipartite.guard
+#check HasseJump.Clique.Bipartite.extras
+#print axioms HasseJump.Clique.Bipartite.extras
+#check HasseJump.Clique.Bipartite.capacity
+#print axioms HasseJump.Clique.Bipartite.capacity
+#check HasseJump.Clique.Bipartite.retained
+#print axioms HasseJump.Clique.Bipartite.retained
+#check HasseJump.Clique.Bipartite.appointment
+#print axioms HasseJump.Clique.Bipartite.appointment
+#check HasseJump.Clique.Bipartite.Partition
+#print axioms HasseJump.Clique.Bipartite.Partition
+#check HasseJump.Clique.Bipartite.Placement
+#print axioms HasseJump.Clique.Bipartite.Placement
+#check HasseJump.Clique.Bipartite.Placement.bin
+#print axioms HasseJump.Clique.Bipartite.Placement.bin
+#check HasseJump.Clique.Bipartite.Placement.constant
+#print axioms HasseJump.Clique.Bipartite.Placement.constant
+#check HasseJump.Clique.Bipartite.Placement.positions
+#print axioms HasseJump.Clique.Bipartite.Placement.positions
+#check HasseJump.Clique.Bipartite.Placement.size
+#print axioms HasseJump.Clique.Bipartite.Placement.size
+#check HasseJump.Clique.Bipartite.Placement.load
+#print axioms HasseJump.Clique.Bipartite.Placement.load
+#check HasseJump.Clique.Bipartite.three
+#print axioms HasseJump.Clique.Bipartite.three
+#check HasseJump.Clique.Bipartite.recover
+#print axioms HasseJump.Clique.Bipartite.recover
+#check HasseJump.Clique.Bipartite.Instance
+#print axioms HasseJump.Clique.Bipartite.Instance
+#check HasseJump.Clique.Bipartite.readings
+#print axioms HasseJump.Clique.Bipartite.readings
+#check HasseJump.Clique.Bipartite.gap
+#print axioms HasseJump.Clique.Bipartite.gap
+#check HasseJump.Clique.Bipartite.threshold
+#print axioms HasseJump.Clique.Bipartite.threshold
+#check HasseJump.Clique.Bipartite.fixed_time
+#print axioms HasseJump.Clique.Bipartite.fixed_time
+#check HasseJump.Clique.Bipartite.decide_gap
+#print axioms HasseJump.Clique.Bipartite.decide_gap
+
+open HasseJump.Frontier.Exact.Incidence.Coded in
+example {M : HasseTreedepth.Param.CostModel} {p : Clock.Program} {d : ℕ}
+    (ok : Clock.Solves true p d) : Growth.Joint M := Clock.joint ok
+
+open HasseJump.Clique.Bipartite in
+example {m b : ℕ} {a : Fin (3*m) → ℕ} {p : HasseTreedepth.Param.Poset}
+    (h : Instance p a b) : HasseJump.Clique.Search.Profiles.width true p ≤ 151 ↔
+      Partition a b := threshold h true
+
+open HasseJump.Frontier.Exact.Incidence.Coded.Clock in
+#eval show IO Unit from do
+  let yes : Action := (1,true,true)
+  let p : Program := [(reject,reject),(reject,reject),(reject,yes)]
+  unless accepts p 2 [true] do throw (IO.userError "clock accepting halt")
+  if accepts p 2 [] then throw (IO.userError "clock rejecting halt")
+  unless (run p 1 [true]).2.1 == [true] do throw (IO.userError "written cell")
+  unless scale false 2 == 64 && scale true 2 == 512 do throw (IO.userError "clock bases")
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -18403,5 +18615,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1222 || decls == 0 then throwError "Expected 1222 project modules, found {mods}"
+  if mods != 1232 || decls == 0 then throwError "Expected 1232 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

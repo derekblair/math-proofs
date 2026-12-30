@@ -1095,3 +1095,13 @@ import MathProofs.HasseJump.ExpressionPendantRay
 import MathProofs.HasseJump.ExpressionPendantExact
 import MathProofs.HasseJump.ExpressionPendantGrid
 import MathProofs.HasseJump.ExpressionPendantKernel
+import MathProofs.HasseJump.BagClockTape
+import MathProofs.HasseJump.BagClockRun
+import MathProofs.HasseJump.BagClockWidth
+import MathProofs.HasseJump.BagClockJoint
+import MathProofs.HasseJump.BagClockCells
+import MathProofs.HasseJump.ExpressionBipartiteFork
+import MathProofs.HasseJump.ExpressionBipartiteCopies
+import MathProofs.HasseJump.ExpressionBipartiteArrival
+import MathProofs.HasseJump.ExpressionBipartiteBins
+import MathProofs.HasseJump.ExpressionBipartiteTransfer
