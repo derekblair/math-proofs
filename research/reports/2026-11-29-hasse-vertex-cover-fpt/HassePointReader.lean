@@ -286,7 +286,7 @@ theorem reader_exact {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f :
           · simp [*]
             omega
         have g := Runs.seq (Runs.yes (q := .nop) ef hk) (hd _ (by simp [*]))
-        refine g.congr ?_ (by simp only [hf, ite_true] <;> omega)
+        refine g.congr ?_ (by simp only [hf, ite_true]; omega)
         funext k
         simp only [hs2, hs1', hs1, Function.update_apply, hf, ite_true, ulist, unary]
         split_ifs <;> simp_all
