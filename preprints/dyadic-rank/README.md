@@ -2,7 +2,7 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
-**PARTIAL · Tranches 37–101 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Bakkie run `verify-20261228a` at `995ee9168021` failed with 24 errors. The [tranche 101 handoff](../../VERIFY-182.md#tranche-101-handoff) records the source review and the pending fresh build, axiom audit and kernel replay. [TeX](paper.tex) reaches Section 492. The 196-page [PDF](paper.pdf) ends at Section 192 pending coordinator regeneration on bakkie.
+**PARTIAL · Tranches 37–101 UNVERIFIED.** Tranche 36 at `4cd2936def4a` is the last coordinator-confirmed build with standard axioms. Bakkie run `verify-20261228a` at `995ee9168021` failed with 24 errors. The [tranche 101 handoff](../../VERIFY-182.md#tranche-101-handoff) records the source review and the pending fresh build, axiom audit and kernel replay. [TeX](paper.tex) reaches Section 492. The 496-page [PDF](paper.pdf) matches this source.
 
 **Sections 390–400 give a program length bound without an incidence test.** For a loopless directed list input, write $e$ for its raw length and $r\ge1$ for a common rational rank bound on the two directions of every sibling cut. For $p\ge3$ put $Q_r=er+(n+1)\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$. At each odd prime the [selected program](../../lean/MathProofs/DyadicRank/StoredFastProgram.lean) has length at most $Q_r C(d,p,b)$ with $C$ polynomial in depth $d$ and residue width $b$ for fixed $p$. It works for every dual input. The [cut formulas](check_cut_program.py) sum over each shore before pairing the results. The [elementary route](check_cut_load.py) has a local sufficient condition. The [rank-48 moment product](check_cut_fast.py) removes that condition on long intervals.
 
@@ -374,7 +374,7 @@ The [main research packet](../../research/rational-parallel-path-homs/PROOF.md) 
 
 ## Reproduction
 
-The coordinator’s TinyTeX rebuild at `59abc89b5e28` replaced the Section 128 PDF. The new copy has 196 pages and ends with “Charging a suspended signed call” in Section 192. For the current source, compare two fresh renders before replacing the PDF. Compare with the checked-in file only when reproducing its own revision and toolchain. The following recipe uses Tectonic 0.17.0 with cached resources, as in tranche 33. Run it from this directory with a fresh absolute scratch directory `S` on a volume with at least 100 GiB available.
+The coordinator’s TinyTeX rebuild at `59abc89b5e28` replaced the Section 128 PDF. That copy had 196 pages and ended with “Charging a suspended signed call” in Section 192. For the current source, compare two fresh renders before replacing the PDF. Compare with the checked-in file only when reproducing its own revision and toolchain. The following recipe uses Tectonic 0.17.0 with cached resources, as in tranche 33. Run it from this directory with a fresh absolute scratch directory `S` on a volume with at least 100 GiB available.
 
 ```bash
 set -euo pipefail

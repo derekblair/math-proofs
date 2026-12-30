@@ -3,6 +3,9 @@
 \usepackage{amsmath,amssymb,amsthm,array}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+% Keep nested indices legible even in the compact sections.
+\DeclareMathSizes{10}{10}{7}{6}
+\DeclareMathSizes{9}{9}{6}{6}
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\rk}{\operatorname{rank}}
 \newcommand{\diag}{\operatorname{diag}}
@@ -3193,8 +3196,7 @@ bit costs $Y$. Adding over the padded tree gives
  \mathcal O_q=nY+Hn[T(H)+rX(B_r)+rY]
              +2(2^H-1)[I(B_r)+\tau].
 \]
-The same recursion yields the stored edge kernel on its shores,
-the width bound and this cost (\code{decodeBoards\_spec}).
+The recursion gives the stored edge kernel, its width bound and cost (\code{decodeBoards\_spec}).
 \endgroup
 
 \page{A traversal independent of the rank bound}
@@ -5051,8 +5053,7 @@ stored size. The new charge in addition to the count writer is
              &\le (n+1)\bigl(8(\lambda+1)+\alpha'+D\bigr).
  \end{aligned}
 \]
-This uses $J\le4(n+1)$ from Section 83 and charges the store
-even if no prime is requested (\code{reservationFee\_le}).
+By Section 83, $J\le4(n+1)$. Even an empty prime list incurs this cost (\code{reservationFee\_le}).
 
 \head{Once per screened prime.}
 For $r\ge1$, the proposed opening fee including the size read
@@ -5949,8 +5950,7 @@ result at distance $d'$. Write $Y_i$ back through the
 port and retain the new width and workspace.
 \end{enumerate}
 
-The bounds in Section 105 ensure both joins fit, including
-the intermediate join (\code{port\_pair}, \code{image\_ports}).
+Both joins fit by Section 105 (\code{port\_pair}, \code{image\_ports}).
 The next word agrees with Section 106 and $K-d$ decreases
 strictly (\code{portStep\_eq}, \code{travel\_from}).
 The loop \code{drive} uses this decrease for termination.
@@ -6415,8 +6415,7 @@ even for the empty profile. The extra charge beyond $Y$ is
 \[
        m_0\big(2(d+1+a+1)+3a+1\big)+a+1 .
 \]
-The copy ends at $m_0$ and reading its signed matrix returns
-the literal profile (\code{sendWords\_spec}, \code{writeProfile\_spec}).
+Reading the signed copy ending at $m_0$ returns the literal profile (\code{sendWords\_spec}, \code{writeProfile\_spec}).
 This accounts for copying the staged words. Constructing the
 shape map and staging the signed words still need costs.
 
@@ -8784,8 +8783,9 @@ additional allowance in the degree bound is
 \[
             (62g+11)\lfloor W/p\rfloor+(41g+11)W
 \]
-(\code{destinationProfile\_eq}, \code{destinationProfile\_spec},
-\code{destinationLimit\_degree}, \code{writeDestination\_spec}).
+by \code{destinationProfile\_eq} and \code{destinationProfile\_spec}
+together with \code{destinationLimit\_degree} and
+\code{writeDestination\_spec}.
 
 \head{Finite comparisons.}
 At $p=1$ a directed 15-cycle filled both blocks exactly.
@@ -9391,8 +9391,7 @@ the number of bit reads on either outcome is at most
 \[
           \min\{C,(s+1)k,D_k+k\}.
 \]
-The reader never forms a set of starts or sums any
-lengths (\code{Ledger.gap}, \code{Ledger.reads\_le},
+The reader builds no start set and sums no lengths (\code{Ledger.gap}, \code{Ledger.reads\_le},
 \code{Issued.charge\_le}).
 
 \head{A tight example.}
@@ -9536,8 +9535,7 @@ query charge $T$ satisfies
 \[
             T+\sum_i C_i\le I+\sum_i R_i+tB_* .
 \]
-The dense single-call version adds the transmission
-fee for $(2+p)n$ entries (\code{startBatch\_spec},
+One dense call also pays to send $(2+p)n$ entries (\code{startBatch\_spec},
 \code{writeUniversal\_spec}).
 
 \head{Example and scope.}
@@ -21757,7 +21755,7 @@ which old vertices belong to each child.
 
 \head{Rank.}
 The two rectangular blocks at the new root are
-$\mathbf 1 e_c^{\mathsf T}$ and $e_c\mathbf 1^{\mathsf T}$.
+$\mathbf 1 e_c^{\mathrm T}$ and $e_c\mathbf 1^{\mathrm T}$.
 Each has rank one. Below the right child every block vanishes.
 Below the left child each rectangular restriction is a submatrix of
 the corresponding old cut with the same entries. Zero extension
@@ -21860,7 +21858,7 @@ They leave the work of the generator itself unpriced.
 
 \head{Two projections.}
 For an ordered split $s,t$ use the field pivot scan to write
-the support block as $\sum_i U_i V_i^{\mathsf T}$, with $U_i$
+the support block as $\sum_i U_i V_i^{\mathrm T}$, with $U_i$
 on $s$ and $V_i$ on $t$. The field rank may drop.
 For a middle row $z$ emit
 \[
