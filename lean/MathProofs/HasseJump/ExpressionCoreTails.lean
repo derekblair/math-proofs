@@ -42,7 +42,7 @@ theorem same_width (iso : Renaming q p f) (d : Bool) : width d p = width d q := 
 private theorem rename_leaves {m n k : ℕ} (f : Fin m → Fin n) (u : ℕ → ℕ)
     (eq : ∀ x, u x.val = (f x).val) (t : Term (Fin m) (Fin k)) :
     Coded.leaves (named (Parts.move f t)) = (Coded.leaves (named t)).map u := by
-  induction t <;> simp_all [Parts.move,named,encode,Coded.leaves,eq]
+  induction t <;> simp_all [Parts.move,named,encode,Coded.leaves]
 
 theorem transport {k r : ℕ} (iso : Renaming q p f) {d : Bool}
     {t : Term (Fin q.code.N) (Fin k)} (pres : t.Presents d (target d q))
@@ -62,7 +62,7 @@ theorem transport {k r : ℕ} (iso : Renaming q p f) {d : Bool}
       exact (Parts.move_edge f.injective d t a b).trans
         ((pres.2.2 a b).trans (same_edges iso d a b).symm)
   let u := fun i : ℕ => if h : i < q.code.N then (f ⟨i,h⟩).val else 0
-  have eq (x : Fin q.code.N) : u x.val = (f x).val := dif_pos x.isLt
+  have eq (x : Fin q.code.N) : u x.val = (f x).val := dite_eq_left x.isLt
   have leaves : Coded.leaves (named v) = (List.range q.code.N).map u := by
     rw [← names]
     exact rename_leaves f u eq t
@@ -132,9 +132,11 @@ def Mixed (d : Bool) (e : ℕ) (p : Poset) :=
 
 theorem mixed_case {d : Bool} {e : ℕ} (h : Mixed d e p) : ExactCase d e extension p := by
   refine .inr (.inr (local_sufficient d e extension p ?_))
-  intro i hi miss _
+  intro i hi z miss _
   rcases h i hi with fast | near
-  · simp only [refined,refineTest,screen,fast,Bool.true_or] at miss
+  · change LocalSupports.ready d z = true at fast
+    simp only [refined,refineTest,screen,fast,Bool.true_or] at miss
+    contradiction
   · exact .inr ⟨_,(Profiles.width_eq d _).le.trans (Parts.width_part p i d),forward_around near⟩
 
 theorem mixed_tails (d : Bool) (e : ℕ)

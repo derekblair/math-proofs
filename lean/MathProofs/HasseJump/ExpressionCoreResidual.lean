@@ -91,10 +91,10 @@ theorem local_sufficient
       (Probe.Table.improved d (quotient q)).1 ≤ width d p ∨
         ∃ j ≤ width d p, Around d e X (quotient q) j) :
     LocalFit d e X p := by
-  intro i hi u v
+  intro i hi q u v
   rcases h i hi u v with cheap | ⟨j,le,close⟩
-  · exact (search_spec d e X _).2.1.trans
-      ((LocalSupports.adaptive_spec d e _).2.1.trans cheap)
-  · exact (search_le d e X _ close).trans le
+  · exact (search_spec d e X (quotient q)).2.1.trans
+      ((LocalSupports.adaptive_spec d e (quotient q)).2.1.trans cheap)
+  · exact (search_le d e X (quotient q) close).trans le
 
 end HasseJump.Clique.Search.Cores

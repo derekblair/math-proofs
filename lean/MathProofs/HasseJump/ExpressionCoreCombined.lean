@@ -28,17 +28,17 @@ variable (d : Bool) (e : ℕ) (X : Poset → List ℕ) (p : Poset)
 
 def both := guide p (search d e X p) ++ guide p (pieces d e X p)
 
-def combined := build d (both d e X) p
+def combined := build d (both d e X)
 
 theorem combined_time {M : CostModel} (gen : Fast M d (fun _ => True) X) :
     Fast M d (fun _ => True) (combined d e X) := by
   have f : PTS M orderOf := PTS.snd.snd'.comp Exterior.pts_leaves
   have global := ((search_time d e X gen).post f).intervals
   have parts := ((pieces_time d e X gen).post f).intervals
-  have data : Fast M d (fun _ => True) (both d e X) :=
-    (global.pair parts).post (z := fun z : Cuts.Numeric.Masks × Cuts.Numeric.Masks =>
-      z.1 ++ z.2) (PTS.append' PTS.fst PTS.snd)
-  exact Probe.Table.build_time data
+  unfold combined
+  apply Probe.Table.build_time
+  unfold both guide
+  exact append_fast d global parts
 
 theorem combined_spec :
     width d p ≤ (combined d e X p).1 ∧ (combined d e X p).1 ≤ (search d e X p).1 ∧

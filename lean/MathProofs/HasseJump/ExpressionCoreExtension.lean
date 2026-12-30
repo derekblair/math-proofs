@@ -47,8 +47,8 @@ theorem extension_respects (p : Poset) (x y : Fin p.code.N) (h : p.code.rel x y)
   · exact a
   · have eq : x.val = y.val := by
       calc
-        _ = (extension p)[(extension p).idxOf x.val] := (List.getElem_idxOf (lt x)).symm
-        _ = (extension p)[(extension p).idxOf y.val] := by simp only [a]
+        _ = (extension p)[(extension p).idxOf x.val]'(lt x) := (List.getElem_idxOf (lt x)).symm
+        _ = (extension p)[(extension p).idxOf y.val]'(lt y) := by simp only [a]
         _ = _ := List.getElem_idxOf (lt y)
     have same : x = y := Fin.ext eq
     subst x
@@ -74,7 +74,7 @@ private theorem prefix_count {xs ys : List ℕ} (nd : xs.Nodup) (i j : ℕ)
     obtain ⟨hy,lt⟩ := sub x all ((List.mem_take_iff_idxOf_lt all).mp m)
     exact List.mem_toFinset.mpr ((List.mem_take_iff_idxOf_lt hy).mpr lt)
   have size := (Finset.card_le_card incl).trans (List.toFinset_card_le _)
-  rw [List.toFinset_card_of_nodup (nd.take _),List.length_take,List.length_take,
+  rw [List.toFinset_card_of_nodup (show (xs.take i).Nodup from nd.take),List.length_take,List.length_take,
     min_eq_left bound] at size
   exact size.trans (min_le_left _ _)
 
