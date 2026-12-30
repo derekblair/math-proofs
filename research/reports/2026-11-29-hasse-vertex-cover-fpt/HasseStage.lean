@@ -332,7 +332,7 @@ theorem termFlow_runs (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' On
   · exact Nat.add_le_add_left cost _
 
 /-- Append the census factorials while retaining the concrete flow. -/
-def makeTerm (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T T' : K)
+noncomputable def makeTerm (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T T' : K)
     (hnd : (r .census :: X :: Wd :: W2 :: N :: N' :: One :: Cn :: Out :: T :: T' :: u.list).Nodup)
     (hsub : ∀ A ∈ X :: W2 :: N :: N' :: One :: Cn :: T :: T' :: u.list, A ∈ i.scratch) :
     Term K r Wd Out :=

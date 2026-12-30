@@ -1354,7 +1354,7 @@ theorem powerTable_runs (hr : Function.Injective r) {h W G : ℕ} {s : Store K}
       (s[r .Qc ↦ unary (2*h+2)][r .Pc ↦ unary (h*(h+3))][r .Dt ↦ t]
         [r .Bt ↦ (Minor.pTable (2*h+2) (h*(h+3)) W Grid.powerZ).flatten])
       (buildCost (2*h+2) (h*(h+3)) (powCost W (2*h+2) (h*(h+3)))) :=
-  (powerTable_exact hr hs t).le (buildTicks_le fun p hp q hq =>
+  (powerTable_exact hr hs t).le (buildTicks_le fun _ hp _ hq =>
     powCost_mono W hq.le hp.le)
 
 /-- Exact count of the two dimension counters and the two table traversals.

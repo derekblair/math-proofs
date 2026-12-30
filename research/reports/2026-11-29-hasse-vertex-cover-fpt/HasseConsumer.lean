@@ -376,7 +376,7 @@ theorem consumer_post (t : Term (Port K) r Wd Out) (W' Acc T : Port K)
   exact postOf_runs Wd Acc I (t.width I.n) hWA hz v
 
 /-- Expose the executable preparation, round and cleanup of a term stage. -/
-def makeConsumer (hr : Function.Injective r) (hw : r .width = .size) (ht : r .table = .source)
+noncomputable def makeConsumer (hr : Function.Injective r) (hw : r .width = .size) (ht : r .table = .source)
     (t : Term (Port K) r Wd Out) (W' Acc T : Port K) (u : Arith.Wiring (Port K))
     (hwork : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, ∃ a, A = Port.work a)
     (hne : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, ∀ y, r y ≠ A)
