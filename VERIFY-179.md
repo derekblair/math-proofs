@@ -1,8 +1,62 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 97 · PARTIAL · Full Lean build UNVERIFIED.** Ten of the twelve 25/68 branches at 130 edges have external coverage. The two remaining branches are 18/34 and 19/39. Lean proves the 64-edge floor at order 25 and forces nine 19/38 cuts at equality. The complete certificate families, the original four tests and the copy conclusions remain open in Lean.
+**Tranche 98 · Order-free theorem verified in Lean · Separate tests PARTIAL.** The 415-module replay checks the K₄-free result at H(n) = 13 without an order restriction, and the extension with two small vertices in each undetermined four-clique. The proof uses two generated block modules. The old interval chains and the whole-project build remain unverified. General Erdős #151 is open.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-97) · [Replays](preprints/erdos151-h13/checks/README.md#price-certificates-and-spanning-maps)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-the-order-free-proof) · [Build log](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 98 (2026-12-30)
+
+**Verified headline.** Lean checked [Erdos151.bound_h13](lean/MathProofs/Erdos151/RamseyAllH13.lean). For a finite K₄-free graph G with H(n) = 13, some set of size at most n − 13 meets every nonsingleton maximal clique. [Erdos151.bound_of_two_centers and bound_of_two_live_six](lean/MathProofs/Erdos151/RamseyTwoCenters.lean) hold for H(n) ≥ 13 under their local hypotheses on four-cliques. In the latter it suffices to have two vertices in each undetermined four-clique each incident to at most six edges lying in triangles. Both conclusions are independent of the four layer tests.
+
+**PARTIAL beyond that scope.** The [four hypotheses](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-98), the full copy tests and the general problem remain open in Lean. The PR stays a draft. Both CI builds were queued at the clean start on fetched head `dc5f13f45bc76baa1af008805ea93796af4621e9`. This record reports local verification on bakkie.
+
+### Exactly which Lean proof was checked
+
+[active98.py](preprints/erdos151-h13/checks/active98.py) materializes a private source tree. Of its 225 files under MathProofs/Erdos151, **223 are byte-for-byte checkout sources**. Two blocks, `RamseyBlock19E38` and `RamseyBlock20E45`, use price proofs. All four block theorem statements match the original source. Another 190 standalone modules contain the price chains. The local build used these exact sources with the generated objects isolated from the ordinary build. The interval lemmas themselves were not replayed. There was no package install, project-wide Lake build or successful CI claim.
+
+* `b8e9c6d6c`, `cb225189a`, `5e63ec548` and `5211c5d36` give the integer checker, proof generators and family joins. [prices98.py](preprints/erdos151-h13/checks/prices98.py) checks 404 direct tables at 19/38, 479 degree-four cases at 20/45 and 479 shared degree-six and degree-seven prices there. [reprice98.py](preprints/erdos151-h13/checks/reprice98.py) checks 1,503 successive deletions on the other thirteen 19/38 tables, exhausting 28,792 rows with 86,084 weight entries. Lean verifies all **417 + 479 + 958 = 1,854** decisions, including the degree-four family that is optional for the order-free proof.
+* [RamseyActiveInputs](lean/MathProofs/Erdos151/RamseyActiveInputs.lean) was built directly from the checkout, giving the six inputs, the floors 65, 83 and 93 at orders 25, 27 and 28, `ramsey_ten43` and `Thin.bound125`. The order-25 proof uses the single 18/30 table. A separate `Floor25Check.log` checks the full floor and the minimum-five route through just five repriced indices, with standard axioms. Under minimum degree five the hypothetical 64-edge equality case has fourteen or sixteen roots leaving 19/38 and at least twelve such cuts of maximum degree at most five.
+* [RamseyActive61](lean/MathProofs/Erdos151/RamseyActive61.lean) and [the witness tree](lean/MathProofs/Erdos151/RamseyWitness60Tree.lean) supply the two parts of the order-free proof. [witness60.py](preprints/erdos151-h13/checks/witness60.py) independently reproduced the 349-edge graph and the certificate with 6,350 pivots, 6,351 covers and 105 kernel decisions. The search visited 1,190,131 nodes. [four_split.py](preprints/erdos151-h13/checks/four_split.py) checked 73,752 restorations. [two_centers.py](preprints/erdos151-h13/checks/two_centers.py) checked 1,088 graphs in both orientations and 512 optional center edges.
+* `f2b0590f7` fixes three host proofs for strict Lean linting. The first attempt at `RamseyFourCliques` stopped on a redundant tactic combinator. The follow-up checks removed two tactics after already closed goals and used a local proof of nonemptiness. All three sources were rebuilt before the host conclusions and audit. The generated manifest was then refreshed, with exactly these three changes and identical generated blocks, order and audit. `7f26f03e5` contains both papers and the [build and axiom log](preprints/erdos151-h13/checks/tranche98-lean.log).
+
+### Logs and reproducibility
+
+The private log directory is `/home/derekblair/projects/math/scratch/formalize98-179.hlOjyt01/`. Each Lean call used the pinned 4.35.0 executable with `-M49152 -j1`. The proof builds used `-DwarningAsError=true` under one serial lock. The [checked-in log](preprints/erdos151-h13/checks/tranche98-lean.log) contains the source digests, successful timings, axiom prints and declaration counts. The table gives sums of elapsed seconds and the largest individual peak RSS in KiB. Wait time for the shared lock is excluded.
+
+| Checks | Fresh calls | Seconds | Peak KiB |
+| --- | ---: | ---: | ---: |
+| Lane, Price, FourPrice and Reprice | 4 | 5.480 | 2,412,052 |
+| 19/38 direct chain and root | 54 | 1,088.041 | 3,151,696 |
+| Thirteen repricings and join | 14 | 379.443 | 4,985,572 |
+| 20/45 degree four and root | 61 | 1,200.834 | 3,312,588 |
+| 20/45 shared chain and root | 61 | 1,155.915 | 3,306,168 |
+| Two block modules | 2 | 1.775 | 2,598,220 |
+| Graph, witness and host modules | 31 | 45.064 | 2,771,892 |
+| Other supporting modules | 16 | 277.542 | 5,166,016 |
+| Outside sample 31 | 1 | 78.108 | 5,043,864 |
+| Two axiom audits | 2 | 2.017 | 2,768,876 |
+
+The order-free tree has **227 fresh builds and 188 matching imports**. The latter match source at `92bea04a1258d5c46efb21049548a5eb12e3bfa4` for 185 modules and `dc5f13f45bc7` for three. The pinned package manifest and toolchain were checked against the existing cache. The final generator byte comparison and all 417 manifest entries passed. SHA-256 of `checked/sources.sha256` is `8a93348e806d87cc2d3a3e1dc3076734396cc63508ff3ffa3128df82d5c20234`. See `checked.log`, `checked-regenerated.log`, `checked.sha.log`, `validation.log`, `runprices.log`, `runextra.log`, `runfour.log`, `blocks.log`, `hostearly.log`, `hostlate.log` and the successful per-module logs. The aggregate host log includes failed attempts.
+
+`Audit98.log` covers **25,566 declarations in 415 modules** with thirteen named axiom prints, including all four blocks and both host conclusions. `AuditExtras98.log` covers **529 declarations in 20 modules** with 21 named prints. Four checker modules occur in both audits. Both passed with only `propext`, `Classical.choice` and `Quot.sound`. The 10,753 local Erdős 151 Lean sources, all 416 generated tree and audit sources, and the additional check files had zero occurrences of `sorry`, `sorryAx`, `admit` or `native_decide` as words. A comment containing one of the terms was reworded in `2f5fdf1b2` and its module and audit rerun.
+
+### Layouts and separate branches
+
+* `fa041b441`, `06c85cc7e` and `70ed96457` establish [all five positive layouts](lean/MathProofs/Erdos151/RamseyCover98.lean). The first sorting attempts on layout zero were superseded by a binary partition with early return on empty pools. The final proof took 49.362 seconds. The five retained pools have 10, 8, 9, 8 and 8 rows. The nine enlarged lists give eight forced spanning copies and one rejected pair. See `peel.log`, `cover98.log` and the five `RamseyPeel98Q*.log` files.
+* `4ee89c4cf` gives [the three-budget reduction](lean/MathProofs/Erdos151/RamseyOutside98.lean). The [outside sample](preprints/erdos151-h13/checks/README.md#the-five-layouts-and-a-negative-sample) exhausts 125 of 128 tables externally. Its three residual tables match known positive layouts. Lean proves a negative on index 31. The sample logs are in `/home/derekblair/projects/math/scratch/formalize98-179zero.JA2eo/`. Full `Copy67` still requires the 129-edge floor, numbering and the outside exclusion over the 25/67 catalogue.
+* `930f65b43` proves the [last-spoke test](lean/MathProofs/Erdos151/RamseyBranch98.lean). On 1,024 samples per branch, direct reconstruction matched all 12,261 pair-passing replacements. Propagation determines 795 and 214 held-out rows. See `branch98.log`. External coverage remains at ten of twelve branches at 130. **18/34 and 19/39 remain open.** The marked route retains 70 profiles under `Copy67`.
+* `a3ee92bb4` proves [the linked-six count](lean/MathProofs/Erdos151/RamseyEndpoint98.lean) at 132. Under the specified marking and degree hypotheses there must be at least four deletion roots at 84 edges or one at 85. Placement checks remain external. At 131 seventeen profiles remain after external exclusions. The short test and the long tests at 129 and 132 have external exclusions.
+
+### Papers
+
+[The main PDF](preprints/erdos151-h13/paper.pdf) has 420 pages. [The supplement](preprints/erdos151-h13/active-transfers.pdf) has 204. Both reach §843. The main renderer checked widths, missing glyphs and page heights. The supplement used cached Tectonic with `--only-cached --keep-logs --untrusted`. Host Fontconfig warnings appeared on the console. The TeX log had no missing characters or overfull or underfull boxes. Both PDFs passed page counts and text extraction, and representative pages were inspected. Logs are in `pdfs/final/` under the private directory.
+
+| PDF | SHA-256 |
+| --- | --- |
+| paper.pdf | `1f88424cef504435152a2d1ecb6d341ba943c6a0dc321fa9586c32b9dd85e6f6` |
+| active-transfers.pdf | `ae657f2ec3b989939eca1fa2eaf41f341a166d9a876b5c6e6a5bd4eec38fe110` |
+
+The following records describe the status at the end of earlier tranches.
 
 ## Tranche 97 (2026-12-30)
 

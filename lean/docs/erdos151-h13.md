@@ -1,6 +1,37 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §827](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §843](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 98 · Order-free theorem verified · Separate tests PARTIAL
+
+For every finite K₄-free host with H(n) = 13, [Erdos151.bound_h13](../MathProofs/Erdos151/RamseyAllH13.lean) gives a transversal of the nonsingleton maximal cliques of size at most n − 13, without an order assumption. [bound_of_two_centers and bound_of_two_live_six](../MathProofs/Erdos151/RamseyTwoCenters.lean) extend the result under the local four-clique conditions with H(n) ≥ 13. In particular, in each undetermined four-clique it suffices to have two vertices each incident to at most six edges lying in triangles. The four layer tests below are independent of these conclusions. General Erdős #151 remains open.
+
+The [serial Lean replay](../../preprints/erdos151-h13/checks/README.md#replaying-the-order-free-proof) uses two generated block proofs with the original four theorem statements. All downstream graph modules come directly from the checkout. The [build log and axiom audit](../../preprints/erdos151-h13/checks/tranche98-lean.log) cover 25,566 declarations in the 415-module proof tree. Only propositional extensionality, classical choice and quotient soundness occur. See [verification and scope](../../VERIFY-179.md#tranche-98-2026-12-30) for the fresh builds and the 188 unchanged imports. The original interval chains and whole-project build remain unverified.
+
+### From the four blocks to the transversal
+
+1. [RamseyLane98](../MathProofs/Erdos151/RamseyLane98.lean) proves simultaneous lower bounds on prices using natural-number digits. [RamseyPrice98](../MathProofs/Erdos151/RamseyPrice98.lean) gives 404 direct checks on 19/38 and 479 joint checks on 20/45. [RamseyFourPrice98](../MathProofs/Erdos151/RamseyFourPrice98.lean) covers degree four on 20/45. [RamseyReprice98](../MathProofs/Erdos151/RamseyReprice98.lean) verifies successive deletions for the thirteen exceptions via [1,503 rounds](../../preprints/erdos151-h13/checks/reprice98.json). The [generator](../../preprints/erdos151-h13/checks/active98.py) joins all 1,854 decisions.
+2. [RamseySlope97](../MathProofs/Erdos151/RamseySlope97.lean) and [RamseyJoin97](../MathProofs/Erdos151/RamseyJoin97.lean) give the floors of 65, 83 and 93 edges at orders 25, 27 and 28. The earlier inputs at 23, 26 and 29 complete [active_inputs](../MathProofs/Erdos151/RamseyActiveInputs.lean). This gives `ramsey_ten43` and `Thin.bound125`. Under minimum degree five the separate route through [RamseyHigh98](../MathProofs/Erdos151/RamseyHigh98.lean) and [RamseyFive98](../MathProofs/Erdos151/RamseyFive98.lean) finds twelve 19/38 cuts of maximum degree at most five and needs only five repriced tables.
+3. [RamseyPair46](../MathProofs/Erdos151/RamseyPair46.lean), [RamseyStar39](../MathProofs/Erdos151/RamseyStar39.lean) and [RamseyActive61](../MathProofs/Erdos151/RamseyActive61.lean) prove the free-set statement from 61. [RamseyWitness60](../MathProofs/Erdos151/RamseyWitness60.lean) and its [tree](../MathProofs/Erdos151/RamseyWitness60Tree.lean) force that order under H(n) ≥ 13. [RamseyAllH13](../MathProofs/Erdos151/RamseyAllH13.lean) removes the order assumption. [RamseyLiveSix](../MathProofs/Erdos151/RamseyLiveSix.lean) and [RamseyTwoCenters](../MathProofs/Erdos151/RamseyTwoCenters.lean) supply the host extensions.
+
+### The 25/67 copy test
+
+[RamseyPeel98](../MathProofs/Erdos151/RamseyPeel98.lean) removes a row when six missed sevens cover its possible partners. [RamseyColumns98](../MathProofs/Erdos151/RamseyColumns98.lean) checks the signatures by singleton intersections. [RamseyShort98](../MathProofs/Erdos151/RamseyShort98.lean) completes the reduced list on layout zero. The five [generated checks](../../preprints/erdos151-h13/checks/cover98.py) give [Peel98.positive](../MathProofs/Erdos151/RamseyCover98.lean) unconditionally. The nine enlarged lists yield one rejection and eight forced spanning copies.
+
+[RamseyOutside98](../MathProofs/Erdos151/RamseyOutside98.lean) combines the three actual budgets into one test on maximal rows with total deficit at most two. The [sample](../../preprints/erdos151-h13/checks/README.md#the-five-layouts-and-a-negative-sample) exhausts 125 pools externally and proves index 31 in Lean. The copy implication still needs the 129-edge floor, numbering and all outside exclusions. No unconditional `Copy67` follows here.
+
+### Four Lean hypotheses after tranche 98
+
+[RamseySparse94](../MathProofs/Erdos151/RamseySparse94.lean) retains four hypotheses. Each remains open in Lean.
+
+| Edges | Original hypothesis | Current evidence |
+| --- | --- | --- |
+| 129–130, short | [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | External exclusion in §255. [RamseyContact97](../MathProofs/Erdos151/RamseyContact97.lean) gives three patterns at eighteen contacts. |
+| 129–130, long | `MarkSums.Sparse94` | 167 and 78 profiles. Under [Copy67](../MathProofs/Erdos151/RamseyCopy67Bridge.lean) the marked reduction retains 70 at 130. Ten of twelve unmarked branches have external coverage. [RamseyBranch98](../MathProofs/Erdos151/RamseyBranch98.lean) gives an exact last-row test for 18/34 and 19/39, with [samples](../../preprints/erdos151-h13/checks/README.md#a-last-spoke-on-the-two-remaining-branches) on both. |
+| 131 | [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | 22 profiles in source, seventeen after external exclusions. |
+| 132 | [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | One profile, excluded externally by §§728–741. [RamseyEndpoint98](../MathProofs/Erdos151/RamseyEndpoint98.lean) proves a weighted lower bound on the number of failed deletions under the linked-six assumptions. The placement tests remain external. |
+
+The entries below record earlier stages. The verification status above supersedes the earlier order and price limits.
 
 ## Tranche 97 · PARTIAL · Full Lean build UNVERIFIED
 
