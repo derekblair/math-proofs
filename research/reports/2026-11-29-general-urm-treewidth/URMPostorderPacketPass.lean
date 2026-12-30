@@ -109,35 +109,39 @@ theorem execute (p w m : Nat) (xs tail : Packet.Bits)
 
 /-- The two operand passes recover the raw recurrence, with the saved
 environment advanced exactly once per node. Decode need only commute
-with event updates on good states and words of the chosen width. -/
+with scheduled updates. A bounded error sink on a word arriving out
+of order needs no semantic interpretation. -/
 theorem tables {E A B R C : Type} (jobs : Jobs E A B R C) (e : E)
     (fits : jobs.Fits j h d e) (decode : α → E × C)
     (initial : decode x = (e,jobs.empty))
     (service : Service call bits (j+(j+h)) P T good act) (hx : good x)
-    (event : ∀ w : Word, w.length = j+(j+h) → ∀ z, good z →
+    (event : ∀ pre w post, rounds (j+(j+h)) d = pre ++ w::post →
+      w.length = j+(j+h) → ∀ z, good z → z = post.foldr act x →
       decode (act w z) = jobs.event j h (value w) (decode z)) :
     let a := j+(j+h)
     decode ((rounds a d).foldr act x) = (jobs.eval h d e,jobs.empty) := by
   intro a
   have lengths : ∀ w ∈ rounds a d, w.length = a := by
-    clear fits
+    clear fits event
     induction d with
     | zero => simp [rounds]
     | succ d ih =>
       intro w hw
       rw [rounds,List.mem_append] at hw
       exact hw.elim (ih w) (fun h => by simpa using width h)
-  have transfer (ws : List Word) (lengths : ∀ w ∈ ws, w.length = a) :
+  have transfer (ws : List Word) (lengths : ∀ w ∈ ws, w.length = a)
+      (pre : List Word) (eq : rounds a d = pre ++ ws) :
       good (ws.foldr act x) ∧ decode (ws.foldr act x) =
         ws.foldr (fun w => jobs.event j h (value w)) (decode x) := by
-    induction ws with
+    induction ws generalizing pre with
     | nil => exact ⟨hx,rfl⟩
     | cons w ws ih =>
-      obtain ⟨ok,eq⟩ := ih (fun v hv => lengths v (List.mem_cons_of_mem _ hv))
+      obtain ⟨ok,same⟩ := ih (fun v hv => lengths v (List.mem_cons_of_mem _ hv))
+        (pre ++ [w]) (by simpa only [List.append_assoc,List.singleton_append] using eq)
       have len := lengths w List.mem_cons_self
       refine ⟨(service.call w len _ ok).1,?_⟩
-      rw [List.foldr_cons,event w len _ ok,eq,List.foldr_cons]
-  rw [(transfer _ lengths).2,initial]
+      rw [List.foldr_cons,event pre w ws eq len _ ok rfl,same,List.foldr_cons]
+  rw [(transfer _ lengths [] rfl).2,initial]
   exact jobs.passes j h d e fits
 
 end Process
