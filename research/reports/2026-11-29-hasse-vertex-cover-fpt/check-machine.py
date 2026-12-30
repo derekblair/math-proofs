@@ -525,7 +525,12 @@ def declarations(code):
         elif stack and line == "end " + stack[-1]:
             stack.pop()
         elif match := DECL.match(line):
+            if match[1] in ("theorem", "lemma") and not re.match(r"(?:[\s:({\[]|$)", line[match.end():]):
+                raise ValueError(f"unsupported proof name {line}")
             yield ".".join([*stack, match[2]]), match[1] in ("theorem", "lemma")
+        elif re.search(r"\b(theorem|lemma)\b", line) and not re.match(
+                r"(?:@\[[^]]*\]\s*)?private (?:theorem|lemma) ", line):
+            raise ValueError(f"unrecognized proof declaration {line}")
     if stack:
         raise ValueError(f"unclosed namespaces {stack}")
 
@@ -591,11 +596,12 @@ def plan():
             if file.stem in paths:
                 raise ValueError(f"duplicate module {file.stem}")
             paths[file.stem] = file
-    graph, inventory = {}, {}
+    graph, inventory, local = {}, {}, set()
     for name, path in paths.items():
         code = source(path)
         graph[name] = imports(code)
         inventory[name] = list(declarations(code))
+        local.update(public_requests(code, inventory[name]))
     audit = source(AUDIT)
     checks = [source(driver) for driver in (CHECKS, HALT)]
     seen = dependency_closure(graph, imports(audit))
@@ -609,7 +615,7 @@ def plan():
         raise ValueError(f"unaudited headline roots {missing}")
     requests = re.findall(r"^#print axioms (\S+)", audit, re.M)
     proofs = check_inventory(inventory, requests)
-    if missing := (COST_PROOFS | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
+    if missing := (local | COST_PROOFS | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
         raise ValueError(f"missing axiom requests for {sorted(missing)}")
     order = compile_order(graph)
     print(f"Static checks passed for {len(order)} report modules and three drivers. "
@@ -626,30 +632,48 @@ def axiom_rows(output):
         output)
 
 
+def public_requests(code, entries):
+    """Resolve local public requests to the same names as the combined audit."""
+    for req in re.findall(r"^\s*#print axioms (\S+)", code, re.M):
+        matches = [n for n, _ in entries if n == req or n.endswith("."+req)]
+        if len(matches) == 1:
+            yield matches[0]
+        elif matches or not re.search(r"^private (?:theorem|lemma) "+re.escape(req)+r"\s", code, re.M):
+            raise ValueError(f"unresolved or ambiguous local request {req}")
+
+
+def check_module_log(path, output):
+    """Match exactly the local requests, including short names of private proofs."""
+    module = path.stem
+    requests = re.findall(r"^\s*#print axioms (\S+)", source(path), re.M)
+    rows = axiom_rows(output)
+    if len(requests) != len(set(requests)):
+        raise ValueError(f"{module}: duplicate requests")
+    # A short request inside a namespace can be printed fully qualified.
+    # Require an unambiguous match, and still check the exact full names
+    # and dependencies with the same parser as the combined driver.
+    full = []
+    for req in requests:
+        matches = [name for name, _ in rows if name == req or name.endswith("." + req)]
+        if len(matches) != 1:
+            raise ValueError(f"{module}: expected one report for {req}, got {matches}")
+        full.append(matches[0])
+    if len(full) != len(set(full)):
+        raise ValueError(f"{module}: multiple requests matched the same report")
+    check_named_axioms(output, full)
+    return rows
+
+
 def check_scoped_logs(work, modules):
     """Match local #print names inside each module's own compilation log."""
     if len(modules) != 40 or len(set(modules)) != len(modules):
         raise ValueError("expected 40 distinct scoped modules")
     total = independent = 0
     for module in modules:
-        code = source(REPORT / f"{module}.lean")
-        requests = re.findall(r"^#print axioms (\S+)", code, re.M)
         output = (work / f"{module}.log").read_text(encoding="utf-8")
-        rows = axiom_rows(output)
-        if not requests or len(requests) != len(set(requests)):
-            raise ValueError(f"{module}: missing or duplicate requests")
-        # A short request inside a namespace can be printed fully qualified.
-        # Require an unambiguous match, and still check the exact full names
-        # and dependencies with the same parser as the combined driver.
-        full = []
-        for req in requests:
-            matches = [name for name, _ in rows if name == req or name.endswith("." + req)]
-            if len(matches) != 1:
-                raise ValueError(f"{module}: expected one report for {req}, got {matches}")
-            full.append(matches[0])
-        if len(full) != len(set(full)):
-            raise ValueError(f"{module}: multiple requests matched the same report")
-        check_named_axioms(output, full)
+        rows = check_module_log(REPORT / f"{module}.lean", output)
+        if not rows:
+            raise ValueError(f"{module}: missing requests")
         total += len(rows)
         independent += sum(not deps for _, deps in rows)
     print(f"Scoped check matched {total} reports across {len(modules)} modules "

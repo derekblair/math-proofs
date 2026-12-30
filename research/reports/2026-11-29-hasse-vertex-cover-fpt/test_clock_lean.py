@@ -88,8 +88,9 @@ def one := 1
 end Z
 end X.Y"""
         self.assertEqual(list(clock.declarations(code)), [("X.Y.ok", True), ("X.Y.Z.one", False)])
-        with self.assertRaises(ValueError):
-            list(clock.declarations("namespace X"))
+        for bad in ("namespace X", "theorem strange? : True", "public lemma unsupported"):
+            with self.assertRaises(ValueError):
+                list(clock.declarations(bad))
 
     def test_stage_order(self):
         graph = {"Leaf": [], "Root": ["Leaf"], "Solo": [], "HasseEdgeProof00": ["Root"],

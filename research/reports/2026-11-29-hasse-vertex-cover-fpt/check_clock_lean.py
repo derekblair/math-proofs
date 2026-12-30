@@ -58,7 +58,7 @@ class Scope:
         counts = re.findall(r" (\d+) theorem entries$", output, re.M)
         if len(counts) != 1 or int(counts[0]) < self.minimum:
             raise ValueError("incomplete theorem inventory")
-        DRIVER["check_audit"](output, self.names, {p.stem for p in self.files})
+        return DRIVER["check_audit"](output, self.names, {p.stem for p in self.files})
 
 
 def stage_roots(paths, graph, stage):

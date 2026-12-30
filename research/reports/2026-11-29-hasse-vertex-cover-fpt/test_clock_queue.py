@@ -95,6 +95,57 @@ class QueueTests(TestCase):
             self.build(writer=warning)
         self.assertFalse(any((self.work / "done").iterdir()))
 
+    def test_local_reports(self):
+        path = self.work.parent / "A.lean"
+        path.write_text("-- #print axioms skipped\ntheorem x : True := trivial\n#print axioms x\n")
+        self.state["sources"][path.name] = queue.digest(path)
+        with self.assertRaisesRegex(ValueError, "expected one report"):
+            self.build()
+        answer = "'x' depends on axioms: [propext]\n"
+        def valid(*args):
+            self.produce(*args)
+            if self.calls[-1] == "A":
+                (args[2] / "lean.log").write_text(answer)
+        chain = self.build(True, valid)
+        self.assertEqual(self.build(True), chain)
+        check = queue.DRIVER["check_module_log"]
+        for bad in (answer*2, answer.replace("x'", "other'"), answer.replace("propext", "bogus")):
+            with self.assertRaises(ValueError):
+                check(path, bad)
+
+    def test_local_owner_and_private_names(self):
+        path = self.work.parent / "A.lean"
+        path.write_text("namespace N\ndef v := 1\nprivate theorem t : True := trivial\n"
+                        "#print axioms v\n#print axioms t\nend N\n")
+        log = "'N.v' depends on axioms: [propext]\n'_private.A.0.N.t' does not depend on any axioms\n"
+        history = queue.Continuity()
+        self.assertEqual(history.local(path, log), 2)
+        self.assertEqual(history.dependencies, {"N.v": {"propext"}})
+        with self.assertRaisesRegex(ValueError, "wrong local owner"):
+            history.local(path, log.replace("N.v", "Other.v"))
+
+    def test_companion_drift(self):
+        def extra(*args):
+            self.produce(*args)
+            if self.calls[-1] == "Full":
+                log = args[2] / "lean.log"
+                log.write_text(log.read_text().replace("2 eligible, 0 recursive companions",
+                    "1 eligible, 1 recursive companions\nReplay companion A a._unsafe_rec"))
+        with self.assertRaisesRegex(ValueError, "changed recursive companions"):
+            self.build(writer=extra)
+        self.assertFalse((self.work / "done/Full").exists())
+        self.build(True)
+
+    def test_dependency_drift(self):
+        def changed(*args):
+            self.produce(*args)
+            if self.calls[-1] == "Full":
+                log = args[2] / "lean.log"
+                log.write_text(log.read_text().replace("propext", "Quot.sound"))
+        with self.assertRaisesRegex(ValueError, "changed named dependencies"):
+            self.build(writer=changed)
+        self.assertFalse((self.work / "done/Full").exists())
+
     def test_bad_driver(self):
         def change(*args):
             self.produce(*args)

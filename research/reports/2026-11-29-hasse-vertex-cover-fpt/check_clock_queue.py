@@ -89,7 +89,40 @@ def run(command, env, out, fd):
         raise subprocess.CalledProcessError(proc.returncode, command)
 
 
-def receipt(folder, name, chain, command, audit):
+class Continuity:
+    """Repeated audits must agree on previous owners and named dependencies."""
+
+    def __init__(self):
+        self.modules = set()
+        self.companions = set()
+        self.dependencies = {}
+
+    def local(self, path, output):
+        rows = DRIVER["check_module_log"](path, output)
+        if rows:
+            code = DRIVER["source"](path)
+            entries = list(DRIVER["declarations"](code))
+            for name in DRIVER["public_requests"](code, entries):
+                matches = [deps for n, deps in rows if n == name or name.endswith("."+n)]
+                if len(matches) != 1:
+                    raise ValueError(f"wrong local owner for {name}")
+                self.dependencies[name] = {a.strip() for a in matches[0].split(",") if a.strip()}
+        return len(rows)
+
+    def check(self, audit, output):
+        companions = audit.check(output)
+        if {pair for pair in companions if pair[0] in self.modules} != self.companions:
+            raise ValueError("changed recursive companions")
+        dependencies = {name: {a.strip() for a in deps.split(",") if a.strip()}
+                        for name, deps in DRIVER["axiom_rows"](output)}
+        if any(dependencies.get(name) != deps for name, deps in self.dependencies.items()):
+            raise ValueError("changed named dependencies")
+        self.modules = {p.stem for p in audit.files}
+        self.companions = companions
+        self.dependencies = dependencies
+
+
+def receipt(folder, name, chain, command, audit, continuity):
     """Bind each successful step to its ordered predecessors and exact outputs."""
     if folder.is_symlink() or not folder.is_dir():
         raise ValueError(f"invalid receipt directory {folder}")
@@ -103,9 +136,10 @@ def receipt(folder, name, chain, command, audit):
     if re.search(r"warning:|error:|sorryAx|PANIC", output):
         raise ValueError(f"failed log for {name}")
     if audit is None:
+        record["local_reports"] = continuity.local(Path(command[-1]), output)
         record["object"] = DRIVER["object_digest"](folder, name)
     else:
-        audit.check(output)
+        continuity.check(audit, output)
     return encoded(record)
 
 
@@ -137,6 +171,7 @@ def queue(work, stages, state, env, fd, *, resume=False):
     if len(set(names)) != len(names) or set(names[:len(ready)]) != ready:
         raise ValueError("stored receipts are not a contiguous prefix")
     objects = {}
+    continuity = Continuity()
 
     def verify_objects():
         if {p.name for p in search.iterdir()} != {f"{n}.olean" for n in objects}:
@@ -172,7 +207,7 @@ def queue(work, stages, state, env, fd, *, resume=False):
             verify_objects()
             if source.read_text() != audit.source:
                 raise ValueError(f"changed audit source {name}")
-        data = receipt(folder, name, chain, command, audit)
+        data = receipt(folder, name, chain, command, audit, continuity)
         if new:
             (folder / "receipt.json").write_bytes(data)
             folder.rename(dest)

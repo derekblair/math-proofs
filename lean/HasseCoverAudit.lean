@@ -6119,3 +6119,19 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.pairedMatch
 #print axioms HasseCounting.Stack.Minor.Residue.checkBatch
 #print axioms HasseCounting.Stack.Minor.Tails.checkRow
+
+-- Include the public definitions also checked in their own source files.
+#print axioms CoMoMIndexAdapter.localDegreeEquiv
+#print axioms CoMoMLocalSupport.localTerminals
+#print axioms CoMoMSectorIndices.exponentAntidiagonal
+#print axioms CoMoMSectorIndices.sectorIndexEquiv
+#print axioms CoMoMSectorIndices.splitExponent
+#print axioms CoMoMSquareSystem.offsetSlack
+#print axioms ConcreteStarForms.degreeExponentsEquiv
+#print axioms ConcreteStarForms.starPoly
+#print axioms GapTupleCoefficients.splitEquiv
+#print axioms GapWords.firstLetterEquiv
+#print axioms HasseFixedCoreCount.fixedCoreEquiv
+#print axioms HasseFixedCoreCount.fixedCoreListEquiv
+#print axioms HasseFixedCoreCount.fromExtension
+#print axioms TypeWordLabeling.labelingEquiv
