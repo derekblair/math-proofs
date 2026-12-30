@@ -22,8 +22,8 @@ theorem arcs_fit (N : Input n) : arcs N < 2^headWidth n := by
     sum_le_sum fun x _ => Linked.ids_le (keys_spec N x).1
   rw [sum_const,card_univ,Fintype.card_fin,Nat.nsmul_eq_mul] at he
   rw [headWidth,mul_comm 2,pow_mul]
-  exact he.trans_lt (by simpa only [pow_two] using
-    Nat.pow_lt_pow_left (vertex_fit n) (by decide : 2 ≠ 0))
+  apply he.trans_lt
+  simpa only [pow_two] using Nat.pow_lt_pow_left (vertex_fit n) (by decide : 2 ≠ 0)
 
 structure Writer (n : ℕ) where
   dir : Directory n

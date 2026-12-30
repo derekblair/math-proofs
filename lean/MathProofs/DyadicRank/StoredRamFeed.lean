@@ -21,7 +21,7 @@ theorem good_correct {P : Program n p} (w : Rows n p)
     Joint.Good (fun _ => True) (feed b M P w)
       (fun j => entry N w j.1 j.2) (opening b P) (conversion b M+readCost b P) q := by
   intro _ _
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   have hx : (fun j => (convertWeight b q.val M w j).1) = Tape.Words.regs (weights (ZMod q.val) w) :=
     funext fun j => congrArg Prod.fst (convertWeight_spec hq w hw j)
   obtain ⟨hc,he⟩ := run_correct hs hq w h
@@ -36,7 +36,7 @@ theorem good {P : Program n p} (hn : ∀ x, x ∉ N x) (w : Rows n p)
     (hP : @Implements n p q.val ⟨q.property⟩ o N R P) (hs : Tape.Ram.SimpleCode P.code) :
     Joint.Good (fun _ => True) (feed b M P w)
       (fun j => entry N w j.1 j.2) (opening b P) (conversion b M+readCost b P) q := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   exact good_correct w hw q hq (StoredJet.scaled hn hg hP w) hs
 
 end DyadicRank.StoredRam

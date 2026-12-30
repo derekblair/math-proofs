@@ -19,8 +19,10 @@ theorem sparseProfile_spec (A α : ℕ) (o : Order (Fin n)) (N : Input n)
   by_cases hg : pinGate (pinDegrees N) M w = true
   · obtain ⟨he,hc⟩ := runPins_fast A α o N hr hr' hn M w hm hw hp
       (sparsePins (pinDegrees N) M w) old
-    simp only [sparseProfile,sparseBudget,(surveyPins_spec N).1,ite_eq_left hg,
-      (keyPass_spec M w).2.2,he]
+    dsimp only [sparseProfile,sparseBudget]
+    rw [(surveyPins_spec N).1,ite_eq_left hg,ite_eq_left hg]
+    dsimp only
+    rw [(keyPass_spec M w).2.2,he]
     exact ⟨restoreSparse_eq N hw hg,
       Nat.add_le_add (Nat.add_le_add_right (Nat.add_le_add ha (testColumns_le hw)) _) hc⟩
   · simp only [sparseProfile,sparseBudget,(surveyPins_spec N).1,ite_eq_right hg]

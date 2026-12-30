@@ -69,13 +69,16 @@ theorem lit (U : Pool I) (z : ℤ) (h : z = 0 ∨ z = 1 ∨ z = -1) :
   ⟨.lit z,{.lit z},h,fun _ => rfl,by simp [keys],by simp⟩
 
 theorem zero (U : Pool I) : Can U 1 (0 : Scalar I K) := by
+  change Can U 1 (fun _ : I → K => (0 : K))
   simpa using (lit (K := K) U 0 (Or.inl rfl))
 
 theorem one (U : Pool I) : Can U 1 (1 : Scalar I K) := by
+  change Can U 1 (fun _ : I → K => (1 : K))
   simpa using (lit (K := K) U 1 (Or.inr (Or.inl rfl)))
 
 theorem Can.sub (hf : Can U a f) (hg : Can U b g) : Can U (a+(1+b+1)+1) (f-g) := by
   have h : Can U 1 (-1 : Scalar I K) := by
+    change Can U 1 (fun _ : I → K => (-1 : K))
     simpa using (lit (K := K) U (-1) (Or.inr (Or.inr rfl)))
   simpa only [neg_one_mul,sub_eq_add_neg] using hf.add (h.mul hg)
 

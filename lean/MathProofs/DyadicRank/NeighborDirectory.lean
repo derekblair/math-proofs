@@ -22,9 +22,9 @@ theorem bounds_set {a : Directory n} (ha : a.size = n) (x y : Fin n) (v : Span n
   have hx : x.val < a.size := by rw [ha]; exact x.isLt
   by_cases h : y = x
   · subst y
-    simp [bounds,Array.getElem?_setIfInBounds,hx]
+    simp [bounds,hx]
   · have ne : y.val ≠ x.val := fun e => h (Fin.ext e)
-    simp [bounds,Array.getElem?_setIfInBounds,hx,h,ne,Ne.symm ne]
+    simp [bounds,h,Ne.symm ne]
 
 structure Index (n : ℕ) where
   dir : Directory n

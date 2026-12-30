@@ -20,7 +20,9 @@ theorem empty_fold (fixed stride : ℕ) (x : Fin n) (ys : List (Fin n)) (w : Bui
   | nil => rfl
   | cons y ys ih =>
     rw [List.foldl_cons,ih,offer]
-    by_cases h : x ≠ y <;> simp only [emptyPair,enough,h,and_true,ite_true,ite_false,List.foldl_cons]
+    by_cases h : x ≠ y
+    · simp only [emptyPair,enough,eq_self,and_true,ite_eq_left h,List.foldl_cons]
+    · simp only [emptyPair,enough,eq_self,and_true,ite_eq_right h]
 
 def process (b : Panel n) (p fixed stride : ℕ) (x : Fin n) (s : Sink n L) :
     Sink n L × ℕ :=
@@ -46,7 +48,10 @@ theorem process_spec (b : Panel n) (p fixed stride : ℕ) (x : Fin n) (s : Sink 
     exact ⟨hs,empty_fold fixed stride x (List.finRange n) s.out,rfl⟩
   obtain ⟨hr,hv,hm⟩ := gather_spec b x (hd hp x) (hs hp)
   obtain ⟨hc,ho,hf⟩ := drain_spec p fixed stride x hr (group_indexed x _).1 s.out
-  simp only [process,batch,stage_eq,payload,candidates,rowFee,ite_eq_right hp]
+  simp only [process,batch,stage_eq,candidates,rowFee,ite_eq_right hp]
+  have he : payload p (group x (events b x)) = images (group x (events b x)) := by
+    funext y; simp [payload,hp]
+  rw [he]
   refine ⟨fun _ => hc,ho,?_⟩
   change rowCost n p (keys b x).length (gather b x s.heads).visits (gather b x s.heads).nodes.size
     (gather b x s.heads).live.size (drain p fixed stride x (gather b x s.heads) s.out).2 = _
