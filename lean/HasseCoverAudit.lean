@@ -555,6 +555,10 @@ import HasseUnitEntry
 import HassePreparedRestart
 import HasseDivisionSite
 import HasseProbeResidual
+import HasseProbeTransfer
+import HasseProbeFields
+import HasseProbeReceipt
+import HasseSampleTwoReceipts
 import HasseFinalCompletion
 import HasseFinalActions
 import HasseFinalLedger
@@ -1101,6 +1105,10 @@ open Lean
     `HassePreparedRestart,
     `HasseDivisionSite,
     `HasseProbeResidual,
+    `HasseProbeTransfer,
+    `HasseProbeFields,
+    `HasseProbeReceipt,
+    `HasseSampleTwoReceipts,
     `HasseFinalCompletion,
     `HasseFinalActions,
     `HasseFinalLedger,
@@ -5591,3 +5599,13 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.prepared_of_flow
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.split_segment
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch.Transition.residual
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.column
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.transfer
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.fields_live
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.Scan.ends
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.Scan.increasing
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.Scan.across
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.Scan.receipt
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.sample_valid
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.Scan.total
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Transfer.comparison

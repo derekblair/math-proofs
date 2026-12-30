@@ -42,7 +42,7 @@ def compare_stop(limit, windows, rows, expected, targets):
     return digest.hexdigest()
 
 
-def recover(path, first, end, lines, save=None):
+def recover(path, first, end, lines, save=None, *, save_base=None):
     if not __debug__:
         raise RuntimeError("enable assertions")
     assert first in BASES and first <= end <= len(LATER)
@@ -86,6 +86,9 @@ def recover(path, first, end, lines, save=None):
         interiors = [runs for _, _, tag, _, runs in remaining if tag.endswith("-interior")]
         print("Distinct", count+delta, "gaps", len(remaining), "interiors", len(interiors),
               "interior runs", sum(interiors), "SHA-256", result, flush=True)
+    if save_base:
+        with save_base.open("xb") as output:
+            output.writelines(line for _, _, _, line, _ in base)
     if save:
         with save.open("xb") as output:
             output.writelines(line for _, _, _, line, _ in kept)
@@ -98,6 +101,8 @@ if __name__ == "__main__":
     parser.add_argument("--end", type=int, required=True, help="equal to --first for recovery alone")
     parser.add_argument("--logs", type=Path, nargs="+", default=[])
     parser.add_argument("--save", type=Path)
+    parser.add_argument("--save-base", type=Path, help="also save the reconstructed starting checkpoint")
     args = parser.parse_args()
     recover(args.stream, args.first, args.end,
-            (line for path in args.logs for line in path.read_text().splitlines()), args.save)
+            (line for path in args.logs for line in path.read_text().splitlines()), args.save,
+            save_base=args.save_base)
