@@ -1,5 +1,6 @@
 import URMPostorderBags
-import URMPostorderFoldDriver
+import URMPostorderRetained
+import URMPostorderShuttleTrace
 
 namespace URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Shape.Fold
 
@@ -11,6 +12,34 @@ treewidth. This includes the case of no records. -/
 theorem width_exact (h : g.Exact G a) : (prepare g).t = Bags.treewidth G := by
   rw [prepare_eq]
   exact Bags.best_width h.simple h.cover
+
+/-- A single reserve for simultaneous copies, independent of the number of
+search trials. Include a comparison at any search prefix, the graph itself,
+both bit machines and the peak field of the same solver receipt. The
+enumerator, parsing and trial workspaces are still outside this reserve. -/
+theorem treewidth_peak (h : g.Exact G a) {r : Reading} {tail : List Bool}
+    (run : driver (g.bits ++ tail) = some (r,tail))
+    {xs : List (Shape (BitVec g.p))} {q : Shape (BitVec g.p)}
+    (sub : xs ⊆ candidates g.edges) (mem : q ∈ candidates g.edges)
+    {j e : ℕ} (job : JobSpace (prepare g) j) (exp : ExpansionSpace (prepare g) e) :
+    let t := Bags.treewidth G
+    let i := (t+13)*g.bits.length
+    let compare := files g.edges.length (xs.foldl (offer g.edges.length) []) q
+    g.bits.length + compare.length + j + e + r.peak ≤
+      2*coldBound t i + 9*i^3 + 15*i^2 + 4*g.bits.length + 3 := by
+  rw [← width_exact h]
+  have small : (sourceBits (prepare g)).length ≤ ((prepare g).t+13)*g.bits.length := by
+    rw [prepare_eq]
+    exact h.linear_size
+  have valid : (prepare g).td.RootValid G (prepare g).t := by
+    simp only [prepare_eq]
+    exact h.optimal.valid
+  have c := files_bound (g := g) sub mem
+  have a₁ := job.bound valid small
+  have a₂ := exp.bound small
+  have a₃ := reading_peak h run
+  dsimp only
+  omega
 
 /-- In addition to the boundary transfers, count a visit to each
 node of each re-parsed tree and allow a full pin scan on each
@@ -61,6 +90,7 @@ theorem treewidth_histogram (h : g.Exact G a)
 end URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Shape.Fold
 
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Shape.Fold.width_exact
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Shape.Fold.treewidth_peak
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Shape.Fold.read_bound
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Shape.Fold.charged
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Post.Binary.Shape.Fold.treewidth_histogram
