@@ -13,7 +13,8 @@ theorem labels_product (v : Role p × Fin n → R) (x y : Fin n) (f : Fin p → 
     (∏ j ∈ Raw.labels (imageOf x y f), v j) =
       v (.inl false,x) * v (.inl true,y) * ∏ i, v (.inr i,f i) := by
   rw [Raw.labels_prod,Fintype.prod_sum_type,Fintype.prod_bool]
-  simp only [imageOf] <;> ring
+  simp only [imageOf]
+  ring
 
 theorem term_jet (N : Fin n → List (Fin n)) (v : Role p × Fin n → R)
     (s : Role p) (a x y : Fin n) (f : Fin p → Fin n) :

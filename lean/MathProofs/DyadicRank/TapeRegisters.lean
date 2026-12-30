@@ -46,7 +46,7 @@ theorem Matches.set [DecidableEq I] [NeZero q] (ha : Matches a x) (hq : q ≤ 2^
   change read (Ram.set a j v.val) i = (Function.update x j v i).val
   by_cases h : i = j
   · subst i
-    simp [read,Ram.set,Array.getElem?_setIfInBounds,ha.address j,
+    simp [read,Ram.set,ha.address j,
       narrow_ok b v.val (v.val_lt.trans_le hq)]
   · have hn : (Fintype.equivFin I i).val ≠ (Fintype.equivFin I j).val :=
       fun he => h ((Fintype.equivFin I).injective (Fin.ext he))

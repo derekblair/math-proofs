@@ -48,7 +48,7 @@ theorem trail_spec {l : Links n} {a b : Ptr n} {xs ys : List (Fin n)}
     obtain ⟨hnot,hn'⟩ := List.nodup_cons.mp hn
     by_cases hnil : xs = []
     · subst xs
-      simp only [List.length_cons,List.length_nil,trail,ite_eq_left rfl]
+      simp only [List.length_cons,List.length_nil,trail,ite_true]
       refine ⟨rfl,?_,fun _ => ?_⟩
       · intro z hz
         exact Function.update_of_ne (fun h => hz (List.mem_cons.mpr (Or.inl h))) _ _

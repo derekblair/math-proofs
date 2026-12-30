@@ -40,7 +40,7 @@ theorem value_inject (x : I → R) (s : Finset V) (p : ℕ) (w : Fin p → V →
   | zero => simp [inject,value,injSum,Function.injective_of_subsingleton]
   | succ p ih =>
     have hs : ∑ a, masked x s (w 0) a = ∑ a ∈ s, value x (w 0 a) := by
-      simp [masked,← sum_filter,filter_mem_eq_inter]
+      simp [masked]
     rw [inj_step,hs]
     simp [inject,value,value_gather,ih,masked_combine,sub_eq_add_neg]
 end

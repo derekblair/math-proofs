@@ -15,7 +15,8 @@ theorem Plan.Sound.mid_eq (h : P.Sound N) (z : Role p × Fin n → R) (x y a : F
   have hm : (P.arc (P.left x) a && P.arc a (P.right y)) = true ↔ a ∈ allowed N x y := by
     rw [Bool.and_eq_true,h.1 x a hx,h.2 y a hy,mem_allowed]
     exact ⟨fun u => ⟨hx,hy,u⟩,fun u => u.2.2⟩
-  simp only [Plan.mid,Plan.key]
+  change (P.arc (P.key x y).1 a && P.arc a (P.key x y).2) = true ↔ a ∈ allowed N x y at hm
+  rw [Plan.mid]
   by_cases ha : a ∈ allowed N x y
   · rw [ite_eq_left (hm.mpr ha),ite_eq_left ha,value]
   · rw [ite_eq_right (mt hm.mp ha),ite_eq_right ha,value,Int.cast_zero]

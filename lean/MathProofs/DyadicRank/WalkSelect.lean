@@ -35,7 +35,7 @@ theorem offer_keys (p : ℕ) (x : Fin n) (f : Fin n → List (Fin n)) (ys : List
   induction ys with
   | nil => rfl
   | cons y ys ih =>
-    by_cases h : x ≠ y ∧ enough p (f y) = true <;> simp [offer,List.filter_cons,h,ih]
+    by_cases h : x ≠ y ∧ enough p (f y) = true <;> simp [offer,h,ih]
 
 theorem offer_images (p : ℕ) (x : Fin n) (f : Fin n → List (Fin n)) (ys : List (Fin n))
     (j : Job n) (hj : j ∈ offer p x f ys) : j.1.1 = x ∧ j.2 = f j.1.2 := by

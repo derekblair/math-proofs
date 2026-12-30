@@ -18,7 +18,7 @@ theorem recover_one (R : I → Finset V) (o : Order I) (i : I) (hi : (R i).Nonem
     have he : table R u * Pivot.rows (binary R) u = (gram R u).det • binary R :=
       (Sparse.factor R o).2.2
     calc
-      _ = (table R u * Pivot.rows (binary R) u) i z := by rw [Matrix.mul_apply] <;> rfl
+      _ = (table R u * Pivot.rows (binary R) u) i z := by rw [Matrix.mul_apply]; rfl
       _ = _ := by rw [he,Matrix.smul_apply,smul_eq_mul]; simp only [binary,of_apply,ite_eq_left hz,mul_one]
   have hex : ∃ k : u, table R u i k ≠ 0 := by
     obtain ⟨z,hz⟩ := hi

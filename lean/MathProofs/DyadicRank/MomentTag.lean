@@ -54,7 +54,7 @@ theorem distinguish (N : V → List V) (s t : Finset V) {x y : V} (hx : x ∈ s)
       x ∈ incoming N s t i ↔ y ∈ incoming N s t i := by
     have he : i ∈ tag N s t ((N x).toFinset ∩ t) ↔ i ∈ tag N s t ((N y).toFinset ∩ t) := by
       rw [h]
-    simp [tag,hi,i.property] at he
+    simp [tag,hi] at he
     simpa [incoming,hx,hy] using he
   ext a
   by_cases ht : a ∈ t
