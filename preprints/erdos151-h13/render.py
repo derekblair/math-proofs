@@ -110,7 +110,7 @@ def page(c, i, text, size, count):
     font(c, SANS, 9, True)
     line(c, LEFT, 39, "MATH PROOFS     /     EXTREMAL GRAPH THEORY", TEAL)
     font(c, MONO, 8.5)
-    line(c, RIGHT, 39, "PR 179    ·    28 DEC 2026", GRAY, 1)
+    line(c, RIGHT, 39, "PR 179    ·    30 DEC 2026", GRAY, 1)
     rule(c, 51)
     y = 90
     for block in text.strip().split("\n\n"):
@@ -164,7 +164,7 @@ def render():
     pdf.set_metadata(cairo.PDF_METADATA_TITLE, "Erdős #151 at H = 13 — K₄-free graphs and a local condition on four-cliques")
     pdf.set_metadata(cairo.PDF_METADATA_AUTHOR, "Math Proofs project")
     for field in (cairo.PDF_METADATA_CREATE_DATE, cairo.PDF_METADATA_MOD_DATE):
-        pdf.set_metadata(field, "2026-12-28T00:00:00Z")
+        pdf.set_metadata(field, "2026-12-30T00:00:00Z")
     for i, text in enumerate(pages, 1):
         for tenth in range(114, 89, -1):
             size = tenth / 10

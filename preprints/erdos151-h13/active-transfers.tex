@@ -10,15 +10,15 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--791}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--797}
 \author{Math Proofs project}
-\date{28 December 2026}
+\date{30 December 2026}
 
 \begin{document}
 \maketitle
 
 \noindent\textbf{Partial result. Lean UNVERIFIED.}
-The new Lean sources await verification. The kernel-checked unconditional
+The complete Lean reduction awaits verification. The kernel-checked unconditional
 range begins at $65$. Proposition 2 gives a written proof from $63$
 using the counting cutoffs. Section 179 removes the order restriction
 using the smaller cutoffs and a graph on $60$ vertices. Sections
@@ -147,6 +147,8 @@ Sections 760--781 raise the floor after a degree-seven deletion
 at 117 edges. With the external exclusions, 73 entries remain
 at 130 and seventeen at 131. Sections 782--791 reduce the former
 count to seventy and test four more branches of the unmarked search.
+Sections 792--797 split the two large row searches and count
+the numbered tables at score $76$.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -1255,8 +1257,7 @@ These are necessary conditions. The short and long tests at
 $126$ through $130$ and the two endpoint tests remain open.
 Proposition 2 is independent of them. Erd\H{o}s \#151 remains open.
 The new Lean sources are UNVERIFIED. The last kernel-checked
-unconditional range begins at $65$. Both updated PDFs await the
-coordinator.
+unconditional range begins at $65$.
 
 \section*{Lowering the two thresholds (Sections 170--171)}
 
@@ -7586,8 +7587,7 @@ three with Sections 192--195.
 \medskip
 \noindent Tranche 79 is partial and Lean is UNVERIFIED.
 Both searches of Section 255 remain external. All four formal
-tests and the general problem remain open. Both PDFs await
-coordinator builds through Section 529.
+tests and the general problem remain open.
 
 \section*{Exact deletion counts at excess seven (Sections 530--531)}
 
@@ -7752,8 +7752,7 @@ Sections 263--264. At $131$ and $132$ edges the counts remain
 $30$ and three, or $28$ and three with Sections 192--195.
 Both searches of Section 255 remain external. Tranche 80 is
 partial and Lean is UNVERIFIED. All four formal tests and the
-general problem remain open. Both PDFs await coordinator builds
-through Section 539.
+general problem remain open.
 
 \section*{A tight profile at 126 edges (Sections 540--541)}
 
@@ -7927,8 +7926,7 @@ with Sections 263--264. At $131$ and $132$ edges the counts
 remain $30$ and three, or $28$ and three with Sections 192--195.
 Both searches of Section 255 remain external. Tranche 81 is
 partial and Lean is UNVERIFIED. All four formal tests and the
-general problem remain open. Both PDFs await coordinator builds
-through Section 553.
+general problem remain open.
 
 \section*{Tight excess six at 126 edges (Sections 554--555)}
 
@@ -8129,8 +8127,7 @@ source or $1371$ with Sections 263--264. The counts at $131,132$
 edges remain $30$ and three, or $28$ and three with Sections
 192--195. Both searches of Section 255 remain external. Tranche
 82 is partial and Lean is UNVERIFIED. All four tests and the
-general problem remain open. Both PDFs await coordinator builds
-through Section 563.
+general problem remain open.
 
 \section*{A pair of vertices of degree six (Sections 564--567)}
 
@@ -8277,8 +8274,7 @@ are $398,386,304,197,91$, totaling $1376$ in source or $1370$
 with Sections 263--264. The endpoint counts are unchanged.
 Both searches of Section 255 remain external. Tranche 83 is
 partial and Lean is UNVERIFIED. All four tests and general
-Erd\H{o}s \#151 remain open. Both PDFs await coordinator
-builds through Section 573.
+Erd\H{o}s \#151 remain open.
 
 \section*{A deletion at 83 edges (Sections 574--575)}
 
@@ -8510,8 +8506,7 @@ combinations in the long test, totaling $1363$ in source
 or $1357$ with Sections 263--264. Both endpoint lists are
 unchanged. The two searches of Section 255 remain external.
 All four formal tests and general Erd\H{o}s \#151 remain open.
-Tranche 84 is partial. Lean is UNVERIFIED. Both PDFs await
-coordinator builds through Section 589.
+Tranche 84 is partial. Lean is UNVERIFIED.
 
 \section*{Forced entries (Sections 590--591)}
 
@@ -9038,8 +9033,7 @@ These are necessary conditions. The endpoint counts are unchanged.
 
 Both searches of Section 255 remain external. All four formal
 tests and general Erd\H{o}s \#151 remain open. Tranche 87 is
-partial. Lean is UNVERIFIED. Both PDFs await coordinator
-rebuilds through Section 631.
+partial. Lean is UNVERIFIED.
 
 \section*{Three independent sixes (Sections 632--633)}
 
@@ -9155,8 +9149,7 @@ totaling $1260$ in source or $1254$ with Sections 263--264.
 These are necessary conditions. The endpoint lists are unchanged.
 Both searches of Section 255 remain external. All four formal
 tests and general Erd\H{o}s \#151 remain open. Tranche 88 is
-partial. Lean is UNVERIFIED. Both PDFs await coordinator
-rebuilds through Section 641.
+partial. Lean is UNVERIFIED.
 
 \section*{The unmarked obstruction (Sections 642--643)}
 
@@ -9326,7 +9319,6 @@ searches and the signature test. The check \texttt{floor127.py}
 reproduces the numerical reduction. Both searches of Section 255
 remain external. All four formal tests and general Erd\H{o}s
 \#151 remain open. Tranche 89 is partial. Lean is UNVERIFIED.
-Both PDFs await coordinator rebuilds through Section 653.
 
 \section*{Two restorations of the same tables (Sections 654--655)}
 
@@ -9643,8 +9635,7 @@ e&\text{In source}&\text{With external exclusions}\\ \hline
 \]
 The result \texttt{bound\_from\_joint\_limits} assumes all
 four tests. They and general Erd\H{o}s \#151 remain open.
-Tranche 90 is partial. Lean is UNVERIFIED. Both PDFs await
-coordinator rebuilds through Section 677.
+Tranche 90 is partial. Lean is UNVERIFIED.
 
 \section*{The last 127-edge case (Sections 678--681)}
 
@@ -9917,7 +9908,6 @@ The theorem \texttt{bound\_from\_floor128} still assumes
 the short test, the sparse long test and the two endpoint
 tests at $131$ and $132$. All four and general Erd\H{o}s
 \#151 remain open. Tranche 91 is partial. Lean is UNVERIFIED.
-Both PDFs await coordinator rebuilds through Section 697.
 
 \section*{Six cuts leaving 66 edges (Sections 698--699)}
 
@@ -10216,8 +10206,7 @@ e&\text{Section 697}&\text{In source}&\text{With external exclusions}\\ \hline
 The theorem \texttt{bound\_from\_floor129} assumes the
 short and long tests at 129--130 edges and the two endpoint
 tests. All four and general Erd\H{o}s \#151 remain open.
-Tranche 92 is partial. Lean is UNVERIFIED. Both PDFs await
-coordinator rebuilds through Section 717.
+Tranche 92 is partial. Lean is UNVERIFIED.
 
 \section*{Two stronger deletions (Sections 718--721)}
 
@@ -10574,7 +10563,6 @@ externally. The sparse long test and the 131-edge test
 remain open even with those computations.
 The theorem \texttt{bound\_from\_floor117} still assumes
 all four tests. Tranche 93 is partial. Lean is UNVERIFIED.
-Both PDFs await coordinator rebuilds through Section 741.
 General Erd\H{o}s \#151 remains open.
 
 \section*{A second gain on mixed pairs (Sections 742--743)}
@@ -10790,8 +10778,7 @@ e&\text{In source}&\text{With external exclusions}\\ \hline
 \]
 The short test and the 132-edge endpoint are excluded externally.
 All four formal tests and general Erd\H{o}s \#151 remain open.
-Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await
-coordinator rebuilds.
+Tranche 94 is partial. Lean is UNVERIFIED.
 
 \section*{Minimum scores and eight rows (Sections 754--755)}
 
@@ -10913,8 +10900,7 @@ The alternative theorem \texttt{bound\_from\_copy67} assumes
 \texttt{Copy67} to replace the sparse test by the marked test
 at $130$. The unmarked test remains open in Lean, as do the four
 formal tests in Section 753 and general Erd\H{o}s \#151.
-Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await
-coordinator rebuilds through Section 759.
+Tranche 94 is partial. Lean is UNVERIFIED.
 
 \section*{Seven shortened rows (Sections 760--761)}
 
@@ -11207,8 +11193,7 @@ $73$. At $131$ there are $22$ entries in source and seventeen
 after external exclusions. The short test and the long tests at
 $129$ and $132$ are excluded externally. The four formal tests of
 Section 753, the copy hypothesis and general Erd\H{o}s \#151 remain
-open. Tranche 95 is partial. Lean is UNVERIFIED. Both PDFs await
-coordinator rebuilds through Section 781.
+open. Tranche 95 is partial. Lean is UNVERIFIED.
 
 \section*{Five sixes without marks (Sections 782--784)}
 
@@ -11328,5 +11313,91 @@ has external evidence and the second remains open. At $131$
 there are $22$ profiles in source and seventeen after external
 exclusions. The four original tests, the copy hypotheses and
 general Erd\H{o}s \#151 remain open in Lean. Tranche 96 is
-partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+partial. Lean is UNVERIFIED.
+
+\section*{First-row intervals (Sections 792--793)}
+
+Return to Section 154. For an input of order $q$ and size $c$,
+the following choices of total order $n$, number of rows $d$
+and upper budget $t$ concern the cap-seven edge floors.
+\[
+\begin{array}{c|c|rr}
+ n & (q,c) & d & t \\ \hline
+25 &(19,38)&5&21\\
+25 &(20,45)&4&15\\
+27 &(20,45)&6&31\\
+28 &(20,45)&7&40
+\end{array}
+\]
+An independent set of size $j$ may miss at most $7-j$ rows.
+In particular the sets of independent sixes missed by any two
+rows are disjoint. Order rows by charge and then numerical mask.
+For $d'$ remaining choices the first charge times $d'$ cannot
+exceed the remaining budget.
+
+Use the $417$ and $479$ tables at $19/38$ and $20/45$, respectively.
+Divide the first choice into consecutive half-open intervals,
+starting at zero and leaving the last interval unbounded above.
+For the next choice use the entire compatible pool, including the
+first row itself whenever its signature permits repetition.
+Count each compatibility filter at the width of the current pool
+and record how many lists reach the final tests. These counts guide
+the partition. The formal argument uses only the interval decisions,
+their adjacent endpoints and coverage of the two extremes. With the
+reductions below there are $6175$ intervals for $19/38$ and
+$2728$ for $20/45$.
+
+\section*{Six enlarged rows (Sections 794--795)}
+
+Maximal independent rows in the enlarged test have charge zero,
+even when their size is five. Deleting the first of seven such
+rows relaxes the compatibility filter on the remaining six.
+Every miss count weakly decreases, and order is preserved. Thus
+a failed six-row search excludes seven at any budget. This
+applies to $475$ tables at $20/45$. For indices $99,212,220,221$
+from zero, test six actual rows at budget $31$ and seven enlarged
+rows separately.
+
+Among the $475$ tables, eight have a maximal row $R$ meeting
+every independent six. If it is selected, each independent five
+missed by $R$ can miss at most one of the five other rows.
+Give each maximal row a bit for each set it misses among
+these fives and all independent sixes. Include $R$ in the pool.
+All resulting signatures are nonzero and no five are pairwise
+disjoint. Thus $R$ is impossible. In order of the indices
+$272,274,290,315,323,328,330,447$, the excluded masks are
+$63,63,783,2079,1055,2079,1055,63$.
+
+\section*{The two minima at score 76 (Sections 796--797)}
+
+Use the equality search of Section 786. The rows have total size
+$30$ at $18/32$ and $25$ at $19/38$. Count lists with the deleted
+root attaining the minimum before renumbering.
+\[
+\begin{array}{c|r|rr|r}
+(q,c)&\text{Inputs}&\text{Lists}&\text{At minimum}&\text{Tables}\\ \hline
+(18,32)&382&6012541&5642541&2739662\\
+(19,38)&417&5051705&4824662&3172796
+\end{array}
+\]
+The minimizing vertex is unique in $1479556$ and $1850108$
+tables respectively. Retain only the tables with minima at
+different degrees. Here the only possible degrees are five and
+six by Section 764. The retained sequences coincide, each with
+$982158$ terms. The union has $4930300$ distinct numbered tables.
+None of the six branches of Sections 765--787 has this minimum.
+
+Repeat the outer stage on two consecutive ranges of inputs in
+numerical order, with all earlier stages unchanged. The entries
+below count output tables in the two ranges and in their intersection.
+\[
+\begin{array}{c|rrr}
+(q,c)&\text{First 128}&\text{Rest}&\text{In both}\\ \hline
+(18,32)&1716595&1217029&193962\\
+(19,38)&1814569&1623778&265551
+\end{array}
+\]
+The list counts add before coalescing. Merging in numerical order
+and coalescing only equal tables gives the original sequences
+byte for byte. This also recovers the indices of the spoke tests.
 \end{document}

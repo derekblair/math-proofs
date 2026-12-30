@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free and H(n) = 13, then τ(G) ≤ n − 13.
 
-The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The new Lean source is UNVERIFIED. Sections 188–195 and 216–791 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
+The last kernel-checked range begins at 65. The written proof removes the order restriction in §179. Sections 184–187 and 196–213 extend the bound to other hosts. In particular, two vertices incident to at most six edges in triangles suffice in each undetermined four-clique. The complete Lean reduction is UNVERIFIED. Sections 188–195 and 216–797 narrow the separate tests of §169. External computations exclude the short rows and the long tests at 129 and 132 edges. All four formal tests and the general problem remain open.
 
 ### 1   From a free set to a transversal
 
@@ -3807,7 +3807,7 @@ Choose a deficient neighbor for each blank as in §308. Since R = 0 each choice 
 
 ### 349   Five fewer combinations
 
-The long test retains 413, 404, 317, 206 and 96 combinations at 126–130 edges, totaling 1,436 or 1,429 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. Endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+The long test retains 413, 404, 317, 206 and 96 combinations at 126–130 edges, totaling 1,436 or 1,429 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. Endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -3891,7 +3891,7 @@ The blanks r and s are nonadjacent. They cannot both miss the same smaller group
 
 At seven blanks and nineteen private vertices the removed incidence counts are 41 at 126 edges, 40 through 42 at 127 and at 128, and 40 and 41 at 129. None remained at 130.
 
-The long test retains 412, 401, 314, 204 and 96 combinations, totaling 1,427 or 1,420 with §§263–264. These are necessary conditions only. The endpoint counts are unchanged. Both short searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+The long test retains 412, 401, 314, 204 and 96 combinations, totaling 1,427 or 1,420 with §§263–264. These are necessary conditions only. The endpoint counts are unchanged. Both short searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -3997,7 +3997,7 @@ Recall l = M + Σ j, summing over doubles. At five blanks one double gives l ≤
 
 ### 367   Four fewer combinations
 
-The long test retains 410, 399, 314, 204 and 96 combinations at 126 through 130 edges, totaling 1,423 or 1,416 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. The endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+The long test retains 410, 399, 314, 204 and 96 combinations at 126 through 130 edges, totaling 1,423 or 1,416 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. The endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -4103,7 +4103,7 @@ All doubles lie in the complement of the label at x. Its intersection with K con
 
 ### 379   Three fewer combinations
 
-At 126 through 130 edges the long test retains 410, 397, 313, 204 and 96 combinations, totaling 1,420 or 1,413 with §§263–264. Eighteen require the path and two isolated edges. Three at 127 edges instead require a double missing T and no isolated edge in T. These conditions are necessary only. Endpoint counts are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+At 126 through 130 edges the long test retains 410, 397, 313, 204 and 96 combinations, totaling 1,420 or 1,413 with §§263–264. Eighteen require the path and two isolated edges. Three at 127 edges instead require a double missing T and no isolated edge in T. These conditions are necessary only. Endpoint counts are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -4177,7 +4177,7 @@ Write K as P together with a, and let X = {a,b}. Now reverse the orientation and
 
 ### 387   Two fewer combinations
 
-At 127 edges §385 excludes (7,16,45) and (8,15,44). Only (6,17,46) remains in §380. The long counts are 410, 395, 313, 204 and 96 at 126 through 130 edges, totaling 1,418 or 1,411 with §§263–264. These are necessary conditions only. Both searches of §255 remain external and the endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+At 127 edges §385 excludes (7,16,45) and (8,15,44). Only (6,17,46) remains in §380. The long counts are 410, 395, 313, 204 and 96 at 126 through 130 edges, totaling 1,418 or 1,411 with §§263–264. These are necessary conditions only. Both searches of §255 remain external and the endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -4259,7 +4259,7 @@ Equality forces all four doubles to be covered, q(c) = 0 and M = 8 by §§390–
 
 ### 395   Three further exclusions
 
-Section 389 removes one combination at 128 edges. Sections 390–394 remove (5,22,39) at 129 and 130 edges. The counts from 126 through 130 edges are 410, 395, 312, 203 and 95, totaling 1,415 or 1,408 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+Section 389 removes one combination at 128 edges. Sections 390–394 remove (5,22,39) at 129 and 130 edges. The counts from 126 through 130 edges are 410, 395, 312, 203 and 95, totaling 1,415 or 1,408 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -4515,7 +4515,7 @@ With q = 0 we have M ≤ 6 and w ≤ 24 + 2M ≤ 36. Section 417 forces M = 6 an
 
 The exceptional pair of §278 is impossible. Restoring the two units dropped from §358 now requires w ≥ 38. This excludes (6,21,41) at 127 edges.
 
-Together with §416 the long counts from 126 to 130 edges become 410, 392, 310, 201 and 94. The total is 1,407 in source, or 1,400 with §§263–264. At six blanks and 21 private vertices the list still allows 42 incidences at 127 edges and 41 at 128 or 129 edges. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+Together with §416 the long counts from 126 to 130 edges become 410, 392, 310, 201 and 94. The total is 1,407 in source, or 1,400 with §§263–264. At six blanks and 21 private vertices the list still allows 42 incidences at 127 edges and 41 at 128 or 129 edges. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -4599,7 +4599,7 @@ At E = 0 this forces t ≤ 7. At E = 1 we have M = 0, so t ≤ 6. For 2 ≤ E �
 
 From §419 remove the three combinations with t = 7 and p from 15 to 17 and the four with t = 8 and p from 12 to 15, all at 126 edges and 40 incidences. Only (8,15,40) was already excluded by §§263–264 at this edge count.
 
-For 126 through 130 edges this leaves 403, 392, 310, 201 and 94 combinations in source, totaling 1,400. With §§263–264 the counts are 402, 390, 308, 200 and 94, totaling 1,394. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+For 126 through 130 edges this leaves 403, 392, 310, 201 and 94 combinations in source, totaling 1,400. With §§263–264 the counts are 402, 390, 308, 200 and 94, totaling 1,394. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -4768,7 +4768,7 @@ Section 164 now restores every pair without losing an edge, raising the lower bo
 
 ### 437   Remaining long rows
 
-At forty incidences remove (6,19,40) and (7,14,40) at 126 edges and (5,23,40) at 128 edges. This leaves 401, 392, 309, 201 and 94 combinations at 126 through 130 edges, totaling 1,397 in source. With §§263–264 the total is 1,391. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+At forty incidences remove (6,19,40) and (7,14,40) at 126 edges and (5,23,40) at 128 edges. This leaves 401, 392, 309, 201 and 94 combinations at 126 through 130 edges, totaling 1,397 in source. With §§263–264 the total is 1,391. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -4894,7 +4894,7 @@ Thus at least three contacts go to T. The three full groups require at least 24 
 
 ### 449   Remaining tests
 
-Remove (5,20,39), (5,21,39) and (6,21,42) at 127 edges and (5,21,39) at 128 edges. The long test now lists 401, 389, 308, 201 and 94 combinations at 126 through 130 edges. The total is 1,393 in source or 1,387 with §§263–264. At 128 edges the list still permits (5,20,39) and (6,21,41). These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+Remove (5,20,39), (5,21,39) and (6,21,42) at 127 edges and (5,21,39) at 128 edges. The long test now lists 401, 389, 308, 201 and 94 combinations at 126 through 130 edges. The total is 1,393 in source or 1,387 with §§263–264. At 128 edges the list still permits (5,20,39) and (6,21,41). These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -5072,7 +5072,7 @@ At M = 18 every double has degree at least three within D by deletion. Thus 3a �
 
 ### 467   Remaining tests
 
-Remove (5,20,39) at 128 edges and (6,21,41) at 128 and 129. The counts at 126 through 130 edges are 401, 389, 306, 200 and 94, totaling 1,390 in source or 1,384 with §§263–264. The lists still allow (5,21,39) at 129 and 130, now with degree eight on all 26 blanks and private vertices. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+Remove (5,20,39) at 128 edges and (6,21,41) at 128 and 129. The counts at 126 through 130 edges are 401, 389, 306, 200 and 94, totaling 1,390 in source or 1,384 with §§263–264. The lists still allow (5,21,39) at 129 and 130, now with degree eight on all 26 blanks and private vertices. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -5184,7 +5184,7 @@ Give every vertex beyond the blanks and private vertices two marks. This leaves 
 
 ### 479   Remaining tests
 
-Remove one combination at each of 129 and 130 edges. The lists at 126 through 130 now have 401, 389, 306, 199 and 93 combinations, totaling 1,388 in source or 1,382 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+Remove one combination at each of 129 and 130 edges. The lists at 126 through 130 now have 401, 389, 306, 199 and 93 combinations, totaling 1,388 in source or 1,382 with §§263–264. These are necessary conditions only. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -5292,7 +5292,7 @@ At e = 127 and s = 39, §443 gives t ≤ 4. Since p ≤ 24 and 2t + p ≥ 29 we 
 
 ### 489   The four tests
 
-The counts for 126 through 130 edges are now 401, 388, 306, 199 and 93. The total is 1,387 in source or 1,381 with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+The counts for 126 through 130 edges are now 401, 388, 306, 199 and 93. The total is 1,387 in source or 1,381 with §§263–264. The endpoint lists have 30 and three entries at 131 and 132 edges, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -5480,7 +5480,7 @@ Sections 499 and 505 each remove (5,23,41). Section 501 restricts an inventory w
 | 130 | 93 | 93 |
 | Total | 1,385 | 1,379 |
 
-The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -5620,7 +5620,7 @@ Section 515 removes (5,23,40) at 129 edges. The last column also uses §§263–
 | 130 | 93 | 93 |
 | Total | 1,384 | 1,378 |
 
-The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -5732,7 +5732,7 @@ Five blanks now allow at most 22 private vertices throughout the sparse long tes
 | 130 | 91 | 91 |
 | Total | 1,381 | 1,375 |
 
-The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+The endpoints retain 30 and three entries, or 28 and three with §§192–195. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -5840,7 +5840,7 @@ The check seven_room.py counts three arrangements after fixing the center and th
 | 130 | 91 | 91 |
 | Total | 1,380 | 1,374 |
 
-At 131 and 132 edges the counts remain 30 and three, or 28 and three with §§192–195. Both searches of §255 remain external. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+At 131 and 132 edges the counts remain 30 and three, or 28 and three with §§192–195. Both searches of §255 remain external. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -5980,7 +5980,7 @@ At 126 edges §540 still applies to (7,13,47) and (8,12,46). The long-row counts
 | 130 | 91 | 91 |
 | Total | 1,379 | 1,373 |
 
-At 131 and 132 edges the counts remain 30 and three, or 28 and three with §§192–195. Both searches of §255 remain external. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+At 131 and 132 edges the counts remain 30 and three, or 28 and three with §§192–195. Both searches of §255 remain external. All four tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -6090,7 +6090,7 @@ At 126 edges the long test now excludes s + 2t + p = 74 whenever s + t = 54.
 | 130 | 91 | 91 |
 | Total | 1,377 | 1,371 |
 
-The endpoint counts remain as in §553. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+The endpoint counts remain as in §553. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -6190,7 +6190,7 @@ Write M for the edges from Y to Z. The neighbors of either leaf are independent,
 
 ### 573   Scope of the exclusion
 
-Section 567 removes (6,17,46) at 127 edges. The long counts from 126 through 130 edges are now 398, 386, 304, 197 and 91. They total 1,376 in Lean source and 1,370 with §§263–264. The endpoints are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+Section 567 removes (6,17,46) at 127 edges. The long counts from 126 through 130 edges are now 398, 386, 304, 197 and 91. They total 1,376 in Lean source and 1,370 with §§263–264. The endpoints are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -6351,7 +6351,7 @@ At 128 edges the second family loses its four remaining members, for t from 3 th
 
 ### 589   Scope of the reduction
 
-The long counts from 126 through 130 edges are 398, 377, 300, 197 and 91. The total is 1,363 in source or 1,357 with §§263–264. These are necessary conditions. The endpoints are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator builds.
+The long counts from 126 through 130 edges are 398, 377, 300, 197 and 91. The total is 1,363 in source or 1,357 with §§263–264. These are necessary conditions. The endpoints are unchanged. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -6674,7 +6674,7 @@ The replay walk_limits.py checks the local arithmetic and enumerates the small i
 
 At 126 through 130 edges the long test retains 334, 369, 293, 194 and 91 combinations. These necessary conditions leave 1,281 in source or 1,275 with §§263–264. The endpoint counts remain 30 and three, or 28 and three with §§192–195.
 
-Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 
@@ -6825,7 +6825,7 @@ With p = 73 − 2t − s the exact differences from §617 are
 
 The replay opposite_limits.py checks the small graphs, the label counts and the differences. The long test at 126 through 130 edges retains 328, 369, 293, 194 and 91 combinations, giving 1,275 in source or 1,269 with §§263–264. These are necessary conditions. The endpoint counts are unchanged.
 
-Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Tranche 87 is partial. Lean is UNVERIFIED and both PDFs await coordinator rebuilds.
+Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. Tranche 87 is partial. Lean is UNVERIFIED.
 
 ---
 
@@ -6947,7 +6947,7 @@ Here are the differences from §631, with p = 73 − 2t − s.
 | 6 | 41 to 43 | 20 to 18 descending |
 | 7 | 41, 42 | 18, 17 |
 
-The replay leaf_five.py checks 37,224 multisets of contacts from sevens to sixes. Only two pass the test of fifteen neighbors, and both force the independent set of §640. The long test retains 313, 369, 293, 194 and 91 combinations at 126 through 130 edges, totaling 1,260 or 1,254 with §§263–264. Both searches of §255 remain external. The endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED and both PDFs await coordinator rebuilds.
+The replay leaf_five.py checks 37,224 multisets of contacts from sevens to sixes. Only two pass the test of fifteen neighbors, and both force the independent set of §640. The long test retains 313, 369, 293, 194 and 91 combinations at 126 through 130 edges, totaling 1,260 or 1,254 with §§263–264. Both searches of §255 remain external. The endpoint counts are unchanged. All four formal tests and general Erdős #151 remain open. Lean is UNVERIFIED.
 
 ---
 # A floor independent of the marks
@@ -7091,7 +7091,7 @@ The last column uses §§263–264 through 130 edges and §§192–195 at 131 ed
 
 ### 653   Verification scope
 
-The replay cut74.py uses replay74.cpp for the two searches and the signature test. The check floor127.py reproduces the arithmetic and the change in the parameter sets. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at 65. Tranche 89 is partial. Lean is UNVERIFIED and both PDFs await coordinator rebuilds.
+The replay cut74.py uses replay74.cpp for the two searches and the signature test. The check floor127.py reproduces the arithmetic and the change in the parameter sets. Both searches of §255 remain external. All four formal tests and general Erdős #151 remain open. The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at 65. Tranche 89 is partial. Lean is UNVERIFIED.
 
 ---
 # Two uses of the same deletion
@@ -7364,7 +7364,7 @@ The sparse long test loses 152 combinations at 127 edges and three, six and six 
 
 ### 677   Verification scope
 
-The theorem bound_from_joint_limits assumes the short test, the sparse long test and the two endpoint tests. All four and general Erdős #151 remain open. The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at 65. Tranche 90 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+The theorem bound_from_joint_limits assumes the short test, the sparse long test and the two endpoint tests. All four and general Erdős #151 remain open. The last kernel-checked unconditional range for K₄-free graphs at H(n) = 13 begins at 65. Tranche 90 is partial. Lean is UNVERIFIED.
 
 ---
 # A floor without marks
@@ -7587,7 +7587,7 @@ The last column also uses §§263–264 and 672–674. These counts describe nec
 | 131 | 24 | 22 |
 | 132 | 1 | 1 |
 
-The result bound_from_floor128 assumes the short test, the sparse long test and both endpoint tests. All four and general Erdős #151 remain open. Tranche 91 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+The result bound_from_floor128 assumes the short test, the sparse long test and both endpoint tests. All four and general Erdős #151 remain open. Tranche 91 is partial. Lean is UNVERIFIED.
 
 ---
 # Six cuts at 128 edges
@@ -7854,7 +7854,7 @@ The last column includes §§263–264 and 672–674. As in §697, the entries c
 | 131 | 24 | 22 |
 | 132 | 1 | 1 |
 
-The result bound_from_floor129 assumes the short and long tests at 129–130 edges and both endpoint tests. All four and general Erdős #151 remain open. Tranche 92 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+The result bound_from_floor129 assumes the short and long tests at 129–130 edges and both endpoint tests. All four and general Erdős #151 remain open. Tranche 92 is partial. Lean is UNVERIFIED.
 
 ---
 # One fewer row at 75 edges
@@ -8110,7 +8110,7 @@ Add the two lower bounds of seven from §740 to §737. The last integer certific
 | 131 | 24 | 22 |
 | 132 | 1 | 0 |
 
-All four tests in bound_from_floor117 remain formal hypotheses. External checks exclude the short test and 132. The long tests at 129–130 and 131 and general Erdős #151 remain open. Tranche 93 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+All four tests in bound_from_floor117 remain formal hypotheses. External checks exclude the short test and 132. The long tests at 129–130 and 131 and general Erdős #151 remain open. Tranche 93 is partial. Lean is UNVERIFIED.
 
 ---
 # A second gain on a mixed pair
@@ -8254,7 +8254,7 @@ The new reduction bound_from_sparse94 still assumes the short test, the sparse l
 | 131 | 22 | 20 |
 | 132 | 1 | 0 |
 
-The short test and 132 are excluded externally. All four formal tests and general Erdős #151 remain open. Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+The short test and 132 are excluded externally. All four formal tests and general Erdős #151 remain open. Tranche 94 is partial. Lean is UNVERIFIED.
 
 ---
 # Extending a 67-edge cut
@@ -8331,7 +8331,7 @@ Outside a spanning copy, each deletion at degree eight now leaves at least 68 ed
 | 131 | 22 | 20 |
 | 132 | 1 | 0 |
 
-The alternative bound_from_copy67 assumes the unmarked copy test to reduce the sparse test to 130. This hypothesis and the four tests of §753 remain open in Lean. General Erdős #151 remains open. Tranche 94 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+The alternative bound_from_copy67 assumes the unmarked copy test to reduce the sparse test to 130. This hypothesis and the four tests of §753 remain open in Lean. General Erdős #151 remains open. Tranche 94 is partial. Lean is UNVERIFIED.
 
 ---
 # Seven rows at equality
@@ -8583,7 +8583,7 @@ Count z once on Z. Each excess mark adds at most eight. For a triple its positiv
 
 The alternative theorem bound_from_sparse95 assumes the unmarked copy test of §758. The 130-edge list then drops from 78 to 73. The 131-edge list has 22 entries in source and seventeen after the external tests. The short test and the 129- and 132-edge long tests are excluded externally.
 
-All four formal tests of §753, the copy hypothesis and general Erdős #151 remain open. Tranche 95 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+All four formal tests of §753, the copy hypothesis and general Erdős #151 remain open. Tranche 95 is partial. Lean is UNVERIFIED.
 
 ---
 # Five vertices of degree six
@@ -8693,7 +8693,76 @@ Outside the first list the minimum score is at least 76. Call a score low if it 
 
 Under §758 the theorem bound_from_sparse96 retains 70 marked profiles at 130. The alternative bound_from_windows96 replaces this marked test by the two unmarked tests of §790, using §762. The first has external evidence. The second is open. At 131 there are still 22 profiles in source and seventeen after external exclusions.
 
-All four original tests, the copy hypotheses and general Erdős #151 remain open in Lean. Tranche 96 is partial. Lean is UNVERIFIED. Both PDFs await coordinator rebuilds.
+All four original tests, the copy hypotheses and general Erdős #151 remain open in Lean. Tranche 96 is partial. Lean is UNVERIFIED.
+
+---
+# Partitions of the row search
+
+## Two large inputs of the earlier edge bounds
+
+### 792   Charging the shortest row first
+
+Return to the cap-seven exclusions of §154. The 19/38 input family also occurs in §790. Here the budget is smaller by four. We must rule out the following restorations with an upper bound t on the sum of the row sizes.
+
+| Order | Input | Rows | Budget t |
+| 25 | 19/38 | 5 | 21 |
+| 25 | 20/45 | 4 | 15 |
+| 27 | 20/45 | 6 | 31 |
+| 28 | 20/45 | 7 | 40 |
+
+For each independent six in the input, at most one row can miss it. Give a row one bit for each six it misses. A later row must have disjoint bits, and the rows must be nondecreasing by charge and then mask. If d rows remain, the first charge cannot exceed the remaining budget divided by d. At the end an independent set of size j may miss at most 7 − j rows.
+
+### 793   Dividing only the first choice
+
+There are 417 tables at 19/38 and 479 at 20/45. For each decision partition the numerical masks of the first row into consecutive intervals, including the lower endpoint and excluding the upper one. The last interval has no upper bound. Filter the full pool for compatibility with the first row. Restricting this pool to the first interval could incorrectly exclude a second row.
+
+For scheduling, charge one comparison for every entry of the current pool at each permitted choice. This counts even the last filter. The partition also accounts for the number of lists reaching the final test. The proof joins adjacent intervals and checks both extremes. Its validity is independent of the work estimates. This gives 6,175 intervals at 19/38 and 2,728 at 20/45 with the savings of §§794–795.
+
+---
+# Dropping one enlarged row
+
+## A shorter test and eight exceptional masks
+
+### 794   Moving from six to seven
+
+In the enlarged search take maximal independent rows and give them charge zero. Some maximal rows have only five entries. Each independent set misses at most as many rows after the first row is dropped as it did before. The remaining rows are still ordered, and removing the first compatibility restriction only enlarges the pool.
+
+Thus failure for six enlarged rows excludes seven at every budget. On 475 of the 479 tables at 20/45 the six-row enlarged search fails. On the other four, numbered 99, 212, 220 and 221 from zero, use the six-row test at budget 31 and a separate enlarged test for seven.
+
+### 795   A row meeting all the sixes
+
+On eight of the 475 tables a maximal row R meets every independent six. Its empty signature admits repetitions in the pair test. If R is chosen, remove one occurrence. Each independent five disjoint from R may now miss at most one of the remaining five rows. The same holds for every independent six.
+
+Give each maximal row a bit for each set it misses in this combined test. On these eight tables all the new signatures are nonzero and no five are pairwise disjoint. Include R itself among the possible remaining rows when checking this. R can therefore be omitted from the six-row search.
+
+The tables are 272, 274, 290, 315, 323, 328, 330 and 447. Their excluded masks in order are 63, 63, 783, 2079, 1055, 2079, 1055 and 63. Neither this omission nor the implication of §794 applies to the four full searches at budget 31.
+
+---
+# The two branches at score 76
+
+## Counting distinct tables before testing the spokes
+
+### 796   A shared set of minima
+
+Use the full equality search of §786, now at 18/32 and 19/38. The respective row totals are 68 − 32 − 6 = 30 and 68 − 38 − 5 = 25. The first number in the third column counts lists whose deleted root attains the minimum.
+
+| Order | Inputs | Lists at minimum | Tables |
+| 18/32 | 382 | 5,642,541 of 6,012,541 | 2,739,662 |
+| 19/38 | 417 | 4,824,662 of 5,051,705 | 3,172,796 |
+
+On 1,479,556 and 1,850,108 tables respectively the minimum occurs at just one vertex. To count the intersection, keep a table if at least two different degrees attain its minimum. Only degrees five and six are possible here, by §764. The two resulting sequences agree entry by entry, with 982,158 terms each.
+
+The union therefore contains 4,930,300 distinct numbered tables. The other six branches tested in §§765–787 have minimum scores different from 76.
+
+### 797   Recovering the order from ranges
+
+Order the inputs numerically by their adjacency masks. Repeat the outer stage separately for the first 128 and for the rest. Merge the two sorted outputs, coalescing identical tables. Earlier stages are complete in both runs.
+
+| Order | First 128 | Remaining inputs | In both |
+| 18/32 | 1,716,595 | 1,217,029 | 193,962 |
+| 19/38 | 1,814,569 | 1,623,778 | 265,551 |
+
+The numbers count distinct output tables in each part. The list counts add before coalescing. Each merged stream agrees with §796 byte for byte, including the order used for the indices of the eight-row search.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
