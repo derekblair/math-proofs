@@ -20,7 +20,8 @@ private theorem single (P : Program K L) (f : Watch K L A)
   | some i =>
     refine ⟨?_, rfl⟩
     change some (Turing.TM2.stepAux (compile (P i)) none (store cells)) = _
-    rw [compile_exact, issue_eq] <;> rfl
+    rw [compile_exact, issue_eq]
+    rfl
 
 theorem scan_step (tr : Trace P pc (store v) none t n) {k : ℕ} (lt : k < n)
     (f : Watch K L A) (a : A) :

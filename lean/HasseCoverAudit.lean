@@ -577,6 +577,8 @@ import HasseDispatchFilter
 import HasseDispatchReconstruct
 import HasseDispatchEnds
 import HasseDispatchHalt
+import HasseDispatchPaired
+import HasseDispatchLater
 import HasseGapFrontier
 import HasseProbePrefix
 import HasseFinalCompletion
@@ -1147,6 +1149,8 @@ open Lean
     `HasseDispatchReconstruct,
     `HasseDispatchEnds,
     `HasseDispatchHalt,
+    `HasseDispatchPaired,
+    `HasseDispatchLater,
     `HasseGapFrontier,
     `HasseProbePrefix,
     `HasseFinalCompletion,
@@ -5717,3 +5721,16 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.continuous
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.single_steps
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Sweep.resume
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.code_eq
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.placement
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.grid_exit
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.tail
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.trace
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.output
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.threshold
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.execution
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.sample_six
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.later_counts
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.probe_iff
+#print axioms HasseCounting.Stack.SampleSweep.EmptyPaired.continuous
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.sample_seven

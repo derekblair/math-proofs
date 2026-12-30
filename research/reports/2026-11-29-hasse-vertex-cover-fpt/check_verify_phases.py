@@ -2571,6 +2571,12 @@ class ReceiptTests(TestCase):
         self.assertIn("HasseDispatchBatch", owners)
         self.assertIn("HasseDispatchGrid", owners)
         self.assertIn("HasseDispatchLocal", owners)
+        for stage in ["Placement", "Ends", "Filter", "Reconstruct", "Halt", "Later"]:
+            self.assertIn("HasseDispatch"+stage, owners)
+        for proof in ["grid_exit", "records_ready", "finish_table", "empty_trace", "budget",
+                      "continuous", "single_steps", "resume"]:
+            self.assertIn(lean.DIV+"Dispatch.Sweep."+proof, requests)
+        self.assertIn(lean.DIV+"Dispatch.later_counts", requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.local_position", requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.delivered", requests)
         self.assertIn(lean.DIV+"Dispatch.Sweep.through_halt", requests)
@@ -2593,6 +2599,32 @@ class ReceiptTests(TestCase):
                         [*rows[:-1], rows[-1]+"1"], ["error: bad proof", *rows]):
                 with self.assertRaises(ValueError):
                     lean.check("\n".join(clocks+bad), owners, requests)
+
+    def test_paired_executable(self):
+        import check_paired_executable as paired
+        code, names = paired.driver()
+        self.assertEqual(re.findall(r"^#print axioms (\S+)", code, re.M), names)
+        self.assertIn(paired.SWEEP+".EmptyPaired.execution", names)
+        self.assertIn(paired.SWEEP+".EmptyPaired.placement", names)
+        self.assertIn(paired.SWEEP+".EmptyPaired.output", names)
+        self.assertIn(paired.SWEEP+".EmptyPaired.probe_iff", names)
+        self.assertIn(paired.SWEEP+".EmptyPaired.continuous", names)
+        self.assertNotIn("import HassePairedController", code)
+        self.assertNotIn("import HasseInterpolationSite", code)
+        for name in ("pairedRecursive", "pairedSample", "pairedCode", "pairedSite", "pairedMachine"):
+            self.assertEqual(code.count("def "+name+" :"), 1)
+        path = paired.REPORT / "HassePairedController.lean"
+        for selection in [["pairedCode", "missing"], ["pairedCode", "pairedCode"]]:
+            with self.assertRaises(ValueError):
+                paired.pick(path, selection)
+        # Synthetic axiom reports for the checker only.
+        rows = [f"'{n}' depends on axioms: [propext]" for n in names]
+        with redirect_stdout(StringIO()):
+            paired.check("\n".join(rows), names)
+            for bad in (rows[1:], rows + rows[:1], rows + ["error: failed"],
+                        [rows[0].replace("propext", "bogus"), *rows[1:]]):
+                with self.assertRaises(ValueError):
+                    paired.check("\n".join(bad), names)
 
     def test_probe_checkpoint(self):
         from check_probe_checkpoint import compare_stop, recover, without_final

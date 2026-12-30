@@ -12,7 +12,7 @@ import sys
 from check_probe_slices import W, address, cuts
 
 DRIVER = run_path(str(Path(__file__).with_name("check-machine.py")))
-ROOTS = ["HasseDispatchHalt", "HasseDispatchBatch", "HasseProbePrefix"]
+ROOTS = ["HasseDispatchHalt", "HasseStepIndex", "HasseDispatchLater", "HasseProbePrefix"]
 DIV = DRIVER["SWEEP"] + ".Segment.Witness.DivisionGaps."
 ISSUED = "HasseCounting.Stack.Replay.Batch.Issued."
 PREDICT = f"""
@@ -39,6 +39,10 @@ def scope():
     requests += ["HasseCounting.Stack.Trace.mount", "HasseCounting.Stack.Routines.div_trace"]
     requests += ["HasseCounting.Stack.Replay.follow", "HasseCounting.Stack.Replay.Batch.walk_ok"]
     requests += ["HasseCounting.Stack.Replay.walk_steps", "HasseCounting.Stack.Replay.Linked.unique"]
+    requests += ["HasseCounting.Stack.Replay."+name for name in
+                 ["scan_step", "scan_injective", "scan_finished", "metered_steps", "walk_pause"]]
+    requests += ["HasseCounting.Stack.Lagrange."+name for name in
+                 ["denominator_step", "denominator_sign", "positiveTicks_exact"]]
     requests += ["HasseCounting.Stack.seek_exact", "HasseCounting.Stack.bumpFlow_exact"]
     requests += [DIV+"Probes."+n for n in
                  ["address", "prediction", "sample_file", "file_valid", "file_receipt",
