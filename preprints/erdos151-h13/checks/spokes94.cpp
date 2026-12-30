@@ -1,5 +1,6 @@
 // Check the 25/67 images for restorations at 129, 130 and 131 edges.
 // With --68 the same 54-entry threshold covers 130 through 132.
+// --free and --free68 test enlarged rows alone, with no entry threshold.
 // Indices of independent sevens precede the shorter maximal rows.
 #ifdef NDEBUG
 #error This check requires assertions
@@ -23,16 +24,18 @@ void add(Bits& b, int i) { b[i/64] |= Word(1) << (i%64); }
 
 struct Search {
     const Cut& g;
+    const bool unrestricted;
+    bool repeat = false;
     Mask rows[1024], selected[8];
     Bits miss[1024], common[1024], at[25]{};
     int n = 0, sevens = 0, words = 0;
     unsigned long long lists = 0;
     std::vector<std::array<Mask,8>> accepted;
-    explicit Search(const Cut& graph) : g(graph) {}
+    Search(const Cut& graph, bool wide) : g(graph), unrestricted(wide) {}
 
     void maximal(Mask row, Mask left, Mask excluded) {
         if (!left) {
-            if (!excluded && size(row) >= 5) {
+            if (!excluded && (unrestricted || size(row) >= 5)) {
                 assert(n<1024 && size(row)<=7);
                 rows[n] = row;
                 if (size(row)==7) std::swap(rows[sevens++],rows[n]);
@@ -98,7 +101,7 @@ struct Search {
         for (int w=start; w<end; ++w) {
             Word candidates = pool[w];
             while (candidates) {
-                if (--count+r<7) return;
+                if (--count+r<7 && !repeat) return;
                 int i = w*64+first(candidates);
                 candidates &= candidates-1;
                 int left = slack+size(rows[i])-7;
@@ -106,7 +109,7 @@ struct Search {
                 enlarged[r] = rows[i];
                 if (r==7) {
                     ++lists;
-                    shrink(0,enlarged[0],enlarged[0],left);
+                    shrink(0,enlarged[0],enlarged[0],unrestricted ? 0 : left);
                 } else {
                     Bits next;
                     int total = 0;
@@ -114,7 +117,7 @@ struct Search {
                         next[k] = pool[k] & common[i][k];
                         total += __builtin_popcountll(next[k]);
                     }
-                    if (total+r<7) continue;
+                    if (!total || (total+r<7 && !repeat)) continue;
                     int a=w, b=end;
                     while (!next[a]) ++a;
                     while (!next[b-1]) --b;
@@ -151,6 +154,7 @@ struct Search {
         for (int i=n-1; i>=0; --i) {
             common[i] = all;
             add(all,i);
+            if (unrestricted) add(common[i],i);
         }
         signatures(all);
         // Order the sevens by decreasing number of missed rows.
@@ -171,28 +175,35 @@ struct Search {
                     int i = w*64+first(bits);
                     for (int k=w; k<words; ++k) common[i][k] &= ~miss[j][k];
                 }
-        for (int i=0; i<n; ++i)
+        // The diagonal survives exactly when a row hits every seven.
+        // In that case the number of distinct candidates need not
+        // bound the length of a list. The old search uses union >= 9.
+        if (unrestricted) {
+            for (int i=0; i<n; ++i) repeat |= (common[i][i/64] >> (i%64)) & 1;
+        } else for (int i=0; i<n; ++i)
             for (int k=i/64; k<words; ++k)
                 for (Word m=common[i][k]; m; m &= m-1)
                     if (size(rows[i] | rows[64*k+first(m)])<9)
                         common[i][k] ^= m & -m;
         rest[0] = full;
-        visit(all,0,2,0,words,n);
+        visit(all,0,unrestricted ? 56 : 2,0,words,n);
         std::sort(accepted.begin(),accepted.end());
         accepted.erase(std::unique(accepted.begin(),accepted.end()),accepted.end());
     }
 };
 
 int main(int argc, char** argv) {
-    if (argc > 2 || (argc == 2 && std::string(argv[1]) != "--68")) {
-        std::cerr << "usage: spokes94 [--68]\n";
+    const std::string mode = argc == 2 ? argv[1] : "";
+    const bool unrestricted = mode == "--free" || mode == "--free68";
+    if (argc > 2 || (argc == 2 && mode != "--68" && !unrestricted)) {
+        std::cerr << "usage: spokes94 [--68 | --free | --free68]\n";
         return 2;
     }
-    const int edges = argc == 2 ? 68 : 67;
+    const int edges = mode == "--68" || mode == "--free68" ? 68 : 67;
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
-    unsigned total = 0, candidates = 0, accepted = 0;
-    unsigned long long lists = 0;
+    unsigned total = 0, candidates = 0, accepted = 0, repeats = 0;
+    unsigned long long lists = 0, masks = 0;
     while (std::cin >> std::ws && !std::cin.eof()) {
         std::vector<Cut> batch;
         while (batch.size()<4096 && std::cin >> std::ws && !std::cin.eof()) {
@@ -202,10 +213,12 @@ int main(int argc, char** argv) {
             batch.push_back(g);
         }
         std::vector<std::vector<std::array<Mask,8>>> out(batch.size());
-        #pragma omp parallel for schedule(dynamic,16) reduction(+:lists,candidates)
+        #pragma omp parallel for schedule(dynamic,16) reduction(+:lists,candidates,repeats,masks)
         for (unsigned i=0; i<batch.size(); ++i) {
-            Search check(batch[i]);
+            Search check(batch[i],unrestricted);
             check.run(edges);
+            masks += check.n;
+            repeats += check.repeat;
             candidates += check.lists>0;
             lists += check.lists;
             out[i] = std::move(check.accepted);
@@ -218,7 +231,10 @@ int main(int argc, char** argv) {
                 std::cout << '\n';
             }
         total += batch.size();
-        std::cerr << total << ' ' << candidates << ' ' << lists << ' ' << accepted << '\n';
+        std::cerr << total << ' ' << candidates << ' ' << lists << ' ' << accepted;
+        if (unrestricted) std::cerr << ' ' << masks << ' ' << repeats;
+        std::cerr << '\n';
     }
-    assert(std::cin.eof() && total);
+    std::cout.flush();
+    assert(std::cin.eof() && total && std::cout && std::cerr);
 }
