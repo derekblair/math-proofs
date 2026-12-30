@@ -7,6 +7,7 @@ The generator's four child results precede its scalar joins. Only the token
 consumer, base additions and sink are metered, not production or transport.
 """
 from collections import Counter
+from math import factorial, prod
 from random import Random
 from typing import NamedTuple
 from unittest.mock import patch
@@ -205,7 +206,95 @@ def check():
         print(name, ' '.join(f'{k}={result[k]}' for k in sorted(result)))
 
 
+def signed():
+    """Run the independent suffix on each collision request without unrolling it.
+
+    Recover the full caller length from the initializer, suffix, copy and
+    control lengths. Pull back derivatives through the initializer products.
+    This tests the field provision, leaving physical relocation separate.
+    """
+    from check_cut_bank_choices import machine
+    from check_cut_bank_pulses import UP, DOWN
+    from check_cut_padding import padded
+    from check_cut_quotient import reference
+
+    n, p, q = 5, 3, 3
+    raw = [[y for y in range(n) if x != y] for x in range(n)]
+    raw[1].extend([0, 3])
+    order = [4, 1, 0, 3, 2]
+    rows = [[1, -1, 1, 0, 1], [-1, 1, -1, 1, 1], [1, -1, 0, 1, 1],
+            [1, -1, -1, 1, 1], [-1, 1, 1, 1, -1]]
+    rng, aux, stats = Random(182548), Counter(), Counter()
+    ext, anchor = padded(raw, order, p, aux)
+    seq = order+[n+x for x in order]
+    tensor = coefficients()
+    ref = net.build(ext, seq, p, q, tensor, aux)
+    cost = len(ref.ops)-2
+    with patch.object(net, 'Layers', lambda *args: Flow(*args, cost, stats)):
+        live = net.build(ext, seq, p, q, tensor, Counter())
+    assert live.next == cost+1 and live.ends == ref.ends
+    assert (live.ops, live.dst, live.src) == (ref.ops, ref.dst, ref.src)
+    size = n*(p+2)
+    footprint = 2*size+(cost+1)+len(live.ops)+2
+    length = 0
+
+    def invoke(space, k):
+        nonlocal length
+        groups = [[0], [1]]
+        for i in range(k):
+            groups.append([2+t for t in space.postfix(i) if t != '*'])
+        assert sorted(sum(groups, [])) == list(range(p+2))
+        inputs = []
+        for group in groups:
+            inputs += [prod(rows[i][x] for i in group) for x in range(n)]+[0]*n
+        inputs += [int(x == anchor) for x in range(2*n)]*(p-k)
+        z, grad = live.run(inputs, q)
+        pull = [0]*size
+        for j, group in enumerate(groups):
+            for i in group:
+                for x in range(n):
+                    other = prod(rows[t][x] for t in group if t != i)
+                    pull[n*i+x] = grad[2*n*j+x]*other % q
+        length += footprint+n*(2+3*p-2*k)
+        yield 'value', [z]+pull
+
+    # A scalar plus its whole gradient per slot. The only control
+    # multiplication is negation by a freshly written constant.
+    slots, offset = {}, 0
+    for event in machine(p, 0, rng, aux, invoke, 1):
+        if event in (UP, DOWN):
+            offset += 1 if event == UP else -1
+            assert offset >= 0
+        elif event[0] == 'value':
+            slots[offset] = event[1]
+        else:
+            length += 1
+            op, j, x, y = event
+            if op == 'const':
+                slots[offset+j] = [x]+[0]*size
+            elif op == 'add':
+                slots[offset+j] = [a+b for a, b in zip(slots[offset+x], slots[offset+y], strict=True)]
+            else:
+                assert op == 'mul' and slots[offset+y] == [-1]+[0]*size
+                slots[offset+j] = [-a for a in slots[offset+x]]
+    assert offset == 0 and aux['calls'] == factorial(p)
+    value, *grad = [a % q for a in slots[0]]
+    total, want, pins = reference(raw, rows, aux)
+    assert value == total % q != 0 and grad == [g % q for g in want]
+    assert [a*b % q for a, b in zip(sum(rows, []), grad, strict=True)] == [v % q for v in pins]
+    assert length == 29856343
+    share = length//factorial(p)
+    assert footprint <= share
+    rate = 2*share.bit_length()+7
+    reserve = 5*share*rate
+    assert live.fee <= reserve and factorial(p)*reserve <= 5*length*rate
+    print('signed', f'callee={len(live.ops)} calls={aux["calls"]} length={length}',
+          f'footprint={footprint} share={share} fee={live.fee} reserve={reserve}',
+          f'total={total} mod3={value} derivatives={len(grad)} pins={len(pins)}')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
     check()
+    signed()
