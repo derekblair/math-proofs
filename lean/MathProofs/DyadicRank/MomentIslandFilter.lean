@@ -25,7 +25,9 @@ theorem masks_part (hc : Closed N f) (M : ℕ) (w : Rows n p) (hx : f x = b) :
     (x ∈ (selected (part N f b) M w).mid ↔ x ∈ (selected N M w).mid) ∧
     (x ∈ (selected (part N f b) M w).dst ↔ x ∈ (selected N M w).dst) := by
   have ho : part N f b x = N x := by rw [part,ite_eq_left hx]
-  simp [selected,masks,PinDegrees.sites,PinDegrees.mid,aboveCount,pinDegrees,ho,sources_part hc hx]
+  have test (d : Fin n → ℕ) (k : ℕ) : x ∈ aboveCount d k ↔ k ≤ d x := by
+    simp [aboveCount]
+  simp [selected,masks,PinDegrees.sites,PinDegrees.mid,test,pinDegrees,ho,sources_part hc hx]
 
 theorem keep_part (hc : Closed N f) (M : ℕ) (w : Rows n p) (hx : f x = b) (hy : f y = b) :
     keep (selected (part N f b) M w) x y = keep (selected N M w) x y := by

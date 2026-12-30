@@ -26,7 +26,7 @@ theorem mass_le (s : Masks n) (N : Input n) (d : ℕ) (vs : List (Fin n)) (a : �
     have hs (j : ℕ) : mass (prune s N) d (left vs) j + mass (prune s N) d (right vs) j ≤
         loss j * (mass N d (left vs) j + mass N d (right vs) j) :=
       (Nat.add_le_add (ih _ j) (ih _ j)).trans_eq (Nat.mul_add _ _ _).symm
-    rw [mass,mass N]
+    simp only [mass]
     refine max_le ((hs a).trans (Nat.mul_le_mul_left _ (le_max_left _ _))) ?_
     refine le_trans ?_ (Nat.mul_le_mul_left _ (le_max_right _ _))
     refine (Nat.mul_le_mul (Nat.pow_le_pow_left hb (extra (a-1))) (hs (a-1))).trans_eq ?_

@@ -28,7 +28,7 @@ theorem entry_le (t k : ℕ) (P : MomentKey.Plan n) (ha : a ≤ k) :
   cases P with
   | tip s =>
     rw [table,getElem!_pos _ _ (by simpa using Nat.lt_succ_of_le ha)]
-    simpa using min_le_left t 1
+    simp
   | fork D S l r =>
     simp only [table]
     rw [read_row _ ha]

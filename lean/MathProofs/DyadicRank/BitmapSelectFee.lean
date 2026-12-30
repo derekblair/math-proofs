@@ -15,7 +15,7 @@ def pickFee (n m i : ℕ) (ok : Bool) :=
 
 def pickLimit (n m : ℕ) := pickFee n m m false
 
-def Full (a : Heap n) := ∀ i, a.book[i]? ≠ some none
+def Full (a : Heap n) := ∀ i : ℕ, a.book[i]? ≠ some none
 
 theorem selectSlot_spec (a : Heap n) :
     Choice a 0 (selectSlot a) ∧

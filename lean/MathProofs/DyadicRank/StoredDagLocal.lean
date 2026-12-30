@@ -31,7 +31,7 @@ theorem mass_eq (N : Fin n → List (Fin n)) (p : ℕ) :
     rw [load,← sum_filter,sum_const,Nat.nsmul_eq_mul,mul_one]
   simp only [mass,he,sum_add_distrib,sum_const,Nat.nsmul_eq_mul,mul_one]
   rw [sum_comm (s := univ) (t := sets N p)]
-  simp [← sum_filter,filter_mem_eq_inter]
+  simp
 
 theorem local_budget (hr : 1 ≤ r) (hp : 3 ≤ p)
     (h : ∀ x, pairs N p x + load N p x ≤ rankScale r p) :

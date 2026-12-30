@@ -51,7 +51,7 @@ theorem mass_band (h : band N d vs) (k : ℕ) (hk : 2 ≤ k) :
       omega
     · rw [ite_eq_right he] at h ⊢
       have hx : extra (k-1) = k := by unfold extra; split <;> omega
-      have hb : 1 ≤ letters N vs ^ k := pow_pos (letters_pos N vs) _
+      have hb : 0 < letters N vs ^ k := Nat.pow_pos (letters_pos N vs)
       simp only [mass,hx,mass_quiet h.1,mass_quiet h.2]
       rw [← Nat.mul_two,pow_succ 2 d,max_eq_right (Nat.le_mul_of_pos_left _ hb)]
       have hid : letters N vs ^ k = 1 + (letters N vs ^ k - 1) := by omega

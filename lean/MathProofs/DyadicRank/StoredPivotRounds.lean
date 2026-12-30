@@ -11,7 +11,7 @@ open MomentLocal (quota)
 variable {n r p : ℕ}
 
 def rounds (σ : PrimeTable.Screening) (B : ℕ) (o : Order (Fin n)) (N : Fin n → List (Fin n)) :=
-  (σ.run 2 (requests B)).1.attach.map fun q =>
+  (σ.run 2 (requests B)).1.attach.map fun q : {q // q ∈ (σ.run 2 (requests B)).1} =>
     letI : Fact q.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos q.val q.property⟩
     fees q.val N (depth o) o.vertices
 
@@ -23,7 +23,7 @@ theorem rounds_bound (σ : PrimeTable.Screening) (B : ℕ) (o : Order (Fin n))
     intro x hx
     unfold rounds at hx
     obtain ⟨q,_,rfl⟩ := List.mem_map.mp hx
-    letI : Fact q.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos q.val q.property⟩
+    let : Fact q.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos q.val q.property⟩
     exact quota_bound (q := q.val) o N hr hp hk
   refine (List.sum_le_length_nsmul _ _ h).trans_eq ?_
   rw [rounds,List.length_map,List.length_attach,PrimeTape.Shift.supplied σ 2 B StoredFast.odd_pos,
