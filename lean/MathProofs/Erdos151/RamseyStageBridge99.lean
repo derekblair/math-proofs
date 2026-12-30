@@ -8,8 +8,20 @@ the finite hypotheses for the long test at 129 and 130 edges. -/
 noncomputable section
 open Finset
 open scoped Classical
+namespace Erdos151.MarkSums
+open ActiveCuts.RowMasks.CutSearch
+
+theorem Copy67.of_stages (tests : Rank99.Stages (Fin 34) 6 25 67 6 Window94.outer
+    (fun g => Positive97.Free99.Excluded g ∨ Positive97.Covered g)) : Copy67 := by
+  intro lo hi X r v cut
+  exact Rank99.copy tests r v cut
+
+end Erdos151.MarkSums
+
 namespace Erdos151.Window96
-open ActiveCuts.RowMasks.CutSearch Positive97 Slot
+open ActiveCuts.RowMasks
+open ActiveCuts.RowMasks.CutSearch
+open Positive97 Slot
 
 def actual (g : List ℕ) : Prop :=
   ∀ xs ∈ completions g 7 8 54, ∃ order, spans g xs order = true

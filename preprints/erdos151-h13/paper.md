@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Earlier verification notes describe the checks available at those stages. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–855 report separate external checks. Earlier verification notes describe the checks available at those stages. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
 
 ### 1   From a free set to a transversal
 
@@ -9266,7 +9266,131 @@ Section 179 uses the witness to force order at least 61 when H(n) ≥ 13. The ac
 
 The Lean replay checks the K₄-free conclusion and the two-vertex extension. It uses the price proofs in place of the two interval modules. The audit allows only propositional extensionality, classical choice and soundness of quotients.
 
-These arguments need none of the four tests in §169. Those tests and the full copy hypotheses remain open in Lean. The two unfinished searches in §839 concern the separate 130-edge test. General Erdős #151 remains open.
+These arguments need none of the four tests in §169. Those tests and the full copy hypotheses remain open in Lean. The searches in §839 concern the separate 130-edge test. General Erdős #151 remains open.
+
+---
+# A copy without a lower edge bound
+
+## Enlarging every row on a 25/67 cut
+
+### 844   All maximal rows
+
+Let a triangle-free graph of order 34 and independence number at most eight have a vertex of degree eight leaving 67 edges after deletion of its closed neighborhood. The remaining graph C has order 25 and independence number at most seven. Each of the eight neighbors supplies an independent row on C. Enlarge each row separately to a maximal independent set. For any j of the eight positions we must have
+
+> The vertices missed by all j rows contain no independent set of size 9 − j.
+
+Indeed, such a set together with the j neighbors would be independent in the original graph. Enlargement only decreases the missed set. This argument uses neither the 129-edge floor nor a lower bound on row length.
+
+Join two rows when no independent seven misses both. A row may repeat only if it meets every seven. Choose these rows first in a fixed order, allowing multiplicities. Once a row R has been used twice, discard each possible later row S for which the complement of R ∪ S contains an independent six. This also tests a third copy of R.
+
+### 845   Covering part of the candidate set
+
+After fixing the multiplicities, all remaining rows are distinct. Given r chosen positions, cover part of the candidate set by at most 7 − r classes, each containing no joined pair. A completion needs 8 − r rows, hence uses an uncovered row. Branch on its first uncovered row in a fixed order. Retain all joined candidates except the earlier uncovered choices. In particular the covered rows remain available.
+
+At eight positions test every nonempty subset of positions by §844. The pair test and the check on triples containing a repetition can only discard failures. The procedure therefore finds all passing multisets, including any with very short rows.
+
+---
+# The five layouts in the full stream
+
+## Checking the forward and reverse counts
+
+### 846   Passing lists
+
+The three stages of §756 again give 1,588, 172,534 and 613,285 numbered tables. On the last family there are 370,518,502 maximal rows, counted separately on each table. On 2,634 tables some row meets every independent seven. The search reaches eight positions on 2,625 tables and checks 19,213,570 lists after the early tests of §§844–845.
+
+| Index | Layout | Maximal rows | Pass |
+| 32502 | 0 | 676 | 4 |
+| 101906 | 3 | 621 | 1 |
+| 144119 | 4 | 616 | 1 |
+| 177475 | 2 | 625 | 1 |
+| 179356 | 1 | 628 | 1 |
+
+A separate enumeration of all independent subsets on these five tables finds nine pairwise compatible lists. The ninth fails the miss bound on an independent pair in layout two. For each passing list use every independent set tight in §844 to force entries as in §706. The forced rows have 54 entries in layout zero and 55 in the others. In each case a permutation maps all 129 reference edges into the cut, the eight root edges and the forced entries. Thus the external check gives the spanning copy for every cut of the stated kind. It accounts for all 613,280 other tables by exclusion.
+
+### 847   Recovering the input lists
+
+Delete each minimum root from each numbered table and identify its smaller cut. Take every map from this cut to its selected numbering. Sort the projected neighbor rows and count each pair of input and sorted list once per table. This recovers 1,781,901 lists, with agreement separately on all ten branches. Of the 613,285 tables, 343,715 have several minimum roots. Reverse counting checks consistency of the outputs. Coverage still rests on the forward search.
+
+---
+# Testing the score before renumbering
+
+## A local test at every restored vertex
+
+### 848   Degrees and overlaps
+
+In a restoration use one position for the root, one for each old vertex and one for each occurrence of a row. The root is adjacent exactly to the row positions. Each row is joined to its entries, and the old adjacencies are unchanged. Thus the degree d and the sum s of neighbor degrees at every vertex are available before choosing any numbering.
+
+For a graph with e edges, deletion at this vertex leaves e − s edges by triangle freedom. With coefficient a and a proposed minimum of degree D leaving c edges, the comparison at this vertex is
+
+> 2c + 2D² + ad + 2s ≤ 2e + 2d² + aD.
+
+Use the comparison at the three stages of §756. For §801 on 18/34 and 19/39 one also has to restrict ties. Here D is six and five, respectively, and the exact test becomes
+
+> s − 5d ≤ 8 − D + (d − 5)² + [5 ≤ d ≤ D].
+
+For a row R the left side is D − 5 plus the sum of q(u) − 4 on R, plus the sizes of intersections with all other rows. Here q is degree in the old graph. Charge each intersection to both rows as soon as it is known. A violation cannot be repaired by adding more rows.
+
+### 849   The inner miss test
+
+Try D rows in order of length, breaking ties by mask and allowing repetitions. The lengths are at most six and sum to 28 or 24 respectively. Reject a pair missing a common independent six. Use every independent six for this test, including ones that cannot be chosen as rows. For each larger subset of j chosen positions, require independence number at most 7 − j on the vertices they all miss. At completion check §848 at every vertex. Renumber the survivors and merge only identical tables.
+
+---
+# The minimum at 19/39
+
+## The whole branch at score 78 with only fives minimizing
+
+### 850   Forward and reverse
+
+Use all 10,447 inputs. On the first 128 the rule of §849 gives exactly the 202,503 tables selected in §804 by the earlier restoration followed by the tie test.
+
+| Order | Inputs | After row tests | Assigned lists |
+| 19 | 10,447 | 18,462,725 | 2,445,667 |
+
+The twelve consecutive ranges give 2,054,532 tables before merging across ranges. Their union has 1,097,404 distinct tables. Every minimum has degree five. There are 404,831 tables with a unique minimum. Deleting all 2,306,832 minimizing roots and taking every numbering as in §847 reproduces the 2,445,667 assigned lists on 9,828 inputs.
+
+### 851   Two exclusions
+
+At 130 edges there are 54 actual entries on the eight rows of the 25/68 cut. Use the pair unions of §704 and the deficit bound of §836. On the old sample, 1,306 tables reach the test with 61,449 enlarged lists. On the other 894,901 tables, 969 reach it with 395,480 lists. No deletion of optional entries gives a passing list with 54, 55 or 56 entries.
+
+Now drop both restrictions and repeat §§844–845. There are 593,011,457 maximal rows. On 3,638 tables a row meets every seven. The search checks 132,275,837 lists on 3,573 tables after the early tests. None passes. This excludes every assigned 19/39 table externally even without specifying the ambient edge count. With §§798–805 and §§818–825, eleven of the twelve branches at 130 are accounted for.
+
+---
+# Subfamilies at 18/34
+
+## Requiring a degree pattern in the smaller cut
+
+### 852   Low and high degrees
+
+The 160,573 inputs have minimum degree at least one and maximum degree at most six. First take the initial 2,048 inputs in the restoration order. Next take every input with a vertex of degree one. Finally take every input with at least three vertices of degree two or at least two vertices of degree six. The latter conditions hold on 1,511 and 1,025 inputs, with overlap 38.
+
+| Order | Inputs | Assigned lists | Tables |
+| 18 | 2,048 | 39,514 | 36,008 |
+| 18 | 62 | 35,189 | 22,996 |
+| 18 | 2,498 | 142,478 | 90,516 |
+| Union | 4,573 | 198,066 | 116,804 |
+
+The first two groups share 23 inputs and 18,192 tables. The last group shares twelve inputs and 14,524 tables with their union. Overlap between tables can arise from different inputs as well as from the same input.
+
+### 853   Testing all the ties
+
+The 40,812 tables in the first union give 45,006 lists after the early tests of §§844–845. The last group gives 8,832. None passes. Of the 116,804 tables, nine have only sixes minimizing. The rest have both fives and sixes. Reverse deletion recovers 612,910 minimizing sixes and 645,969 minimizing fives. Restricting the recovered six-root lists to the 4,573 inputs gives back the 198,066 lists in §852.
+
+Every remaining input has minimum degree at least two, at most two vertices of degree two and at most one of degree six. There are 156,000 such inputs outside the initial segment. Testing one root on a given input does not dispose of other restorations on that input.
+
+---
+# Two roots of degree eight
+
+## Matching the exclusive neighbors
+
+### 854   The common cut
+
+Let r and x be nonadjacent vertices of degree eight. Put A and B equal to their respective neighborhoods after removing their common neighbors. The vertices left by the two closed neighborhood deletions are independent of deletion order. The two first cuts have the same order, so the degrees at the second deletion are equal as well. The adjusted scores at the second deletion therefore agree.
+
+For every subset U of B, its neighbors in the neighborhood of r lie in A by triangle freedom. Replacing these neighbors by U in the independent neighborhood of r shows that at least |U| vertices must be replaced. Hall’s theorem gives a perfect matching between A and B.
+
+### 855   Scope of the checks
+
+The external tests in §§844–853 do not supply formal certificates of the numbered families or of their row searches. The remaining 18/34 inputs, the four formal tests of §169 and general Erdős #151 remain open. The order-free theorem of §843 uses none of these new checks.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

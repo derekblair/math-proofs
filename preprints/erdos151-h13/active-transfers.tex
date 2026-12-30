@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--843}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--855}
 \author{Math Proofs project}
 \date{30 December 2026}
 
@@ -161,6 +161,8 @@ Sections 828--835 give the complete price certificates and reduce
 all five pair searches. Sections 836--841 treat the other layouts,
 the remaining two branches at $130$ and the linked sixes at $132$.
 Sections 842--843 return to the order-free proof.
+Sections 844--855 give an external copy test without an edge floor,
+exclude the assigned $19/39$ branch and restrict $18/34$.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -12104,8 +12106,182 @@ block modules. The axiom audit permits only propositional
 extensionality, classical choice and soundness of quotients.
 
 The four formal tests of Section 169 and the complete copy
-hypotheses remain open in Lean. The two unfinished searches at
+hypotheses remain open in Lean. The two searches at
 $130$ edges concern this separate route. General Erd\H{o}s
 \#151 remains open.
+
+\section*{Enlarging every row (Sections 844--845)}
+
+Let $G$ be triangle-free of order $34$ with $\alpha(G)\le8$.
+Suppose a vertex $r$ of degree eight leaves a cut $C$ with $67$
+edges. The graph on $C$ has order $25$ and independence number at
+most seven. For each neighbor of $r$ enlarge its neighborhood in
+$C$ to a maximal independent row $R_i$. For every nonempty set
+$J$ of positions,
+\[
+ \alpha\left(C\setminus\bigcup_{i\in J}R_i\right)\le8-|J|.
+\]
+Otherwise add the neighbors indexed by $J$ to the missed independent
+set. Enlargement can only shrink the set missed in $C$. No edge
+floor on $G$ is required.
+
+Join two rows if no independent seven misses both. A row can repeat
+only if it meets every seven. Choose such rows first, in fixed
+order, allowing multiplicities. After choosing $R$ twice, discard
+each possible next row $S$ for which $C\setminus(R\cup S)$
+contains an independent six, including $S=R$ when applicable.
+This is the condition for three positions.
+
+For the remaining distinct candidates let $t$ positions be fixed.
+Cover part of the pool by at most $7-t$ classes containing no
+joined pair. At most one row from each class can occur in a
+completion, so at least one of the $8-t$ new rows must be uncovered.
+Branch on the first uncovered choice, keeping its partners except
+earlier uncovered choices. This keeps the covered partners for
+later use. At length eight test all $255$ nonempty subsets of
+positions. Each discarded branch violates a necessary condition.
+
+\section*{The full 25/67 comparison (Sections 846--847)}
+
+The three numbered families of Section 756 have sizes $1\,588$,
+$172\,534$ and $613\,285$. The last family has $370\,518\,502$
+maximal rows in total. On $2\,634$ tables a row meets every seven.
+The procedure reaches length eight on $2\,625$ tables and tests
+$19\,213\,570$ lists after the early restrictions. The only
+positive tables, indexed from zero, are
+\[
+\begin{array}{r|r|r|r|r}
+\text{index}&\text{layout}&\text{maximal rows}&\text{passing lists}&
+\text{forced entries}\\ \hline
+32502&0&676&4&54\\
+101906&3&621&1&55\\
+144119&4&616&1&55\\
+177475&2&625&1&55\\
+179356&1&628&1&55
+\end{array}
+\]
+A separate enumeration on the five tables checks every independent
+set and all nine pairwise compatible lists. The extra list in
+layout two fails on an independent pair. For each tight independent
+set, a row meeting that set just once must retain that entry.
+Otherwise the original rows would violate the displayed inequality.
+For each of the eight passing lists a permutation takes all $129$
+reference edges into the old edges, root edges and forced entries.
+Together with the exclusion on the other $613\,280$ tables this
+gives external coverage without prescribing a budget.
+
+As a check, delete every minimizing root in each output table.
+For every map to the selected numbering of the smaller cut, record
+the input and the sorted projected rows. Count identical records
+only once per output. There are $343\,715$ tables with multiple
+minimizers. The reconstructed lists agree with the forward totals
+in all ten branches, giving $1\,781\,901$ in all. This checks the
+numbering and multiplicities of the outputs. Exhaustiveness uses
+the forward enumeration.
+
+\section*{Comparing scores before numbering (Sections 848--849)}
+
+Use one position per old vertex, one per occurrence of a row
+and one for the root. Read the old adjacencies, join each row to
+its entries and the root to every row. These positions give
+the degrees $d$ and the neighbor degree sums $s$ before renumbering.
+A vertex with these data leaves $e-s$ edges since the graph is
+triangle-free. A proposed minimum of degree $D$ leaving $c$
+edges with coefficient $a$ therefore requires
+\[
+ 2c+2D^2+ad+2s\le 2e+2d^2+aD.
+\]
+Apply this test at every vertex in each stage of Section 756.
+
+In the two remaining branches of Section 839 the tie rule of
+Section 801 gives the exact test
+\[
+ s-5d\le8-D+(d-5)^2+[5\le d\le D].
+\]
+Here $D=6$ for $18/34$ and $D=5$ for $19/39$. For a spoke with
+row $R=R_i$, the left side equals
+\[
+ D-5+\sum_{u\in R}(q(u)-4)+\sum_{j\ne i}|R\cap R_j|,
+\]
+where $q$ denotes degree in the old graph and the last sum is
+over all other positions, including repetitions. Charge each
+intersection to both positions at once. The remaining terms of
+the intersection sum are nonnegative.
+
+Use $D$ independent rows of length at most six in nondecreasing
+order of length and mask. The total is $28$ or $24$, respectively.
+Check each pair against every independent six, even those sixes
+unavailable as rows. Each larger subset of $j$ positions must miss
+a set of independence number at most $7-j$. Check new subsets at
+each step and check all vertex scores at completion.
+
+\section*{Only fives minimizing at 78 (Sections 850--851)}
+
+On all $10\,447$ inputs at $19/39$, the row tests leave
+$18\,462\,725$ lists. The score test leaves $2\,445\,667$.
+The first $128$ inputs reproduce the earlier $202\,503$ tables
+after assignment. The twelve consecutive input ranges yield
+$2\,054\,532$ images before merging, with $1\,097\,404$ distinct
+tables. Every minimum has degree five. Exactly $404\,831$ tables
+have a unique minimum. Reverse deletion at $2\,306\,832$ roots
+recovers the assigned count on $9\,828$ inputs.
+
+With pair unions of size at least nine and deficit at most two,
+the old sample gives $61\,449$ enlarged lists on $1\,306$ tables.
+The other $894\,901$ tables give $395\,480$ on $969$. None
+admits an actual list of $54$, $55$ or $56$ entries.
+Dropping both restrictions gives $593\,011\,457$ maximal rows
+and $3\,638$ tables with a potentially repeatable row. The early
+tests leave $132\,275\,837$ lists on $3\,573$ tables. None passes.
+Thus all assignments to $19/39$ are excluded externally without
+any restriction on the ambient size in edges. This accounts for
+the eleventh branch at $130$ edges.
+
+\section*{Subfamilies of 18/34 (Sections 852--853)}
+
+The $160\,573$ inputs all have degrees between one and six.
+Take the initial segment, every input with a leaf, and every
+input with at least three twos or at least two sixes. These
+last two conditions hold on $1\,511$ and $1\,025$ inputs,
+with $38$ in common.
+\[
+\begin{array}{l|r|r|r}
+ &\text{inputs}&\text{assigned lists}&\text{distinct tables}\\ \hline
+\text{initial segment}&2\,048&39\,514&36\,008\\
+\text{leaf}&62&35\,189&22\,996\\
+\text{twos or sixes}&2\,498&142\,478&90\,516\\ \hline
+\text{union}&4\,573&198\,066&116\,804
+\end{array}
+\]
+The first two share $23$ inputs and $18\,192$ tables. Their
+union shares twelve inputs and $14\,524$ tables with the last
+group. In the first union $45\,006$ lists reach the full
+unrestricted miss test, and in the last group $8\,832$ do.
+None passes.
+
+Only nine tables have no minimizing five. Reverse deletion on
+the union gives $612\,910$ minimizing sixes and $645\,969$
+minimizing fives. Restricting to the selected inputs gives back
+$198\,066$ sorted lists. There are $156\,000$ further inputs,
+all with minimum degree at least two, at most two twos and at
+most one six.
+
+\section*{Paired deletions (Sections 854--855)}
+
+For nonadjacent vertices $r,x$ of degree eight put
+$A=N(r)\setminus N(x)$ and $B=N(x)\setminus N(r)$.
+The common cut is independent of the order of deletion.
+The two first cuts have equal orders, so the degrees at the
+second deletion coincide and hence so do the adjusted scores.
+
+For $U\subseteq B$, all its neighbors in $N(r)$ belong to $A$
+by triangle freedom. Replacing these neighbors by $U$ in $N(r)$
+cannot give more than eight independent vertices. Thus
+$|N(U)\cap A|\ge |U|$. Hall's theorem gives a matching saturating
+$B$, which is perfect since $|A|=|B|$.
+
+The new enumerations are external. The complete $18/34$ search,
+the four formal tests of Section 169 and general Erd\H{o}s
+\#151 remain open. The order-free proof uses none of these tests.
 
 \end{document}
