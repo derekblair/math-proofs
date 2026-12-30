@@ -38,19 +38,33 @@ private theorem pair_reply {f : Numeric.Service} (ok : Numeric.Returns f)
 theorem first_pair {f : Numeric.Service} (ok : Numeric.Returns f) :
     Numeric.chooseCut f (diagram 2,[0,1]) = ([0,2],[],[]) := by
   have a : f (diagram 2,[0,1],[]) = ([],[],[]) := pair_reply ok ∅ (by decide)
-  have b : f (diagram 2,[0,1],[0]) = ([0,2],[],[]) := pair_reply ok {0,2} (by decide)
-  have c : f (diagram 2,[0,1],[1]) = ([1,3],[],[]) := pair_reply ok {1,3} (by decide)
+  have b := pair_reply ok {0,2} (by decide)
+  rw [show code (terminals ∩ {0,2}) = [0] by decide,
+    show code ({0,2} : Finset (Fin 4)) = [0,2] by decide] at b
+  have c := pair_reply ok {1,3} (by decide)
+  rw [show code (terminals ∩ {1,3}) = [1] by decide,
+    show code ({1,3} : Finset (Fin 4)) = [1,3] by decide] at c
   have d : f (diagram 2,[0,1],[0,1]) = ([0,1,2,3],[],[]) := pair_reply ok univ (by decide)
   change Numeric.winner ([f (diagram 2,[0,1],[]),f (diagram 2,[0,1],[0]),
     f (diagram 2,[0,1],[1]),f (diagram 2,[0,1],[0,1])].filter (Numeric.accepts [0,1])) = _
-  rw [a,b,c,d] <;> rfl
+  rw [a,b,c,d]; rfl
 
 theorem pairs_order {f : Numeric.Service} (ok : Numeric.Returns f) :
     (Numeric.final f (diagram 2)).2 = [0,1,2,3] := by
-  -- Four ticks peel and emit 0, then peel and emit 1.
-  change ((Numeric.tick f (diagram 2))^[4]
-    (Numeric.advance 4 ([([2,3],[0,1])],[0,1]) (Numeric.chooseCut f (diagram 2,[0,1])))).2 = _
-  rw [first_pair ok] <;> rfl
+  let step := Numeric.tick f (diagram 2)
+  have peel : step (Numeric.seed (diagram 2)) = ([([0],[]),([1,2,3],[0])],[]) := rfl
+  have first : step ([([0],[]),([1,2,3],[0])],[]) = ([([1,2,3],[0])],[0]) := rfl
+  have split : step ([([1,2,3],[0])],[0]) = ([([1],[]),([2,3],[0,1])],[0]) := rfl
+  have second : step ([([1],[]),([2,3],[0,1])],[0]) = ([([2,3],[0,1])],[0,1]) := rfl
+  have last : step ([([2,3],[0,1])],[0,1]) = ([([2],[0]),([3],[1])],[0,1]) := by
+    change Numeric.advance 4 ([([2,3],[0,1])],[0,1]) (Numeric.chooseCut f (diagram 2,[0,1])) = _
+    rw [first_pair ok]
+    rfl
+  change (step^[9] (Numeric.seed (diagram 2))).2 = _
+  rw [Function.iterate_succ_apply,peel,Function.iterate_succ_apply,first,
+    Function.iterate_succ_apply,split,Function.iterate_succ_apply,second,
+    Function.iterate_succ_apply,last]
+  rfl
 
 theorem gap (d : Bool) :
     width d (diagram 2) = 2 ∧

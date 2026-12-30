@@ -39,7 +39,8 @@ theorem power_bound (p : Poset) :
     let k := (improved d p).1
     have le : k ≤ Probe.budget d (width d p) :=
       ((improved_bounds d p).2.trans (min_le_left _ _)).trans (Probe.budget_le d p)
-    have rest : 2^(residual d p - k*k) ≤ (p.code.N+1)^e := (allowed_iff d e _).mp h
+    have rest := (allowed_iff d e (initial d p)).mp h
+    dsimp only [initial] at rest ⊢
     have split : residual d p ≤ k*k + (residual d p - k*k) := by omega
     refine (Nat.pow_le_pow_right (by decide : 0 < 2) split).trans ?_
     rw [pow_add]
@@ -86,5 +87,38 @@ theorem optimal_orders (M : CostModel) {A : Poset → Prop}
     (h : ByPalette d A (fun p => 2^residual d p)) :
     Exterior.Orders M d A id :=
   (optimal_tapes d M h).orders
+
+/-- The guide need only be tested against the desired cap in the analysis.
+On the exceptional inputs the first possible violation pays for the search. -/
+theorem cap (p : Poset) (j : ℕ) (lo : width d p ≤ j)
+    (small : j < (improved d p).1 →
+      2^(residual d p - (j+1)*(j+1)) ≤ (p.code.N+1)^e) :
+    (adaptive d e p).1 ≤ j := by
+  by_cases ok : (improved d p).1 ≤ j
+  · exact (adaptive_spec d e p).2.1.trans ok
+  have gap : j+1 ≤ (improved d p).1 := Nat.lt_of_not_ge ok
+  have test : allowed d e (initial d p) = true := by
+    apply (allowed_iff d e _).mpr
+    exact (Nat.pow_le_pow_right (by decide : 0 < 2)
+      (Nat.sub_le_sub_left (Nat.mul_le_mul gap gap) (residual d p))).trans (small gap)
+  rw [hit d e p test]
+  exact (palette d p).le.trans lo
+
+/-- No test for membership in the family, nor an algorithm for g, is required. -/
+theorem capped_tapes (M : CostModel) {A : Poset → Prop} (g : ℕ → ℕ)
+    (lo : ∀ p, A p → width d p ≤ g (width d p))
+    (small : ∀ p, A p → g (width d p) < (improved d p).1 →
+      2^(residual d p - (g (width d p)+1)*(g (width d p)+1)) ≤ (p.code.N+1)^e) :
+    Exterior.Tapes M d A g := by
+  obtain ⟨t,run,f,a,cost⟩ := adaptive_time d e M
+  refine ⟨adaptive d e,⟨t,run,f,a,fun p _ => cost p trivial⟩,fun p hp => ?_⟩
+  exact ⟨_,cap d e p _ (lo p hp) (small p hp),(adaptive_spec d e p).2.2⟩
+
+theorem capped_orders (M : CostModel) {A : Poset → Prop} (g : ℕ → ℕ)
+    (lo : ∀ p, A p → width d p ≤ g (width d p))
+    (small : ∀ p, A p → g (width d p) < (improved d p).1 →
+      2^(residual d p - (g (width d p)+1)*(g (width d p)+1)) ≤ (p.code.N+1)^e) :
+    Exterior.Orders M d A g :=
+  (capped_tapes d e M g lo small).orders
 
 end HasseJump.Clique.Search.LocalSupports
