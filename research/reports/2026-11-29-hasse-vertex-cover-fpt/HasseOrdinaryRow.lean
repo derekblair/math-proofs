@@ -93,29 +93,29 @@ theorem useSlot_exact (p : EquationFrame s M r w h t i)
     (p.high 58 (by decide)) p.spare k.val
   have before : (v[work 55 ↦ unary tag])[work 58 ↦ unary k.val] =
       decoded (savedColumn s (k,y)) x.val tag := by
-    funext b
-    by_cases e : b = work 58
-    · subst b; rfl
-    by_cases g : b = work 55
-    · subst b; rfl
+    funext reg
+    by_cases e : reg = work 58
+    · subst reg; rfl
+    by_cases g : reg = work 55
+    · subst reg; rfl
     simp [v,atDigits,decoded,savedColumn,Function.update_apply,e,g]
   have after : borrowed (v[work 55 ↦ unary tag]) (work 10) (work 9) M k.val =
       (atSlot s k x.val y.val)[work 55 ↦ unary tag] := by
-    funext b
-    by_cases e : b = work 55
-    · subst b; rfl
+    funext reg
+    by_cases e : reg = work 55
+    · subst reg; rfl
     simp [atSlot,v,borrowed,Function.update_apply,e]
   have unload := repay_exact (X := work 10) (T := work 9) (s := v[total ↦ word])
     (x := M) (by decide) p.sweep.bound p.spare k.val
   have back : borrowed (v[total ↦ word]) (work 10) (work 9) M k.val =
       (atSlot s k x.val y.val)[total ↦ word] := by
-    funext b
-    cases b <;> first | rfl | simp [atSlot,v,borrowed,Function.update_apply]
+    funext reg
+    cases reg <;> rfl
   have clean := releaseDigits_exact (s := s[total ↦ word]) x.val y.val
     (p.high 54 (by decide)) (p.high 57 (by decide))
   have result : v[total ↦ word] = atDigits (s[total ↦ word]) x.val y.val := by
-    funext b
-    cases b <;> first | rfl | simp [v,atDigits,Function.update_apply]
+    funext reg
+    cases reg <;> rfl
   have mv := transfer_exact (X := total) (Y := a) (by decide)
     p.dest (p.ports.clear a (by decide)) p.ports.temp (w+1) value
   rw [before,after] at load

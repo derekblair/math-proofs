@@ -98,8 +98,8 @@ noncomputable def indexedPrograms : IndexedPrograms where
   run := by
     intro I j _ _ _ t ht rest out r D m P s reach l hp d z hd hz
     have frame := reach.layout (by
-      intro dim A k q v start
-      cases start
+      intro dim A k q v seeded
+      cases seeded
       exact rootBankFrame I j t rest out)
     have data := sampleData_of_reach I j t rest out reach
     have hi := SystemTables.high_of_reach I j t rest out reach
