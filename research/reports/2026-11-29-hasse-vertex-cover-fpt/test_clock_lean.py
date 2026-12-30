@@ -79,6 +79,14 @@ class ClockTests(TestCase):
         with self.assertRaisesRegex(ValueError, "ambiguous"):
             check(dict(inventory, C=inventory["B"]), requests)
 
+    def test_inventory_guard(self):
+        check = clock.DRIVER["audit_guard"]
+        guard = "theorems ≥ 33"
+        self.assertEqual(check(guard, 33), guard)
+        for bad in ("", guard*2, "theorems ≥ 3", "theorems ≥ 330"):
+            with self.assertRaisesRegex(ValueError, "audit guard"):
+                check(bad, 33)
+
     def test_public_syntax(self):
         code = """namespace X.Y
 private theorem localProof : True := trivial

@@ -131,9 +131,7 @@ def render(roots, files, names, minimum, stage, extra="", subtotal=""):
     head, _, body = DRIVER["audit_sections"](text)
     # The full driver's fixed lower bound is too large for small imports.
     # Here the bound counts public source theorems in precisely these files.
-    guard = "theorems ≥ 1626"
-    if body.count(guard) != 1:
-        raise ValueError("unexpected full audit guard")
+    guard = DRIVER["audit_guard"](body)
     body = body.replace(guard, f"theorems ≥ {minimum}")
     modules = ",\n    ".join("`"+name for name in sorted(owners))
     source = "\n".join([*(f"import {name}" for name in roots), head+modules+body,

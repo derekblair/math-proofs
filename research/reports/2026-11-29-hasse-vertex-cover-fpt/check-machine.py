@@ -585,6 +585,14 @@ def audit_sections(audit):
     return header + marker, names, "]" + body
 
 
+def audit_guard(body, expected=None):
+    """The direct Lean driver must require at least the public proof inventory."""
+    guards = re.findall(r"theorems ≥ (\d+)", body)
+    if len(guards) != 1 or (expected is not None and guards != [str(expected)]):
+        raise ValueError("unexpected full audit guard")
+    return "theorems ≥ " + guards[0]
+
+
 def plan():
     paths = {}
     for tree in TREES:
@@ -615,6 +623,7 @@ def plan():
         raise ValueError(f"unaudited headline roots {missing}")
     requests = re.findall(r"^#print axioms (\S+)", audit, re.M)
     proofs = check_inventory(inventory, requests)
+    audit_guard(audit_sections(audit)[2], len(proofs))
     if missing := (local | COST_PROOFS | {f"{SWEEP}.{key}" for key in TARGETS}) - set(requests):
         raise ValueError(f"missing axiom requests for {sorted(missing)}")
     order = compile_order(graph)
