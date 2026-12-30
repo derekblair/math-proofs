@@ -1,5 +1,7 @@
 # Independent finite checks
 
+[Tranche 98](../../../VERIFY-179.md#tranche-98-2026-12-30) · [Order-free proof](#replaying-the-order-free-proof) · [Layouts](#the-five-layouts-and-a-negative-sample) · [Last spoke](#a-last-spoke-on-the-two-remaining-branches)
+
 [Tranche 97](../../../VERIFY-179.md#tranche-97-2026-12-30) · [Budget certificates](#price-certificates-and-spanning-maps) · [18/33](#completing-the-1833-stream) · [19/40](#all-minimum-roots-at-1940) · [25/67](#fewer-maximal-rows-on-four-of-the-five-layouts)
 
 [Tranche 96](../../../VERIFY-179.md#tranche-96-2026-12-30) · [Four earlier streams](#four-more-branches-at-2568) · [Row intervals](#first-row-intervals-at-1938-and-2045) · [Score 76](#the-two-branches-at-score-76) · [Partial samples](#the-four-higher-score-samples)
@@ -1971,3 +1973,83 @@ done
 ```
 
 The four `covered` conclusions concern the displayed layouts. The join still assumes the 129-edge floor, numbering at 25/67, the outside exclusions and coverage on layout zero.
+
+## Replaying the order-free proof
+
+[Sections 828–835 and 842–843](../paper.md) use [prices98.py](prices98.py), [reprice98.py](reprice98.py) and [active98.py](active98.py). The last script prepares a standalone Lean source tree with two alternative block modules. It checks that all four block theorem statements agree with the corresponding [19/38](../../../lean/MathProofs/Erdos151/RamseyBlock19E38.lean) and [20/45](../../../lean/MathProofs/Erdos151/RamseyBlock20E45.lean) statements. It reads every other project module in the dependency closure directly from the checkout, including [RamseyActiveInputs](../../../lean/MathProofs/Erdos151/RamseyActiveInputs.lean), [RamseyAllH13](../../../lean/MathProofs/Erdos151/RamseyAllH13.lean) and [RamseyTwoCenters](../../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean).
+
+From this directory, set `scratch` to an absolute, private, empty directory. The generation steps use Python 3 with assertions enabled. They require neither a solver nor a previous interval proof. Use the pinned Lean 4.35.0 executable and put the matching package libraries in `LEAN_PATH`. The commands below build the full selected tree serially. The local verification record lists the imported objects reused on bakkie.
+
+```sh
+set -eu
+python3 -IB active98.py --write "$scratch/proof"
+python3 -IB active98.py --check "$scratch/proof"
+python3 -IB witness60.py
+python3 -IB two_centers.py
+python3 -IB four_split.py
+(
+  cd "$scratch/proof"
+  sha256sum -c sources.sha256
+  export LEAN_PATH="$scratch/obj:$LEAN_PATH"
+  while IFS= read -r source; do
+    stem=${source%.lean}
+    mkdir -p "$scratch/obj/$(dirname "$stem")" "$scratch/log/$(dirname "$stem")"
+    lean -M49152 -j1 -DwarningAsError=true "$source" -o "$scratch/obj/$stem.olean" \
+      > "$scratch/log/$stem.log" 2>&1
+  done < order.txt
+)
+```
+
+There are 415 modules and a final `Audit98.lean`. The audit prints the axiom dependencies of the four blocks, the six-input argument, the witness and the host theorems, then checks each declaration of all 415 modules against `propext`, `Classical.choice` and `Quot.sound`. Source generation alone establishes no Lean verification. Keep this alternative tree and its objects separate from the normal checkout build. It supplies only the four block conclusions needed here, omitting the first-mask interval lemmas.
+
+For individual replays into three **separate** empty directories, run
+
+```sh
+python3 -IB prices98.py --write "$scratch/prices"
+python3 -IB prices98.py --check "$scratch/prices"
+python3 -IB prices98.py --four --write "$scratch/four"
+python3 -IB prices98.py --four --check "$scratch/four"
+python3 -IB reprice98.py --write "$scratch/extra"
+python3 -IB reprice98.py --check "$scratch/extra"
+```
+
+The 115 ordinary modules contain the 404 direct proofs and 479 shared proofs. The 61 degree-four modules cover another 479 decisions. Each chain uses its parts in lexical order followed by its root. The natural-number check in [RamseyLane98](../../../lean/MathProofs/Erdos151/RamseyLane98.lean) uses base 2³³ and a guard bit at 2³². [RamseyPrice98](../../../lean/MathProofs/Erdos151/RamseyPrice98.lean) and [RamseyFourPrice98](../../../lean/MathProofs/Erdos151/RamseyFourPrice98.lean) convert the checked bounds into the required statements.
+
+The other fourteen modules cover the thirteen exceptions and their join. In [reprice98.json](reprice98.json) each table record holds its zero-based index and a sequence of rounds. A round specifies a positive scale and a list of mask and weight pairs. The replay determines the current minimum, the exclusion threshold and the deleted rows from these integers. It checks disjointness against every surviving row. [RamseyReprice98](../../../lean/MathProofs/Erdos151/RamseyReprice98.lean) verifies the lower bounds again, checks the full initial enumeration and retains the later blocks in every segment. There are 1,503 rounds and 86,084 nonzero weights on sets of size three through six. No price optimization is trusted.
+
+## The five layouts and a negative sample
+
+Run the [six-witness search](peel98.py) and [byte comparison](cover98.py) for §§834–835. For §837 use the first-branch stream named `tables` from [the 25/67 replay](#forty-incidences-and-six-sparse-exclusions).
+
+```sh
+python3 -IB peel98.py
+python3 -IB cover98.py
+python3 -IB outside98.py "$scratch/tables"
+python3 -IB outside98.py "$scratch/tables" --emit 31 > "$scratch/OutsideSample31.lean"
+```
+
+[RamseyCover98](../../../lean/MathProofs/Erdos151/RamseyCover98.lean) joins all five positive proofs. The pool sizes after deletion are 10, 8, 9, 8 and 8. Together the nine enlarged lists give eight forced copies and one rejection. [RamseyOutside98](../../../lean/MathProofs/Erdos151/RamseyOutside98.lean) uses the total deficit at most two to handle 54, 55 and 56 simultaneously. With its compiled object on the search path, check the emitted example from the scratch directory with `lean -M49152 -j1 -DwarningAsError=true OutsideSample31.lean`.
+
+[outside98.py](outside98.py) verifies the sample digest, removes 81,567 rows with 353,794 witness occurrences, and exhausts 125 of the 128 pools. Indices 28, 86 and 87 give layouts zero, two and one. The sample Lean proof covers index 31. The full outside exclusion, numbering and 129-edge floor remain separate obligations.
+
+## A last spoke on the two remaining branches
+
+For §§838–839 use the directory `previous` containing `1834-pre.filtered` and `1939-pre.filtered` from [the four higher-score samples](#the-four-higher-score-samples).
+
+```sh
+python3 -IB branch98.py "$previous"
+```
+
+[branch98.py](branch98.py) holds out a largest spoke on the first 1,024 tables of each stream and tries independent replacements of the same length. Direct reconstruction agrees with the [local priority rule](../../../lean/MathProofs/Erdos151/RamseyBranch98.lean) for all 12,261 replacements passing the pair test.
+
+| Test | 18/34 | 19/39 |
+| --- | ---: | ---: |
+| Independent rows | 489,736 | 574,661 |
+| Pairs | 7,154 | 5,107 |
+| Weight | 5,765 | 5,088 |
+| Required and forbidden vertices | 2,726 | 4,653 |
+| Contacts | 1,365 | 2,577 |
+| Propagation | 1,235 | 2,510 |
+| All sevens | 1,211 | 1,993 |
+
+Propagation alone reconstructs 795 and 214 held-out rows. The counts refer to labelled trials. The samples leave both complete branches open. The separate [132-edge result](../../../lean/MathProofs/Erdos151/RamseyEndpoint98.lean) proves the counts of §§840–841 under the stated mark hypotheses. Its placement exclusions remain external.
