@@ -51,7 +51,7 @@ theorem floor (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M)
     have hf := MomentFive.floor o N hw ha hb hc (select o N u M w s).2.1 htape
     rw [min_eq_right hi.le] at hf
     simp only [execute,h,run,(MomentWire.probe_eq (answerBits n M 3) s).1,
-      decide_eq_true hs,ite_eq_left rfl,hz,rival hn hv he o M w,route]
+      decide_eq_true hs,ite_true,hz,rival hn hv he o M w,route]
     exact hf.trans ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _))
 
 theorem gap (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hm : 1 ≤ M) (hw : ∀ j, small M (w j))

@@ -51,6 +51,6 @@ theorem unchanged (hn : ∀ x, x ∉ N x) (ht : Two N)
     exact ((missing hn).mp h x hx).elim
   | some u =>
     obtain ⟨v,hv,he⟩ := second ht u
-    simp only [selected,demand,h,coefficient_eq,request,rival hn hv he o M w]
+    simp only [selected,demand,h,coefficient_eq,request,rival hn hv he o M w,and_self]
 
 end DyadicRank.MomentJoint
