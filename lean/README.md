@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–535. [StoredOffset.run_spec](MathProofs/DyadicRank/StoredOffsetRun.lean) reads the packed graph and order, checks the permutation, starts eight working banks and uses a bounded stack of offsets for signed role queries. [StoredOffset.fromLists_spec](MathProofs/DyadicRank/StoredOffsetLists.lean) also includes input packing. The [verification record](../VERIFY-182.md#tranche-105-on-bakkie) reports kernel replay of all 19,129 theorems and identifies the remaining costs for unrestricted bit time.
+For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–546. [Tranche 106](../VERIFY-182.md#tranche-106-on-nibbles) adds [signed queries from linked input](MathProofs/DyadicRank/StoredPulseLinked.lean), a one-word collision consumer and a separate [rank-48 grid with a reusable map](MathProofs/DyadicRank/StoredLayerGrid.lean). These sources are **UNVERIFIED**. The [last kernel replay](../VERIFY-182.md#tranche-105-on-bakkie) covered 19,129 theorems through tranche 105. Unrestricted bit time remains open.
 
 ## Building the Lean library
 
