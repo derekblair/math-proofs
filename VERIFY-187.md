@@ -612,6 +612,20 @@ vector pairs and 283 further bit pairs. This covers
 | Two terms, 56,904,656,394,354,913 positions, 6,770 gaps | `16767ec16d534ac1265f0f1ebce78e47299350cfefc6bc261455a37c8828637d` |
 | First halt, 62,030,077,737,666,865 positions, 72,965 gaps | `6406cd951366f2c7eede8e54900d1fc2c4a76bde25864587b4f5fd32f266fe56` |
 
+### Probe 23
+
+Job 17 tested the first rewind in sample 5. All 56 slices passed
+in 557.261 seconds. The 263,059,774,880 page pairs, 168 further
+vector pairs and 6,848 further bit pairs cover
+2,154,985,675,866,816 new positions in
+$[126639649154455957567582409159873,126639649154455959722568085026689)$.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 23 log | `1a2d3f654ed4459cfc27a650fad2d90d601b3d3525e16607197e9a5a80d5c44f` |
+| Two terms, 59,059,642,070,221,729 positions, 6,769 gaps | `37c660f25a55cd0a22654d89faab9e8f35c0a78a4668648526115d1cfdd61349` |
+| First halt, 64,185,063,413,533,681 positions, 72,964 gaps | `747f7d961aff717fa757964121a79f4ad673e0411ea41350cfa23156f1d4077c` |
+
 ## Tranche 94 sample 2 divisions
 
 The initial nibbles work was **PARTIAL, UNVERIFIED**. The PR and branch
