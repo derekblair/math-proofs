@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 89 · PARTIAL · Lean UNVERIFIED.** The [new map](#tranche-89) separates a clocked simulation and local palette lemmas from the [written algorithms and reduction](../../preprints/hasse-jump-treewidth/README.md#tranche-89). The [last full kernel replay](../../VERIFY-196.md#tranche-87-checks) predates both tranches 88 and 89. Earlier entries describe their own checkpoints.
+**Tranche 90 · PARTIAL · Lean UNVERIFIED.** The [new map](#tranche-90) connects load reduction and join proofs to extraction from numerical bags and a third verdict bit. The [full algorithm](../../preprints/hasse-jump-treewidth/README.md#tranche-90) has a written proof and two executable recovery routes. See the [checks](../../VERIFY-196.md#tranche-90-checks). The last full kernel replay ends at tranche 87.
+
+**Historical checkpoint, tranche 89 · PARTIAL · Lean UNVERIFIED.** The [new map](#tranche-89) separates a clocked simulation and local palette lemmas from the [written algorithms and reduction](../../preprints/hasse-jump-treewidth/README.md#tranche-89). The [last full kernel replay](../../VERIFY-196.md#tranche-87-checks) predates both tranches 88 and 89. Earlier entries describe their own checkpoints.
 
 **Historical checkpoint, tranche 88 · PARTIAL.** The [new proof map](#tranche-88) covers shortening pendant paths, exact minimum-palette discovery for varying squares with a corner path and a reduction of simultaneous optimum recovery to consecutive widths. These are written results with **unverified Lean drafts**. The [last full kernel replay](../../VERIFY-196.md#tranche-87-checks) predates the additions. Both general algorithms were open at that checkpoint.
 
@@ -2057,3 +2059,33 @@ Section 11.94 uses `HasseJump.Clique.Bipartite`. The following are parts of the 
 | [ExpressionBipartiteTransfer](../MathProofs/HasseJump/ExpressionBipartiteTransfer.lean) | Assuming `Instance`, `gap` and `threshold` transfer the values 151 and 152 to both readings. `fixed_time` and `decide_gap` charge the reduction, tape generation and decision bit for a polynomial map with the two promised values. Only $g(151)\le151$ is required of the approximation bound. |
 
 `Instance` assumes the 152-colour fallback, a 151-colour construction for a partition, and that any presentation using at most 151 colours uses at least 151 and yields a placement. Constructing the full graph and deriving those obligations, NP-completeness, bit simulation of the tree machine and the separate attached-forest theorem of §11.93 are written only. No complexity class separation is claimed.
+
+## Tranche 90
+
+**PARTIAL · Lean UNVERIFIED.** Ten drafts in the [umbrella](../MathProofs/HasseJump.lean) add 85 paired name and axiom requests, two examples and two IO tests to the [full audit](../HasseJumpAudit.lean). The [checks](../../VERIFY-196.md#tranche-90-checks) are static and finite. The last full kernel replay predates tranches 88–90.
+
+### Load words and co-occurrence
+
+Section 13 of the [paper](../../preprints/hasse-jump-treewidth/paper.pdf#page=188) uses `HasseJump.Frontier.Profile`. Two words compare when repetitions can make the first pointwise at most the second. This comparison can keep an accepting join even when shortening changes the set of sums.
+
+| Module | Statement and scope |
+|---|---|
+| [BagProfileAlign](../MathProofs/HasseJump/BagProfileAlign.lean) | `Below.trans` composes alignments. `append`, `shift` and `cap` handle concatenation, uniform shifts and capacity. `Same.repeat_two`, `shortcut` and `context` handle the two local edits inside a word in both directions. |
+| [BagProfileJoin](../MathProofs/HasseJump/BagProfileJoin.lean) | `SumPath.swap`, `replaceLeft` and `replaceBoth` lift a comparison through a path of pairwise sums. |
+| [BagProfileSums](../MathProofs/HasseJump/BagProfileSums.lean) | `mem_generate` and `mem_sums` characterize the executable enumeration and its capacity filter. `sums_replace` and `sums_iff` give output comparison and equivalence of feasibility. |
+| [BagProfileBounds](../MathProofs/HasseJump/BagProfileBounds.lean) | `Reduced.left_inj` and `recover_left` handle a side of the minimum. `Typical.length_le` gives $2K+1$. `summary`, `unique` and `card_le` bound a directory of nonempty reduced words by $(K+1)4^{K+1}$. |
+| [BagProfileReduce](../MathProofs/HasseJump/BagProfileReduce.lean) | `choice_iff` and `shorten_spec` justify the first available edit in index order. `reduce_spec`, `reduce_length` and `reduce_join` give a reduced representative, its bound and preservation of fitting joins. The Python table uses a suffix rule. |
+| [BagProfilePivot](../MathProofs/HasseJump/BagProfilePivot.lean) | `together` records co-occurrence in bags. `clique_bag` and `clique_bound` place any nonempty clique in a bag and bound its size. `pivot` uses the subtree of a connected component and its exterior contacts. No maximal completion is assumed. |
+
+### Producing and checking reports
+
+These modules use `HasseJump.Frontier.Exact.Incidence.Coded`, with subnamespaces `Direct` and `Review`.
+
+| Module | Statement and scope |
+|---|---|
+| [BagProfileExtract](../MathProofs/HasseJump/BagProfileExtract.lean) | `Direct.candidates` and `subtree` supply the recursion for a saved relation realizing `together`. `write_spec` gives a valid $2n+1$ record tape. `report_checked` needs optimal width and a correct decision function. |
+| [BagProfileFamily](../MathProofs/HasseJump/BagProfileFamily.lean) | `Direct.Realizes` specifies pair incidences on valid names. `pairs_eq`, `fromBags_spec` and `fromBags_checked` take numerical bag lists with no ordering requirement or tree edges at run time. `pts_pairs` and `pts_tape` charge pair generation and tape extraction. |
+| [BagProfileReview](../MathProofs/HasseJump/BagProfileReview.lean) | `Review.first` retains the old verdict. `budget_bound` bounds the extra query even on a false report. `width_iff`, `both_iff` and `dominates_iff` identify the third bit and the conjunction. `joint_checked` uses a correct decision function. `exhaustive_joint` uses `Atoms.least` without an FPT time claim. |
+| [BagProfileReviewCost](../MathProofs/HasseJump/BagProfileReviewCost.lean) | `Review.pts_prepare`, `pts_finish` and `useReply_time` compose with the earlier review. `check_time` assumes a machine run with a polynomial bound in `b q.1 + csize q` for monotone `b`. The result is polynomial in `Q (universeIndex w) + (b (5*(w+1)) + csize x)` for the actual width `w`. |
+
+The [direct replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_width_witness_replay.py) uses the extracted tape for the list as well. The Lean report reuses `jumpResult` separately. Producing a realizing family by the full guide and profile computation, maintaining all tree transitions and proving the FPT time bound remain written only. See the [two recovery routes](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-90-replays).

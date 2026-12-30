@@ -2,7 +2,7 @@
 
 The recovered tape itself drives the jump DP. No elimination order, profile
 witness, or optimal score is supplied to either search. Independent
-permutation minima and the two verdict bits are checked after recovery.
+permutation minima and all three verdict bits are checked after recovery.
 """
 
 from collections import Counter

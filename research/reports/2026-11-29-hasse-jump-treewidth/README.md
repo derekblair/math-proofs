@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 89 · PARTIAL.** The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives a general width decision algorithm and a reduction for unrestricted minimum-palette discovery. The [finite checks](#tranche-89-replays) exercise the clocked simulation, forest restoration, two consecutive gadget copies and block recovery. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-89) are **UNVERIFIED**. See the [verification record](../../../VERIFY-196.md#tranche-89-checks).
+**Tranche 90 · PARTIAL.** The [five replays](#tranche-90-replays) cover general width decisions, direct tape extraction and separate optimality checks. Section 13 of the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives the proofs. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-90) are **UNVERIFIED**. See the [evidence](../../../VERIFY-196.md#tranche-90-checks).
+
+**Historical checkpoint, tranche 89 · PARTIAL.** The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives a general width decision algorithm and a reduction for unrestricted minimum-palette discovery. The [finite checks](#tranche-89-replays) exercise the clocked simulation, forest restoration, two consecutive gadget copies and block recovery. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-89) are **UNVERIFIED**. See the [verification record](../../../VERIFY-196.md#tranche-89-checks).
 
 **Historical checkpoint, tranche 88 · PARTIAL.** The [new finite checks](#tranche-88-replays) test the path splice, exact search with restricted supports, consecutive width decisions and pairs with identical numerical tests. The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives written arguments. The [new Lean drafts](../../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [verification record](../../../VERIFY-196.md#tranche-88-checks).
 
@@ -1345,3 +1347,40 @@ A separate 103-row table reads the two unary fields and the ordered matrix. The 
 | 8, 8, 8, 12, 12, 12 | 30 | 0 of 720 | 14,104 | 152 |
 
 Separately the script tries 244,080 placements that allow path reversal and interleaving. Exactly 3,072 respect all boundaries. In each placement this condition agrees with keeping every item in one block. Seven possible marker and base-colour patterns fit the budget, and each forces an overlap. These tests check the construction and local counting arguments. They neither materialize the 3,625 copies in §11.94 nor establish a lower bound by search. See [the written reduction and its source](../../../preprints/hasse-jump-treewidth/README.md#tranche-89).
+
+## Tranche 90 replays
+
+Run from this directory with Python 3.10 or newer and assertions enabled.
+
+```
+python3 -B jump_width_guide_replay.py
+python3 -B jump_width_loads_replay.py
+python3 -B jump_width_profiles_replay.py
+python3 -B jump_joint_replay.py
+python3 -B jump_width_witness_replay.py
+```
+
+The [paper, §13](../../../preprints/hasse-jump-treewidth/paper.pdf#page=188) distinguishes two recovery routes. The first uses only decision bits and may ask about missing pairs. The second keeps the bags from an accepting table. Both feed the recovered tape to the tagged jump computation. The [verification record](../../../VERIFY-196.md#tranche-90-checks) gives the repeated checks and the limits of the [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-90).
+
+### Exact width trials
+
+* [Guide](jump_width_guide_replay.py) checks coverage, connectedness, node count and bag size for 5,406 graph and budget combinations. A six-vertex graph of width three gives a greedy guide of width four. Three forced separator constructions make eight forks. Two other trials fail after the greedy attempt exceeds its limit.
+* [Loads](jump_width_loads_replay.py) checks 9,696 nonempty reduced words at caps zero through six and 12,113 codes obtained by cutting at a minimum. Of 87,381 words of length at most eight on four symbols, 87,268 change. The first-pair algorithm makes 258,630 edits. Both reduction orders give identical words in this sample. Each result compares both ways with its input. Across 10,305 capped joins with 56,581 raw paths, 5,462 pairs admit no fitting path. The output sets change in 3,965 cases. The two directions of comparison preserve feasibility.
+* [Profiles](jump_width_profiles_replay.py) forces the table even where an early decision would suffice. All 1,100 simple graphs through five vertices at budgets zero through two agree with independent elimination minima. Of 3,300 trials, 1,334 accept and 1,966 reject. Seven more trials cover overlapping pieces, a subdivision and the strict guide overestimate. Three accept and four reject. The largest table in these tests has 13,814 rows.
+
+### From the order matrix to both witnesses
+
+[Decision bits](jump_joint_replay.py) uses the completed graph to extract a tape. The replay checks every search reply and compares both optima with permutation minima. It also checks the tag of the recovered list. The three verdict bits test validity, validity with least jumps, and validity with least width. Tests include a truncated tape, a wrong guess and a forged million-unit width and guess.
+
+| Inputs | Runs | Search queries | Reviews |
+|---|---:|---:|---:|
+| All labelled orders through five vertices | 4,474 | 36,394 | 35,154 |
+| Naturally numbered orders on six | 4,824 | 60,217 | 38,560 |
+| Extra controls including a failed guess | 5 | 59 | 36 |
+| Total, allowing repeated controls | 9,303 | 96,670 | 73,750 |
+
+There are 8,633 reviews with a passing suboptimal list and an optimal tape, and 9,299 with an optimal list and a wider passing tree. Search and review together use 27,771 distinct graph and budget queries after caching. The guide suffices for 15,880, a degree bound rejects 11,117, and the table accepts one and rejects 773. These tests decide on the source graph. The earlier [incidence replay](jump_width_incidence_replay.py) covers the height-two conversion separately.
+
+[Direct extraction](jump_width_witness_replay.py) keeps one family of actual bags per row. It forms pairs only within returned bags, then checks the emitted tape against the original graph and an independent width minimum. All simple graphs through four vertices plus three larger cases give 79 trials and 693 records. The 408 naturally numbered orders through five vertices give 4,350 records and a second check against literal extensions. In 38 graph trials and 234 order trials the co-occurrence graph has fewer edges than a maximal graph at that width. No further decision queries follow the first acceptance in this route.
+
+The tests are finite. The time bounds and preservation of witnesses at arbitrary tree transitions are written arguments.

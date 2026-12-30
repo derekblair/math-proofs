@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 89 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 90 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 89 · PARTIAL.** The [190-page paper](paper.pdf) gives a [general FPT algorithm for both minima and a fixed-palette hardness reduction](#tranche-89). It also handles arbitrary trees on a bounded core. The [ten Lean drafts](../../lean/docs/hasse-jump.md#tranche-89) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-89-checks). Earlier entries refer to their own checkpoints and section numbers.
+**Tranche 90 · PARTIAL.** The [195-page paper](paper.pdf) gives an [explicit exact width search](#tranche-90) and recovers both minima without trying extra edges. A third verdict bit checks width optimality. The [ten new Lean drafts](../../lean/docs/hasse-jump.md#tranche-90) are **UNVERIFIED**. See the [checks and limits](../../VERIFY-196.md#tranche-90-checks). Earlier entries describe their respective checkpoints.
+
+**Historical checkpoint, tranche 89 · PARTIAL.** The then 190-page paper gave a [general FPT algorithm for both minima and a fixed-palette hardness reduction](#tranche-89). It also handles arbitrary trees on a bounded core. The [ten Lean drafts](../../lean/docs/hasse-jump.md#tranche-89) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-89-checks). Earlier entries refer to their own checkpoints and section numbers.
 
 **Historical checkpoint, tranche 88 · PARTIAL.** The 182-page paper gave [written proofs](#tranche-88) of exact palette discovery for varying grids with a path at a corner and a reduction of simultaneous optimum recovery to tests between consecutive widths. Both general problems were open at this checkpoint. The [23 new Lean modules](../../lean/docs/hasse-jump.md#tranche-88) are **unverified**. See the [checks](../../VERIFY-196.md#tranche-88-checks). Earlier entries describe their own checkpoints and section numbers.
 
@@ -33,7 +35,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-89) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-90) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -70,8 +72,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 89) | `a2128997dc13f920311a1679f44ced316ca4038b6e240caaa2d600081d904227` |
-| [paper.pdf](paper.pdf) (tranche 89) | `a5d3b077b89251231abac1c0b432b8e5d7a5e872fdac6564a99cffa94db56cad` |
+| [paper.tex](paper.tex) (tranche 90) | `7c8ce1b3bfb5fefb3e539660e493833e32512d0d66a943faf325d376409f00b1` |
+| [paper.pdf](paper.pdf) (tranche 90) | `2d8cd1cb40057578732721ccbb6b3cd9e289cce410f1c2e93ebb046cf1518c36` |
 
 ## Citation
 
@@ -80,7 +82,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 30 December 2026, tranche 89, math-proofs PR \#196},
+  note = {Preprint, 30 December 2026, tranche 90, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -748,3 +750,13 @@ The joint algorithm on an arbitrary order of Hasse treewidth $w$ returns a minim
 Corollary 11.161 makes unrestricted exact FPT discovery in the optimum equivalent to $\mathrm{P}=\mathrm{NP}$ in the ordinary deterministic bit model. An FPT ratio strictly below $152/151$ would also imply that equality. The lower bound applies to the concrete tree machine by polynomial simulation, hence to any proposal valid for every cost model. No separation of complexity classes is assumed. The earlier fixed-palette questions about generating sparse and signed packets are separate.
 
 **Scope.** These are written arguments. The [draft proof map](../../lean/docs/hasse-jump.md#tranche-89) identifies the machine correctness, construction and extraction hypotheses. The [finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-89-replays) cover bounded examples. The most recent completed full Lean audit remains [tranche 87](../../VERIFY-196.md#tranche-87-checks).
+
+## Tranche 90
+
+Section 13 (pages 188–193) gives a second way to solve the general decision problem in §11.19. Theorem 13.1 uses the characteristic method of Bodlaender and Kloks, as reviewed by [Althaus and Ziegler](https://arxiv.org/abs/1912.09144). The proof supplies the tree transitions and the [implementation](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_width_profiles_replay.py) uses the earlier separator trial for a guide. Both answers cost $2^{O((k+1)^3)}(n+1)^{O(1)}$ in the written analysis. This covers the consecutive and residual questions without a supplied decomposition. Theorem 11.50 retains the better quadratic exponent via [Korhonen and Lokshtanov](https://arxiv.org/pdf/2211.07154#page=3).
+
+**Recovering both witnesses.** Theorem 13.3 needs just the bags from the first successful trial after $w$ failures. The [constructive search](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_width_witness_replay.py) keeps blocks of real bags behind the shortened sequences. The co-occurrence graph need not be maximal. A connected component meets the occurrence subtrees of all its exterior contacts. The subtree intersection property supplies a pivot. The resulting postorder has $2n+1$ records, measured width $w$ and enough information to run the tagged jump computation. The same extraction applies to a decomposition returned by the external algorithm.
+
+**Checking a claim.** Theorem 13.4 retains both earlier verdict bits. The third requires validity and least width, independently of whether the list is optimal. The review recomputes the first passing guess and bounds its one height-two query by $5(w+1)$ even on a false report. The [five replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-90-replays) cover both recovery routes and the separate checks.
+
+**Scope.** The [drafts](../../lean/docs/hasse-jump.md#tranche-90) include the reduced-word algorithm, join replacement, extraction from supplied bags and the cost of reviewing a message given a decision bound. The tree table and its FPT cost have no full Lean formalization. The sharper simultaneous bound $2^{O((w+1)\log(w+2))}(n+1)^{O(1)}$ remains open here.
