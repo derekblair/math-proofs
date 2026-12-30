@@ -43,6 +43,7 @@ theorem Thin.six_cuts66 (h : Thin A S 8) (n : S.card = 34) (m : mass A S = 256) 
   have eq := sum_congr (s₁ := S) rfl fun _ i => h.mass_split i
   rw [sum_add_distrib,← mul_sum,sum_const,smul_eq_mul,n,m] at eq
   unfold mass at m
+  change 6 ≤ (S.filter (fun v => cut66 A S v)).card
   omega
 
 theorem Thin.bound129 (h : Thin A S 8) (n : S.card = 34)
