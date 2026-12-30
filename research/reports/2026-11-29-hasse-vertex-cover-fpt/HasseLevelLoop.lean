@@ -74,7 +74,7 @@ theorem levelLoop_exact {ticks : CellTicks M} (f : ℕ → (Alphabet r → ℕ) 
     rw [levelTicks,Nat.add_zero]
     apply Runs.exit
     have eq : atLevel s W f l 0 (work 36) = [] := rfl
-    simp [unitTop,execute,eq] <;> rw [← eq,Function.update_eq_self]
+    simp [unitTop,execute,eq]
   | succ t ih =>
     let v := atLevel s W f l t
     have test : execute (unitTop (work 36)) (atLevel s W f l (t+1)) = (some true,v) := by
@@ -111,7 +111,7 @@ theorem levelLoop_exact {ticks : CellTicks M} (f : ℕ → (Alphabet r → ℕ) 
       by_cases hq : q = work 26
       · subst q; simp [z,u,v,nextPrefix,atLevel,empty]
       simp [z,u,v,nextPrefix,atLevel,Function.update_apply,hq]
-      <;> split_ifs <;> simp_all
+      split_ifs <;> simp_all
     have rest := ih (l+1) (fun i a hi ha => solve i a (by omega) (by omega))
     rw [show l+1+t = l+(t+1) by omega] at rest
     rw [levelTicks]

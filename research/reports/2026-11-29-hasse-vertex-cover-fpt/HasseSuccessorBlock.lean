@@ -38,7 +38,7 @@ theorem emitTicks_le (W : ℕ) {ticks : Fin M → ℕ} (le : ∀ k, ticks k ≤ 
     emitTicks W ticks ≤ emitCost M W c := by
   unfold emitTicks emitCost
   refine Nat.add_le_add le_rfl (Nat.add_le_add_right ?_ 1)
-  have eq : (∑ _i ∈ Finset.range M, c+(4*W+3)+1) = M*(c+(4*W+3)+1) := by
+  have eq : (∑ _i ∈ Finset.range M, (c+(4*W+3)+1)) = M*(c+(4*W+3)+1) := by
     simp only [Finset.sum_const,Finset.card_range,smul_eq_mul]
   refine le_trans (Finset.sum_le_sum ?_) eq.le
   intro i hi

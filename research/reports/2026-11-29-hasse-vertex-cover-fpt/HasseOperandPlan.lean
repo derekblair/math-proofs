@@ -85,7 +85,8 @@ theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤
     cost + (7*w+13) + (finishCellCost w + releaseCost M r (w+1) l),hp,le,shape.sweep,emit,empty,?_,?_,?_⟩
   · let t := filled v m (inactiveD D) (subTarget (⇑p)) w ((M+1)^r)
     have top : t (work 20) = enc (w+1) (↑(l+1:ℕ)) ++ s (work 20) := by
-      rw [← hp] <;> rfl
+      rw [← hp]
+      rfl
     have small : (l:ℤ) < 2^w := by
       have e := (layout.range (active (Alphabet r))).2
       omega
@@ -102,7 +103,8 @@ theorem operandPlan (h : Ready R B n (r+1) D m p) (hk : Fintype.card (Fin M) ≤
         Exec.base D m l (Exec.read (Exec.run D m (subTarget (⇑p))
           (Exec.point r (inactiveD D)) l)) ⟨0,by simp [deg]⟩ := by
       have pos : 0 ≤ p (active (Alphabet r)) := by omega
-      rw [Exec.point,ite_eq_left pos,hp,Int.toNat_natCast] <;> rfl
+      rw [Exec.point,ite_eq_left pos,hp,Int.toNat_natCast]
+      rfl
     let x := fun q : Unknown (Alphabet r) (Fin M) => F l q.2.val q.1
     let num := FrameSolve.dot m zeta x ⟨0,by simp [deg]⟩
     let z := (atLevel v (w+1) F l 0)[a ↦ enc (w+1) num]

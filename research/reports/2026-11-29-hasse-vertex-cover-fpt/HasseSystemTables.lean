@@ -49,6 +49,7 @@ theorem Rows.operands {rows : Fin n ≃ Row (Alphabet r) (Fin M)}
     ext a b
     simp [Matrix.updateCol_apply,C,e,rhs,ok.replaced,ok.ordinary]
   unfold determinant
-  rw [orig,repl,Matrix.det_submatrix_equiv_self,Matrix.det_submatrix_equiv_self] <;> rfl
+  rw [orig,repl,Matrix.det_submatrix_equiv_self,Matrix.det_submatrix_equiv_self]
+  rfl
 
 end HasseCounting.Stack.SampleSweep.SystemTables

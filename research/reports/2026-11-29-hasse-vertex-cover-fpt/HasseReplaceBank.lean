@@ -25,7 +25,6 @@ private theorem peelBank_runs (x y tail : List Bool) (len : x.length = y.length)
       refine (Runs.exit (c := allCode (work 26) tmp) (p := drop (work 25))
         (t := s) ?_).congr ?_ rfl
       · simp [allCode,execute,hx]
-        <;> rw [← hx,Function.update_eq_self]
       · change s (work 25) = tail at hy
         simp only [List.reverse_nil,List.nil_append]
         rw [← hx,Function.update_eq_self,← hy,Function.update_eq_self,Function.update_eq_self]
@@ -47,6 +46,7 @@ private theorem peelBank_runs (x y tail : List Bool) (len : x.length = y.length)
       by_cases ht : q = work 26
       · subst q; simp [u]
       simp [u,Function.update_apply,hq,ht,List.append_assoc]
+      by_cases eq : q = tmp <;> simp [eq]
 
 theorem replaceBank_runs (x y tail : List Bool) (len : x.length = y.length)
     {s : Store Reg} (hx : s (work 26) = x) (hy : s (work 25) = y ++ tail)

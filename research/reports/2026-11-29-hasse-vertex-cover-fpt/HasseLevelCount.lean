@@ -134,7 +134,7 @@ private theorem countLevels_runs (h : CellScratch s) (ha : s aux = []) (ho : s o
     have stop : Runs countLevels z z 1 := by
       apply Runs.exit
       have e : z one = [] := ho
-      simp [peekCode,execute,e] <;> rw [← e,Function.update_eq_self]
+      simp [peekCode,execute,e]
     refine (Runs.again (peekOne (counting s w (0+1) j) w rfl) ((inc 0 j).seq test) stop).congr rfl ?_
     simp only [countLevelTicks,Nat.zero_mul,Nat.zero_add]
     omega

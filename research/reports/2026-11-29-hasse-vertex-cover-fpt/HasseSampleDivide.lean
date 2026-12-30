@@ -45,10 +45,11 @@ theorem cramerTicks_eq (w l y : ℕ) (d : ℤ) :
     by_cases hy : (y : ℤ) = 0
     · rw [ite_eq_left hy,hy,zero_mul,decide_eq_false (lt_irrefl (0 : ℤ))]
       rw [finishCellTicks_signs w false true]
-      simp <;> omega
+      simp
     · have neg' := mul_neg_of_pos_of_neg (show 0 < (y : ℤ) by omega) neg
       rw [ite_eq_right hy,decide_eq_true neg',finishCellTicks_signs w true true]
-      simp <;> omega
+      simp
+      omega
   · have nonneg : 0 ≤ (l+1 : ℤ)*d := mul_nonneg (by positivity) (not_lt.mp hd)
     rw [ite_eq_right hd,decide_eq_false (not_lt.mpr nonneg),
       decide_eq_false (not_lt.mpr (mul_nonneg (Int.natCast_nonneg y) nonneg)),Nat.add_zero]
@@ -63,7 +64,8 @@ theorem sum_cramerTicks {ι : Type} (S : Finset ι) (w : ℕ) (d : ℤ) (value :
   by_cases hd : d < 0
   · have one (i : ι) : cramerTicks w d (value i) =
         (finishCellTicks w false false + 2*(w+2)) + (if value i ≠ 0 then 2*(w+2) else 0) := by
-      by_cases h : value i = 0 <;> simp [cramerTicks,hd,h] <;> omega
+      by_cases h : value i = 0 <;> simp [cramerTicks,hd,h]
+      omega
     simp only [one,ite_eq_left hd,Finset.sum_add_distrib]
     rw [← Finset.sum_filter]
     simp only [Finset.sum_const,smul_eq_mul]

@@ -27,7 +27,8 @@ theorem frameCharge_le {M S w B r n M' S' r' T : ℕ} (hm : M ≤ M') (hs : S �
     frameCharge M S w B r n ≤ frameCharge M' S' T T r' T := by
   unfold frameCharge bankTime traversalCost offsetCharge offsetScanCost digitCost testCost
     callTime shiftCost blockTime slotCharge issueCost descentCost
-  gcongr <;> omega
+  gcongr
+  omega
 
 def branchFactor (h : ℕ) :=
   frameCharge (4*h+2) (4*h+2 + types (2*h)) 1 1 (types (2*h)) 1 + 1
