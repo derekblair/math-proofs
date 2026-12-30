@@ -216,9 +216,9 @@ to the paired executable definitions. The full machine proof remains
 **UNVERIFIED**. A physical replay of every individual step through
 halt remains open.
 
-Native checks cover **69,892,904,874,130,020** distinct positions on empty input.
-The 72,960 [remaining gaps](#individual-coverage-through-probe-29) include
-125 later sample interiors. Grouped replay preserves their action
+Native checks cover **73,620,455,977,290,025** distinct positions on empty input.
+The 72,958 [remaining gaps](#individual-coverage-through-probe-31) include
+123 later sample interiors. Grouped replay preserves their action
 order without adding observations. The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
@@ -3322,7 +3322,7 @@ See the [verification record](../../../VERIFY-187.md#tranche-96-empty-paired-exe
 for the exact build scope. A formal trace does not add positions to
 the native observations below.
 
-### Individual coverage through probe 29
+### Individual coverage through probe 31
 
 The [native tests](check_div_gaps.py) ran probes 15, 17, 18, 19, 21, 22 and 23.
 Each used 56 slices and checked both source tapes at every position,
@@ -3344,18 +3344,20 @@ of the ordered intervals at both stops.
 | 26 | 66,747,774,019,544,572 | 72,962 |
 | 27 | 68,902,759,695,411,577 | 72,961 |
 | 29 | 69,892,904,874,130,020 | 72,960 |
+| 30 | 71,465,470,301,422,836 | 72,959 |
+| 31 | 73,620,455,977,290,025 | 72,958 |
 
 In tranche 96 [the next batch](HasseDispatchLater.lean) covers
-probes 25, 26, 27 and 29. The 224 native slices added
-**5,707,841,460,596,339** positions. Every returned row agreed with both the
+probes 25, 26, 27, 29, 30 and 31. The 336 native slices added
+**9,435,392,563,756,344** positions. Every returned row agreed with both the
 grouped replay and the Lean predictions. The two stopping points
 agreed byte for byte under incremental and independent reconstruction.
 
-Of 958 sample gaps, 588 cover padding, 245 lie between windows
-and 125 are later probe interiors. The final division retains
+Of 956 sample gaps, 588 cover padding, 245 lie between windows
+and 123 are later probe interiors. The final division retains
 12 padding gaps and five gaps between windows. The [verification
 record](../../../VERIFY-187.md#tranche-96-native-probes) gives
-the digests and next restart at probe 30.
+the digests and next restart at probe 33.
 
 ## Near-optimal jump score histograms
 

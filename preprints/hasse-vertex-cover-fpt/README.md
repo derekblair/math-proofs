@@ -230,7 +230,7 @@ The [paired trace](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/Hass
 
 The [proof map](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#the-empty-input-from-header-to-halt) and [build record](../../VERIFY-187.md#tranche-96-empty-paired-execution) distinguish the single-step theorem from physical observations. Lean identifies every configuration in the 196 probe intervals at its unique clock. The grouped replay matches all 9,800 returned rows. A continuous physical run through first halt remains open.
 
-Probes 25, 26, 27 and 29 added **5,707,841,460,596,339** individually checked positions from calculated states with shared control. The [incremental](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py) and [independently reconstructed](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py) streams agree on **69,892,904,874,130,020** distinct positions through first halt and **72,960 remaining gaps**. These include 125 later sample interiors and 17 gaps in the final division. Grouped replay adds no individual coverage.
+Probes 25, 26, 27, 29, 30 and 31 added **9,435,392,563,756,344** individually checked positions from calculated states with shared control. The [incremental](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py) and [independently reconstructed](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py) streams agree on **73,620,455,977,290,025** distinct positions through first halt and **72,958 remaining gaps**. These include 123 later sample interiors and 17 gaps in the final division. Grouped replay adds no individual coverage.
 
 ## Reproduction
 
