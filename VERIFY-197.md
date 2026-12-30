@@ -10,6 +10,145 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Nibbles math-formalize83-197
+
+**PARTIAL.** The [paper, pp. 38–41](preprints/general-urm-treewidth/paper.pdf#page=38)
+now gives a written graph-to-histogram algorithm with both bit time
+and peak bits bounded by $2^{O((t+1)\log(t+2))}N^{O(1)}$ under the graph
+packet promises. The [separator construction](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md)
+gets width at most $4(t+1)$ without a supplied width. The end-to-end
+estimates and separator algorithm still need Lean proofs. The ten
+new Lean modules were freshly checked. They cover the reader, trial
+order and controller, conditional composition and three separator
+lemmas. They build on `Init` independently of the earlier graph solver.
+
+The clean worktree agreed with the fetched draft PR head
+`d04f5aebc1a5ed23b730ad0c27c14752c27807cd`. Both builds were queued
+there and at the documentation checkpoint `8c0e0368ba`. The PR
+remained a mergeable draft. This receipt describes local checks.
+
+### What changed
+
+* `c26f8425d9` and `0184162ff4` prove the [framing bound](research/reports/2026-11-29-general-urm-treewidth/URMPostorderPacketTime.lean).
+  For $m$ records of $\ell=2p+u+3$ bits each, the reader takes
+  $2p+u+4m+5+3m\ell\le4N$ transitions. It preserves any $s$-bit
+  suffix and uses at most $5N+s+7$ bits at every prefix. It leaves
+  the payload as raw bits.
+* `4dd0caa4e2`, `b7548e02c8` and `3dc77a7050` prove the [clock](research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialClock.lean),
+  [padded order](research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialGrid.lean), [client accounting](research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialService.lean)
+  and [successive jobs](research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialPass.lean).
+  At $a=2J+H$, the $D2^a$ offers run in descending order per job.
+  Direct insertion gives the right fold over the accepted suffix,
+  including collisions. A rejected final offer still closes the job.
+  The clock alone costs $D(5\cdot2^a-2)$ steps and $D+a+2$ bits.
+* `a3cac551b6` restricts the semantic refinement in
+  [Process.tables](research/reports/2026-11-29-general-urm-treewidth/URMPostorderPacketPass.lean) to scheduled updates.
+  Given fitting operands, the initial decoding and that refinement,
+  the result decodes to the abstract job recurrence. With setup
+  costing $U$ steps and $M$ bits, at most $T+1$ steps per call
+  including return, and client space allowance $P$ as in the
+  [proof map](lean/docs/general-urm-treewidth.md), `Process.execute`
+  bounds time by $4N+U+2+D(5\cdot2^a-2)+D2^aT$ and all prefixes
+  by $2+\max\{5N+s+7,M,D+a+2+P\}$ bits. The bound includes the
+  interior of each call.
+* `8b09ea3130` gives the grouping algorithm and graph tests.
+  `95e4516d8e` checks [centroid loads, whole-component splitting
+  and the recursive visit bound](research/reports/2026-11-29-general-urm-treewidth/URMPostorderSeparator.lean).
+  `90b3f511b4` adds the direct bit argument and PDF. `8c0e0368ba`
+  updates the reports and catalogue.
+
+**Open formal work.** Verify the graph separator search including
+the residual flow algorithm. Implement setup from the raw fields
+through the slot script and clocks. Implement and cost each offer,
+including cut tests, canonicalization, arithmetic, insertion, node
+close and reply. Prove that these concrete transitions and sizes
+satisfy the contracts and refine the existing numbered solver.
+The generic client can perform arbitrary work in a transition.
+The earlier exact-width Lean driver still pays factorial search cost.
+
+### Fresh Lean evidence
+
+The lane cgroup limit was 12 GiB. The isolated serial run succeeded
+with installed Lean 4.35.0 and `-M24576 -j1 --trust=0` on every
+invocation, including the replay and tests. The recorded run exited
+zero in 27.15 seconds with peak RSS 1,577,628 KiB. This is the
+[check driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh) from `a3cac551b6`.
+From the worktree, set `out` to a new absolute directory in private
+scratch and run the following commands.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+toolchain="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$toolchain" "$out"
+python3 -B "$d/urm-separator-audit.py"
+python3 -B "$d/urm-packet-histogram-audit.py"
+~~~
+
+* All ten object files were built in a fresh directory. All ten
+  source digests rechecked. The forbidden-marker scan found no
+  `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom` or `unsafe`
+  tokens in these sources. The logs matched 46 `#print axioms`
+  queries through `URMPostorderPacketPass` and four through
+  `URMPostorderSeparator` with no warnings.
+* Kernel replay over `Init` passed. Of 647 declarations, replay
+  skips eight generated unsafe or partial declarations.
+  `Lean.collectAxioms` covered **all 647**, including those eight.
+  The union was `propext`, `Classical.choice` and `Quot.sound`.
+* Executable Lean checks passed for 10,536 packet cases with prefix
+  and truncation checks, 55 clocks, 50 two-step restoration clients,
+  476 padded grids and 54 synthetic packet-to-table clients,
+  including zero jobs. The clients test the interfaces.
+* The full Mathlib dossier was not rebuilt. No predecessor Lean
+  source changed. Static checks found all 1,473 dossier modules
+  scheduled once with 2,074 local imports in order, parsed 116
+  Python sources and checked both shell drivers with `bash -n`.
+  The log parser self-test covered 5,748 synthetic queries, eight
+  accepted cases and 110 rejected cases.
+
+### Graph checks and paper
+
+The [separator audit](research/reports/2026-11-29-general-urm-treewidth/urm-separator-audit.py) validated bags
+and shape widths against exact elimination on all 32,768 labelled
+six-vertex graphs. First success was at $k=1$ for 12,486 and $k=2$
+for 20,282. For fixed terminals the separator decision agreed with
+exhaustive deletion on those graphs at $k=1$ and on 512 seeded
+nine-vertex graphs at $k=2$ (15,500 and 249 feasible respectively).
+A further 32 sparse-label graphs on 20 vertices exercised guesses
+one through four. Three malformed inputs were rejected.
+
+The [packet audit](research/reports/2026-11-29-general-urm-treewidth/urm-packet-histogram-audit.py) compared
+the signed forest tables on the constructed shapes with literal
+matching enumeration, including the encoded reply and suffix.
+All 394 packets passed, with 245 infeasible, 78 tied optima and
+1,092 joins. This uses the Python table implementation. It does
+not exercise a physical padded table bank or establish bit costs.
+
+Two cached Tectonic runs with `--only-cached --untrusted --keep-logs`,
+`SOURCE_DATE_EPOCH=1798632000` and an empty fontconfig configuration
+produced byte-identical 123-page PDFs. The TeX log had no unresolved
+references, missing characters or box warnings. Checked `pdfinfo`,
+layout text, strict `pypdf` parsing and decoding of all page streams,
+and rendered pages 38–41 for inspection.
+
+Nibbles evidence directory for this run is
+`/home/derekblair/projects/math/math-formalize83-197.c7Yp6duN`. The following SHA-256 values identify the local logs and
+the committed paper files.
+
+~~~text
+38fa6cf72f01160ffaeea51c3c3358acbd52ddd5e61c9574214de50dffb71a86  final/sources.sha256
+31d1628e5c4d8f3ff33ece07d2f7ff2545fa9f2f03d1719746dc5abc4f1c5163  final/checked.log
+a31004e9602413fd98b8ce45adf47d9db0ef9dcf92fe01f2a799bef5610dd1da  final/Replay.log
+cd457e1888d8c009f3f426273e4181073d0af042c3ad6e8103682e880bc2b14b  final/Audit.log
+cb15dbfafaee4507c54bd6c32b51d13e9d0a3dc4ba0d3446d6aacbd79cfca833  final/Test.log
+5b546f0a471303b4219462bcb9467aad242a8132ccc75ff4d5e4ca2dec0da9a1  final.log
+63c38e90ba87e9f760bd59a20a7932ea4656a1c1c71c4516246fd4b5d1673555  static.log
+2f6ece5a3461316030b6c07afd68ec21e2461d3048d9e3f7e345abd33fb4ce43  sep.log
+f3e8cdb9ebb916e03b5cd4486301dea7349ec32f7f7f42aaa5cdd9ba72646ca4  hist.log
+7a3debd2a8db77f73f68d70999483acc33ced65623a391aa501a4a0a61b4cfb1  paperC.log
+d8b9c4653e0fc619f3dc22fbac6fa507b9f64d5aee47c6ffd7016122e4373fe6  paper.tex
+c6f46b47bbcaba1c7b0503a0c6837c32200f3a6cd475ad64b1cfc87ed7ab16b0  paper.pdf
+~~~
+
 ## Bakkie math-formalize82-197
 
 **PARTIAL.** The new [graph-only theorem](research/reports/2026-11-29-general-urm-treewidth/URMPostorderTreewidth.lean)
