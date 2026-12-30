@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 85 · PARTIAL.** The [new replays](#tranche-85-replays) test support lists for uncertain prefixes, arbitrary renamings of a family with three colours and a lower bound from induced rows. The [proof map](../../../lean/docs/hasse-jump.md#tranche-85) and [verification record](../../../VERIFY-196.md#tranche-85) distinguish exact results on families from unrestricted discovery, which remains open. The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives the reduction to connected orders.
+**Tranche 86 · PARTIAL.** The [new replays](#tranche-86-replays) test completion of partially specified cuts by rank and construction of three-colour tapes by pruning. Unrestricted exact FPT discovery remains open. See the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf), [proof map](../../../lean/docs/hasse-jump.md) and [verification record](../../../VERIFY-196.md).
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Follow the [joint plan](check_jump_star.py) for the order of all 29 proofs. [JumpStarUniform](JumpStarUniform.lean) follows `JumpStarResidueCost`. [JumpStarIntrinsic](JumpStarIntrinsic.lean) comes last before the audit. The original research note and earlier verification records below describe their respective stages.
 
@@ -1197,3 +1197,39 @@ A different orientation gave losses at 17 and 21 names with exponents zero and o
 Each compatible case has an equal-colour pair differing in at most the palette size on this support. Exterior columns cannot distinguish such a pair.
 
 In the incidence order of the Fano plane with two extra maximal neighbours of one point, the two new rows agree. The original fourteen vertices retain minimum distance four, excluding palette three. For palette four, exterior rows alone reject 11,419 of 11,440 possible first large supports of the original fourteen. The remaining 735 splits fail the join test. For the incidence order of the plane over the field of three elements, all 26 degrees are four and maximum codegree is one. Among the 325 pairs, 156 have distance six and 169 have distance eight. The distance bound excludes palette five. No fork enumeration or matching upper bound is used in this last example.
+
+## Tranche 86 replays
+
+Run both Python checks in this directory with assertions enabled.
+
+```bash
+python3 -B jump_core_rank_replay.py
+python3 -B jump_core_pruning_replay.py
+```
+
+### Completing cuts with a rank bound
+
+[The rank replay](jump_core_rank_replay.py) takes all 408 naturally numbered orders through five vertices. On each undirected cover graph it tries every assignment of names to the two sides or to the free set, at every binary cut-rank budget from zero through $\lfloor n/2\rfloor$. The [exchange routine](jump_terminal_cut_replay.py) decides which prefixes extend. Independent row elimination on all 12,131 sides gives the expected projections at every visited level.
+
+For $c$ completions the replay tries the distinct positive caps among $1,c-1,c$. Starting with no terminals it also doubles the cap from one until the whole list fits. Across 270,391 terminal cases and the doubling runs, 507,179 scans gave 64,550 infeasible starts and 235,577 overflows, including 100,794 before the last level. Overflow discards the entire list. All 1,211 doubling runs recovered exactly the expected sides after a total of 4,491 doublings.
+
+At palette $j$ the guide keeps the sides of rank at most $j$. Guided and unrestricted searches agreed on shortest lengths or failure in 328 trials through the first successful palette, covering both readings of all 51 naturally numbered orders through four vertices. On the four families below at six and eight vertices, 62 threshold tests agreed with all 16 unrestricted partition minima. In eight readings the guide at the minimum omitted some sides.
+
+The replay checks that both endpoints of every crossing edge lie within two steps of an exterior column basis. On nonempty connected graphs the basis, the side inside this region and the bit at vertex zero distinguished all sides. The four families at 8, 12 and 16 vertices gave 279,552 sides, counting complements separately. Here are the cumulative counts at 16 vertices.
+
+| Cover graph | Rank ≤ 0 | ≤ 1 | ≤ 2 | ≤ 3 | ≤ 4 |
+|---|---:|---:|---:|---:|---:|
+| Path | 2 | 60 | 736 | 4,784 | 17,984 |
+| Eight disjoint pairs | 256 | 2,304 | 9,472 | 23,808 | 41,728 |
+| Half-graph | 2 | 60 | 736 | 4,784 | 17,984 |
+| Cycle | 2 | 34 | 450 | 3,266 | 13,826 |
+
+On a path, prescribing the four bits $1100$ across an interior prefix boundary forces that prefix at rank one. A nonzero rank-one cut gives a complete bipartite graph of crossings after isolates are removed. On a path all such crossings share an endpoint, and the two neighbouring edges are already fixed as noncrossing. With separate choices for singletons, the last proper prefix and the root, cap one recovered all 243 supports of the three-colour tapes on 4, 8, 16, 32 and 64 names. Each query fixed at most four names. Both readings passed. The general search still depends on the number of sides retained. Even rank zero permits all unions of components.
+
+### Pruning leaves and twins
+
+[The pruning replay](jump_core_pruning_replay.py) computes covers once and restricts those edges after each deletion. It removes a vertex of degree at most one or one of two vertices with identical rows, comparing both incoming and outgoing rows in the directed reading. An independent test asks whether every nonempty induced subgraph permits a deletion.
+
+On all 4,474 labelled orders through five names and 4,824 naturally numbered orders on six, the greedy and induced-subgraph tests agreed across 18,596 readings and 877,002 nonempty subset checks. The two readings accepted the same orders. Reinsertion gave 16,816 completed tapes and 91,878 intermediate tapes checked against the induced graphs. Each completed tape used at most three colours and at most $5n+1$ instructions.
+
+The pentagon stopped in both readings. For two diamonds sharing a middle vertex, all 5,040 numberings accepted only in the undirected reading. Half-graphs passed in both readings under all permutations on four and six names and 24 seeded permutations each on 8, 16, 32 and 64 names, giving 1,680 completed tapes. The pruning check supplies an upper bound on success. A stuck remainder does not rule out three colours. These finite replays do not establish a time bound for unrestricted discovery.
