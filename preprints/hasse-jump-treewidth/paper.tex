@@ -2966,7 +2966,9 @@ Section~\ref{sec:width-decisions}, and for $k<2$ test for
 edgelessness or a forest. In the other direction take the
 undirected covers. Thus the sharper joint bound would also
 improve exact treewidth decision on unrestricted graphs.
-The external theorem above gives the quadratic exponent only.
+For the shift inequality, use
+$k+3\le(k+2)^2$ and $k+2\le2(k+1)$. The external theorem
+above gives the quadratic exponent only.
 
 \paragraph{Formal scope.}
 The draft \lean{Incidence.Coded.Clock} uses a finite list of
@@ -11054,9 +11056,13 @@ expose its root alone in colour $a$, with all others in $b$, in
 $4m-3$ instructions on three colours. Start with the root.
 Recursively make each child tree with the third colour exposed
 and $b$ unchanged as the retired colour. Fork it in, link in the
-required direction and retire the child into $b$. Both edits
-below that use this construction retain an induced four-vertex
-path, forcing at least three colours.
+required direction and retire the child into $b$. Both edits below that use this construction retain an
+induced four-vertex path, forcing at least three colours.
+Indeed at the highest link on the path all four vertices
+are present. With two colours all cross pairs would be edges
+and the two classes would both be nonempty. An internal edge
+would form a triangle with any opposite vertex, while a
+complete bipartite graph on four vertices cannot be this path.
 
 \paragraph{Depth.}
 Remove a leaf at depth at least five, writing $v_0,\ldots,v_4$
@@ -11136,6 +11142,8 @@ $6h$, $h\ge3$, may carry arbitrary trees at every vertex.
 The induced square still gives $h\le k$ as in
 Corollary~\ref{cor:pendant-grid}, so $c\le36k^2$.
 This is a written argument for the minimum palette.
+The finite tests restored 622 edits in 64 combined examples
+and compared 156 pairs of minima by independent search.
 
 
 \subsection{A fixed palette gap at height two (tranche 89)}
@@ -11164,7 +11172,9 @@ $k_U=k_D=152$ on no instances. A presentation with at most
 \begin{proof}
 Membership follows from Theorem~\ref{thm:expression-search}.
 Use the NP-complete Unary 3-Partition problem as in Section~2
-of the cited paper. The $3m$ positive sizes $a_h$ sum to $n=mb$
+of the cited paper, using strong NP-completeness (Garey and
+Johnson, \emph{Computers and Intractability}, Section~4.2).
+The $3m$ positive sizes $a_h$ sum to $n=mb$
 and $b/4<a_h<b/2$. Here $m\ge1$. Double the sizes and target
 first so that all are even. We ask for $m$ triples of sum $b$.
 
@@ -11374,9 +11384,9 @@ Distinct roles among the anchors and present middle vertices
 have distinct colours, by the future singleton tests and the
 two final vertices, which distinguish the sinks. Call the 138
 anchor colours base colours at this step. Only thirteen others
-are available. An arriving vertex with a nonempty request cannot
-have a base colour. Its edge to an old anchor would force an
-edge between anchors. Once a vertex shares an anchor colour it
+are available. An arriving middle vertex with a nonempty
+request cannot have a base colour. Its edge to an old anchor
+requires distinct colours and would force an edge between anchors. Once a vertex shares an anchor colour it
 continues to do so because recolourings affect whole classes.
 
 At the last arrival of a group, on \emph{each} side at least one
@@ -11503,6 +11513,16 @@ $8,8,10,10,12,12$ have 288 successful item permutations out of
 use 151 and 152 colours respectively. Separately, among 244,080
 small placements, including interleaved paths, 3,072 respect the
 boundaries. The tests do not establish optimality.
+
+\paragraph{Formal scope.}
+The uncompiled drafts in \lean{Clique.Bipartite} isolate
+the rectangle and two-guard arguments, the split count given the
+six classes, the common arrival forced by a colour collision,
+and recovery of triples from a placement. In \lean{gap} the
+two constructions and extraction of a placement at low width
+are hypotheses. The cost implication \lean{decide\_gap} assumes
+a polynomial map with the two specified values. Neither the
+concrete graph reduction nor NP-completeness is proved in Lean.
 
 \subsection{A linear expression for the lower bound (tranche 28)}
 \label{sec:thin}
@@ -13834,8 +13854,11 @@ reduction of Corollary~\ref{cor:pendant-core} permits us to
 exclude long pendant paths. Theorem~\ref{thm:fringe} bounds
 all trees attached to the $2$-core. For unrestricted exact
 discovery Theorem~\ref{thm:fixed-palette} and
-Corollary~\ref{cor:discovery-hard} give an obstruction even
-at height two, unless $\mathrm{P}=\mathrm{NP}$. Polynomial generation of the earlier
+Corollary~\ref{cor:discovery-hard} rule out FPT time even at
+height two unless $\mathrm{P}=\mathrm{NP}$. For general undirected
+graphs Kwon's \href{https://arxiv.org/abs/2612.33245}{\emph{An FPT
+2-approximation algorithm for clique-width}} gives a separate
+factor-two guarantee. Polynomial generation of the earlier
 sparse and signed packets at every fixed palette remains separate.
 
 \item \textbf{Conditional lower bounds.}
