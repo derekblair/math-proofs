@@ -11,26 +11,26 @@ claim requires a decider for the target.
 namespace JumpStar.Matrix
 open HasseTreedepth Param
 open HasseJump.WeightedCNF (Problem SharpW1 JumpReduction WordTable CallTable)
-open HasseJump.CountingPosition.Flat (target)
+open HasseJump.CountingPosition.Flat renaming target → digitProblem
 open HasseJump.CountingPosition.Paired (bank batch span matrices bank_mem bank_nodup
   batch_length batch_size certified erase_certified restricted restricted_iff)
 open HasseJump.CountingEncode (word)
 
 theorem sharp_distinct (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
-    ∃ r : JumpReduction M P, WordTable M P target (fun x => batch (r.ask x)) ∧
+    ∃ r : JumpReduction M P, WordTable M P digitProblem (fun x => batch (r.ask x)) ∧
       (∀ x, ((batch (r.ask x)).map HasseJump.CountingPosition.Paired.key).Nodup) ∧
       (∀ x, (matrices (r.ask x)).card ≤ r.bound (P.base.param x)) ∧
       (∀ x, (batch (r.ask x)).length =
         ∑ d ∈ matrices (r.ask x), span (d.1 / 2)) ∧
       (∀ x, csize (batch (r.ask x)) ≤
         (∑ d ∈ matrices (r.ask x), span (d.1 / 2) * (16 * (d.1+1)^2)) + 1) ∧
-      (∀ x, ∀ q ∈ batch (r.ask x), target.param q ≤ 2*((r.bound (P.base.param x))^2+1)) ∧
-      (FPT M target →
-        ∃ t, M.Runs (fun x => ((batch (r.ask x)).map target.answer,word (P.value x))) t ∧
+      (∀ x, ∀ q ∈ batch (r.ask x), digitProblem.param q ≤ 2*((r.bound (P.base.param x))^2+1)) ∧
+      (FPT M digitProblem →
+        ∃ t, M.Runs (fun x => ((batch (r.ask x)).map digitProblem.answer,word (P.value x))) t ∧
           FPTBound P.base (fun x => t x + csize (batch (r.ask x)) +
-            csize ((batch (r.ask x)).map target.answer) + csize (word (P.value x)))) := by
+            csize ((batch (r.ask x)).map digitProblem.answer) + csize (word (P.value x)))) := by
   obtain ⟨r,table,_⟩ := sharp_flat M P hP
-  have distinct : WordTable M P target (fun x => batch (r.ask x)) :=
+  have distinct : WordTable M P digitProblem (fun x => batch (r.ask x)) :=
     table.distinct_positions
   refine ⟨r,distinct,fun x => bank_nodup (r.positions x),?_,
     fun x => batch_length (r.ask x),fun x => batch_size (r.ask x),?_,distinct.run⟩
@@ -44,8 +44,8 @@ theorem sharp_distinct (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
 
 theorem sharp_distinct_return (M : CostModel) (P : Problem) (hP : SharpW1 M P) :
     ∃ r : JumpReduction M P, ∀ (U : ParamProblem)
-      (R : TTReduction M target U) (S : TTReduction M U target),
-        WordTable M P target (fun x =>
+      (R : TTReduction M digitProblem U) (S : TTReduction M U digitProblem),
+        WordTable M P digitProblem (fun x =>
           bank (CallTable.expand S (CallTable.expand R (r.positions x)))) := by
   obtain ⟨r,table,_⟩ := sharp_flat M P hP
   exact ⟨r,fun _ R S => ((table.calls.substitute R).substitute S).distinct_positions⟩

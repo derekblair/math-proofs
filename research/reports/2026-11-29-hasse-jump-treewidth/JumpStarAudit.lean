@@ -782,7 +782,8 @@ example (M : CostModel) (h : FPTComputable M AnchorOrder.fours AnchorOrder.count
   let odd : PosetCode := ⟨1,fun _ _ => false⟩
   let empty : PosetCode := ⟨0,fun _ _ => false⟩
   unless PairProjection.test chain && !(PairProjection.bit chain 0 2) &&
-      (PairProjection.code chain).lt (0 : Fin 3) (2 : Fin 3) &&
+      (PairProjection.code chain).N == 3 &&
+      HasseJump.entry (HasseTreedepth.Param.rowsOf (PairProjection.code chain).lt) 0 2 &&
       !PairProjection.test cycle && !PairProjection.test odd && PairProjection.test empty &&
       PairProjection.owners [2,0,3,5,4] == [0,1,2] do
     throw (IO.userError "pair projection, strict closure or deletion owners")
@@ -1065,6 +1066,12 @@ example {w : ℕ} (x : HasseJump.WeightedCNF.Input w) :
 #print axioms JumpStar.Matrix.bare_eq
 #check JumpStar.Matrix.sharp_bare
 #print axioms JumpStar.Matrix.sharp_bare
+#check JumpStar.Matrix.hiddenReplies
+#print axioms JumpStar.Matrix.hiddenReplies
+#check JumpStar.Matrix.hidden_eq
+#print axioms JumpStar.Matrix.hidden_eq
+#check JumpStar.Matrix.sharp_hidden
+#print axioms JumpStar.Matrix.sharp_hidden
 #check JumpStar.Matrix.sharp_of_intrinsic
 #print axioms JumpStar.Matrix.sharp_of_intrinsic
 #check HasseJump.PairProjection.Hidden.Input
@@ -1182,8 +1189,10 @@ example (M : CostModel) (h : FPTComputable M HasseJump.AnchorOrder.fours
     HasseJump.AnchorOrder.countFour) : FPTComputable M JumpStar.Matrix.problem
     JumpStar.Matrix.answer := clique_fpt h
 
+noncomputable section
 open HasseTreedepth Param JumpStar.Matrix HasseJump.AnchorOrder in
 example (M : CostModel) : TTReduction M clique divFour := primeReduction M
+end
 
 open HasseTreedepth Param JumpStar.Matrix HasseJump.AnchorOrder in
 example (h : FPT treeModel divFour) : ∀ P, W1 treeModel P → FPT treeModel P :=

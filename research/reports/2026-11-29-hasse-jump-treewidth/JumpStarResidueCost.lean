@@ -45,7 +45,7 @@ noncomputable def residuePlan (M : CostModel) : ResiduePlan M counts where
   correct := readPrimes_eq
   bound := id
   calls x := by
-    rw [primeJobs_length]
+    erw [primeJobs_length]
     change (if x.1 < 2 then 0 else x.1) ≤ x.1
     split <;> omega
   deletions x q h := (primeJobs_param x q h).le
