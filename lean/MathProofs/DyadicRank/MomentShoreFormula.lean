@@ -68,6 +68,6 @@ def formula [Fintype V] (o : Order V) :=
 
 theorem formula_value [Fintype V] [CommRing R] (z : I × V → R) (v : V) (o : Order V) :
     value z (formula N E o) = mass z v N E univ univ (fun _ _ => True) := by
-  rw [formula,build_value N E z v _ _ _ _ o.nodup (Nat.le_pow_clog (by decide) _),o.covers]
+  rw [formula,depth,build_value N E z v _ _ _ _ o.nodup (Nat.le_pow_clog (by decide) _),o.covers]
 
 end DyadicRank.MomentShore

@@ -20,7 +20,7 @@ theorem Copied.push {w : Words B} (h : Copied a w) (hx : rawWord a w.size < 2^B)
   intro j hj
   rw [Array.size_push] at hj
   rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hj) with rfl|hlt
-  · simp [answerWord,Array.getElem?_push,narrow_ok _ _ hx]
+  · simp [answerWord,narrow_ok _ _ hx]
   · have he := h j hlt
     unfold answerWord at he ⊢
     simpa [Array.getElem?_push,hlt.ne] using he
