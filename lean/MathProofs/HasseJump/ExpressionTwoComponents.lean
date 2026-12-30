@@ -60,9 +60,12 @@ private theorem near (small : coverWidth p ≤ 2) (a z : Fin p.code.N)
     · exact ih
     rcases ih with ai | same
     · exact .inr (two_steps p small a i j ai ij)
-    have m : j ∈ adjacent p i := Finset.mem_filter.mpr ⟨Finset.mem_univ _,ij⟩
+    have mem (x : Fin p.code.N) : j ∈ adjacent p x ↔ HasseAdj p.code.rel x j := by
+      simp only [Profiles.adjacent,Finset.mem_filter,Finset.mem_univ,true_and]
+      rfl
+    have m := (mem i).mpr ij
     rw [← same] at m
-    exact .inl (Finset.mem_filter.mp m).2
+    exact .inl ((mem a).mp m)
 
 theorem local_profiles (small : coverWidth p ≤ 2) (i : ℕ) (hi : i < p.code.N) :
     (quotient (Parts.part p i)).code.N ≤ 4 := by

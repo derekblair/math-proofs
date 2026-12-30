@@ -66,7 +66,7 @@ theorem Layouts.tapes (h : Layouts M d A g) : Tapes M d A (fun k => max 1 (g k))
   apply Guides.tapes
   refine ⟨D,gen,fun p hp => ?_⟩
   obtain ⟨b,le,s⟩ := ok p hp
-  exact s.admits (le_max_left _ _) (le.trans (le_max_right _ _))
+  exact s.admits (lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)) (le.trans (le_max_right _ _))
 
 theorem approximate_discovery : (∃ f, Tapes M d A f) ↔ ∃ f, Layouts M d A f := by
   constructor

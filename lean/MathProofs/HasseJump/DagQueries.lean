@@ -37,7 +37,7 @@ theorem report_eq (h : Valid t) :
     out.2 = jumpNumber (order h) := by
   rw [report,translate_eq h]
   dsimp only [Orientation.erase,source]
-  rw [expand_zero]
+  erw [expand_zero (reducedTerm t)]
   exact Compiler.evaluate_covers (P := order h) (translated h)
 
 theorem conditioned_eq (h : Valid t) (w : Word) :
@@ -73,7 +73,7 @@ theorem rank_seek (h : Valid t) {j : ℕ} (hj : j ≤ n) {S : Fin n → Fin n �
         (indexWalk (source t,(false,j),true,i)).1)) = S := by
   have back := roundtrip (P := order h) correct (translated h) hj mem
   dsimp only at back ⊢
-  rw [size_count h,PrefixRank.fiber_nil] at back
+  erw [size_count h,PrefixRank.fiber_nil] at back
   simp only [indexWalk,translate_eq h]
   exact back
 
@@ -87,14 +87,14 @@ theorem seek_rank (h : Valid t) {j : ℕ} (hj : j ≤ n) (i : Word)
   have : IsStrictOrder _ (order h).code.rel := (order h).isPoset
   obtain ⟨d,hd⟩ := coversB_labelable (lt := (order h).code.rel)
   have inside : Binary.value i < query (reducedTerm t) j [] := by
-    rw [size_count h,PrefixRank.fiber_nil]
+    erw [size_count h,PrefixRank.fiber_nil]
     exact hi
   have back := (indices (xs := List.finRange n) (by simp)
     (translated_bits h) d hd j).2 _ inside
   dsimp only
   rw [walk_correct h (false,j) hj true,walk_correct h (false,j) hj false]
   dsimp only [degree,Bool.cond_false]
-  rw [Machine.seek_word (p := order h) (translated h),
+  erw [Machine.seek_word (p := order h) (translated h),
     Machine.run_index (p := order h) (translated h),Machine.rank_word (p := order h) (translated h)]
   exact back
 
@@ -102,7 +102,8 @@ theorem optimal_counts (h : Valid t) :
     query (reducedTerm t) (Extrema.best (reducedTerm t)) = Orientation.completions (order h) := by
   have : IsStrictOrder _ (order h).code.rel := (order h).isPoset
   funext p
-  rw [size_count h,Extrema.best_eq (translated h)] <;> rfl
+  erw [size_count h,Extrema.best_eq (V := Fin (order h).code.N)
+    (lt := (order h).code.rel) (translated h)] <;> rfl
 
 theorem vertices_correct (h : Valid t) (i : Word)
     (hi : Binary.value i < (Orientation.optima (order h)).card) :
@@ -112,19 +113,20 @@ theorem vertices_correct (h : Valid t) (i : Word)
   have pres := translated h
   have same := optimal_counts h
   have valid : Binary.value i < query (reducedTerm t) (Extrema.best (reducedTerm t)) [] := by
-    rw [same,Orientation.completions,PrefixRank.fiber_nil]
+    erw [same,Orientation.completions,PrefixRank.fiber_nil]
     exact hi
   obtain ⟨w,hw,out,sub⟩ := optimal_correct (P := order h) (i := i) correct pres valid
   obtain ⟨d,hd⟩ := coversB_labelable (lt := (order h).code.rel)
   obtain ⟨mem,rank⟩ := (indices (xs := List.finRange n) (by simp)
     (translated_bits h) d hd (Extrema.best (reducedTerm t))).2 _ valid
-  have sz := (mem_filter.mp mem).2.trans (Extrema.best_eq pres)
+  have sz := (mem_filter.mp mem).2.trans
+    (Extrema.best_eq (V := Fin (order h).code.N) (lt := (order h).code.rel) pres)
   have exactSet := Orientation.exact_bumps (P := order h) (mem_minJumpExts.mp hw).1 sz sub
   refine ⟨w,hw,?_,?_⟩
   · dsimp only [vertices]
     rw [translate_eq h]
     exact out
-  · rw [Orientation.bumpRank,exactSet,← same]
+  · erw [Orientation.bumpRank,exactSet,← same]
     exact rank
 
 theorem first_correct (h : Valid t) :

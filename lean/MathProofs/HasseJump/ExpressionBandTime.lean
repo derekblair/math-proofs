@@ -56,8 +56,12 @@ private theorem request_size : PolyIn (fun q : Poset × A => csize q) requested 
   exact ((PolyIn.comp (f := Prod.fst) order_size left).add right).add (PolyIn.const 1)
 
 private theorem extra_query :
-    PolyIn (fun q : Poset × A => Compiler.allowance (palette q.1+2)) requested :=
-  PolyIn.comp (f := Prod.fst) extra (PolyIn.self.mono fun _ => Nat.le_add_right _ _)
+    PolyIn (fun q : Poset × A => Compiler.allowance (palette q.1+2)) requested := by
+  have left : PolyIn (fun q : Poset × A => budget q.1) requested :=
+    PolyIn.self.mono fun _ => Nat.le_add_right _ _
+  have base := extra
+  generalize palette = k at base ⊢
+  exact PolyIn.comp (f := Prod.fst) base left
 
 private theorem packed (M : CostModel) :
     Within M requested (fun q : Poset × A => (discover q.1,q.2)) := by
@@ -85,8 +89,9 @@ theorem fpt {M : CostModel} {B : Type} [Code B] {f : Poset → B} (h : Within M 
     ∃ t, M.Runs f t ∧ FPTBound byBand (fun p => t p + csize (f p)) := by
   obtain ⟨⟨t,run,a⟩,b⟩ := h
   obtain ⟨C,e,le⟩ := a.add b
-  refine ⟨t,run,fun r => C * (work r+1)^e,e,fun p => ?_⟩
-  change _ ≤ C * (work (band p)+1)^e * (p.code.N+1)^e
+  refine ⟨t,run,fun r => C * (work r+1)^e,e,?_⟩
+  change ∀ p : Poset, t p + csize (f p) ≤ C * (work (band p)+1)^e * (p.code.N+1)^e
+  intro p
   have cap : budget p + 1 ≤ (work (band p)+1) * (p.code.N+1) := by
     rw [budget,Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]
     omega

@@ -40,12 +40,13 @@ theorem by_neighborhoods (h : Within M (budget d) f) :
   obtain ⟨⟨t,run,a⟩,b⟩ := h
   obtain ⟨C,e,le⟩ := a.add b
   let A := fun r => capacity (r*2) (r*2+1)
-  refine ⟨t,run,fun r => C * (A r + 1)^e,e,fun p => ?_⟩
+  refine ⟨t,run,fun r => C * (A r + 1)^e,e,?_⟩
+  change ∀ p : Poset, t p + csize (f p) ≤ C * (A (localDiversity p)+1)^e * (p.code.N+1)^e
+  intro p
   have cap : peak d p ≤ A (localDiversity p) := peak_diversity d p
   have big : budget d p + 1 ≤ (A (localDiversity p)+1) * (p.code.N+1) := by
     rw [budget,Nat.add_mul,Nat.one_mul,Nat.mul_add,Nat.mul_one]
     omega
-  change _ ≤ C * (A (localDiversity p)+1)^e * (p.code.N+1)^e
   rw [Nat.mul_assoc,← mul_pow]
   exact (le p).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left big _))
 

@@ -30,10 +30,12 @@ theorem expand_time :
   obtain ⟨_,emit,h⟩ := r.map_cost R.computable
   obtain ⟨c,flatten⟩ := M.flatten (α := U.I)
   have extra := product (fixed _ c) (sum_time (sum_time (r.expand_count R) r.count) (fixed _ 1))
-  refine ⟨_,M.comp emit flatten,sum_time h ?_⟩
+  have write := M.comp emit flatten
+  refine ⟨_,write,sum_time h ?_⟩
   obtain ⟨f,d,b⟩ := extra
   refine ⟨f,d,fun x => ?_⟩
   have hx := b x
+  dsimp only at hx ⊢
   rw [expand,List.length_flatten] at hx
   rw [List.length_map]
   exact hx

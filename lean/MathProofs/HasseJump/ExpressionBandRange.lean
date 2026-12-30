@@ -36,6 +36,11 @@ private theorem shrink (i j : Fin (quotient p).code.N) :
       have hz : z.val = j.val + d := rfl
       have prev := ih z hz
       have step := embed_lt p z a (by omega)
+      have start : (embed p j).val ≤ (embed p z).val := by
+        by_cases zero : d = 0
+        · have eq : z = j := Fin.ext (by omega)
+          rw [eq]
+        · exact (embed_lt p j z (by omega)).le
       omega
   by_cases le : i.val ≤ j.val
   · omega

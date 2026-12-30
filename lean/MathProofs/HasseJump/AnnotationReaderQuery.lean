@@ -56,8 +56,12 @@ theorem pts_index : PTS M fun x : WalkArg => index x.1 x.2.1 x.2.2.1 x.2.2.2 := 
     PTS.length' (PTS.fst.snd'.snd'.comp Routes.pts_generate).fst'
   have call : PTS M fun x : WalkArg × Word => ask x.1.1 x.1.2.1 x.2 :=
     (PTS.fst.fst'.pair (PTS.fst.snd'.fst'.pair PTS.snd)).comp pts_ask
-  exact BinaryIndex.pts_run m PTS.snd.snd'.fst' PTS.snd.snd'.snd' call
-    (fun _ _ _ => (ask_length _ _ _).le)
+  unfold index
+  refine BinaryIndex.pts_run (m := fun x : WalkArg => (Routes.generate x.1.2.2).1.length)
+    (mode := fun x => x.2.2.1) (arg := fun x => x.2.2.2)
+    (ask := fun x => ask x.1.1 x.1.2.1 x.2) m PTS.snd.snd'.fst' PTS.snd.snd'.snd' call ?_
+  intro x w _
+  exact (ask_length _ _ _).le
 
 theorem pts_source : PTS M source :=
   PTS.snd.fst'.pair (PTS.snd.snd'.fst'.fst'.pair PTS.snd.snd'.snd')

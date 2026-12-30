@@ -22,8 +22,8 @@ theorem local_size_sum : ∑ i ∈ range p.code.N, (part p i).code.N = p.code.N 
     fun x _ => mem_range.mpr (label_lt p x)
   change ∑ i ∈ range p.code.N, (members p i).length = p.code.N
   simp only [members_length,group]
-  simpa using sum_fiberwise_of_maps_to (g := fun x : Fin p.code.N => label p x.val)
-    maps (fun _ => 1)
+  simpa [Finset.sum_const] using sum_fiberwise_of_maps_to (g := fun x : Fin p.code.N => label p x.val)
+    maps (fun _ => (1 : ℕ))
 
 theorem script_length {i : ℕ} (hi : i < p.code.N) :
     (script d p i).2.length ≤ (limit p + 3) * (part p i).code.N + 1 := by

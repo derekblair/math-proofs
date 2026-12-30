@@ -26,14 +26,19 @@ private theorem restrict_graph {V : Type} [Fintype V] {G H : V → V → Prop}
 
 variable (x : Source)
 
+private theorem restrict_both {V : Type} [Fintype V] {G H R T : V → V → Prop}
+    (first : ∀ a b, H a b → G a b) (second : ∀ a b, T a b → R a b) :
+    min (treewidth H) (treewidth T) ≤ min (treewidth G) (treewidth R) ∧
+      min (Biclique.side H) (Biclique.side T) ≤ min (Biclique.side G) (Biclique.side R) :=
+  ⟨min_le_min (restrict_graph first).1 (restrict_graph second).1,
+    min_le_min (restrict_graph first).2 (restrict_graph second).2⟩
+
 theorem improves : width x ≤ Interval.width x ∧ side x ≤ Interval.side x := by
-  have first := restrict_graph (G := HasseAdj x.1.code.rel) (H := HasseAdj (order x).code.rel)
-    (fun a b e => e.imp (fun h => ((cover_iff x a b).mp h).1)
-      (fun h => ((cover_iff x b a).mp h).1))
-  have second := restrict_graph (G := HasseAdj (Interval.thin x).code.rel)
-    (H := HasseAdj (Interval.thin (cut x)).code.rel)
-    (fun a b e => e.imp (thin_cover x a b) (thin_cover x b a))
-  exact ⟨min_le_min first.1 second.1,min_le_min first.2 second.2⟩
+  unfold width side Interval.width Interval.side
+  refine restrict_both (V := Fin x.1.code.N) ?_ ?_
+  · exact fun a b e => e.imp (fun h => ((cover_iff x a b).mp h).1)
+      (fun h => ((cover_iff x b a).mp h).1)
+  · exact fun a b e => e.imp (thin_cover x a b) (thin_cover x b a)
 
 def population := (univ : Finset (Fin x.1.code.N)).sup fun a =>
   (Interval.members x (fun i => label x i.val) (label x a.val)).card

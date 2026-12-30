@@ -55,14 +55,14 @@ variable {ks : List (Fin k)} {t : Term (Fin n) (Fin k)}
 theorem histogram (bk : Good k b) (all : ∀ i, i ∈ ks) (h : Valid t)
     (w : Word) (js : List ℕ) :
     (columns ((b,data (Dense.input ks t)),w,js)).map value =
-      js.map fun j => (Counter.family ks t (order h).code.rel w j).card := by
+      js.map fun j => (Counter.family (V := Fin (order h).code.N) ks t (order h).code.rel w j).card := by
   have term : t.Presents true (t.edge true) := ⟨h.parsed,h.full,fun _ _ => Iff.rfl⟩
   rw [columns_eq bk]
   exact Dense.histogram (p := order h) all term (matrix_rel h.parsed h.full) w js
 
 theorem round_trips (bk : Good k b) (all : ∀ i, i ∈ ks) (h : Valid t) (j : ℕ) :
     let q := (b,data (Dense.input ks t))
-    let s := Counter.family ks t (order h).code.rel [] j
+    let s := Counter.family (V := Fin (order h).code.N) ks t (order h).code.rel [] j
     let rel := Slots.Machine.relation n
     (∀ z : Word, rel z ∈ s →
       let i := rank (q,j,z)
