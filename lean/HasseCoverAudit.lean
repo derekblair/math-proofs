@@ -563,6 +563,8 @@ import HasseProbeFile
 import HasseDispatchRows
 import HasseDispatchSetup
 import HasseDispatchChain
+import HasseDispatchAlignment
+import HasseDispatchLog
 import HasseGapFrontier
 import HasseProbePrefix
 import HasseFinalCompletion
@@ -1119,6 +1121,8 @@ open Lean
     `HasseDispatchRows,
     `HasseDispatchSetup,
     `HasseDispatchChain,
+    `HasseDispatchAlignment,
+    `HasseDispatchLog,
     `HasseGapFrontier,
     `HasseProbePrefix,
     `HasseFinalCompletion,
@@ -5637,3 +5641,14 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.signed
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.dispatch
 #print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.returned
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.clock_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.final_clock
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.aligned
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.at_offset
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.cut
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.halt
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.read_write
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.edge
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.Caller.continuous
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.probe15
+#print axioms HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Dispatch.sample_four

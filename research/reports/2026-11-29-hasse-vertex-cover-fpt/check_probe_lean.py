@@ -9,13 +9,17 @@ from pathlib import Path
 from runpy import run_path
 import sys
 
-from check_probe_slices import address, cuts
+from check_probe_slices import W, address, cuts
 
 DRIVER = run_path(str(Path(__file__).with_name("check-machine.py")))
-ROOTS = ["HasseProbeFile", "HasseProbePrefix"]
+ROOTS = ["HasseDispatchLog", "HasseProbePrefix"]
 DIV = DRIVER["SWEEP"] + ".Segment.Witness.DivisionGaps."
 ISSUED = "HasseCounting.Stack.Replay.Batch.Issued."
 PREDICT = f"""
+open {DIV}Dispatch in
+#eval show IO Unit from do
+  for k in [0:49] do
+    IO.println ("Sample " ++ String.intercalate " " ((clocks k).map toString))
 open {DIV}Probes in
 #eval show IO Unit from do
   for p in [0:196] do
@@ -31,6 +35,8 @@ def scope():
     owners = DRIVER["dependency_closure"](graph, ROOTS)
     files = [f for f in order if f.stem in owners]
     requests = [n for n in names if n.startswith(DIV+"Transfer.")]
+    requests += [n for n in names if n.startswith(DIV+"Dispatch.")]
+    requests += ["HasseCounting.Stack.Trace.mount", "HasseCounting.Stack.Routines.div_trace"]
     requests += ["HasseCounting.Stack.Replay.follow", "HasseCounting.Stack.Replay.Batch.walk_ok"]
     requests += ["HasseCounting.Stack.Replay.walk_steps", "HasseCounting.Stack.Replay.Linked.unique"]
     requests += ["HasseCounting.Stack.seek_exact", "HasseCounting.Stack.bumpFlow_exact"]
@@ -63,10 +69,22 @@ def predictions():
         assert left == stop
 
 
+def sample_clocks():
+    """Derive the four call boundaries from the dispatch polynomial."""
+    for k in range(49):
+        start = address(4*k)[2]
+        end = start + W*(4*W+5)+1
+        yield f"Sample {k} {start-7*(W+1)} {start} {end} {end+4*(W+1)}"
+
+
 def check(output, owners, requests):
     if "error:" in output or "sorryAx" in output:
         raise ValueError("failed Lean log")
     DRIVER["check_audit"](output, requests, owners)
+    clocks = [line for line in output.splitlines() if line.startswith("Sample ")]
+    if clocks != list(sample_clocks()):
+        raise ValueError("mismatched sample clocks")
+    print("Matched all four boundaries at 49 sample calls.")
     actual = (line for line in output.splitlines() if line.startswith("ProbeReturn "))
     total = 0
     for total, (want, got) in enumerate(zip(predictions(), actual, strict=True), 1):

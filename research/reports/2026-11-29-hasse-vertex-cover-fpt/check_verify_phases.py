@@ -2565,17 +2565,25 @@ class ReceiptTests(TestCase):
         self.assertIn("HasseProbeTransfer", owners)
         self.assertIn("HasseGapWindowTest", owners)
         self.assertIn("HasseDivisionProbes", owners)
+        self.assertIn("HasseDispatchRows", owners)
+        self.assertIn("HasseDispatchLog", owners)
+        self.assertIn(lean.DIV+"Dispatch.Caller.continuous", requests)
         code = lean.driver(owners, requests)
         self.assertEqual(re.findall(r"^#print axioms (\S+)", code, re.M), requests)
         rows = list(lean.predictions())
         self.assertEqual(len(rows), 9800)
         # Synthetic log input for the parser only.
         with patch.dict(lean.DRIVER, check_audit=lambda *_: None), redirect_stdout(StringIO()):
-            lean.check("\n".join(rows), owners, requests)
+            clocks = list(lean.sample_clocks())
+            self.assertEqual(len(clocks), 49)
+            lean.check("\n".join(clocks+rows), owners, requests)
+            for bad in (clocks[1:], clocks[::-1], clocks+clocks[-1:], [clocks[0]+"1", *clocks[1:]]):
+                with self.assertRaises(ValueError):
+                    lean.check("\n".join(bad+rows), owners, requests)
             for bad in (rows[1:], rows + rows[-1:], [rows[1], rows[0], *rows[2:]],
                         [*rows[:-1], rows[-1]+"1"], ["error: bad proof", *rows]):
                 with self.assertRaises(ValueError):
-                    lean.check("\n".join(bad), owners, requests)
+                    lean.check("\n".join(clocks+bad), owners, requests)
 
     def test_probe_checkpoint(self):
         from check_probe_checkpoint import compare_stop, recover, without_final
