@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) tracks source through Section 492. The routed generator now stages terminated support rows, saves absolute cursors between polls and charges word operations for the direct or moment decision. The [bounded checks](../VERIFY-182.md#tranche-101-checks) include signed recovery across 13 primes and both directions of a rank drop. Instruction emission still has a free price. Unrestricted bit time remains open. **PARTIAL · Tranches 37–101 UNVERIFIED.** The [handoff](../VERIFY-182.md#tranche-101-handoff) records the failed coordinator build, source review and pending checks. The 496-page PDF reaches Section 492.
+For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) tracks Sections 1–497. The [bakkie record](../VERIFY-182.md#tranche-101-resume-on-bakkie) distinguishes the eight repaired targets and packed transform proofs from the UNVERIFIED full aggregate. The new scan stores selected column addresses, reuses both scratch regions and returns the ordered field factors. The unrestricted bit-time bound from raw lists remains open.
 
 ## Building the Lean library
 

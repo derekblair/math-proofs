@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · Tranches 37–101 UNVERIFIED.** Tranche 36 at `4cd2936def4a` remains the last coordinator-confirmed build with standard axioms. Bakkie run `verify-20261228a` on `995ee9168021` failed with 24 errors. The [tranche 101 handoff](#tranche-101-handoff) records the review of the eight named sites, addressed support rows, saved absolute cursors and word decisions in the signed generator. The [bounded checks](#tranche-101-checks) include 78 signed leaf calls and a rank drop that changes both root choices. A fresh build, axiom audit, kernel replay and the unrestricted bit-time proof remain open. TeX reaches Section 492. The 496-page PDF reaches Section 492.
+**PARTIAL · [Tranche 101 resume on bakkie](#tranche-101-resume-on-bakkie).** All eight former failure targets and all 20 new packed-transform modules passed strict Lean compilation and individual kernel replay. The 565-module import closure passed the axiom audit. The complete branch remains UNVERIFIED. The [paper](preprints/dyadic-rank/paper.pdf) reaches Section 497. Unrestricted bit time remains open.
 
 **Through tranche 35.** Section 40 computes exact rank, a reflexive generalized inverse and original pivot indices for arbitrary rectangles on canonical prime-field words. At two it also returns the determinant and adjugate of every square without a pivot promise. Section 41 computes determinants and adjugates at every order over odd prime fields with a rank-48 arithmetic schedule. Section 42 selects rational row bases from integer squares. Section 43 counts ordering and sign operations, integrates the ballot overhead and stores its winners in signed boards. Section 44 counts index movement and supplies uniform coefficients. Section 45 screens the determinants of those boards and uses them for signed paths, injections and normalized copies. Section 46 computes board determinants on words and forms the exclusion product with framed multiplication before screening. The end-to-end bit-time theorem remains open.
 
@@ -2169,6 +2169,90 @@ The fresh build starts with an empty family output directory and the nine local 
 
 **Paper through Section 492.** Two fresh renders with Tectonic 0.17.0, the cached bundle and `SOURCE_DATE_EPOCH=1797292800` matched byte for byte. Both passed `qpdf --check`. The 496-page PDF has SHA-256 `d44d7e5ebf7b850942010bc7d5894ec31910fccc295f4cdd1c9d1a6ecc46805a`. Nested indices use six-point type in the compact sections. Transposes use an upright T. These choices use the available Latin Modern fonts. The TeX log has no overfull or underfull boxes. Pages 197, 495 and 496 were inspected.
 
+**Fresh results, 2026-12-30.** All eight targets passed. These are `MomentLinkRun`, `StoredPivotScan`, `MomentScatter`, `MomentTraceVC`, `MomentTwinValue`, `ElasticBits`, `SegmentRun` and `ProjectionPass`. The inherited repairs covered many of the original errors. The new build still needed the explicit `Plan.key` comparison and the rewrite by `Plan.mid` in the twin proof, and reduction of the local aliases in the projection charge. The pivot basis proof now bounds the identifiers before specializing to candidate subtypes. The fixes started at `167e683e8`. The [proof map](lean/docs/dyadic-rank.md) gives the new modules in paper order.
+
+**What the packed scan proves.** The 20 new modules culminate at `bd216f4ea` in [StoredHit.screened](lean/MathProofs/DyadicRank/StoredHitRounds.lean). For a supplied order and adjacency lists, a rational sibling rank bound $r\ge1$ and $p\ge3$, it returns the reference sequence of field strips in postorder for both directions of each cut, for exactly the screened list of primes. The [directed cut theorem](lean/MathProofs/DyadicRank/StoredHitPlan.lean) identifies the original row names and projected coefficients and proves that their product with the selected rows reconstructs the cut. The transform starts with the identity. Each successful pivot rewrites its image, including the last pivot. The sample reader follows the compacted prefix of addresses even when the preceding list was longer.
+
+For residue width $b=\mathrm{oddBits}(2,B)$, bank offsets $c,k$ and $D=2r$, set $L=c+k+D+D^2b$ and $A=2(\mathrm{bits}(L)+1)$. Both exclusive ends fit. Given sufficient capacity, the computation reuses $4r^2b$ transform bits and $2rA$ pointer bits from arbitrary initial contents and preserves both exteriors. Let $U$ be [StoredHit.rate](lean/MathProofs/DyadicRank/StoredHitBudget.lean) at $A,b$. For $N$ rows of total support $M$, the directed charge is at most $(\lceil\log_2 N\rceil+2)(6rM+16r^2N)U$, with the ceiling taken as zero for zero rows. At host depth $h$, for $t=\mathrm{Radix.requests}(B)$ and $Q_r$ the [host quota](lean/MathProofs/DyadicRank/MomentLocalRank.lean), the combined bound is $tQ_r[6(h+2)+(16(h+2)+10)h]U$.
+
+This prices image writes, address compaction and addressed ripple reads. It takes the order, keys, membership flags, offsets and transform values as supplied at the relevant operations. It leaves the physical trie and cache, pivot selection, division and arithmetic updates, interpolation arithmetic, allocation, strip storage and movement, instruction numbering and wiring, and the remaining control costs open. The unrestricted bit-time result is **PARTIAL**.
+
+**Build and audit evidence.** The last code commit was `cb94e7dc23b6fe3e3541cac0147c71c5e2a1231c`. Its family tree was `613d98c1befe6233d4153e6894c3b1220a3622ba`, its umbrella blob `1054d707744a2c2e98742216531f678c168fdd6d` and its audit blob `242081278410a4d035d611e43a3dfed5e3f2493b`. One dependency-ordered build used Lean 4.35.0 with `-M49152 -DElab.async=false --trust=0 -DwarningAsError=true` and one thread per invocation. The build reused only family outputs from this run. It read the pinned package libraries under `~/projects/math/vb-packages`. For each reported success the final source hash matches the per-file log and success marker, and the log records exit zero. The separate research proof also passed and is excluded from the family counts.
+
+| Fresh family scope | Modules | Explicit axiom queries | Declarations | Theorems | Nonstandard axioms |
+|---|---:|---:|---:|---:|---:|
+| Eight original targets and dependencies | 239 | 37 | 9,104 | 5,477 | 0 |
+| Those eight plus 20 new targets and dependencies | 565 | 65 | 14,083 | 8,423 | 0 |
+| All successful family files together | 1,079 | 65 | 21,792 | 13,116 | 0 |
+
+Each row used the aggregate declaration loop restricted to its own imports. The only axioms found were `propext`, `Classical.choice` and `Quot.sound`. All 28 new theorem names occur once each among the explicit queries. The Lean kernel checker separately replayed each of the 28 **modules** in the first two rows' combined target list. Each log names the requested module and matches a replay marker for the final source. The nonexistent-module control failed with the expected missing-olean message. No broader kernel replay is claimed.
+
+The static check covered 1,815 family files, the umbrella, the audit and the separate research proof. No whole-word `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp` occurred. All family files are reachable from the umbrella's 1,707 direct imports. The serial order below respects all 2,733 internal edges. The full audit source has 6,252 queries for 6,218 distinct names.
+
+**Full branch UNVERIFIED.** The wider build stopped at seven failures. `CompactBoot` and `MomentPackedPatch` had strict linter failures. `CompactRead` and `MomentRediscoverPlan` had unresolved arithmetic goals. `MomentPackedBoot` and `SlabNested` had type mismatches. `SlabClaimFee` left a goal unsolved. This leaves 729 additional family files blocked, along with the umbrella and the complete audit. Of 196 edited family files, 195 passed. The remaining edit quotes the identifier `«seal»` in `StoredTrafficExit` and is **UNVERIFIED**. The signed caller `StoredHead.deliver` also remains **UNVERIFIED**. The last coordinator-confirmed full result remains tranche 36 at `4cd2936def4a`.
+
+The private bakkie record is under `~/projects/math/scratch/math-formalize101-182-RfyXXp6o`. The progress log includes unsuccessful attempts before repairs. The manifests identify the final source bytes. The following SHA-256 values identify the evidence for this run.
+
+```text
+95ae482acaeb23fca38de54b662f9a426b2440885936487aca5a0534b78522ea  Snapshot.sources
+81291fa40a712e33edb1f9d67d4bb3c5c97e4cefcf1c067f7b26702f09b04340  logs/Snapshot.log
+d0c231ae1da5cbece74f9c98ef39fd6741c159976b5fccbd20483c9604663c03  FinalAudit.sources
+3d0e72f528c06faf4acac80dd00abb350f426182bf79a53438799a250c5047b7  FinalAudit.lean
+59385fcfb3d47bbad76c9c8d62c4c43e17797eae4737d587330e831460fe952b  logs/FinalAudit.log
+0508593891ecd7e9c08610c077a59ed0edcb65c0dd573e7007ba311d71a51c69  passes.txt
+b5ca396cad03b800228ea161381b65fcb02d62c3fe9f690050a985407d69795a  AllPassed.lean
+4462ad4049cef36af902c1ab01781c2b8e4f9f890dd24f97e7476f8b4ad30a40  AllPassed.log
+39ac87a4f0d9620df3728708cd0696ee424c17292038c574f9b7d6f014b1d7ab  replayed.log
+addc91ab035a90bacee9e387aebf8139de0aeb4755048174b304f7bb8253c5f0  negative.log
+1ef1d04786c4e8e6b6a280c68d37ec62caead65d3f01cdccd59d350116a20505  build.log
+```
+
+### Reproduce the scoped audit
+
+Run from the repository root with a new absolute scratch directory `S` and the nine manifest-pinned, built package checkouts under `PKGS`. The following serial recipe uses only these package libraries and fresh output. The [scope generator](preprints/dyadic-rank/check_hit_scope.py) orders the imports, scans every source in the closure and extracts the declaration loop from the aggregate audit. Its optional `--snapshot` flag on all three calls restricts the check to the eight older targets.
+
+```bash
+set -euo pipefail
+cd lean
+out="$S/lib"
+mkdir -p "$out/MathProofs/DyadicRank"
+export LEAN_PATH="$out" LEAN_NUM_THREADS=1
+for lib in "$PKGS"/*/.lake/build/lib/lean; do
+  LEAN_PATH="$LEAN_PATH:$lib"
+done
+scope=../preprints/dyadic-rank/check_hit_scope.py
+python3 -B "$scope" sources > "$S/sources"
+python3 -B "$scope" roots > "$S/roots"
+python3 -B "$scope" audit > "$S/Scope.lean"
+check_dyadic() { lean -M49152 -DElab.async=false --trust=0 -DwarningAsError=true "$@"; }
+while read -r f; do
+  check_dyadic -R . -o "$out/${f%.lean}.olean" "$f" > "$S/${f##*/}.log" 2>&1
+done < "$S/sources"
+check_dyadic "$S/Scope.lean" > "$S/scope.log" 2>&1
+tail -2 "$S/scope.log"
+checker="$(lean -M49152 --print-prefix)/src/lean/LeanChecker.lean"
+if lean -M49152 --run "$checker" -v MathProofs.DyadicRank.DoesNotExist > "$S/negative.log" 2>&1; then
+  exit 1
+fi
+grep -F 'Could not find any oleans for: MathProofs.DyadicRank.DoesNotExist' "$S/negative.log"
+while read -r name; do
+  lean -M49152 --run "$checker" -v "$name" > "$S/$name.replay" 2>&1
+  grep -Fx "replaying $name" "$S/$name.replay"
+done < "$S/roots"
+```
+
+### Tranche 101 resume checks
+
+Run `python3 -B check_cut_hit_bank.py` in [the paper directory](preprints/dyadic-rank). Python 3.14.10 tested every binary rectangle up to three by four at 2, 3 and 5, then 96 seeded sparse cases through twelve rows. Both banks persist through the final pass on the retained basis. The check compares addressed sums, transcript, dense rank, reconstruction of every entry, untouched bits and the exact charge. The model prices the stated operations only.
+
+```text
+charge=831940476 columns=263055 empty=15499 images=275852 misses=105567 pivots=157488 pointers=341259 scans=118364 shorter=35677 trees=15270
+```
+
+The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949c973d730f2d3bf7af5d4379e84b39fd1ba55e96`. The two [Section 492 checks](#tranche-101-checks) also ran again. Their output hashes in order were `5626ab01bc54a4f603f330bccbaea9f61421e1ddd22ebf875cdfe76d84dd88ea` and `f56cb914f1e13c094572770e96adced4332fbf3f80f1b0da0135ec9511e60fe7`.
+
+**Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
+
 ## Remaining proof obligations
 
 The front claim in [parallel paths](research/rational-parallel-path-homs/PROOF.md) is deterministic $\widetilde O(mr+nr^E)$ bit time for fixed $p\ge3$, including true $K_{2,p}$ injections, signed/list weights and role profiles. For theta this is $\widetilde O(mr+nr^w)$. Here $w\in[2,3]$ must be a realizable uniform exact square multiplication exponent for the required fields, allowing any stipulated exponent slack. To obtain this conclusion all of the following are still needed.
@@ -3608,7 +3692,7 @@ In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vert
 
 ## Reproduction and evidence
 
-The [tranche 101 handoff](#tranche-101-handoff) identifies the current sources and pending checks. The build and replay records below apply to the revisions named in each entry.
+The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
 
 Tranche 33 verified the Lean sources through `ab23a45fc1d0fced05f773aae7801873a4d0f43e` on nibbles on 2026-12-22. Master `0129199622` was already included. PanelFeed, PanelArchive, PanelSolve, PanelInject and PanelProduct compiled with `--trust=0 -DElab.async=false -DwarningAsError=true` using existing dependency objects and passed direct kernel replay. The first aggregate replay covered 165 names before adding PanelProduct. Nine direct replays including PanelProduct completed the exact 174-name source set. The final import-only aggregate and audit compiled under the same flags. The audit counted 7,469 declarations, 4,703 theorems and 1,206 explicit axiom reports. Only propext, Classical.choice and Quot.sound occurred. All 177 Lean files changed against master passed the sorry/admit/native_decide scan. Builds used the shared lock and a 102 GB decimal stop threshold.
 
@@ -3702,7 +3786,7 @@ export LEAN_NUM_THREADS=2 LEAN_PATH="$out"
 for lib in "$PKGS"/*/.lake/build/lib/lean; do
   LEAN_PATH="$LEAN_PATH:$lib"
 done
-exec 9< /tmp/math-lean-build.lock
+exec 9> "$S/build.lock"
 flock -x 9
 disk_ok() { test "$(df -B1 --output=avail . | tail -1)" -ge 107374182400; }
 check_lean() { disk_ok && lean -M49152 -DElab.async=false --trust=0 -DwarningAsError=true "$@"; }
@@ -3713,10 +3797,11 @@ done
 check_lean DyadicRankAudit.lean
 export LEAN_NUM_THREADS=1
 disk_ok
-if leanchecker -v MathProofs.DyadicRank.DoesNotExist >missing.log 2>&1; then exit 1; fi
+checker="$(lean -M49152 --print-prefix)/src/lean/LeanChecker.lean"
+if lean -M49152 --run "$checker" -v MathProofs.DyadicRank.DoesNotExist >missing.log 2>&1; then exit 1; fi
 grep -F 'Could not find any oleans for: MathProofs.DyadicRank.DoesNotExist' missing.log
 disk_ok
-taskset -c 15 nice -n 10 leanchecker -v MathProofs.DyadicRank 2>&1 | tee replay.log
+lean -M49152 --run "$checker" -v MathProofs.DyadicRank 2>&1 | tee replay.log
 find MathProofs -name '*.lean' | sed 's/\.lean$//;s,/,.,g' | sort > expected
 awk '/^replaying / {print $2}' replay.log | sort | diff -u expected -
 ```
