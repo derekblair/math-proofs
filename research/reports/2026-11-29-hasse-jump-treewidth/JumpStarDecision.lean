@@ -75,7 +75,9 @@ theorem four_of_five (h : FPTComputable M forests countTarget) :
   obtain ⟨t,run,f,e,bound⟩ := h
   obtain ⟨c,read⟩ := M.ident (α := Four)
   have forget := M.recode read (g := fun x : Four => x.val) fun _ => rfl
-  refine ⟨_,M.comp forget run,fun i => c+f i,e,fun x => ?_⟩
+  have compute := M.comp forget run
+  refine ⟨_,compute,fun i => c+f i,e,fun x => ?_⟩
+  dsimp only
   rw [add_mul]
   exact Nat.add_le_add (Nat.le_mul_of_pos_right _ (one_le_succ_pow _ _)) (bound x.val)
 

@@ -15,9 +15,9 @@ noncomputable def tests (x : GraphCode × ℕ) : List PrimeQuery :=
 
 theorem tests_correct (x : GraphCode × ℕ) :
     clique.Yes x ↔ combineAnyFalse ((tests x).map divFour.answer) = true := by
-  rw [combineAnyFalse_map_answer (Q := divFour)]
+  erw [combineAnyFalse_map_answer (Q := divFour)]
   obtain ⟨g,k⟩ := x
-  rw [← answer_pos]
+  erw [← answer_pos]
   by_cases h : 2 ≤ k
   · have pos : 0 < answer (k,g) ↔ 0 < mcliqueCount (copies g k) := by
       rw [ordered]
@@ -26,25 +26,27 @@ theorem tests_correct (x : GraphCode × ℕ) :
       · exact Nat.mul_pos (Nat.factorial_pos _)
       · intro hp
         exact Nat.pos_of_ne_zero fun hz => hp.ne' (by rw [hz,mul_zero])
-    rw [tests,dif_pos h]
+    rw [tests,dite_eq_left h]
     exact pos.trans (detect (net g h) (numbering g h) (by omega) (carry_pos g h))
-  · rw [tests,dif_neg h]
+  · rw [tests,dite_eq_right h]
     have eq : answer (k,g) = small (k,g) := (small_eq g (by omega : k < 2)).symm
     rw [eq]
     by_cases p : 0 < small (k,g)
-    · rw [if_pos p]
+    · rw [ite_eq_left p]
       exact ⟨fun _ => ⟨_,List.mem_singleton.mpr rfl,emptyTest_no⟩,fun _ => p⟩
-    · rw [if_neg p]
+    · rw [ite_eq_right p]
       simp [p]
+      intro x hx
+      cases hx
 
 theorem tests_length (g : GraphCode) {k : ℕ} (h : 2 ≤ k) :
     (tests (g,k)).length = k := by
-  rw [tests,dif_pos h,Batch.primeList_length] <;> rfl
+  erw [tests,dite_eq_left h,Batch.primeList_length]; rfl
 
 theorem tests_short (x : GraphCode × ℕ) : (tests x).length ≤ x.2+1 := by
   unfold tests
   split_ifs
-  · rw [Batch.primeList_length]
+  · erw [Batch.primeList_length]
     exact Nat.le_succ _
   · exact Nat.succ_le_succ (Nat.zero_le _)
   · exact Nat.zero_le _
@@ -74,9 +76,9 @@ theorem pts_tests {M : CostModel} : PTS M tests := by
     PTS.ite (PTS.le (PTS.const 2) PTS.snd) ((swap.comp pts_packet).comp Batch.pts_requests) base
   refine raw.recode fun x => ?_
   by_cases hk : 2 ≤ x.2
-  · rw [tests,dif_pos hk,if_pos hk,packet_eq x.1 hk]
+  · rw [tests,dite_eq_left hk,ite_eq_left hk,packet_eq x.1 hk]
     exact Batch.primeList_code _ _
-  · rw [tests,dif_neg hk,if_neg hk]
+  · rw [tests,dite_eq_right hk,ite_eq_right hk]
     split_ifs <;> rfl
 
 #check tests_correct

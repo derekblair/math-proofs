@@ -36,7 +36,7 @@ theorem small_eq (g : GraphCode) {k : ℕ} (hk : k < 2) :
     intro i j hij
     have lt : i.val < j.val := hij
     omega
-  let e : {f : Fin k → Fin g.m // IsMClique (copies g k) f} ≃ (Fin k → Fin g.m) :=
+  let e : {f : ∀ i, (copies g k).V i // IsMClique (copies g k) f} ≃ (Fin k → Fin g.m) :=
     ⟨Subtype.val,fun f => ⟨f,ok f⟩,fun _ => rfl,fun _ => rfl⟩
   have count : mcliqueCount (copies g k) = g.m^k := by
     refine (Fintype.card_congr e).trans ?_
@@ -69,7 +69,8 @@ private theorem fits {f : ℕ → ℕ} {t : Input → ℕ} (p : PolyIn t (charge
     FPTBound problem t := by
   obtain ⟨c,e,bound⟩ := p
   let w := fun k => k + f (2*(1+2*(pairs k).length+k)) + 10
-  refine ⟨fun k => c * (w k)^e,2*e,fun q => ?_⟩
+  refine ⟨fun k => c * (w k)^e,2*e,fun x => ?_⟩
+  let q : Input := x
   change t q ≤ c * (w q.1)^e * (q.2.m+1)^(2*e)
   rw [mul_assoc,pow_mul,← mul_pow]
   refine (bound q).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))

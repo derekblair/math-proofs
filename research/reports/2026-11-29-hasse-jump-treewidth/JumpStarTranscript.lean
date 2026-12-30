@@ -28,14 +28,14 @@ theorem readCount_eq (x : Input) : readCount (x,transcript x) = answer x := by
   by_cases h : x.1 < 2
   · simp only [readCount,run,decide_eq_true h,Bool.cond_true]
   · simp only [readCount,run,decide_eq_false h,Bool.cond_false,Batch.finish,
-      transcript,jobs,if_neg h,Batch.reduce_map,Batch.solve,Batch.reports]
+      transcript,jobs,ite_eq_right h,Batch.reduce_map,Batch.solve,Batch.reports]
 
 theorem jobs_length (x : Input) :
     (jobs x).length = if x.1 < 2 then 0 else x.1 := by
   unfold jobs
   split_ifs
   · rfl
-  · rw [Batch.requests,List.length_map,List.length_range] <;> rfl
+  · rw [Batch.requests,List.length_map,List.length_range]; rfl
 
 theorem jobs_param (x : Input) (q : Batch.Tagged) (m : q ∈ jobs x) :
     fours.param q.2 = 2*(x.1^2+1) := by
@@ -43,7 +43,7 @@ theorem jobs_param (x : Input) (q : Batch.Tagged) (m : q ∈ jobs x) :
   by_cases hk : k < 2
   · simp [jobs,hk] at m
   · have h := Nat.le_of_not_gt hk
-    rw [jobs,if_neg hk,packet_eq g h] at m
+    rw [jobs,ite_eq_right hk,packet_eq g h] at m
     exact (Batch.request_param m).trans (congrArg (2 * ·) (anchors g h))
 
 variable {M : CostModel}

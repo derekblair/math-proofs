@@ -48,6 +48,7 @@ private theorem upper (e : (net g hk).Item) :
   unfold Cut.dstNode
   cases (net g hk).dst e <;> rfl
 
+set_option maxHeartbeats 1000000 in
 theorem emit_key (s : Names g hk) :
     let t := net g hk
     emit k t.m t.B t.C t.U t.H t.W (pairs k) (key g hk s) =
@@ -62,15 +63,22 @@ theorem emit_key (s : Names g hk) :
     change _ = (Cut.dstNode (dst (net g hk).sh) (.carry a q)).val
     rw [dstNode_val_carry]
     by_cases h : a.val+1 < (net g hk).m
-    · rw [decide_eq_true h,Bool.cond_true,if_pos h]
-    · rw [decide_eq_false h,Bool.cond_false,if_neg h]
-  · simp only [key,emit,pair_at g hk] <;> rfl
-  · simp only [key,emit,pair_at g hk] <;> rfl
+    · rw [decide_eq_true h,Bool.cond_true,ite_eq_left h]
+    · rw [decide_eq_false h,Bool.cond_false,ite_eq_right h]
+  · simp only [key,emit,pair_at g hk]; rfl
+  · simp only [key,emit,pair_at g hk]; rfl
   · let t := net g hk
     refine Prod.ext rfl (Prod.ext rfl ?_)
     change t.W*(k-1)+((k-1-i.val)+t.C*i.val)*vertex t.B x.val =
       t.W*(k-1)+(dL t.sh i+t.C*dR t.sh i)*vertex t.B x.val
     rw [left_count g hk,right_count g hk]
+
+private theorem numbered {G : PartiteClique.PartiteGraph k} (t : Network k G)
+    {A : Type} [FinEnum A] (e : t.Item ≃ A) :
+    (FinEnum.toList A).map (fun s => (family t).row (e.symm s)) =
+      (packetFor t (e.trans FinEnum.equiv)).2.2.2.2 := by
+  simp only [FinEnum.toList,List.map_map,packetFor,HasseJump.AnchorOrder.Family.packet,
+    Function.comp_def,Equiv.symm_trans_apply]
 
 theorem records_eq :
     let t := net g hk
@@ -80,8 +88,12 @@ theorem records_eq :
   rw [records,← all_keys g hk,List.map_map]
   trans (FinEnum.toList (Names g hk)).map (fun s => (family (net g hk)).row (item g hk s))
   · exact List.map_congr_left fun s _ => emit_key g hk s
-  simp only [FinEnum.toList,List.map_map]
-  rfl
+  exact numbered (net g hk) (names g hk)
+
+private theorem finish {G : PartiteClique.PartiteGraph k} (t : Network k G)
+    {b : ℕ} (r : t.Item ≃ Fin b) :
+    (k,2+(1+2*t.m+k)+(t.W*(t.H+2*t.m)+t.U+1+∑ e, t.d e)+G.N,
+      1+2*t.m+k,t.W*(t.H+2*t.m)+t.U,(packetFor t r).2.2.2.2) = packetFor t r := rfl
 
 theorem packet_eq :
     packet (k,g) = packetFor (net g hk) (numbering g hk) := by
@@ -94,7 +106,8 @@ theorem packet_eq :
   simp only [packet,build,tables,pair_length g hk]
   change assemble k g.m t.m t.B t.C t.U t.H t.W (pairs k) (arcs g.m (rowsOf g.adj)) = _
   dsimp only [assemble]
-  rw [records_eq g hk,total] <;> rfl
+  rw [records_eq g hk,total]
+  exact finish t r
 
 #print axioms vertex
 #print axioms emit

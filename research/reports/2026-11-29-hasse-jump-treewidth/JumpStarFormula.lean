@@ -31,7 +31,7 @@ theorem parameters (x : Input w) :
     change x.val.1 + 1*(1+(2*x.val.1+1)^w) = _
     rw [one_mul,add_assoc]
   constructor
-  · rw [ask,Matrix.jobs_length,if_neg (Nat.not_lt.mpr (levels x)),e]
+  · rw [ask,Matrix.jobs_length,ite_eq_right (Nat.not_lt.mpr (levels x)),e]
   · intro q h
     rw [Matrix.jobs_param (source x) q h,e]
 
@@ -52,7 +52,9 @@ theorem polynomial (M : CostModel) (w : ℕ) :
   have small : PolyIn (fun x : Input w => (source x).2.m + (source x).1) csize :=
     PolyIn.mono mk.2 fun x => clique_size (toClique x)
   have total := ((ps.add ps).add (PolyIn.const (a+b))).add (PolyIn.comp (f := source) p small)
-  refine ⟨_,_,M.comp make emit,M.comp (M.pair (M.comp first make) last) recover,?_⟩
+  have gen := M.comp make emit
+  have dec := M.comp (M.pair (M.comp first make) last) recover
+  refine ⟨_,_,gen,dec,?_⟩
   apply total.mono
   intro x
   apply le_of_eq

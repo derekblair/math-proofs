@@ -35,7 +35,7 @@ noncomputable def oracle (M : CostModel) : JumpReduction M counts where
   correct := readCount_eq
   bound := id
   calls x := by
-    rw [jobs_length]
+    erw [jobs_length]
     change (if x.1 < 2 then 0 else x.1) ≤ x.1
     split <;> omega
   deletions x q h := (jobs_param x q h).le
