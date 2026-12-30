@@ -112,6 +112,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderWalk URMPostorderStack URMPostorderStackPeak URMPostorderStackBest \
         URMPostorderShuttle URMPostorderShuttleRow URMPostorderShuttleFile \
         URMPostorderShuttlePins URMPostorderShuttleTree URMPostorderShuttleJobs URMPostorderShuttleDriver \
+        URMPostorderBags URMPostorderFold URMPostorderFoldFile URMPostorderFoldBudget URMPostorderFoldDriver URMPostorderTreewidth \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
