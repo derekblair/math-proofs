@@ -1105,3 +1105,4 @@ import MathProofs.HasseJump.ExpressionBipartiteCopies
 import MathProofs.HasseJump.ExpressionBipartiteArrival
 import MathProofs.HasseJump.ExpressionBipartiteBins
 import MathProofs.HasseJump.ExpressionBipartiteTransfer
+import MathProofs.HasseJump.BagProfileAlign
