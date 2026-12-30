@@ -48,7 +48,8 @@ theorem decode_node (x : Fin n) {i : ℕ} (hi : i < 2^headWidth n) :
   have he := unpack_cell (x.isLt.trans (vertex_fit n)) hi
   refine Prod.ext (Fin.ext ?_) ?_
   · exact congrArg Prod.fst he
-  · exact congrArg Prod.snd he
+  · have h := congrArg Prod.snd he
+    exact h
 
 def nodeAt (a : Nodes n) (i : ℕ) := a[i]?.map decode
 
@@ -65,7 +66,6 @@ theorem pairs_fit {ts : List (Key n)} (hd : ts.Nodup) : ts.length < 2^headWidth 
     rw [← List.toFinset_card_of_nodup hd]
     simpa only [Key,Fintype.card_prod,Fintype.card_fin] using Finset.card_le_univ ts.toFinset
   rw [headWidth,mul_comm 2,pow_mul]
-  exact hs.trans_lt (by simpa only [pow_two] using
-    Nat.pow_lt_pow_left (vertex_fit n) (by decide : 2 ≠ 0))
+  exact hs.trans_lt (by simpa only [pow_two] using Nat.pow_lt_pow_left (vertex_fit n) (by decide : 2 ≠ 0))
 
 end DyadicRank.Sieve.Pinned.Discovery.Linked

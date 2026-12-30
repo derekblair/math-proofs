@@ -19,8 +19,10 @@ theorem column_bound {b B : ℕ} (hb : b ≤ B) : rate b ≤ column B := by
     exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num [w])
   unfold rate column
   push_cast
-  exact add_le_add (mul_le_mul (mul_le_mul_of_nonneg_left he (by norm_num))
-    (Nat.cast_le.mpr hp) (Nat.cast_nonneg _) (by positivity)) (Nat.cast_le.mpr ho)
+  have ha := mul_le_mul_of_nonneg_left he (by norm_num : (0 : ℝ) ≤ 73)
+  norm_num at ha
+  exact add_le_add (mul_le_mul ha (Nat.cast_le.mpr hp) (Nat.cast_nonneg _) (by norm_num))
+    (Nat.cast_le.mpr ho)
 
 def walk (h j R : ℕ) := j+3+h*(2*(10*j+20)*R^j+3)
 

@@ -16,16 +16,16 @@ def Blank (n : ℕ) (h : Heads n) : Prop :=
 
 theorem blank_start (n : ℕ) : Blank n (Array.replicate n (cell n 0 0)) := by
   refine ⟨by simp,fun y => ?_⟩
-  simp [lookup,Array.getElem?_replicate,y.isLt,unpack_zero]
+  simp [lookup,y.isLt,unpack_zero]
 
 theorem lookup_set {h : Heads n} (hs : h.size = n) (y z : Fin n) (v : Cell n) :
     lookup (h.setIfInBounds y.val v) z = if z = y then unpack n v else lookup h z := by
   have hy : y.val < h.size := by rw [hs]; exact y.isLt
   by_cases e : z = y
   · subst z
-    simp [lookup,Array.getElem?_setIfInBounds,hy]
+    simp [lookup,hy]
   · have ne : z.val ≠ y.val := fun t => e (Fin.ext t)
-    simp [lookup,Array.getElem?_setIfInBounds,hy,e,ne,Ne.symm ne]
+    simp [lookup,e,Ne.symm ne]
 
 def Chain (a : Nodes n) : ℕ → List (Fin n) → Prop
   | i, [] => i = 0

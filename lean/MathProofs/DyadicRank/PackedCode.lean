@@ -76,7 +76,7 @@ theorem interpret_spec (step : S → Op (InputId n p) → S) {src : Array (Fin n
     (he : hi.val = lo.val+j.2.length) (code : List (Block p)) (w : S) (c : ℕ) :
     interpret step src j.1 lo hi code w c =
       (stream step code (turn j) w,c+sourceFee n code j.2.length) := by
-  unfold stream sourceFee slope loops
+  unfold stream sourceFee Template.slope loops
   induction code generalizing w c with
   | nil => simp [interpret]
   | cons op ops ih =>

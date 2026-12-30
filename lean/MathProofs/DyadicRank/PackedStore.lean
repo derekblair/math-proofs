@@ -82,6 +82,7 @@ theorem stock_space (h : Covers N p js) (b : ℕ) :
     payloadBits n (eligible N p).card (imageCount N p) +
       programDepth N p*Tape.Ram.frameBits b (regWidth n p) := by
   obtain ⟨ha,hs,_⟩ := stock_spec h b
+  dsimp only
   rw [ha.jobs,ha.used,hs,h.count,contents_eq h]
 
 theorem stockCost_mono (n p b : ℕ) {e f u v d t : ℕ} (he : e ≤ f) (hu : u ≤ v)

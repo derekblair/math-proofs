@@ -98,7 +98,7 @@ def leader (M : ℕ) (w : Rows n p) (i : Fin p) :=
 theorem matchesFor_iff {w : Rows n p} (hw : ∀ j, small M (w j)) (i j : Fin p) :
     j ∈ matchesFor M w i ↔ Cross (middleRow w i) (middleRow w j) := by
   have ht := (rowTest_spec (hw (.inr i)) (hw (.inr j))).1
-  rw [matchesFor,mem_insert,mem_filter,mem_univ,true_and]
+  simp only [matchesFor,mem_insert,mem_filter,mem_univ,true_and]
   refine ⟨?_,fun h => Or.inr (ht.mpr h)⟩
   rintro (rfl|h)
   · exact fun x y => mul_comm _ _

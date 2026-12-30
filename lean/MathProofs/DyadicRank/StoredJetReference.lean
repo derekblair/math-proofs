@@ -11,7 +11,7 @@ theorem reference_ready (σ : PrimeTable.Screening) (o : Order (Fin n))
     (hn : ∀ x, x ∉ N x) (M R p : ℕ) :
     Ready σ o N M R (circuit N p).size (fun _ => reference N p) := by
   intro q hq
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   have hg := (screen_spec σ o N M p).2.2.2 q.val hq
   exact ⟨reference_ok hn hg R p,(reference_length N p).le⟩
 
