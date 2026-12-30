@@ -41,7 +41,11 @@ theorem ripple_eq (xs : List Bool) :
   induction xs with
   | nil => exact ⟨rfl,rfl⟩
   | cons b xs ih =>
-    cases b <;> simp only [ripple,amount,zeros] <;> omega
+    cases b
+    · simp only [ripple,amount,zeros]
+      omega
+    · simp only [ripple,amount,zeros,true_and]
+      omega
 
 /-- No high padding. The empty counter represents zero. -/
 def Short (xs : List Bool) := 2^xs.length ≤ 2*amount xs + 1

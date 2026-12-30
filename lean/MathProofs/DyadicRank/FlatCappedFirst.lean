@@ -18,13 +18,11 @@ theorem first_test (ha : B+1 = 2^A) (x : Word w) :
   rw [Nat.zero_add,Nat.one_mul,← ha] at he
   have hm : max 0 (0+1) = 1 := by decide
   have hc : max 0 (0+w) = w := by rw [Nat.zero_add,max_eq_right (Nat.zero_le _)]
-  dsimp only [preflight,blank,vacancy,total]
-  rw [hm,hc,he]
+  simp only [preflight,blank,vacancy,total,hm,hc,he]
   by_cases hs : cursorWidth w+w ≤ B
-  · rw [ite_eq_left (Nat.lt_succ_of_le hs)]
+  · simp only [ite_eq_left (Nat.lt_succ_of_le hs)]
     exact ⟨iff_of_true (by simp) hs,fun h => (Nat.not_lt_of_ge hs h).elim⟩
-  · rw [ite_eq_right (fun ht => hs (Nat.le_of_lt_succ ht))]
-    simp [hs]
+  · simp [hs]
 
 theorem first_refused (ha : B+1 = 2^A) (x : Word w) (ops : List Op)
     (hs : B < cursorWidth w+w) :

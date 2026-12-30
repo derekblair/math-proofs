@@ -33,7 +33,8 @@ theorem walk_bounded (n : ℕ) : ∀ (s : List Unit), s.length ≤ n →
         | nil =>
           simp only [hf,List.length_cons,List.length_nil]
           refine ⟨hx,3*xs.length+5,Or.inr ⟨?_,hl,hz,rfl⟩,?_⟩
-          · omega
+          · dsimp only
+            omega
           · dsimp only
             omega
         | cons v s =>

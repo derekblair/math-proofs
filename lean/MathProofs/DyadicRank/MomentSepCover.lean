@@ -20,7 +20,8 @@ theorem row_lengths (x : Fin n) (xs : List (Fin n))
     have ht := ih (fun z hz => hc z (List.mem_cons_of_mem _ hz))
     by_cases hx : x ∈ S
     · by_cases hy : y ∈ S
-      · simp [hx,hy] at ht ⊢ <;> omega
+      · simp [hx,hy] at ht ⊢
+        omega
       · cases b : f y <;> simp [hx,hy,b] at ht ⊢ <;> omega
     · by_cases hy : y ∈ S
       · cases a : f x <;> simp [hx,hy,a] at ht ⊢ <;> omega

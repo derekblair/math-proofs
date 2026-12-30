@@ -45,9 +45,9 @@ theorem coefficient_eq (o : Order (Fin n)) (N : Input n) (u : Fin n) (M : ℕ) (
       | none => MomentFive.units o N M w := by
   by_cases h : bid o N u (colour N u 2) M w < score o N M w
   · simp only [choice,ite_eq_left h,coefficient,← bid_eq,MomentScout.units_eq,base]
-    omega
+    exact min_eq_right (Nat.add_le_add_left h.le _)
   · simp only [choice,ite_eq_right h,coefficient,← bid_eq,MomentScout.units_eq,base]
-    omega
+    exact min_eq_left (Nat.add_le_add_left (le_of_not_gt h) _)
 
 theorem base_le (o : Order (Fin n)) (N : Input n) (u : Fin n) (M : ℕ) (w : Rows n p) :
     base N ≤ coefficient o N u M w := by

@@ -22,8 +22,7 @@ theorem limited_refused (ha : B < 2^A) (x : Word w) (ops : List Op)
   have hm : max 0 (0+1) = 1 := by decide
   have hc : max 0 (0+w) = w := by rw [Nat.zero_add,max_eq_right (Nat.zero_le _)]
   rw [limited,biasedRun]
-  dsimp only [biasedStep,blank,vacancy,total]
-  rw [hm,hc,he]
+  simp only [biasedStep,blank,vacancy,total,hm,hc,he]
   simp [reserveFee]
 
 theorem admitted_split (hw : 0 < w) (x : Word w) (hs : cursorWidth w+w ≤ B)

@@ -41,7 +41,7 @@ theorem measure_full (a s : List Unit) (h : 2^a.length ≤ s.length) :
     by_cases ht : 2^a.length ≤ s.length
     · obtain ⟨hf,hc⟩ := ih ht
       simp only [measure,hf,List.length_cons]
-      exact ⟨rfl,by omega⟩
+      exact ⟨trivial,by omega⟩
     · have hs := Nat.lt_of_not_ge ht
       have hl := (fits_iff a s).mpr hs
       have hn := mt (fits_iff a (u::s)).mp (Nat.not_lt_of_ge h)
@@ -50,6 +50,6 @@ theorem measure_full (a s : List Unit) (h : 2^a.length ≤ s.length) :
       rw [hz] at hc
       rw [List.length_cons] at h
       simp only [measure,measure_ok a s hs,he,List.length_cons]
-      exact ⟨rfl,by omega⟩
+      exact ⟨trivial,by omega⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.Gauge

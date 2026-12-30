@@ -26,7 +26,7 @@ theorem fill_bill (hk : k+n*w < 2^A) (hw : bits n ≤ w) (f : Fin n → Word w)
     have hi : j < (Array.ofFn f).size := by rw [Array.size_ofFn]; exact hj
     rw [fill,dite_eq_left hj,Nat.succ_mul]
     have he : cell id (Array.ofFn f) j = f ⟨j,hj⟩ := by
-      rw [cell,Array.getElem?_eq_getElem hi,Option.map_some,Option.getD_some,Array.getElem_ofFn] <;> rfl
+      rw [cell,Array.getElem?_eq_getElem hi,Option.map_some,Option.getD_some,Array.getElem_ofFn]; rfl
     rw [meterCopy,he]
     apply Bill.next (ih (by omega))
     exact write_bill hk hw ⟨j,hj⟩ (f ⟨j,hj⟩) _

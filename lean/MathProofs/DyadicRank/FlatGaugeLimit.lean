@@ -49,7 +49,7 @@ theorem turn_full (a : List Unit) (xs : List Bool) (hl : xs.length ≤ a.length)
       cases b
       · obtain ⟨he,hz⟩ := ih a (Nat.le_of_succ_le_succ hl) (Nat.lt_of_succ_lt_succ h)
         simp only [turn,he,List.length_cons,zeros,hz]
-        exact ⟨Prod.ext rfl (by dsimp only; omega),rfl⟩
+        exact ⟨Prod.ext rfl (by dsimp only; omega),trivial⟩
       · exact (Nat.not_lt_of_ge hl h).elim
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.Gauge

@@ -29,6 +29,6 @@ theorem preflight_refused (h : Valid v t) (hb : v.data.size ≤ B) (ha : B+1 = 2
   · rw [preflight_eq h hb ha,ite_eq_left hz] at hf
     cases hf
   · simp only [preflight_eq h hb ha,ite_eq_right hz]
-    exact ⟨rfl,Nat.add_le_add (scans_live h) (guarded_columns h op A _ le_rfl)⟩
+    exact ⟨trivial,Nat.add_le_add (scans_live h) (guarded_columns h op A _ le_rfl)⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

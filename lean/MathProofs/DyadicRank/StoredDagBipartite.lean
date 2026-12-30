@@ -40,6 +40,7 @@ theorem cut_two (S s t : Finset (Fin n)) :
   have he : (host (across S)).submatrix (fun i : s => i.val) (fun j : t => j.val) =
       vecMulVec u v + vecMulVec w z := by
     ext i j
+    change host (across S) i.val j.val = u i * v j + w i * z j
     by_cases hi : i.val ∈ S <;> by_cases hj : j.val ∈ S <;>
       simp [host,across,u,v,w,z,mark,hi,hj]
   rw [he]

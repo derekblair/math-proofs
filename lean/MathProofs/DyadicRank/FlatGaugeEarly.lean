@@ -45,6 +45,6 @@ theorem runEarly_full (ha : 2^a.length ≤ s.length) (prior : ℕ) (ops : List O
   obtain ⟨he,hc⟩ := scout_eq a s
   obtain ⟨hv,hf⟩ := measure_full a s ha
   simp only [runEarly,he,hv]
-  exact ⟨rfl,by omega⟩
+  exact ⟨trivial,by omega⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.Gauge

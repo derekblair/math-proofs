@@ -65,6 +65,6 @@ theorem scout_full (a s p : List Unit) (hp : p.length < 2^a.length)
       rw [hz] at hc
       rw [List.length_cons] at ht
       simp only [scout,he]
-      exact ⟨rfl,by omega⟩
+      exact ⟨trivial,by omega⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool.Gauge

@@ -51,14 +51,14 @@ theorem route_spec (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
     (s : Cells) : Spec N M w s (request o N u M w) (boundary o N u M w) (budget o N u M w)
       (route o N u M w (choice o N u M w) s) := by
   have hpos : 0 < p := by omega
-  rw [request,boundary,budget,coefficient_eq,route]
+  rw [request,boundary,budget,coefficient_eq,route.eq_def]
   cases he : choice o N u M w with
   | none =>
     obtain ⟨ha,hb,hc⟩ := five o N hn M w hm hw hpos s
     exact ⟨ha,hb,hc.trans (Nat.le_add_right _ _)⟩
   | some f =>
     have hc : Closed N u f := by
-      unfold choice at he
+      dsimp only [choice] at he
       split at he
       · rw [← Option.some.inj he]
         exact colour_closed _ _ _
