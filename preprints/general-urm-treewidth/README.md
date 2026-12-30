@@ -7,26 +7,27 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 115-page PDF gives the [three-file transfer bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFiles.lean)
-on pages 29–30. Pages 30–32 cover the [compiled evaluator](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderAdvice.lean)
-and its shared library. Pages 32–33 explain how to construct and
-run the program from bits.
+The 117-page PDF gives the terminal comparison on pages 14–17,
+the optimum and labelled histogram proof on pages 26–28, and
+the postorder resource estimates on pages 29–33. Pages 33–35
+give the graph input format, path construction and additional costs.
 
-The [source generator](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGenerate.lean)
-takes a valid nice decomposition and graph data with bounded weights.
-It writes one record per edge. The [solver](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderUniform.lean)
-reads the decomposition and records, constructs the library and
-command tape, runs the serialized program and writes a reply.
-The reply gives the optimum and every signed coefficient over all
-surviving numbered histories. A zero polynomial can accompany a
-present optimum.
+The [checked drivers](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderHistogram.lean)
+accept either a source with a valid nice decomposition or a graph
+file with one record per edge. Both require correct mask and signed
+weight fields, sufficient score width and graph edges for all
+requirements. An absent answer means infeasibility. Otherwise the
+score is attained and maximal over uniquely restricted matchings
+obeying both masks. Each integer coefficient counts those optima
+of a given size. At least one is positive.
 
-The bound counts search trials, plan visits, annotated gates,
-transfers and selected peak storage. It leaves the bit cost of a trial and
-temporary storage during construction open.
-Obtaining the decomposition, proving full solver bit-time and global
-peak storage from the graph, and identifying the result with graph
-counts remain open in this Lean development.
+The [graph-only driver with an inverse slot table](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCarry.lean)
+constructs a path decomposition using the edge order in the file.
+Its width can exceed graph treewidth. The accounting includes
+search trials, visits, annotated gates, transfers, library expansion
+and selected storage. Construction at width controlled by treewidth,
+full bit-time and global peak space remain open in Lean. Fully padded
+libraries are impractical to materialize even at one slot.
 
 ## Rebuild
 

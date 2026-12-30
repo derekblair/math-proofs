@@ -19,9 +19,11 @@ weight bit length, holds for binary signed integer edge weights.
 The input need not be bipartite. This is a draft written solution to the general-graph exponent question in Philip--V\aa{}gset, SoCG 2026. The complete complexity theorem does not yet have a Lean proof.
 
 \textbf{Status of the numbered solver.} For a supplied valid nice
-decomposition and graph-edge requirements, the Lean source now
-contains draft proofs of the optimum, its size histogram and
-exclusion-first indexing. Further drafts construct incidence maps
+decomposition and graph-edge requirements, Lean verifies the
+optimum and its size histogram. A second checked driver constructs
+a path decomposition from an edge file. Its width depends on the
+file order. Exclusion-first indexing remains a draft for this
+solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
 histogram residues on bounded binary words. For each such tree and
 weight width a further draft gives one fixed program for all masks
@@ -158,18 +160,20 @@ It retains their spent cells through bank admission.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
-The formalization is partial. The numbered enumeration and
-the solver's comparison with all accepting histories have passed
-the Lean build and axiom checks. The checked postorder bounds
+The formalization is partial. Kernel replay covers the numbered
+enumeration, the comparison with all accepting histories and
+the equality of the integer coefficients with graph counts.
+The checked postorder bounds
 cover three files used for completed tables, raw rows and
 partial collections. A second checked evaluator uses a library
 shared across trees, weights and masks at fixed dimensions.
 An executable Lean function now reads a bit string containing
 graph records and a supplied nice decomposition, builds this
 library and the command tape and runs the serialized program.
-The checked bounds cover search trials, plan visits, annotated
-gates, transfers and specified storage. Full solver bit-time
-and global peak storage remain open in Lean.
+The graph-only driver also constructs the path and can use a
+finite slot table. The checked bounds cover search trials, plan
+visits, annotated gates, transfers and specified storage. Full solver
+bit-time and global peak storage remain open in Lean.
 Sections labelled as drafts have work outside the checked scope.
 
 A matching is \emph{uniquely restricted} if it is the unique perfect matching
@@ -945,7 +949,7 @@ occur with a successful matching by giving each terminal its own
 pendant partner outside the piece and using one rank for all six
 vertices. Deleting any selected pendant edge isolates its leaf.
 
-\paragraph{A terminal test for replacing safe pieces (unverified Lean draft).}
+\paragraph{A terminal test for replacing safe pieces.}
 For a scored multigraph $H$ with labelled terminals $B$ and a score
 $q$, let $C_H(q)\subseteq\mathbb F_2^B$ consist of restrictions of
 vertex colorings constant along every edge of score at least $q$.
@@ -991,7 +995,7 @@ Consequently either input may be replaced by any safe piece with the
 same terminal tests. The verdict and all output tests are preserved.
 The spaces are proof devices and add no fields to a stored key.
 
-\paragraph{Reading the actual output (unverified Lean draft).}
+\paragraph{Reading the actual output.}
 A greedy scan preserves threshold connectivity since every rejected
 edge has a spanning path at least as strong. The compression trace
 preserves these paths between retained terminals. Unpacking the
@@ -1066,7 +1070,7 @@ zero by the size bound. Decoding ignores all remaining rank padding.
 Canonicalization gives the initial key, so the final probe accepts
 every surviving history, including histories whose signs cancel.
 
-\paragraph{Full witnesses on the original graph (unverified Lean draft).}
+\paragraph{Full witnesses on the original graph.}
 Fix a matching $M$ and a rational rank function agreeing on each pair.
 Use the original unordered edge names. Keep all introduced edges with
 both ends in $V(M)$, including edges forbidden for selection. In any
@@ -1088,7 +1092,7 @@ already has its partner edge in the piece, since an outside edge
 meeting the subtree must meet it in the bag. This supplies coverage.
 Conversely the full witnesses at all nodes include the root test.
 
-\paragraph{Two directions of the program comparison (unverified Lean draft).}
+\paragraph{Two directions of the program comparison.}
 Fix both selection masks to $M$ and prescribe activity by $V(M)$.
 The list argument below shows that this preserves the forced root
 list. Compare a row with the full piece using a rational assignment
@@ -1130,8 +1134,10 @@ introduction adds only the new vertex rank, a join starts with the
 union of two aligned value sets, and a forget or edge instruction
 can only remove values. In particular the rank of an added edge
 is the minimum of two existing bag ranks. Canonicalization preserves
-the decoded set and a rescaling moves both sides together. Choose
-an original active vertex of the appropriate rank for each live pin.
+the decoded set and a rescaling moves both sides together.
+
+\emph{Additional pin lift and recompression (unverified Lean draft).}
+Choose an original active vertex of the appropriate rank for each live pin.
 The resulting map preserves and reflects all comparisons, including
 ties. It may send several pins to the same vertex. Moreover, any
 independently chosen greedy forest on the original piece, compressed
@@ -1140,7 +1146,7 @@ spanning and trace arguments to that forest and use the comparison
 with the full piece. This says nothing about a bijection of occurrences
 between the two forests.
 
-At the root all selected edges
+\emph{Root comparison.} At the root all selected edges
 have been introduced, giving agreeing ranks and a safe full run for
 the forced matching.
 
@@ -1358,7 +1364,7 @@ the requested matching includes the next edge. This inverts unranking
 even for repeated entries, since an already decided edge has one
 empty branch. The enumeration cost is exponential in $|A|$.
 
-\paragraph{Endpoint orders and the reference polynomial (unverified Lean draft).}
+\paragraph{Endpoint orders and the reference polynomial.}
 For a matching $M$ let $\mathcal C(M)$ consist of the dense weak orders
 on $V(M)$ agreeing on matched endpoints and admitting the full witnesses
 of Section~6 at every node. Use the level numbers as rational ranks.
@@ -1401,7 +1407,7 @@ $$
 has edge values $D(p,0)=(-1)^p$, $D(0,q)=(-1)^q$, and unique solution $D(p,q)=(-1)^{p+q}$. This is exactly the product of the child signs. Apply in each gap between all pinned values, using the first identity to refine the children's old cells to that anchor set. Classes fixed at anchors do not carry extra signs. The child active vertices outside the bag are disjoint, so there is no forced identification between hidden variables.
 \end{enumerate}
 
-\paragraph{Cancellation for a prescribed visible merge (unverified Lean draft).}
+\paragraph{Cancellation for a prescribed visible merge.}
 Mark each distinct class in each child's increasing chain as pinned
 or free. Write $P(L)$ for the subsequence of pinned classes of $L$ and
 $d(L)$ for its number of free classes. A full merge takes the next
@@ -1482,7 +1488,9 @@ $(-1)^{a-k}$. Their product is the direct cell sign $(-1)^{g-k}$.
 
 The same test can use the final canonical key. Canonicalization
 bijects the live pins and preserves comparisons both ways, hence
-preserves $k$. In the circuit draft, take the successful output of
+preserves $k$.
+
+\emph{Circuit recount (unverified Lean draft).} Take the successful output of
 each numbered join trial and form its key. Recompute the coefficient
 from $a$ and this key alone, ignoring the sign bit. The resulting
 ordered list equals the join list over any commutative coefficient
@@ -1511,7 +1519,7 @@ identical branch sizes. This draft checks the coefficients using
 the same success tests and output rows. The implementation below
 still pays for the projection circuit.
 
-\paragraph{All levels of one numbered history (unverified Lean draft).}
+\paragraph{All levels of one numbered history.}
 For the signed calculation we can discard class labels. Keep a list
 of bits in increasing order of the full levels, with a one exactly
 at a level visible in the row. Call this list a profile. Its length
@@ -1622,7 +1630,7 @@ decidable equality on keys. For numbered states the table
 and its final probe use the same decision. A sum of zero
 at an attained weight still gives a present answer.
 
-\paragraph{Optimum and size histogram (unverified Lean draft).}
+\paragraph{Optimum and size histogram.}
 Assume a valid supplied decomposition and that every required edge
 belongs to the graph. The partition by forced matching below, together
 with the two inductions of Section~6, identifies the support of the
@@ -1639,7 +1647,7 @@ At the returned maximum the coefficient of $z^i$ therefore counts
 the size-$i$ optima. Taking all weights zero gives the full size
 histogram, including the empty matching when the masks permit it.
 
-\paragraph{Reduction to an unsigned comparison (unverified Lean draft).}
+\paragraph{Reduction to an unsigned comparison.}
 At the empty root the invariant forces every profile bit to be zero.
 For each weight $w$, form two multisets
 \[
@@ -1655,7 +1663,7 @@ independently for each forced matching. Membership of a particular
 output in the original list can be explained by more than one
 derivation, so it cannot by itself count those derivations.
 
-\paragraph{Reduction to one matching (unverified Lean draft).}
+\paragraph{Reduction to one matching.}
 Fix a valid decomposition. Split the expanded list at an introduced
 edge $e$ by removing $e$ from the allowed set in one copy and adding
 it to the required set in the other. At its unique introduction
@@ -1699,7 +1707,7 @@ displayed equality for its admissible uniquely restricted matchings.
 For every other graph matching both lists are empty by the forced
 history test and the endpoint certificate criterion.
 
-\paragraph{Labelling the positions (unverified Lean draft).}
+\paragraph{Labelling the positions.}
 Fix any graph matching $M$ throughout the induction. A position consists of one history occurrence and
 one profile occurrence within it. Equal entries can occur more than
 once. For a node with active ground $A$, label each position by a
@@ -2111,8 +2119,8 @@ signed coefficient, taking coefficients beyond $D$ to be zero.
 An absent answer means the list of surviving histories is empty.
 Indeed, at the empty root every surviving history has the initial
 key. With graph-edge requirements the score of a present answer
-is attained by a matching obeying the masks. This conclusion alone
-does not establish unique restriction.
+is attained by a matching obeying the masks. The graph comparison
+below strengthens this to unique restriction and exact counts.
 
 \emph{Address arithmetic.}
 For dimensions $i,j\le 3b$, rank a row in a product of size
@@ -2195,13 +2203,142 @@ plan visits, gates, transfer units and these peak bits is at most
 \[
  35E_0+132 I^3 \ \le\ 167\cdot 2^{40(2J+H+4)}I^{40}.
 \]
-This combines different units. The proof gives no bit cost for
-a predicate trial, enumeration, slot assignment, parsing or
-generating wiring. The peak excludes the construction workspace,
-including the decoded key cache, search scratch and planning
-stack. Obtaining the decomposition, bounding full solver bit-time
-and global peak storage from graph input, and identifying the
-signed answer with graph counts remain open in this development.
+This sum combines different units. It leaves out construction
+workspace and the bit cost of the individual predicate trials.
+The following extension accounts for more of the construction.
+
+\paragraph{The graph histogram from an edge file.}
+There are now two checked routes to the same graph answer.
+Fix a simple graph, two masks $R,A$ with $R\subseteq E(G)$
+and integer edge weights. At score $w$ let
+\[
+ \mathcal U_w=\{M: M\text{ uniquely restricted in }G,\quad
+ R\subseteq M\subseteq A,\quad \textstyle\sum_{e\in M}w_e=w\}.
+\]
+The first route uses the source with a valid nice decomposition
+above. The second takes a graph file alone as described below.
+In either case the reader preserves a following suffix.
+Absence means $\mathcal U_w=\varnothing$ for every $w$.
+A present reply has the greatest $w$ with
+$\mathcal U_w\ne\varnothing$, and the decoded coefficient at
+every $i$ is
+\[
+        \#\{M\in\mathcal U_w: |M|=i\}.
+\]
+In particular at least one coefficient is strictly positive. A
+partial table can retain an attained score with zero mass.
+For the integer polynomial at a valid root, take the cardinality
+of any maximizing matching to see why this cannot happen there.
+
+Two arguments give this conclusion. The terminal cuts prove
+existence in both directions before summation. For the integer
+coefficients, split the list by forced matching. Label profile
+positions on the original active vertices, using the full merge
+directions before hiding levels. The permutation of dense orders
+proved above preserves profile length, so the signed sum reduces
+to one copy of $z^{|M|}$ per successful matching. This proves
+the comparison for the numbered program. The bit drivers inherit
+it by equality of the answers after reading the reply.
+
+\emph{Width of the edge order.}
+The second file consists of $p,u,m$ in terminated unary followed
+by exactly one record per edge, in arbitrary order and orientation.
+Thus its length is $N=p+u+m+3+m(2p+u+3)$. Assume the masks and
+signed weights are encoded correctly and
+$u\ge\lfloor\log_2 m\rfloor+1+B$ under the earlier magnitude bound.
+Take the integer logarithm at zero to be zero. Isolates need no
+records. At edge $xy$ let $L$ and $F$ be the
+vertices of strictly earlier and strictly later records. Put
+\[
+     a=\max_{xy}|\{x,y\}\cup(L\cap F)|,\qquad t'=\max(0,a-1),
+\]
+with empty maximum zero. Read from the root towards the leaf.
+A vertex joins the bag at its first occurrence and leaves after
+its last. In bottom-up terminology these operations are a forget
+and an introduction, respectively. At each cut the bag is exactly
+the intersection of the vertex sets on the two sides. Consequently
+each edge has both endpoints present and every bottom-up
+introduction is fresh. The root and leaf are empty. If $v$ vertices
+are incident to edges, there are $1+m+2v\le 5m+1$ nodes. The
+postorder rank is zero.
+
+Conversely, take any valid join-free nice decomposition and read
+its edge nodes from the root down. At each edge its bag contains
+the displayed set by connectedness of the vertex intervals.
+Thus minimizing $t'$ over edge orders gives the least width for
+a join-free decomposition under these conventions. The driver uses
+the order in the file. The theorem makes no guarantee that this
+order minimizes width or approximates treewidth.
+
+To generate the four endpoint events, scan earlier and later
+records once each for each of the two vertices. Two word equalities
+and two ORs per visited record give
+$Z'=2m(m-1)(32p+4)$ gates, zero when $m=0$.
+A bottom-up count of occupied slots and its running maximum
+suffice to determine the width without computing any intersections.
+The corresponding tree source has $I\le40N^2$ bits.
+
+\emph{Reusable library and one-pass expansion.}
+Store the canonical address of each decoded key in $2^J J$ bits.
+Mixed-radix unpacking now suffices on a cache hit. For each unit
+template branch the score is zero or one and its scalar coefficient
+is $1$ or $-1$. Encode the two choices by bits alongside the
+destination address and presence tag. A single file of
+\[
+            J+K\bigl(2+2^{2J}C(J+3)\bigr)
+\]
+bits serves all node counts and score widths at these slots.
+Its length lies between the cache length and the full header
+length. Padding and repeated destinations keep their positions.
+
+The expander copies the root address, mode bits, presence tags
+and destinations. It saves the current tag and reads two more
+bits for selection and sign. For each payload bit one instruction
+selects among the four constant values and masks the result by
+the tag. This also writes the zero fill for a vacancy. A selected
+entry has degree one, so for degree cap zero no such coefficient
+is written. Composition of the individual field conversions gives
+the original header bit for bit. Each instruction reads or writes
+one bit or copies one bit from input to output. A three-bit opcode
+and four literal bits suffice. The code has at most $2Y$ instructions.
+After every prefix, remaining code, three registers and the two
+tapes occupy at most $16Y+3$ bits since the input shrinks and the
+output grows, each with length at most $Y$.
+
+\emph{Combined charges.}
+Write $B_t(I)=167\cdot 2^{40(2J+H+4)}I^{40}$ at $b=t+1$.
+Add $3N+2Z'$ for input transfers, input storage and the scan gates
+with all outputs retained. Add the expander steps and its prefix
+space allowance, $2Y$ for reversing the output tape and $2^J J$
+for the key cache. The new total is bounded by
+\[
+                 22B_{t'}(40N^2)+150N^3.
+\]
+Indeed $Z'\le72N^3$ and $Y\le B_{t'}(40N^2)$.
+
+A variant reads the path downwards with an inverse slot table.
+Each slot holds an occupancy bit and a $p$-bit vertex. For a
+bottom-up introduction remove the vertex, for a forget fill the
+least vacant slot, and for an edge look up the two occupied slots.
+Induction with the inverse of the current bag injection proves
+that prepending one socket per node gives exactly the original
+postorder tape. Its intermediate contents are suffixes of that tape.
+A socket uses a tag, a one-hot kind field, two one-hot slot fields
+and two endpoint words. Reserve two tables and the tape, that is
+\[
+    2b(1+p)+D(1+K+2b+2p)\le188N^3
+\]
+bits. Indeed $b=t'+1\le2N$, $D\le6N$ and $K=3+2b+4b^2$.
+This driver has the same reply. Including the new payload reserve
+changes the additive term in the bound to $338N^3$.
+
+The expander bound is for an instruction tape fixed by the
+dimensions. The combined estimate still mixes trials, visits,
+gates, bit operations and storage. It does not charge all
+enumeration and predicate work, parsing, control and wiring
+generation or all transient working storage. A uniform bit-time
+and global peak bound parameterized by graph treewidth remains
+open in Lean.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -7318,8 +7455,9 @@ hidden sign once. Both computations use the same canonical numbering.
 The comparison retains 63 attainable entries of zero mass and exercises
 668 forget branches with at least three incident edges. All 394 roots
 agree with literal induced perfect-matching enumeration. These are
-finite Python checks. The Lean drafts still require compilation,
-axiom checks and kernel replay.
+finite Python checks. The separate Lean argument for the numbered
+solver covers arbitrary valid decompositions under the stated
+mask hypothesis.
 
 A separate comparison keeps the entire branch history up to each node
 before aggregation. Restrict each numeric cell to its children, pull
@@ -8258,11 +8396,11 @@ the same identity applies to every unranking query. The bridge recursion above g
 family without assuming a pairing. Lean also verifies the anchor sum,
 multiplication of interleaving totals across gaps, and composition of
 projection signs: for nested sets of values the two successive losses
-are disjoint and their union is the total loss. The link to actual
-numbered positions and the resulting histogram and indexing statements
-remain unverified. The bit-input postorder result compares with
-numbered histories only. Separate drafts for indexing still require
-checks of the schedule-wide incidence maps and the fixed circuits,
+are disjoint and their union is the total loss. The checked labelling
+of numbered positions now proves the histogram identity. The postorder drivers inherit it
+on valid inputs with graph-edge requirements. The graph-only version
+uses the width of the given edge order. Separate drafts for indexing
+still require checks of the schedule-wide incidence maps and the fixed circuits,
 register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
 selector generation, branch description generation and reading,

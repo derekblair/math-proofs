@@ -287,14 +287,52 @@ over the surviving histories. At every degree the coefficient is the
 sum at that score, including complete cancellation. If required edges
 belong to the graph, a matching obeying the masks attains the score.
 
-The [build](../../../VERIFY-197.md) gives no bit cost for an individual
-trial, enumeration, parsing, slot assignment or wiring. The peak omits
-the decoded key cache, planning stack and other construction scratch.
-Obtaining a decomposition, full bit-time and global peak storage from
-the graph, and the graph interpretation of the signed result remain
-open here.
+At a valid root with graph-edge requirements the stronger
+[histogram theorem](URMPostorderHistogram.lean) rules out complete
+cancellation in a present integer polynomial. An attaining uniquely
+restricted matching contributes to the bin of its own size. The
+theorem applies to both file formats.
 
-### Full endpoint cells and the solver (UNVERIFIED Lean draft)
+### Edge files and expansion costs
+
+The [packet](URMPostorderPacket.lean) has
+$N=p+u+m+3+m(2p+u+3)$ bits, with one record per graph edge and
+$u\ge\lfloor\log_2 m\rfloor+1+B$ for $|w_e|\le 2^B$. Take the
+integer base-two logarithm at zero to be zero here.
+The [scan](URMPostorderScan.lean) compares both endpoints with
+earlier and later records at a cost of $Z'=2m(m-1)(32p+4)$
+gates and constructs a path of file-order width $t'$. The resulting
+source satisfies $I\le40N^2$.
+
+A [cached address](URMPostorderCache.lean) occupies $J$ bits,
+including for rejected candidates mapped to the initial key.
+Restoring the decoded state uses the mixed-radix reader.
+The [unit score and sign](URMPostorderSigns.lean) need one bit each.
+With one more bit for presence, the [compact library](URMPostorderCompact.lean)
+uses $J+K(2+2^{2J}C(J+3))$ bits for all $D,u$ at fixed $b$.
+The [expander](URMPostorderWiden.lean) consumes these bits in order.
+For a live cell, selection and sign choose among four constant
+payloads. A vacant cell emits zero padding. The [instruction tape](URMPostorderStream.lean)
+uses seven bits per step. It takes at most $2Y$ steps, and remaining
+code, registers and both tapes fit $16Y+3$ bits after any prefix.
+
+Put $B_t(I)=167\cdot2^{40(2J+H+4)}I^{40}$ with $b=t+1$.
+Add $3N+2Z'$ for the input, scans and retained outputs, $2^J J$
+for the cache, the expander steps and space allowance, and $2Y$
+for reversal. The [graph driver](URMPostorderGraph.lean) bounds
+the combined charges by $22B_{t'}(40N^2)+150N^3$.
+The [slot variant](URMPostorderCarry.lean) also reserves
+$2b(1+p)+D(1+K+2b+2p)\le188N^3$ bits for two inverse tables and
+all accumulated sockets. Its additive term becomes $338N^3$.
+
+These estimates combine several units. They omit the full bit
+cost of search, parsing, slot operations, control and generating
+wiring, as well as transient construction space. Obtaining width
+controlled by graph treewidth, full solver bit-time and global peak
+storage remain open. The [verification record](../../../VERIFY-197.md)
+limits the Lean claims to the checked imports.
+
+### Full endpoint cells and the solver
 
 Fix a matching $M$. An endpoint cell in [URMRootMass](URMRootMass.lean)
 is a weak order on its saturated vertices, constant on pairs, that
@@ -307,7 +345,7 @@ edge inverts this map on agreeing orders and preserves $g$, the
 number of levels. The resulting signed sum uses
 $(-1)^{|M|+g}=(-1)^{|M|-g}$. The canonical peeling indicator and
 the batch recursion thus give the same answer for each matching.
-The draft `conditioned_card` filters by any matching predicate and
+The theorem `conditioned_card` filters by any matching predicate and
 both masks.
 
 For a signed score $w$, [URMScoreCells](URMScoreCells.lean) sums
@@ -325,7 +363,7 @@ graph edges and separates two statements about the numbered program.
    signed endpoint polynomial at that score.
 
 The [terminal proof](URMCutWitness.lean) now supplies the first
-statement in draft. It recovers a successful rank assignment for
+statement. It recovers a successful rank assignment for
 each forced history, even if the total signed mass at that weight
 is zero. The converse [constructs a history](URMCutComplete.lean)
 for any supplied successful assignment. Consequently
@@ -333,9 +371,9 @@ for any supplied successful assignment. Consequently
 nonzero coefficient to obtain feasibility and the optimum weight.
 [`solve_of_balance`](URMCutWitness.lean) uses the second statement
 for the size histogram. [`numbered_balance`](URMLevelSolver.lean)
-now supplies it in draft. The source is **UNVERIFIED**.
+now supplies it for all valid decompositions under the mask hypothesis.
 
-### One visible merge at a time (UNVERIFIED Lean draft)
+### One visible merge at a time
 
 Mark the ordered list of distinct classes on each side by a Boolean
 per class. A true bit means some pin has that value. For each full
@@ -381,7 +419,8 @@ where $h$ counts empty steps. No positions are identified when
 their projections agree. Applying `fiber_hit` gives the result.
 The coordinator's run at `f101dedcedc2` cleared the earlier
 `weave_mass` report but exited 1 with `sorryAx` on `chain_ext`,
-`payment_eq` and `chain_mass`. All three repairs below are UNVERIFIED.
+`payment_eq` and `chain_mass`. The fresh build through
+`URMPostorderCarry` cleared those three reports and `weave_mass`.
 
 [URMPinnedChains](URMPinnedChains.lean) projects each step to its
 numeric labels, deleting empty steps. The new `readChain` consumes
@@ -406,7 +445,8 @@ preserves equality even with padding. [URMClassProjection](URMClassProjection.le
 combines this with the $g-a$ hidden steps of a full chain of length
 $g$. Thus the left side of `projected_mass` uses the direct sign
 $(-1)^{g-k}$. This labelled calculation assumes the two pin lists.
-The [circuit recount](URMForestRankCheck.lean) moves both the
+
+**Unchecked circuit extension.** The [circuit recount](URMForestRankCheck.lean) moves both the
 loss and the labelled sum to the canonical key of each successful
 join trial. The [pin bijection](URMPinTransport.lean) preserves
 $k$. Replacing the sign by $(-1)^{a-k}$ computed from that key
@@ -431,7 +471,7 @@ and its inverse apply. It checks the signs independently of the
 sign field but shares the trial rows and success tests. The
 recount is a specification and adds no gates to the implementation.
 
-### Visibility at every level (UNVERIFIED Lean draft)
+### Visibility at every level
 
 A profile lists all distinct levels in increasing order. A one means
 some live token copies that level. A history carries a list of profiles,
@@ -474,7 +514,7 @@ and size, and all root coverage bits are zero. It need not recover the
 private decisions of that particular derivation. The direct terminal
 proof works on the individual forced lists before their concatenation.
 
-### Fixing one matching (PARTIAL, UNVERIFIED Lean draft)
+### Fixing one matching
 
 Assume a valid supplied decomposition and require only graph edges.
 The allowed set may contain nonedges. [URMMaskSplit](URMMaskSplit.lean)
@@ -513,7 +553,7 @@ to $M$, taking zero weights and projecting onto the level count.
 For a particular query `solve_guided` needs the comparison only for
 its admissible matchings.
 
-### The labelled census (PARTIAL, Lean UNVERIFIED)
+### The labelled census
 
 [`labelled_root`](URMLevelSolver.lean) states the comparison before
 forgetting the labels. For any graph matching and any weight function
@@ -522,7 +562,7 @@ and a rational vertex assignment. The bundle/profile projection is a
 permutation of all the forced positions. Mapping the assignments to
 dense endpoint orders gives a permutation of `Graph.cells`. At each
 position the number of levels is the length of that profile. In
-particular the draft `exact_levels` covers every successful matching
+particular `exact_levels` covers every successful matching
 as well as the empty and rejected cases.
 
 The intermediate comparison [`Book`](URMLevelBook.lean) only needs to
@@ -568,8 +608,8 @@ onto the initial interval of levels. Agreement in all comparisons
 then implies equality of orders. The labelled permutation gives
 `numbered_census` and hence `numbered_balance` at every weight.
 [`solve_histogram`](URMLevelSolver.lean) applies this identity to
-the maximum score. These statements are draft source claims pending
-the coordinator's fresh build, axiom checks and kernel replay.
+the maximum score. These results passed the fresh build, axiom
+checks and kernel replay on bakkie.
 
 ### Integer sizes (UNVERIFIED Lean draft)
 

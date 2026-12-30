@@ -6,8 +6,9 @@
 The [canonical Kotzig development](urm-treewidth-kotzig.md) has
 a separate proof map. The numbered modules are in the research
 dossier outside the default Lake targets. The 30 December build
-with Lean 4.35.0 through `URMPostorderGenerate` covered 113 local
-modules, including 102 from the dossier and 11 from the canonical development.
+with Lean 4.35.0 through `URMPostorderCarry` covered 221 local
+modules, including 209 from the dossier and 12 from the canonical development.
+The [graph interpretation](#the-graph-interpretation) applies to both bit readers.
 
 ## What the program computes
 
@@ -119,10 +120,61 @@ and the evaluator workspace. The fully padded construction grows
 quickly. Even one slot gives a 68-bit address and thus $2^{136}$
 address pairs per bank.
 
-**Open.** Trial counts leave the bit cost of enumeration and testing
-unproved. The peak excludes construction workspace, including the
-decoded keys, search scratch and planning stack. Obtaining a nice
-decomposition, implementing the wiring, full solver bit-time and
-global peak storage from graph input remain open. Matching
-attainment alone does not establish unique restriction or equality
-with the graph counts.
+## The graph interpretation
+
+[Histogram](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderOptimum.lean)
+specifies the result directly on edge sets. Assume a valid nice
+decomposition and that every requirement is a graph edge. The
+allowed mask may include nonedges. The answer is absent exactly for
+infeasible masks. Otherwise a uniquely restricted matching attains
+the greatest signed weight, and coefficient $i$ counts all distinct
+such maximizers of size $i$. At least one coefficient is positive.
+With zero weights this gives the whole size distribution.
+
+1. [Forced selection](../../research/reports/2026-11-29-general-urm-treewidth/URMForcedSelection.lean)
+   and [splitting the masks](../../research/reports/2026-11-29-general-urm-treewidth/URMMaskSplit.lean)
+   isolate a matching. The [terminal proof](../../research/reports/2026-11-29-general-urm-treewidth/URMCutWitness.lean)
+   recovers agreeing ranks and a full safe run. The
+   [converse](../../research/reports/2026-11-29-general-urm-treewidth/URMCutComplete.lean)
+   follows the ranks through the actual branch lists.
+   [solve_optimal](../../research/reports/2026-11-29-general-urm-treewidth/URMCutOptimum.lean)
+   gives the optimum independently of the signed sum.
+2. [guided_book](../../research/reports/2026-11-29-general-urm-treewidth/URMLevelProgram.lean)
+   distinguishes positions even when their profiles agree.
+   [labelled_root](../../research/reports/2026-11-29-general-urm-treewidth/URMLevelSolver.lean)
+   gives two permutations of one list, onto forced positions and
+   onto dense endpoint orders, matching each length to the number of
+   levels. Consequently `numbered_balance` holds at every score.
+   The endpoint [reference polynomial](../../research/reports/2026-11-29-general-urm-treewidth/URMScoreCells.lean)
+   counts each successful matching once.
+3. [histogram_of_valid](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderHistogram.lean)
+   specializes to integer polynomials. The size of any attaining
+   matching gives a positive bin. The same module proves
+   `cold_histogram` for the source above and `graph_histogram` for
+   the graph file below, including suffix preservation.
+
+## Starting from an edge file
+
+| Step | Checked result |
+|---|---|
+| File | [Packet.encode_exact](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPacket.lean) writes unary vertex width, score width and edge count, then one correctly labelled record per edge in any order and orientation. No tree or width parameter is supplied. |
+| Decomposition | [path_valid](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFrontier.lean) retains a vertex from first to last use. [path_nodes_exact and path_iff](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPath.lean) give $1+m+2v$ nodes for $m$ edges and $v$ incident vertices, and characterize the minimum width over join-free decompositions by edge orders. |
+| Scan | [prepare_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderScan.lean) constructs the path and recovers its width by a running maximum. The endpoint tests use $2m(m-1)(32p+4)$ gates for $p$-bit vertices. |
+| Templates | [cached_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCache.lean) stores decoded keys using $2^J J$ bits. [widen_factory](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCompact.lean) recovers every header from one file per slot count using a selection bit and sign bit per entry. |
+| Expansion | [expansion_budget](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderWiden.lean) bounds execution by $2Y$ instructions and $16Y+3$ bits at every prefix for program length $Y$. [graph_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraph.lean) connects this to the original driver. |
+| Slots | [Pins](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPins.lean) maintains an inverse slot table. [start](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderRoll.lean) identifies the accumulated sockets with the postorder plan. [driver_histogram](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderCarry.lean) runs this version with the same histogram guarantee. |
+
+For $N$ graph bits, let $t'$ be the width of **this** order. Write
+$B_t(I)=167 \cdot 2^{40(2J+H+4)}I^{40}$ at $b=t+1$. The graph driver
+charges at most $22B_{t'}(40N^2)+150N^3$. The variant with the
+slot table also reserves at most $188N^3$ bits for two tables and
+the tape, giving $22B_{t'}(40N^2)+338N^3$ in all.
+
+**Open.** These sums mix trial counts, visits, gates, transfers,
+expander steps and storage. Full bit-time and global peak space
+require additional bounds on enumeration, predicate evaluation,
+control, parsing, wiring generation and transient data. The file
+order can give large width even on trees. Constructing a decomposition
+with width controlled by graph treewidth in the desired time remains
+open. The separate numbered indexing and circuit drafts are outside
+this build.

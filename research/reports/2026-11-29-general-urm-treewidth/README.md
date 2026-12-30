@@ -345,10 +345,11 @@ For checks by revision see [the PR verification record](../../../VERIFY-197.md).
 
 The numbered program and its postorder evaluation passed a fresh
 build, axiom checks and kernel replay through
-[URMPostorderGenerate](URMPostorderGenerate.lean). The
-[verification record](../../../VERIFY-197.md) specifies the 113
-local modules in scope. The wider counting development remains
-partly unchecked.
+[URMPostorderCarry](URMPostorderCarry.lean). The
+[verification record](../../../VERIFY-197.md) specifies the 221
+local modules in scope. This includes the optimum, the graph
+histogram and two input formats. The numbered indexing and circuit
+drafts below remain outside that build.
 
 * `URMCanonical` minimizes over all numbered presentations with the same
   key and dimensions. Its join sums a function of the outputs over the
@@ -471,7 +472,7 @@ and normalizing a general decomposition are separate tasks.
   its objective, cardinality exponent and coverage. A present root
   weight is attained by a matching satisfying the masks. The
   terminal comparison below supplies unique restriction and
-  completeness in draft.
+  completeness.
 * [URMEmptyScan](URMEmptyScan.lean) and [URMActivity](URMActivity.lean)
   track the other bag vector. Only slots in the current bag can be
   active. At an empty bag both compressed dimensions vanish and the
@@ -519,7 +520,7 @@ and normalizing a general decomposition are separate tasks.
   identity from the comparison with labelled endpoint orders.
 * [URMRootReduction](URMRootReduction.lean) gives a conditional readout
   for signed integer histograms with graph-edge requirements. The
-  terminal argument supplies `Witnessed` in draft. The position
+  terminal argument supplies `Witnessed`. The position
   comparison below supplies `Balanced`, equality with the full
   endpoint sum at every score. See [the signed report](SIGNED-COUNTING.md) for the
   reference identity, including masks.
@@ -527,7 +528,7 @@ and normalizing a general decomposition are separate tasks.
   and [URMInsertRanks](URMInsertRanks.lean) track distinct live values
   across canonical keys, insertion and scans. [URMProfileProgram](URMProfileProgram.lean)
   expands each numbered history into a list of visibility profiles,
-  keeping all levels and multiplicities. The new draft recovers its
+  keeping all levels and multiplicities. The proof recovers its
   signed term from these lists. [URMCensusSolver](URMCensusSolver.lean)
   reduces both root conditions to one unsigned multiset comparison
   by weight, selection count and number of levels. The expansion
@@ -538,7 +539,7 @@ and normalizing a general decomposition are separate tasks.
   matching. [URMGuidedSolver](URMGuidedSolver.lean) reduces the general
   comparison in both directions to profile lengths versus full order
   lengths for one matching at zero objective. The [signed report](SIGNED-COUNTING.md)
-  gives the quantifiers and the new draft proof.
+  gives the quantifiers and the proof.
 * [URMSize](URMSize.lean) bounds stored keys by $S=(4b+2)^{15b+2}$.
   [URMVisits](URMVisits.lean) charges at most $DS^2(1+(7b+2)^{7b+1})$
   raw candidate visits over $D$ nodes. This excludes the cost of
@@ -664,26 +665,56 @@ visits, annotated gates, transfer units and selected peak bits.
 It includes the source, program copies, routing outputs, reply
 and evaluator workspace. It leaves open the bit cost of search,
 parsing, slot assignment and wiring, and the temporary space used
-to build the program. Obtaining the decomposition, full solver
-bit-time and global peak storage from the graph, unique restriction
-and equality with graph counts remain open in the verified result.
+to build the program. [cold_histogram](URMPostorderHistogram.lean)
+identifies the signed reply with the graph histogram under the
+graph-edge requirement.
 
-For a log from this build, `python3 -B urm-repair-log.py --through URMPostorderGenerate LOG`
-checks all 617 dossier axiom reports. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
+### A graph file without a decomposition
+
+[Packet.encode_exact](URMPostorderPacket.lean) encodes each edge
+once in either orientation. The file specifies vertex and score
+widths and the edge count. It supplies no decomposition. The
+[scan](URMPostorderScan.lean) retains each vertex from its first
+edge to its last. At each record its bag contains the two endpoints
+and every vertex seen both strictly earlier and strictly later.
+The resulting [path](URMPostorderFrontier.lean) has empty root and
+leaf. There are exactly $1+m+2v$ nodes for $m$ edges and $v$
+incident vertices, and the postorder rank is zero.
+[path_iff](URMPostorderPath.lean) characterizes the least join-free
+width by minimization over edge orders. The program uses the given
+order. Even the same four-edge path can give width one or two.
+
+The [graph driver](URMPostorderGraph.lean) expands a compact library
+of unit templates. A [second version](URMPostorderCarry.lean)
+maintains [one slot per bag position](URMPostorderPins.lean) with
+an occupancy bit and vertex word. Moving from the root to the leaf
+it fills the least vacancy at a forget and clears the named slot at
+an introduction. [roll_eq](URMPostorderRoll.lean) proves the emitted
+sockets agree with the original plan. Both drivers give infeasibility
+or the optimum and exact counts by size, under correct input fields,
+sufficient width and graph-edge requirements.
+
+The [signed report](SIGNED-COUNTING.md) gives the extra charges for
+edge scans, cached addresses, bit expansion and slot storage. The
+width bound uses file order. Construction with a guarantee in terms
+of graph treewidth, full solver bit-time and global peak space from
+graph input remain open.
+
+For a log from this build, `python3 -B urm-repair-log.py --through URMPostorderCarry LOG`
+checks all 1,184 dossier axiom reports. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
 for the dependency chain and the [receipt](../../../VERIFY-197.md)
 for compilation, kernel replay and the imported axiom check.
 
-### Optimum weight via terminal cuts (PARTIAL, Lean UNVERIFIED)
+### Optimum weight via terminal cuts
 
-[URMCutOptimum](URMCutOptimum.lean) gives a draft proof of
+[URMCutOptimum](URMCutOptimum.lean) proves
 `Program.solve_optimal` for the numbered evaluator on a supplied
 valid nice decomposition with required edges in the graph.
 The score is attained and maximal whenever the answer is present.
 Absence is equivalent to infeasibility. This uses signed integer
 weights, any commutative coefficient ring and any value of the
 indeterminate. There is no census premise. The histogram uses
-the separate argument below. Bit complexity and fresh Lean replay
-remain outstanding.
+the separate argument below.
 
 * [URMCutSafety](URMCutSafety.lean) considers a selected score
   $q=(r,0)$. Require zero Boolean difference across strictly stronger
@@ -729,7 +760,7 @@ remain outstanding.
   actual branch lists at the given ranks. Thus the forced list is
   nonempty exactly for uniquely restricted matchings. The two proofs
   give no bijection between repeated positions and labelled orders.
-* [URMCutSource](URMCutSource.lean) relates the row to an independent
+* The unchecked [URMCutSource](URMCutSource.lean) draft relates the row to an independent
   compression on original names. The terminal cuts agree for any
   greedy tie choice. The decoded live values contain the active bag
   ranks and are contained in the ranks of active original vertices.
@@ -737,14 +768,14 @@ remain outstanding.
   recovers its weak order, allowing repeated labels. The proof does
   not identify the two forests occurrence by occurrence.
 
-### Labelled orders and histogram (PARTIAL, Lean UNVERIFIED)
+### Labelled orders and histogram
 
-[URMLevelSolver](URMLevelSolver.lean) contains the new draft
+[URMLevelSolver](URMLevelSolver.lean) proves
 `Program.solve_histogram`. Given the same decomposition and
 graph-edge requirements, the coefficient of degree $i$ in a
 present answer counts exactly the size-$i$ matchings attaining the
 maximum. With zero weights it counts the entire masked family by
-size. [URMLevelIndex](URMLevelIndex.lean) uses the numbered table
+size. The unchecked [URMLevelIndex](URMLevelIndex.lean) draft uses the numbered table
 to implement the exclusion counts in `table_indices`, with or
 without a size restriction. The earlier subset oracle is separate.
 
