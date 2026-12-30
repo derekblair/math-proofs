@@ -49,6 +49,7 @@ theorem leaf_rows (n d B α k m j : ℕ) (hd : d = Nat.clog 2 n) :
     (Nat.mul_le_mul_right (pathRate d 1 R) (Nat.mul_le_mul_left m (Nat.le_succ n)))
   refine (Nat.add_le_add (Nat.mul_le_mul_right (factor B α) (Nat.add_le_add hp hw))
     (Nat.mul_le_mul_right (selectFee n R j) hs)).trans_eq ?_
+  rw [Nat.succ_eq_add_one]
   dsimp only [leafRow,R]
   ring
 

@@ -22,6 +22,7 @@ theorem writer_rows (n α L d : ℕ) (hd : d = Nat.clog 2 n) (hr : 1 ≤ r) (hp 
   refine (Nat.add_le_add (Nat.add_le_add ha (Nat.mul_le_mul_right (L+1) hg))
     (Nat.mul_le_mul_right (4*transfer α L + L) hg)).trans_eq ?_
   unfold writerRow
+  rw [Nat.succ_eq_add_one]
   ring
 
 def reserveRow (α L : ℕ) := 8*(L+1)+α+transfer α α

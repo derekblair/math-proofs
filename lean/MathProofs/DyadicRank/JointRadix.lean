@@ -95,7 +95,7 @@ theorem scan_spec (B : ℕ) (hw : ok w) (qs : List ℕ) (hk : qs.prod < 2^k)
     obtain ⟨hy,hc,he⟩ := hg hp s.work ho
     have hq : q < 2^(b+1) := by rw [pow_succ]; have := hp.pos; omega
     have hm' : s.modulus = qs.prod := hm
-    letI : Fact q.Prime := ⟨hp⟩
+    let : Fact q.Prime := ⟨hp⟩
     have hcop : q.Coprime s.modulus := by
       rw [hm',Nat.coprime_list_prod_right_iff]
       exact hcq

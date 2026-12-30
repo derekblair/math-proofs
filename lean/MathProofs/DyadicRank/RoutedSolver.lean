@@ -95,6 +95,7 @@ theorem solveRouted_spec (σ : PrimeTable.Screening) (A α : ℕ) (o : Order (Fi
   refine ⟨e,(solveRouted_eq σ A α o N M p query e).trans he,boundary_bits k,?_⟩
   have hcost := (replace_transport σ A α o N M p query).trans_le
     (Nat.add_le_add hc (priced n M p t))
+  dsimp only [b,k,t] at hcost ⊢
   omega
 
 end DyadicRank.Cache.Slots.Deferred.Direct

@@ -159,6 +159,7 @@ theorem reservationFee_le (n α L : ℕ) :
   have h := Nat.mul_le_mul_right (2*(L+1)) (directory_bound_linear n)
   have ha := Nat.le_mul_of_pos_left α (Nat.succ_pos n)
   have ht := Nat.le_mul_of_pos_left (transfer α α) (Nat.succ_pos n)
+  rw [Nat.succ_eq_add_one] at ha ht
   refine (Nat.add_le_add (Nat.add_le_add h ha) ht).trans_eq ?_
   ring
 

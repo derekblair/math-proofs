@@ -15,6 +15,7 @@ theorem weight_rows (n d : ℕ) (hd : d = Nat.clog 2 n) :
   unfold panelWeight
   refine (Nat.sub_le _ _).trans ((Nat.add_le_add hw (Nat.mul_le_mul_left 3 hs)).trans_eq ?_)
   unfold weightRow
+  rw [Nat.succ_eq_add_one]
   ring
 
 def productRow (n A d : ℕ) :=

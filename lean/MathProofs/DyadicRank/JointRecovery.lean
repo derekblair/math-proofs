@@ -88,7 +88,8 @@ theorem decode_spec (s : Frame I W) (i : I) (u : ℤ) (hu : |u| ≤ (B : ℤ))
       qs.length*Radix.fee b k+k from congrArg Prod.snd hr]
     exact Nat.add_right_comm _ _ _
   rw [hm,split_fee,Nat.mul_add,Nat.add_right_comm (qs.length*valueFee b k)] at he
-  exact Prod.ext (congrArg Prod.fst hr) (Nat.add_right_cancel he)
+  have hu := congrArg Prod.fst hr
+  exact Prod.ext hu (Nat.add_right_cancel he)
 
 variable [Fintype I]
 

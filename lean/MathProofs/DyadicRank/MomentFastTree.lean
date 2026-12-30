@@ -51,6 +51,7 @@ theorem tree_rows (n w e : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :
   refine (Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_left e (arc_split n w r).le) hm)
     hd).trans_eq ?_
   unfold treeRow
+  rw [Nat.succ_eq_add_one]
   ring
 
 end DyadicRank.Cache.Slots.Deferred.Direct
