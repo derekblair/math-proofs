@@ -60,10 +60,10 @@ theorem word_count :
   rw [← e]
   by_cases hk : k = 0
   · subst k
-    rw [if_pos rfl,Nat.add_zero]
+    rw [ite_eq_left rfl]
     exact Nat.card_congr (Equiv.ofBijective (word g 0 true)
       ⟨word_injective g 0 true,fun a => read_word g 0 true a (fun i => Fin.elim0 i)⟩).symm
-  · rw [if_neg hk,← Nat.card_congr (Equiv.ofBijective _ (padded_bijective g k
+  · rw [ite_eq_right hk,← Nat.card_congr (Equiv.ofBijective _ (padded_bijective g k
       (Nat.pos_of_ne_zero hk))),Nat.card_eq_fintype_card,Nat.card_eq_fintype_card,
       Fintype.card_option]
 

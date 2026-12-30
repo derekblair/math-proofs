@@ -61,7 +61,7 @@ theorem histogram_eq (span : Spans v H) (zs : List ℤ) (bits : Word) :
   funext z
   exact exact_bin H P v span z bits
 
-def levels (n : ℕ) := (List.range (n+1)).map fun j => (j : ℤ)
+def levels (n : ℕ) := (List.range (n+1)).map fun j : ℕ => (j : ℤ)
 
 theorem cardinalities (bits : Word) :
     (histogram (packet (sizes P.code.N) P (fun _ => 1) (levels P.code.N)) bits).map value =
@@ -70,8 +70,8 @@ theorem cardinalities (bits : Word) :
           Feasible (coversB P.code.rel) S ∧ cardRel S = j) (decisions P bits)).card := by
   have span : Spans (fun _ : Fin P.code.N × Fin P.code.N => 1) (sizes P.code.N) := by
     simpa only [Fintype.card_fin] using (sizes_span (V := Fin P.code.N))
-  rw [histogram_eq _ _ _ span]
-  simp [levels,List.map_map,Function.comp_def,family,unit_score]
+  rw [histogram_eq _ _ _ span,levels,List.map_map]
+  simp only [Function.comp_def,family,unit_score,Int.ofNat_inj]
 
 /-- Signed output in increasing score order, with the zero score at
 position M. The magnitude bound includes the whole input matrix. -/
@@ -82,7 +82,7 @@ def interval {V : Type} [Fintype V] (w : Weight V) :=
 theorem interval_eq {V : Type} [Fintype V] (w : Weight V) :
     (interval w).toFinset = window w := by
   ext z
-  simp [interval,window]
+  simp [interval,Sheets.window]
 
 theorem all_scores (bits : Word) :
     (histogram (packet (window v) P v (interval v)) bits).map value =

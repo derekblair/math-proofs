@@ -33,7 +33,7 @@ theorem Draw.unary_child (h : Draw xs w t X f s z) (v : Term V K) (c : K → K)
       prune ((table xs w t).image (liftRow xs t v c p))) : z ∈ table xs w t := by
   apply h.retained
   intro y my e
-  exact (mem_filter.mp m).2 _ (mem_image_of_mem (liftRow xs t v c p) my)
+  exact (mem_filter.mp m).2 (liftRow xs t v c p y) (mem_image_of_mem (liftRow xs t v c p) my)
     (by simp only [liftRow,e])
 
 theorem Draw.fork_children (hl : Draw xs w l X f s a) (hr : Draw xs w r Y g u b)

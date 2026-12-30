@@ -75,7 +75,8 @@ theorem panel_time : Within M budget panel := by
     ((PolyIn.const b).add (PolyIn.comp (f := Prod.snd) pu position))
   have len : PolyIn (fun z : ℕ × ℕ => z.2) budget :=
     PolyIn.self.mono fun _ => Nat.le_add_left _ _
-  exact ⟨⟨_,M.comp prep (M.map run),time.add (scan pt)⟩,
+  have build := M.comp prep (M.map run)
+  exact ⟨⟨_,build,time.add (scan pt)⟩,
     (((PolyIn.const 6).mul len).add (PolyIn.const 1)).mono panel_size⟩
 
 /-- The bound holds on arbitrary pairs, including insufficient widths. -/

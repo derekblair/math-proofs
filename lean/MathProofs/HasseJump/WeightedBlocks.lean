@@ -72,15 +72,18 @@ theorem read_marks (all : ∀ x, x ∈ xs) (labels : ∀ x ∈ t.verts, t.color 
   ext x
   rw [load,mem_filter,save]
   constructor
-  · exact fun h => (of_decide_eq_true (List.find?_some h.2)).1
+  · intro h
+    have hit := List.find?_some h.2
+    simp only [decide_eq_true_eq] at hit
+    exact hit.1
   · intro hx
     obtain ⟨mx,ex⟩ := mem_filter.mp hx
     refine ⟨mx,?_⟩
     cases e : xs.find? (fun y => decide (y ∈ marks t u d ∧ t.color y = t.color x)) with
     | none => exact (List.find?_eq_none.mp e x (all x) (decide_eq_true ⟨hx,rfl⟩)).elim
     | some y =>
-      have hy : y ∈ marks t u d ∧ t.color y = t.color x :=
-        of_decide_eq_true (List.find?_some e)
+      have hy := List.find?_some e
+      simp only [decide_eq_true_eq] at hy
       obtain ⟨my,ey⟩ := mem_filter.mp hy.1
       have first := (labels y my).symm.trans (hy.2.trans (labels x mx))
       rw [first] at ey

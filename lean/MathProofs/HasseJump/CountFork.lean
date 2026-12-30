@@ -55,14 +55,15 @@ private theorem step_eq (s : Packet) (t : Named) (k : Next) (v : Names → Sink)
       via b c (decodeKey s.1) (decodeKey t.1) (polarity s.2) (v t.2) := by
   have ov : overlap (b.map f) (c.map f) = (overlap b c).map f := by
     simp [overlap,List.filter_map,Function.comp_def]
+  unfold decodeKey
   simp only [advance,ov,Transport.project_map,Transport.expand_map,Bool.cond_eq_ite,
     Bool.and_eq_true,eqN_iff,h,decodeKey,Binary.value_add,Nat.cast_add,polarity_add,
     classCount_eq,via]
   split
-  · next a => rw [if_pos a.1,if_pos a.2]
+  · next a => rw [ite_eq_left a.1,ite_eq_left a.2]
   · next a =>
     split
-    · next g => rw [if_neg (fun u => a ⟨g,u⟩)]
+    · next g => rw [ite_eq_right (fun u => a ⟨g,u⟩)]
     · rfl
 
 private theorem consume_eq (xs : List Named) (rs : List Row) (i : Row → Names)

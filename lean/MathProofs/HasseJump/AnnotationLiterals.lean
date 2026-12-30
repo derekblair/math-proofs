@@ -62,6 +62,7 @@ theorem literal_works (n : ℕ) (bits : I → Word) (val : I → A) :
       (if val i = u then 1 else 0) else (0 : ℕ)
   have eq : (Ledger.literal n bits val).coeff (w.drop o) u =
       ((univ : Finset I).toList.map g).sum := by
+    classical
     rw [Ledger.coeff,Ledger.eval_literal,← List.sum_toFinset _ (nodup_toList _),toList_toFinset]
   let f := fun i => mark (guardBits o (bits i)) (wire 1 (decide (val i = u)))
   rw [eq,choices,resolve_flat w _ f (fun i => resolve w (f i)) (fun _ => rfl)]

@@ -63,7 +63,7 @@ private theorem matrix_bound (p : PosetCode) :
 the original tagged question's size budget. -/
 theorem bits_le (q : Tagged) : csize (bits q) ≤ 2 * csize q := by
   let p := q.2.val.val.1.code
-  have a : countFour q.2 ≤ p.count := Finset.card_le_card (Finset.filter_subset _ _)
+  have a : countFour q.2 ≤ p.count := Finset.card_le_card (fun _ hw => (mem_minJumpExts.mp hw).1)
   have b : p.count ≤ p.N.factorial := by
     have h := extCount_le_factorial (lt := p.rel) (Finset.univ : Finset (Fin p.N))
     rwa [Finset.card_univ,Fintype.card_fin] at h
@@ -127,6 +127,7 @@ theorem binary_transcript (h : FPTComputable M fours Batch.binaryAnswer) :
   obtain ⟨t,_,emit,_,f,e,bound⟩ := r.binary_run h
   refine ⟨t,emit,f,e,fun x => ?_⟩
   have := bound x
+  dsimp only at this
   omega
 
 include r in
@@ -138,6 +139,7 @@ theorem fpt_of_binary (h : FPTComputable M fours Batch.binaryAnswer) :
   have total : FPTBound P.base (fun x => t x + u (x,(r.ask x).map Batch.bits)) := by
     refine ⟨f,e,fun x => ?_⟩
     have := bound x
+    dsimp only at this ⊢
     omega
   have copy : FPTBound P.base (fun _ => a) := ⟨fun _ => a,0,fun _ => by simp⟩
   obtain ⟨g,d,cost⟩ := sum_time copy total

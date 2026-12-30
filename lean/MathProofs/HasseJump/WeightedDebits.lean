@@ -40,6 +40,7 @@ theorem winner_iff (w : V × V → ℤ) (ok : Feasible (coversB lt) S) :
     S ∈ winners w lt ↔
       selectionWeight (clip w) S = maxSel (clip w) (coversB lt) ∧
       selectionWeight (debit w) S = 0 := by
+  classical
   obtain ⟨a,ha⟩ := ok.2.2.2
   have le : selectionWeight (clip w) S ≤ maxSel (clip w) (coversB lt) :=
     le_maxSel _ (lam := a) ⟨ok.1,ok.2.1,ok.2.2.1,ha⟩

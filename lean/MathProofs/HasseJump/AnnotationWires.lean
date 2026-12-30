@@ -69,7 +69,7 @@ theorem sum_lines {p : Plan} (xs : List A) (f : A → Line) (g : A → ℕ)
 def wire (name : ℕ) (active : Bool) : Line := bif active then [(name,1)] else []
 
 theorem read_sum {a : Ledger A} (dom : a.Dominated) {p : Plan} (base : Keeps [] p)
-    (w : Word) (i : A → Names) (h : ∀ u ∈ a.layout, Signed p (i u) (a.coeff w u))
+    (w : Word) (i : A → Builder.Names) (h : ∀ u ∈ a.layout, Signed p (i u) (a.coeff w u))
     (test : A → Bool) :
     Denotes p (a.layout.flatMap fun u => wire (i u).1 (test u))
       (a.eval w (fun u => if test u then 1 else 0)) := by
@@ -81,7 +81,7 @@ theorem read_sum {a : Ledger A} (dom : a.Dominated) {p : Plan} (base : Keeps [] 
     simp only [wire,Bool.cond_false,ite_eq_right Bool.false_ne_true,mul_zero,Nat.cast_zero]
     exact Builder.zero _
   | true =>
-    simp only [wire,Bool.cond_true,ite_eq_left rfl,mul_one]
+    simp only [wire,Bool.cond_true,ite_true,mul_one]
     simpa only [mul_one] using Builder.product (h u hu).1 (one_cell base)
 
 end HasseJump.Clique.Verifier.Sparse.Circuit

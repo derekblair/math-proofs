@@ -50,7 +50,7 @@ theorem probes_eq :
 
 theorem nonneg_eq (e : Fin n × Fin n) :
     nonneg w (indices e) = true ↔ 0 ≤ signed n w e := by
-  simp only [nonneg,Bool.or_eq_true,Bool.not_eq_true',numericEq_iff,Binary.value,signed,indices]
+  simp only [nonneg,Bool.or_eq_true,Bool.not_eq_true',numericEq_iff,Binary.value,signed,Binary.indices]
   cases entry w.1 e.1.val e.2.val with
   | false => simp
   | true =>
@@ -172,11 +172,13 @@ theorem leafLine_eq (nd : b.Nodup) (sub : endsOf E ⊆ b.toFinset)
     exact ⟨fun h => (congrArg Prod.snd h).trans level,fun h => Prod.ext st (h.trans level.symm)⟩
   rw [line_eq w E b nd sub x (rank a) c.symm,tip_single b (decodeKey x) (signed n w) nd]
   have val : Legal (fun _ _ => True) E (rank (readOrder b (decodeKey x))) := valid
-  simp only [tipAt,if_pos val,selectTerm]
+  simp only [tipAt,ite_eq_left val,selectTerm]
   by_cases eq : SignedDecisions.score (signed n w) (tied E (rank a)) =
       (selectionWeight (SignedDecisions.clip (signed n w)) (tied E (rank a)) : ℤ)
-  · rw [if_pos eq,if_pos (matchScore.mpr eq),sg]
-  · simp only [if_neg eq,if_neg (mt matchScore.mp eq),Guarded.mark,List.map_nil]
+  · rw [ite_eq_left eq,ite_eq_left (matchScore.mpr eq),sg]
+    rfl
+  · rw [ite_eq_right eq,ite_eq_right (mt matchScore.mp eq)]
+    rfl
 
 end
 end HasseJump.CountProgram.Targets
