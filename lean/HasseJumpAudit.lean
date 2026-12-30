@@ -7467,6 +7467,7 @@ open HasseJump.Clique HasseJump.Clique.Verifier
 #check Weighted.Draw.payload
 #check Weighted.Draw.accepted
 #check Weighted.attainable
+#check Weighted.storeEq
 #check Weighted.prune
 #check Weighted.prune_unique
 #check Weighted.prune_best
@@ -7537,6 +7538,7 @@ open HasseJump.Clique HasseJump.Clique.Verifier
 #print axioms Weighted.Draw.payload
 #print axioms Weighted.Draw.accepted
 #print axioms Weighted.attainable
+#print axioms Weighted.storeEq
 #print axioms Weighted.prune
 #print axioms Weighted.prune_unique
 #print axioms Weighted.prune_best
