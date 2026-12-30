@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 84 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 85 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 84 · PARTIAL.** The [paper](paper.pdf) now matches the [TeX](paper.tex) (165 pages). The [fresh build](../../VERIFY-196.md#tranche-84-checks), three declaration audits and three kernel replays passed. The [new results](#tranche-84) distinguish unconditional optimization from the additional hypotheses for simultaneous minimum width and exact palette discovery. Written cost arguments and finite experiments have separate status. Earlier entries record their own checkpoints.
+**Tranche 85 · PARTIAL.** The [169-page paper](paper.pdf) matches the [TeX](paper.tex). The [new results](#tranche-85) reduce exact minimum-palette discovery to finding approximate leaf positions on connected orders that survive explicit tests. They give exact algorithms on additional families. The unrestricted generator and simultaneous minimum-width recovery remain open. See the [build and audit evidence](../../VERIFY-196.md#tranche-85-checks). Earlier entries describe their respective checkpoints.
 
 A bump is a consecutive comparable pair in a linear extension. A jump is a consecutive incomparable pair. With Hasse treewidth as parameter, the paper gives an FPT algorithm for finding a minimum-jump list and proves W[1]-hardness for counting optimal lists. The distinction holds even when the optimal bumps in the counting construction are uniquely determined.
 
@@ -31,7 +31,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-84) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-85) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 84) | `2b73d8974cb703ecbc98be8528a5625c3fb6cc712034c6f48b7d413a0ecc8a1d` |
-| [paper.pdf](paper.pdf) (tranche 84) | `3f7e36b45e3f4fe218ad2f38b68ede1c806d1a0cba8fc8cfc7c65fe179b4e7b3` |
+| [paper.tex](paper.tex) (tranche 85) | `65d68e0e2d56953f10bd5066930d01a3fde944c86095145c09dfea5661f4a0f8` |
+| [paper.pdf](paper.pdf) (tranche 85) | `90fd4507f08d552d81eecb361ff49058f19aeeb0901bd1be3f54aeff96b6a427` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 30 December 2026, tranche 84, math-proofs PR \#196},
+  note = {Preprint, 30 December 2026, tranche 85, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -687,3 +687,15 @@ The [proof map](../../lean/docs/hasse-jump.md#tranche-83-drafts), [finite checks
 * **Expressions.** For a target $j=g(k)\ge k$ it suffices to bound the residual search on inputs where the guide exceeds $j$. The special case $j=k$ gives exactness on those families. Unrestricted minimum-palette FPT discovery remains open.
 
 See the [formal endpoints](../../lean/docs/hasse-jump.md#tranche-84), [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-84-replays) and [build evidence](../../VERIFY-196.md#tranche-84-checks).
+
+## Tranche 85
+
+**Which exact palette searches remain?** Let $k$ be the minimum palette in the chosen reading and $K$ the earlier combined guide's palette. Fix $e\ge 0$ and put $B=2^{K^2}(n+1)^e$. The new search can start with the input numbering or a computed linear extension. For every prefix of length $i$ of this reference, it keeps all ways of adjoining a subset of the next $h$ names when $2^h\le B$. Taking differences in pairs covers all intervals of every order whose prefixes occur among these sets. If an optimum has maximum delay $a$ and advance $c$ relative to the reference, $2^{\min(n,a+c)}\le B$ suffices.
+
+[The reduction](../../lean/MathProofs/HasseJump/ExpressionCoreResidual.lean) proves that exact FPT discovery on all inputs is equivalent to generating such approximate leaf positions on connected inputs with distinct order profiles that fail a computable test. The generator on those inputs may choose a different reference. The machine tests components and their quotients, restores repeated profiles and assembles tapes without knowing $k$. For exactness, each local answer need only fit the global minimum. A uniform FPT generator on all remaining inputs is open.
+
+[The combined search](../../lean/MathProofs/HasseJump/ExpressionCoreCombined.lean) retains the previous palette guarantee. With the computed linear extension it is exact when some optimum has every pair more than $r$ leaves apart forward comparable and $2^{2r}\le 2^{k^2}(n+1)^e$. This includes every numbering of a pentagon with a chain above its top. [The component version](../../lean/MathProofs/HasseJump/ExpressionCoreTails.lean) permits arbitrary interleavings and imposes the condition on the quotients of components missing the quick test.
+
+[The lower bound](../../lean/MathProofs/HasseJump/ExpressionCoreDistance.lean) applies to both readings. Restrict the undirected adjacency matrix to a principal submatrix of order greater than $j$. If every pair of its rows differs in more than $j$ positions then more than $j$ colours are necessary. At a first fork with more than $j$ marked leaves, a repeated colour forces a second repeated colour among the distinguishing positions. The two difference sets are disjoint because the cover graph has no triangles. They cannot both fit at that fork.
+
+The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-85-replays) include two repaired guide failures, the Fano plane and the incidence order over the field of three elements. The [proof map](../../lean/docs/hasse-jump.md#tranche-85) links each formal statement to its source.

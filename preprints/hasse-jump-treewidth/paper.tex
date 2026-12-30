@@ -101,16 +101,19 @@ Section~\ref{sec:note} identifies the structural lemmas checked
 in the original research note.
 
 \paragraph{Verification.}
-The tranche 84 build used Lean 4.35.0. It compiled the full
-1,145-module project closure, including all 15 modules with errors
-in the earlier snapshot. The focused solution audit covers 312 of
-these modules. The separate counting audit covers 217 local imports,
-30 imports from PR~\#194 at \texttt{69bc78a14908}, and 29 joint
-proof modules. All three audits checked the project declarations
-for nonstandard axioms and passed fresh kernel replay. The only
-axioms used were \lean{propext}, \lean{Classical.choice} and
-\lean{Quot.sound}. The checks certify the formal statements,
-including their hypotheses. The written arguments and finite experiments have separate status. Section~\ref{sec:open}
+The tranche 85 build used Lean 4.35.0 and compiled the full
+1,159-module project closure. Fourteen modules address expression
+discovery in Sections~\ref{sec:core-windows}--\ref{sec:core-distance}.
+The 126 explicit axiom checks for this addition used only
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+The full audit also checks the project declarations for nonstandard
+axioms. The focused solution audit has 312 imports. The separate
+counting audit has 217 local imports, 30 imports from PR~\#194 at
+\texttt{69bc78a14908}, and 29 joint proof modules. Both smaller
+audits and all their project inputs are unchanged from the fresh
+kernel replays in tranche 84. The checks certify the formal
+statements, including their hypotheses. Written arguments and
+finite experiments have separate status. Section~\ref{sec:open}
 summarizes the remaining questions.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
@@ -9702,8 +9705,8 @@ and orientation from the naturally numbered family above.
 \subsection{Searching with uncertain prefix sets (tranche 85)}
 \label{sec:core-windows}
 
-A single guessed permutation can fail because two adjacent names
-occur in the wrong order. We allow uncertainty at both ends of
+A search restricted to one leaf order can fail because two adjacent
+names occur in the wrong order. We allow uncertainty at both ends of
 each interval. Choices made for one interval need not agree with
 those made for another. We continue to test the expression itself
 against the original cover relation.
@@ -9738,7 +9741,7 @@ with
 \end{theorem}
 
 \begin{proof}
-For each $i,h$, halve $B$ repeatedly with rounding down.
+For each $i,h$, halve $B$ exactly $h$ times, rounding down at each step.
 If the result after $h$ steps is positive, append to the first
 $i$ names each subset of the next $h$ names. Otherwise append
 only the empty subset. There are at most $(n+1)^2B$ resulting
@@ -9974,7 +9977,9 @@ intervals and repairs both losses at 17 and 21 names. The replay
 checks the tapes using this smaller list.
 
 The distance replay enumerates $6{,}229$ labelled triangle-free
-graphs through six vertices. A larger example takes the points
+graphs through six vertices. It tests $6{,}436{,}468$ possible forks on these graphs, up to
+colour names and the choice of an initial segment for the smaller
+child, for palettes one to five. A larger example takes the points
 and lines of the Fano plane ordered by incidence, with two extra
 maximal neighbours of one point. The full matrix has equal rows
 but the original fourteen vertices have minimum row distance four.

@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**Tranche 85 · PARTIAL.** [Exact minimum-palette discovery](#tranche-85) reduces to approximating leaf positions on a smaller family of connected orders. The general case is open. All 1,159 local library modules compiled, and the new targeted audit passed. See the [checks](#tranche-85-checks) and [169-page paper](preprints/hasse-jump-treewidth/paper.pdf). Earlier entries record their own checkpoints.
+
 **Tranche 84 · PARTIAL.** The [fresh bakkie build](#tranche-84-checks) cleared all 15 modules from the failed snapshot and compiled all 1,145 local library modules. All three strict audits, axiom checks and fresh kernel replays passed. The [regenerated paper](preprints/hasse-jump-treewidth/paper.pdf) covers the [new results and open problems](#tranche-84). The earlier records below retain the status of their respective commits.
 
 **PARTIAL, tranche 83. UNVERIFIED.** [Tranche 83](#tranche-83) charges the machine reduction to height-two decisions, removes deletion advice from the counting problems and extends exact palette search on residual profiles. [All 126 mathematical scripts and both offline preflights passed](#tranche-83-checks). The 38 earlier errors still need a fresh build. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 83. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains at tranche 42.
@@ -4320,3 +4322,29 @@ Each audit also ran one declaration sweep. Counts overlap across roots. The full
 | `jump_palette_cap_replay.py.log` | `e8e8135ce3366805f3880997ab018450c764ade5d1d7953c7bac4678c5f3e7a9` |
 
 **Paper.** The [source](preprints/hasse-jump-treewidth/paper.tex) and [PDF](preprints/hasse-jump-treewidth/paper.pdf) both cover tranche 84. Two independent cached Tectonic 0.17.0 renders with the [documented settings](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper) produced byte-identical 165-page files. The TeX logs had no underfull or overfull boxes, missing characters or unresolved references. The host fontconfig parser printed warnings about system configuration files. The PDF uses embedded Latin Modern fonts. The preprint README records both hashes. The title, three new corollaries and closing scope discussion were checked in the PDF.
+
+## Tranche 85
+
+**PARTIAL.** This tranche starts at `4186a4a16c04` on bakkie and concerns G4. See the [proof map](lean/docs/hasse-jump.md#tranche-85), the [paper](preprints/hasse-jump-treewidth/paper.pdf) and the [finite checks](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-85-replays). Earlier entries describe their own commits.
+
+| Gap | Status | Current scope |
+|---|---|---|
+| G1 | Partial, unchanged | Automatic minimum-jump optimization is unconditional in the project model. Simultaneous minimum-width recovery still uses a decision hypothesis. |
+| G2 | Joint reduction, unchanged | The nonadaptive height-two counting reduction stands. Consequences for efficient counters retain their hypotheses. |
+| G3 | Closed earlier | Hasse-treewidth counting implication. |
+| G4 | Partial | Exact discovery reduces to approximate positions on the surviving connected quotients. New unconditional exact families and lower bounds apply in both readings. Generating the positions in FPT time for every survivor and preparing the earlier sparse and signed packets in polynomial time at every fixed palette remain open. |
+| G5 | Closed earlier | Height-two hardness. |
+
+**Reduction.** [Cores.unrestricted_iff](lean/MathProofs/HasseJump/ExpressionCoreResidual.lean) fixes a reading, a nonnegative exponent and a fast initial reference. Its right side requires a generator on the reduced family alone. These inputs are connected with no decrease in size under the profile quotient, with minimum $k\ge3$ and combined-guide palette $K\ge4$. They fail the earlier guard and the forest test and have no three-colour presentation near the reference. The generator may choose another permutation. Its maximum delay and advance $a,c$ from some optimum leaf list must satisfy $2^{\min(n,a+c)}\le 2^{K^2}(n+1)^e$. [Cores.reduction](lean/MathProofs/HasseJump/ExpressionCoreReduction.lean) applies to any sound fast screen. Discarded solver calls use a fixed dummy, so no general speed bound off the promise is required.
+
+**Unconditional cases.** [Cores.combined_exact](lean/MathProofs/HasseJump/ExpressionCoreCombined.lean) retains every exact case of the previous guarded procedure. It suffices to have a near optimum globally or local answers fitting the global minimum on the remaining quotients. [Cores.mixed_exact](lean/MathProofs/HasseJump/ExpressionCoreTails.lean) uses a computed linear extension. It covers, for example, components passing the quick test interleaved arbitrarily with components whose quotient is any renaming of the pentagon with a chain above it. No renaming, cut into components or target palette is supplied.
+
+**Lower bound.** [Cores.lower](lean/MathProofs/HasseJump/ExpressionCoreDistance.lean) rules out $j$ colours when an induced subgraph on more than $j$ vertices has pairwise undirected row distances greater than $j$. The proof uses two disjoint difference sets at a fork. Minimum degree $a$ and maximum codegree $c$ suffice if $j+2c<2a$. The test needs a matching presentation to imply equality.
+
+### Tranche 85 checks
+
+**Fresh library.** Lean sources at `d4aaca5d714811bb970940e2e4c6cd4488c62cf1` on bakkie. The run started at `4186a4a16c04` with zero cached local modules. After 1,144 dependencies the original import plan reached the updated umbrella before the added objects existed. Recomputing the graph and correcting the new files brought the build to 1,159 successful local library modules, zero failed and zero blocked. This includes 1,107 HasseJump, 43 HasseTreedepth and nine URMTreewidth modules. Every Lean invocation used `-M49152`. The build used Lean 4.35.0, the pinned package revisions and `--trust=0`. The 14 new sources also used `-DwarningAsError=true`. Pre-existing library linter warnings remain.
+
+**Source checks.** Both offline preflights passed. The static guard found no forbidden markers including `sorry`, `admit` or `native_decide` in 1,221 distinct sources including the audit roots and pinned joint development. The manifest matched source bytes to Git at the Lean commit or the pinned #194 commit. For each local library module it checked the source digest with ordered transitive dependencies against the successful compilation record and checked the presence of the resulting object.
+
+**Targeted audit.** A scratch root importing the new tail-family module ran all 126 new explicit axiom queries, two example statements and the executable prefix test extracted from [HasseJumpAudit](lean/HasseJumpAudit.lean). All passed at trust zero with warnings treated as errors. The executable test distinguishes allowances three and four, checks all intervals after an adjacent swap and includes the empty input.
