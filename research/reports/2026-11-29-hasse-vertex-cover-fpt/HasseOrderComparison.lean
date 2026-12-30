@@ -57,7 +57,7 @@ def trial (r : Reg → K) (p : Flow K) : Flow K :=
 theorem trialScan_runs (hr : Function.Injective r) {I : Input} {j : ℕ} {s : Store K}
     (hs : Ready r I (tuple I j) s) :
     ∃ n, RunsLE (trialScan r) s
-      (s[r .Bad ↦ unary (violations (lessAt (Exec.core I)) [] (tuple I j))]) n := by
+      (s[r .Bad ↦ unary (violations (lessAt (Exec.core I)) List.nil (tuple I j))]) n := by
   have regs : [r .word,r .P,r .P',r .X,r .Y,r .T,r .X',r .Y',r .R,r .Bad].Nodup :=
     List.Nodup.map hr (by decide : [Reg.word,.P,.P',.X,.Y,.T,.X',.Y',.R,.Bad].Nodup)
   have oracle : [r .core,r .X,r .Y,r .C',r .I',r .T',r .Rf,r .width,r .Ra,r .Rs,r .table,
@@ -102,7 +102,7 @@ theorem compare_trial (hr : Function.Injective r) {I : Input} {j : ℕ} {s t : S
     exact (pass.append (post.le le_rfl)).prepend pre
   · rw [ite_eq_right hv, no hv]
     have nz := mt (valid_iff I j).mpr hv
-    obtain ⟨v, e⟩ : ∃ v, violations (lessAt (Exec.core I)) [] (tuple I j) = v+1 :=
+    obtain ⟨v, e⟩ : ∃ v, violations (lessAt (Exec.core I)) List.nil (tuple I j) = v+1 :=
       ⟨_, (Nat.succ_pred_eq_of_ne_zero nz).symm⟩
     rw [e] at pre
     have test : execute (emptyCode (r .Bad)) (s[r .Bad ↦ unary (v+1)]) =

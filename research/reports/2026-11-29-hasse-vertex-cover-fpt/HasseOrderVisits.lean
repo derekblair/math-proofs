@@ -61,7 +61,7 @@ theorem fixedExt_nonempty {V : Type} [PartialOrder V] [DecidableEq V] [Fintype V
     (c : List V) (nd : c.Nodup) (ok : c.Pairwise (fun a b => ¬ b < a)) :
     Nonempty (FixedExt c) := by
   let keep := fun (x : V) => decide (x ∈ Core c)
-  have build (xs : List V) : ∃ ys, ys.Nodup ∧ (∀ x ∈ xs, x ∈ ys) ∧
+  have build (xs : List V) : ∃ ys : List V, ys.Nodup ∧ (∀ x ∈ xs, x ∈ ys) ∧
       ys.Pairwise (fun a b => ¬ b < a) ∧ ys.filter keep = c := by
     induction xs with
     | nil =>
@@ -95,9 +95,9 @@ theorem fixedExt_pos {V : Type} [PartialOrder V] [DecidableEq V] [Fintype V]
   classical
   let forget : FixedExt c → Extensions V := fun x =>
     ⟨x.val, x.property.1, x.property.2.1, x.property.2.2.1⟩
-  letI : Finite (FixedExt c) := Finite.of_injective forget
+  let : Finite (FixedExt c) := Finite.of_injective forget
     (fun _ _ eq => Subtype.ext (congrArg (fun e : Extensions V => e.val) eq))
-  letI : Nonempty (FixedExt c) := fixedExt_nonempty c nd ok
+  let : Nonempty (FixedExt c) := fixedExt_nonempty c nd ok
   exact Nat.card_pos
 
 end HasseCounting.Stack.Loop

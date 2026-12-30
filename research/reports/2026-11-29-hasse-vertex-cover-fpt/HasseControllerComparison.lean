@@ -73,7 +73,7 @@ theorem compare_round (I : Input) {q : Flow Bus} {extra : ℕ} (delay : CallDela
 reversal onto the value port. The first run is the unmodified program. -/
 theorem compare_controller (I : Input) {q : Flow Bus} {extra : ℕ} (delay : CallDelay I q extra) :
     Compared (callFloor I) extra pairedBody (controllerWith q) (start I)
-      (slots [] [] (enc (Points.interpWidth I.n) (count I)).reverse []) (Exec.candidates I).card := by
+      (slots List.nil List.nil (enc (Points.interpWidth I.n) (count I)).reverse List.nil) (Exec.candidates I).card := by
   have disj := controller_disjoint (.work .acc) (by simp)
   have orders := Ctrl.orders_count loop_inj (pairedConsumer.ready_encoded I) disj
     (Points.interpWidth I.n) (pairedConsumer.ready_zero I) (pairedConsumer.round_runs I)
