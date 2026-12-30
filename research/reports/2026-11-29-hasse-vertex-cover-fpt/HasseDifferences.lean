@@ -31,7 +31,7 @@ theorem affine_mul (f g : ℕ → ℤ) (s : ℤ) (step : ∀ a, f (a+1) = f a + 
       f a * difference (j+1) g a + ((j : ℤ)+1)*s * difference j g (a+1) := by
   induction j generalizing a with
   | zero =>
-    simp only [change_one,difference,step a,Nat.cast_zero]
+    simp only [difference,step a,Nat.cast_zero]
     ring
   | succ j ih =>
     rw [change_one (j+1) (fun b => f b * g b),ih,ih,
@@ -52,7 +52,7 @@ theorem rows_from {d first : ℕ} {f : ℕ → ℤ} {σ : ℤ}
     | succ b ih =>
       have next (j : ℕ) (hj : j ≤ d) : 0 ≤ σ * difference (j+1) f (first+b) := by
         by_cases last : j = d
-        · rw [last,stop,mul_zero] <;> exact le_rfl
+        · rw [last,stop,mul_zero]
         · exact ih.2 _ (by omega)
       have grows (j : ℕ) (hj : j ≤ d) :
           σ * difference j f (first+b) ≤ σ * difference j f (first+b+1) := by
