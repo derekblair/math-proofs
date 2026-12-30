@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from branch96 import BRANCHES
+from branch96 import BRANCHES, SCORE76
 from cover94 import BASE
 from floor_extensions import canonical_order, vertices
 from tight_chain import build
@@ -50,7 +50,7 @@ def extensions():
     assert counts == {130: 13, 131: 66, 132: 166}
 
 
-def reference():
+def reference(selected=BRANCHES):
     result = defaultdict(dict)
     controls = Counter()
     for edges, g in extensions():
@@ -63,9 +63,9 @@ def reference():
             branches = roots(cut)
             if edges == 130:
                 controls[tuple(sorted(branches))] += 1
-            if branches.intersection(BRANCHES):
+            if branches.intersection(selected):
                 code, order = key(g, v)
-                for branch in branches.intersection(BRANCHES):
+                for branch in branches.intersection(selected):
                     result[branch, edges][code] = (v, order)
     assert controls == {((18, 30),): 60, ((18, 31),): 30, ((18, 32),): 30}
     print('one-edge controls by minimum branch', sorted(controls.items()))
@@ -93,10 +93,10 @@ def critical(g):
     return tuple(sorted((g[v] & low).bit_count() for v in vertices(low)))
 
 
-def compare(directory):
-    models = reference()
+def compare(directory, selected=BRANCHES):
+    models = reference(selected)
     exceptions = {}
-    for pair, (expected, final, copies, _) in BRANCHES.items():
+    for pair, (expected, final, copies, _) in selected.items():
         prefix = directory / ('%d%d' % pair)
         outputs = defaultdict(list)
         for line in prefix.with_suffix('.out').read_text().splitlines():
@@ -141,6 +141,11 @@ def compare(directory):
 
 
 if __name__ == '__main__':
-    if not __debug__ or len(sys.argv) != 2:
-        raise SystemExit('pass the directory containing the single-branch files')
-    compare(Path(sys.argv[1]))
+    if not __debug__:
+        raise SystemExit('checks require assertions')
+    if len(sys.argv) == 2:
+        compare(Path(sys.argv[1]))
+    elif len(sys.argv) == 3 and sys.argv[1] == '--score76':
+        compare(Path(sys.argv[2]), SCORE76)
+    else:
+        raise SystemExit('usage: reverse96.py [--score76] DIRECTORY')

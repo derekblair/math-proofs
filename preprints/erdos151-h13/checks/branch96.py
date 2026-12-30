@@ -40,12 +40,22 @@ BRANCHES = {
 }
 
 
+SCORE76 = {
+    (18, 32): ((382, 6012541, 5642541, 2739662), (3277, 240052, 25), 5, (
+        '49ddc0f437193b43a8532d680b8aff9c2906ecc27ffca3c0cc366aabb916f74f',
+        '6cc9c8735e0df0cec0c9e4fc47aa04e75dca2c8c63d20fe2dcb080f37ac2099a',
+        '3d0107b1baa01124a7fdc8b7682261ecbe50aae9de9430ad9df5247960026d2f',
+        '3f95a85835daafc1af6748d42b9eb91cbcfce3edecb5fdc772fc05aa4eb947cc',
+        '70ffd6303bd00a1196af12573e9e2f7e52afe169bf4bc732fcf0acd9288201dd')),
+}
+
+
 def verify(prefix):
     files = [Path(prefix + '.' + suffix) for suffix in ('in', 'log', 'g', 'out', 'cnt')]
     _, log, tables, rows, counts = files
     branch, end = log.read_text().splitlines()[-2:]
     n, q, c, *totals = map(int, branch.split())
-    expected, final, copies, hashes = BRANCHES[q, c]
+    expected, final, copies, hashes = (BRANCHES | SCORE76)[q, c]
     assert tuple(map(digest, files)) == hashes
     assert n == 25 and tuple(totals) == expected
     total = totals[-1]

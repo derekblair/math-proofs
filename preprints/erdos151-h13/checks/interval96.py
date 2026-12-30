@@ -4,13 +4,14 @@ Check the original interface, coverage from zero to the unbounded endpoint,
 the charging modes used downstream, and the exact inputs of each guard.
 This source audit does not replace kernel evaluation of the intervals.
 """
+import argparse
 from collections import defaultdict
 from pathlib import Path
 import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cut_families import FAMILY
+from cut_families import FAMILY, NS
 
 # Each entry gives total order, degree, budget. The four exceptions are
 # the full-row checks used in the subsequent 83-edge calculation.
@@ -85,8 +86,41 @@ def audit(folder, q, c):
           'guards', used, 'reused', reused)
 
 
+def extract(q, i, higher):
+    """Emit one real set of joins without requiring the full import chain."""
+    c = {19: 38, 20: 45}[q]
+    count, jobs = PLAN[q, c]
+    assert 0 <= i < count and (not higher or q == 20)
+    name = f'RamseyBlock{q}E{c}'
+    parts = sorted(FAMILY.glob(name+'Part*.lean'))
+    # Import the already checked first interval. Keep the original options.
+    first = parts[0].read_text()
+    header = first[first.index('namespace '):first.index('theorem ')]
+    print(f'import MathProofs.Erdos151.{parts[0].stem}\n')
+    print(header, end='')
+    tests = [f'empty{n}_{q}_{c}_{i}' for n, _, _ in jobs if n != 25 or not higher]
+    match = r'^theorem (?:guard_)?(?:'+'|'.join(tests)+r')(?:_\d+)? : .*?\n\n'
+    for part in [*parts[1:], FAMILY/(name+'.lean')]:
+        for block in re.findall(match, part.read_text(), re.M | re.S):
+            print(block, end='')
+    for test in tests:
+        print('#print axioms', test)
+    print(f'end {NS}.PackedCuts')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('checks require assertions')
-    for pair in PLAN:
-        audit(FAMILY, *pair)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--case', type=int, nargs=2, metavar=('ORDER', 'INDEX'),
+                        help='emit a standalone Lean check on this input')
+    parser.add_argument('--higher', action='store_true',
+                        help='select only orders 27 and 28 on a 20/45 input')
+    args = parser.parse_args()
+    if args.case:
+        extract(*args.case, args.higher)
+    elif args.higher:
+        parser.error('--higher requires --case')
+    else:
+        for pair in PLAN:
+            audit(FAMILY, *pair)
