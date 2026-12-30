@@ -66,7 +66,8 @@ a decomposition of \emph{minimum} width. For the latter we give a
 reduction to width decisions on height-two orders, charging failed
 queries as well as successful ones. For FPT recovery it suffices
 to distinguish two consecutive widths on a restricted family of
-incidence orders.
+incidence orders. An external exact treewidth algorithm gives
+both optima in $2^{O((w+1)^2)}\operatorname{poly}(n)$ time.
 
 We also study deletion to small forests, signed weights and
 expressions for the cover graph. Counts of feasible bump sets can
@@ -2833,8 +2834,7 @@ test included all 12,589 labelled orders of height at most two
 on at most six vertices. Together with larger bipartite examples
 and tests inside the completion algorithm it exercised 595,021
 consecutive questions, including 1,666 negative replies. These
-are calls before the easy tests. The residual decision algorithm
-is still required for unrestricted simultaneous recovery.
+are calls before the easy tests. The next section supplies the general decision algorithm.
 
 \paragraph{Two answers with the same numerical data.}
 For every $K$ and $i\ge2K+6$, there are arbitrarily large residual
@@ -2871,6 +2871,95 @@ $a_i+2>(i+6)^{K+3}$, and $N+2<(s+2)^2$ gives the remaining
 strict inequality. These data alone cannot decide the question.
 Finite checks for $3\le i\le5$ tested all clique deletions on
 nine such pairs. The large examples were tested arithmetically.
+
+\subsection{A general decision algorithm (tranche 89)}
+\label{sec:clock}
+
+To distinguish the two values we can use the entire matrix.
+We give the cost transfer explicitly, since an abstract
+\lean{CostModel} has no primitive for running a graph algorithm.
+
+\begin{theorem}[both minima in FPT time]\label{thm:clock}
+In every cost model of this paper the consecutive questions,
+including the residual questions of Theorem~\ref{thm:growth},
+can be answered in time $2^{O((i+1)^2)}(N+1)^{O(1)}$.
+On an arbitrary order one can return a minimum-jump list and a
+minimum-width tape of $2n+1$ records, with the two positive checks
+of Theorem~\ref{thm:width-machine}, in time
+$2^{O((w+1)^2)}(n+1)^{O(1)}$.
+\end{theorem}
+
+\begin{proof}
+We use an external algorithmic theorem.
+Korhonen and Lokshtanov,
+\href{https://arxiv.org/pdf/2211.07154}{\emph{An Improved
+Parameterized Algorithm for Treewidth}, Theorem~1},
+give an exact algorithm on general graphs in time $2^{O(k^2)}n^4$.
+It returns a decomposition of width at most $k$ or concludes
+that the width exceeds $k$. The negative branch has the same
+time guarantee. On a height-at-most-two order take the Boolean
+union of the strict matrix and its transpose. These are precisely
+the undirected covers. Accept immediately for $k\ge n$, including
+the empty graph. Otherwise run the cited algorithm and keep its
+answer bit. Rooting a tree, or joining the roots of a forest to
+an empty bag, reconciles the conventions. On $(i,Z)$ use $k=i$
+directly. There is no need to find the preceding prefix.
+
+Write $1^k0\,1^n0$ followed by the row-major strict matrix on a
+binary tape blank elsewhere. Use a fixed deterministic tape machine
+with absorbing yes and no states. There is a constant integer $d$
+for which
+\[
+       T=\big(2^{(k+1)^2}(n+1)\big)^d
+\]
+steps suffice. Indeed transposition and symmetrization are polynomial
+scans. In the cited algorithm the graphs, bags, subsets, separator
+searches and recursion records of Sections~5 and~7 can be stored
+as finite lists of vertex indices and bits. With $k<n$, even linear
+scans for every address and ordinary bit operations on indices
+cost at most a polynomial in the original time plus input size.
+Multiple tapes can be encoded by tracks with marked heads, scanning
+the used interval for each step, and the resulting fixed alphabet
+by constant-length binary blocks. Initial conversion and returning
+the answer cost polynomial overhead as well. Increase $d$ to cover
+all constants and small inputs.
+
+For the model simulation, the input word is obtained by range,
+map and concatenation in polynomial time. Construct the power of
+two by folding doubling over $(k+1)^2$ ticks, then multiply and
+take a fixed power. Every intermediate number is at most
+$T+(k+1)^2+n+1$ for $d\ge1$. Generate a range of length $T$.
+Represent the tape by two lists with the nearest bits first.
+A transition looks up a fixed pair of actions, writes one bit,
+moves the head using a blank on an empty side, and changes state.
+Even copying the whole suffix by a map of indexed reads costs
+only polynomial time in the list length. The lists grow by at
+most a constant per step. All branches can use total default reads.
+Thus the strict fold, even charging halted steps, costs polynomial
+time in $T+k+n+1$ by the model laws. No universal simulator or
+unit-cost random access is assumed.
+
+This gives the hypothesis of Theorem~\ref{thm:width-machine}
+with $b(k)=2^{(k+1)^2}$ on \emph{all} height-at-most-two inputs.
+The term $Q(5(w+1)+2)$ there is polynomially bounded in $b(w)$.
+Use that theorem directly for the joint bound, avoiding any
+loss in the parameter from a generic FPT equivalence.
+\end{proof}
+
+\paragraph{The sharper target.}
+With $g(k)=(k+2)^{k+1}$ the three statements of
+Theorem~\ref{thm:growth} remain equivalent if each requires
+time polynomial in $g$ of its parameter plus input size.
+Indeed $g(k+1)\le g(k)^4$, the scan never exceeds $\max(2,k)$,
+the local guards have fixed indices, and $Q(5(w+1)+2)$ is
+polynomial in $g(w)$. General graph width decision has this
+time bound exactly when the second statement does.
+For $k\ge2$ use the polynomial incidence transformation of
+Section~\ref{sec:width-decisions}, and for $k<2$ test for
+edgelessness or a forest. In the other direction take the
+undirected covers. Thus the sharper joint bound would also
+improve exact treewidth decision on unrestricted graphs.
+The external theorem above gives the quadratic exponent only.
 
 \subsection{Signed counting and partial assignments}
 
@@ -13201,8 +13290,9 @@ also returns a decomposition, with a width guarantee. Producing a
 \emph{minimum}-width decomposition within the same running time
 remains open here. Corollary~\ref{cor:budget-decision} gives an FPT
 implication. Theorem~\ref{thm:growth} narrows the question to
-a promise on consecutive widths. We have no general solver
-for that promise or bound of the desired growth rate.
+a promise on consecutive widths. Theorem~\ref{thm:clock} solves
+it using an external exact treewidth algorithm. Its quadratic
+exponent leaves the sharper target open.
 
 \item \textbf{Counting with a small deletion parameter.}
 The joint proof gives a nonadaptive reduction, including the cost
