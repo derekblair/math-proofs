@@ -38,21 +38,6 @@ theorem degree (r : Layout G Q g f) {i : ℕ} (u : i < g.length) :
   rw [neighborsIn,← full,filter_image,card_image_of_injOn (inj.mono (filter_subset _ _))]
   exact congrArg card (filter_congr (fun j l => (r.edge i u j (mem_range.mp l)).symm))
 
-theorem split_degree (my : y ∈ dual G S v) :
-    (neighborsIn G S y).card =
-      (neighborsIn G (dual G S v) y).card + (label G S v y).card := by
-  have apart : Disjoint (neighborsIn G (dual G S v) y) (label G S v y) :=
-    disjoint_left.mpr fun _ p q =>
-      (mem_dual.mp (mem_neighbors.mp p).1).2.2 (mem_label.mp q).2.1
-  have eq : neighborsIn G S y = neighborsIn G (dual G S v) y ∪ label G S v y := by
-    ext z
-    have ne : G.Adj y z → z ≠ v := by
-      rintro e rfl
-      exact (mem_dual.mp my).2.2 e.symm
-    simp only [mem_union,mem_neighbors,mem_label,mem_dual]
-    tauto
-  rw [eq,card_union_of_disjoint apart]
-
 theorem shared (h : Thin G S 7) (min : ∀ x ∈ S, 5 ≤ (neighborsIn G S x).card)
     (d : (neighborsIn G S v).card = 5) (my : y ∈ dual G S v) (ma : a ∈ dual G S v)
     (edge : G.Adj y a) (two : (neighborsIn G (dual G S v) y).card = 2)
@@ -69,8 +54,8 @@ theorem shared (h : Thin G S 7) (min : ∀ x ∈ S, 5 ≤ (neighborsIn G S x).ca
   have := card_le_card sub
   have := min y i
   have := min a j
-  have := split_degree my
-  have := split_degree ma
+  have := degree_split my
+  have := degree_split ma
   exact ⟨by omega,by omega,by omega,by omega,by omega,eq_of_subset_of_card_le sub (by omega)⟩
 
 theorem paired [Fintype V] (test : priced19) (h : Thin G S 7) (n : S.card = 25)
