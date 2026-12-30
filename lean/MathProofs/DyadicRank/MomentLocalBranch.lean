@@ -24,13 +24,13 @@ theorem branch (N : V → List V) (vs : List V) (ha : A.card = a+1)
   have he := partition (mem_powerset.mp hb)
   have hs : B.card + (A \ B).card = a+1 := by
     rw [← card_union_of_disjoint he.2,he.1,ha]
-  have hf : 1 ≤ letters N vs ^ extra a := pow_pos (letters_pos N vs) _
+  have hf : 0 < letters N vs ^ extra a := Nat.pow_pos (letters_pos N vs)
   have ht := Nat.succ_le_succ (size_gather_le (slates N s t B (A \ B)) part _ hp)
   by_cases hh : B = ∅ ∨ B = A
   · have hu : B = ∅ ∨ A \ B = ∅ := by
       rcases hh with h|h
       · exact Or.inl h
-      · exact Or.inr (by rw [h,sdiff_self])
+      · exact Or.inr (by simp [h])
     have hm : L a + R a ≤ letters N vs ^ extra a * (L a + R a) :=
       Nat.le_mul_of_pos_left _ hf
     refine ht.trans ((Nat.succ_le_succ (Nat.add_le_add_left
@@ -40,7 +40,7 @@ theorem branch (N : V → List V) (vs : List V) (ha : A.card = a+1)
     · rw [ite_eq_left h,h,card_empty,sdiff_empty,ha]
       have := hl (Nat.zero_le a)
       omega
-    · rw [ite_eq_left h,h,sdiff_self,card_empty,ha]
+    · rw [ite_eq_left h,h,show A \ A = ∅ by simp,card_empty,ha]
       have := hr (Nat.zero_le a)
       omega
   · obtain ⟨hn,hb'⟩ := not_or.mp hh

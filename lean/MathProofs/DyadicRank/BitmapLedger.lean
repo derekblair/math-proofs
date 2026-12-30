@@ -26,7 +26,7 @@ theorem blank (m : ℕ) (h : ∀ j, f j = none) (lo hi : α → Word D) :
     Ledger (Array.replicate m false) f lo hi := by
   refine ⟨by simp [h],?_,by simp [Owns,h]⟩
   intro j
-  by_cases hj : j < m <;> simp [Owns,h,Array.getElem?_replicate,hj]
+  by_cases hj : j < m <;> simp [Owns,h,hj]
 
 private theorem at_slot {j : ℕ} (h : f i = some t) :
     Owns f lo hi i j ↔ (lo t).val ≤ j ∧ j < (hi t).val := by

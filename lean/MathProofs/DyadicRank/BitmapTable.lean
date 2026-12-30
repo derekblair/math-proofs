@@ -47,7 +47,7 @@ def init (a : Banks n) (m : ℕ) : Heap n :=
     Array.replicate a.table.images.size false,Array.replicate m none⟩
 
 theorem init_slot (a : Banks n) (m i : ℕ) : slot (init a m) i = none := by
-  by_cases h : i < m <;> simp [slot,init,Array.getElem?_replicate,h]
+  by_cases h : i < m <;> simp [slot,init,h]
 
 theorem init_valid (a : Banks n) (m : ℕ) : Valid (init a m) := by
   refine ⟨?_,?_,?_,?_,blank _ (init_slot a m) _ _,blank _ (init_slot a m) _ _,?_⟩
@@ -67,7 +67,7 @@ theorem edit_slot {x y : Option (Ticket n)} (hx : slot a i = x)
     (hi : i < a.book.size) (hb : b.book = a.book.setIfInBounds i y) :
     Edit (slot a) (slot b) i x y := by
   refine ⟨hx,?_,?_⟩
-  · simp [slot,hb,Array.getElem?_setIfInBounds,hi]
+  · simp [slot,hb,hi]
   · intro l hl
     simp only [slot,hb,Array.getElem?_setIfInBounds,ite_eq_left hi]
     split_ifs <;> first | rfl | omega

@@ -18,8 +18,8 @@ def fresh (s : Lengths n) : Banks n :=
     let x : Fin n := ⟨0,h⟩
     let k := Packed.packHead (n := n) ((x,x),Arena.narrow _ 0)
     ⟨⟨Array.replicate s.heads.val k,Array.replicate s.data.val x⟩,
-      by simpa using s.heads.isLt,
-      by simpa using s.data.isLt⟩
+      by simp,
+      by simp⟩
   else ⟨⟨#[],#[]⟩,by change 0 < 2^headWidth n; positivity,
     by change 0 < 2^dataWidth n; positivity⟩
 

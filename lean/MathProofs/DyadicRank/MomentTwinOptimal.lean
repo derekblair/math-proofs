@@ -32,7 +32,7 @@ theorem Undirected.retains (h : Undirected N) (hn : ∀ a, a ∉ N a)
     (augment N (mixed N) x).toFinset = (augment N (mixed N) y).toFinset := by
   by_cases hne : x = y
   · rw [hne]
-  simp only [augment,h.forced hn hne he,h.forced hn hne.symm he.symm]
+  simp only [augment,h.forced hn hne he,h.forced hn (Ne.symm hne) he.symm]
   exact he
 
 theorem Undirected.optimal (h : Undirected N) (hn : ∀ a, a ∉ N a)

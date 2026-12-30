@@ -59,6 +59,7 @@ theorem stage_eq {α β : Type} (N : Input n) (p : ℕ) (test : Lengths n → Bo
   have hb := bill_eq N p
   unfold padded at hs hd hb
   simp only [stage,request,padded,hb,hd,hs,Growth.surcharge,Scratch.surcharge]
+  rfl
 
 /-- A constant provider lends existing banks. -/
 def load (provide : Lengths n → Banks n) (N : Input n) (p : ℕ) :=
@@ -69,15 +70,21 @@ theorem load_eq (provide : Lengths n → Banks n)
     load provide N p = some (output (provide (request N p)) N p,Forward.price N p,
       Growth.surcharge N p + Scratch.surcharge N p + surcharge N p) := by
   have hf := (fits_iff _ N p).mpr ha
-  unfold request at hf
-  simp only [load,stage_eq,request,output,replay,ite_eq_left hf]
+  change fits (provide (request N p)) (request N p) = true at hf
+  rw [load,stage_eq]
+  dsimp only
+  rw [ite_eq_left hf]
+  rfl
 
 theorem load_none_iff (provide : Lengths n → Banks n) (N : Input n) (p : ℕ) :
     load provide N p = none ↔ ¬ Enough (provide (request N p)) N p := by
   by_cases h : Enough (provide (request N p)) N p
   · simp [load_eq provide h,h]
   · have hf := mt (fits_iff (provide (request N p)) N p).mp h
-    unfold request at hf
-    exact ⟨fun _ => h,fun _ => by simp only [load,stage_eq,request,ite_eq_right hf]⟩
+    change ¬ fits (provide (request N p)) (request N p) = true at hf
+    refine ⟨fun _ => h,fun _ => ?_⟩
+    rw [load,stage_eq]
+    dsimp only
+    rw [ite_eq_right hf]
 
 end DyadicRank.Sieve.Pinned.Discovery.Reservation

@@ -17,7 +17,7 @@ theorem Undirected.aug (h : Undirected N) (D : Fin n → Bool) :
   by_cases he : x = y
   · subst y
     exact Iff.rfl
-  rw [off_diag N D he.symm,off_diag N D he,h x y]
+  rw [off_diag N D (Ne.symm he),off_diag N D he,h x y]
 
 theorem Undirected.column (h : Undirected N) (x : Fin n) :
     sources N x = (N x).toFinset := by
