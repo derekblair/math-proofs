@@ -22,6 +22,7 @@ theorem setupFee_le (b : ℕ) (N : Fin n → List (Fin n)) (p w : ℕ)
     (Nat.mul_le_mul_right (initRate b a L) ((programDepth_steps N p).trans hw))
   dsimp only [setupFee,measureFee,setupRate]
   rw [Nat.mul_add w (L+(2*(L+1)+1)) (initRate b a L),Nat.mul_add w L (2*(L+1)+1)]
+  dsimp only [L,a] at h ⊢
   omega
 
 theorem setupFee_degree (b : ℕ) (N : Fin n → List (Fin n)) (hp : 0 < p) :

@@ -54,7 +54,6 @@ theorem passFrom_eq (t : Table n) (i : Arena.Word (headWidth n)) (lo : Arena.Wor
     (fun code : List (Block p) => passFrom b code t i lo stop (stop.val+1)) =
       fun code => pass b code a := by
   funext code q x m
-  change passFrom b code t i lo stop (stop.val+1) q x m = pass b code a q x m
   rw [pass_eq ha]
   exact walk_spec q (stackWidth n p) (prepareMinus b q).1 code t
     stop js (stop.val+1) i lo (beginRun x m) (prepareMinus b q).2 hh hd he (by omega)

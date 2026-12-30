@@ -20,7 +20,7 @@ theorem row_bound (N : Input n) (x : Fin n) :
   · rw [events,expand_length _ _ (keys_spec N x).1,arcs]
     exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => Nat.zero_le _)
   · rw [← events_total]
-    exact single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ x)
+    exact single_le_sum (f := fun i => (events (prepare N).1 i).length) (fun _ _ => Nat.zero_le _) (mem_univ x)
 
 def scratchBits (n m t : ℕ) :=
   n*(3*cursorWidth n) + m*(3*cursorWidth n) + t*cursorWidth n

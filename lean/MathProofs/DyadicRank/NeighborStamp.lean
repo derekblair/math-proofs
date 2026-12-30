@@ -24,7 +24,7 @@ theorem keep_pack (ok : Fin n → Bool) (ho : ∀ y, ok y = true) (ys : List (Fi
     let r := Route.pack ok ys
     have he : (Route.fetch r.seen y).1.isSome = true ↔ y ∈ ys := by
       change Route.member r y = true ↔ _
-      rw [(Route.pack_spec ok ys).1.2,(Route.pack_spec ok ys).2,ho,and_true]
+      rw [(Route.pack_spec ok ys).1.2,(Route.pack_spec ok ys).2,ho,eq_self,and_true]
     change (Route.insertKey y (ok y) r).keys = _
     change r.keys = keep ys at ih
     by_cases h : y ∈ ys
@@ -47,7 +47,7 @@ def Fresh (a : Marks n) (x : Fin n) : Prop := ∀ y, mark a y ≠ tag x
 theorem fresh_start (x : Fin n) : Fresh (Array.replicate n (Fin.last n)) x := by
   intro y h
   have he := congrArg Fin.val h
-  simp [mark,Array.getElem?_replicate,y.isLt,tag] at he
+  simp [mark,y.isLt,tag] at he
   exact x.isLt.ne he.symm
 
 theorem mark_set {a : Marks n} (ha : a.size = n) (y z x : Fin n) :
@@ -55,9 +55,9 @@ theorem mark_set {a : Marks n} (ha : a.size = n) (y z x : Fin n) :
   have hy : y.val < a.size := by rw [ha]; exact y.isLt
   by_cases h : z = y
   · subst z
-    simp [mark,Array.getElem?_setIfInBounds,hy]
+    simp [mark,hy]
   · have ne : z.val ≠ y.val := fun e => h (Fin.ext e)
-    simp [mark,Array.getElem?_setIfInBounds,hy,h,ne,Ne.symm ne]
+    simp [mark,h,Ne.symm ne]
 
 structure Buffer (n : ℕ) where
   marks : Marks n
@@ -80,7 +80,7 @@ theorem Written.fresh {x z : Fin n} {ys : List (Fin n)} {a b : Buffer n}
   rw [h.stamps]
   split
   · intro e
-    exact hne (Fin.ext (congrArg Fin.val e.symm))
+    exact hne (Fin.ext (congrArg (@Fin.val (n+1)) e.symm))
   · exact hf y
 
 theorem take_spec (x : Fin n) (ys : List (Fin n)) (a : Buffer n)

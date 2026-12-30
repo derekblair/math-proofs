@@ -19,13 +19,13 @@ private theorem progress {i stop : Word D} (h : (before i stop).1 = true) :
 
 def ascend (get : ℕ → Option (Fin n)) (step : S → Fin n → S)
     (stop i : Word D) (s : S) : S :=
-  if h : (before i stop).1 then
+  if _h : (before i stop).1 then
     match get i.val with
     | none => s
     | some x => ascend get step stop (advance D i.val 1).1 (step s x)
   else s
 termination_by stop.val - i.val
-decreasing_by exact progress h
+decreasing_by exact progress _h
 
 theorem ascend_spec (get : ℕ → Option (Fin n)) (step : S → Fin n → S)
     (stop i : Word D) (s : S) (xs : List (Fin n))
@@ -65,16 +65,17 @@ theorem vertices_spec (step : S → Fin n → S) (s : S) :
     rw [List.length_finRange] at hj'
     rw [narrow_ok (cursorWidth n) 0 (by positivity),zero_add,dite_eq_left hj',
       List.getElem?_eq_getElem hj,List.getElem_finRange]
+    rfl
 
 def descend (a : Array (Fin n)) (step : Fin n → S → S) (i : Word D) (s : S) : S :=
-  match h : (retreat i).1 with
+  match _h : (retreat i).1 with
   | none => s
   | some j =>
     match a[j.val]? with
     | none => s
     | some x => descend a step j (step x s)
 termination_by i.val
-decreasing_by exact Linked.retreat_lt h
+decreasing_by exact Linked.retreat_lt _h
 
 theorem descend_spec (a : Array (Fin n)) (step : Fin n → S → S) (i : Word D)
     (s : S) (xs : List (Fin n)) (hs : Segment D a 0 xs.reverse) (hi : i.val = xs.length) :

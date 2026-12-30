@@ -43,7 +43,7 @@ theorem spool_spec (ys : List (Fin n)) (h : ys.length < 2^R) :
   obtain ⟨hd,hp⟩ := copy_spec ys (Raw.mk #[] (narrow R 0)) (by simpa only [hz,zero_add] using h)
   have he : (spool R ys).data.toList = ys := by simpa [spool] using hd
   refine ⟨he,?_,by simpa using congrArg List.length he⟩
-  simpa only [hz,zero_add] using hp
+  simpa only [spool,hz,zero_add] using hp
 
 def ingest (R : ℕ) (x : Fin n) (ys : List (Fin n)) (a : Buffer n) :=
   let t := spool R ys
@@ -62,7 +62,7 @@ def FitsInput (N : Input n) (R : ℕ) : Prop := ∀ x, (N x).length < 2^R
 
 theorem raw_le (N : Input n) (x : Fin n) : (N x).length ≤ rawCount N := by
   unfold rawCount
-  exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ x)
+  exact Finset.single_le_sum (f := fun i => (N i).length) (fun _ _ => Nat.zero_le _) (Finset.mem_univ x)
 
 theorem fits_total (N : Input n) : FitsInput N (Cache.Slots.Deferred.cursorWidth (rawCount N)) :=
   fun x => (raw_le N x).trans_lt (Packed.vertex_fit _)

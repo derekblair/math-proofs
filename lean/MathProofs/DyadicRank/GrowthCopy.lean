@@ -10,14 +10,14 @@ open Radix.PrimeTape (retreat retreat_zero retreat_succ)
 variable {α : Type} {D : ℕ}
 
 def relocate (src : Array α) (i : Word D) (dst : Array α) (m : ℕ) : Array α × ℕ :=
-  match h : (retreat i).1 with
+  match _h : (retreat i).1 with
   | none => (dst,m)
   | some j =>
     match src[j.val]? with
     | none => (dst,m)
     | some x => relocate src j (dst.setIfInBounds j.val x) (m+1)
 termination_by i.val
-decreasing_by exact Linked.retreat_lt h
+decreasing_by exact Linked.retreat_lt _h
 
 theorem relocate_spec (src : Array α) (k : ℕ) :
     ∀ (i : Word D) (dst : Array α) (m : ℕ), i.val = k → k ≤ src.size → k ≤ dst.size →
@@ -56,7 +56,7 @@ theorem relocate_spec (src : Array α) (k : ℕ) :
       rw [hr]
       by_cases ht : t = k
       · subst t
-        simp [b,Array.getElem?_setIfInBounds,hb,Array.getElem?_eq_getElem ha]
+        simp [b,hb,Array.getElem?_eq_getElem ha]
       · have hu : b[t]? = dst[t]? := by
           unfold b
           rw [Array.getElem?_setIfInBounds]
