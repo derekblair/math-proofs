@@ -101,10 +101,10 @@ Section~\ref{sec:note} identifies the structural lemmas checked
 in the original research note.
 
 \paragraph{Verification.}
-The tranche 85 build used Lean 4.35.0 and compiled the full
-1,159-module project closure. Fourteen modules address expression
-discovery in Sections~\ref{sec:core-windows}--\ref{sec:core-distance}.
-The 126 explicit axiom checks for this addition used only
+The tranche 86 build used Lean 4.35.0 and compiled the full
+1,179-module project closure. Twenty new modules address expression
+discovery in Sections~\ref{sec:trace-cuts}--\ref{sec:trace-reduction}.
+The 205 explicit axiom checks for this addition used only
 \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
 The full audit also checks the project declarations for nonstandard
 axioms. The focused solution audit has 312 imports. The separate
@@ -10270,6 +10270,65 @@ and all naturally numbered orders on six, including intermediate
 tapes. For two diamonds sharing a middle vertex, all 5,040
 numberings pass only in the undirected reading. This distinguishes
 the screens. Failure of pruning alone gives no palette lower bound.
+
+\subsection{Why a fixed number of marked names can fail}
+\label{sec:trace-grid}
+
+The following argument is written separately from the Lean proofs.
+For every fixed $e,\ell$ there are arbitrarily large reduced orders
+for Theorem~\ref{thm:trace-reduction} on which \emph{every}
+presentation has a hard support, in both readings. Their maximum
+degree is four and their minimum palettes are bounded in terms of
+$e,\ell$ alone. They illustrate the difference between requiring
+only short hints and being allowed to generate longer ones.
+
+Put $h=\max(4,e+\ell+2)$ and $m=6h$. Take the $m$ by $m$ square
+grid and attach a path at one corner. Direct all edges from one
+bipartition class to the other. This is the cover graph of a
+height-two order. Vary the length of the path. The graph is
+connected with distinct profiles. Indeed distinct grid vertices
+have at most two common grid neighbours, and distinct corners
+have different neighbours. No path vertex outside the grid has
+two grid neighbours, and the path vertices have distinct rows.
+We have $k\le m^2+3$ by using separate colours for the grid and
+growing the path with a current tip, a new vertex and a retired
+colour. Only singleton colours take part in the joins. Thus $K$
+is bounded independently of $n$ and $B=O((n+1)^e)$.
+
+Any presentation has a subterm containing between one third and
+two thirds of the grid. Start at the root and descend while above
+two thirds, following the larger grid count at a fork. A unary
+node preserves the count and a fork splits it, so the first subterm
+with at most two thirds still contains more than one third.
+Write $S$ for this support. If at least $m/3$ grid rows meet
+both sides, take the more numerous parity of these rows. Otherwise
+there must be both a full and an empty row, so every column meets
+both sides and we may take alternate columns. In either case
+there are at least $h$ parallel, pairwise nonconsecutive lines.
+Choose a crossing edge within each line. No endpoint is adjacent
+to an endpoint on another chosen line. These edges give an identity
+submatrix of the crossing matrix, proving $\rho(S)\ge h$ and $k\ge h$.
+
+For any graph and $0\le s\le n-|T|$ we have
+\[
+       |\mathcal C_j(T,W)|\ \ge\ \binom{n-|T|}{s}
+               \qquad\text{if } |W|+s\le j .
+\]
+Indeed, extend $W$ by any $s$ names outside $T$. The resulting
+side has rank at most its size. In our example take $|T|\le\ell$,
+$W=T\cap S$, $s=e+1$ and $j=\rho(S)$. This gives at least
+$\binom{n-\ell}{e+1}>B$ completions for all sufficiently large $n$.
+Thus $S$ is hard. Also $r\ge k\ge h$ gives $C_{r-1}>B$ by the
+same argument with no marks. All tests that would give a palette
+through three fail. The sole component has $n$ distinct profiles
+and fails the quick tests, so the earlier exhaustive guard would
+require $2^n\le B$, which also fails eventually.
+
+These orders therefore survive the screen. Nevertheless
+Theorems~\ref{thm:trace-degree} and~\ref{thm:trace-search} give
+polynomial-time exact discovery for each such fixed grid size.
+The example rules out universal coverage by short identifying
+hints alone. It leaves room for other guides to find the optimum.
 
 \subsection{A linear expression for the lower bound (tranche 28)}
 \label{sec:thin}
