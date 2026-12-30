@@ -23,7 +23,8 @@ private theorem finish_price (w m t : ℕ) :
       Clock.unitFinish 2 w 2 (fun _ : Fin 6 => 1) + edgeWork w m +
         (if edgeDet t < 0 then m*384*(w+2) else 0) := by
   have exit : 1 ≤ levelTicks 2 (w+1) (edgeCells w) 0 m := by
-    cases m <;> rw [levelTicks] <;> omega
+    cases m <;> rw [levelTicks]
+    omega
   rw [Clock.arithmeticFinish, edge_level_price, Clock.unitFinish, edgeWork]
   unfold prepareLevelTicks countLevelTicks releaseTicks
   rw [Nat.mul_add m (11*w) 24, Nat.mul_add m (11*w) 25]

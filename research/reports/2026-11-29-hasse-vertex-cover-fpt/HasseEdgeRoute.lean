@@ -45,6 +45,31 @@ private theorem edge_route (price : FramePrice) (n m : ℕ) :
   simp only [zeroPrefix, w]
   omega
 
+set_option maxRecDepth 750
+
+-- Exchange the two closing charges with symbolic subcalls. Reducing the
+-- six-slot price at the actual pair width would unfold the child bank.
+private theorem exchange_finish (w c A B x y : ℕ) (f g : UnitTimer 6 2)
+    (u : Fin 6 → ℕ) (p : Alphabet 2 → ℤ)
+    (first : A = c + pricedPositive w f u p x)
+    (second : B = c + pricedPositive w g u p y)
+    (same : ∀ (v : Fin 6 → ℕ) (q : Alphabet 2 → ℤ), (∀ i, q i ≤ 1) → f v q = g v q)
+    (small : ∀ i, p i ≤ 1) :
+    A + y = B + x := by
+  have replace := positive_add w f g u p x 0 small same
+  simp only [Nat.add_zero] at replace
+  rw [first, second, replace]
+  simp only [pricedPositive, Nat.add_assoc]
+  rw [Nat.add_comm x y]
+
+private theorem edge_close (w t m : ℕ) (u : Fin 6 → ℕ) :
+    arithmeticPrice 2 w t 6 2 u (threeTargets m) =
+      arithmeticFinish w 2 t m u (fun _ : Alphabet 2 => 1) := by
+  have activeCount : (threeTargets m (active (Alphabet 2))).toNat - 1 = m := by
+    change ((m+1 : ℕ) : ℤ).toNat - 1 = m
+    rw [Int.toNat_natCast, Nat.add_sub_cancel]
+  rw [arithmeticPrice, activeCount, inactive]
+
 /-- Isolate the only finish with more than one copy of its active
 type. The comparison keeps the original width even in the unit term. -/
 theorem edge_arithmetic_root (m n t : ℕ) :
@@ -58,25 +83,14 @@ theorem edge_arithmetic_root (m n t : ℕ) :
   let b := unitPrice 2 w
   let u : Fin 6 → ℕ := fun _ => 1
   let p : Alphabet 2 → ℤ := fun _ => 1
-  let x := arithmeticFinish w 2 t m u p
-  let y := unitFinish 2 w 2 u
-  have activeCount : (threeTargets m (active (Alphabet 2))).toNat - 1 = m := by
-    change ((m+1 : ℕ) : ℤ).toNat - 1 = m
-    rw [Int.toNat_natCast, Nat.add_sub_cancel]
-  have close : a 6 2 u (threeTargets m) = x := by
-    unfold a arithmeticPrice
-    rw [activeCount, inactive] <;> rfl
-  have first := edge_route a n m
-  have second := edge_route b n 0
-  dsimp only at first second
-  rw [arithmeticRoot, unitRoot, first, second, close]
-  have eq := positive_add w (pricedVisit a 6 w 2) (pricedVisit b 6 w 2) u p x 0
-    (fun _ => le_rfl) (arithmetic_small 2 w t 6 2)
-  simp only [Nat.add_zero] at eq
-  rw [eq]
-  change _ + pricedPositive w (pricedVisit b 6 w 2) u p x + y =
-    _ + pricedPositive w (pricedVisit b 6 w 2) u p y + x
-  simp only [pricedPositive, Nat.add_assoc]
-  rw [Nat.add_comm x y]
+  have first := edge_route (arithmeticPrice 2 w t) n m
+  dsimp only at first
+  rw [edge_close w t m u] at first
+  exact exchange_finish w (routeCharge (Reader.pairWidth 2 n))
+    (pricedRoot a 2 n [1,1,m+1,0,0,0,0,0,0,0,0])
+    (pricedRoot b 2 n [1,1,0+1,0,0,0,0,0,0,0,0])
+    (arithmeticFinish w 2 t m u p) (b 6 2 u (threeTargets 0))
+    (pricedVisit a 6 w 2) (pricedVisit b 6 w 2) u p
+    first (edge_route b n 0) (arithmetic_small 2 w t 6 2) (fun _ => le_rfl)
 
 end HasseCounting.Stack.SampleSweep.Segment
