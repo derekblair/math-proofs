@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 85 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 86 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 85 · PARTIAL.** The [169-page paper](paper.pdf) matches the [TeX](paper.tex). The [new results](#tranche-85) reduce exact minimum-palette discovery to finding approximate leaf positions on connected orders that survive explicit tests. They give exact algorithms on additional families. The unrestricted generator and simultaneous minimum-width recovery remain open. See the [build and audit evidence](../../VERIFY-196.md#tranche-85-checks). Earlier entries describe their respective checkpoints.
+**Tranche 86 · PARTIAL.** The [174-page paper](paper.pdf) matches the [TeX](paper.tex). The [new results](#tranche-86) reduce exact palette discovery to describing certain subterms of one optimum by partial membership information. We give an exact search charged to the number of low-rank cuts and a polynomial algorithm for orders admitting leaf and twin pruning. General exact FPT discovery and unconditional simultaneous minimum-width recovery remain open. See the [verification record](../../VERIFY-196.md#tranche-86-checks). Earlier entries describe their respective checkpoints.
 
 A bump is a consecutive comparable pair in a linear extension. A jump is a consecutive incomparable pair. With Hasse treewidth as parameter, the paper gives an FPT algorithm for finding a minimum-jump list and proves W[1]-hardness for counting optimal lists. The distinction holds even when the optimal bumps in the counting construction are uniquely determined.
 
@@ -31,7 +31,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-85) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-86) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -68,8 +68,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 85) | `65d68e0e2d56953f10bd5066930d01a3fde944c86095145c09dfea5661f4a0f8` |
-| [paper.pdf](paper.pdf) (tranche 85) | `90fd4507f08d552d81eecb361ff49058f19aeeb0901bd1be3f54aeff96b6a427` |
+| [paper.tex](paper.tex) (tranche 86) | `5e01a10e67e528e10799d19ffc7113056234383919c8b35b36308c6de097b90c` |
+| [paper.pdf](paper.pdf) (tranche 86) | `68968085cb066b1ff458bd812c727c40069f7e6a8b938746294e4ebfb3b928ba` |
 
 ## Citation
 
@@ -78,7 +78,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 30 December 2026, tranche 85, math-proofs PR \#196},
+  note = {Preprint, 30 December 2026, tranche 86, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -699,3 +699,14 @@ See the [formal endpoints](../../lean/docs/hasse-jump.md#tranche-84), [finite te
 [The lower bound](../../lean/MathProofs/HasseJump/ExpressionCoreDistance.lean) applies to both readings. Restrict the undirected adjacency matrix to a principal submatrix of order greater than $j$. If every pair of its rows differs in more than $j$ positions then more than $j$ colours are necessary. At a first fork with more than $j$ marked leaves, a repeated colour forces a second repeated colour among the distinguishing positions. The two difference sets are disjoint because the cover graph has no triangles. They cannot both fit at that fork.
 
 The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-85-replays) include two repaired guide failures, the Fano plane and the incidence order over the field of three elements. The [proof map](../../lean/docs/hasse-jump.md#tranche-85) links each formal statement to its source.
+
+## Tranche 86
+
+Sections 11.81–11.84 cover four steps in exact discovery for both readings of the cover graph. The [proof map](../../lean/docs/hasse-jump.md#tranche-86) links the twenty Lean files.
+
+1. Fix membership on some names and a binary cut-rank threshold. Enumerate completions up to a cap, discarding the list on overflow. Doubling the cap on the empty assignment gives an exact search for a shortest minimum-palette tape in time polynomial in $n+C_k+(k+1)^k2^{k^2}$, where $C_k$ counts sides of rank at most the unknown minimum palette $k$.
+2. On connected inputs of maximum degree $D$, a column basis confines the crossing edges and gives $C_j\le(n+1)^j2^{jD(D+1)+1}$. This yields polynomial decisions at each fixed $j,D$ even if only the component profile quotients satisfy the degree bound. The exponent can depend on $j$.
+3. Delete isolates, leaves or one of two vertices with equal incoming and outgoing rows. On success, reverse the deletions to make a three-colour tape and use the earlier small-palette test to attain the minimum. This covers every numbering of the height-two half-graphs.
+4. Theorem 11.148 reduces unrestricted discovery to generating partial traces for the hard supports of one optimum on the surviving connected orders. A support is hard when every trace on at most a fixed number of names has too many completions at the support’s own rank. No general FPT generator is known here.
+
+Section 11.85 gives a separate written example. Square grids with a path at a corner can survive the tests and force a hard support in every presentation, even at bounded degree and bounded palette. The obstruction concerns short identifying traces alone. The [three finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-86-replays) test the constructions and the counting argument.

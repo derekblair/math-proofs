@@ -10037,9 +10037,8 @@ lists in terms of their coded size (\lean{pts\_enumerate}).
 \end{proof}
 
 \begin{theorem}[search charged to the number of sides]\label{thm:trace-search}
-For either reading there is a single algorithm returning a shortest
-tape among all presentations of minimum palette $k$, in time
-polynomial in
+In either reading one can find a shortest tape among all
+presentations of minimum palette $k$ in time polynomial in
 \[
                    n+C_k+(k+1)^k2^{k^2}.
 \]
@@ -10191,10 +10190,10 @@ be much smaller than the palette.
 \begin{theorem}[partial traces]\label{thm:trace-reduction}
 For either reading, exact FPT discovery is equivalent to the
 following task on the reduced orders for the screen below.
-Generate in FPT time a list of hints identifying every hard
-support of some one optimum presentation. The generator need
-not match its hints to nodes or output any ranks, bracketing
-or palette.
+Generate a list of hints in FPT time. There must be a single
+optimum presentation for which the list identifies every hard
+support. The generator need not match hints to nodes or supply
+ranks, bracketing or a palette.
 \end{theorem}
 
 \begin{proof}
@@ -10220,7 +10219,7 @@ Write $r$ for the palette returned on this union. It is no larger
 than the previous answer, and no larger than the palette of any
 presentation whose supports all have identifying hints among
 those tried (\lean{enhanced\_spec}, \lean{enhanced\_le}).
-The allowance is FPT in $k$ since $K$ is bounded in terms of $k$.
+The bound on $K$ makes this allowance FPT in $k$.
 
 Accept on success of pruning or the earlier screen of
 Section~\ref{sec:core-reduction}. Also accept with the new tape if
@@ -10301,7 +10300,7 @@ two thirds, following the larger grid count at a fork. A unary
 node preserves the count and a fork splits it, so the first subterm
 with at most two thirds still contains more than one third.
 Write $S$ for this support. If at least $m/3$ grid rows meet
-both sides, take the more numerous parity of these rows. Otherwise
+both sides, take at least half of these rows, all of one parity. Otherwise
 there must be both a full and an empty row, so every column meets
 both sides and we may take alternate columns. In either case
 there are at least $h$ parallel, pairwise nonconsecutive lines.
