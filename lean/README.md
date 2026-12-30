@@ -5,6 +5,8 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
+The [numbered URM proof map](docs/general-urm-treewidth.md) covers a separate research dossier outside the default Lake targets. Its [verification record](../VERIFY-197.md) lists the checked scope and the Lean 4.35.0 toolchain for PR #197.
+
 ## Building the Lean library
 
 The Lean toolchain (`leanprover/lean4:v4.34.1`) and Mathlib revision (`d13f23b723b8a846827a245b89c10fc7d3f11612`) are pinned by `lean-toolchain`, `lakefile.lean`, and `lake-manifest.json`. From `lean/`:

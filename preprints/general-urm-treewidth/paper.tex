@@ -6,6 +6,7 @@
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{4em}
 \title{Uniquely restricted matching in single-log-exponential treewidth time}
+\author{}
 \date{}
 \begin{document}
 \maketitle
@@ -157,10 +158,12 @@ It retains their spent cells through bank admission.
 The measured costs, including one further unit per visit, are bounded by a
 polynomial in the input length and precision times
 $2^{O((t+1)\log(t+2))}$. The full bit cost of a visit remains open.
-The formalization is partial and the drafts are
-\textbf{unverified}. Compilation, axiom
-checks and kernel replay are pending. The full bit-time bound
-remains a written argument.
+The formalization is partial. The numbered enumeration and
+the solver's comparison with all accepting histories have passed
+the Lean build and axiom checks. The postorder section treats
+the completed-table stack separately. The full bit-time bound
+remains a written argument, and a global peak bound remains open.
+Sections labelled as drafts have work outside the checked scope.
 
 A matching is \emph{uniquely restricted} if it is the unique perfect matching
 of its induced endpoint graph. The weighted version maximizes the sum
@@ -1579,7 +1582,7 @@ absorbed in the parameter factor and polynomial graph-size bound.
 
 For ranking and unranking, impose membership or nonmembership on a sequence of input edges, by forbidding the appropriate branch at their introduce-edge node. An edge forbidden as a matching edge must remain present as an unselected edge when both of its endpoints are active. With that proviso the same histogram proof holds, since restricting edge selections does not affect the rank witnesses of any admissible matching. Use successively conditioned counts to rank a target edge indicator in lexicographic order or unrank a specified integer. Each call is within the same width bound and there are only polynomially many calls. Drawing a uniform integer of the desired range and unranking gives exact uniform sampling. At the largest nonzero degree this samples maximum-cardinality matchings without any conditioning on a weight encoded in binary.
 
-\paragraph{Table recurrence over numbered histories (unverified Lean draft).}
+\paragraph{Table recurrence over numbered histories.}
 A history chooses an accepted local branch at each instruction.
 Two codes giving identical outputs still give two list positions.
 For coefficients in a commutative ring store a pair $(w,p)$ or an
@@ -1605,7 +1608,7 @@ with that result as continuation. Induction therefore permits
 aggregation at every node. Taking the continuation $(0,1)$ only at
 the all-inactive empty-forest key gives absence exactly when no history
 ends there. Otherwise it gives the attained maximum and the signed
-sum over all histories at that maximum. The draft separates
+sum over all histories at that maximum. The proof separates
 the identity replacing the table by all histories from the
 readout lemma on an arbitrary list. The latter needs only
 decidable equality on keys. For numbered states the table
@@ -1840,6 +1843,66 @@ $2q$. Pricing a product at $P$ and a competition at $A$ bounds these
 calls over the tree by $DS^2C(2P+A)$. This excludes the final probe,
 branch construction and all key processing. We next give a bounded
 alternative for the value ring and combine the local counts.
+
+\paragraph{A bounded stack for the numbered recurrence.}
+Consider a separate postorder evaluation of the polynomial tables.
+It may change which child finishes first. It always applies the
+left key first in the nested expansion, so the order of rows in
+the output is unchanged. This matters even if a probe would give
+the same value after a permutation.
+
+Let $D$ be the number of instructions, $L$ the number of leaves,
+and $W$ the sum of the absolute edge weights over edge instructions.
+Using $S,J,H$ as above, define
+\[
+\begin{aligned}
+ u&=\lfloor\log_2 W\rfloor+1, & v&=2J+H+HD+1,\\
+ P_{\rm row}&=1+J+(u+1)+(D+1)(v+1), & F&=SP_{\rm row},
+\end{aligned}
+\]
+with the logarithm term zero when $W=0$. A position is vacant
+or stores a numbered key, a signed score and $D+1$ signed
+coefficients. These possibilities fit in $P_{\rm row}$ bits. The key
+count is at most $S\le 2^J$. Each signed field uses one sign bit
+in addition to its magnitude. The coefficient and score bounds
+above apply also to the input of every collection and to the
+table formed from every suffix. A raw list has at most $S^2C$
+entries. A suffix table has at most $S$ because all its keys
+occur in the final table. Padding with vacant positions preserves
+list order and distinguishes every length, including zero.
+The formal representation uses a finite injection and an inverse
+on valid frames. It gives no time bound for either conversion.
+
+Give a leaf rank zero and a unary node the rank of its child.
+At a join of ranks $a,b$ use their maximum if they differ,
+and $a+1$ if they agree. A tree of rank $r$ needs exactly
+$r+1$ whole frames among depth-first orders that evaluate
+each child once and retain its result in a slot. Indeed the
+first child has all available slots and the second has one
+fewer. Either order needs the extra slot for equal ranks.
+Otherwise taking the larger rank first suffices. Induction
+gives $2^r\le L$, since equal ranks require two subtrees
+of at least $2^{r-1}$ leaves each.
+
+The bit interpreter takes zero, one or two frames from the
+top of the stack. A flag on the join restores the argument
+order. Each instruction replaces its operands by one frame,
+even for an empty result. Popping reads from the front and
+pushing writes in reverse, leaving the saved suffix in place.
+Throughout these one-bit moves the file fits
+$(1+\lfloor\log_2 L\rfloor)F$ cells. There are $D$ pushes
+and $D-1$ pops of frames. At two units per bit this gives
+$2(2D-1)F$ units with the root still on the stack. Decoding
+the root gives the ordinary table and hence the same probe.
+Draining the root adds $2F$, giving $4DF$ units in all.
+For a valid supplied nice decomposition with $m$ introduced edges
+of magnitude at most $2^B$, replace $u$ by the upper bound
+$\lfloor\log_2 m\rfloor+1+B$ in $F$ and use $L\le D$.
+This also covers $m=0$ under the same logarithm convention.
+The estimate excludes schedule generation, local expansion,
+collection and their working storage. It applies to this evaluation
+order, independently of the fixed-order producer below.
+Global peak storage remains open.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -6892,9 +6955,8 @@ changes, count sums and index subtraction cost polynomial time in
 the input length, with counts at most $2^m$. An initial solve and
 at most one exclusion query per decision suffice for either map.
 
-For precision about memory access, over $q$ calls the above loops
-touch at most $(1+qD2^L)\operatorname{poly}(N+b)$ bits apart from
-addresses. Addresses into an allocation of this size have length
+Excluding addresses, the number of bits touched by these loops
+over $q$ calls is at most $(1+qD2^L)\operatorname{poly}(N+b)$. Addresses into an allocation of this size have length
 $O(L+\log(qD+2)+\log(N+b+2))$. Even simulating each access by a
 scan of the entire allocation on a tape costs at most a polynomial
 in the displayed budget. For polynomial $q$ this is still
@@ -6908,7 +6970,9 @@ current length to obtain the backwards index. Operand indices need
 at most $O(1+\log(G_*+1))$ bits. For each later call even scanning
 the program and input as well as the stack for every instruction
 costs only a polynomial in $G_*+N+b$. This also gives the claimed
-exponent. Alternatively, expand each reference into the selector
+exponent.
+
+Alternatively, expand each reference into the selector
 arrays above. Even a scan of the edge list per reference and a
 full pass over each selector array takes polynomial time in
 $G_*+N+b$. The preceding transfer counts apply to the latter
@@ -6916,7 +6980,7 @@ representation. Pricing the remaining construction loops in bits
 and implementing the wiring on a sequential bit machine remain
 open in Lean.
 
-\section{Count exact binary-weight optima without interpolating weights}
+\section{Counting optima with binary weights}
 
 For each deterministic optimization state retain its maximum feasible numeric weight independently of its signed polynomial. In a second signed pass, keep only transitions whose local objective plus the maxima of their child states equals the stored optimum at the destination. Equivalently, carry a pair (best feasible weight, signed polynomial) and add the polynomials of all equal-best contributions. A zero polynomial does not invalidate a feasible weight and must not be used to fall back to a lower weight.
 
@@ -7463,6 +7527,18 @@ generation. The fourteen heads and register peaked at
 cells of the vertex head, including old free cells. All
 26 requests again agreed with enumeration using the shared
 bank switches and interpreter.
+
+The postorder stack audit compared all 9,306 child orders
+on 1,374 ordered unary and binary shapes through ten nodes.
+The rank rule attained the minimum on every shape, improving
+on left-first order in 702 cases. Four synthetic signed plans
+per shape gave 5,496 bit replays with 8,240 empty frames.
+Of 3,528 right-first joins, 2,586 would have changed the
+literal result list if the operands had been interchanged.
+On a separate right comb with 192 joins and 80-bit frames,
+the peak above the saved suffix fell from 15,440 to 160 bits.
+The finite checks use small integer callbacks and a separate
+explicit encoding.
 
 The six-head controller replay used 4,465,584 motion units
 against 4,952,232 charged across 621,000 transitions in

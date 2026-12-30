@@ -559,6 +559,33 @@ and normalizing a general decomposition are separate tasks.
   count. The binary evaluator below starts with a compiled program.
   The bit cost of compiling it is open in Lean.
 
+### Postorder evaluation of completed tables
+
+For the numbered polynomial recurrence, the [script](URMTableOrder.lean)
+evaluates the child of larger Strahler rank first. At equal ranks
+it evaluates the left child first. An [instruction](URMTableRun.lean)
+restores the left and right arguments before the nested binds, so
+the ordered output list agrees with the ordinary table.
+
+The [bit interpreter](URMPostorderRead.lean) reads the operand
+frames from the stack. [Each transfer](URMPostorderTape.lean)
+costs two units per bit. For $D$ nodes, $L$ leaves and $F$ bits per
+frame, the file needs at most $(1+\lfloor\log_2 L\rfloor)F$ cells.
+The [root frame](URMPostorderPeak.lean) is still present after
+$2(2D-1)F$ transfer units. The [scheduled version](URMPostorderSchedule.lean)
+drains it for another $2F$. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
+for the scope of the [encoding](URMPostorderRecords.lean) and the
+[signed report](SIGNED-COUNTING.md) for its width. The bound applies
+to this table file. Conversion costs, local workspaces and the
+global storage peak remain open.
+
+The [finite audit](urm-table-order-audit.py) compared 9,306 orders
+across all 1,374 shapes through ten nodes. It found 702 improvements
+over left-first evaluation and no disagreement with the optimum.
+On a separate right comb with 192 joins the peak dropped from
+193 to two frames. Of 3,528 right-first joins in the small runs,
+swapping the operands would have changed 2,586 result lists.
+
 ### Optimum weight via terminal cuts (PARTIAL, Lean UNVERIFIED)
 
 [URMCutOptimum](URMCutOptimum.lean) gives a draft proof of
@@ -3077,9 +3104,7 @@ producer, waiting transfers, guard reloads, return controller,
 writer settlements, nested writer reuse, slot output, clock
 setup, marker sources, the four-head scan, pauses within
 bank transfers, the two-field file and combined observations.
-The coordinator rebuilt the [PDF](../../../preprints/general-urm-treewidth/paper.pdf)
-at `e37729abd600` before these edits. A new render is pending
-with the coordinator on bakkie.
+The [PDF](../../../preprints/general-urm-treewidth/paper.pdf) was rebuilt on bakkie on 30 December 2026.
 
 ### Finite checks
 
@@ -3373,7 +3398,7 @@ with stale free cells and 10,394 bank updates. It compared
 families. For transfers above 96 bits these checks replayed
 logical addresses without expanding the unary commands.
 Lean remains **UNVERIFIED**. The [paper source](../../../preprints/general-urm-treewidth/paper.tex)
-includes these results and the PDF rebuild is pending on bakkie.
+includes these results. Its PDF was rebuilt on 30 December.
 
 The [controller replay](urm-ribbon-audit.py) checked 1,890
 setups, 21,731 bank changes and every register in 1,050

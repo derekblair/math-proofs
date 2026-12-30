@@ -124,6 +124,36 @@ zero signed mass at the best weight. This tests the distinction
 between cancellation and absence for synthetic callbacks.
 Graph compilation and Lean dependencies need separate checks.
 
+### Packed polynomial tables in postorder
+
+Use $D$ instructions and $b$ bag slots. Define
+$J=(\lfloor\log_2(b+1)\rfloor+3)(15b+2)$ and
+$H=(\lfloor\log_2(b+1)\rfloor+4)(7b+1)+1$.
+Take $W$ to be the total absolute weight of the edge instructions
+and use $\log_2 0=0$ for the width formula. A score has
+$u=\lfloor\log_2 W\rfloor+1$ magnitude bits, and a coefficient has
+$v=2J+H+HD+1$. Allow a separate sign bit for each integer.
+The [row bound](URMPostorderRecords.lean) and frame width are
+$$
+ P=1+J+(u+1)+(D+1)(v+1),\qquad F=(4b+2)^{15b+2}P.
+$$
+The first bit allows a vacant position. Degree at most $D$
+makes the first $D+1$ coefficients sufficient. Every raw list
+and every collected suffix satisfies the [common bounds](URMPostorderPeak.lean)
+throughout the tree. A raw list may have more entries than a
+completed table. Only completed tables are pushed.
+
+The [postorder interpreter](URMPostorderRead.lean) pulls fixed
+frames and recovers the saved suffix. It restores left-major
+expansion even if the right table was computed first.
+The [stack theorem](URMPostorderSchedule.lean) charges $4DF$
+units through the final read and uses at most
+$(1+\lfloor\log_2 D\rfloor)F$ stack cells. It allows an upper bound
+$\lfloor\log_2 m\rfloor+1+B$ on $u$ for $m$ introduced edges
+of magnitude at most $2^B$. The encoding is obtained by finite
+cardinality and an inverse on valid frames. Its implementation
+cost and the other workspaces are outside this result.
+
 ### Full endpoint cells and the solver (UNVERIFIED Lean draft)
 
 Fix a matching $M$. An endpoint cell in [URMRootMass](URMRootMass.lean)
@@ -5145,7 +5175,7 @@ traversal, waiting transfers, guard reloads, bounded control steps,
 writer settlements, nested emission and reuse, slot output,
 endpoint clock preparation, generation from markers, the
 four-head scan, interior pauses and combined storage samples.
-Fresh Lean verification and a PDF rebuild are pending with the coordinator on bakkie.
+These later Lean drafts still need verification. The PDF was rebuilt on bakkie on 30 December 2026.
 
 ## 6. Checks and limits
 
@@ -6512,7 +6542,7 @@ collection and 495 additional mask comparisons. This reuses the
 profile audit's local branches and the earlier assignment and safety
 routines. The separate forest pass uses two tie orders on original
 names. Neither pass establishes `ExactLevels`. Lean remains
-**UNVERIFIED** and the paper PDF awaits the coordinator build.
+**UNVERIFIED** for these claims. The PDF was rebuilt on 30 December.
 
 The [terminal cut audit](urm-cut-audit.py) checks 57,264 gluings and
 23,591 successful readbacks of individual and combined rows. It tests
