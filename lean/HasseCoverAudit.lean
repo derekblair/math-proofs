@@ -260,6 +260,7 @@ import HasseEdgeNodes
 import HasseEdgeShared
 import HasseEdgeReduction
 import HasseEdgeUnit
+import HasseEdgeThree
 import HasseEdgeSurcharge
 import HasseEdgeChildren
 import HasseEdgeRoute
@@ -835,6 +836,7 @@ open Lean
     `HasseEdgeShared,
     `HasseEdgeReduction,
     `HasseEdgeUnit,
+    `HasseEdgeThree,
     `HasseEdgeSurcharge,
     `HasseEdgeChildren,
     `HasseEdgeRoute,
@@ -4360,6 +4362,9 @@ example (n : ℕ) : HasseCounting.Stack.Reader.tableNodes 2 n =
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unit_price_6
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_root_three
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unit_flow
+#print axioms HasseCounting.Stack.grid_inspection_limit
+#print axioms HasseCounting.Stack.SampleSweep.Segment.three_budgets
+#print axioms HasseCounting.Stack.SampleSweep.Segment.three_threshold
 #print axioms HasseCounting.Stack.SampleSweep.Clock.level_add
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_slot_counts
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_level_price
