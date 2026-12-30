@@ -53,6 +53,6 @@ theorem load_eq [Fact q.Prime] (hq : q ≤ 2^b) (w : Rows n p)
   have ha : l+(2+p)*n*(bits M+1) < 2^bits (top l n M p) := lt_two_pow _
   simp only [load,offset_eq,get_eq _ _ ha,hi.2 i,reduce_eq hq _ (hw i.1 i.2),
     fetch,MomentStream.price,port,Nat.add_assoc]
-  <;> rfl
+  rfl
 
 end DyadicRank.StoredTraffic

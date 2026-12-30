@@ -33,7 +33,8 @@ theorem factors_eq (I : Type) (hd : capacity N ≤ d.size) (b : ℕ) (xs ys : Li
     let P := (panel (clean N) xs ys).1
     factors I (bits (capacity N)) b q d P xs.toFinset =
       StoredStream.factors I b q P xs.toFinset := by
-  simp only [factors,tree_eq (q := q) hd b xs ys,project_eq (q := q) hd b xs ys,
-    StoredStream.factors,StoredStream.plan]
+  dsimp only [factors,StoredStream.factors,StoredStream.plan]
+  rw [tree_eq (q := q) hd b xs ys,project_eq (q := q) hd b xs ys]
+  rfl
 
 end DyadicRank.StoredHead

@@ -26,7 +26,7 @@ theorem pass_le (hd : capacity N ≤ d.size) (b h : ℕ) (vs : List (Fin n)) :
       (cut_le hd b _ _)) (cut_le hd b _ _)
 
 def rounds (σ : PrimeTable.Screening) (B : ℕ) (o : Order (Fin n)) (N : Input n) (d : Bank) :=
-  (σ.run 2 (requests B)).1.attach.map fun a =>
+  (σ.run 2 (requests B)).1.attach.map fun a : {x // x ∈ (σ.run 2 (requests B)).1} =>
     letI : Fact a.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos a.val a.property⟩
     pass (StoredFast.oddBits 2 B) a.val d N (depth o) o.vertices
 
@@ -37,7 +37,7 @@ theorem rounds_le (hd : capacity N ≤ d.size) (σ : PrimeTable.Screening) (B : 
   rw [← List.sum_map_mul_right]
   apply List.sum_le_sum
   intro a _
-  letI : Fact a.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos a.val a.property⟩
+  let : Fact a.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos a.val a.property⟩
   exact pass_le (q := a.val) hd _ (depth o) o.vertices
 
 end DyadicRank.StoredHead

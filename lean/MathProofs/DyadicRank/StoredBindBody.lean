@@ -27,10 +27,12 @@ theorem body_spec (g : Formula (I ⊕ Aux n)) (hg : SimpleFormula g) (s : ℕ)
   induction g generalizing s tail with
   | lit z =>
     rw [body,size,List.length_cons,Nat.add_comm 1]
-    exact ⟨simple_cons _ _ hg ht,rfl⟩
+    exact ⟨simple_cons (slot I k s) (.const z) hg ht,rfl⟩
   | leaf i =>
     rw [body,size,List.length_cons,List.length_cons,Nat.add_comm 2]
-    exact ⟨simple_cons _ _ (Or.inr (Or.inl rfl)) (simple_cons _ _ True.intro ht),rfl⟩
+    let j := slot I k s
+    exact ⟨simple_cons j (.const 1) (Or.inr (Or.inl rfl))
+      (simple_cons j (.mul j (source n k i)) True.intro ht),rfl⟩
   | node m a b ia ib =>
     let j := slot I k s
     let l := slot I k (s+1)

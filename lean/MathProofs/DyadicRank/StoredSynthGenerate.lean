@@ -34,7 +34,7 @@ theorem ready (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (hr : 1 ≤ r) (hp : 3
     (a : Radix.PrimeTape.Entry) (hq : a.val ≤ 2^b) (ho : (16 : ZMod a.val) ≠ 0) :
     let P := family N p a
     Literal a.val N P ∧ SimpleCode P.code ∧ P.code.length ≤ L ∧ P.k+1 ≤ L := by
-  letI : NeZero a.val := ⟨a.property.ne_zero⟩
+  let : NeZero a.val := ⟨a.property.ne_zero⟩
   obtain ⟨he,hs,ht,_,_,hm⟩ := generate_spec (q := a.val) N p
   obtain ⟨hw,hf,hk⟩ := StoredFast.selected o hn hr hp ha hl a hq ho
   let f := StoredFast.select N L p a

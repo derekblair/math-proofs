@@ -41,7 +41,7 @@ theorem feed_eq (w : Rows n p) (hw : ∀ j, Sieve.small M (w j)) (hi : Image l M
     let y := StoredOnce.feed b M L m k w src q d
     x.work = y.work ∧ x.opening = y.opening+opening l n M p b ∧
       ∀ i, x.point i = ((y.point i).1,(y.point i).2+fetch l n M p b) := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   have hl := load_eq hq w hw hi
   have hs : (∑ i : Site n p, (load l M b q.val u i).2) = opening l n M p b := by
     have hc : Fintype.card (Site n p) = (2+p)*n := by
@@ -49,7 +49,7 @@ theorem feed_eq (w : Rows n p) (hw : ∀ j, Sieve.small M (w j)) (hi : Image l M
         Fintype.card_fin,Fintype.card_bool]
     simp only [hl,Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul,opening,hc]
   have hv (i : Site n p) :
-      (load l M b q.val u i).1 = (convertWeight b q.val M w i).1 := congrArg Prod.fst (hl i)
+      (load l M b q.val u i).1 = (convertWeight b q.val M w i).1 := by rw [hl]
   have ht (i : Site n p) :
       (load l M b q.val u i).2 = (convertWeight b q.val M w i).2 + fetch l n M p b := by
     rw [hl,convertWeight_spec hq w hw i]
@@ -60,6 +60,6 @@ theorem feed_eq (w : Rows n p) (hw : ∀ j, Sieve.small M (w j)) (hi : Image l M
   · simp only [hv]
   · simp only [hv]
   · simp only [hv,ht]
-    <;> exact Prod.ext rfl (join _ _ _ _)
+    exact Prod.ext rfl (join _ _ _ _)
 
 end DyadicRank.StoredTraffic

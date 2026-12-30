@@ -20,7 +20,8 @@ theorem stacked_sizes (f : Aux n → Formula I) :
     2*n + ∑ a, (f a).peak ≤ mass f := by
   have h := sum_le_sum (s := univ) (fun a _ => scratch (f a))
   have hc : Fintype.card (Aux n) = 2*n := by
-    rw [Aux,Fintype.card_prod,Fintype.card_bool,Fintype.card_fin]
+    change Fintype.card (Bool × Fin n) = 2*n
+    rw [Fintype.card_prod,Fintype.card_bool,Fintype.card_fin]
   rw [sum_add_distrib,sum_const,card_univ,Nat.nsmul_eq_mul,Nat.mul_one,hc,add_comm] at h
   rw [mass_eq]
   exact h
