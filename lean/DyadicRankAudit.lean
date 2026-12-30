@@ -7944,6 +7944,104 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredLayer.connect_eq
 #print axioms DyadicRank.StoredLayer.join_fee
 #print axioms DyadicRank.StoredLayer.grid_capacity
+#print axioms DyadicRank.StoredEdge.before_cell
+#print axioms DyadicRank.StoredEdge.pair_succ
+#print axioms DyadicRank.StoredEdge.cell_succ
+#print axioms DyadicRank.StoredEdge.Tape.keep
+#print axioms DyadicRank.StoredEdge.back_eq
+#print axioms DyadicRank.StoredEdge.pull_eq
+#print axioms DyadicRank.StoredEdge.cell_before
+#print axioms DyadicRank.StoredEdge.lower
+#print axioms DyadicRank.StoredEdge.head_bound
+#print axioms DyadicRank.StoredEdge.disjoint
+#print axioms DyadicRank.StoredEdge.change_head
+#print axioms DyadicRank.StoredEdge.insert_spec
+#print axioms DyadicRank.StoredEdge.scan_spec
+#print axioms DyadicRank.StoredEdge.clear_spec
+#print axioms DyadicRank.StoredEdge.start_spec
+#print axioms DyadicRank.StoredEdge.offset_eq
+#print axioms DyadicRank.StoredEdge.limits
+#print axioms DyadicRank.StoredEdge.setup_eq
+#print axioms DyadicRank.StoredEdge.stable
+#print axioms DyadicRank.StoredEdge.heads
+#print axioms DyadicRank.StoredEdge.image
+#print axioms DyadicRank.StoredEdge.unpack_spec
+#print axioms DyadicRank.StoredReserve.plan_eq
+#print axioms DyadicRank.StoredReserve.plan_at
+#print axioms DyadicRank.StoredReserve.checkEnd_eq
+#print axioms DyadicRank.StoredReserve.check_spec
+#print axioms DyadicRank.StoredReserve.sweepLoop_spec
+#print axioms DyadicRank.StoredReserve.sweep_spec
+#print axioms DyadicRank.StoredReserve.views_eq
+#print axioms DyadicRank.StoredReserve.view_at
+#print axioms DyadicRank.StoredReserve.zero_chunk
+#print axioms DyadicRank.StoredReserve.zero_chunks
+#print axioms DyadicRank.StoredReserve.reject
+#print axioms DyadicRank.StoredReserve.install_spec
+#print axioms DyadicRank.StoredReserve.reuse
+#print axioms DyadicRank.StoredReserve.ready
+#print axioms DyadicRank.StoredReserve.run_short
+#print axioms DyadicRank.StoredReserve.run_spec
+#print axioms DyadicRank.StoredReserve.select_eq
+#print axioms DyadicRank.StoredReserve.locate_eq
+#print axioms DyadicRank.StoredReserve.readAt_eq
+#print axioms DyadicRank.StoredReserve.writeAt_eq
+#print axioms DyadicRank.StoredReserve.installed
+#print axioms DyadicRank.StoredReserve.Image.replace_word
+#print axioms DyadicRank.StoredReserve.absolute_spec
+#print axioms DyadicRank.StoredReserve.after_install
+#print axioms DyadicRank.StoredReserve.execute_short
+#print axioms DyadicRank.StoredReserve.execute_spec
+#print axioms DyadicRank.StoredChoice.addTail_eq
+#print axioms DyadicRank.StoredChoice.negTail_eq
+#print axioms DyadicRank.StoredChoice.Emits.scan_eq
+#print axioms DyadicRank.StoredChoice.Emits.write_eq
+#print axioms DyadicRank.StoredChoice.Emits.same
+#print axioms DyadicRank.StoredChoice.Fits.push
+#print axioms DyadicRank.StoredChoice.Fits.space
+#print axioms DyadicRank.StoredChoice.edges_eq
+#print axioms DyadicRank.StoredChoice.bill_eq
+#print axioms DyadicRank.StoredChoice.From.all
+#print axioms DyadicRank.StoredChoice.From.next
+#print axioms DyadicRank.StoredChoice.loop
+#print axioms DyadicRank.StoredChoice.node
+#print axioms DyadicRank.StoredChoice.build
+#print axioms DyadicRank.StoredChoice.reduce
+#print axioms DyadicRank.StoredChoice.tick_one
+#print axioms DyadicRank.StoredChoice.Runs.drive_eq
+#print axioms DyadicRank.StoredChoice.stream_spec
+#print axioms DyadicRank.StoredChoice.Emits.measure
+#print axioms DyadicRank.StoredChoice.Emits.cost_le
+#print axioms DyadicRank.StoredChoice.issue_spec
+#print axioms DyadicRank.StoredChoice.feed_eq
+#print axioms DyadicRank.StoredChoice.deliver_spec
+#print axioms DyadicRank.StoredLayer.flowCharge_le
+#print axioms DyadicRank.StoredLayer.Trace.connect_eq
+#print axioms DyadicRank.StoredLayer.flow_add
+#print axioms DyadicRank.StoredLayer.shore_passes
+#print axioms DyadicRank.StoredLayer.pair_passes
+#print axioms DyadicRank.StoredLayer.issue_spec
+#print axioms DyadicRank.StoredLayer.field_eq
+#print axioms DyadicRank.StoredLayer.field_spec
+#print axioms DyadicRank.StoredLayer.fill_floor
+#print axioms DyadicRank.StoredLayer.call_floor
+#print axioms DyadicRank.StoredLayer.acc_floor
+#print axioms DyadicRank.StoredLayer.build_floor
+#print axioms DyadicRank.StoredLayer.call_share
+#print axioms DyadicRank.StoredLayer.provision_le
+#print axioms DyadicRank.StoredLayer.bill_le
+#print axioms DyadicRank.StoredLayer.leaf_le
+#print axioms DyadicRank.StoredLayer.selected_reduction
+#print axioms DyadicRank.StoredLayer.selected_eq
+#print axioms DyadicRank.StoredLayer.selected_spec
+#print axioms DyadicRank.StoredEdge.replay_le
+#print axioms DyadicRank.StoredEdge.budget_le
+#print axioms DyadicRank.StoredEdge.saved
+#print axioms DyadicRank.StoredEdge.recycle_short
+#print axioms DyadicRank.StoredEdge.recycle_spec
+#print axioms DyadicRank.StoredEdge.capacity
+#print axioms DyadicRank.StoredEdge.run_spec
+#print axioms DyadicRank.StoredEdge.run_short
 
 open Lean
 
@@ -7966,7 +8064,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2015 && checked > 0 do
+  unless modules == 2053 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
