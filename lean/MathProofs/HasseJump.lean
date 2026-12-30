@@ -1018,3 +1018,4 @@ import MathProofs.HasseJump.BagIncidenceTapeResult
 import MathProofs.HasseJump.BagIncidenceTapeJoint
 import MathProofs.HasseJump.ExpressionLocalDirectory
 import MathProofs.HasseJump.ExpressionLocalSeparation
+import MathProofs.HasseJump.ExpressionCoreConnected

@@ -16878,6 +16878,10 @@ end IntrinsicAudit
 #print axioms HasseJump.Clique.Search.LocalSupports.optimal_tapes
 #check HasseJump.Clique.Search.LocalSupports.optimal_orders
 #print axioms HasseJump.Clique.Search.LocalSupports.optimal_orders
+#check HasseJump.Clique.Search.Cores.Connected
+#print axioms HasseJump.Clique.Search.Cores.Connected
+#check HasseJump.Clique.Search.Cores.connected
+#print axioms HasseJump.Clique.Search.Cores.connected
 
 section NumberedIncidenceAudit
 open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact
@@ -17101,5 +17105,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1145 || decls == 0 then throwError "Expected 1145 project modules, found {mods}"
+  if mods != 1146 || decls == 0 then throwError "Expected 1146 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
