@@ -1872,6 +1872,38 @@ import MathProofs.DyadicRank.StoredOffsetFeed
 import MathProofs.DyadicRank.StoredOffsetDelivery
 import MathProofs.DyadicRank.StoredOffsetRun
 import MathProofs.DyadicRank.StoredOffsetLists
+import MathProofs.DyadicRank.StoredLinkedRow
+import MathProofs.DyadicRank.StoredLinkedRows
+import MathProofs.DyadicRank.StoredLinkedWrite
+import MathProofs.DyadicRank.StoredLinkedRun
+import MathProofs.DyadicRank.StoredLinkedPlace
+import MathProofs.DyadicRank.StoredLinkedCollect
+import MathProofs.DyadicRank.StoredLinkedLayout
+import MathProofs.DyadicRank.StoredLinkedLists
+import MathProofs.DyadicRank.StoredPulseWord
+import MathProofs.DyadicRank.StoredPulseStream
+import MathProofs.DyadicRank.StoredPulseTree
+import MathProofs.DyadicRank.StoredPulseWrite
+import MathProofs.DyadicRank.StoredPulseCount
+import MathProofs.DyadicRank.StoredPulseCost
+import MathProofs.DyadicRank.StoredPulseFeed
+import MathProofs.DyadicRank.StoredPulseDelivery
+import MathProofs.DyadicRank.StoredPulseRun
+import MathProofs.DyadicRank.StoredPulseLinked
+import MathProofs.DyadicRank.StoredLayerMap
+import MathProofs.DyadicRank.StoredLayerRead
+import MathProofs.DyadicRank.StoredLayerCursor
+import MathProofs.DyadicRank.StoredLayerStream
+import MathProofs.DyadicRank.StoredLayerRows
+import MathProofs.DyadicRank.StoredLayerCount
+import MathProofs.DyadicRank.StoredLayerSupply
+import MathProofs.DyadicRank.StoredLayerTable
+import MathProofs.DyadicRank.StoredLayerRate
+import MathProofs.DyadicRank.StoredLayerLine
+import MathProofs.DyadicRank.StoredLayerSingle
+import MathProofs.DyadicRank.StoredLayerConnect
+import MathProofs.DyadicRank.StoredLayerSeq
+import MathProofs.DyadicRank.StoredLayerGrid
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

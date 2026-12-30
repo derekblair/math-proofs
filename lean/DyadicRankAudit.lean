@@ -7874,6 +7874,76 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredOffset.deliver_spec
 #print axioms DyadicRank.StoredOffset.run_spec
 #print axioms DyadicRank.StoredOffset.fromLists_spec
+#print axioms DyadicRank.StoredLinked.feed_cons
+#print axioms DyadicRank.StoredLinked.feed_append
+#print axioms DyadicRank.StoredLinked.walk_cell
+#print axioms DyadicRank.StoredLinked.walk_eq
+#print axioms DyadicRank.StoredLinked.openRow_eq
+#print axioms DyadicRank.StoredLinked.rows_eq
+#print axioms DyadicRank.StoredLinked.write_eq
+#print axioms DyadicRank.StoredLinked.write_spec
+#print axioms DyadicRank.StoredLinked.capacity
+#print axioms DyadicRank.StoredLinked.run_spec
+#print axioms DyadicRank.StoredLinked.Above.fits
+#print axioms DyadicRank.StoredLinked.Above.keep
+#print axioms DyadicRank.StoredLinked.Above.chain
+#print axioms DyadicRank.StoredLinked.emit_fee
+#print axioms DyadicRank.StoredLinked.place_spec
+#print axioms DyadicRank.StoredLinked.Bundle.keep
+#print axioms DyadicRank.StoredLinked.Bundle.length
+#print axioms DyadicRank.StoredLinked.Bundle.fits
+#print axioms DyadicRank.StoredLinked.Bundle.read
+#print axioms DyadicRank.StoredLinked.collect_spec
+#print axioms DyadicRank.StoredLinked.widths
+#print axioms DyadicRank.StoredLinked.make_spec
+#print axioms DyadicRank.StoredLinked.exists_image
+#print axioms DyadicRank.StoredLinked.cost_eq
+#print axioms DyadicRank.StoredLinked.fromLists_spec
+#print axioms DyadicRank.StoredPulse.stay
+#print axioms DyadicRank.StoredPulse.rise_eq
+#print axioms DyadicRank.StoredPulse.fall_eq
+#print axioms DyadicRank.StoredPulse.place_eq
+#print axioms DyadicRank.StoredPulse.scan_append
+#print axioms DyadicRank.StoredPulse.scan_gates
+#print axioms DyadicRank.StoredPulse.scan_script
+#print axioms DyadicRank.StoredPulse.write_eq
+#print axioms DyadicRank.StoredPulse.same
+#print axioms DyadicRank.StoredPulse.sums_le
+#print axioms DyadicRank.StoredPulse.length_eq
+#print axioms DyadicRank.StoredPulse.columns_append
+#print axioms DyadicRank.StoredPulse.columns_gates
+#print axioms DyadicRank.StoredPulse.columns_eq
+#print axioms DyadicRank.StoredPulse.overhead_le
+#print axioms DyadicRank.StoredPulse.saving
+#print axioms DyadicRank.StoredPulse.issue_spec
+#print axioms DyadicRank.StoredPulse.feed_eq
+#print axioms DyadicRank.StoredPulse.deliver_spec
+#print axioms DyadicRank.StoredPulse.run_spec
+#print axioms DyadicRank.StoredPulse.linked_spec
+#print axioms DyadicRank.StoredLayer.install_spec
+#print axioms DyadicRank.StoredLayer.fetch_eq
+#print axioms DyadicRank.StoredLayer.load_eq
+#print axioms DyadicRank.StoredLayer.cursor_val
+#print axioms DyadicRank.StoredLayer.up_eq
+#print axioms DyadicRank.StoredLayer.down_eq
+#print axioms DyadicRank.StoredLayer.scan_append
+#print axioms DyadicRank.StoredLayer.scan_tokens
+#print axioms DyadicRank.StoredLayer.scan_rows
+#print axioms DyadicRank.StoredLayer.advance_eq
+#print axioms DyadicRank.StoredLayer.moves_append
+#print axioms DyadicRank.StoredLayer.copies_append
+#print axioms DyadicRank.StoredLayer.counts
+#print axioms DyadicRank.StoredLayer.stream_counts
+#print axioms DyadicRank.StoredLayer.source_eq
+#print axioms DyadicRank.StoredLayer.overhead_le
+#print axioms DyadicRank.StoredLayer.table_spec
+#print axioms DyadicRank.StoredLayer.top_le
+#print axioms DyadicRank.StoredLayer.unit_le
+#print axioms DyadicRank.StoredLayer.bound_le
+#print axioms DyadicRank.StoredLayer.table_width
+#print axioms DyadicRank.StoredLayer.connect_eq
+#print axioms DyadicRank.StoredLayer.join_fee
+#print axioms DyadicRank.StoredLayer.grid_capacity
 
 open Lean
 
@@ -7896,7 +7966,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 1983 && checked > 0 do
+  unless modules == 2015 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
