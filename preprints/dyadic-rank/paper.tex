@@ -23487,4 +23487,437 @@ starts with cleaned rows. It omits the screen itself, permanent
 storage of all strips and their later use in the signed program.
 Node counts still require a physical implementation.
 \endgroup
+
+\page{From the original lists to the working host}
+\begingroup\normalsize
+\head{Interface.}
+We now use the supplier inside the signed computation. Let $N$
+give a loopless list of successors at each of $n$ vertices. Let
+$e$ count all occurrences, including repetitions. Supply an order
+of depth $h$ and a bound $r\ge1$ on both rational sibling ranks.
+Take $p\ge3$ and integer weights of magnitude at most $M\ge1$,
+one for each role and vertex. The order, size parameters and
+banks of sufficient capacity are given. The old contents of the
+input banks are arbitrary.
+
+\head{Terminated words.}
+Write $\beta(t)=\lceil\log_2(t+1)\rceil$. In vertex number order
+write the successors as supplied and follow each list by $n$.
+The image takes $S=(n+e)\beta(n)$ bits. With $A=\beta(S)$,
+put
+\[
+ W(A,n)=\beta(n)(2A+2)+A,\qquad
+ I(A,n)=W(A,n)+\beta(n).
+\]
+These are the word charges of \code{StoredHead.stamp} and
+\code{MomentStream.inputCost}. Write from bit zero and leave
+the suffix unchanged. On reading, allow $e+1$ attempts per row
+and stop at the first terminator. Induction over the list gives
+the remaining cursor, so the same argument applies to the next
+row. The total charges for writing and reading are respectively
+\[
+ (n+e)W(A,n),\qquad (n+e)(I(A,n)+1)+n .
+\]
+In particular the bound on attempts introduces no product $ne$.
+The reader needs no row lengths. The signed weights go into a
+separate bank at the supplied offset using \code{StoredTraffic.pack}.
+
+\head{Preparation.}
+For $n>0$ use the padded order on $m=2n$ vertices, of depth
+$d=h+1$, with $E=e+2n$ occurrences. Prepare the two list
+orientations and route the cleaned supports once. Both the
+orientations and the resulting panels are shared by all primes.
+When $n=0$ the generator returns the empty-host program directly.
+\endgroup
+
+\page{A sparse image of the head packets}
+\begingroup\normalsize
+\head{Reusing a slice.}
+On the working host let $H=\beta((3E+m+1)\beta(m))$.
+Reserve $(3E+m+1)\beta(m)$ bits. For a batch of $a$ candidate
+rows, stage the terminated supports and run the head walk of
+Section 502. Its last use of this image precedes the following
+write, which starts again at bit zero.
+
+Skip the write and read when $a=0$. Otherwise, for each of the
+$J$ active keys in order, write the key, the names of the rows
+that contain it in candidate order, and a terminator. Finish
+with one more terminator. If $s$ counts hits, the number of
+words is
+\[
+ s+2J+1\le 3E+1,\qquad s+2J+1\le 3(J+1)a .
+\]
+Indeed every active key has a hit, no hit occurs twice at the
+same row and key, and $s\le Ja$. These two bounds serve different
+purposes. The first sizes the bank independently of the batch.
+The second pays for all writes out of the slot count.
+
+\head{Recovering flags.}
+After a key, poll one word per candidate. For a name, compare
+in both directions. Advance only on equality. A miss leaves
+the cursor at the same word, even when it already points to
+the terminator. The unread names thus remain the positive
+subsequence of the untested candidates. Consume the terminator
+after the last test. At most $m+1$ key reads suffice.
+
+Write $I=I(H,m)$, $W=W(H,m)$ and $w=\code{Route.height}(m)$.
+Each poll costs at most $I+2w+1$. Per slot the additional
+allowance, including one logical flag test, is
+\[
+ 3W+1+(I+2w+1)+2I .
+\]
+Add this to \code{StoredHead.rate}$(H,m)$ to obtain $U$.
+The recovered packets equal the head walk in order and membership.
+Sorting the supports and retaining the temporary packet list
+remain logical operations.
+\endgroup
+
+\page{Charging the actual rank and relaying each term}
+\begingroup\normalsize
+\head{How long is the replay?}
+Use the field of the current prime. The pivot scan spans all
+rows and takes at most the rank in steps. The span has dimension
+at most the number of distinct row names selected, which is at
+most the number of steps. Hence both inequalities are equalities.
+
+Let $k$ be the number of names kept by the entire merge.
+The factorization through these rows bounds the original rank by
+their rank. The latter is at most $k$, and the selection bound
+gives $k$ at most the original rank. By the scan argument the
+final replay therefore has exactly $k$ steps. This proof of
+\code{StoredDispatch.basis\_length} permits rank loss at the prime.
+
+\head{Requests.}
+For shore sizes $v,t$ the interpolation and the selected rows
+together have the following binary probe count in the
+schedule of Section 502
+\[
+ P=v k(k+1)+tk .
+\]
+Charge $2(w+1)$ positions per probe and $w+1$ per row opened
+by the supplier, including the final batch. Both counts are
+bounded by \code{StoredPivot.cutFee} for this cut.
+
+\head{A term at a time.}
+Once interpolation finishes, the matrix may be overwritten.
+For each term tag the two shores separately. Write the
+coefficient values in the first shore's order followed by the
+binary values in the second's. Read back in the same order
+and extend by zero elsewhere. No tag repeats, so the reconstructed
+pair agrees everywhere with that term. With residue width $b$,
+the main bank needs $\max(4r^2b,mb)$ bits. The pointer bank
+needs $2rA_0$ bits with $A_0=\code{StoredHit.width}(b,0,0,2r)$.
+Writing and reading a word costs $2[b(2A_1+1)+A_1]$ in total,
+where $A_1=\beta(mb)$. Both banks retain their exterior bits.
+\endgroup
+
+\page{Counting before the rectangle decision}
+\begingroup\normalsize
+\head{Traversal.}
+The compiler needs each parent strip before passing the new
+columns to the child. At a split process both directed panels,
+then the left subtree, then the right. Pass the work banks on
+in that order. Each child receives the carry from its own
+direction. At a leaf emit the zero scalar. In the returned
+expression the two child programs still precede the two bodies.
+
+For each direction count the two shore lists and the relayed
+terms by ripple increments from zero in $\beta(m)$ bits. The
+shores have no duplicates and the term count $k$ is at most
+the source size. With inherited count $c$, the rectangle has
+span $c+2k+1$ and the child receives $c+k$. The invariant at
+remaining depth $j$ is
+\[
+ c+(j+1)m+1\le D,\qquad D=(d+1)m+1 .
+\]
+Thus the span and the next count both fit the decision procedure
+of \code{StoredHead}. Use precision
+$\beta(2m+D)(\lfloor p/2\rfloor+1)+1$ and write $T$ for its
+\code{decisionFee} at arity $p$. Select the direct body precisely
+when the sum of the two shore sizes is strictly less than
+$(c+2k+1)^{\lfloor p/2\rfloor}$. The tallies cost at most
+$4m\beta(m)d$ over the tree by summing shore sizes by level.
+
+\head{Inductive bound.}
+Let $V$ denote the word charge for the relay in Section 505.
+Set
+\[
+ X=U+(w+1)+\code{StoredBank.rate}(A_0,b)+2(w+1)+V .
+\]
+The recursive estimate adds the sum of the cut fees times $X$,
+the projection path allowance \code{StoredStream.inspection},
+the decision charges and the tallies. The proof carries the
+exterior-bit invariant through all four calls. At the root the
+bound is the working quota times
+\[
+ F=\code{StoredPivot.rate}(d)X+
+ \code{StoredBuild.visitRate}(d,p)(w+1)+4T+4\beta(m)d .
+\]
+The returned program equals the field compiler's program,
+including the choice between direct and moment bodies.
+\endgroup
+
+\page{Issuing a program to the signed caller}
+\begingroup\normalsize
+\head{Opening a prime.}
+Write $Q=\code{MomentLocal.quota}(n,e,r,p)$,
+$B=\code{WordSieve.bound}(n,M,p)$ and
+$b=\code{StoredFast.oddBits}(2,B)$. Put
+$C=\code{StoredNet.coefficient}(n,p,b)$ and $L=QC$.
+The working quota is at most $4Q$. For an allowance $\omega$
+per emitted instruction the generator budget at one prime is
+\[
+ G=4QF+\code{StoredNet.relocation}(n,p,b,Q)+L\omega .
+\]
+This includes relocation from the padded host. The length
+bound $L$ holds separately at each prime. The compiler never
+needs a common list of pivots or a common rectangle decision.
+
+\head{Length field.}
+Start a $\beta(L+1)$-bit counter at one. Increment once per
+record of the emitted program. For length $\ell\le L$ this
+costs $\ell\beta(L+1)$ and yields the actual header value
+$\ell+1$. Use that result both to number and save the records
+and to open their playback. The state passed to the next prime
+contains the updated transform and pointer banks as well as
+the three banks of the numbered caller.
+
+The opening includes the generator, tally and save exactly
+once per request. Queries against that opening do not repeat
+these charges. The compiler returns the same program for every
+admissible initial workspace at a given prime. The existing
+value and derivative identities therefore apply before any
+weights are read.
+
+\head{Composition.}
+\code{StoredDispatch.fromLists\_spec} composes the raw input
+and weight writers with this caller, the odd screen, the
+sweeps, signed reconstruction and the addressed reply.
+The last fee argument of \code{StoredPhysical.charge} becomes
+\[
+ \code{StoredPhysical.save}(n,p,L)+G+L\beta(L+1).
+\]
+Input packing, decoding, two scatters and routing are paid
+once outside this charge. We next realize the two binary tests
+used by the compiler and adjust the bill.
+\endgroup
+
+
+\page{Two membership tries per directed cut}
+\begingroup\normalsize
+\head{A row with no keys.}
+A source vertex $x$ can have no neighbor on the opposite shore.
+Its row still belongs to the panel. In particular the projection
+filter of Section 486 must accept $x$ even though every entry in
+that row is zero. Keep two sparse tries for the panel $P$.
+Each query returns a single bit.
+
+For the working host let $w=\code{Route.height}(m)$, the width of a vertex name.
+Read names low bit first. At depth $w$ replace each present row
+by a single leaf for the first trie, and by the row's own target
+trie for the second. Leave absent rows empty. The two queries are
+\[
+\begin{array}{c|cc}
+ & \text{key} & \text{depth} \\
+ \text{source present} & x & w \\
+ \text{entry present} & x+2^w y & 2w
+\end{array}
+\]
+Since $x<2^w$, the first $w$ steps on the pair key select the
+source. The remaining key is exactly $y$. Induction on the
+source depth proves this substitution rule in
+\code{StoredFlat.read\_graft}. The paths take $w+1$ and $2w+1$
+positions including the terminal tests. Both fit the respective
+path allowances of Sections 486 and 502.
+
+\head{Space for the whole order.}
+Inserting a row with $s$ occupied target nodes adds at most
+$w+1$ nodes to the source mask and $w+s$ to the pair trie.
+Packing the row already pays for at least $s$ nodes. Thus the
+combined size is at most twice the panel construction charge.
+List both directions before visiting the left and right children.
+For raw length $E$ and tree depth $d$, the node and root counts
+$D_0$ and $K$ satisfy
+\[
+ D_0\le 2\,\code{StoredStream.routing}(m,E),\qquad
+ K=4(2^d-1)\le 8m .
+\]
+Every split contributes four roots, including empty tries.
+The sorted keys used by the head merge remain a separate input
+to the panel reader.
+\endgroup
+
+\page{Absolute pointers and the vector of roots}
+\begingroup\normalsize
+\head{Two banks.}
+For the forest of Section 508 set
+\[
+ M_0=\max\{2\,\code{StoredStream.routing}(m,E),8m\},\qquad
+ A=2\bigl(\code{bits}(1+3M_0)+1\bigr).
+\]
+Reserve $1+M_0(2A+1)$ bits for nodes and $8mA$ bits for roots.
+Since $2A+1\le 3A$, the width bound of Section 495 gives
+$1+M_0(2A+1)<2^A$. Both final cursors fit.
+
+\head{Placement.}
+Start at bit one in the node bank. Return address zero for an
+empty trie. At a fork write the two children in order, then
+write their absolute $A$-bit addresses followed by a zero bit.
+A leaf has two null addresses and tag one. Return the start
+of the record as its root and pass the next free bit to the
+next writer. Appending records preserves the whole earlier
+image, so each saved root remains valid in the final bank.
+
+Write $F_A(t)=t(2A+1)+A$ for an addressed transfer of $t$ bits
+and one ripple addition. The forest costs $D_0(2F_A(A)+F_A(1))$ to
+write. Starting at bit zero in the second bank, write all $K$
+roots in traversal order. Writing and reading this vector each
+cost $KF_A(A)$. The reader needs only the width and count.
+
+\head{Lookup.}
+At each position an $A$-column zero test and one branch
+propagate a null pointer without a load. Otherwise use the low
+key bit to choose offset $0$ or $A$ and fetch the next pointer.
+At the terminal position fetch only the tag at offset $2A$.
+By \code{StoredTrie.probe\_spec} a depth-$j$ lookup gives the
+original membership bit within
+\[
+ (j+1)\bigl[A+1+\max\{1+F_A(A),F_A(1)\}\bigr].
+\]
+This charge covers the bank accesses. Constructing the logical
+tries and wiring the successive key bits remain separate.
+\endgroup
+
+\page{One installed index for the signed computation}
+\begingroup\normalsize
+\head{Replacing the tests.}
+A directed panel offers the compiler three operations. It gives
+the ordered keys of a row, tests source membership and returns a
+binary matrix entry. Keep the ordered keys as lists. Obtain the
+two tests from the installed roots. By Section 509 they agree
+pointwise with the panel operations. Reading the vector gives
+exactly these views in traversal order.
+
+To see that recursion consumes the right roots, append any list
+of views to the views for a subtree. The leaf returns the whole
+suffix. At a split take two views and apply the induction first
+with the right subtree still pending, then with just the original
+suffix. The result, work banks and logical charge agree with
+Section 506 and the original suffix remains.
+This is \code{StoredPorts.compile\_eq}.
+
+\head{Charging the index.}
+Let $R=\code{StoredStream.routing}(m,E)$ and let $Z$ be the
+bracketed per-position price of Section 509. Write $F_A(t)$ for
+that section's transfer price. Add
+\[
+ 2R(2F_A(A)+F_A(1))+8mF_A(A)
+\]
+to the one-time setup allowance. At each prime replace $G$ by
+$G'=G(Z+1)+8mF_A(A)$. This pays for a complete root read and
+allows one physical step per logical unit, including all reserved
+path positions. It also scales work unrelated to the directory.
+
+\head{Conclusion.}
+Assume the bank capacities of \code{StoredIndex.run\_spec}.
+Let $\tau$ be the charge returned by the run. With the setup
+and generator allowances above the theorem gives
+\[
+ \tau+\code{StoredPhysical.paid}(n,p,B)
+ \le \code{StoredIndex.charge}(n,e,h,p,r,M,\omega,j,l,i),
+\]
+where $j,l,i$ are the output, weight and scratch offsets.
+Outside the
+$(p+2)n(\beta(B)+1)$-bit answer window the old image survives.
+A role and vertex query returns the exact signed sum over
+injections with that assignment, with the separate address
+and read charge of \code{StoredCover.reply}. This includes the
+weight of the pinned role.
+\endgroup
+
+\page{A rank change in the signed caller}
+\begingroup\normalsize
+\head{Example.}
+Take eight vertices, numbered from zero. Include $x\to y$ if
+the two residues modulo four differ, except for $0\to1$.
+List successors in decreasing order and repeat the first two
+of each row. The resulting length is 63. Use order
+$(7,6,5,4,0,1,2,3)$, $p=3$, and signed weights in
+$\{-1,0,1\}$ from \code{check\_cut\_bank\_delivery.py}.
+Padding gives 16 vertices and 79 entries.
+
+Across the two original groups of four the matrix in either
+direction is the all-ones matrix minus the identity, up to
+permutations. Its determinant has magnitude three. Before permuting, a principal
+minor of order three has magnitude two. Thus the rank is three
+at the prime three and four at every other screened prime.
+With inherited count one the two spans are eight and ten.
+In the first case the comparison ties and selects moments.
+In the second it selects the direct body.
+
+\head{Checks.}
+Use ten-bit scan words throughout the 17 odd primes from 3
+through 61. Compare each packed strip with independent field
+elimination. Check the counts of all probes against Section 505
+and check the rectangle decisions against the emitted moment
+blocks. Across 30 directed panels this gives the following totals.
+\begin{center}
+\begin{tabular}{lr@{\qquad}lr}
+Batches & 2,176 & Packet words & 10,670\\
+Row openings & 2,140 & Binary probes & 4,773\\
+Terms & 355 & Transform reloads & 1,407\\
+Direct bodies & 236 & Moment bodies & 274
+\end{tabular}
+\end{center}
+Enumeration gives 1,848 injections with signed total $-38$.
+Check the value and unscaled derivatives at every prime, then
+all 680 signed reconstruction updates and the 40 shuffled
+queries. A zero weight with a nonzero derivative tests the
+distinction between the derivative and the pinned sum.
+\endgroup
+
+\page{Testing the stored roots and the remaining costs}
+\begingroup\normalsize
+\head{Independent images.}
+The script \code{check\_cut\_bank\_index.py} starts the node
+and root banks with unrelated old bits. It checks all binary
+rectangles with each dimension between zero and three. For
+each rectangle it reads both roots, checks the whole stored
+tree against its logical shape and queries every source and
+every ordered pair, including names outside the shores.
+A standalone rectangle uses the panel bound and two roots.
+
+A second test writes and restores raw lists for 28 hosts.
+Use two orders per host, route the panels and repeat the full
+checks under the host capacity bounds. The third test reuses
+the example of Section 511. It reads the root vector afresh
+at each prime and substitutes the two physical tests into
+the signed computation. The table counts calls, including
+repeated queries.
+\begin{center}
+\begin{tabular}{lrrr}
+ & Rectangles & Routed orders & Signed run\\
+Panels installed & 689 & 528 & 30\\
+Nodes written & 18,203 & 7,378 & 718\\
+Roots read & 1,378 & 1,056 & 1,020\\
+Source tests & 3,880 & 4,272 & 58,665\\
+Pair tests & 22,252 & 39,504 & 4,773
+\end{tabular}
+\end{center}
+The signed run uses 34-bit addresses. Its answers and the
+counters of Section 511 agree with the separate delivery run.
+The finite emitter folds constants, shares equal subexpressions
+and uses prime-specific numeral widths. Its source count measures
+the filters it actually evaluates.
+
+\head{Scope.}
+The formal bound charges specified operations and allowances.
+The two probes have individual bit costs, but the composition
+uses a path budget. A complete machine trace must still account
+for routing and constructing the tries, ordered support lists,
+decoded views, temporary vectors, sets, live expressions and
+their allocation. The emission price $\omega$ is a parameter.
+Program construction, wiring, remaining control and movement
+of these objects still leave unrestricted bit time open.
+\endgroup
 \end{document}
