@@ -44,13 +44,14 @@ theorem prefix_count (z : Word) (h : z.length ≤ (retained x).length * (retaine
   have bij : Set.BijOn (readback (name x))
       (↑(winners (wt x) x.1.code.rel)) (↑(winners (wt (reduce x)) (reduce x).1.code.rel)) :=
     bijection x
-  have eq := transfer_count bij (((pairs (retained x).length).zip z).reverse)
+  have eq := transfer_count bij (((pairs (reduce x).1.code.N).zip z).reverse)
   rw [SignedDecisions.count_eq,SignedDecisions.count_eq] at eq
   exact (Biclique.ask_value (reduce x).1 (reduce x).2 z h).trans eq.symm
 
 theorem total : value (Biclique.ask (build x).2.2 []) = (opt x).card := by
   rw [prefix_count x [] (Nat.zero_le _)]
-  simp [renamePrefix,PrefixRank.fiber_nil]
+  rw [List.zip_nil_right,List.reverse_nil]
+  exact congrArg Finset.card (PrefixRank.fiber_nil bit (opt x))
 
 theorem test_eq {S : Selection (Fin x.1.code.N)} (h : S ∈ opt x) :
     test (build x) (square S) =

@@ -8,7 +8,7 @@ when the block generator is called on an arbitrary numerical request.
 -/
 namespace HasseJump.Clique.Slots.Syntax.Shortcut
 open HasseTreedepth Param
-open Binary (Word value)
+open Binary (Word)
 open Orientation (Frame Displays)
 
 abbrev Config := PosetCode × ℕ × ℕ
@@ -17,15 +17,15 @@ def digit (lim v : ℕ) (b : Bool) := min lim (b.toNat + 2*v)
 
 def readBits (lim : ℕ) (w : Word) := w.reverse.foldl (digit lim) 0
 
-theorem readBits_eq (lim : ℕ) (w : Word) (small : value w ≤ lim) :
-    readBits lim w = value w := by
+theorem readBits_eq (lim : ℕ) (w : Word) (small : Binary.value w ≤ lim) :
+    readBits lim w = Binary.value w := by
   induction w with
   | nil => rfl
   | cons b w ih =>
-    rw [value] at small
+    rw [Binary.value] at small
     unfold readBits at ih ⊢
     rw [List.reverse_cons,List.foldl_append,List.foldl_cons,List.foldl_nil,
-      ih (by omega),digit,min_eq_right small,value]
+      ih (by omega),digit,min_eq_right small,Binary.value]
 
 def contacts (e : Config) (us : Frame) (x : ℕ) (back : Bool) : Word :=
   (List.range e.2.1).map fun i => us.any fun u =>

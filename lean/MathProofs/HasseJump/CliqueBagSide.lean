@@ -72,7 +72,7 @@ theorem sandwich (P : Poset) :
     side (HasseAdj P.code.rel) ≤ treewidth (HasseAdj P.code.rel) ∧
       treewidth (HasseAdj P.code.rel) ≤ 3 * parameter P - 1 :=
   ⟨(side_spec _).2,hasse P (d := max 1 (side (HasseAdj P.code.rel)))
-    (le_max_left _ _) ((thin_iff _ _).mpr (le_max_right _ _))⟩
+    (lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)) ((thin_iff _ _).mpr (le_max_right _ _))⟩
 
 theorem parameter_le (P : Poset) {d : ℕ} (h : Thin (HasseAdj P.code.rel) d) :
     parameter P ≤ Search.coverWidth P * max 1 d :=

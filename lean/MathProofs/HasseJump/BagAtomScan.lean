@@ -10,6 +10,7 @@ at the separator algorithm's upper bound.
 
 namespace HasseJump.Frontier.Exact.Atoms
 open HasseTreedepth Param Transfer.Traversal
+open BagTree (shortBit pts_shortBit)
 
 def probe (P : Poset) (k : ℕ) := shortBit P k (searchAt P k k)
 

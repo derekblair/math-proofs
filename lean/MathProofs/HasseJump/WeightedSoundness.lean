@@ -24,6 +24,7 @@ private theorem previous {s : Sheet (Cell V K)} {best : Finset (Row V K)}
     {g : Row V K → Row V K}
     (h : (bits,some z) ∈ Block.relabel (advance best g) s) :
     ∃ a, (bits,some a) ∈ s ∧ g a ∈ best ∧ g a = z := by
+  letI : DecidableEq (Cell V K) := Classical.typeDecidableEq _
   rw [Block.relabel] at h
   obtain ⟨⟨u,c⟩,m,e⟩ := mem_image.mp h
   cases c with
@@ -55,6 +56,8 @@ private theorem merge_some {l r : Term V K} {best : Finset (Row V K)}
 theorem trace_cell (m : (bits,some z) ∈ sheet xs ks w t) :
     z ∈ table xs (clip w) t ∧ ∃ (X : Type) (f : X → V) (s : Script K X),
       Spells ks t bits X f s ∧ Charges xs w t X f s z 0 := by
+  letI : DecidableEq (Cell V K) := Classical.typeDecidableEq _
+  letI : DecidableEq (Panel K) := Classical.typeDecidableEq _
   induction t generalizing bits z with
   | empty i =>
     rw [sheet,Counter.choices] at m

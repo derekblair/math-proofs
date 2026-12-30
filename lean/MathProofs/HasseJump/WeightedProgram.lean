@@ -49,7 +49,7 @@ theorem compile_works (xs : List V) (ks : List K) (w : V × V → ℤ) (t : Term
     exact ((il.cross ir).cross (m.cross m)).transfer
       (merge xs w l r (table xs (clip w) (.fork l r)))
 
-def directory (target : ℕ) (a : Ledger (Cell V K)) (i : Cell V K → Names) : Directory :=
+def directory (target : ℕ) (a : Ledger (Cell V K)) (i : Cell V K → CountProgram.Builder.Names) : Directory :=
   a.layout.map fun u => ((i u).1,finalBit target u,0)
 
 def prepare (xs : List V) (ks : List K) (w : V × V → ℤ) (t : Term V K) : Packet :=

@@ -25,7 +25,7 @@ def recolor (empty : K → J) (f : V → J) : Term V K → Term V J
 
 theorem recolor_verts (empty : K → J) (f : V → J) (t : Term V K) :
     (recolor empty f t).verts = t.verts := by
-  induction t <;> simp only [recolor,Term.verts,*]
+  induction t <;> simp only [recolor,Term.verts, *]
 
 theorem recolor_at [DecidableEq J] (empty : K → J) (f : V → J) (t : Term V K)
     {a : V} (h : a ∈ t.verts) : (recolor empty f t).color a = f a := by

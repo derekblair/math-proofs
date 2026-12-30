@@ -74,6 +74,8 @@ theorem compile_limits (all : ∀ i, i ∈ ks) (valid : t.Valid) :
     have children := (il valid.1).cross (ir valid.2.1) one (lr.trans big)
     have panels := cellsOk.cross cellsOk one (pp.trans big)
     have pairs := pair_rows _ _ lr pp
+    letI : DecidableEq (Row K × Row K) := inferInstance
+    letI : DecidableEq (Panel K × Panel K) := inferInstance
     have h := (children.cross panels one pairs).transfer one joinRows pairs (rows (.fork l r) valid)
     exact h.weaken (by rw [Term.nodes]; omega)
 

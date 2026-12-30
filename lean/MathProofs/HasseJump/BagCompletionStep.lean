@@ -50,7 +50,7 @@ theorem component (sep : Disjoint S B) (fence : Border P S B) (ma : a ∈ S) :
   obtain ⟨sx,nx⟩ := mem_sdiff.mp hx
   by_cases sy : y ∈ S
   · have dy : y ∈ U := Classical.byContradiction fun m => ny (mem_sdiff.mpr ⟨sy,m⟩)
-    exact (mem_filter.mp (out y dy x nx (Or.symm edge))).1
+    exact (disjoint_left.mp sep sx (mem_filter.mp (out y dy x nx (Or.symm edge))).1).elim
   exact fence x sx y sy edge
 
 theorem available {k : ℕ} [DecidableRel H] {r : Fin P.code.N → Fin P.code.N → Bool}

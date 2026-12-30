@@ -30,7 +30,8 @@ private theorem check_painted (x : PTS M fun a => tokens (X a))
     Check M fun a => (paint (X a) (Z a) (Q a) (S a),D a) = decodeRow (Z a) (C a) := by
   have eq := check_view z (read_paint x z q s) (read_row z c)
     (fun _ => norm_supported _ _ _) (fun _ => norm_supported _ _ _)
-  exact (eq.both (Check.natEq d (PTS.getD' c (PTS.const 0) 0))).equiv fun _ => Prod.ext_iff.symm
+  exact (eq.both (Check.natEq d (PTS.getD' c (PTS.const 0) 0))).equiv fun _ =>
+    ⟨fun h => Prod.ext h.1 h.2,fun h => ⟨congrArg Prod.fst h,congrArg Prod.snd h⟩⟩
 
 private theorem pts_gate {P : A → Prop} [DecidablePred P] (u : PTS M I) (v : PTS M J)
     (d : PTS M D) (p : Check M P) :
@@ -40,7 +41,7 @@ private theorem pts_gate {P : A → Prop} [DecidablePred P] (u : PTS M I) (v : P
   by_cases h : P a
   · have ne : polarity (D a) ≠ 0 := by simp [polarity]
     simp only [ite_eq_left h,mul_one,signedPair,ite_eq_right ne,Targets.productTerm_eq]
-  · simp only [ite_eq_right h,mul_zero,signedPair,ite_eq_left rfl]
+  · simp only [ite_eq_right h,mul_zero,signedPair,ite_true]
 
 theorem pts_recolour (x : PTS M fun a => tokens (X a)) (z : PTS M fun a => tokens (Z a))
     (q : PTS M fun u : A × Colour => Q u.1 u.2) (c : PTS M C) (l : PTS M L) (i : PTS M I) :

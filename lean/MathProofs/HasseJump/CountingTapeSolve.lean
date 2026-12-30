@@ -40,6 +40,7 @@ theorem tape_size : FPTBound P.base (fun x => csize (tape (r.ask x))) := by
     (fun x => (r.bitRows x).map reply) (strip_time (M := M)).2 r.bit_reply_size
   refine ⟨g,e,fun x => ?_⟩
   have b := lim x
+  dsimp only at b
   rw [strip_eq] at b
   exact b
 
@@ -77,6 +78,7 @@ theorem tape_run (cost : r.TapeCost) (h : FPT M (problem fours countFour)) :
     change a + (t x + v (r.bitRows x)) + (b + u (x,tape (r.ask x))) +
       csize (r.ask x) + csize (r.bitRows x) + csize (tape (r.ask x)) +
       csize (word (P.value x)) = _
+    dsimp only
     rw [correct]
     ac_rfl
 

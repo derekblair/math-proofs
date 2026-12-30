@@ -33,7 +33,7 @@ theorem total_word (h : r.TotalMail) (source : HasWidth M P.base P.value) :
     sum_time (sum_time prep (CountingPosition.charge (B := withMail P) args hb fit))
       (CountingPosition.charge (B := withMail P) args size fit)⟩
   intro z hz
-  unfold args
+  dsimp only [args]
   rw [hz]
   exact write_eq _ _ (le z.1)
 

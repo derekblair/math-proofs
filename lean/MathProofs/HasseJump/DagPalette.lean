@@ -7,7 +7,7 @@ trit of a name identifies the spare bank or one of the two children.
 -/
 namespace HasseJump.Clique.Slots.Syntax.Shortcut
 open HasseTreedepth Param
-open Binary (Word value)
+open Binary (Word)
 open Dag (Label Profile width)
 variable {k : ℕ}
 
@@ -22,7 +22,7 @@ def tag : Option Bool → ℕ
 
 def pack (k i v b : ℕ) := 3*(i+k*v)+b
 
-def code (a : Label (Fin k)) := pack k a.2.1.val (value (bits a.2)) (tag a.1)
+def code (a : Label (Fin k)) := pack k a.2.1.val (Binary.value (bits a.2)) (tag a.1)
 
 private theorem mask_injective : Function.Injective (@mask k) := by
   intro s t e
@@ -37,7 +37,7 @@ private theorem mask_injective : Function.Injective (@mask k) := by
     fun m => of_decide_eq_true (h.trans (decide_eq_true m))⟩
 
 private theorem value_inj {x y : Word} (len : x.length = y.length)
-    (h : value x = value y) : x = y := by
+    (h : Binary.value x = Binary.value y) : x = y := by
   induction x generalizing y with
   | nil => cases y <;> simp_all
   | cons b x ih =>
@@ -45,13 +45,13 @@ private theorem value_inj {x y : Word} (len : x.length = y.length)
     | nil => simp at len
     | cons c y =>
       have l : x.length = y.length := Nat.succ.inj len
-      cases b <;> cases c <;> simp only [value,Bool.toNat_true,Bool.toNat_false] at h <;>
+      cases b <;> cases c <;> simp only [Binary.value,Bool.toNat_true,Bool.toNat_false] at h <;>
         first | (exfalso; omega) | exact congrArg (List.cons _) (ih l (by omega))
 
 theorem bits_length (a : Profile (Fin k)) : (bits a).length = k+k := by
   simp [bits,mask]
 
-theorem bits_lt (a : Profile (Fin k)) : value (bits a) < 4^k := by
+theorem bits_lt (a : Profile (Fin k)) : Binary.value (bits a) < 4^k := by
   have h := Binary.low_lt (bits a) (k+k)
   rw [Binary.low,List.take_of_length_le (bits_length a).le,pow_add,← mul_pow] at h
   exact h
@@ -93,7 +93,7 @@ theorem bank (a : Label (Fin k)) : code a % 3 = tag a.1 := by
 theorem code_injective : Function.Injective (@code k) := by
   intro a b h
   have t : tag a.1 = tag b.1 := by rw [← bank a,← bank b,h]
-  have eq : a.2.1.val + k * value (bits a.2) = b.2.1.val + k * value (bits b.2) := by
+  have eq : a.2.1.val + k * Binary.value (bits a.2) = b.2.1.val + k * Binary.value (bits b.2) := by
     unfold code pack at h
     omega
   obtain ⟨base,v⟩ := radix a.2.1.isLt b.2.1.isLt eq
@@ -107,7 +107,7 @@ def index (a : Label (Fin k)) : Fin (width k) :=
   ⟨code a,by
     have b := tag_lt a.1
     have i := a.2.1.isLt
-    have v := Nat.mul_le_mul_left k (show value (bits a.2)+1 ≤ 4^k from bits_lt a.2)
+    have v := Nat.mul_le_mul_left k (show Binary.value (bits a.2)+1 ≤ 4^k from bits_lt a.2)
     rw [Nat.mul_succ] at v
     rw [code,pack,width,Nat.mul_assoc]
     omega⟩

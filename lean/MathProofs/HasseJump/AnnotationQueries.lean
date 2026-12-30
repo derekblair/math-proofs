@@ -63,6 +63,7 @@ theorem inverse (term : t.Presents true D)
     rw [index,width]
     exact BinaryIndex.rank_eq id S ans
   have sep : Separates ((questions ks t).map id) s := by
+    classical
     rw [List.map_id]
     exact questions_separate all (covers_arc reach) (fun x y e => (reach x y).mpr (.single e))
       term s (fun _ h => (Finset.mem_filter.mp h).2.1)

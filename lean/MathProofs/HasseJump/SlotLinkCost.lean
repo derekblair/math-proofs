@@ -39,7 +39,7 @@ private theorem pts_hit (s : PTS M fun a => tokens (X a)) (u : Readable M S)
       rw [z,zero_mul] at h
       exact zero_ne_one h
     simp only [test,ite_eq_left e,mul_one,signedPair,ite_eq_right nz,productTerm_eq]
-  · simp only [test,ite_eq_right e,mul_zero,signedPair,ite_eq_left (rfl : (0 : ℤ) = 0)]
+  · simp only [test,ite_eq_right e,mul_zero,signedPair,ite_true]
 
 theorem pts_atom (s : PTS M fun a => tokens (X a)) (d : PTS M D) (c : PTS M C) :
     PTS M fun a => atom (X a) (D a) (decodeRow (X a) (C a)) := by
@@ -60,7 +60,7 @@ private theorem closed_support {Z : Pins} {t : View Colour} (h : Supported Z t) 
     Supported Z (close i j t) :=
   fun x hx => ⟨(h x hx).1,fun m => (h x hx).2 m.1⟩
 
-private theorem pts_cases {F : A → Test Colour}
+private theorem pts_cases {F : A → Extrema.Test Colour}
     (s : PTS M fun a => tokens (X a)) (i : PTS M I) (j : PTS M J) (u : Readable M S)
     (keep : PTS M fun a => signedPair (N a) (1,0) (F a (S a) (W a)))
     (tied : PTS M fun a => signedPair (N a) (1,0)

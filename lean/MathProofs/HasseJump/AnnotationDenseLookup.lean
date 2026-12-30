@@ -90,6 +90,8 @@ theorem pts_atom : PTS M fun z : Fin k × Bool × Bool => leaf z.1 z.2 :=
 theorem pts_joinRows : PTS M (joinRows (K := Fin k)) := by
   let U := Report (Fin k)
   let V := Panel (Fin k)
+  letI : Fintype (U × U) := inferInstance
+  letI : Fintype (V × V) := inferInstance
   let join := fun z : (U × U) × V × V => combine z.2.1 z.2.2 z.1.1 z.1.2
   have rule : PTS M join :=
     ((lookup_report.prod lookup_report).prod (lookup_panel.prod lookup_panel)).apply

@@ -75,7 +75,8 @@ theorem fill_tape (qs : List Batch.Tagged) :
   have ht : i < (tape qs).length := by simpa only [tape,List.length_map] using h
   rw [List.getElem_map,List.getElem_range,List.getD_eq_getElem _ dummy h,List.getElem_map]
   apply read_row
-  rw [List.getD_eq_getElem _ [] ht,tape,List.getElem_map,List.getElem_map]
+  rw [List.getD_eq_getElem _ [] ht]
+  simp only [tape,List.getElem_map]
 
 private theorem row_size (i : ℕ) (q : Batch.Tagged) (y : Tape) :
     csize (fillRow y (addressRow i q)) ≤ 4 * csize q := by

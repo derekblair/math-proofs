@@ -26,7 +26,7 @@ theorem check_best (s : PTS M fun a => tokens (X a)) (d : PTS M D)
 
 theorem check_ready (s : PTS M fun a => tokens (X a)) (d : PTS M D)
     (v : Readable M S) :
-    Check M fun a => Ready (X a) (D a) (S a).1 (S a).2 := by
+    Check M fun a => Extrema.Ready (X a) (D a) (S a).1 (S a).2 := by
   have cmp : Check M fun z : (A × Token) × Token =>
       Best (X z.1.1) (D z.1.1) (S z.1.1).1 z.2 :=
     check_best (X := fun z : (A × Token) × Token => X z.1.1) (pts_up (pts_up s)) (pts_up (pts_up d))
@@ -48,7 +48,7 @@ theorem check_ready (s : PTS M fun a => tokens (X a)) (d : PTS M D)
     exact ⟨(h i hi).1,fun j _ hj => (h i hi).2 j hj⟩
 
 theorem pts_extreme (s : PTS M fun a => tokens (X a)) (d : PTS M D)
-    (f : LevelCost M F) : PTS M fun a => F a (pick (X a) (D a) (F a)) := by
+    (f : LevelCost M F) : PTS M fun a => F a (Extrema.pick (X a) (D a) (F a)) := by
   have best : Check M fun z : A × Token => Best (X z.1) (D z.1) (F z.1) z.2 :=
     check_best (X := fun z : A × Token => X z.1) (pts_up s) (pts_up d) (f.pull PTS.fst) PTS.snd
   let winners := fun a => (tokens (X a)).filter fun i => decide (Best (X a) (D a) (F a) i)
@@ -70,7 +70,7 @@ theorem pts_extreme (s : PTS M fun a => tokens (X a)) (d : PTS M D)
       intro n hn
       obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hn
       exact (Best.eq (of_decide_eq_true (List.mem_filter.mp hj).2) top).le
-  · rw [ite_eq_right h,pick,dite_eq_right h]
+  · rw [ite_eq_right h,Extrema.pick,dite_eq_right h]
 
 theorem pts_sources (s : PTS M fun a => tokens (X a))
     (q : PTS M fun z : A × Colour => Q z.1 z.2) (i : PTS M I) :
@@ -91,8 +91,8 @@ theorem read_paint (x : PTS M fun a => tokens (X a)) (y : PTS M fun a => tokens 
   have src : PTS M fun z : A × Token => tokens (sources (X z.1) (Q z.1) z.2) :=
     pts_sources (X := fun z : A × Token => X z.1) (Q := fun z => Q z.1) (pts_up x)
       ((PTS.fst.fst'.pair PTS.snd).comp q) PTS.snd
-  exact read_norm (F := fun a j => (S a).1 (pick (sources (X a) (Q a) j) j.2 (S a).1))
-    (P := fun a j => Ready (sources (X a) (Q a) j) j.2 (S a).1 (S a).2)
+  exact read_norm (F := fun a j => (S a).1 (Extrema.pick (sources (X a) (Q a) j) j.2 (S a).1))
+    (P := fun a j => Extrema.Ready (sources (X a) (Q a) j) j.2 (S a).1 (S a).2)
     y (pts_extreme src PTS.snd.snd' (v.level.pull PTS.fst))
     (check_ready src PTS.snd.snd' (v.pull PTS.fst))
 

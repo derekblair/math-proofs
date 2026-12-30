@@ -51,6 +51,7 @@ theorem refined_bound {w : V × V → ℕ} {d : ℕ} (hw : ∀ e, w e < 2^d)
     z.2 ≤ t.verts.card * (t.verts.card * 2^(d+xs.length*xs.length)) := by
   obtain ⟨X,f,s,h⟩ := table_sound hz
   refine h.bound valid fun e => ?_
-  simpa only [List.length_product] using (refineWeights_bits w hw (xs.product xs) e).le
+  have len : (xs.product xs).length = xs.length * xs.length := List.length_product _ _
+  simpa only [len] using (refineWeights_bits w hw (xs.product xs) e).le
 
 end HasseJump.Clique.Verifier.Weighted

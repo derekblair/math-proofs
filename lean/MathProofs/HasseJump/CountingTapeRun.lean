@@ -32,6 +32,7 @@ private theorem bind_time :
   have ht : FPTBound P.base t := by
     refine ⟨g,d,fun x => ?_⟩
     have := cost x
+    dsimp only at this
     omega
   obtain ⟨_,fillRun,p⟩ := fill_time (M := M)
   obtain ⟨a,first⟩ := M.fst (α := P.base.I) (β := Tape)
@@ -73,6 +74,7 @@ theorem tape_cost (h : r.TotalWord) (position : r.PositionCost) : r.TapeCost := 
   have ht : FPTBound P.base t := by
     refine ⟨g,d,fun x => ?_⟩
     have := bound x
+    dsimp only at this
     omega
   obtain ⟨read,u,correct,finish,hu⟩ := h
   obtain ⟨v,prepare,hv⟩ := r.bind_time

@@ -6,7 +6,7 @@ import MathProofs.HasseJump.OrientQueryTime
 namespace HasseJump.Clique.Flat
 open HasseTreedepth Param Slots.Syntax
 open Slots.Syntax.Orientation (Frame Stack Data input pts_blocks)
-open Slots.Syntax.Compiler (Node annotate pts_annotate)
+open Slots.Syntax.Compiler (annotate pts_annotate)
 
 variable {M : CostModel}
 
@@ -19,8 +19,8 @@ theorem pts_flip {A : Type} [Code A] {p : A → PosetCode} {u : A → Frame} {i 
   have edge := pts_entry (pts_up (hp.comp pts_coverRows)) pair.snd'.fst' pair.fst'.fst'
   exact pts_anyB (PTS.product' hu hu) (l.and' (r.and' edge))
 
-theorem pts_block : PTS M fun q : PosetCode × Stack × Node => block q.1 q.2.1 q.2.2 := by
-  have q : PTS M fun q : PosetCode × Stack × Node => q := PTS.ident
+theorem pts_block : PTS M fun q : PosetCode × Stack × Slots.Syntax.Compiler.Node => block q.1 q.2.1 q.2.2 := by
+  have q : PTS M fun q : PosetCode × Stack × Slots.Syntax.Compiler.Node => q := PTS.ident
   have o := q.snd'.snd'.snd'
   have i := o.snd'.fst'
   have j := o.snd'.snd'

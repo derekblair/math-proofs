@@ -11,13 +11,13 @@ No check is required at leaves, paints or disjoint unions.
 namespace HasseJump.Clique.Flat
 open HasseTreedepth Param Slots.Syntax
 open Slots.Syntax.Orientation (Frame Stack Data Displays writeBlock annotate_named)
-open Slots.Syntax.Compiler (Node annotate)
+open Slots.Syntax.Compiler (annotate)
 
 def flipBit (P : PosetCode) (us : Frame) (i j : ℕ) :=
   (us.product us).any fun a =>
     decide (a.1.2 = i) && (decide (a.2.2 = j) && entry (coverRows P) a.2.1 a.1.1)
 
-def block (P : PosetCode) (fs : Stack) (a : Node) : Tape :=
+def block (P : PosetCode) (fs : Stack) (a : Slots.Syntax.Compiler.Node) : Tape :=
   let o := a.2
   let b := decide (o.1 = 4) && flipBit P (fs.getD 0 []) o.2.1 o.2.2
   [(o.1,(bif b then o.2.2 else o.2.1),(bif b then o.2.1 else o.2.2))]
@@ -30,7 +30,7 @@ variable {P : PosetCode} {k : ℕ} {t : Term (Fin P.N) (Fin k)}
 theorem flip_eq {us : Frame} (h : Displays Fin.val t us) (i j : Fin k) :
     flipBit P us i.val j.val = backwards (Covers P.rel) t i j := by
   apply Bool.eq_iff_iff.mpr
-  rw [flipBit,List.any_eq_true,backwards,decide_eq_true_eq]
+  simp only [flipBit,List.any_eq_true,backwards,decide_eq_true_eq]
   constructor
   · rintro ⟨⟨a,b⟩,m,r⟩
     obtain ⟨ma,mb⟩ := List.mem_product.mp m

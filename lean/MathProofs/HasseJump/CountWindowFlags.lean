@@ -47,7 +47,7 @@ private theorem test_eq (t : List Key) (xs : List Row) (z : Pair) (b : Guarded.B
   simp only [test,rootFlags,List.getElem_map,List.getElem_range,pos]
   rw [getD_of_lt ([],[]) (by simpa only [List.length_map] using lt),List.getElem_map]
   refine Prod.ext rfl (Bool.eq_iff_iff.mpr ?_)
-  simp only [Scores.equal_iff,decode,decide_eq_true_eq]
+  exact (Scores.equal_iff _ _).trans decide_eq_true_iff.symm
 
 private theorem address {n : ℕ} (H : Finset ℤ) (v : Weight (Fin n))
     (s : Frontier.Schedule (Fin n)) (E : Arcs (Fin n)) (j : ℕ)

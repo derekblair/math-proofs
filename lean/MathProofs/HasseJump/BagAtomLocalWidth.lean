@@ -64,7 +64,8 @@ theorem divide (ok : Ready P B) (sep : Disjoint S B) (fence : Border P S B)
     by_cases sy : y ∈ S
     · have dy : y ∈ D := Classical.byContradiction fun m => out (mem_sdiff.mpr ⟨sy,m⟩)
       exact (mem_insert.mp (cross _ dy _ nx (Or.symm e))).elim
-        (fun eq => (nx (eq.symm ▸ mz)).elim) (fun m => eb m)
+        (fun eq => (nx (eq.symm ▸ mz)).elim)
+        (fun m => (disjoint_left.mp sep sx (eb m)).elim)
     exact fence _ sx _ sy e
 
 private theorem atRoot {x : Fin P.code.N} (m : x ∈ B) : x ∈ row B := by

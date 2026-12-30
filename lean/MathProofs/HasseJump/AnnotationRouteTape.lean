@@ -4,20 +4,20 @@ import MathProofs.HasseJump.AnnotationTags
 
 namespace HasseJump.Clique.Verifier.Routes
 open Slots.Syntax (Tape named)
-open Slots.Syntax.Compiler (Node annotate)
+open Slots.Syntax.Compiler (annotate)
 open Slots.Syntax.Orientation (Frame Stack Displays advance nodes annotate_named repaint)
 
 abbrev Env := ℕ × List ℕ
 abbrev Input := Env × Tape
 abbrev Output := List (List ℕ) × List ℕ
 
-def block (e : Env) (fs : Stack) (a : Node) : Rows :=
+def block (e : Env) (fs : Stack) (a : Slots.Syntax.Compiler.Node) : Rows :=
   let l := fs.getD 1 []
   let r := fs.getD 0 []
   bif decide (a.2.1 = 1) then leaves e.1 a.2.2.2 else
   bif decide (a.2.1 = 2) then grid e.1 e.2 l r ++ grid e.1 e.2 r l else []
 
-def step (e : Env) (s : Stack × Rows) (a : Node) :=
+def step (e : Env) (s : Stack × Rows) (a : Slots.Syntax.Compiler.Node) :=
   (advance s.1 a,s.2 ++ block e s.1 a)
 
 def emit (q : Input) := ((annotate q.2).2.foldl (step q.1) ([],[])).2

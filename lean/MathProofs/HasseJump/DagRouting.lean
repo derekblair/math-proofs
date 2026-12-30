@@ -8,7 +8,7 @@ the result independent of the order of the rows in the frame.
 namespace HasseJump.Clique.Slots.Syntax.Shortcut
 open HasseTreedepth Param
 open Orientation (Frame Displays)
-open Dag (Label used pass stage place)
+open Dag (Label used pass stage)
 
 def moves (ks : List ℕ) (f : ℕ → ℕ) : Tape :=
   ks.reverse.map fun i => (3,i,f i)
@@ -93,13 +93,13 @@ theorem assign_code (base : Displays Fin.val t vs) (old : Displays code u us)
     refine ⟨?_,transfer old after _ moved x hx⟩
     rw [← moved.colors x hx,result x hx]
     exact fun e => live x hx (congrArg Prod.fst e))
-  have last := pass_code after (place b) (fun i => i + (1+b.toNat)) (by
+  have last := pass_code after (Dag.place b) (fun i => i + (1+b.toNat)) (by
     intro x hx
     rw [result x (by rw [← moved.support]; exact hx)]
     constructor
-    · simp [place]
-    · simp only [code,pack,place,tag,Nat.add_zero])
-  change encode Fin.val code (pass xs (place b) v) = _
+    · simp [Dag.place]
+    · simp only [code,pack,Dag.place,tag,Nat.add_zero])
+  change encode Fin.val code (pass xs (Dag.place b) v) = _
   rw [last]
   change encode Fin.val code (pass xs (stage f) u) ++ _ = _
   rw [first,List.append_assoc] <;> rfl

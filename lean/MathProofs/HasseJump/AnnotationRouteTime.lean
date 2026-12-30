@@ -8,13 +8,13 @@ bound for a single step from iterating on its own output.
 
 namespace HasseJump.Clique.Verifier.Routes
 open HasseTreedepth Param
-open Slots.Syntax.Compiler (Node pts_annotate)
+open Slots.Syntax.Compiler (pts_annotate)
 open Slots.Syntax.Orientation (Stack mass growth stackLimit blockLimit argument room
   advance_size poly_room)
 
 theorem blocks_size {c d m : ℕ}
-    (lim : ∀ q : Env × Stack × Node, csize (block q.1 q.2.1 q.2.2) ≤ c * (csize q + 1)^d)
-    (e : Env) (xs : List Node) (he : csize e ≤ m) (len : xs.length ≤ m)
+    (lim : ∀ q : Env × Stack × Slots.Syntax.Compiler.Node, csize (block q.1 q.2.1 q.2.2) ≤ c * (csize q + 1)^d)
+    (e : Env) (xs : List Slots.Syntax.Compiler.Node) (he : csize e ≤ m) (len : xs.length ≤ m)
     (small : ∀ a ∈ xs, csize a ≤ m) :
     let s := xs.foldl (step e) ([],[])
     mass s.1 ≤ xs.length ∧ csize s.1 ≤ 1 + xs.length * growth m ∧
@@ -48,9 +48,9 @@ theorem blocks_size {c d m : ℕ}
 variable {M : CostModel}
 
 theorem pts_blocks :
-    PTS M fun q : Env × List Node => q.2.foldl (step q.1) ([],[]) := by
+    PTS M fun q : Env × List Slots.Syntax.Compiler.Node => q.2.foldl (step q.1) ([],[]) := by
   obtain ⟨c,d,lim⟩ := (pts_block (M := M)).2
-  have roomPoly : PolyIn (fun q : Env × List Node => room c d (csize q)) csize :=
+  have roomPoly : PolyIn (fun q : Env × List Slots.Syntax.Compiler.Node => room c d (csize q)) csize :=
     PolyIn.comp (f := csize) (poly_room c d) PolyIn.self
   refine pts_foldl_gen pts_step PTS.fst (PTS.const ([],[])) PTS.snd roomPoly ?_
   intro q i _

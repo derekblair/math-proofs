@@ -36,7 +36,7 @@ private theorem panel_length (P : Poset) (bs : List (List ℕ)) :
   intro h
   apply flat_length
   intro i
-  exact List.length_map
+  exact List.length_map _
 
 private theorem rows_lower (n k : ℕ) : n^k ≤ (rows n k).length := by
   induction k with
@@ -95,7 +95,8 @@ theorem final_wide (P : Poset) : demand P ≤ (finalTable P).length := by
   by_cases small : largest P L = 0
   · have zero : L = 0 := by omega
     conv_lhs => rw [small,zero,pow_one]
-    exact two.trans (Nat.le_mul_of_pos_right _ (by omega))
+    exact two.trans (Nat.le_mul_of_pos_right _
+      (lt_of_lt_of_le (by decide : 0 < 2) (two.trans enough)))
   have square : largest P L+2 ≤ (largest P L+1)*(largest P L+1) := by
     have := Nat.mul_le_mul_left (largest P L+1) (by omega : 2 ≤ largest P L+1)
     omega

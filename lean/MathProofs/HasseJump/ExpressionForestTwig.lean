@@ -71,7 +71,6 @@ theorem Sprout.paint {i j : Fin 3} (h : Sprout u v b t s) (hi : i ≠ 0) :
     ?_,h.old,h.incident,h.loop,?_⟩
   · rw [color,h.retired,recode,if_neg (Ne.symm hi)]
   · rw [nodes,nodes,h.size]
-    omega
 
 theorem Sprout.link {i j : Fin 3} (h : Sprout u v b t s)
     (hi : i ≠ 0) (hj : j ≠ 0) (ne : i ≠ j) :
@@ -83,6 +82,5 @@ theorem Sprout.link {i j : Fin 3} (h : Sprout u v b t s)
     simpa [edge,rect,h.retired,Ne.symm hi,Ne.symm hj] using h.incident x hx
   · simp [edge,h.loop,rect,h.retired,Ne.symm hi]
   · rw [nodes,nodes,h.size]
-    omega
 
 end HasseJump.Clique.Search.Woods

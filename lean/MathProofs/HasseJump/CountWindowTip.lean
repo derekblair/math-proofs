@@ -108,7 +108,7 @@ private theorem consistent_iff (x y : Edge) :
 theorem matching_iff (S : Arcs (Fin n)) :
     matching ((edges S).map indices) = true ↔ OutOk S ∧ InOk S := by
   simp only [matching,List.all_eq_true,List.forall_mem_map,consistent_iff,
-    mem_edges,indices,Fin.val_inj]
+    mem_edges,Binary.indices,Fin.val_inj]
   constructor
   · intro h
     exact ⟨fun x y z p q => (h (x,y) p (x,z) q).mp rfl,
@@ -218,6 +218,7 @@ private theorem permissions_eq :
     cases p <;> cases t <;> decide
   simp only [routed,List.map_map,Function.comp_def,permissions,chosen_eq E b nd sub f,
     localMask,mask,tied,ok]
+  rfl
 
 open scoped Classical in
 include nd sub in

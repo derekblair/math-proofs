@@ -76,7 +76,8 @@ theorem tree_spec [DecidableRel H] {r : Fin P.code.N → Fin P.code.N → Bool}
           (fun x hx y hy e => cross x hx y hy (e.elim id Or.symm))).1
       have hl := ih (S := D.erase z) (B := insert z (contacts P D B)) next dis left (by omega)
       have hr := ih (S := S \ D) (B := B) cl (sep.mono_left (show S \ D ⊆ S from sdiff_subset)) info.2.2.2 (by omega)
-      simp only [tree,dif_pos ne,dif_pos ok]
+      have pick : (choices P H (part P B (tag P B (S.min' ne))) B).Nonempty := ok
+      simp only [tree,dif_pos ne,dif_pos pick]
       exact glue small sep sub mz zc cap cross hl hr
     · rw [tree,dif_neg ne]
       have empty := not_nonempty_iff_eq_empty.mp ne

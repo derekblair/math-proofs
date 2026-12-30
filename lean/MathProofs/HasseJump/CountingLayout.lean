@@ -72,9 +72,10 @@ theorem genuine (rows : List Row) :
     restore (lengths rows) ((questions rows).map target.answer) = rows.map results := by
   have eq (p : Four × ℕ) :
       target.answer p = decide (digit 2 (countFour p.1) p.2 = 1) :=
-    Bool.eq_iff_iff.mpr ((target.answer_eq_true p).trans decide_eq_true_iff.symm)
+    Bool.eq_iff_iff.mpr ((target.answer_eq_true p).trans (decide_eq_true_iff (p := digit 2 (countFour p.1) p.2 = 1)).symm)
   have answers : (questions rows).map target.answer = (rows.map results).flatten := by
-    rw [questions,List.map_flatten,List.map_map]
+    change ((rows.map Prod.snd).flatten.map (fun p : Four × ℕ => target.answer p)) = _
+    rw [List.map_flatten,List.map_map]
     apply congrArg List.flatten
     apply List.map_congr_left
     intro z _

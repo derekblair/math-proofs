@@ -43,7 +43,8 @@ private theorem pts_pass : PTS M fun y : WithSpace => pass y.val.1 := by
   let depthOf := fun y : WithSpace => depth y.val.1.val.1.code.N y.val.1.val.2.1
   have d : PTS M depthOf := by
     refine ((PTS.cond' (PTS.le' k n) k n).add (PTS.const 1)).of_eq fun y => ?_
-    by_cases h : 5*(y.val.1.val.2.1+1)+1 ≤ y.val.1.val.1.code.N <;> simp [depthOf,depth,min_def,h]
+    by_cases h : 5*(y.val.1.val.2.1+1)+1 ≤ y.val.1.val.1.code.N <;>
+      simp [depthOf,depth,min_def,h] <;> omega
   have pad (y : WithSpace) : Q (depthOf y) ≤ y.val.2 :=
     (Q_mono (show depthOf y ≤ universeIndex y.val.1.val.2.1 from
       Nat.succ_le_succ (min_le_left _ _))).trans
@@ -92,7 +93,8 @@ theorem generate_cost (M : CostModel) :
       PolyIn (fun s => csize (generate s)) scale := by
   obtain ⟨⟨_,gen,work⟩,room⟩ := raw_cost M
   obtain ⟨⟨_,build,time⟩,out⟩ := pts_expand (M := M)
-  exact ⟨⟨_,M.comp gen build,work.add
+  have execute := M.comp gen build
+  exact ⟨⟨_,execute,work.add
     (PolyIn.comp (f := raw) time room)⟩,PolyIn.comp (f := raw) out room⟩
 
 end HasseJump.CountProgram.Window.Catalog

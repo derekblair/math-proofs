@@ -64,7 +64,10 @@ theorem pts_index : PTS M fun x : Request => index x.1 x.2.1 x.2.2.1 x.2.2.2 := 
   have n : PTS M fun x : Request => x.1.1 := PTS.fst.fst'
   have call : PTS M fun x : Request × Word => ask x.1.1 x.1.2.1 x.2 :=
     (PTS.fst.fst'.pair (PTS.fst.snd'.fst'.pair PTS.snd)).comp pts_ask
-  refine BinaryIndex.pts_run n PTS.snd.snd'.fst' PTS.snd.snd'.snd' call ?_
+  unfold index
+  refine BinaryIndex.pts_run (m := fun x : Request => x.1.1)
+    (mode := fun x => x.2.2.1) (arg := fun x => x.2.2.2)
+    (ask := fun x => ask x.1.1 x.1.2.1 x.2) n PTS.snd.snd'.fst' PTS.snd.snd'.snd' call ?_
   intro x w _
   exact (ask_length _ _ _).le
 

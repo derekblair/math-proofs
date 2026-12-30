@@ -32,7 +32,8 @@ theorem matrix_path (ok : t.Valid) (full : ∀ x, x ∈ t.verts) (x y : Fin n) :
 
 theorem matrix_rel (ok : t.Valid) (full : ∀ x, x ∈ t.verts) (x y : Fin n) :
     (matrix (source t)).rel x y ↔ Relation.TransGen (t.edge true) x y := by
-  rw [PosetCode.rel,matrix_path ok full]
+  change (matrix (source t)).lt x y = true ↔ _
+  rw [matrix_path ok full]
   exact Dag.path_iff (by simp) t x y
 
 theorem acyclic_iff (ok : t.Valid) (full : ∀ x, x ∈ t.verts) :

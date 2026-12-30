@@ -6,7 +6,6 @@ import MathProofs.HasseJump.CertificateCost
 
 namespace HasseJump.Clique.Verifier.Routes
 open HasseTreedepth Param
-open Slots.Syntax.Compiler (Node)
 open Slots.Syntax.Orientation (Frame Stack pts_digit pts_advance)
 
 variable {M : CostModel} {A : Type} [Code A] {N X I : A → ℕ}
@@ -45,18 +44,18 @@ theorem pts_grid (n : PTS M N) (cs : PTS M C) (us : PTS M U) (vs : PTS M V) :
     (PTS.product' cs cs) ((PTS.const 0).pair
       (pts_select (pts_up n) (fun q : A × Pair => rectangle (U q.1) (V q.1) q.2) one))
 
-theorem pts_block : PTS M fun q : Env × Stack × Node => block q.1 q.2.1 q.2.2 := by
-  have e : PTS M fun q : Env × Stack × Node => q.1 := PTS.fst
-  have fs : PTS M fun q : Env × Stack × Node => q.2.1 := PTS.snd.fst'
-  have op : PTS M fun q : Env × Stack × Node => q.2.2.2 := PTS.snd.snd'.snd'
+theorem pts_block : PTS M fun q : Env × Stack × Slots.Syntax.Compiler.Node => block q.1 q.2.1 q.2.2 := by
+  have e : PTS M fun q : Env × Stack × Slots.Syntax.Compiler.Node => q.1 := PTS.fst
+  have fs : PTS M fun q : Env × Stack × Slots.Syntax.Compiler.Node => q.2.1 := PTS.snd.fst'
+  have op : PTS M fun q : Env × Stack × Slots.Syntax.Compiler.Node => q.2.2.2 := PTS.snd.snd'.snd'
   have l := PTS.getD' fs (PTS.const 1) []
   have r := PTS.getD' fs (PTS.const 0) []
   exact PTS.cond' (PTS.eq' op.fst' (PTS.const 1)) (pts_leaves e.fst' op.snd'.snd')
     (PTS.cond' (PTS.eq' op.fst' (PTS.const 2))
       (PTS.append' (pts_grid e.fst' e.snd' l r) (pts_grid e.fst' e.snd' r l)) (PTS.const []))
 
-theorem pts_step : PTS M fun q : Env × (Stack × Rows) × Node => step q.1 q.2.1 q.2.2 := by
-  have q : PTS M fun q : Env × (Stack × Rows) × Node => q := PTS.ident
+theorem pts_step : PTS M fun q : Env × (Stack × Rows) × Slots.Syntax.Compiler.Node => step q.1 q.2.1 q.2.2 := by
+  have q : PTS M fun q : Env × (Stack × Rows) × Slots.Syntax.Compiler.Node => q := PTS.ident
   have localData := q.snd'.fst'.fst'.pair q.snd'.snd'
   exact (localData.comp pts_advance).pair (PTS.append' q.snd'.fst'.snd'
     ((q.fst'.pair localData).comp pts_block))

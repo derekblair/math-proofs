@@ -47,19 +47,25 @@ theorem active_iff_cut (a : Fin x.1.code.N) : active (cut x) a ↔ active x a :=
       (Covers x.1.code.rel i j ∧ 0 ≤ wt x (i,j)) := by
     rw [cover_iff]
     exact ⟨fun h => ⟨h.1.1,h.2⟩,fun h => ⟨⟨h.1,tie x i j h.1 h.2⟩,h.2⟩⟩
-  rw [active_iff,active_iff]
-  exact exists_congr fun b => or_congr (eq a b) (eq b a)
+  exact (active_iff (cut x) a).trans
+    ((exists_congr fun b => or_congr (eq a b) (eq b a)).trans (active_iff x a).symm)
+
+private local instance order_dec :
+    DecidableRel (α := Fin x.1.code.N) (β := Fin x.1.code.N) (order x).code.rel :=
+  fun a b => inferInstanceAs (Decidable (keep x a.val b.val = true))
 
 theorem legal_iff (S : Selection (Fin x.1.code.N)) :
     Legal (order x).code.rel (wt x) S ↔ Legal x.1.code.rel (wt x) S :=
-  Strata.legal (c := fun i : Fin x.1.code.N => label x i.val) (mono x) (rel_iff x) (tie x) S
+  Strata.legal (R := x.1.code.rel) (T := (order x).code.rel)
+    (c := fun i : Fin x.1.code.N => label x i.val) (mono x) (rel_iff x) (tie x) S
 
 theorem winners_eq : opt (cut x) = opt x := by
   have hR : IsStrictOrder _ x.1.code.rel := x.1.isPoset
-  have hT : IsStrictOrder _ (order x).code.rel := (order x).isPoset
-  exact Strata.winners_eq (c := fun i : Fin x.1.code.N => label x i.val) (mono x) (rel_iff x) (tie x)
+  have hT : IsStrictOrder (Fin x.1.code.N) (order x).code.rel := (order x).isPoset
+  exact Strata.winners_eq (R := x.1.code.rel) (T := (order x).code.rel) (w := wt x)
+    (c := fun i : Fin x.1.code.N => label x i.val) (mono x) (rel_iff x) (tie x)
 
-theorem optimum_eq : maxSel (clip (wt x)) (coversB (order x).code.rel) =
+theorem optimum_eq : maxSel (clip (wt x)) (coversB (X := Fin (order x).code.N) (order x).code.rel) =
     maxSel (clip (wt x)) (coversB x.1.code.rel) := by
   have hR : IsStrictOrder _ x.1.code.rel := x.1.isPoset
   have hT : IsStrictOrder _ (order x).code.rel := (order x).isPoset

@@ -25,16 +25,26 @@ theorem equal_word {u v : Word} (len : u.length = v.length)
       cases b <;> cases c <;> simp only [value,Bool.toNat_true,Bool.toNat_false] at h <;>
         first | (exfalso; omega) | exact congrArg (List.cons _) (ih l (by omega))
 
+private theorem count_length (t : Guarded.Template) (z : Word) :
+    (Guarded.count t z).length = t.1*t.1+1 := by
+  simp only [Guarded.count,reply,takeB,Guarded.instantiate,List.length_map,List.length_range]
+
+private theorem packet_size (x : Source) : (Biclique.pack x).2.1 = x.1.code.N := rfl
+
+private theorem count_value (x : Source) (z : Word) (h : z.length ≤ x.1.code.N*x.1.code.N) :
+    value (Guarded.count (Biclique.pack x).2 z) =
+      (PrefixRank.fiber bit (opt x) ((pairs x.1.code.N).zip z).reverse).card :=
+  Targets.count_template x.1 x.2 z h
+
 theorem count_eq (x : Source) (z : Word) (h : z.length ≤ x.1.code.N*x.1.code.N) :
     Guarded.count (Biclique.pack (mask x)).2 z = Guarded.count (Biclique.pack x).2 z := by
   refine equal_word ?_ ?_
-  · simp only [Guarded.count,reply,takeB,List.length_map,List.length_range] <;> rfl
-  · change value (Guarded.count (template (mask x).1 (mask x).2) z) =
-      value (Guarded.count (template x.1 x.2) z)
-    rw [Targets.count_template (mask x).1 (mask x).2 z h,Targets.count_template x.1 x.2 z h]
-    change (PrefixRank.fiber bit (opt (mask x)) ((pairs x.1.code.N).zip z).reverse).card =
-      (PrefixRank.fiber bit (opt x) ((pairs x.1.code.N).zip z).reverse).card
-    rw [winners_eq]
+  · rw [count_length,count_length,packet_size,packet_size]
+    rfl
+  · let total := fun s : Finset (SignedDecisions.Selection (Fin x.1.code.N)) =>
+      (PrefixRank.fiber bit s ((pairs x.1.code.N).zip z).reverse).card
+    exact (count_value (mask x) z h).trans
+      ((congrArg total (winners_eq x)).trans (count_value x z h).symm)
 
 theorem cursor_steps {m : ℕ} {f g : Word → Word}
     (same : ∀ w : Word, w.length ≤ m → f w = g w)
@@ -56,9 +66,13 @@ theorem cursor_steps {m : ℕ} {f g : Word → Word}
     simp only [BinaryIndex.step,BinaryIndex.move,List.length_append,List.length_singleton]
     omega
 
+private theorem index_run (t : Guarded.Template) (mode : Bool) (arg : Word) :
+    Guarded.index t mode arg = BinaryIndex.run (Guarded.count t) (t.1*t.1) mode arg := rfl
+
 theorem index_eq (x : Source) (mode : Bool) (arg : Word) :
     Guarded.index (Biclique.pack (mask x)).2 mode arg =
       Guarded.index (Biclique.pack x).2 mode arg := by
+  rw [index_run,index_run,packet_size,packet_size]
   exact cursor_steps (m := x.1.code.N*x.1.code.N) (count_eq x) mode arg
     (List.range (x.1.code.N*x.1.code.N)) ([],[]) (by simp)
 

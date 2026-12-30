@@ -70,6 +70,7 @@ theorem output_spec (all : ∀ x, x ∈ xs) (colors : ∀ i, i ∈ ks)
   obtain ⟨S,win,rank,word⟩ := (inverse all colors term reach w).2 i hi
   have ok := ((mem_winners w p.code.rel S).mp win).1
   refine ⟨S,win,rank,?_⟩
+  dsimp only at word
   dsimp only [output]
   rw [word,project_eq ks ok _ term.2.1]
   exact ⟨Slots.Machine.run_flags p.code ok,Slots.Machine.realize_flags p ok⟩

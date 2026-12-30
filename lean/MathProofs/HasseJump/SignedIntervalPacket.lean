@@ -37,23 +37,34 @@ theorem index_same (mode : Bool) (z : Word) :
   · exact index_eq x mode z
   · rfl
 
+/-- An identical order and equal counts through the area bound suffice for
+every prefix and membership response, even on words outside that bound. -/
+theorem packet_tests (p q : Biclique.Packet) (code : p.1 = q.1)
+    (same : ∀ z : Word, z.length ≤ Biclique.area q →
+      Guarded.count p.2 z = Guarded.count q.2 z) :
+    (∀ z, Biclique.ask p z = Biclique.ask q z) ∧
+    (∀ z, Biclique.member p z = Biclique.member q z) := by
+  have area : Biclique.area p = Biclique.area q := by
+    rw [Biclique.area,Biclique.area,code]
+  constructor
+  · intro z
+    rw [Biclique.ask,Biclique.ask,area]
+    by_cases h : z.length ≤ Biclique.area q
+    · rw [same z h]
+    · rw [decide_eq_false h,Bool.cond_false,Bool.cond_false]
+  · intro z
+    rw [Biclique.member,Biclique.member,area]
+    by_cases h : z.length = Biclique.area q
+    · rw [same z h.le]
+    · rw [decide_eq_false h,Bool.false_and,Bool.false_and]
+
 theorem ask_same (z : Word) :
-    Biclique.ask (build x) z = Biclique.ask (Biclique.pack x) z := by
-  unfold Biclique.ask
-  by_cases h : z.length ≤ x.1.code.N*x.1.code.N
-  · rw [count_same x z h] <;> rfl
-  · have no : ¬z.length ≤ Biclique.area (build x) := h
-    have no' : ¬z.length ≤ Biclique.area (Biclique.pack x) := h
-    simp only [decide_eq_false no,decide_eq_false no',Bool.cond_false]
+    Biclique.ask (build x) z = Biclique.ask (Biclique.pack x) z :=
+  (packet_tests (build x) (Biclique.pack x) rfl (count_same x)).1 z
 
 theorem member_same (z : Word) :
-    Biclique.member (build x) z = Biclique.member (Biclique.pack x) z := by
-  unfold Biclique.member
-  by_cases h : z.length = x.1.code.N*x.1.code.N
-  · rw [count_same x z h.le] <;> rfl
-  · have no : z.length ≠ Biclique.area (build x) := h
-    have no' : z.length ≠ Biclique.area (Biclique.pack x) := h
-    simp only [decide_eq_false no,decide_eq_false no',Bool.false_and]
+    Biclique.member (build x) z = Biclique.member (Biclique.pack x) z :=
+  (packet_tests (build x) (Biclique.pack x) rfl (count_same x)).2 z
 
 theorem rank_same (z : Word) :
     Biclique.rank (build x) z = Biclique.rank (Biclique.pack x) z := by

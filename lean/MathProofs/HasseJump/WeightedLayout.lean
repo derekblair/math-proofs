@@ -34,6 +34,7 @@ private theorem map_entry {A B : Type} [DecidableEq A] [DecidableEq B]
   apply sum_le_sum
   intro e _
   apply Nat.mul_le_mul_left
+  dsimp only
   by_cases h : e.1 = x
   · rw [if_pos h,if_pos (congrArg g h)]
   · rw [if_neg h]

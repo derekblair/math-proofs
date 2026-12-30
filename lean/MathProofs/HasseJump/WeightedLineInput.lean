@@ -32,7 +32,7 @@ def request (k m : ℕ) : Input :=
   ((k+1,(k+1)*m,encode name Fin.val (expression k m)),[],[])
 
 theorem all_vertices (x : Vertex k m) : x ∈ vertices k m := by
-  simp [vertices,List.mem_product]
+  exact List.mem_product.mpr ⟨by simp,by simp⟩
 
 theorem presents (k m : ℕ) : (expression k m).Presents true (fun _ _ => False) :=
   Blocks.presents _ ((List.nodup_finRange _).product (List.nodup_finRange _)) all_vertices
