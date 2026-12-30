@@ -52,13 +52,14 @@ struct Branch {
 // Their exact images are ordered by the same set comparison on every run.
 int main(int argc, char** argv) {
     const bool sliced = argc == 4 && std::string_view(argv[1]) == "--range";
+    const bool emit = argc == 2 && std::string_view(argv[1]) == "--cores";
     unsigned begin = 0, end = 0;
     auto parse = [](std::string_view s, unsigned& value) {
         auto r = std::from_chars(s.data(), s.data()+s.size(), value);
         return r.ec == std::errc{} && r.ptr == s.data()+s.size();
     };
-    if (argc != 1 && !(sliced && parse(argv[2],begin) && parse(argv[3],end) && begin < end)) {
-        std::cerr << "usage: restore94 [--range begin end]\n";
+    if (argc != 1 && !emit && !(sliced && parse(argv[2],begin) && parse(argv[3],end) && begin < end)) {
+        std::cerr << "usage: restore94 [--cores | --range begin end]\n";
         return 2;
     }
     bool used = false;
@@ -79,6 +80,18 @@ int main(int argc, char** argv) {
                 for (Graph& g : cores)
                     for (Mask& x : g) std::cin >> x;
                 assert(std::cin);
+            }
+            // Preserve the exact outer input order, including direct seeds.
+            if (emit && n == 25) {
+                std::cin >> std::ws;
+                assert(parts == 0 && std::cin.eof());
+                std::cerr << "cores " << q << ' ' << c << ' ' << cores.size() << '\n';
+                for (const auto& g : cores) {
+                    for (Mask x : g) std::cout << x << ' ';
+                    std::cout << '\n';
+                }
+                std::cout.flush();
+                return std::cout ? 0 : 1;
             }
             unsigned first = 0, last = cores.size();
             if (sliced && n == 25) {
@@ -113,5 +126,5 @@ int main(int argc, char** argv) {
             }
         } else known[{n,e}].assign(all.begin(),all.end());
     }
-    assert(std::cin.eof() && used == sliced);
+    assert(!emit && std::cin.eof() && used == sliced);
 }
