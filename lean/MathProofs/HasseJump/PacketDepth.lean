@@ -65,8 +65,9 @@ theorem eval_bound {p : Prog} {x y : BTree} {n : ℕ} (h : Eval p x y n) :
     intro d hp hx
     rw [literalBudget] at hp
     rw [depth]
-    exact Nat.succ_le_succ (max_le ((il d (by omega) hx).trans (by omega))
-      ((ir d (by omega) hx).trans (by omega)))
+    apply Nat.succ_le_succ
+    exact max_le ((il d (by omega) hx).trans (Nat.add_le_add_left (Nat.le_add_right _ _) d))
+      ((ir d (by omega) hx).trans (Nat.add_le_add_left (Nat.le_add_left _ _) d))
   | @comp p q x y z m n _ _ il ir =>
     intro d hp hx
     rw [literalBudget] at hp
