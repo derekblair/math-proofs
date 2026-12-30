@@ -98,18 +98,21 @@ theorem slots_inj {xs ys : File b} (hx : Fits d w n xs) (hy : Fits d w n ys)
         exact congrArg some (record_inj e)
   · rw [List.getElem?_eq_none (hx.1.trans (Nat.le_of_not_gt hi)),List.getElem?_eq_none (hy.1.trans (Nat.le_of_not_gt hi))]
 
+private theorem embed_slots {A : Type} [Fintype A] {m : ℕ} (n : ℕ)
+    (h : Fintype.card A ≤ 2^m) :
+    Nonempty ((Fin n → A) ↪ (Fin (n * m) → Bool)) := by
+  classical
+  apply Function.Embedding.nonempty_of_card_le
+  rw [Fintype.card_fun,Fintype.card_fun,Fintype.card_fin,Fintype.card_fin,
+    Fintype.card_bool,mul_comm n,pow_mul]
+  exact Nat.pow_le_pow_left h n
+
 /-- A uniform lossless representation. The finite embedding is
 existential. Constructing it is outside the stack transfer bill. -/
 theorem packing (b d w n : ℕ) :
     ∃ pack : File b → List Bool, (∀ xs, (pack xs).length = n * rowBits b d w) ∧
       ∀ xs ys, Fits d w n xs → Fits d w n ys → pack xs = pack ys → xs = ys := by
-  classical
-  have le : Fintype.card (Fin n → Option (Record b d w)) ≤
-      Fintype.card (Fin (n * rowBits b d w) → Bool) := by
-    rw [Fintype.card_fun,Fintype.card_fun,Fintype.card_fin,Fintype.card_fin,
-      Fintype.card_bool,mul_comm n,pow_mul]
-    exact Nat.pow_le_pow_left (record_count b d w) n
-  obtain ⟨enc⟩ := Function.Embedding.nonempty_of_card_le le
+  obtain ⟨enc⟩ := embed_slots n (record_count b d w)
   exact ⟨fun xs => List.ofFn (enc (slots d w n xs)),fun _ => List.length_ofFn,
     fun _ _ hx hy e => slots_inj hx hy (enc.injective (List.ofFn_injective e))⟩
 
