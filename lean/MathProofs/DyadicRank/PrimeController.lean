@@ -93,11 +93,11 @@ theorem tick_decreases (h : tick b B ask a s = some u) : u.pos.val < s.pos.val :
 /-- Tail loop on the actual address. The termination argument is
 erased, and neither the array length nor a fuel word is needed. -/
 def runLive (b B : ℕ) (ask : Query W) (a : Array Entry) (s : Live W L k) : Live W L k :=
-  match h : tick b B ask a s with
+  match _h : tick b B ask a s with
   | none => s
   | some v => runLive b B ask a v
 termination_by s.pos.val
-decreasing_by exact tick_decreases h
+decreasing_by exact tick_decreases _h
 
 theorem runLive_stop (h : tick b B ask a s = none) : runLive b B ask a s = s := by
   rw [runLive]

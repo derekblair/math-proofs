@@ -47,7 +47,7 @@ theorem Suffix.put (h : Suffix s xs) (hp : 0 < s.top) (i : Fin m) :
     omega
   · intro j hj
     cases j with
-    | zero => simp [FreeStack.push,Array.getElem?_setIfInBounds,hi]
+    | zero => simp [FreeStack.push,hi]
     | succ j =>
       have hj' : j < xs.length := by simpa using hj
       simp only [FreeStack.push,Array.getElem?_setIfInBounds,ite_eq_left hi,

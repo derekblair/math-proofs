@@ -48,7 +48,7 @@ theorem Covers.keep (h : Covers m t) (i : ℕ) (hi : t.length ≤ i)
 theorem Covers.push (h : Covers m t) (hi : t.length < m.size) (e : Frame I (ZMod q)) :
     Covers (m.setIfInBounds t.length (encodeFrame (trim b (Words.frame e)))) (e::t) := by
   rw [Covers]
-  exact ⟨by simp [Array.getElem?_setIfInBounds,hi],h.keep _ le_rfl _⟩
+  exact ⟨by simp [hi],h.keep _ le_rfl _⟩
 
 /-- Two tag bits, space for three finite addresses and two old words. -/
 def frameBits (b a : ℕ) := 2+3*a+2*b
