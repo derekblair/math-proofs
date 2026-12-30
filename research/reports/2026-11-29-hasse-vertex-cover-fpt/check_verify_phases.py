@@ -524,6 +524,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_div_receipts.py", driver["REPORT"] / "check_probe_slices.py",
                      driver["REPORT"] / "check_probe_replay.py", driver["REPORT"] / "check_probe_resume.py",
                      driver["REPORT"] / "check_probe_checkpoint.py", driver["REPORT"] / "check_probe_lean.py",
+                     driver["REPORT"] / "check_probe_history.py",
                      driver["REPORT"] / "check_live_dispatch.py", driver["REPORT"] / "check_order_tables.py",
                      driver["REPORT"] / "check_final_order.py",
                      driver["REPORT"] / "check_final_probes.py", driver["REPORT"] / "check_final_receipts.py",

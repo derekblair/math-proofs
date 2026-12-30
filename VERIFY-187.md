@@ -11,10 +11,10 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 99](#tranche-99-on-nibbles) closed [probes 41 through 43](#probes-41-through-43),
-adding **4,717,696,281,880,026** positions. Physical coverage now totals
-**101,751,493,349,760,059** positions with **72,948 gaps**, including
-114 later sample interiors and 17 final division gaps. The [combined audit](#tranche-97-verification-totals)
+[Tranche 100](#tranche-100-on-nibbles) closed [probe 45](#probe-45),
+adding **990,145,178,719,135** positions. Physical coverage now totals
+**102,741,638,528,479,194** positions with **72,947 gaps**, including
+113 later sample interiors and 17 final division gaps. The [combined audit](#tranche-97-verification-totals)
 covers 488 freshly built modules with only the standard axioms.
 The [degree-six computation](#the-last-degree-six-job)
 proves one subtotal of 6,150,368,727 set bits. The [direct scalar count](#direct-signed-inspection-count)
@@ -420,6 +420,66 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 100 on nibbles
+
+**PARTIAL. New Lean UNVERIFIED.**
+
+### Probe 45
+
+Job 33 ran the last rewind (phase 3) of a division row in sample 11,
+with samples numbered from zero. The [scheduler](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gaps.py)
+computed the entry states of 56 slices. The [native loop](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
+shared control and read both immutable zero pages afresh. It checked
+120,867,331,368 page pairs, 560 further vector pairs and 9,119 bit
+pairs in 785.03 seconds with nine workers and exited zero. The
+**990,145,178,719,135** new positions make up the half-open interval
+$[246042746928657288549134550300225,246042746928657289539279729019360)$.
+
+The [incremental restart](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+from job 33 and the [reconstruction](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py)
+from 10,098 original interiors and 51,181 ordered runs agreed at
+both stops. The two 71,729,120-byte streams matched byte for byte.
+The [union](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+adds 13,977,948,526,831,507 positions from the two historical zero
+logs, taken at their recorded hashes. They were not rerun.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| Native rows for probe 45 | `e05cd8377b2bcd183d699a2db7fbdbee711eab73c2ff5e3b1758fdb5930722b5` |
+| Probe-only, two terms, 83,638,268,658,335,735 positions, 6,753 gaps | `2594ef6ffe1b4ede144acc0e82a8ca0719980756f46c9f1b6254938076e077f4` |
+| Probe-only, first halt, 88,763,690,001,647,687 positions, 72,948 gaps | `a12588d8b156c2c2c3b7513e92b3ed9f428b706bcba688690267e4e5f10ca896` |
+| Combined, two terms, 97,616,217,185,167,242 positions, 6,752 gaps | `90b55d8b559d56fc4086c478f3ed05b32be237c2d637fa6c5a866670a24181ca` |
+| Combined, first halt, 102,741,638,528,479,194 positions, 72,947 gaps | `e08dece95cfc344bd695c9182f4593dbeac07a3e09a0fe3e0c717d32af86ca16` |
+
+The complement through first halt contains **54,806,021,878,359,603,163,957,843,057,358,691**
+positions, including 10,011 interiors in 46,798 ordered runs. The
+946 sample gaps consist of 588 in padding, 245 between windows and
+113 later interiors. The final division retains 12 padding gaps and
+five between windows. The first outside gap is still
+$[24752891320555456,36401296292042942)$. Resume from the **probe-only**
+checkpoint at **job 34** for probe 46, the subtraction in sample 11.
+
+### Checking all published restarts
+
+The [reverse check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+reconstructed the return fields from arithmetic cuts and the final
+rewind suffixes from the factorial digits. It matched the published
+SHA-256 values of 33 sample logs and three final logs, covering
+**3,472 sample slices** across 83 probes and **224 final slices**
+across four probes. Starting from checkpoint 34 it put the retired
+sample interiors back one at a time, checking lengths, counts and
+digests at both stops of all **29** published checkpoints. Restoring
+the four final interiors then recovered the original orders of 6,787
+and 72,986 gaps, including the individual runs of each rewind.
+
+Three grouped executions agreed on all 9,800 rows (SHA-256
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`),
+all 49 call quadruples and the first halt. One used grouped advances,
+one used 2,240 saved returns from 61 probes and the third used all
+3,472 digest-matched sample predictions. The 56 fresh rows agreed
+with the grouped rows after changing their label. The predictions
+add no observations to physical coverage.
 
 ## Tranche 99 on nibbles
 
