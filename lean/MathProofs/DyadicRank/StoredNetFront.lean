@@ -20,7 +20,7 @@ theorem inspect_once (σ : PrimeTable.Screening) (B : ℕ) (o : Order (Fin n))
     intro x hx
     unfold inspections at hx
     obtain ⟨a,_,rfl⟩ := List.mem_map.mp hx
-    letI : Fact a.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos a.val a.property⟩
+    let : Fact a.val.Prime := ⟨certified σ 2 B StoredFast.odd_pos a.val a.property⟩
     exact StoredBuild.visits_root (q := a.val) o N hr hp ha
   refine (List.sum_le_length_nsmul _ _ h).trans_eq ?_
   rw [inspections,List.length_map,List.length_attach,

@@ -27,6 +27,12 @@ def shared (M L : ℕ) (P : Program n p) (l : ℕ) (u : Bank) (d : Bank × Bank 
 theorem append_fee {x c f z h : ℕ} (hv : x+c ≤ z) (hf : f ≤ h) :
     (x+f)+c ≤ z+h := by omega
 
+/-- A preparation fee changes only the second component of the result. -/
+theorem append_reply {w : Rows n p} {a : Bank} {z : Bank × ℕ} {c t f h : ℕ}
+    (hz : reply N M w j a z) (ht : z.2 + c ≤ t) (hf : f ≤ h) :
+    reply N M w j a (z.1,z.2+f) ∧ z.2+f+c ≤ t+h :=
+  ⟨hz,append_fee ht hf⟩
+
 set_option maxHeartbeats 2400000 in
 theorem shared_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
     (w : Rows n p) (hm : 1 ≤ M) (hw : ∀ i, Sieve.small M (w i)) (hi : Image l M w u)
@@ -41,10 +47,19 @@ theorem shared_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
   let b := oddBits 2 (bound n M p)
   let src := (StoredNumber.prepare (Q*C) P d.1).1
   obtain ⟨_,hs',hc⟩ := prepare_spec P (hP 3).2.2.1 (hP 3).2.2.2 d.1 hd.1
-  obtain ⟨hz,ht⟩ := deliver (ok := StoredFile.ready n p b (Q*C)) o hn w hm hw C l 0 hQ
-    (feed n p b M (Q*C) (P.code.length+1) P.k l u src) d.2 hd.2
-    (fun q hq _ => good (N := N) (P := P) (L := Q*C) w hw hi hs' q hq (hP q.val))
+  let g := feed n p b M (Q*C) (P.code.length+1) P.k l u src
+  have hg : ∀ q : PrimeTape.Entry, q.val ≤ 2^b → (16 : ZMod q.val) ≠ 0 →
+      Joint.Good (StoredFile.ready n p b (Q*C)) g (fun i => entry N w i.1 i.2)
+        (overhead l n M p b (Q*C) 0) (query l n M p b (Q*C)) q := by
+    intro q hq _
+    unfold overhead
+    rewrite [Nat.add_zero]
+    exact good (N := N) (P := P) (L := Q*C) (b := b) (src := src) w hw hi hs' q hq (hP q.val)
+  have out := deliver (N := N) (Q := Q) (j := j) (M := M)
+    (ok := StoredFile.ready n p b (Q*C)) o hn w hm hw C l 0 hQ g d.2 hd.2 hg
     r scratch hs old a ha
-  exact ⟨hz,append_fee ht hc⟩
+  obtain ⟨hz,ht⟩ := out
+  have result := append_reply hz ht hc
+  exact result
 
 end DyadicRank.StoredPhysical

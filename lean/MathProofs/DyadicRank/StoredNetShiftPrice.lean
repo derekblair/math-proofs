@@ -16,9 +16,10 @@ theorem Bound.more (hx : Bound d x) : Bound (d+1) x := by
 theorem Bound.negate (hx : Bound d x) : Bound d (negate x) := by
   intro L hl
   change x.1.k+1+1 ≤ L at hl
-  refine (hx L (by omega)).trans (Nat.mul_le_mul_right _ ?_)
-  simp only [negate,StoredPad.minus,move,List.length_append,List.length_map]
-  exact Nat.le_add_right _ _
+  have hlen : x.1.code.length ≤ (StoredPad.minus x.1).code.length := by
+    simp only [StoredPad.minus,move,List.length_append,List.length_map]
+    exact Nat.le_add_right _ _
+  exact (hx L (by omega)).trans (Nat.mul_le_mul_right _ hlen)
 
 theorem Bound.add (hx : Bound (d+1) x) (hy : Bound d y) : Bound (d+1) (add x y) := by
   intro L hl
