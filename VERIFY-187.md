@@ -3,11 +3,11 @@
 **Tranche 94 is PARTIAL.** The [bakkie resume](#bakkie-resume)
 has a fresh Lean receipt for four modules on calculated tape states.
 The full machine proof remains **UNVERIFIED**. [Sample 2](#tranche-94-sample-2-divisions)
-has two new checks, probes 9 and 10. Together they added
-2,562,710,606,009,327 distinct positions from calculated states
-with shared control. At this checkpoint 47,876,988,892,037,223
+now has all three later probes checked. Together they added
+4,717,696,281,875,550 distinct positions from calculated states
+with shared control. At this checkpoint 50,031,974,567,903,446
 positions have been checked through first halt on empty input.
-Of 72,974 remaining gaps, 139 are later sample probes.
+Of 72,973 remaining gaps, 138 are later sample probes.
 Grouped replay adds no individual observations.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
@@ -595,6 +595,28 @@ to the four modules and checked 59 theorem entries in that scope.
 These are local transfer theorems. They assume the calculated file
 at the first cut. They do not prove that the paired machine reached
 that file or that a native process executed the test.
+
+#### Probe 11
+
+Job 8 is the comparison in sample 2. The native process returned
+zero in 1,255.102 seconds on bakkie. All 56 records matched the
+Lean predictions byte for byte. The 263,059,774,880 page pairs,
+168 additional vector pairs and 6,255 bit pairs cover exactly
+2,154,985,675,866,223 positions in
+$[61510686732164322486735786719681,61510686732164324641721462585904)$.
+
+The ordered survey ran for 1,120.757 seconds and recovered both
+[tranche 90 digests](#tranche-90-first-probes-and-ordered-gap-replay).
+Removing just the previously counted intervals reproduced the
+published digests at jobs 4, 6 and 8, for both stops. Starting at
+job 8, the incremental audit left 971 sample gaps. Sample 2 now
+has only 12 padding gaps and five between windows.
+
+| Stream | SHA-256 |
+| --- | --- |
+| Probe 11 log | `6957d1b4ba7f1a7108849f2833785b92a0283ba8de601587b38f825cb03c1040` |
+| Two terms, 44,906,553,224,591,494 positions, 6,778 gaps | `7d6f447f02128cc5396a955d2d0e775dbb463003b2716f46aad920e879236c72` |
+| First halt, 50,031,974,567,903,446 positions, 72,973 gaps | `2dcc27ded9bcfbbbfc5b6889f1764cf8b03875131dcdbd2a5dbbb840b18fc23c` |
 
 ## Tranche 93 resumed sample divisions
 

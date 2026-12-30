@@ -2520,6 +2520,15 @@ class ReceiptTests(TestCase):
         with self.assertRaises(AssertionError):
             batch(logs[56:], 8, first=6)
 
+    def test_published_probe_counts(self):
+        from check_probe_resume import BASES, LATER, address
+        # Check all published checkpoints against the independent clock cuts.
+        for first, base in BASES.items():
+            added = sum(b-a for a, b, *_ in map(address, LATER[4:first]))
+            for (n, old, _), (left, count, digest) in zip(BASES[4], base, strict=True):
+                self.assertEqual((n-left, count-old), (first-4, added))
+                self.assertRegex(digest, r"^[0-9a-f]{64}$")
+
     def test_probe_lean(self):
         import check_probe_lean as lean
         files, owners, requests = lean.scope()
