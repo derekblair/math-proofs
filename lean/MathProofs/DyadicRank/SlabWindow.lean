@@ -51,7 +51,7 @@ theorem store_spec (z : Word w) (hk : k+w ≤ a.size) :
       rw [e.same i (by omega)]
       simp only [b,Array.getElem?_setIfInBounds,ite_eq_left hi]
       split_ifs <;> first | rfl | omega
-    · have here : b[k]? = some p.2 := by simp [b,Array.getElem?_setIfInBounds,hi]
+    · have here : b[k]? = some p.2 := by simp [b,hi]
       rw [r,e.same k (by omega),here]
       exact concat_split w z
 

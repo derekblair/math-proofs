@@ -71,7 +71,7 @@ theorem products_liveAt {f : WorkingOracle W} {u : Oracle} {ok : W → Prop}
   have hc0 : p.val.Coprime a.1.1.modulus := by rw [hv0]; exact hc
   have hy : (unpriced f p.val p.property a.2).1 = (z : ZMod p.val).val :=
     (congrArg Prod.fst (hf p.val p.property a.2 ha).1).trans (hu _ hp p.property)
-  letI : Fact p.val.Prime := ⟨p.property⟩
+  let : Fact p.val.Prime := ⟨p.property⟩
   change FitsProducts b k B (narrow k a.1.1.modulus).val (narrow k a.1.1.value).val
     p.val (unpriced f p.val p.property a.2).1
   rw [narrow_ok _ _ hm0,narrow_ok _ _ (hv.lt.trans hm0),hy]
