@@ -24851,4 +24851,468 @@ and implementing general compiler control also need bounds.
 The estimate is for the specified schedule. Unrestricted bit
 time from the original lists remains open.
 \endgroup
+
+\page{Reading the graph from linked rows}
+\begingroup\normalsize
+\head{Status.}
+Sections 536--546 give bounds for additional interfaces.
+The new Lean sources cited here await compilation and kernel
+replay. The two iterative producers are written arguments with
+finite tests. The unrestricted time question remains open.
+
+\head{Source contract.}
+Let $N$ have $n$ rows and $e$ occurrences before deduplication.
+In a separate bank read $n+1$ consecutive $A$-bit heads starting
+at bit zero, with $(n+1)A<2^A$. The last head gives the vertex
+order. Zero ends a chain. At every positive address on it require
+a cell of the earlier directory format, containing a vertex,
+a successor and a zero tag in $A,A,1$ bits. The given chains
+spell the indicated lists. Suffixes may be shared. The reader
+does not certify this promise on an arbitrary bank.
+
+\head{Transcription.}
+For each head advance the header cursor by $A$. Test the
+current pointer, read both fields of a nonnull cell, check the
+vertex and immediately write it at the current packet cursor.
+At null write the row stop. Use fuel $e+1$ for each graph
+row and $n+1$ for the order. Switch to the combined address
+width at the start of the order as in Section 525.
+
+Write $F(A,w)=w(2A+1)+A$ for a field transfer with its addition.
+Each header contributes a transfer, a control bit and a final
+null test with branch. Each occurrence contributes two field
+reads and two tests with branches. The extra fee is
+\[
+ X=(n+1)(F(A,A)+1+A+1)+(e+n)(2F(A,A)+2(A+1)).
+\]
+Induct down the chain. A nonnull step appends the same vertex
+as the list writer, then the induction hypothesis applies at
+the new cursor. Null appends exactly one stop. Concatenating
+the rows proves equality of the destination bank and a total
+fee of $\code{StoredInput.stamp}(n,e)+X$ in
+\code{StoredLinked.write\_spec}. Repeated visits pay again.
+The reader needs no decoded list between the two banks.
+\endgroup
+
+\page{Placing a source without sharing}
+\begingroup\normalsize
+\head{An explicit size.}
+Let $\beta(x)=\lceil\log_2(x+1)\rceil$ and set
+\[
+ \begin{aligned}
+ h&=1+(n+1)A,& H&=h+(e+n)(2A+1),\\
+ t&=2n+e+1,& A&=2(\beta(1+3t)+1).
+ \end{aligned}
+\]
+The header ends just before a reserved bit. Starting at $h$
+leaves every cell strictly above zero. The trie width estimate
+gives $H\le1+t(2A+1)<2^A$ and $n\le2^A$. Thus $H$ bits suffice,
+including when $n=0$. More generally one can use any width
+satisfying the latter two range conditions on $H$ and $n$.
+
+\head{Inductive placement.}
+Write the order first. Then process graph rows in decreasing
+index order. For one list start with the null head and process
+its vertices from the end, allocating one fresh cell and
+pointing it at the current head. The occupied prefix grows
+by $2A+1$ bits. Each cell previously reached lies below the
+new interval and keeps its contents. The head of an empty row
+is zero. Prepending the new head to the temporary vector puts
+the final vector in increasing row order with the order last.
+Write that vector at zero. Its interval ends below every cell,
+so reading it back recovers all the chains.
+
+\head{What is paid.}
+For available values and space the fee in
+\code{StoredLinked.make\_spec} is
+\[
+ Y=(e+n)\big(2F(A,A)+F(A,1)\big)+(n+1)F(A,A).
+\]
+Only the cells and header are written. The spare bit and the
+exterior can start dirty. Composing with Section 536 adds
+$X+Y$ to the list and weight packing cost, using the revised
+caller of Section 539 in \code{StoredLinked.fromLists\_spec}.
+This construction
+prices the destination writes. It still needs the original
+values in the indicated order and access to temporary heads.
+The next consumer can also start directly from shared chains.
+\endgroup
+
+\page{Returning from a collision with one word}
+\begingroup\normalsize
+\head{Interface.}
+For the tree of Section 531 put $k$ equal to the greatest
+scratch index of the whole program. Keep a single
+$\beta(k)$-bit offset $x$, initially zero. A local gate carries
+its destination and arguments. Keep each site fixed and
+replace each local scratch label $i$ by $x+i$. Send the
+result to the instruction writer. The other two events
+increment and decrement $x$. An end marker finishes the
+writer once. Two tag bits distinguish the four cases.
+
+\head{Event order.}
+A leaf supplies its own local gates in order. A sum supplies
+the left script, an increment, the right script, a decrement
+and the local instruction $0\gets 0+1$, where both numerals
+on the right denote slots. A negative supplies its child,
+writes the constant $-1$ into slot one, then multiplies
+slot zero by slot one. It makes no change of base.
+
+\head{Invariant.}
+Enter a subtree whose greatest local index is $u$ with
+$x+u\le k$. Every local label fits. For a sum the right
+child of extent $v$ satisfies $x+1+v\le k$. Thus the
+increment fits, and the decrement is applied to a positive
+word. Both operations use the same width. If $k=0$ neither
+operation occurs. The zero shift for a left child or a sign
+uses no addition for the descent.
+
+For any initial writer state, scanning a concatenation
+resumes the second scan at the first scan's final pair of
+offset and writer state. Induction on the tree therefore
+returns the entering offset and exactly the state of the
+recursive writer. This is \code{StoredPulse.scan\_script}.
+After the final stop, \code{StoredPulse.same} identifies
+the bank, cursor and writer fee with those of Section 532
+for every initial offset stack. No saved offset is needed
+in the consumer, even if the script arrives in pieces.
+Production of the events is a separate question.
+\endgroup
+
+\page{A new allowance for the signed run}
+\begingroup\normalsize
+\head{Per prime.}
+Let $g$ be the number of gates, $\lambda$ the number of
+labels and $a$ the number of binary sums in the collision
+tree. Put $w=\beta(k)$. The script before its end marker has
+$g+2a$ events. Only a sum moves the offset. Even reserving
+a scratch addition for every site, the extra charge is
+\[
+  2aw+\lambda(w+1)+2(g+2a+1).
+\]
+The first two terms fit the descent and label allowance of
+Section 532. Indeed $2a$ is at most the old descent count,
+and $a\le g$. For $g,k+1\le L$ use
+\[
+ \Delta'=2L\beta(L)+3L(\beta(L)+1)+2(3L+1).
+\]
+If $L\ge4$ then $\beta(L)\ge3$, so $6L+2<3L\beta(L)$.
+Consequently $\Delta'<\Delta$ at the same $L$.
+The comparison in \code{StoredPulse.saving} concerns the
+two uniform allowances. It excludes event production.
+
+\head{Composition.}
+Retain the assumptions of Section 533. In particular $p\ge3$,
+$M,r\ge1$, the directed lists are loopless and may repeat
+vertices, and the supplied order bounds both directed
+rational sibling ranks by $r$. Keep the packed signed weights
+of magnitude at most $M$, odd prime state, packet capacity
+and reply space. Replace $\Delta$ by $\Delta'$ in Section 533
+to obtain $\code{StoredPulse.charge}$. The per-prime feed
+identity permits this replacement before playback, including
+the empty-host branch.
+
+Starting from the linked source add $\code{StoredInput.stamp}(n,e)+X$
+once. With this augmented charge denoted by $C$, the conclusion
+of \code{StoredPulse.linked\_spec} is acceptance, the same signed
+reply at every role and vertex, preservation off the reply
+interval and
+\[
+        \tau+\code{StoredPhysical.paid}(n,p,B)\le C.
+\]
+For available values also add $Y$ and the weight packing
+charge to $C$. Both allowances retain the local wiring terms.
+\endgroup
+
+\page{Enumerating the collision calls}
+\begingroup\normalsize
+\head{Written controller.}
+At a node with $j+1$ pending roles first take its free child,
+then try mergers with the remaining roles in order $j-1$
+down to zero. Store digit $j$ for free and digit $i<j$ for
+merger $i$. A stack of $p$ digits of width $v=\beta(p)$
+suffices. Descending decreases the pending count and pushes
+the new count. At zero, replay the digits from the root and
+invoke the leaf routine. On returning from a child with $j$
+roles at its entry, read the top digit.
+\begin{itemize}
+\item After free, increment the offset and emit a zero. After
+a merger, decrement the offset and add the two slots.
+\item For a positive digit decrease it, increment the offset
+and descend into that child. At digit zero emit the negative
+of the accumulated sum, decrement the offset, add it to the
+free value, pop and return to the parent.
+\end{itemize}
+A return at the root ends the traversal. This also covers
+$p=0$ with one call. The recursion for \code{StoredPad.acc}
+puts the tail on the left of every addition. Thus its script
+starts with zero and visits the indices in reverse order.
+Induction on the pending count proves the event order above.
+
+\head{Traffic.}
+Put $I_0=0$, $I_{j+1}=1+(j+1)I_j$, $F=p!$ and $C=I_p+F-1$.
+There are $I_p$ internal nodes, $F$ leaves and $C$ child
+edges. Each edge writes a digit once and reads it once on
+return. The $2(I_p+F)$ entries and returns thus move
+$(2C+pF)v$ digit bits including leaf replay. The stack cursor
+and counts fit $\beta(pv+p+1)$ bits. Replay maintains pending
+and completed roots. Remove the head and append it to the
+completed list or replace the chosen root by their ordered
+product. At most $p-1$ products are needed for $p>0$.
+Even shifting arrays takes $O(p^2+1)$ word operations per
+leaf in $O(p+1)$ words. This excludes expanding the leaf.
+\endgroup
+
+\page{Installing a map for a field table}
+\begingroup\normalsize
+\head{A separate interface.}
+Consider one of the tables of \code{StoredNet}. Its input
+layout numbers $d$ slots, its output layout orders the rows,
+and its formulas use literals, input slots, addition and
+multiplication. The register file has $(p+2)n$ site labels
+and $k+1$ scratch labels. Set
+\[
+ a=\lceil\log_2((p+2)n+k+1)\rceil,\qquad
+ A_d=\beta(j+da).
+\]
+At bit $j$ of a dirty map bank install the register label
+supplied for slot zero, then the label for slot one and so
+on. Write every slot, even for aliases and unused inputs.
+Protect the complement of $[j,j+da)$. The case $a=0$ needs
+no map bits, even for a large number of aliases.
+
+\head{Addressing.}
+At $(n,p,k)$ let $E$ and $B$ be the encoding and decoding
+charges \code{labelFee} and \code{backFee} of \code{StoredNumber}.
+For $A=A_d$ set
+\[
+ U_d=a(A+2)+\beta(d)(2A)+A+aA .
+\]
+This is the packed port allowance. It covers $a$ data probes
+with their advances and formation of $j+ia$ at slot $i$.
+Use $\beta(d)$ for the slot calculation, independently of
+the width of its contents. By the consecutive copy identity
+the installation charge is exactly $d(U_d+E)$.
+
+\head{Lookup.}
+For every input occurrence use its layout number to read
+one word, then invert the register numbering. The copy
+invariant gives the label written at this very slot and the
+inverse law gives the original register. Thus
+\code{StoredLayer.source\_eq} recovers the whole input
+function pointwise. Each lookup, including each repeated
+lookup, costs $U_d+B$. This accounts for making and using
+the map from an ordered sequence of names. Obtaining the
+first such sequence and forming local slot numbers are
+separate operations.
+\endgroup
+
+\page{Walking a table without an expression stack}
+\begingroup\normalsize
+\head{Two endpoints.}
+Start at scratch index $s$ and let $c$ be the sum of the
+formula sizes, with one for a literal, two for a leaf and
+one plus the child sizes for a binary node. Require
+$s+c\le k+1$. Use a cursor of width $w=\beta(k+1)$.
+This includes the exclusive endpoint even at a power of two.
+
+\head{Stream.}
+For simple formulas use three-bit tags for $-1,0,1$, copy,
+up, add, multiply and end. A copy carries a slot number.
+Write a literal at the cursor. For a copy write one there
+and multiply it by the register read in Section 541. For
+a binary node visit the left child, step up, visit the
+right child and emit the operation tag. That tag steps down
+and combines the two values into the lower slot. Emit one
+more up after every row, including the last.
+
+Induction returns the entering cursor for each formula.
+The right child fits because the size includes the extra
+step. A down always has a positive operand. As each completed
+row uses at least one instruction, the next row fits with
+its own size. Thus for $o$ rows the cursor finishes at
+$s+o$. The next table begins at $s+c$, obtained by one
+addition from the size. These positions can differ even
+for a single copy.
+
+\head{Additional charge.}
+A formula of size $l$ uses at most $2l$ tags and $l$ cursor
+steps including its final up, and at most $l/2$ copies.
+All three inequalities follow by adding the child counts
+and accounting for the intervening up and operation.
+With a final end tag and the map installation, use
+\[
+ d(U_d+E)+3(2c+1)+cw+\lfloor c/2\rfloor(U_d+B)+w.
+\]
+In \code{StoredLayer.table\_spec} the resulting writer state
+agrees with draining the table followed by any supplied
+suffix. This fee is additional to the instruction writer.
+The size and the tokens are inputs to this estimate.
+\endgroup
+
+\page{One map bank through all the square products}
+\begingroup\normalsize
+\head{Joining tables.}
+A line of $r$ tables with $d$ inputs, $o$ outputs and total
+size $c$ can reuse one interval $[j,j+Da)$ for
+$D\ge\max(d,c)$. Every intermediate output count is at most
+the preceding table's size. Return the last table's base $b_0$
+as well as the allocation frontier $s+c$. The next map takes
+its $i$th entry from scratch slot $b_0+i$, using a $w$-column
+addition. The last output vector ends no later than the
+frontier. No chain of position functions is needed.
+All reads of an old input map finish before overwriting it.
+
+\head{Credit for the next map.}
+Let $T=U_D+E+B+w+6$. Include $dw$ in the single-table
+fee even for the original inputs. By monotonicity $U_d\le U_D$,
+so the result of Section 542 plus $dw$ is at most
+$(d+c+1)T$. Since $o\le c$, the accumulated fee $P$ satisfies
+\[
+                  P+oT\le(d+2c+r)T .
+\]
+For one table this follows with $r=1$. At a join the
+intermediate output term cancels exactly the next input
+term. Sizes and pass counts add. This proves the inequality
+and the common interval invariant of \code{StoredLayer.Line.seq}.
+
+\head{Rectangles.}
+For a $d$ by $z$ times $z$ by $e$ grid with $d>0$, write
+$m=\lceil\log_4 d\rceil$. The first and last tables pad and
+sum. All 48 children per square enter a common batch, so
+each recursive level adds two tables to the scalar one.
+Use $r=2m+3$, initial width $dz+ze$ and output width $de$.
+For odd prime $q\le2^b$ and $z\le S$, one sufficient capacity
+in slots is
+\[
+ D=\max\{dS+Se,\ 10\,\code{StoredFast.gridCost}(b,d,d,S,e)+de\}.
+\]
+This uses the existing grid size bound. The map estimate is
+local to this grid and has yet to enter the signed run.
+\endgroup
+
+\page{Producing the grid stream by counters}
+\begingroup\normalsize
+\head{Written construction.}
+Assume the tensor coefficients reduced to $b$-bit residues,
+including the inverse scale on the output side. Put
+$h=\lceil z/d\rceil$, $v=\lceil e/d\rceil$, $N=4^m$.
+Start with $hv$ squares of side $N$. For the padding rows
+enumerate side, block pair and two local coordinates in
+layout order. Reject local coordinates at least $d$ and
+out-of-range global coordinates by emitting zero. Otherwise
+copy the indicated input slot. Products flatten by
+$(i,j)\mapsto i\,t+j$ at second width $t$. A right summand
+adds the size of the left.
+
+\head{Sweeps.}
+At side $4u$ and batch $B$ the two input mixtures enumerate
+side, batch index $x$, branch $l$ and local row and column.
+Read the 16 terms by prefixing the two base-four block
+digits to the local coordinates. Replace $(B,4u)$ by
+$(48B,u)$. At side one emit the two copies and product
+per scalar. Reverse the updates. Each output mixture reads
+the 48 child entries at batch indices $48x+l$ and the two
+remainders modulo $u$. The two quotients select its
+coefficient row. Finally sum the $h$ blocks at the required
+column block. Iterate a flat row counter, so an empty batch
+makes no coordinate division and an empty sum emits zero.
+
+\head{Term order and space.}
+Start each sum with zero and take terms in descending order.
+For a numeral repeat the left multiplier $1+1$ and up
+$b$ times, emit zero, then close each multiplication from
+high bit to low bit, adding one at set bits. These are the
+recurrences of \code{collect} and \code{StoredDigit.numeral}.
+Count instructions while producing the tags to recover each
+size, or repeat the sweep to supply sizes in advance.
+With $W=1+b+\beta(d+z+e+c+m+1)$, a constant number of
+$O(W)$-bit counters suffices. Each dimension is a product of
+boundedly many factors of $O(W)$ bits, including $48^m$. Schoolbook
+arithmetic costs $O((c+m+1)W^2)$ bit operations on these
+registers. Coefficient supply and external access are separate.
+\endgroup
+
+\page{Checking linked reads and collision control}
+\begingroup\normalsize
+\head{Chains.}
+In \code{check\_cut\_bank\_linked.py} take every loopless list
+input on at most three vertices with at most two entries per
+row. Try every order, both with and without suffix sharing.
+In 4,156 images the 30,134 visits included 2,952 revisits.
+Another 90 images exercise long rows and sizes around powers
+of two. Separately, build 104 unshared layouts by Section 537,
+half at the stated width and half at the smallest admissible
+width. Reading the 5,998 cells from the end independently
+checks the addresses, including the gap before the cells.
+
+On the input of Section 534 the nine heads at $A=10$ reach
+42 distinct cells in 71 visits. Access costs 34,890, followed
+in the accounting by 7,120 for the packed writes. Across 17
+primes the 40 pinned answers again match the 1,848 injections
+with total $-38$.
+
+\head{Control.}
+In \code{check\_cut\_bank\_pulses.py} compare one-word
+emission against explicit renaming in 587 cases. The
+iterative producer of Section 540 then agrees with a
+recursive oracle on 661,543 events for $0\le p\le8$.
+The 46,234 leaf visits include the full ordered products
+of roles. There are 125,664 digit writes, as many return
+reads and 362,879 digit reads at the leaves.
+
+Use two further directed examples with $p=3,4$ and $n=p+2$.
+Keep repeated occurrences and include destructive local
+instructions in the padded caller. All 40,676 instructions
+agree with the reference across the two cases. At primes
+3, 17 and 101 the values, gradients and all 183 pin residues
+match enumeration. The integer totals are $-24$ and $-216$.
+These callers use a small enumerating independent program.
+The grid tests that follow isolate a different part of the
+compiler.
+\endgroup
+
+\page{Checking the field wiring and its producer}
+\begingroup\normalsize
+\head{Consumption.}
+Compare the packed map and moving cursor with recursive
+emission in \code{check\_cut\_bank\_layers.py}. Thirty
+boundary cases, five grids and four moment products give
+95 tables and 408,109 identical instructions, with identical
+table ends. Direct multiplication checks 35 dual outputs
+of grids and 12 dual moment outputs. The boundary cases
+include 64 aliases, a zero-width label and a cursor that
+reaches the exclusive endpoint.
+
+Reuse one dirty interval per grid at the larger of the
+input count and grid size. In the five grids, 996 connections
+use 16,416 adder columns. In the eight grids inside the
+moment products, 1,170 connections use 19,737. Check the
+credit inequality of Section 543 at all 53 table ends.
+The charges plus final credits in the two groups are
+\[
+ \begin{aligned}
+ 12{,}892{,}746+46{,}099&\le624{,}307{,}155,\\
+ 13{,}953{,}048+74{,}764&\le665{,}703{,}388.
+ \end{aligned}
+\]
+These comparisons omit the surrounding shore and dot tables.
+
+\head{Production.}
+In \code{check\_cut\_bank\_grid.py} compare the iterative
+producer against formulas on nine grids including four
+empty batches. All 3,405,068 tags and their local operands
+agree across 47 tables. At $d=5,z=e=1,q=3$ two nonempty
+rank-48 levels give seven passes and 2,073,370 instructions.
+The stream occupies 10,318,234 bits at three bits per tag
+plus a fixed width per table for copy operands.
+
+\head{Scope.}
+A complete cost still needs original value access, list and
+set operations, live temporaries, coefficient supply, maps
+between other components, physical allocation and the rest
+of compiler control. In particular the separate field pass
+must be composed with the signed producer. Unrestricted bit
+time remains open.
+\endgroup
 \end{document}
