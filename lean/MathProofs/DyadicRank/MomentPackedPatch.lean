@@ -49,6 +49,6 @@ theorem splice_spec (i j : Fin n) (ha : stop k n ≤ a.size) :
   obtain ⟨e,r,c⟩ := follow_spec (s.head j) j (s.size i).val (s.head i) ha
   obtain ⟨f,t⟩ := finish_spec i j (s.head i) v (ha.trans_eq e.size.symm)
   refine ⟨e.trans f,?_,congrArg (8*bits n+·) c,rfl⟩
-  exact t.trans (by rw [r] <;> rfl)
+  exact t.trans (by rw [r]; rfl)
 
 end DyadicRank.MomentPacked

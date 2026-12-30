@@ -34,7 +34,11 @@ theorem meterClaim_accept (N : Input n) (p : ℕ) (ha : (claim m k a N p).1 ≠ 
     meterClaim m k a N p = (claim m k a N p,editProbes n m) := by
   have hi : (fetch (cursorWidth m) (topAt n m k) a).1.val < m := by
     by_contra hn
-    exact ha (by simp only [claim,nextId,top,load,ite_eq_right hn])
+    apply ha
+    have hstop : nextId m (idsAt n m k) (top n m k a) a = none := by
+      unfold nextId
+      exact ite_eq_right hn
+    simp only [claim,hstop]
   cases hu : (indexCode m).read (fetch (cursorWidth m)
       (idsAt n m k+(fetch (cursorWidth m) (topAt n m k) a).1.val*cursorWidth m) a).1 with
   | none => exact (ha (by simp only [claim,nextId,top,load,ite_eq_left hi,hu])).elim

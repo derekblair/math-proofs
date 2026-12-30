@@ -27,7 +27,10 @@ theorem reader_eq (a : Pool m c) (i w : ℕ) :
     a.reader i w = (a.read i w,if i < m then
       (if 0 < w ∧ a.len i = w then readCost c i w else cursorWidth c) else 0) := by
   simp only [Pool.reader,Pool.read,readCost,Pool.len,Slab.load,tally_eq,fetch_probes]
-  split_ifs <;> first | rfl | omega
+  by_cases hi : i < m
+  · simp only [hi, ↓reduceIte, true_and]
+    split <;> rfl
+  · simp [hi]
 
 def Pool.retire (a : Pool m c) (i : ℕ) : (Bool × Pool m c) × ℕ :=
   let d := cursorWidth c

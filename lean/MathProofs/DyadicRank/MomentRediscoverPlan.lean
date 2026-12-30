@@ -27,7 +27,8 @@ def prefer (N G : Input n) (v : ℕ) :=
 theorem prefer_iff (o : Order (Fin n)) (N G : Input n) (p : ℕ) :
     prefer N G (score o G p) = true ↔
       (panel G).volume ≤ min (MomentFusion.plan N).volume (jobs o G p) := by
-  rw [prefer,decide_eq_true_eq,volume,MomentFusion.volume,MomentFusion.score_eq] <;> rfl
+  rw [prefer,decide_eq_true_eq,volume,MomentFusion.volume,MomentFusion.score_eq]
+  rfl
 
 def units (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :=
   let G := reduced N M w
@@ -39,7 +40,7 @@ theorem units_le (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
 
 theorem base (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
     n+1 ≤ units o N M w ∧ Arena.entries N ≤ units o N M w := by
-  unfold units
-  omega
+  exact ⟨(Nat.le_add_right _ (Arena.entries N)).trans (Nat.le_add_right _ _),
+    (Nat.le_add_left _ (n+1)).trans (Nat.le_add_right _ _)⟩
 
 end DyadicRank.MomentRediscover

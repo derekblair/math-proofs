@@ -20,7 +20,7 @@ theorem zero_load (w k z : ℕ) (h : k+w ≤ z) :
   | succ w ih =>
     let a := Array.replicate z (narrow 1 0)
     have he : a[k]? = some (narrow 1 0) := by
-      simp [a,Array.getElem?_replicate,show k < z by omega]
+      simp [a,show k < z by omega]
     have hr : (Slab.load w (k+1) a).val = 0 := ih (k+1) (by omega)
     change (concatWord (Slab.load w (k+1) a) (a[k]?.getD (narrow 1 0))).val = 0
     rw [he,Option.getD_some,concatWord,hr,mul_zero,add_zero]

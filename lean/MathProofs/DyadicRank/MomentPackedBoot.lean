@@ -31,9 +31,9 @@ theorem start_spec (ha : stop k n ≤ a.size) :
   obtain ⟨eb,rb,cb⟩ := seed_spec (k := k) (a := a) (selfCode (n := n))
     (show heads k n ≤ a.size by omega)
   obtain ⟨ec,rc,cc⟩ := seed_spec (k := heads k n) (selfCode (n := n))
-    ((hl.trans (hs.trans (ht.trans ha))).trans_eq eb.size.symm)
+    ((hs.trans (ht.trans ha)).trans_eq eb.size.symm)
   obtain ⟨ed,rd,cd⟩ := seed_spec (k := links k n) (nullCode (n := n))
-    ((hs.trans (ht.trans ha)).trans_eq (ec.size.trans eb.size).symm)
+    ((ht.trans ha).trans_eq (ec.size.trans eb.size).symm)
   obtain ⟨ee,re,ce⟩ := seed_spec (k := sizes k n) (oneCode (n := n))
     (ha.trans_eq (ed.size.trans (ec.size.trans eb.size)).symm)
   refine ⟨(eb.widen le_rfl (hl.trans (hs.trans ht))).trans
@@ -45,7 +45,13 @@ theorem start_spec (ha : stop k n ≤ a.size) :
       keep (n := n) (w := bits n) (k := heads k n) ed (Or.inl le_rfl),
       keep (n := n) (w := bits n) (k := k) ed (Or.inl hl),rc,
       keep (n := n) (w := bits n) (k := k) ec (Or.inl le_rfl),rb]
-    simp only [tagged,linked,selfCode,nullCode,pointer_address,Option.getD_some,boot,oneCode] <;> rfl
+    have tag : tagged (selfCode (n := n)) = id :=
+      funext fun i => congrArg (fun p : MomentLink.Ptr n => p.getD i) (pointer_address (some i))
+    have head : linked (selfCode (n := n)) = some := funext fun i => pointer_address (some i)
+    have link : linked (nullCode (n := n)) = fun _ => none :=
+      funext fun _ => pointer_address (n := n) none
+    rw [tag,head,link]
+    rfl
   · simp only [start,cb,cc,cd,ce]
     ring
 
