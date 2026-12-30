@@ -1,7 +1,10 @@
 """Check the byte and high-bit bounds independently on small intervals."""
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 from unittest import TestCase, main
 
-from check_edge_bounds import check_amounts, extrema, ranges
+from check_edge_bounds import HERE, check_amounts, check_clocks, extrema, ranges
 
 
 class BoundsTests(TestCase):
@@ -27,6 +30,18 @@ class BoundsTests(TestCase):
         for p, cuts in [((10, -4, 1), [2, 4]), ((2, 1), [3, 2]), ((0, 1), [0, 1])]:
             with self.assertRaises(AssertionError):
                 list(ranges(p, cuts))
+
+    def test_shared_clock_error(self):
+        saved = json.loads((HERE / "clock-predictions.json").read_text())["one_edge"]
+        bases = {row["n"]: {k: int(row[k])-189863551316776 for k in ("grid", "paired", "adaptive")}
+                 for row in saved}
+        endpoints = 155590607294783, 224422060904290
+        with redirect_stdout(StringIO()):
+            check_clocks(saved, bases, *endpoints)
+            for name in ("paired", "adaptive"):
+                saved[1][name] = str(int(saved[1][name])+10**16)
+            with self.assertRaises(AssertionError):
+                check_clocks(saved, bases, *endpoints)
 
     def test_corrupted_amounts(self):
         limits = {"a": [(1, 4, 7), (2, 8, 10)]}

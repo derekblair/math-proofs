@@ -1,14 +1,21 @@
 """Bound every positive slice before reading any certificate amounts.
 
 Compute the low byte on one period. Bound the remaining bits by the
-extreme popcounts on an integer interval. No Lean or controller runs.
+extreme popcounts on an integer interval. Reconstruct the remaining
+charges before reading saved times. No Lean or full controller run.
 """
 from collections import Counter
+from contextlib import redirect_stdout
+from io import StringIO
 from itertools import accumulate
 import json
 
 from check_edge_certificates import COUNT, bounds, ordered, read
+from check_edge_inspections import batches as visits
 from check_edge_tails import HERE, N, batches
+from check_grid_growth import fixed, signs
+from check_grid_setup import dimensions
+from check_successor_clock import grid, interval
 from check_interpolation import at
 
 
@@ -62,6 +69,43 @@ def check_amounts(limits, amounts):
             assert lo <= amount <= hi, (job, i, lo, amount, hi)
 
 
+def baselines(charges):
+    """Price every term except the common inspections on 2 through 60,555,268."""
+    result = {}
+    for n in range(3, 7):
+        _, _, width, size = dimensions(2, n)
+        extension = (width-320)*signs(2).negatives(size)
+        # Point one, then zero through three points beyond the common tail.
+        outside = charges[4]+sum(charges[5:n+2])
+        grid_base = fixed(2, n)+extension+outside
+        # Subtract the grid interval at both endpoints, leaving the same
+        # charge for setup, arithmetic, reconstruction and controller work.
+        with redirect_stdout(StringIO()):
+            left, right, _, _ = interval(n)
+        start, stop = grid(n)
+        assert left-start == right-stop
+        paired = grid_base+left-start
+        result[n] = {"grid": grid_base, "paired": paired, "adaptive": paired+11}
+    return result
+
+
+def check_clocks(saved, bases, lo, hi):
+    assert [row["n"] for row in saved] == [3, 4, 5, 6]
+    for row in saved:
+        n = row["n"]
+        for name, base in bases[n].items():
+            predicted = int(row[name])
+            assert base+189863551316776 == predicted
+            if name == "grid":
+                continue
+            d = 0
+            while (base+lo)//10**d != (base+hi)//10**d:
+                d += 1
+            assert (base+lo)//10**d == predicted//10**d
+            assert d == {3: 15, 4: 14, 5: 15, 6: 16}[n]
+            print(n, name, len(str(predicted))-d, "of", len(str(predicted)), "digits")
+
+
 def check():
     rows = ordered()
     weights = Counter(job for row in rows for job in row)
@@ -74,25 +118,17 @@ def check():
     assert singles*N-prefix == sum((hi-lo+1)*m for (_, lo, hi), m in weights.items())
     assert 0 < byte <= minimum <= maximum < fields
     # Affine charge plus the cancelling pairs and short exceptional prefixes.
-    fixed = 2961841881949 + pairs*322*N - valuations + charges
-    assert fixed == 152584961755931
-    lo, hi = fixed+minimum, fixed+maximum
+    totals = list(map(sum, zip(*visits(), strict=True)))
+    affine = totals[9]
+    common = affine + pairs*322*N - valuations + charges
+    assert common == 152584961755931
+    lo, hi = common+minimum, common+maximum
     print("Low byte", byte, "positive bounds", minimum, maximum)
     print("Inspection bounds", lo, hi, flush=True)
 
+    bases = baselines(totals)
     saved = json.loads((HERE / "clock-predictions.json").read_text())["one_edge"]
-    for n, row in enumerate(saved, 3):
-        assert row["n"] == n and int(row["adaptive"]) == int(row["paired"])+11
-        for name in ("paired", "adaptive"):
-            predicted = int(row[name])
-            base = predicted-189863551316776
-            d = 0
-            while (base+lo)//10**d != (base+hi)//10**d:
-                d += 1
-            assert (base+lo)//10**d == predicted//10**d
-            assert d == {3: 15, 4: 14, 5: 15, 6: 16}[n]
-            print(n, name, len(str(predicted))-d, "of", len(str(predicted)), "digits")
-    assert len(saved) == 4
+    check_clocks(saved, bases, lo, hi)
     check_amounts(limits, read(rows))
     print("Matched", len(weights)*COUNT, "distinct slice intervals,", weights.total()*COUNT,
           "with multiplicity.")
