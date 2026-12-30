@@ -11,18 +11,21 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Native checks](#tranche-96-native-probes) added 9,435,392,563,756,344
-positions. The cumulative count is **73,620,455,977,290,025** with **72,958
-gaps**. These include 123 later sample interiors and 17 gaps
-in the final division. Probe 33 is next.
+[Tranche 97](#tranche-97-on-bakkie) closed the first gap outside
+division and probes 33, 34 and 35, adding **18,695,644,808,710,495** positions.
+The union covers **92,316,100,786,000,520** with **72,954 gaps**. These
+include 120 later sample interiors and 17 gaps in the final division.
+Probe 37 is next. The [combined audit](#combined-scope-on-bakkie)
+covers 469 modules. The [degree-six computation](#the-last-degree-six-job)
+proves one subtotal of 6,150,368,727 set bits.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 96. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
+`sorryAx`. This receipt precedes tranches 89 through 97. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
-and [rebuilt twice](#tranche-96-manuscript) on bakkie. Earlier status statements concern
+and [rebuilt twice](#tranche-97-manuscript) on bakkie. Earlier status statements concern
 their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -739,6 +742,56 @@ two stops.
 | --- | --- |
 | Two terms, 85,035,693,766,821,199 positions, 6,760 gaps | `b7ba52c5584c3f194fd835300d68d1b4892f783d8cb71f9c64d9e2c579dc4611` |
 | First halt, 90,161,115,110,133,151 positions, 72,955 gaps | `d791c73237fa7312a192a677e36ea1475df0c40ced17f9da4f47c1774cc0f4b1` |
+
+### Probe 35 and the combined restart
+
+Job 26 completed the three later interiors of sample 8. Its 56 slices
+returned code 0 in 762.753 seconds with eight workers. They checked
+263,059,774,880 page pairs, 168 more vector pairs and 7,401 bit pairs,
+adding 2,154,985,675,867,369 positions in
+$[191768611576747592648429031600065,191768611576747594803414707467434)$.
+All 168 new native division rows in tranche 97 agreed with the compiled
+predictions and the grouped replay after substituting the record label.
+Together they add 4,717,696,281,878,988 distinct positions before the
+outside gap is included.
+
+The updates from job 24 and job 26 and the independent reconstruction
+from the original intervals matched byte for byte. The 953 sample
+gaps contain 588 padding gaps, 245 between windows and 120 later probe
+interiors. The final division still contains 12 padding gaps and five
+between windows. The native pair and continuation logs and their
+historical reconstruction gave identical combined results.
+
+| Job 27 evidence | SHA-256 |
+| --- | --- |
+| Native probe 35 rows | `3ab014c47e46ab71ce162b54982b6b5dd6bcab9b74c5dae073b8155690410d2f` |
+| Probe-only two terms, 73,212,730,915,857,061 positions, 6,760 gaps | `5e46a8773b14a0697cc7d69fe0e58cfc2ddae09b19c75321aae7f3d20efad396` |
+| Probe-only first halt, 78,338,152,259,169,013 positions, 72,955 gaps | `0fcc30df42677a50ed8561bc9286d8ad480e959d64da7d7391427929a0c3f225` |
+| Combined two terms, 87,190,679,442,688,568 positions, 6,759 gaps | `377120635303f03566d3d51f1dd044d364914834e80716b182df46f7b5b0e9ec` |
+| Combined first halt, 92,316,100,786,000,520 positions, 72,954 gaps | `1c605751d5e1437185316a23ba345edade7c440562b4b23277579d195b26f60c` |
+
+To reproduce the last division run use `--first 26 --end 27 --jobs 8`.
+Resume at probe 37 with `--first 27 --end 28` and the probe-only
+stream `inc27`. Use the [historical union](#closing-the-first-outside-gap)
+once after the probe update for cumulative coverage. No grouped row
+is counted as an individually checked position.
+
+### Tranche 97 manuscript
+
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) report the initial
+word proofs, physical coverage through job 27 with both words and
+restores, and the one-edge subtotal. The complete bit sum remains open.
+Two clean private builds with cached Tectonic 0.17.0, `--only-cached
+--untrusted` and `SOURCE_DATE_EPOCH=1797292800` gave identical four-page
+PDFs. All 14 fonts were embedded. The extracted figures and the rendered
+last page were checked. Fontconfig warned about host family rules.
+TeX reported no errors or layout warnings.
+
+| File | SHA-256 |
+| --- | --- |
+| TeX | `f0efb5b749731ec7e18a18495538cbdd4b9c468e120aee6d9f058dbf31541e06` |
+| PDF | `1437cc00c48bb015f84ba659dcd4c7e9b6059d185b877bd16896a942f3ae7ff1` |
 
 ## Tranche 96 empty paired execution
 

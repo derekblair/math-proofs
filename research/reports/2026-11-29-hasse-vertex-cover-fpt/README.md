@@ -221,10 +221,13 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **73,620,455,977,290,025** distinct positions on empty input.
-The 72,958 [remaining gaps](#individual-coverage-through-probe-31) include
-123 later sample interiors. Grouped replay preserves their action
-order without adding observations. The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
+Native checks cover **92,316,100,786,000,520** distinct positions on empty input.
+The **72,954** [remaining gaps](#individual-coverage-in-tranche-97)
+include 120 later sample interiors and 17 gaps in the final division.
+The [new audit](../../../VERIFY-187.md#combined-scope-on-bakkie)
+covers 469 modules, including the [degree-six subtotal](#the-degree-six-job-in-batch-252)
+and the [initial zero words](#the-first-gap-outside-division).
+The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
@@ -3418,6 +3421,26 @@ and shared control. The [boundary interpreter](check_zero_finish.py)
 executes the empty tests and the drop. The [union check](check_zero_union.py)
 uses both ordered indices, leaves the probe restart intact and counts
 only the intervals covered by its input logs.
+
+### Individual coverage in tranche 97
+
+Probes 33, 34 and 35 added **4,717,696,281,878,988** positions in sample 8.
+The first gap outside division contributed **13,977,948,526,831,507**
+more. The two sets are disjoint. The [combined log check](check_zero_union.py)
+preserves earlier windows and removes the first gap at both stopping points.
+
+| Stop | Distinct positions | Gaps |
+| --- | ---: | ---: |
+| Two terms | 87,190,679,442,688,568 | 6,759 |
+| First halt | 92,316,100,786,000,520 | 72,954 |
+
+The 953 sample gaps are 588 padding intervals, 245 between windows
+and 120 later probe interiors. The final division still has 17 gaps.
+A continuous physical run through halt remains open. To continue
+the sample jobs use [restart 27](check_probe_resume.py) at probe 37.
+The [verification record](../../../VERIFY-187.md#closing-the-first-outside-gap)
+explains how to combine the unchanged probe stream with the outside
+run without counting its observations twice.
 
 ## Near-optimal jump score histograms
 
