@@ -7913,8 +7913,7 @@ on empty indices. Put
  D_*=\max_i D_i,\qquad L=\min(n,2D_*),\qquad
  B=\max\bigl(\{2\}\cup\{M(r_i,k_i):0\le i<n\}\bigr).
 \]
-Take an empty maximum of counts to be zero. Lean names below
-are relative to \lean{HasseJump.Clique.Search.Parts}.
+Empty maxima of counts are zero. We use \lean{HasseJump.Clique.Search.Parts}.
 
 \begin{theorem}[component expressions, unverified]\label{thm:assembly-search}
 From the order alone one can find the least palette size
@@ -9958,7 +9957,7 @@ outputs and for the directed feedback vertex number.
 \end{theorem}
 
 \begin{proof}
-\paragraph{Input convention.}
+\textbf{Input convention.}
 The reduction reads the first three positions in each row of a
 list of lists. A missing entry is $(0,2)$. Illegal signs and
 out-of-range variables evaluate to false. This defines a total
