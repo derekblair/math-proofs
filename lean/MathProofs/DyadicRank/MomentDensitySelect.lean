@@ -33,7 +33,7 @@ theorem agrees (N : Input n) (cost : Colour n → ℕ) {k : ℕ} (hk : k ≤ bit
   induction k with
   | zero => rfl
   | succ k ih =>
-    rw [best,best,ih (by omega),choices_eq N (by omega : k ≤ bits n)] <;> rfl
+    rw [best,best,ih (by omega),choices_eq N (by omega : k ≤ bits n)]; rfl
 
 def winner (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :=
   best (MomentTrial.charge o N M w) (slate N) (bits n+1)

@@ -37,7 +37,7 @@ theorem peek_list (i : ℕ) (s : Strip) :
     | succ i =>
       obtain ⟨he,hc⟩ := ih i
       simp only [peek,he,hc,List.getElem?_cons_succ,List.length_cons]
-      exact ⟨rfl,by omega⟩
+      exact ⟨trivial,by omega⟩
 
 theorem poke_list (x : Word 1) (i : ℕ) (s : Strip) :
     (poke x i s).1 = s.set i x ∧

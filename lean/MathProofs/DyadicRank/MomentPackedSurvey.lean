@@ -27,7 +27,7 @@ theorem read_room (o : Order (Fin n)) (N : Input n) (hn : ∀ x, x ∉ N x)
   have he : Arena.entries N ≤ base N := Nat.le_add_left _ _
   have hmoves := moves_le o (reduced N M w) p _ hb (ht.trans hs)
   have hf := (Nat.le_add_right _ _).trans (MomentFusion.setup_bound o N hw hb he)
-  dsimp only [read]
+  dsimp only [MomentScout.read]
   rw [hg,hv,survey,rate,Nat.mul_add,Nat.mul_add]
   exact ⟨minimum_eq o N M w,⟨hk.size,fun j hj => hk.tail j (ht.trans hj)⟩,
     Nat.add_le_add (Nat.add_le_add (front_le N M w) hmoves) hf⟩

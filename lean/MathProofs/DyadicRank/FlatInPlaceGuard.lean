@@ -40,7 +40,7 @@ theorem Valid.attempt_eq (h : Valid v t) (op : Op) (ho : positive [op]) :
     have hw := ho.1
     by_cases hs : stop 0 (survey v w).slots (survey v w).bits ≤ v.data.size
     · simp only [attempt,ite_eq_left (And.intro hw hs)]
-      exact ⟨iff_of_true rfl hs,fun _ => ⟨rfl,rfl⟩⟩
+      exact ⟨iff_of_true trivial hs,fun _ => ⟨rfl,rfl⟩⟩
     · rw [rejected v x (fun he => hs he.2)]
       exact ⟨iff_of_false (fun he => by cases he) hs,fun he => by cases he⟩
 

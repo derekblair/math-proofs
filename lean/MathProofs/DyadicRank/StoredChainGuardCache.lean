@@ -33,8 +33,8 @@ theorem census_hit (N : Input n) (xs : List (Fin n)) (x : Fin n) (hx : x ∈ xs)
     rw [lookupDegree,census,Route.fetch_write]
     split
     next e =>
-      rw [e,tally_eq _ h,keys_length]
-      <;> rfl
+      rewrite [e,tally_eq _ h,keys_length]
+      rfl
     next e => exact ih ((List.mem_cons.mp hx).resolve_left e)
 
 theorem census_eq (N : Input n) :

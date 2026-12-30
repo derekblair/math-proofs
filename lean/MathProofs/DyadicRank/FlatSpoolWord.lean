@@ -41,7 +41,7 @@ theorem getWord_spec (w i : ℕ) (b : Bank) :
     obtain ⟨he,hc⟩ := ih (i+1)
     obtain ⟨hy,hp⟩ := peek_spec i b
     simp only [getWord,Slab.fetch,he,hy]
-    exact ⟨rfl,add_cost hc (hp.trans_eq (Nat.mul_one _).symm)⟩
+    exact ⟨trivial,add_cost hc (hp.trans_eq (Nat.mul_one _).symm)⟩
 
 theorem setWord_spec (w i : ℕ) (x : Word w) (b : Bank) :
     Same b (setWord w i x b.toList) (Slab.put w i x b) := by

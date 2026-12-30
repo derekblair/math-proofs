@@ -33,9 +33,9 @@ theorem placeWord_spec {w : ℕ} (m c : ℕ) (b : Bank) (x : Word w) :
     unfold i z at he
     simp only [ite_eq_left he]
     rw [hp]
-    exact ⟨rfl,hr,hs,add_cost (add_cost (add_cost ha hb) hc) hd⟩
+    exact ⟨trivial,hr,hs,add_cost (add_cost (add_cost ha hb) hc) hd⟩
   · unfold i z at he
     simp only [ite_eq_right he]
-    exact ⟨rfl,rfl,rfl,add_cost ha hb⟩
+    exact ⟨trivial,rfl,rfl,add_cost ha hb⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

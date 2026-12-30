@@ -42,6 +42,7 @@ theorem Valid.attempt_bound (h : Valid v t) (op : Op) (ho : positive [op]) :
   | drop => exact (he rfl).elim
   | put w x =>
     obtain ⟨m,c,b⟩ := v
+    change ∃ a : Pool m c, Image 0 a b ∧ Matches a t at h
     obtain ⟨a,f,g⟩ := h
     have hl := scan_le a
     have hs := f.space

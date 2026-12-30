@@ -49,7 +49,7 @@ theorem span_le (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
 theorem units_eq (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
     units o N M w = if both N (pick o N M w) then MomentPeel.splitCost o N M w (pick o N M w)
       else MomentFive.units o N M w := by
-  rw [units,winner,MomentTrial.actual,MomentTrial.charge_eq] <;> rfl
+  rw [units,winner,MomentTrial.actual,MomentTrial.charge_eq]; rfl
 
 theorem no_loss (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
     units o N M w ≤ MomentFive.units o N M w := by

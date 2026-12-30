@@ -64,7 +64,7 @@ theorem prepare_spec (N : Input n) (ha : limit k n ≤ a.size) :
   rw [u] at v
   rw [h] at t
   have ht (i : Fin n) : MomentScatter.total (MomentLink.name N) (batches N) i = tickets N i := by
-    rw [MomentDensity.batches_eq] <;> rfl
+    rw [MomentDensity.batches_eq]; rfl
   refine ⟨(e.widen le_rfl (fitsScan k n)).trans
     ((f.widen hh hl).trans (g.widen (hh.trans hr) le_rfl)),
     ⟨(name_keep g hr).trans h,?_,?_⟩,?_⟩

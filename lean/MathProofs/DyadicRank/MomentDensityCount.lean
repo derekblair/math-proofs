@@ -24,6 +24,7 @@ theorem group (N : Input n) (u : Colour n) (v : Fin n → ℕ) :
   by_cases h : u i = false
   · rw [ite_eq_left h]
     refine sum_congr rfl fun x hx => ?_
+    change (if u (name N x) = false then v x else 0) = v x
     rw [(mem_filter.mp hx).2,ite_eq_left h]
   · rw [ite_eq_right h]
     refine sum_eq_zero fun x hx => ?_
@@ -36,8 +37,9 @@ theorem spent (N : Input n) (d : ℕ) :
     refine sum_congr rfl fun x _ => ?_
     by_cases h : f x = false <;> simp [degree,part,h]
   have ht : MomentFive.records (part N f false) ≤
-      ∑ x, if f x = false then batchSize N x else 0 :=
-    sum_le_sum fun x _ => MomentDuo.batch_le (closed N d) false x
+      ∑ x, if f x = false then batchSize N x else 0 := by
+    change (∑ x, batchSize (part N f false) x) ≤ _
+    exact sum_le_sum fun x _ => MomentDuo.batch_le (closed N d) false x
   refine ht.trans ?_
   rw [ha]
   unfold f side

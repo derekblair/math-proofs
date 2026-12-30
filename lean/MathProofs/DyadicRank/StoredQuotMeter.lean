@@ -42,7 +42,7 @@ theorem meter_eq (b c : Panel n) (hb : ∀ i, (keys b i).length < 2^w)
       (by omega) (by omega) (by decide)
     simp only [meter,tally_eq _ (hb a),tally_eq _ (hc a),hp,ih (by omega),hu,
       Nat.add_zero,he,volume,List.map_cons,List.sum_cons,List.length_cons,columns,
-      Prod.mk.injEq,eq_self_iff_true,true_and]
-    <;> ring
+      Prod.mk.injEq,true_and]
+    ring
 
 end DyadicRank.StoredQuot

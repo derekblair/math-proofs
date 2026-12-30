@@ -25,7 +25,7 @@ def prefer (N G : Input n) (v : ℕ) :=
 theorem prefer_iff (o : Order (Fin n)) (N G : Input n) (p : ℕ) :
     prefer N G (score o G p) = true ↔ records N ≤ previous o N G p := by
   rw [prefer,decide_eq_true_eq,MomentTicket.meter_eq,MomentFusion.score_eq,
-    records,previous,MomentRediscover.volume,MomentFusion.volume] <;> rfl
+    records,previous,MomentRediscover.volume,MomentFusion.volume]; rfl
 
 def choose (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :=
   let G := reduced N M w
@@ -65,6 +65,6 @@ theorem selected (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
 theorem fallback (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p)
     (h : ¬ choose o N M w = true) : units o N M w = MomentRediscover.units o N M w := by
   have he := le_of_not_ge (mt (prefer_iff o N (reduced N M w) p).mpr h)
-  rw [units,min_eq_right he] <;> rfl
+  rw [units,min_eq_right he]; rfl
 
 end DyadicRank.MomentFive

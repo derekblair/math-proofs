@@ -74,7 +74,7 @@ theorem fits (n : ℕ) (hm : 1 ≤ M) (hp : 3 ≤ p) :
     have hx := Nat.mul_le_mul_right (2*(bits n-1)+1) hk
     omega
   · have hb : bits n ≤ 1 := Batch.bits_le (by rw [pow_one]; omega)
-    have hd : digits n = 0 := by unfold digits; rw [show n-1 = 0 by omega,Nat.mul_zero,Nat.mul_zero]; decide
+    have hd : digits n = 0 := by unfold digits; rw [show n-1 = 0 by omega,Nat.mul_zero]; decide
     have hl := MomentLink.fields_fit n p hm
     have hv := Nat.mul_le_mul_right (outputBits n M p+1) hk
     rw [hd,Nat.mul_zero]

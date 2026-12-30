@@ -31,6 +31,7 @@ theorem commitWord_spec {w F : ℕ} (m c j d live : ℕ) (b : Bank) (x : Word w)
     hc.trans (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 3 hz) _)
       (Nat.mul_le_mul_right _ (by unfold price; omega)))
   have hu := at_price hp (hs.trans hl)
+  dsimp only at hu
   dsimp only [commitWord,write]
   rw [he]
   refine ⟨hi,hr,?_⟩

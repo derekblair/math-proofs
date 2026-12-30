@@ -28,6 +28,7 @@ theorem Valid.edit_spec (h : Valid v t) (op : Op) (ho : positive [op]) :
       Extent (span u) v.data u.data ∧ r.2.1 ≤ rate u.slots u.bits ∧
       r.2.2 = span u-v.data.size := by
   obtain ⟨m,c,b⟩ := v
+  change ∃ a : Pool m c, Image 0 a b ∧ Matches a t at h
   obtain ⟨a,f,g⟩ := h
   cases op with
   | drop i =>
@@ -36,12 +37,12 @@ theorem Valid.edit_spec (h : Valid v t) (op : Op) (ho : positive [op]) :
     have hk : Extent (stop 0 m c) b (retire 0 m c b i).1.2 :=
       ⟨e.frame.size.trans (max_eq_left f.space).symm,fun j hj _ => e.frame.same j (Or.inr hj)⟩
     simp only [edit,Online.wanted,need,Nat.max_zero]
-    exact ⟨rfl,⟨_,e.image,g.drop i⟩,rfl,rfl,hk,hl.trans (Nat.le_add_left _ _),
+    exact ⟨trivial,⟨_,e.image,g.drop i⟩,trivial,trivial,hk,hl.trans (Nat.le_add_left _ _),
       (Nat.sub_eq_zero_of_le f.space).symm⟩
   | put w x =>
     have hm := le_max_left m (t.gap+1)
     have hc := le_max_left c (t.used+w)
-    obtain ⟨hi,hp,hk,q,e,l,_⟩ := write_spec f g hm hc (le_max_right _ _) (le_max_right _ _) ho.1 x
+    obtain ⟨hi,hp,hk,q,e,l,_⟩ := write_spec f g hm hc (Nat.lt_of_succ_le (le_max_right _ _)) (le_max_right _ _) ho.1 x
     have hs : a.scanCost ≤ 2*stop 0 m c := (scan_le a).trans (by unfold stop base; omega)
     have hz := Online.span_mono hm hc
     simp only [edit,issue,Online.wanted,survey_eq f g,need,Nat.max_zero]

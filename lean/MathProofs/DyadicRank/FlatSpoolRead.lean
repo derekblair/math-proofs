@@ -28,10 +28,10 @@ theorem lookup_spec (m c : ℕ) (b : Bank) (i w : ℕ) :
     · obtain ⟨hp,hb⟩ := total_spec c b i
       obtain ⟨he,hc⟩ := getWord_spec w (base 0 m c+(tally 0 c b i).1) b
       simp only [lookup,reader,ite_eq_left hi,hr,ite_eq_left hw,hp,he]
-      exact ⟨rfl,add_cost (add_cost ha hb) hc⟩
+      exact ⟨trivial,add_cost (add_cost ha hb) hc⟩
     · simp only [lookup,reader,ite_eq_left hi,hr,ite_eq_right hw]
-      exact ⟨rfl,ha⟩
+      exact ⟨trivial,ha⟩
   · simp only [lookup,reader,ite_eq_right hi]
-    exact ⟨rfl,Nat.zero_le _⟩
+    exact ⟨trivial,Nat.zero_le _⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

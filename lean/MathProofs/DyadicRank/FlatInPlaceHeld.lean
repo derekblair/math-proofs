@@ -18,7 +18,7 @@ theorem Valid.put (h : Valid v t) (hw : 0 < w) (x : Word w) :
   obtain ⟨m,c,b⟩ := v
   obtain ⟨a,f,g⟩ := h
   obtain ⟨_,_,_,q,e,l,hx,_⟩ := write_spec f g (le_max_left m (t.gap+1))
-    (le_max_left c (t.used+w)) (le_max_right _ _) (le_max_right _ _) hw x
+    (le_max_left c (t.used+w)) (Nat.lt_of_succ_le (le_max_right _ _)) (le_max_right _ _) hw x
   simp only [edit,issue,survey_eq f g]
   exact ⟨q,e,l,hx⟩
 
@@ -32,7 +32,7 @@ theorem Held.edit_keeps (h : Held v t i x) (ho : positive [op]) (hi : op ≠ .dr
     exact ⟨step a (.drop j),e.image,g.drop j,(step_spec f.fits (.drop j)).2 i w x hx hi⟩
   | put u y =>
     obtain ⟨_,_,_,q,e,l,_,hr⟩ := write_spec f g (le_max_left m (t.gap+1))
-      (le_max_left c (t.used+u)) (le_max_right _ _) (le_max_right _ _) ho.1 y
+      (le_max_left c (t.used+u)) (Nat.lt_of_succ_le (le_max_right _ _)) (le_max_right _ _) ho.1 y
     simp only [edit,issue,survey_eq f g]
     exact ⟨q,e,l,hr i w x hx⟩
 

@@ -30,7 +30,7 @@ theorem Valid.cost (h : Valid v t) (ho : positive ops) (M C : ℕ)
     have hb := hp.trans (charge_le hm hc hj hz)
     have hq := hk.trans (Nat.add_le_add (Nat.mul_le_mul_left 2 (span_mono hm hc))
       (Nat.mul_le_mul_left 3 (span_mono hj hz)))
-    simp only [drive,List.length_cons,Nat.succ_mul]
+    simp only [drive,List.length_cons,Nat.succ_mul ops.length]
     exact ⟨(Nat.add_le_add hb ht).trans_eq (Nat.add_comm _ _),max_le (hq.trans (by omega)) hu⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.Online

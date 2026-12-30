@@ -13,7 +13,7 @@ theorem Valid.put (h : Valid v t) (hw : 0 < w) (x : Word w) :
     Held (edit v (.put w x)).1.2 (t.next (.put w x)) t.gap x := by
   obtain ⟨a,g⟩ := h
   have he := g.write_spec (le_max_left v.slots (t.gap+1)) (le_max_left v.bits (t.used+w))
-    (le_max_right _ _) (le_max_right _ _) hw x
+    (Nat.lt_of_succ_le (le_max_right _ _)) (le_max_right _ _) hw x
   obtain ⟨_,_,_,q,f,hq,_⟩ := he
   simp only [edit,g.image.gap_eq,g.image.tally_eq le_rfl,← g.lengths.gap,← g.lengths.size]
   exact ⟨q,f,hq⟩

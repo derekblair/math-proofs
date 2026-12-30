@@ -40,7 +40,7 @@ theorem action_spec {F : ℕ} (v : State) (op : Op) (hb : v.data.size ≤ F)
   | drop i =>
     obtain ⟨he,_,hc⟩ := release_spec m c b i
     simp only [action,view,edit,he]
-    exact ⟨rfl,rfl,(at_price hc hb).trans (Nat.le_add_right _ _)⟩
+    exact ⟨trivial,trivial,(at_price hc hb).trans (Nat.le_add_right _ _)⟩
   | put w x =>
     obtain ⟨hi,ha⟩ := vacancy_spec c b m 0
     obtain ⟨hl,hp⟩ := total_spec c b m

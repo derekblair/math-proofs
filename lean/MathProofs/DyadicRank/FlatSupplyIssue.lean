@@ -40,7 +40,7 @@ theorem issue_spec (hz : stop 0 m c < 2^A) (hm : 0 < m) (hc : pageWidth n ≤ c)
   have f : Suspended (claim (boot m c).1 N p).1.2 (boot m c).1.gap N p := hs
   rw [hg] at hq f
   simp only [issue,he,ht,hq]
-  refine ⟨rfl,hu.update _ (g.frame.size.trans e.frame.size),?_,_,
+  refine ⟨trivial,hu.update _ (g.frame.size.trans e.frame.size),?_,_,
     g.image,f.survives ha ops hi⟩
   have h₁ := scan_le (boot m c).1
   have h₂ := insertCost_le hr

@@ -53,9 +53,9 @@ theorem blocks (hu : Undirected N) (hn : ∀ x, x ∉ N x)
   apply light hu hn hf.1
   intro x hx
   refine card_le_one.mpr ?_
-  intro X ha Y hb
-  obtain ⟨a,ha,rfl⟩ := mem_image.mp ha
-  obtain ⟨b,hb,rfl⟩ := mem_image.mp hb
+  intro X hX Y hY
+  obtain ⟨a,ha,rfl⟩ := mem_image.mp hX
+  obtain ⟨b,hb,rfl⟩ := mem_image.mp hY
   rw [inter_univ,inter_univ]
   exact MomentPeel.uniform_of_block hu hf hx a (List.mem_toFinset.mp ha) b (List.mem_toFinset.mp hb)
 

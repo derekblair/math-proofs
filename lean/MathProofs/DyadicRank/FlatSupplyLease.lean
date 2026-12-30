@@ -40,7 +40,7 @@ theorem Sized.lease_spec (h : Sized b y) (hz : stop k m c < 2^A) :
   have hi := blank_slice (l := k) (n := m*cursorWidth c) le_rfl hd hs hw
   have hj := blank_slice (l := base k m c) (n := c) hk le_rfl hs hw
   simp only [lease,hr,narrow_ok _ _ hz,ht,hp]
-  refine ⟨rfl,hu,⟨(boot_spec m c).1,hi,hj⟩,rfl,?_,?_⟩
+  refine ⟨trivial,hu,⟨(boot_spec m c).1,hi,hj⟩,trivial,?_,?_⟩
   · have hc := g.control
     omega
   · intro i hl hh

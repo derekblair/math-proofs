@@ -35,11 +35,11 @@ theorem Valid.circuit_spec (h : Valid v t) (ho : positive ops) (hb : v.data.size
     · obtain ⟨e,hs,hl⟩ := he hg
       obtain ⟨hr,hq,hu⟩ := ih e hy (by rw [hs]; exact hb) (by omega)
       rw [hs] at hq
-      simp only [circuit,fixed,guarded_eq hb,ite_eq_left hg,List.length_cons,Nat.succ_mul]
+      simp only [circuit,fixed,guarded_eq hb,ite_eq_left hg,List.length_cons,Nat.succ_mul ops.length]
       refine ⟨?_,(Nat.add_le_add hp hq).trans_eq (Nat.add_comm _ _),
         (Nat.add_le_add hc hu).trans_eq (Nat.add_comm _ _)⟩
       rw [hr]
-    · simp only [circuit,fixed,guarded_eq hb,ite_eq_right hg,List.length_cons,Nat.succ_mul]
-      exact ⟨rfl,hp.trans (Nat.le_add_left _ _),hc.trans (Nat.le_add_left _ _)⟩
+    · simp only [circuit,fixed,guarded_eq hb,ite_eq_right hg,List.length_cons,Nat.succ_mul ops.length]
+      exact ⟨trivial,hp.trans (Nat.le_add_left _ _),hc.trans (Nat.le_add_left _ _)⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace

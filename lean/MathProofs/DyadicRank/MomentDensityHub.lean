@@ -45,7 +45,7 @@ theorem floor (o : Order (Fin n)) (hm : 1 ≤ M) (hw : ∀ j, small M (w j))
     hk.size.symm
   have hf := MomentFive.floor o N hw ha hb hc (select o N M w s).2.1 ht
   rw [min_eq_right hi.le] at hf
-  simp only [run,(MomentWire.probe_eq (answerBits n M 3) s).1,decide_eq_true hs,ite_eq_left rfl,MomentPeel.route,
+  simp only [run,(MomentWire.probe_eq (answerBits n M 3) s).1,decide_eq_true hs,ite_true,MomentPeel.route,
     ite_eq_right (idle hj (select o N M w s).1.1)]
   exact hf.trans (Nat.le_add_left _ _)
 

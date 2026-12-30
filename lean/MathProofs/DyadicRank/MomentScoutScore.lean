@@ -39,6 +39,6 @@ def minimum (N G : Input n) (v : ℕ) :=
 theorem minimum_eq (o : Order (Fin n)) (N : Input n) (M : ℕ) (w : Rows n p) :
     minimum N (reduced N M w) (MomentFusion.score o (reduced N M w) p) = score o N M w := by
   rw [minimum,MomentTicket.meter_eq,MomentFusion.score_eq,score,MomentFive.records,
-    MomentFive.previous,MomentRediscover.volume,MomentFusion.volume] <;> rfl
+    MomentFive.previous,MomentRediscover.volume,MomentFusion.volume]; rfl
 
 end DyadicRank.MomentScout

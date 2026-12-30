@@ -39,7 +39,7 @@ theorem total_spec (c : ℕ) (b : Bank) (i : ℕ) :
   | succ i ih =>
     obtain ⟨he,hp⟩ := field_spec c b i
     simp only [total,tally,ih.1,he]
-    exact ⟨rfl,add_cost ih.2 hp⟩
+    exact ⟨trivial,add_cost ih.2 hp⟩
 
 theorem vacancy_spec (c : ℕ) (b : Bank) (k i : ℕ) :
     (vacancy c b.toList k i).1 = (findGap 0 c b k i).1 ∧
@@ -51,8 +51,8 @@ theorem vacancy_spec (c : ℕ) (b : Bank) (k i : ℕ) :
     obtain ⟨hx,hc⟩ := ih (i+1)
     by_cases hz : (cell 0 c b i).1.val = 0
     · simp only [vacancy,findGap,he,ite_eq_left hz]
-      exact ⟨rfl,hp⟩
+      exact ⟨trivial,hp⟩
     · simp only [vacancy,findGap,he,ite_eq_right hz,hx]
-      exact ⟨rfl,add_cost hc hp⟩
+      exact ⟨trivial,add_cost hc hp⟩
 
 end DyadicRank.Sieve.Pinned.Discovery.Bitmap.Compaction.Flat.Physical.InPlace.Spool

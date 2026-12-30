@@ -38,12 +38,12 @@ theorem Present.edit_spec (h : Present b a t) (op : Op) (ho : positive [op]) :
     obtain ⟨_,hp,e⟩ := h.image.retire_eq i
     have hl := hp.trans_le (retire_le h.image.fits i)
     simp only [edit,wanted,need,Nat.max_zero]
-    exact ⟨rfl,⟨_,⟨e.image,h.lengths.drop i,(congrArg Nat.succ e.frame.size).trans h.size⟩⟩,
-      rfl,rfl,(hl.trans (Nat.le_add_left _ _)).trans (Nat.le_add_left _ _),
+    exact ⟨trivial,⟨_,⟨e.image,h.lengths.drop i,(congrArg Nat.succ e.frame.size).trans h.size⟩⟩,
+      trivial,trivial,(hl.trans (Nat.le_add_left _ _)).trans (Nat.le_add_left _ _),
       h.bound.trans (Nat.le_add_right _ _)⟩
   | put w x =>
     have he := h.write_spec (le_max_left m (t.gap+1)) (le_max_left c (t.used+w))
-      (le_max_right _ _) (le_max_right _ _) ho.1 x
+      (Nat.lt_of_succ_le (le_max_right _ _)) (le_max_right _ _) ho.1 x
     obtain ⟨hr,hp,hv,q,g,_⟩ := he
     have hs := scan_le a
     rw [Pool.scanCost,← h.lengths.gap] at hs

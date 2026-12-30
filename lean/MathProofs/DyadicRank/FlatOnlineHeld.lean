@@ -24,7 +24,7 @@ theorem Held.edit (h : Held v t i x) (ho : positive [op]) (hi : op ≠ .drop i) 
       (step_spec g.image.fits (.drop j)).2 i w x hx hi⟩
   | put u y =>
     have he := g.write_spec (le_max_left v.slots (t.gap+1)) (le_max_left v.bits (t.used+u))
-      (le_max_right _ _) (le_max_right _ _) ho.1 y
+      (Nat.lt_of_succ_le (le_max_right _ _)) (le_max_right _ _) ho.1 y
     obtain ⟨_,_,_,q,f,hq,hr⟩ := he
     obtain ⟨hj,hw,hl⟩ := hit hx
     have hn : i ≠ t.gap := by

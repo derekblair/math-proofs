@@ -37,7 +37,7 @@ theorem resize_spec (m c j d live : ℕ) (b : Bank) :
       t.2 ≤ (3*z+(z-b.size)) + price (max b.size z)*u.2 := by
   by_cases h : j = m ∧ d = c
   · simp only [resize,adapt,ite_eq_left h]
-    exact ⟨rfl,le_max_left _ _,Nat.zero_le _⟩
+    exact ⟨trivial,le_max_left _ _,Nat.zero_le _⟩
   · obtain ⟨he,hs,hc⟩ := rearrange_spec m c j d live (extend (stop 0 j d) b)
     rw [extend_size] at hs hc
     simp only [resize,adapt,ite_eq_right h,provision_eq]

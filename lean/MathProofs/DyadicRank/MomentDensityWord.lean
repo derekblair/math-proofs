@@ -42,7 +42,7 @@ theorem test_eq (N : Input n) (hj : j ≤ bits n) (i : Fin n) :
   have hp := product_lt N hj i
   simp only [test,Wide.multiply_spec _ _ _ _ ha (cut_lt n hj) hp,
     TileController.below_spec _ _ _ hp ht]
-  rw [Nat.mul_comm (arcs N i)] <;> rfl
+  rw [Nat.mul_comm (arcs N i)]; rfl
 
 def choices (g : Fin n → Fin n) (e t : Fin n → ℕ) (j : ℕ) : Colour n :=
   fun x => (test n j (e (g x)) (t (g x))).1

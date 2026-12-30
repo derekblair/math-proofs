@@ -49,7 +49,7 @@ theorem deliver_spec (P : MomentTwin.Plan n) (o : Order (Fin n)) (N : Input n)
     change Stored s (slot n) (MomentWire.answerBits n M p) _ at ha
     unfold Stored at ha
     rw [max_eq_right hslot] at ha
-    simp only [deliver,ht,decide_eq_true h,ite_eq_left rfl,hc,min_eq_left h,hj,output_eq,hb]
+    simp only [deliver,ht,decide_eq_true h,ite_true,hc,min_eq_left h,hj,output_eq,hb]
     constructor
     · intro _
       refine ⟨_,rfl,?_,?_,?_⟩

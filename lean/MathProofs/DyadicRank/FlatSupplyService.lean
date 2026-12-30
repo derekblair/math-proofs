@@ -32,7 +32,7 @@ theorem switching_profile (hz : stop 0 m c < 2^A) (hm : 0 < m) (hc : pageWidth n
     let v := sendHere 0 s d t.1.2.data 0 σ M w (fees N p) (r.2+t.2.1+t.2.2)
     r.1.1 = some (0,fees N p) ∧ t.1.1 = true ∧
       r.1.2.data.size+t.1.2.meter.peak ≤ 2*stop 0 m c+3*stop 0 s d ∧
-      ∃ z (q : Pool s d), v.1 = some z ∧ Image 0 q v.2 ∧ (∀ j, q.read 0 j = none) ∧
+      ∃ z, ∃ q : Pool s d, v.1 = some z ∧ Image 0 q v.2 ∧ (∀ j, q.read 0 j = none) ∧
         readInts (Role p) (Fin n) z.1 = Matrix.of (Pinned.entry N w) ∧ z.1.size = (2+p)*n ∧
         z.2 + reservationSaving N p ≤ reservationLimit σ N M p + pageFee N p +
           switching A B m c s d n ops.length + sendFee (outputBits n M p+1) ((2+p)*n) := by
