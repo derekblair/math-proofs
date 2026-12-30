@@ -1,0 +1,157 @@
+# Constructing an edge shape by small separators
+
+[Reference implementation and audit](urm-separator-audit.py) · [Shape width](URMPostorderShape.lean) · [Nice tree](URMPostorderBranch.lean) · [Node count](URMPostorderShapeSize.lean)
+
+**Written proof and executable tests.** The Lean development checks the
+conversion from a trimmed shape to a valid nice tree and still uses an
+exhaustive search in the graph driver. The separator algorithm below
+provides a different choice of shape. Its search and resource estimates
+have no Lean proof.
+
+## Guarantee and interface
+
+For a simple graph of ordinary treewidth $t$, the procedure constructs
+a trimmed binary shape $q$ with each edge once and width $w\le 4(t+1)$.
+On a graph file of $N$ bits, put $L=N+2$. A sequential implementation of
+the construction through measurement of $w$ takes
+$O(3^{3(t+1)+1} L^8)$ bit steps and $O(L^3)$ bits of space. The parameter
+$t$ is used only in the analysis.
+
+Call `construct(edges)` with the list of endpoint pairs in file order.
+Labels can be sparse nonnegative integers. The result's `shape` is
+`None` for no edges, a zero-based record index for a leaf, or a pair of
+nonempty shapes for a fork. These indices preserve the original endpoint
+orientation, masks and weight association. The other fields give the
+measured `width`, the successful guess `k`, the sorted distinct `labels`,
+and a rooted bag tree `bags, parents` on dense indices into `labels`.
+Only the $h\le 2m$ distinct endpoints of the $m$ records enter the tree.
+Isolates do not affect the width in the natural-number convention.
+Restricting bags removes them and attaching singleton leaves to a
+nonempty tree puts them back. No loop over all $2^p$ possible $p$-bit
+labels is needed. For $h=0$ return a single empty bag and width zero.
+
+## Search at one guess
+
+Try $k=1,2,\ldots$ until a guess succeeds. A call uses the graph induced
+by $U$ with boundary $X\subseteq U$, $|X|\le 3k$, and must put $X$ in
+its top bag. Initially $U$ consists of all endpoints and $X$ is empty.
+If $|U|\le 3k+1$, take the single bag $U$. Otherwise extend $X$ in label
+order to $W$ of size $3k+1$. Find a set $S\subseteq U$ of size at most
+$k$ such that every component of $G[U]-S$ contains at most $2k$ members
+of $W$. Failure anywhere aborts this guess.
+
+Use $B=W\cup S$ as the top bag. For each component $D$ of $G[U]-B$,
+recurse on $D\cup X_D$ with boundary $X_D=B\cap N(D)$. Neighbors in
+$W\setminus S$ are in the same component as $D$ in $G[U]-S$. Thus
+$|X_D|\le 2k+|S|\le 3k$. Each call consumes at least one previously
+interior vertex since $|W|>3k$ in a nonterminal call. Child interiors
+are nonempty and disjoint subsets of the unconsumed interior. Hence at
+most $h$ calls are made per guess on a nonempty graph, even with early
+failure. Child boundaries repeat only vertices of $B$ and are included
+in the child top bags. This proves connected occurrences by induction.
+Edges within $B$ are covered there and every other edge has both ends
+in a child problem. Every bag has at most $4k+1$ vertices.
+
+## Existence and search for the separator
+
+At $k=t+1$ restrict a tree decomposition to $U$. Assign each terminal
+in $W$ to a bag containing it. There is a bag whose deletion leaves
+each tree component with at most $\lfloor |W|/2\rfloor$ assignments.
+Indeed, move toward a component with more than half the assignments
+while one exists. The edge just crossed cannot be traversed in reverse,
+so this stops on a finite tree. Take that bag for $S$. The connected
+bag occurrences of each remaining graph vertex avoid this bag, and
+adjacent vertices have intersecting occurrences. Every graph component
+after deletion therefore lies within one tree component. Its number of
+terminals is at most $\lfloor(3k+1)/2\rfloor\le 2k$.
+
+To find a separator without this decomposition, enumerate partitions
+$W=Z\sqcup A\sqcup C$ with $|Z|\le k$ and $|A|,|C|\le 2k$.
+Both sides are nonempty, so symmetry permits fixing the first surviving
+label on side $A$. To see that such a split suffices, put $Z=W\cap S$
+for any feasible separator. The components after deletion have terminal
+counts at most $2k$, totaling between $2k+1$ and $3k+1$. If a count
+lies in $[k+1,2k]$, take that component as one side. Otherwise all
+counts are at most $k$. Accumulate components until the total first
+exceeds $k$, obtaining at most $2k$. In either case the remainder is
+at most $(3k+1)-(k+1)=2k$.
+
+For a split, remove $Z$ and try to separate $A$ from $C$ by deleting
+at most $r=k-|Z|$ nonterminals. An edge directly across rejects this
+split. Split each surviving vertex into an input and an output with an
+arc of capacity one between them, increased to $r+1$ for terminals.
+For each edge connect each endpoint's output to the other's input.
+Connect the source to inputs in $A$ and outputs in $C$ to the sink.
+All these connecting arcs have capacity $r+1$.
+
+Augment one unit at a time along residual source-to-sink paths, using
+reverse arcs to cancel flow. A feasible deletion removes at most $r$
+unit arcs and disconnects the sink. The reachable side after deleting
+those arcs gives a cut of capacity at most $r$, bounding the flow by
+conservation. Thus $r+1$ augmentations rule out this split. If no path
+remains after at most $r$ augmentations, the residual reachable set
+has all original outgoing arcs saturated and no positive incoming flow.
+Its outgoing capacity is the flow value, hence at most $r$. Only unit
+nonterminal arcs can cross, and deleting their vertices separates the
+sides. Adding these vertices to $Z$ gives a separator since a remaining
+component meets only one side. This proves success by $k=t+1$ and
+justifies stopping at the first success even if $k<t+1$.
+
+## From bags to a solver input
+
+Assign each edge to the first covering bag. At a bag combine its assigned
+edge leaves and its child shapes by binary forks, skipping empty parts.
+Each record occurs exactly once. At any fork made there, an endpoint
+meeting two of the left, right and outside regions must occur in this
+bag. Indeed a local edge already has both endpoints there. Otherwise
+the paths between distinct incident subtrees, including the parent
+direction, cross this bag. Thus each junction has size at most $4k+1$.
+A leaf needs two slots. The measured width can be smaller than $4k$.
+The implementation counts incident edges in each subtree. A vertex of
+the subtree occurs outside exactly when the subtree count falls short
+of its degree.
+
+The hypotheses of `Shape.valid_at` and `Shape.linear_nodes` hold at
+the measured width $w$, giving an empty-root nice tree on at most
+$1+5m+\max(m-1,0)(w+3)$ nodes. These results apply to the mathematical
+shape. Correspondence to the Python implementation is tested. No
+minimality or first-minimum claim about the selected shape is needed.
+
+## Bit accounting
+
+Here is one deliberately loose sequential bound. Use $O(L)$-bit
+fields, including enough room for input names and polynomial-sized
+indices. Compress labels by comparing against a list, represent sets
+on dense labels by bit vectors, and keep a dense residual matrix. The
+bags, queued subproblems, adjacency and residual matrices, BFS queue and
+parents, a tree of edge indices and pending subtree degree arrays fit
+$O(L^2)$ fields altogether. There is one working matrix. Reuse it
+between splits and discard the data of a failed guess. Enumerate the
+three-way choices with a digit per terminal. No table of choices or
+exponential loop count is stored.
+
+In one call there are at most $3^{3k+1}$ choices. For each, at most
+$k+1$ searches examine $O(L^2)$ matrix entries apiece. Preparing a split,
+updating paths, finding components, and forming all child boundaries fit
+$O(L^3)$ field accesses and elementary field operations per choice.
+Dense label comparisons, group construction and measurement also fit
+$O(L^3)$ such operations outside the search. There are $O(L)$ guesses
+and $O(L)$ calls per guess. On a fixed number of tapes even an indexed
+access by a full scan of the $O(L^2)$ fields with an $O(L)$-bit counter,
+including rewind, costs $O(L^3)$ bit steps. Copying, addition,
+comparison and index arithmetic fit the same allowance. This proves
+the stated bound for constructing the shape. The estimate describes
+this tape implementation and excludes the subsequent solver and the
+independent test oracles.
+
+## Audit
+
+Run `python3 -B urm-separator-audit.py` from this directory. On all
+32,768 labelled six-vertex graphs it checks ordinary bags with the
+[independent normalizer](urm_nice.py), measures shape widths again with
+outside sets, and compares against exact vertex elimination with clique
+fill. It also compares the $k=1$ separator decision for four fixed
+terminals against all deletions, including isolated terminals.
+The $k=2$ test uses 512 seeded nine-vertex graphs with seven terminals.
+Further tests use 32 graphs with 20 widely spaced labels and known bag
+bounds, and three malformed inputs.
