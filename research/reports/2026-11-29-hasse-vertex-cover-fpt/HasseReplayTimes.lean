@@ -8,6 +8,7 @@ namespace HasseCounting.Stack.SampleSweep.Segment
 open HasseVertexCoverFPT
 set_option maxRecDepth 6000
 set_option maxHeartbeats 4000000
+set_option exponentiation.threshold 3000
 
 theorem pairedLiteral_spec (I : Input) :
     (pairedLiteral I).result.word = encodeCount (count I) ∧

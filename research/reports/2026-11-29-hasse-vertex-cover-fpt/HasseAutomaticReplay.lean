@@ -49,9 +49,7 @@ def doubling (f : ℕ → Option α) (h : Reaches f) : Observation α :=
 theorem doubling_spec (h : Reaches f) (ok : ∀ fuel, f fuel = if t ≤ fuel then some w else none) :
     (doubling f h).result = w ∧ FirstBudget (doubling f h) t := by
   have reached : t ≤ 2^(Nat.find h) := by
-    by_contra miss
-    have a := Nat.find_spec h
-    simp [ok, miss] at a
+    simpa [ok] using Nat.find_spec h
   refine ⟨Option.get_of_eq_some (Nat.find_spec h) ((ok _).trans (ite_eq_left reached)), reached, ?_⟩
   intro e lt
   by_contra! enough

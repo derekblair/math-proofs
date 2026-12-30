@@ -83,7 +83,8 @@ theorem drain_trial (I : Input) (d : Cut) (valid : Valid I d) {ticks r : ℕ}
   split
   · rename_i enough
     rw [← drain_view privateSite I d valid hr,
-      Nat.sub_add_cancel (le_trans enough (Nat.le_succ fuel))] <;> rfl
+      Nat.sub_add_cancel (le_trans enough (Nat.le_succ fuel))]
+    rfl
   · rename_i short
     rw [Replay.flowTrial_cutoff (literalCost_clock I d valid) (callCells_eq I d),
       ite_eq_right (by omega : ¬ literalCost I d ≤ fuel)]

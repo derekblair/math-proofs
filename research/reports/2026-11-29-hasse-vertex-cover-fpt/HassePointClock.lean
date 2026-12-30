@@ -8,7 +8,6 @@ namespace HasseCounting.Stack.SampleSweep.Segment
 open HasseVertexCoverFPT
 set_option maxRecDepth 6000
 set_option maxHeartbeats 4000000
-local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 
 def nodes (I : Input) := Reader.tableNodes (Exec.core I).length I.n
 
@@ -24,8 +23,8 @@ def sampleCells (I : Input) (d : Cut) (t : ℕ) (rest : List ℕ) (out : List Bo
 
 theorem sampleCells_eq (I : Input) (d : Cut) (t : ℕ) (rest : List ℕ) (out : List Bool) :
     Replay.store (sampleCells I d t rest out) =
-      (bank (context I d.index) (width I) (Reader.retained I).length rest out)
-        [Reg.point ↦ unary t][Reg.z ↦ enc (width I) t] := by
+      Function.update (Function.update (bank (context I d.index) (width I) (Reader.retained I).length rest out)
+        Reg.point (unary t)) Reg.z (enc (width I) t) := by
   unfold sampleCells nodes
   rw [Reader.tableNodes_eq]
   funext x
