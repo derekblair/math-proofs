@@ -23,6 +23,7 @@ theorem search_cap (u : ℕ) :
     rw [Nat.add_succ 64 u,pow_succ]
     refine le_trans ?_ (Nat.mul_le_mul_right 2 ih)
     refine (Nat.le_add_right _ (8*(100*u^2+12890*u+415180))).trans_eq ?_
+    rw [Nat.succ_eq_add_one (64+u)]
     ring
 
 theorem gap_width (u : ℕ) (hm : M ≤ 2^(64+u)) :

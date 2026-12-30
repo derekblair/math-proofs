@@ -33,7 +33,7 @@ theorem choices_le (o : Order (Fin n)) (p : ℕ) :
 
 def tests (σ : PrimeTable.Screening) (B : ℕ) (o : Order (Fin n)) (N : Input n) (p : ℕ) (d : Bank) :=
   let F := build o N p (StoredFast.oddBits 2 B) d
-  (σ.run 2 (requests B)).1.attach.map fun a =>
+  (σ.run 2 (requests B)).1.attach.map fun a : {x // x ∈ (σ.run 2 (requests B)).1} =>
     (F ⟨a.val,certified σ 2 B StoredFast.odd_pos a.val a.property⟩).2
 
 theorem tests_eq (hd : capacity N ≤ d.size) (σ : PrimeTable.Screening) (B : ℕ)

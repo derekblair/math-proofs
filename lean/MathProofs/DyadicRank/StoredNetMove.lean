@@ -45,7 +45,7 @@ theorem relocate_spec (I : Type) (h : ℕ) (xs : Code (Reg m p k)) :
   | cons t xs ih =>
     obtain ⟨j,g⟩ := t
     obtain ⟨he,hc⟩ := operands_spec I h g
-    simp only [relocate,target_eq,he,ih.1,List.length_cons,Nat.succ_mul]
+    simp only [relocate,target_eq,he,ih.1,List.length_cons,Nat.succ_mul xs.length]
     exact ⟨rfl,by have := ih.2; omega⟩
 
 end DyadicRank.StoredNet

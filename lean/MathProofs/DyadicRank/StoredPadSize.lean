@@ -29,7 +29,7 @@ theorem middle_small (a : Fin n) (hh : 1 ≤ h) (j : ℕ) (zs : List (Fin n → 
   | succ j ih =>
     cases zs with
     | nil =>
-      rw [middle,marker]
+      simp only [middle,marker]
       split
       · exact ⟨Or.inr (Or.inl rfl),hh⟩
       · exact small_zero hh
@@ -48,7 +48,8 @@ theorem inputs_small (a : Fin n) (hh : 2 ≤ h) (zs : List (Fin n → Formula (S
   cases b with
   | inl b =>
     rw [inputs]
-    exact extend_small (by omega) (fun _ => ⟨True.intro,hh⟩) t
+    exact extend_small (I := Site n p) (z := fun y => .leaf (.inl b,y))
+      (by omega) (fun _ => ⟨True.intro,hh⟩) t
   | inr i => exact middle_small a (by omega) p zs hz i t
 
 end DyadicRank.StoredPad

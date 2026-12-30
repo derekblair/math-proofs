@@ -27,7 +27,7 @@ theorem good {P : Program n p} (w : Rows n p) (hw : ∀ i, Sieve.small M (w i))
     Joint.Good (ready n p b L) (feed n p b M L (P.code.length+1) P.k l u src)
       (fun i => entry N w i.1 i.2)
       (reserve n p b L+reset n p L+opening l n M p b) (query l n M p b L) q := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   intro d hd
   let v := weights (ZMod q.val) w
   let x := initial P.k v

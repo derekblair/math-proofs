@@ -26,7 +26,7 @@ theorem freePoly_eq {K : Type} [CommRing K] (N : Route.Input n) (v : Site n p �
   rw [StoredBuild.free_eq]
   change leafSum N u (List.ofFn (mids u)) v = _
   simp only [leafSum,independent,List.map_ofFn,Function.comp_apply,Fin.prod_ofFn,
-    sum_apply,Pi.mul_apply,prod_apply,he,hm]
+    Finset.sum_apply,Pi.mul_apply,Finset.prod_apply,he,hm]
 
 set_option maxHeartbeats 1800000 in
 theorem free_can [Fact q.Prime] (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)

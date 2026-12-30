@@ -46,7 +46,11 @@ theorem compile_spec (hq : q ≤ 2^b) (N : Input n) (B : Lists n)
     obtain ⟨er,hr⟩ := ih (right vs) (k+c.length) (lower B s C c)
     rw [compile,StoredNet.compile,StoredPivot.fees]
     dsimp only
-    rw [ea,ec,el,er,add_mul,add_mul,add_mul]
-    exact ⟨rfl,Nat.add_le_add (Nat.add_le_add (Nat.add_le_add hl hr) ha) hc⟩
+    unfold a at el
+    unfold c at er
+    unfold s t at ea ec el er
+    simp only [ea,ec,el,er]
+    rw [add_mul,add_mul,add_mul]
+    exact ⟨by trivial,Nat.add_le_add (Nat.add_le_add (Nat.add_le_add hl hr) ha) hc⟩
 
 end DyadicRank.StoredWord

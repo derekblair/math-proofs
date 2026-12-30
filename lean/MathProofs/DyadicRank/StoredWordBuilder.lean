@@ -22,7 +22,7 @@ theorem build_spec (o : Order (Fin n)) (N : Input n) (p : ℕ) (q : Entry)
     letI : Fact q.val.Prime := ⟨q.property⟩
     (build o N p b q).1 = StoredNet.builder n p b o N q ∧
     (build o N p b q).2 ≤ StoredPivot.fees q.val N (depth o) o.vertices * rate b := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   obtain ⟨he,hc⟩ := compile_spec (p := p) hq N (StoredBuild.prepare N).1
     (depth o) o.vertices 0 (fun _ => [])
   exact ⟨congrArg StoredNet.program he,hc⟩

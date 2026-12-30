@@ -41,7 +41,8 @@ theorem target_eq (I : Type) (h : ℕ) (i : Reg m p k) :
   refine Prod.ext (congrArg Sum.inr (Fin.ext ?_)) ?_
   · change (offset i).1 = ((place i).val+1) % (space m p k h+1)
     rw [offset_eq,Nat.mod_eq_of_lt hl]
-  · exact congrArg Prod.snd (offset_eq i)
+  · change (offset i).2 = portFee m p k
+    rw [offset_eq]
 
 theorem portFee_le {L : ℕ} (m p : ℕ) (hk : k+1 ≤ L) :
     portFee m p k ≤ 2*StoredPhysical.label m p L := by

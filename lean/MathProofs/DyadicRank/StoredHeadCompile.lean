@@ -51,10 +51,9 @@ theorem compile_eq (hd : capacity N ≤ d.size) (b : ℕ) (B : Lists n)
     obtain ⟨u,v,x,y⟩ := StoredCut.widths hl hr hk
     dsimp only
     rw [compile,StoredStream.compile,controls]
-    dsimp only
     rw [rectangle_eq b q s t _ x,rectangle_eq b q t s _ y]
     dsimp only [T,route] at u v ⊢
     rw [ih _ _ _ u,ih _ _ _ v]
-    simp only [factors_eq (q := q) (Site n p) hd b]
+    simp only [s,t,factors_eq (q := q) (Site n p) hd b]
 
 end DyadicRank.StoredHead

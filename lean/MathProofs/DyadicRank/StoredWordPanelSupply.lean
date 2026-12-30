@@ -18,7 +18,7 @@ def builder (n p b : ℕ) : StoredPad.Builder n p := fun o N =>
 
 theorem builder_eq (o : Order (Fin n)) (N : Input n) (p : ℕ) (q : Entry)
     (hq : q.val ≤ 2^b) : builder n p b o N q = StoredNet.builder n p b o N q := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   exact congrArg StoredNet.program (compile_eq (p := p) hq N (StoredBuild.prepare N).1
     (depth o) o.vertices 0 (fun _ => []))
 

@@ -35,7 +35,7 @@ set_option maxHeartbeats 1800000 in
 theorem supplies (n b : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :
     StoredPad.Supplies (builder n p b) r (allowance n p b) b := by
   intro o N hn ha q hq ho
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   have hd : 0+(depth o+1)*r+1 ≤ (depth o+2)*r := by
     rw [Nat.succ_mul (depth o+1)]
     omega

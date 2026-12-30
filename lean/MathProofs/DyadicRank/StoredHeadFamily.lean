@@ -28,7 +28,7 @@ def build (o : Order (Fin n)) (N : Input n) (p b : ℕ) (d : Bank) :=
 theorem build_eq (hd : capacity N ≤ d.size) (o : Order (Fin n)) (p b : ℕ)
     (q : Radix.PrimeTape.Entry) :
     build o N p b d q = (StoredStream.builder n p b o N q,choices n p (depth o)) := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   have hs : 0+(depth o+1)*n+1 ≤ envelope n (depth o) := by simp [envelope]
   have he := compile_eq (p := p) (q := q.val) hd b (StoredBuild.prepare N).1
     (depth o) o.vertices 0 (fun _ => []) hs

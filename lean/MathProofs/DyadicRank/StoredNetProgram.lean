@@ -26,10 +26,12 @@ theorem program_spec (a : Net (Site n p) Unit) (ha : a.Valid K) (v : Site n p �
   have hf (l : Site n p) : Live 1 (f l) := True.intro
   have hs : 1+a.cost ≤ a.cost+1 := (Nat.add_comm _ _).le
   have ht : SimpleCode (copyOut i j) :=
-    StoredBind.simple_cons _ _ (Or.inr (Or.inl rfl)) (SimpleCode.single _ _ True.intro)
+    StoredBind.simple_cons i (.const 1) (Or.inr (Or.inl rfl))
+      (SimpleCode.single i (.mul i j) True.intro)
   obtain ⟨hcode,hlen⟩ := (ha.2 f hf hs (Tape.Formula.initial a.cost v)).1 _ ht
   refine ⟨?_,hcode,hlen,rfl⟩
   intro x hx
+  change File (Site n p) a.cost → K at x
   obtain ⟨y,hr,hk,he⟩ := (ha.2 f hf hs x).2
   have hv : x ∘ f = v := funext hx
   have hy : y j = a.eval v () := (he ()).trans (by rw [hv])

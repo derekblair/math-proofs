@@ -39,7 +39,7 @@ def chosen (n p r b : ℕ) : Builder n p := fun _ N q =>
 theorem supplies_chosen (n b : ℕ) (hr : 1 ≤ r) (hp : 3 ≤ p) :
     Supplies (chosen n p r b) r (allowance n p b) b := by
   intro o N hn ha q hq ho
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   have he := free_exists o hn hr hp ha hq ho
   rw [chosen,dite_eq_left he]
   exact Classical.choose_spec he
