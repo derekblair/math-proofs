@@ -7,11 +7,12 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main, skipUnless
+from unittest.mock import patch
 
 from check_paired_index import Index
 from check_zero_finish import (KEYS, ORIGIN, Witness, execute, line, native, program,
                                receipts, restore_request, route, seq, slices)
-from check_zero_union import LEFT, RIGHT, START, W, outside, reconcile
+from check_zero_union import LEFT, RIGHT, START, W, outside, reconcile, recover
 
 
 @skipUnless(os.environ.get("HASSE_RESTORE_EXE") and os.environ.get("HASSE_ZERO_PAIRS_EXE"),
@@ -106,6 +107,19 @@ class ReceiptTests(TestCase):
         odd = list(route(w))[3].start+1
         with self.assertRaises(AssertionError):
             list(slices(w, ORIGIN, odd, 37))
+
+    def test_historical_restart(self):
+        stream = Path("unused")
+        with patch("check_zero_union.combined") as check, redirect_stdout(StringIO()) as out:
+            recover(stream, 25)
+            check.assert_called_once_with(stream, 25, LEFT, RIGHT)
+            self.assertTrue(out.getvalue().startswith("Assuming"))
+        with patch("check_zero_union.combined") as check:
+            for name in ("line", "record"):
+                with patch("check_zero_union."+name, return_value="changed"):
+                    with self.assertRaises(AssertionError):
+                        recover(stream, 25)
+            check.assert_not_called()
 
     def test_first_gap(self):
         pieces = [(39,8,LEFT), (5,0,1), (39,0,W), (5,0,1), (39,8,W),

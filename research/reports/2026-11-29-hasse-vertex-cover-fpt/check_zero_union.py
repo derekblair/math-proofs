@@ -4,6 +4,8 @@ The first log covers [START, START+2*pairs). The second starts at
 ORIGIN and ends at the recorded cut. Either log can be partial.
 Check both digests of the unchanged restart and hash the resulting
 ordered gaps at each stop, without overwriting the probe stream.
+Use --historical with no log arguments to assume both published
+runs in full. This mode only checks accounting.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -12,8 +14,9 @@ from pathlib import Path
 from check_outside_order import indexed_match
 from check_paired_index import paired_index
 from check_probe_resume import BASES
-from check_zero_finish import ORIGIN, boundary, receipts, route
-from check_zero_pairs import LEFT, RIGHT, START, W, entry, receipts as pair_receipts
+from check_zero_finish import ORIGIN, boundary, line, receipts, route, slices
+from check_zero_pairs import (LEFT, PAST, RIGHT, START, W, WORDS, entry,
+                              receipts as pair_receipts, record, state)
 
 
 def outside(a, b, pieces):
@@ -97,14 +100,38 @@ def audit(stream, pair_log, finish_log, checkpoint, stop):
     with finish_log.open("rb") as f:
         cut, units = receipts(f, W)
     assert cut == stop, (cut, stop)
-    traces = [paired_index(full) for full in (False, True)]
-    with stream.open("rb") as f:
-        added, first, stops = reconcile(f, BASES[checkpoint], counts[0], cut, traces)
     print("First pairs, pages, vectors, bits", *counts)
     for i, name in ((1, "First restore"), (3, "Second pairs"), (5, "Second restore")):
         print(name, "units, pages, vectors, bits", *units[i])
     literal = sum(units[i][0] for i in (0,2,4,6,7))
     print("Literal positions", literal, "finish positions", cut-ORIGIN)
+    combined(stream, checkpoint, counts[0], cut)
+
+
+def recover(stream, checkpoint):
+    """Assume the two complete runs identified by the published SHA-256s.
+
+    Recompute the digests at their original slice sizes, never producing
+    a native log. This is a restart for accounting only.
+    """
+    entry()
+    left, right = sha256(), sha256()
+    for i in range(0, LEFT, 2**40):
+        end = min(i+2**40, LEFT)
+        expected = 2*(end-i), *WORDS, *state(W, PAST+end)
+        left.update(record(i, expected).encode("ascii"))
+    for span, a, b in slices(W, ORIGIN, RIGHT, 2**41):
+        right.update(line(span, a, b, span.heights(span.offset(b))).encode("ascii"))
+    assert left.hexdigest() == "f2c8e1300133b2e28e7625abd07231d69fee1365add95a55267f6b8db81a25d6"
+    assert right.hexdigest() == "848daf266e16def871a52139acd71cae1b6a2e38952a9c8794180ffa13b10210"
+    print("Assuming the two complete historical logs", left.hexdigest(), right.hexdigest())
+    combined(stream, checkpoint, LEFT, RIGHT)
+
+
+def combined(stream, checkpoint, pairs, stop):
+    traces = [paired_index(full) for full in (False, True)]
+    with stream.open("rb") as f:
+        added, first, stops = reconcile(f, BASES[checkpoint], pairs, stop, traces)
     print("Added to checkpoint", added, "first remaining gap", *first)
     for terms, (distinct, gaps, digest) in zip((2,49), stops, strict=True):
         print("Terms", terms, "distinct", distinct, "gaps", gaps, "SHA-256", digest)
@@ -115,9 +142,19 @@ if __name__ == "__main__":
         raise RuntimeError("enable assertions")
     parser = ArgumentParser()
     parser.add_argument("stream", type=Path)
-    parser.add_argument("pair_log", type=Path)
-    parser.add_argument("finish_log", type=Path)
+    parser.add_argument("pair_log", type=Path, nargs="?")
+    parser.add_argument("finish_log", type=Path, nargs="?")
     parser.add_argument("--checkpoint", type=int, choices=sorted(BASES), required=True)
-    parser.add_argument("--stop", type=int, default=RIGHT)
+    parser.add_argument("--stop", type=int)
+    parser.add_argument("--historical", action="store_true",
+                        help="assume both complete historical logs and check only the accounting")
     args = parser.parse_args()
-    audit(args.stream, args.pair_log, args.finish_log, args.checkpoint, args.stop)
+    if args.historical:
+        if args.pair_log or args.finish_log or args.stop is not None:
+            parser.error("--historical requires the full gap and takes no logs or --stop")
+        recover(args.stream, args.checkpoint)
+    else:
+        if not (args.pair_log and args.finish_log):
+            parser.error("provide both logs or select --historical")
+        audit(args.stream, args.pair_log, args.finish_log, args.checkpoint,
+              RIGHT if args.stop is None else args.stop)

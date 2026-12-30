@@ -683,6 +683,63 @@ Use the same [dispatch commands](#reproducing-the-dispatch-check) with
 excludes both zero words so that the two lines of work can advance
 independently.
 
+### Closing the first outside gap
+
+The [continuation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_finish.py)
+began on the first empty test. With ten workers, its 3,185 rows took
+2,728.468 seconds, exit 0. For **each** of the two restores and the
+second word it checked 2,329,680,994,297,496 units, made up of
+284,384,886,999 full pages, six further vectors and 152 final units.
+A restore unit reads a unary mark. A pair unit reads one mark, transfers
+it and checks a zero write, accounting for two actions. The four empty
+tests and the drop were executed literally. The continuation accounts
+for 9,318,723,977,189,989 positions.
+
+Together with the first word, this covers the adjacent intervals
+$[10774942793723948,15434167343365466)$ and
+$[15434167343365466,24752891320555455)$, **13,977,948,526,831,507**
+new positions. The [union check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+matched the whole original first row to the ordered transcript at
+both stopping points. It checked the next true push (word 9), removed
+exactly one gap and left the next interval
+$[24752891320555456,36401296292042942)$ untouched. The push was already
+observed. Each run uses calculated states and shares control within
+a slice. No single process executed every transition up to this clock.
+
+| Job 25 with both words and restores | SHA-256 |
+| --- | --- |
+| Native continuation | `848daf266e16def871a52139acd71cae1b6a2e38952a9c8794180ffa13b10210` |
+| Two terms, 83,463,128,339,528,203 positions, 6,761 gaps | `44f00059db9d3c7c575e57bdf5ac1f3acd5b7c43226f5d88e4f9d2e54c3399c9` |
+| First halt, 88,588,549,682,840,155 positions, 72,956 gaps | `f19a1a47c22b92741848bee3fd56eac5d36e06df30509d77fa379e274a9af214` |
+
+Use the [first-word commands](#the-first-zero-word) and continue
+as follows. The last command assumes the two historical native
+executions. It reconstructs the predicted row digests at the original
+slice sizes and verifies the accounting independently of access to the
+two native logs. Both modes returned the same counts, bounds and hashes.
+The historical command alone gives no new evidence of execution.
+
+```bash
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o "$work/check_zero_restore" check_zero_restore.c
+nice -n 10 python3 -B check_zero_finish.py run "$work/check_zero_restore" \
+  "$work/check_zero_pairs" --jobs 10 > "$work/finish.log"
+python3 -B check_zero_union.py "$work/inc25" "$work/zero.log" "$work/finish.log" --checkpoint 25
+python3 -B check_zero_union.py "$work/inc25" --checkpoint 25 --historical
+```
+
+Keep the numbered probe-only streams unchanged. For each later
+published restart `N`, apply the same union to `incN` with
+`--checkpoint N`. Applying it to a stream already missing the first
+row fails the ordering and digest checks.
+
+For the job 26 restart, both complete native logs gave the following
+two stops.
+
+| Job 26 with both words and restores | SHA-256 |
+| --- | --- |
+| Two terms, 85,035,693,766,821,199 positions, 6,760 gaps | `b7ba52c5584c3f194fd835300d68d1b4892f783d8cb71f9c64d9e2c579dc4611` |
+| First halt, 90,161,115,110,133,151 positions, 72,955 gaps | `d791c73237fa7312a192a677e36ea1475df0c40ced17f9da4f47c1774cc0f4b1` |
+
 ## Tranche 96 empty paired execution
 
 On bakkie the fetched draft head matched the clean
