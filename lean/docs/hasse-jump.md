@@ -1,8 +1,8 @@
 # Counting minimum-jump extensions at height two
 
-[Tranche 84 PDF](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
+[Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 84 · PARTIAL.** The [new results](#tranche-84) passed the [fresh bakkie checks](../../VERIFY-196.md#tranche-84-checks). All 1,145 library modules compiled. The focused, full and pinned joint audits passed declaration checks and fresh kernel replay. Simultaneous minimum-width recovery still assumes a decision algorithm, and unrestricted exact palette discovery remains open. Earlier entries record their own checkpoints.
+**Tranche 85 · PARTIAL.** The [new results](#tranche-85) reduce exact palette discovery to finding a permutation close to some optimum on connected orders with distinct profiles that fail a computable test. They give exact algorithms for additional families and a lower bound from induced rows. Finding such a permutation in FPT time on every remaining order is open. Simultaneous minimum-width recovery still assumes a decision algorithm. See the [verification record](../../VERIFY-196.md#tranche-85) for the current evidence. Earlier entries record their own checkpoints.
 
 ```lean
 import MathProofs.HasseJump
@@ -1885,3 +1885,36 @@ K>j \quad\Longrightarrow\quad 2^{\max(0,s-(j+1)^2)}\le(n+1)^e .
 $$
 
 For a fixed degree $e$ and $j=g(k)$, `capped_tapes` and `capped_orders` give FPT expression and supporting-permutation synthesis on any family satisfying this condition. The method tests neither family membership nor $g$. With $g(k)=k$ the residual assumption applies only to failures of the guide. With $g(k)=k+r$ it suffices to bound violations of the additive target. This leaves unrestricted FPT discovery of a minimum palette open.
+
+## Tranche 85
+
+The new declarations are in `HasseJump.Clique.Search.Cores`. Fix either reading of the Hasse diagram, a constant $e\ge 0$ and an order on $n$ vertices. Write $k$ for its minimum palette, $K$ for the palette returned by [`Probe.Table.improved`](../MathProofs/HasseJump/ExpressionProbeTwo.lean) and $B=2^{K^2}(n+1)^e$. The machine computes $B$ without knowing $k$.
+
+### From approximate positions to exact tapes
+
+For a reference permutation $X$, let $X_i$ be the set of its first $i$ names, stopping at the end. A leaf order is `Near` if each of its prefix sets $S$ satisfies $X_i\subseteq S\subseteq X_{i+h}$ for some $0\le i,h\le n$ with $2^h\le B$. Different prefixes may use different windows.
+
+| Sources | Main statements |
+|---|---|
+| [Windows](../MathProofs/HasseJump/ExpressionCoreWindows.lean), [cost](../MathProofs/HasseJump/ExpressionCoreWindowTime.lean) | `framed_mem` covers each qualifying prefix. `window_mem` and `window_admits` recover subterm supports as differences of two prefixes. `pts_windows`, `allowance_time` and `patches_time` charge the list construction, including the power of two and repeated entries. |
+| [Search](../MathProofs/HasseJump/ExpressionCoreDiscovery.lean), [displacement](../MathProofs/HasseJump/ExpressionCoreDisplacement.lean) | `search_spec`, `search_le` and `search_time` retain the earlier guarded palette as an upper bound and compete with every near presentation. By `near_of_shift`, maximum delay $a$ and advance $c$ suffice when $2^{\min(n,a+c)}\le B$. On any family, `near_iff` and `displacement_iff` separately characterize exact FPT discovery by generating a reference close to some optimum in the indicated sense. An exact tape gives zero displacement. |
+
+### Restricting the remaining problem
+
+A screen returns a bit and a tape. The tape must use the minimum palette whenever the bit is set. For any sound screen running in FPT time on every order, `reduction` equates unrestricted exact FPT discovery with exact FPT discovery on the orders satisfying `Reduced`. Their cover graphs are connected, their profile quotients preserve size and their screen bits are zero.
+
+| Sources | Main statements |
+|---|---|
+| [Connectivity](../MathProofs/HasseJump/ExpressionCoreConnected.lean), [assembly](../MathProofs/HasseJump/ExpressionCoreAssembly.lean) | `connected` pulls a quotient component back to a closed set in the original component. `expand` restores the clones. By `assemble_spec`, local palettes may exceed their own minima if they all fit the global minimum. Their maximum with one is then exactly $k$. |
+| [Cost](../MathProofs/HasseJump/ExpressionCoreTime.lean), [reduction](../MathProofs/HasseJump/ExpressionCoreReduction.lean) | `restore_fits` tests the component and its quotient. A hit sends the solver a fixed empty order and discards its answer. `call`, `restore_fast` and `assemble_fast` charge this constant even outside the promise, and bound local time and output factors by their prefix sums through $k$. `from_parts` completes the assembly in `reduction`. |
+| [Screen](../MathProofs/HasseJump/ExpressionCoreScreen.lean), [remaining orders](../MathProofs/HasseJump/ExpressionCoreResidual.lean) | `remaining` and `unresolved` imply $k\ge3$, $K\ge4$, $(n+1)^e<2^{\max(0,n-K^2)}$, a failed forest test and no near three-colour presentation. `unrestricted_iff` asks for a generator meeting the displacement bound only on these reduced inputs. Its permutation may differ from the screen's reference. `natural_iff` uses the input numbering for that reference. |
+
+### Exactness on families and a lower certificate
+
+| Sources | Main statements |
+|---|---|
+| [Local search](../MathProofs/HasseJump/ExpressionCoreResidual.lean), [combined search](../MathProofs/HasseJump/ExpressionCoreCombined.lean) | `combined_time` charges synthesis using the primary guide and the leaf intervals of the global and assembled answers. `dominates` and `combined_exact` retain earlier exact cases and add a near optimum or `LocalFit`. By `local_sufficient`, whenever both screens miss, it suffices that the quotient's own guide fits $k$ or the quotient has a near presentation within $k$. The global minimum is used only in the analysis. |
+| [Linear extension](../MathProofs/HasseJump/ExpressionCoreExtension.lean), [renamings](../MathProofs/HasseJump/ExpressionCoreTails.lean) | `forward_exact` uses a computed linear extension. If every pair more than $r$ places apart in some optimum leaf order is forward comparable, `forward_shift` bounds both displacements by $r$. It suffices that $2^{2r}\le 2^{k^2}(n+1)^e$. `mixed_exact` imposes this condition on the quotient of each component missing the quick test. `tails_exact` gives three colours for every renaming of the pentagon with an upper chain, even at $e=0$. `mixed_tails` permits arbitrary interleavings of components. |
+| [Induced rows](../MathProofs/HasseJump/ExpressionCoreDistance.lean), [matching upper bound](../MathProofs/HasseJump/ExpressionCoreCombined.lean) | For a marked set $S$ of more than $j$ vertices, `Far` requires each pair of distinct undirected adjacency rows restricted to $S$ to differ in **more than $j$** positions. `support_bound` and `lower` give $k>j$ in either reading. By `far_of_codegree` minimum degree $a$ and maximum codegree $c$ within the marks suffice when $j+2c<2a$. `exact_of_core` certifies an earlier guarded answer using at most $j+1$ colours. `combined_of_distance` certifies the combined search given a near presentation on $j+1$ colours. Neither search needs the marked set as input. |
+
+The distance argument uses two repeated colours at a fork. If each child contains at most $j$ marks, the marked colours within each child are distinct. More than $j$ marks at the fork force a same-colour pair across the children. Each vertex distinguishing their rows lies in the same child as its neighbour in the pair. There are more than $j$ such vertices, so they contain a second same-colour pair across the children. A vertex distinguishing both pairs would form a triangle with their two endpoints in its child. Thus the two difference sets are disjoint. Together they exceed the $2j$ marks available at the fork.

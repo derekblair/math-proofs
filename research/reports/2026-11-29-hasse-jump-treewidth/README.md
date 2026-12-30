@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 84 · PARTIAL.** The [new replays](#tranche-84-replays) check complete binary reply lists and the palette bound on guide failures. The focused, full and pinned joint audits passed fresh kernel replay. See the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf), [proof map](../../../lean/docs/hasse-jump.md#tranche-84) and [build evidence](../../../VERIFY-196.md#tranche-84-checks) for the conditional and open cases.
+**Tranche 85 · PARTIAL.** The [new replays](#tranche-85-replays) test support lists for uncertain prefixes, arbitrary renamings of a family with three colours and a lower bound from induced rows. The [proof map](../../../lean/docs/hasse-jump.md#tranche-85) and [verification record](../../../VERIFY-196.md#tranche-85) distinguish exact results on families from unrestricted discovery, which remains open. The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives the reduction to connected orders.
 
 The [joint audit](JumpStarAudit.lean) uses PR #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Follow the [joint plan](check_jump_star.py) for the order of all 29 proofs. [JumpStarUniform](JumpStarUniform.lean) follows `JumpStarResidueCost`. [JumpStarIntrinsic](JumpStarIntrinsic.lean) comes last before the audit. The original research note and earlier verification records below describe their respective stages.
 
@@ -1164,3 +1164,36 @@ python3 -B jump_palette_cap_replay.py
 | [Palette caps](jump_palette_cap_replay.py) | Compare the repeated-halving guard with an integer inequality for every tested cap between the optimum and nine. | Of 1,079,580 arithmetic cases, the guide met the cap in 625,020 and the sufficient bound forced exact search in 330,720 more. Outside these guarantees 51,125 met the cap and 72,715 missed. These are numerical inputs and need not describe actual orders. |
 
 See the [proof map](../../../lean/docs/hasse-jump.md#tranche-84) and the [build and replay record](../../../VERIFY-196.md#tranche-84-checks) for the separate Lean checks.
+
+## Tranche 85 replays
+
+Run in this directory with assertions enabled.
+
+```bash
+python3 -B jump_core_windows_replay.py
+python3 -B jump_core_distance_replay.py
+```
+
+### Windows and leaf orders
+
+[The prefix replay](jump_core_windows_replay.py) checks the generated sets against all subsets through seven names, at 72 budget endpoints including repetitions. It compares the smallest sufficient window width with the sum of maximum delay and advance capped at the number of names. All 5,914 permutations fit this bound. For 2,459 permutations the window can be strictly smaller. Each pair of prefixes supplies the corresponding interval by set difference.
+
+The pentagon with an upper chain comes from dropping comparisons $(1,2)$ and $(1,3)$ from a chain starting at zero. The replay transports the three-colour tape through every renaming at sizes 5, 6 and 7, then 24 seeded renamings each at sizes 17, 21 and 64. Both readings pass in all 5,952 numberings. It checks the two displacements against a computed linear extension.
+
+A different orientation gave losses at 17 and 21 names with exponents zero and one respectively. Swapping the second and third leaves suffices in both readings. At allowance four the lists already include every required support, with 484 and 764 distinct masks respectively. Here the check evaluates explicit tapes and tests containment. The unrestricted table comparison runs only on the five-name instance.
+
+### Distances in the induced graph
+
+[The distance replay](jump_core_distance_replay.py) checks the bit representation against set differences for all 383,635 choices of a marked set in the 6,229 labelled triangle-free graphs through six vertices. It also tests the fork argument on the marked vertices alone. A required cross edge forces a whole rectangle between two colours. The test permits arbitrary internal edges and only checks this necessary condition. It identifies colour renamings and fixes the smaller child as an initial segment since all graph labellings are included.
+
+| Palette | Fork cases | Compatible with the required joins |
+|---:|---:|---:|
+| 1 | 2 | 1 |
+| 2 | 356 | 50 |
+| 3 | 723,314 | 10,596 |
+| 4 | 2,204,662 | 71,165 |
+| 5 | 3,508,134 | 264,125 |
+
+Each compatible case has an equal-colour pair differing in at most the palette size on this support. Exterior columns cannot distinguish such a pair.
+
+In the incidence order of the Fano plane with two extra maximal neighbours of one point, the two new rows agree. The original fourteen vertices retain minimum distance four, excluding palette three. For palette four, exterior rows alone reject 11,419 of 11,440 possible first large supports of the original fourteen. The remaining 735 splits fail the join test. For the incidence order of the plane over the field of three elements, all 26 degrees are four and maximum codegree is one. Among the 325 pairs, 156 have distance six and 169 have distance eight. The distance bound excludes palette five. No fork enumeration or matching upper bound is used in this last example.

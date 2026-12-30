@@ -33,27 +33,59 @@ def joins(graph, left, right, colours):
                for x in colours for y in colours)
 
 
+def forks(n, graphs, counts):
+    """Check all palettes with 1 <= k < n. Run one bit per labelled graph."""
+    pairs = list(combinations(range(n), 2))
+    all_graphs = (1 << len(graphs))-1
+    edges = {(x, y): sum(1 << i for i, g in enumerate(graphs) if g[x] >> y & 1)
+             for x, y in pairs}
+    far = {(x, y, k): sum(1 << i for i, g in enumerate(graphs)
+                         if (g[x] ^ g[y]).bit_count() > k)
+           for x, y in pairs for k in range(1, n)}
+    # Every labelling occurs, so take the smaller child to be an initial
+    # segment and number colours in order of first use.
+    for word in product(range(n-1), repeat=n):
+        if tuple(dict.fromkeys(word)) != tuple(range(len(set(word)))):
+            continue
+        full, equal = {}, []
+        for x, y in pairs:
+            a, b = key = tuple(sorted((word[x], word[y])))
+            if a == b:
+                full[key] = 0  # No join of a colour to itself.
+                equal.append((x, y))
+            else:
+                full[key] = full.get(key, all_graphs) & edges[x, y]
+        for cut in range(1, n//2+1):
+            ok = all_graphs
+            for x in range(cut):
+                for y in range(cut, n):
+                    # A crossing edge forces the complete rectangle.
+                    key = tuple(sorted((word[x], word[y])))
+                    ok &= ~edges[x, y] | full[key]
+            for k in range(max(n-cut, len(set(word))), n):
+                counts[k]['fork tests'] += len(graphs)
+                counts[k]['join compatible'] += ok.bit_count()
+                # Equal colours agree on every exterior column. If all such
+                # pairs differ in > k columns here, the fork must fail.
+                bad = ok
+                for x, y in equal:
+                    bad &= far[x, y, k]
+                assert not bad
+
+
 def small():
-    """All labelled triangle-free graphs, all marks and every first fork at k=3."""
+    """All labelled triangle-free graphs and all marks through six vertices."""
     counts = Counter()
+    checks = {k: Counter() for k in range(1, 6)}
     for n, expected in enumerate((1, 1, 2, 7, 41, 388, 5789)):
         pairs = list(combinations(range(n), 2))
-        # The graph enumeration includes every labelling. Fix the first child
-        # to be the smaller initial segment and quotient out colour names.
-        cuts = [(range(i), range(i, n)) for i in range(n-3, n//2+1)] if n > 3 else []
-        assignments = []
-        for word in product(range(3), repeat=n) if cuts else ():
-            if tuple(dict.fromkeys(word)) != tuple(range(len(set(word)))):
-                continue
-            equal = [(x, y) for x, y in pairs if word[x] == word[y]]
-            assignments.append((dict(enumerate(word)), equal))
-        total = 0
+        graphs = []
         for mask in range(1 << len(pairs)):
             edges = [e for i, e in enumerate(pairs) if mask >> i & 1]
             graph = rows(n, edges)
             if any(graph[x] & graph[y] for x, y in edges):
                 continue
-            total += 1
+            graphs.append(graph)
             neighbours = [{y for y in range(n) if graph[x] >> y & 1} for x in range(n)]
             for mark in range(1 << n):
                 marked = {i for i in range(n) if mark >> i & 1}
@@ -62,18 +94,29 @@ def small():
                 assert distance(graph, marked) == reference
                 assert not (len(marked) > 3 and reference >= 4)
                 counts['marked sets'] += 1
-            for left, right in cuts:
-                for colours, equal in assignments:
-                    counts['fork tests'] += 1
-                    if joins(graph, left, right, colours):
-                        # Same-colour rows must agree on every exterior column,
-                        # including any other marks beyond this fork.
-                        counts['join compatible'] += 1
-                        assert any((graph[x] ^ graph[y]).bit_count() < 4 for x, y in equal)
-        assert total == expected
-        counts['graphs'] += total
-    assert counts['fork tests'] > counts['join compatible'] > 0
-    return counts
+        assert len(graphs) == expected
+        counts['graphs'] += len(graphs)
+        if n >= 2:
+            forks(n, graphs, checks)
+    # Compare the k=3 column with the scalar complete-join enumeration.
+    assert checks[3] == {'fork tests': 723314, 'join compatible': 10596}
+    return counts, checks
+
+
+def projective_plane():
+    """PG(2,3). Check the certificate alone, without a search over supports."""
+    vectors = [v for v in product(range(3), repeat=3) if next((x for x in v if x), 0) == 1]
+    assert len(vectors) == 13
+    edges = {(i, j+13) for i, point in enumerate(vectors) for j, line in enumerate(vectors)
+             if sum(a*b for a, b in zip(point, line)) % 3 == 0}
+    assert len(edges) == 52 and all(x < 13 <= y for x, y in edges)
+    graph = rows(26, edges)
+    assert all(row.bit_count() == 4 for row in graph)
+    assert max((a & b).bit_count() for a, b in combinations(graph, 2)) == 1
+    distances = Counter((a ^ b).bit_count() for a, b in combinations(graph, 2))
+    assert distances == {6: 156, 8: 169}
+    assert distance(graph, range(26)) == 6 > 5
+    return distances
 
 
 def fano():
@@ -124,8 +167,12 @@ def reject_forks(graph, k):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
-    print('through six vertices', dict(small()))
+    totals, columns = small()
+    print('through six vertices', dict(totals))
+    for palette, tests in columns.items():
+        print('through six vertices, palette', palette, dict(tests))
     incidence, counts = fano()
     print('marked sets by size at distance at least four', dict(counts))
     for palette in (3, 4):
         print('Fano incidence, rejected palette', palette, dict(reject_forks(incidence, palette)))
+    print('PG(2,3) incidence, pair counts by distance', dict(projective_plane()))
