@@ -1,6 +1,6 @@
 # Exact linear-extension counting is FPT by Hasse vertex-cover number
 
-[Paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf) · [Verification and remaining obligations](../../../VERIFY-187.md)
+[Paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf) · [Proof map](../../../lean/docs/hasse-vertex-cover-fpt.md) · [Verification and remaining obligations](../../../VERIFY-187.md)
 
 **Verified in Lean.** Two deterministic binary-stack machines count
 the linear extensions of an $n$-element poset within $C(k)(L+1)^4$
