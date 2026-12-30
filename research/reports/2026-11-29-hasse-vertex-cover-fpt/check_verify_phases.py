@@ -793,6 +793,17 @@ class ReceiptTests(TestCase):
         # Exact source comparison must still reject the altered certificate.
         job, = rows[252]
         parts = amounts[job].copy()
+        # The low-import computation must use exactly the group-63 input.
+        self.assertEqual(rows[253:], [[], [], []])
+        coeffs, lo, hi = job
+        self.assertEqual((lo, hi), (2, 60555268))
+        block = (driver["REPORT"] / "HasseEdgeBlock252.lean").read_text()
+        sums = (driver["REPORT"] / "HasseEdgeRange252.lean").read_text()
+        self.assertIn(str(list(coeffs)), block)
+        self.assertIn(f"0x{model['encode'](parts):x}", sums)
+        entries = re.findall(r": slice (\d+) = (\d+) :=", block+sums)
+        self.assertEqual([(int(i), int(n)) for i, n in entries], list(enumerate(parts)))
+        self.assertEqual(sum(parts), 6150368727)
         parts[0] += 1
         parts[1] -= 1
         with redirect_stdout(StringIO()), self.assertRaisesRegex(AssertionError, "HasseEdgeProof"):

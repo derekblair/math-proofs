@@ -1332,9 +1332,31 @@ batches. The [total](HasseEdgePositiveTotal.lean) combines all 256 batches.
 The [Python check](check_edge_certificates.py) can reuse equal jobs.
 It has 9,970 distinct ranges for 10,107 occurrences. The proposed
 $Q=37278589560845$ gives $R=186901709434827$ and $S=189863551316776$.
-These Lean reductions await verification. Independently, the
+The complete Lean reduction remains open. Independently, the
 [field widths](HasseEdgeTailBounds.lean) give
 $152584961755931\le S\le230547687755321$.
+
+#### The degree-six job in batch 252
+
+The [block computation](HasseEdgeBlock252.lean) starts at $t=2$
+and ends at $t=60{,}555{,}268$ inclusive. Its polynomial is
+
+$$t^3(-1606078125+247898272500000t-96383658412800000t^2+208971104256000000t^3).$$
+
+Substitution of $2+i$ gives seven positive coefficients. Thus the
+maximum occurs at the last point and every value fits in 213 bits.
+The [field proof](HasseEdgeValue252.lean) identifies the sums of
+whole slices with the sum of the set-bit counts of these values.
+The [sixteen kernel comparisons](HasseEdgeRange252.lean) give
+**6,150,368,727** in total. In the namespace
+`HasseCounting.Stack.Minor.Tails.Block252`, the proof term
+`(sum_eq 16).symm.trans total` combines these two statements.
+
+The [source check](check_verify_phases.py) matches the coefficients
+and every slice with group 63 and checks that batches 253 through
+255 are empty. This independent computation can be checked before
+the large-minor enumeration. The full sum still needs all the other
+jobs and their connection to the grid visits.
 
 ### Literal replay budgets
 

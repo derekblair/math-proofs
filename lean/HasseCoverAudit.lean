@@ -301,6 +301,9 @@ import HasseEdgeCancellation
 import HasseEdgeOutputs
 import HasseGridGeometric
 import HasseEdgeSlices
+import HasseEdgeBlock252
+import HasseEdgeValue252
+import HasseEdgeRange252
 import HasseFinalDrain
 import HasseDrainReplay
 import HasseDrainHalt
@@ -873,6 +876,9 @@ open Lean
     `HasseEdgeOutputs,
     `HasseGridGeometric,
     `HasseEdgeSlices,
+    `HasseEdgeBlock252,
+    `HasseEdgeValue252,
+    `HasseEdgeRange252,
     `HasseEntrySamples,
     `HasseEntryHalt,
     `HasseEntryScale,
@@ -4558,6 +4564,9 @@ end
 #print axioms HasseCounting.Stack.Minor.Tails.seed_eq
 #print axioms HasseCounting.Stack.Minor.Tails.segment_eq
 #print axioms HasseCounting.Stack.Minor.Tails.interval_eq
+#print axioms HasseCounting.Stack.Minor.Tails.Block252.first
+#print axioms HasseCounting.Stack.Minor.Tails.Block252.sum_eq
+#print axioms HasseCounting.Stack.Minor.Tails.Block252.total
 #print axioms HasseCounting.Stack.Minor.Tails.slices_eq
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_clocks
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_interpolation_value
