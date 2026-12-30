@@ -7,12 +7,13 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 119-page PDF gives the terminal comparison on pages 14–17,
+The 123-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
 Pages 35–37 give the treewidth proof, exhaustive search bound and
-slot operations for trees with joins.
+slot operations for trees with joins. [Pages 38–41](paper.pdf#page=38)
+give a direct bit algorithm from graph records through the reply.
 
 The [checked drivers](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderHistogram.lean)
 accept either a source with a valid nice decomposition or a graph
@@ -31,9 +32,17 @@ including isolated vertices. The search visits factorially many
 candidates in the edge count. Slot sweeps have instruction and
 storage bounds through joins. The [simultaneous storage bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderRetained.lean)
 for selected data is independent of the number of candidates.
-Finding a decomposition in the target time, full bit-time and
-global peak storage remain open.
 Fully padded libraries are impractical to materialize even at one slot.
+
+The direct algorithm uses [separators](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md)
+to obtain width at most $4(t+1)$ and inserts rows in reverse trial
+order. The paper bounds both bit-time and total peak storage by
+$2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. This is a
+**written proof**. [Lean checks](../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
+packet framing, the descending clock, table order, three separator
+lemmas and a conditional resource bound. Concrete graph setup and
+trial execution still need machine proofs. The [packet replay](../../research/reports/2026-11-29-general-urm-treewidth/urm-packet-histogram-audit.py)
+tests separator shapes and signed counts against direct enumeration.
 
 ## Rebuild
 
@@ -43,7 +52,8 @@ repository root. Use a private output directory for the log and PDF.
 ```sh
 paper=preprints/general-urm-treewidth
 out=$(mktemp -d)
-tectonic -C --keep-logs --outdir "$out" "$paper/paper.tex"
+cp "$paper/paper.tex" "$out/"
+(cd "$out" && SOURCE_DATE_EPOCH=1798632000 tectonic -C --untrusted --keep-logs paper.tex)
 pdfinfo "$out/paper.pdf"
 qpdf --check "$out/paper.pdf"
 ```

@@ -710,8 +710,7 @@ for $b=t+1$ slots and $p$-bit names. The [prefix counts](URMPostorderShuttleTrac
 recover the sweep count from the job file. The [storage estimate](URMPostorderRetained.lean)
 allows retaining a job boundary while expanding the library and
 running a slot access. The [signed report](SIGNED-COUNTING.md)
-gives the combined charges and their limits. Construction in the
-target time, full solver bit-time and global peak space remain open.
+gives the combined charges and their limits for that implementation.
 
 The [finite audit](urm-shape-audit.py) independently minimizes
 over ordered edge splits, using a table indexed by edge subsets.
@@ -724,6 +723,33 @@ For a log from this build, `python3 -B urm-repair-log.py --through URMPostorderT
 checks all 1,381 dossier axiom reports. See the [proof map](../../../lean/docs/general-urm-treewidth.md)
 for the dependency chain and the [receipt](../../../VERIFY-197.md)
 for compilation, kernel replay and the imported axiom check.
+
+### Direct graph algorithm (PARTIAL)
+
+The [separator construction](SEPARATORS.md) assigns records to bags
+of size at most $4(t+1)+1$ and produces a binary shape for the nice
+builder. It needs only the incident vertices. The [direct evaluation](SIGNED-COUNTING.md#direct-bit-algorithm-and-checked-controller)
+processes a proposal as soon as its index is offered. Pages 38–41 of
+the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
+give the written bit-time and global storage argument.
+
+The separate [ten-module check](urm-bit-pass-check.sh) covers the
+[packet reader](URMPostorderPacketTime.lean), [descending loop](URMPostorderTrialClock.lean),
+[ordered table passes](URMPostorderTrialPass.lean), [conditional composition](URMPostorderPacketPass.lean)
+and [separator lemmas](URMPostorderSeparator.lean). Instantiating the
+graph search, setup and local bit routines remains open. See the
+[proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
+for the boundary between these results and the earlier graph theorem.
+
+From this directory run the following independent checks. The first
+compares bag and grouping widths with elimination on every six-vertex
+graph. The second compares the signed tables with literal matching
+buckets on 394 packets, including contradictory masks and sparse names.
+
+~~~sh
+python3 -B urm-separator-audit.py
+python3 -B urm-packet-histogram-audit.py
+~~~
 
 ### Optimum weight via terminal cuts
 
@@ -3242,7 +3268,7 @@ producer, waiting transfers, guard reloads, return controller,
 writer settlements, nested writer reuse, slot output, clock
 setup, marker sources, the four-head scan, pauses within
 bank transfers, the two-field file and combined observations.
-The [PDF](../../../preprints/general-urm-treewidth/paper.pdf) was rebuilt on bakkie on 30 December 2026.
+The [PDF](../../../preprints/general-urm-treewidth/paper.pdf) was rebuilt on nibbles on 30 December 2026 with the direct bit algorithm.
 
 ### Finite checks
 

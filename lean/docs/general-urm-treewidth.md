@@ -9,6 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
+A separate ten-module build covers [packet framing, the trial controller and separator lemmas](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -198,11 +199,60 @@ comparison, the [two bit machines and their saved data](../../research/reports/2
 and the peak field in the solver output. This bound is independent
 of the trial count $Q$.
 
-**Open.** The exhaustive search costs factorially many visits even
-on paths. Constructing a suitable decomposition in the target time
-remains open. The estimates mix trials, visits, gates, transfers,
-bit-stack steps and storage. Full bit-time and global peak space
-still need bounds for search frames, width computation, parsing,
-individual trial evaluation, control and wire generation and
-transient storage. The numbered indexing and circuit drafts remain
-outside this check.
+## Direct bit algorithm from graph input
+
+Pages 38–41 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
+give a written bit algorithm for the signed optimum and size histogram.
+It uses the numbered recurrence and avoids materializing the branch
+library. The [separator construction](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md)
+gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
+It can stop below the last guess. It need not find an optimal shape.
+
+The following ten modules form a **separate** Lean 4.35.0 build on
+`Init`. They do not import the graph development. The table statement
+is parametric in the two operand lists, branch rule, insertion and
+save operation. It is important to distinguish the two builds when
+using the results together.
+
+| Module and result | Scope |
+|---|---|
+| [Run.split, growth](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderBitRun.lean) | A successful run is a prefix of a halting one from the same input. One-cell growth per step gives a prefix bound. |
+| [Packet.step, storage](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPacketHead.lean) | Nine modes operate on nine stacks. Count all unary clocks, both payload stacks, unread input and four control bits. |
+| [Packet.read, budget](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPacketTime.lean) | The machine extracts the dimensions and raw rows of a correctly framed packet in at most $4N$ steps and $5N+s+7$ bits with a suffix of $s$ bits. The suffix survives unchanged. The row contents are arbitrary. |
+| [Trial.schedule, cycle_eq, peak](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialClock.lean) | Borrow and rewind on a single $a$-bit counter with $D$ unary node marks. There are $D(5\cdot2^a-2)$ transitions and at most $D+a+2$ live bits. The trace is a proof object. |
+| [indices, visits, pause](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialOrder.lean) | The $D2^a$ offers run in descending unsigned order per node. At each pause the accepted rows form a suffix of the ascending list. |
+| [grid_eq, grid_collect, grid_space](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialGrid.lean) | At $a=2J+H$ the high, middle and low fields index left row, right row and proposal. After removing misses the result has the exact nested order, including duplicates. Any invariant for collected suffixes transfers to the event boundaries. |
+| [Call.embed, Service.total](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialService.lean) | A client may use and restore the physical word stack during a call. Charge each client step and bound storage inside calls. |
+| [Jobs.close, passes](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialPass.lean) | Index zero closes the node even on rejection. The clock implements successive table updates if both operand lengths fit $2^J$. |
+| [Process.execute, tables](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPacketPass.lean) | Compose framing, setup and the client. Decoding needs to commute with scheduled events only. Time and peak bounds require the local contracts below. |
+| [Tree.bag_sides, split, Calls.bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderSeparator.lean) | Centroid loads, partition of whole components with multiplicity, and a visit bound from decreasing pending interior mass. |
+
+### What the conditional theorem requires
+
+For $N$ packet bits, let setup reach the supplied initial client and
+both clocks in $U$ steps and $M$ bits. Allow $T+1$ steps per offer
+including its return. Suppose word and client use at most $a+P$
+bits even in the middle of a call and the client uses at most $P$
+at boundaries. Then the time and peak bounds are
+
+$$
+4N+U+2+D(5\cdot2^a-2)+D2^aT,\qquad
+2+\max\{5N+s+7,M,D+a+2+P\}.
+$$
+
+The service must remain bounded on all words of the prescribed width
+from good states. An error state can handle out-of-order requests.
+For semantic correctness the initial state must decode to the intended
+environment and empty accumulator. Each scheduled step must implement
+the abstract update. A step of a user-supplied function need not be
+a bit operation. To obtain a formal bit bound the implementations
+must use elementary transitions with a faithful size measure.
+
+**Remaining formal work.** Prove the graph and residual-flow parts of
+the separator search and instantiate setup with this search, the slot
+script and generated clocks. Supply a bit implementation of the branch
+tests, canonical minimum, arithmetic, insertion, node close and final
+reply. Connect the decoded jobs to [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
+and its [suffix bounds](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPeak.lean).
+The earlier exhaustive driver retains its factorial search cost.
+The indexing and circuit drafts remain outside both builds.

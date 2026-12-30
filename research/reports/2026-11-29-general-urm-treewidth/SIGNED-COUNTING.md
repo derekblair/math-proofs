@@ -388,6 +388,46 @@ decoding, individual library trials, control and wiring still
 need bit-time and space bounds. The [receipt](../../../VERIFY-197.md)
 specifies the checked imports.
 
+### Direct bit algorithm and checked controller
+
+The [paper, pages 38–41](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
+gives a written bound from the same graph packet through the signed
+reply. The [separator search](SEPARATORS.md) obtains a shape of width
+$w\le4(t+1)$. Use $b=w+1$ and evaluate $S,J,H$ at this slot count.
+For $a=2J+H$, $L=N+2$ and a fixed polynomial $F$, its bit time is
+
+$$
+O\left(3^{3(t+1)+1}L^8+D2^aF(L)
+\bigl(1+S+(7b+1)2^{7b+1}+(4b+2)^{21b}\bigr)\right).
+$$
+
+The peak is $O((1+S)F(L))$ bits for a standalone packet. An untouched
+suffix costs its own length in addition. This estimate counts even
+$D$ completed tables, a table in progress, the script, generation and
+comparison scratch, arithmetic, clocks, input and output. Sequential
+table sweeps copy operands to local tapes. The cut and canonical searches
+use those copies and their own counters. They need no stored domain
+of assignments. This is a different evaluation of the recurrence from
+the exhaustive graph driver.
+
+The [clock](URMPostorderTrialClock.lean) offers descending binary
+indices. Each index selects two padded positions and one possible
+branch. Empty operands, rejected proposals and duplicate emissions
+are covered by the [nested fold](URMPostorderTrialGrid.lean).
+Immediately apply insertion on each success. The right fold then
+gives exactly the collected suffix covered by [local_bound](URMPostorderPeak.lean)
+once the emissions agree with the numbered list. A zero coefficient
+does not clear the presence flag. For $u$ from the packet use $u+1$
+bits per score and $2J+H+HD+2$ bits for each of $D+1$ coefficients.
+[Modular convolution and signed comparisons](URMPostorderValues.lean)
+implement the recurrence on these bounds. At a close, even a rejected
+last index saves the table.
+
+[Process.execute and tables](URMPostorderPacketPass.lean) give a
+**conditional** bound and decoded result. The [proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
+lists the exact hypotheses. The full graph instantiation, local bit
+programs and their resource proofs remain open in Lean.
+
 ### Full endpoint cells and the solver
 
 Fix a matching $M$. An endpoint cell in [URMRootMass](URMRootMass.lean)

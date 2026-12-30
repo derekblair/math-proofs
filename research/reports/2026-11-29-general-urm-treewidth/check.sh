@@ -113,7 +113,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderShuttle URMPostorderShuttleRow URMPostorderShuttleFile \
         URMPostorderShuttlePins URMPostorderShuttleTree URMPostorderShuttleJobs URMPostorderShuttleDriver \
         URMPostorderBags URMPostorderFold URMPostorderFoldFile URMPostorderFoldBudget URMPostorderFoldDriver URMPostorderRetained URMPostorderShuttleTrace URMPostorderTreewidth \
-        URMPostorderBitRun URMPostorderPacketHead URMPostorderPacketTime URMPostorderTrialClock URMPostorderTrialOrder URMPostorderTrialGrid URMPostorderTrialService URMPostorderTrialPass URMPostorderPacketPass URMPostorderSeparator \
+        URMPostorderBitRun URMPostorderPacketHead URMPostorderPacketTime \
+        URMPostorderTrialClock URMPostorderTrialOrder URMPostorderTrialGrid \
+        URMPostorderTrialService URMPostorderTrialPass URMPostorderPacketPass URMPostorderSeparator \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
@@ -1308,6 +1310,7 @@ trap 'rm -rf "$olean_dir"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 for file in urm-treewidth-replay.py urm-kruskal-compression-audit.py urm-boundary-dp-audit.py \
     urm-signed-count-replay.py urm-signed-euler-audit.py urm-signed-join-tiny.py \
+    urm-separator-audit.py urm-packet-histogram-audit.py \
     urm-nice-audit.py urm-transition-audit.py urm-program-audit.py urm-table-order-audit.py urm-postorder-bank-audit.py urm-slot-audit.py urm-fiber-audit.py urm-class-audit.py \
     urm-profile-audit.py urm-original-audit.py urm-cut-audit.py urm-level-audit.py urm-incidence-audit.py \
     urm-lineage-audit.py urm-radix-audit.py \
