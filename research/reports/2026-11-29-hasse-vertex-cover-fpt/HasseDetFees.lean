@@ -18,9 +18,9 @@ private theorem choose_step (m : ℕ) :
     (m+1).choose 2 = m.choose 2 + m ∧ (m+1).choose 3 = m.choose 3 + m.choose 2 := by
   constructor
   · change (m+1).choose (1+1) = _
-    rw [Nat.choose_succ_succ', Nat.choose_one_right] <;> omega
+    rw [Nat.choose_succ_succ', Nat.choose_one_right, Nat.add_comm]
   · change (m+1).choose (2+1) = _
-    rw [Nat.choose_succ_succ'] <;> omega
+    rw [Nat.choose_succ_succ', Nat.add_comm]
 
 private theorem square_eq (m : ℕ) : m*m = 2*m.choose 2 + m := by
   induction m with
@@ -45,8 +45,9 @@ theorem order168_counts : Nat.choose 168 2 = 14028 ∧ Nat.choose 168 3 = 776216
 
 theorem digit_total (m : ℕ) :
     (∑ i ∈ Finset.range m, digitFee i) = 7*m.choose 2 + 14*m := by
-  simp only [digitFee, Finset.sum_add_distrib, ← Finset.mul_sum, sum_indices,
+  simp only [digitFee, Finset.sum_add_distrib,
     Finset.sum_const, Finset.card_range, smul_eq_mul]
+  rw [← Finset.mul_sum, sum_indices]
   ring
 
 theorem filter_total (m : ℕ) :
@@ -61,7 +62,7 @@ theorem filter_total (m : ℕ) :
       have lt := Finset.mem_range.mp hi
       simp only [filterFee, ite_eq_right lt.ne, ite_eq_right lt.ne', min_eq_left lt.le, min_eq_right lt.le]
       ring
-    have diag : filterFee m m = 10*m+20 := by simp [filterFee] <;> omega
+    have diag : filterFee m m = 10*m+20 := by simp [filterFee]; omega
     rw [square_step, ih, diag, h, Finset.sum_add_distrib, ← Finset.mul_sum,
       sum_indices, Finset.sum_const, Finset.card_range, smul_eq_mul,
       (choose_step m).1, (choose_step m).2]

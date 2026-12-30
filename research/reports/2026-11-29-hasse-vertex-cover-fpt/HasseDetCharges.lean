@@ -20,7 +20,8 @@ private theorem by_position {m : ℕ} {w : List ℕ} (hl : w.length = m)
   rw [← Fin.sum_univ_eq_sum_range
     (fun i => ∑ j ∈ Finset.range i, pairCharge rel cq k (w.getD i 0) (w.getD j 0))]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_Iio, Finset.sum_map] <;> rfl
+  rw [← Nat.Iio_eq_range, ← Fin.map_valEmbedding_Iio, Finset.sum_map]
+  rfl
 
 /-- Every violation in the filter costs a push and a drain. -/
 theorem ordered_charges {m : ℕ} {w : List ℕ} (hl : w.length = m) (cp : ℕ) :

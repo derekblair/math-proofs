@@ -110,7 +110,8 @@ theorem visit_plan (pos : 0 < M)
     · intro hz
       refine ⟨_,?_,ih _ _ _ _ (reach.zero hz)⟩
       intro root
-      simp only [hz,lt_self_iff_false,↓reduceIte,subTarget]
+      simp only [hz,lt_self_iff_false,↓reduceIte]
+      rfl
     · intro hp
       refine ⟨_,?_,positive_prefix pos (reach.layout layout) reach hp _ ih
         (close _ _ _ _ _ reach hp)⟩

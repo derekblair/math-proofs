@@ -37,7 +37,7 @@ theorem dispatch {L : Type} {P : Program Bus L} (a : Site P adaptiveInterpolatio
 theorem track_call (pos : 0 < (Exec.core I).length) (lt : (Exec.core I).length < I.n)
     (d : Cut) (good : Valid I d) (zero : d.steps = 0) (sum : d.acc = Loop.subtotal I d.index) :
     Tracks (history I y) pairedSite (controllerSite adaptiveInterpolation)
-      (before I d) (afterCall I d) [d.index] := by
+      (before I d) (afterCall I d) ([d.index]) := by
   obtain ⟨cost, clock, _, _⟩ := clock_exists I I.n (hasseCover_at_most_n I)
   refine ⟨⟨cost d, clock d good⟩, ?_⟩
   intro xs tail
@@ -74,13 +74,13 @@ variable (H : History pairedCode (framed (controllerEntry other) (controllerWith
 the second program. The paired program can also track itself. -/
 def CallHistory (I : Input) : Prop :=
   ∀ d : Cut, Valid I d → d.steps = 0 → d.acc = Loop.subtotal I d.index →
-    Tracks H pairedSite (controllerSite other) (before I d) (afterCall I d) [d.index]
+    Tracks H pairedSite (controllerSite other) (before I d) (afterCall I d) ([d.index])
 
 theorem track_weighted {s t u : Store Bus} {n j : ℕ}
-    (call : Tracks H pairedSite (controllerSite other) s t [j])
+    (call : Tracks H pairedSite (controllerSite other) s t ([j]))
     (whole : RunsLE (roundWith pairedInterpolation) s u n) :
     Tracks H (roundSite pairedInterpolation) (roundSite other)
-      s u [j] := by
+      s u ([j]) := by
   unfold roundWith at whole
   obtain ⟨_, first, _⟩ := whole.splitSeq
   exact Tracks.extend (a := roundSite pairedInterpolation) (b := roundSite other)
@@ -96,7 +96,7 @@ theorem track_round (calls : CallHistory other H I)
       ((Ctrl.roundStore loop I (pairedConsumer.ready I) j)
         [loop .census ↦ ulist (Loop.roundCensus I j)]
         [.work .acc ↦ enc (Points.interpWidth I.n)
-          (Loop.subtotal I j + Ctrl.fixedNat (Points.order I j))]) [j] := by
+          (Loop.subtotal I j + Ctrl.fixedNat (Points.order I j))]) ([j]) := by
   let d : Cut := ⟨0, j, Loop.subtotal I j⟩
   have hit := calls d ⟨hj, hv⟩ rfl rfl
   rw [← before_eq d hj] at hit
@@ -106,7 +106,7 @@ theorem track_controller (calls : CallHistory other H I) :
     Tracks H
       (Site.body pairedBody (controllerEntry pairedInterpolation))
       (Site.body (controllerWith other) (controllerEntry other)) (start I)
-      (slots [] [] (enc (Points.interpWidth I.n) (count I)).reverse []) (Loop.indices I) := by
+      (slots List.nil List.nil (enc (Points.interpWidth I.n) (count I)).reverse List.nil) (Loop.indices I) := by
   let a := Site.body pairedBody (controllerEntry pairedInterpolation)
   let b := Site.body (controllerWith other) (controllerEntry other)
   have disj := controller_disjoint (.work .acc) (by simp)
@@ -124,22 +124,22 @@ theorem track_controller (calls : CallHistory other H I) :
 
 /-- Carry the history from the two halt labels to both headers. -/
 theorem track_frame (calls : CallHistory other H I)
-    (terminal : H.holds none none (slots [] [] [] (encodeCount (count I))) (Loop.indices I)) :
-    H.holds (some .header) (some .header) (slots (encodeInput I) [] [] []) [] := by
+    (terminal : H.holds none none (slots List.nil List.nil List.nil (encodeCount (count I))) (Loop.indices I)) :
+    H.holds (some .header) (some .header) (slots (encodeInput I) List.nil List.nil List.nil) List.nil := by
   have body := track_controller other H calls
   obtain ⟨pad, hw⟩ := pad_word (enc (Points.interpWidth I.n) (count I))
   rw [Routines.value_enc_nat _ _ (Points.interpWidth_count I)] at hw
   have done := H.back
-    (emit (controllerEntry pairedInterpolation) pairedBody.body (count I) pad)
-    (emit (controllerEntry other) (controllerWith other).body (count I) pad)
+    (HasseCounting.Stack.emit (controllerEntry pairedInterpolation) pairedBody.body (count I) pad)
+    (HasseCounting.Stack.emit (controllerEntry other) (controllerWith other).body (count I) pad)
     terminal
-  have mid := body.lift [] (by
+  have mid := body.lift List.nil (by
     rw [List.nil_append, hw, List.reverse_append, List.reverse_replicate]
     exact done)
   have left := split_header (controllerEntry pairedInterpolation) pairedBody.body I.n
-    (comparisonBits I) []
+    (comparisonBits I) List.nil
   have right := split_header (controllerEntry other) (controllerWith other).body I.n
-    (comparisonBits I) []
+    (comparisonBits I) List.nil
   rw [List.append_nil] at left right
   rw [encodeInput, List.append_assoc, List.singleton_append]
   exact H.back left right mid
