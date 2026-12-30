@@ -119,6 +119,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderTrialFields URMPostorderFlow URMPostorderVertexCut URMPostorderTerminalSplit \
         URMPostorderTerminalSearch URMPostorderColor URMPostorderComponents \
         URMPostorderBagRegion URMPostorderBagCut \
+        URMPostorderBagChildren URMPostorderBagShape URMPostorderTrialDispatch URMPostorderTrialEdge \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
