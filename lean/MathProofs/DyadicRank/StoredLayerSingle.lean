@@ -12,6 +12,7 @@ open StoredSink (State)
 open Tape (Formula)
 variable {I O : Type} [Layout I] [Layout O]
 
+omit [Layout I] in
 theorem table_width (a : O → Formula I) : span O ≤ (table a).cost := by
   have h := StoredNet.length_le (flatten a)
   have he : (flatten a).length = span O := by rw [flatten,List.length_ofFn]
