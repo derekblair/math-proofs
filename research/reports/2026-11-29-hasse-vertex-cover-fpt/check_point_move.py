@@ -143,8 +143,11 @@ def execute(exe, stop, size, prefix, *, checkpoint=False):
         print(record(0, pos, 39, state), end="", flush=True)
     else:
         rows = prefix.read_bytes().splitlines(keepends=True) if prefix else []
-        pos, _ = receipts(with_checkpoint(rows) if checkpoint else rows, W)
-        state = heights(W, pos)
+        if checkpoint:
+            rows = list(with_checkpoint(rows))
+        pos, _ = receipts(rows, W)
+        # Use the last validated return even across a process restart.
+        state = tuple(map(int, rows[-1].split()[4:]))
     for row in advance(exe, W, pos, state, stop-START, size):
         print(row, end="", flush=True)
 

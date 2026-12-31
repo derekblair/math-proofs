@@ -15,7 +15,7 @@
 enum { DST, SRC, LANES = 256, VECTORS = 32, PAGE = LANES*VECTORS };
 static volatile __m256i cells[VECTORS];
 
-static inline void pages(uint64_t count, int bit) {
+static inline void read_pages(uint64_t count, int bit) {
     const __m256i fill = _mm256_set1_epi32(-bit);
     __m256i a=fill, b=fill, c=fill, d=fill, e=fill, f=fill, g=fill, h=fill;
     for (uint64_t i = 0; i < count; ++i) {
@@ -35,6 +35,28 @@ static inline void pages(uint64_t count, int bit) {
         __m256i any = a|b|c|d|e|f|g|h;
         assert(_mm256_testz_si256(any, any));
     }
+}
+
+/* Split only complete immutable page reads within one transfer. A short
+   last block still reads its exact page count. The implicit barrier and
+   all validity checks precede fault injection, tail reads and the one
+   height update. Without -fopenmp the same routine stays serial. */
+static void pages(uint64_t count, int bit) {
+#ifdef _OPENMP
+    const uint64_t block = 65536;
+    if (count > block) {
+        uint64_t checked = 0;
+        #pragma omp parallel for schedule(dynamic,1) reduction(+:checked)
+        for (uint64_t first = 0; first < count; first += block) {
+            uint64_t n = count-first < block ? count-first : block;
+            read_pages(n, bit);
+            checked += n;
+        }
+        assert(checked == count);
+        return;
+    }
+#endif
+    read_pages(count, bit);
 }
 
 static void transfer(uint64_t n, int64_t fault, int bit) {

@@ -83,6 +83,21 @@ class NativeTests(TestCase):
             with self.assertRaises(AssertionError):
                 list(advance(self.exe, 10, 1, (10,0,0), 8, 7))
 
+    def test_parallel_blocks(self):
+        # Three large blocks, one more page, a full vector and a short tail.
+        block = 65536 * 8192
+        n = 3*block + 8192 + 259
+        rows = list(advance(self.exe, n, 1, (n,0,0), 2*n+3, n))
+        self.assertEqual(rows, [
+            record(1, n+1, 33, (0,n,0)), record(n+1, n+2, 5, (0,n,0)),
+            record(n+2, 2*n+2, 33, (0,0,n)), record(2*n+2, 2*n+3, 5, (0,0,n))])
+        for fault in (block-1, block, 3*block, n-1):
+            proc = subprocess.run([self.exe, "--zeros"], text=True, capture_output=True,
+                                  input=request(n, 0, (n,0,0), n, fault))
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("Assertion", proc.stderr)
+            self.assertFalse(proc.stdout)
+
 
 class GapTests(TestCase):
     def test_live_caller(self):
