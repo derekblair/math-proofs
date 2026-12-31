@@ -4,15 +4,17 @@ import MathProofs.HasseJump.BagGuideCalls
 
 From a layout of the whole graph with blocks of at most `p` vertices, the guide
 search builds a tree of calls from the empty boundary in which every nonterminal
-call succeeds. The proof is by induction on the size of the current set. A
-nonterminal call pads its boundary to `4t+1` marks inside the set, and one of the
+call succeeds and every residual component that is not recursed into has at most `p`
+vertices inside the current set. The proof is by induction on the size of the current
+set. A nonterminal call pads its boundary to `4t+1` marks inside the set, and one of the
 two tests succeeds in the graph induced on the set. Its set of deleted names is
 chosen inside the set: a cut of the first test is replaced by its part inside the
 set, and a solution of the second test by its part inside the set, which changes no
 residual component at a name of the set. Every residual component that is not a
 private leaf becomes a child on `D ∪ S`. That set is strictly smaller than `U`,
 since the component misses a mark, and the restricted layout serves the child. So
-the search never certifies failure when a layout exists.
+the search never certifies failure when a layout exists, and the components meeting
+the protected marks are the confined leaves.
 -/
 
 namespace HasseJump.Frontier.Detour.Guide
@@ -155,20 +157,20 @@ def components (G : Fin n → Fin n → Bool) (U S Y : Area n) : Finset (Area n)
   ((U \ S).image (fun v => sideOf G univ S v)).filter (fun D => decide (D ∩ Y = ∅))
 
 /-- The tree of calls exists, by induction on a bound `m` on the size of the current
-set, for a graph induced on the current set. -/
+set, for a graph induced on the current set, and it confines its leaves. -/
 theorem Call.exists_aux (t p : ℕ) : ∀ (m : ℕ) (G : Fin n → Fin n → Bool),
     (∀ u v, G u v = G v u) → ∀ (U B : Area n) (L : Finset (Area n)), U.card ≤ m →
     induced G U = G → B ⊆ U → B.card ≤ 4*t → (∀ C ∈ L, C.card ≤ p) → Layout G t L U →
-    Nonempty (Call t p G U B) := by
+    ∃ c : Call t p G U B, c.Confined := by
   intro m
   induction m with
   | zero =>
     intro G sym U B L hm hex sub size blocks layout
-    exact ⟨.single (by omega)⟩
+    exact ⟨.single (by omega), by simp [Call.Confined]⟩
   | succ m ih =>
     intro G sym U B L hm hex sub size blocks layout
     by_cases small : U.card ≤ 4*t+1
-    · exact ⟨.single small⟩
+    · exact ⟨.single small, by simp [Call.Confined]⟩
     · have big : 4*t+1 < U.card := by omega
       have padded := exists_pad sub size big.le
       have pad := Classical.choose_spec padded
@@ -179,8 +181,9 @@ theorem Call.exists_aux (t p : ℕ) : ∀ (m : ℕ) (G : Fin n → Fin n → Boo
         have witness := Layout.tests layout blocks inside marks
         rw [hex] at witness
         exact witness
-      have data : ∃ S Y, S ⊆ U ∧ S.card ≤ t ∧ ∀ v ∈ U \ S,
-          sideOf G univ S v ∩ Y = ∅ → ((sideOf G univ S v ∩ W).card ≤ 3*t) := by
+      have data : ∃ S Y, S ⊆ U ∧ S.card ≤ t ∧ (∀ v ∈ U \ S,
+          sideOf G univ S v ∩ Y = ∅ → ((sideOf G univ S v ∩ W).card ≤ 3*t)) ∧
+        (∀ v ∈ U \ S, sideOf G univ S v ∩ Y ≠ ∅ → (sideOf G univ S v).card ≤ p) := by
         rcases tests with first | second
         · obtain ⟨Z, A, C, X, split, dZA, dZB, dAB, cA, cC, dAX, dCX, xsize, apart⟩ := first
           have hZW : Z ⊆ W := fun z hz => by
@@ -209,7 +212,8 @@ theorem Call.exists_aux (t p : ℕ) : ∀ (m : ℕ) (G : Fin n → Fin n → Boo
             intro v hv _
             exact First.set_budget sym split dAB cA cC cut
               (mem_sdiff.mpr ⟨mem_univ _, (mem_sdiff.mp hv).2⟩)
-          exact ⟨Z ∪ (X ∩ U), ∅, insideZ, sizeZ, lowZ⟩
+          exact ⟨Z ∪ (X ∩ U), ∅, insideZ, sizeZ, lowZ,
+            fun v _ hne => (hne (Finset.inter_empty _)).elim⟩
         · obtain ⟨Y, S₀, subY, cardY, size, sol⟩ := second
           have subYU : Y ⊆ U := subY.trans inside
           have insideS : S₀ ∩ U ⊆ U := inter_subset_right
@@ -227,13 +231,22 @@ theorem Call.exists_aux (t p : ℕ) : ∀ (m : ℕ) (G : Fin n → Fin n → Boo
               mem_sdiff.mpr ⟨mem_univ _, (mem_sdiff.mp hv).2⟩
             exact ((Solution.set_budget sym subY cardY marks sol' v hv').resolve_left
               (fun h => h.1 (Finset.disjoint_iff_inter_eq_empty.mpr disj))).2
+          have hitS : ∀ v ∈ U \ (S₀ ∩ U), sideOf G univ (S₀ ∩ U) v ∩ Y ≠ ∅ →
+              (sideOf G univ (S₀ ∩ U) v).card ≤ p := by
+            intro v hv hne
+            have hv' : v ∈ univ \ (S₀ ∩ U) :=
+              mem_sdiff.mpr ⟨mem_univ _, (mem_sdiff.mp hv).2⟩
+            have budget := Solution.set_budget sym subY cardY marks sol' v hv'
+            exact (budget.resolve_right
+              (fun h => hne (Finset.disjoint_iff_inter_eq_empty.mp h.1))).2
           exact ⟨S₀ ∩ U, Y, insideS, sizeS,
-            fun v hv d => Nat.le_trans (lowS v hv d) (by omega : 2 * t ≤ 3 * t)⟩
+            fun v hv d => Nat.le_trans (lowS v hv d) (by omega : 2 * t ≤ 3 * t), hitS⟩
       have spec := Classical.choose_spec data
       set S := Classical.choose data with hS
       have insideS : S ⊆ U := spec.choose_spec.1
       have sizeS : S.card ≤ t := spec.choose_spec.2.1
-      have low := spec.choose_spec.2.2
+      have low := spec.choose_spec.2.2.1
+      have hit := spec.choose_spec.2.2.2
       set Y := spec.choose with hY
       have member : ∀ D ∈ components G U S Y, ∃ v ∈ U \ S, sideOf G univ S v = D ∧
           decide (D ∩ Y = ∅) = true := by
@@ -242,7 +255,7 @@ theorem Call.exists_aux (t p : ℕ) : ∀ (m : ℕ) (G : Fin n → Fin n → Boo
         obtain ⟨v, hv, hDv⟩ := hD.1
         exact ⟨v, hv, hDv, hD.2⟩
       have kid : ∀ D : Area n, D ∈ components G U S Y →
-          Nonempty (Call t p (induced G (D ∪ S)) (D ∪ S) ((D ∩ W) ∪ S)) := by
+          ∃ c : Call t p (induced G (D ∪ S)) (D ∪ S) ((D ∩ W) ∪ S), c.Confined := by
         intro D hD
         obtain ⟨v, hv, hDv, disj⟩ := member D hD
         rw [← hDv] at disj
@@ -285,7 +298,7 @@ theorem Call.exists_aux (t p : ℕ) : ∀ (m : ℕ) (G : Fin n → Fin n → Boo
           induced_induced subset_rfl
         exact ih (induced G (D ∪ S)) sym' (D ∪ S) ((D ∩ W) ∪ S) L' hm' hex' subB sizeB blocks'
           layout'
-      refine ⟨.split big W S pad.1 marks inside tests (components G U S Y) ?_ ?_ ?_ ?_ ?_⟩
+      refine ⟨.split big W S pad.1 marks inside tests sizeS insideS (components G U S Y) ?_ ?_ ?_ ?_ ?_, ?_⟩
       · intro D hD E hE ne
         obtain ⟨v, hv, hDv, _⟩ := member D hD
         obtain ⟨w, hw, hEw, _⟩ := member E hE
@@ -306,14 +319,34 @@ theorem Call.exists_aux (t p : ℕ) : ∀ (m : ℕ) (G : Fin n → Fin n → Boo
         have bound := low v hv (of_decide_eq_true disj)
         rw [hDv] at bound
         exact (card_union_le _ _).trans (by omega)
-      · exact fun D hD => (kid D hD).some
+      · exact fun D hD => (kid D hD).choose
+      simp only [Call.Confined]
+      refine ⟨?_, fun E hE => (kid E.1 E.2).choose_spec⟩
+      -- the leaves are confined: a component off the recursed ones meets the protected marks
+      intro v hv notin
+      have hDv : sideOf G univ S v ∈ (U \ S).image (fun v => sideOf G univ S v) :=
+        mem_image.mpr ⟨v, hv, rfl⟩
+      have off : decide (sideOf G univ S v ∩ Y = ∅) ≠ true := fun eq =>
+        notin (mem_filter.mpr ⟨hDv, eq⟩)
+      have meet : sideOf G univ S v ∩ Y ≠ ∅ := fun empty => off (by simp [empty])
+      have inside : sideOf G univ S v ⊆ U := by
+        have sub : sideOf (induced G U) univ S v ⊆ U := sideOf_induced_subset (mem_sdiff.mp hv).1
+        rwa [hex] at sub
+      exact ⟨hit v hv meet, inside⟩
+
+/-- From a layout of the graph with blocks of at most `p` vertices, the guide search
+builds a tree of calls from the empty boundary whose leaves are confined. -/
+theorem Call.exists_confined (sym : ∀ u v, G u v = G v u) {L : Finset (Area n)}
+    (layout : Layout G t L univ) (blocks : ∀ C ∈ L, C.card ≤ p) :
+    ∃ c : Call t p G univ ∅, c.Confined :=
+  Call.exists_aux t p univ.card G sym univ ∅ L le_rfl (induced_univ G) (empty_subset _)
+    (by simp) blocks layout
 
 /-- From a layout of the graph with blocks of at most `p` vertices, the guide search
 builds a tree of calls from the empty boundary. -/
 theorem Call.exists (sym : ∀ u v, G u v = G v u) {L : Finset (Area n)}
     (layout : Layout G t L univ) (blocks : ∀ C ∈ L, C.card ≤ p) :
     Nonempty (Call t p G univ ∅) :=
-  Call.exists_aux t p univ.card G sym univ ∅ L le_rfl (induced_univ G) (empty_subset _)
-    (by simp) blocks layout
+  ⟨(Call.exists_confined sym layout blocks).choose⟩
 
 end HasseJump.Frontier.Detour.Guide

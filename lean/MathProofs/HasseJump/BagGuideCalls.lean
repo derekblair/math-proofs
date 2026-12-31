@@ -14,6 +14,10 @@ The interiors `D \ W` of the children are disjoint subsets of `U \ W`, and the m
 nonterminal calls of a tree is at most the size `|U \ B|` of the first interior, and
 every call has at most `|U|` children. The layout promise passes to the children,
 since restricting the blocks of a layout to a subset keeps every cover.
+
+A tree of calls confines its leaves when every residual component that a call does not
+recurse into has at most `p` vertices and lies inside the current set (`Call.Confined`).
+The search from a layout produces such a tree, and the guide is recovered from it.
 -/
 
 namespace HasseJump.Frontier.Detour.Guide
@@ -68,29 +72,39 @@ theorem Layout.restrict {L : Finset (Area n)} {D : Area n} (layout : Layout G t 
 
 /-- A call of the guide search on `U` with boundary `B`, in the current graph `G`.
 A terminal call is one bag. A nonterminal call pads `B` to `4t+1` marks `W`, a test
-succeeds with a set `S`, and the components in `comps` are residual components of
-`S` at names of `U` whose boundaries fit, one child call each, in the graph induced
-on the component with `S`. -/
+succeeds with a set `S` of at most `t` names inside `U`, and the components in `comps`
+are residual components of `S` at names of `U` whose boundaries fit, one child call
+each, in the graph induced on the component with `S`. -/
 inductive Call (t p : ℕ) : (Fin n → Fin n → Bool) → Area n → Area n → Type where
   | single {G U B} (small : U.card ≤ 4*t+1) : Call t p G U B
   | split {G U B} (big : 4*t+1 < U.card) (W S : Area n) (pad : B ⊆ W)
       (marks : W.card = 4*t+1) (inside : W ⊆ U) (test : First G W t ∨ Second G W t p)
-      (comps : Finset (Area n))
+      (size : S.card ≤ t) (insideS : S ⊆ U) (comps : Finset (Area n))
       (apart : ∀ D ∈ comps, ∀ E ∈ comps, D ≠ E → Disjoint D E)
       (shape : ∀ D ∈ comps, ∃ v ∈ U \ S, D = sideOf G univ S v)
       (within : ∀ D ∈ comps, D ⊆ U) (fits : ∀ D ∈ comps, ((D ∩ W) ∪ S).card ≤ 4*t)
       (kids : ∀ D ∈ comps, Call t p (Detour.induced G (D ∪ S)) (D ∪ S) ((D ∩ W) ∪ S)) :
       Call t p G U B
 
+/-- A tree of calls confines its leaves: every residual component of the set of a
+nonterminal call that the call does not recurse into has at most `p` vertices and lies
+inside the current set, and the children confine their leaves. -/
+def Call.Confined {G : Fin n → Fin n → Bool} {U B : Area n} : Call t p G U B → Prop
+  | .single _ => True
+  | .split _ _ S _ _ _ _ _ _ comps _ _ _ _ kids =>
+      (∀ v ∈ U \ S, sideOf G univ S v ∉ comps →
+        (sideOf G univ S v).card ≤ p ∧ sideOf G univ S v ⊆ U) ∧
+      ∀ D ∈ comps.attach, (kids D.1 D.2).Confined
+
 /-- The number of nonterminal calls of a tree of calls. -/
 def Call.count {G : Fin n → Fin n → Bool} {U B : Area n} : Call t p G U B → ℕ
   | .single _ => 0
-  | .split _ _ _ _ _ _ _ comps _ _ _ _ kids => 1 + ∑ E ∈ comps.attach, (kids E.1 E.2).count
+  | .split _ _ _ _ _ _ _ _ _ comps _ _ _ _ kids => 1 + ∑ E ∈ comps.attach, (kids E.1 E.2).count
 
 /-- The components a call recurses into. -/
 def Call.children {G : Fin n → Fin n → Bool} {U B : Area n} : Call t p G U B → Finset (Area n)
   | .single _ => ∅
-  | .split _ _ _ _ _ _ _ comps _ _ _ _ _ => comps
+  | .split _ _ _ _ _ _ _ _ _ comps _ _ _ _ _ => comps
 
 /-- The interior of a child on the component `D` is `D \ W`: the component off the
 marks of the parent. -/
@@ -125,7 +139,7 @@ theorem Call.bound {G : Fin n → Fin n → Bool} {U B : Area n} (c : Call t p G
     (sub : B ⊆ U) (size : B.card ≤ 4*t) : c.count ≤ (U \ B).card := by
   induction c with
   | single _ => simp [Call.count]
-  | @split G U B big W S pad marks inside test comps apart shape within fits kids ih =>
+  | @split G U B big W S pad marks inside test size insideS comps apart shape within fits kids ih =>
     simp only [Call.count]
     have inner : ∀ E : Area n, ∀ hE : E ∈ comps, (kids E hE).count ≤ (E \ W).card := by
       intro E hE
@@ -174,7 +188,7 @@ theorem Call.children_bound {G : Fin n → Fin n → Bool} {U B : Area n} (c : C
     c.children.card ≤ U.card := by
   cases c with
   | single _ => simp [Call.children]
-  | @split _ U _ big W S pad marks inside test comps apart shape within fits kids =>
+  | @split _ U _ big W S pad marks inside test size insideS comps apart shape within fits kids =>
     have nonempty : ∀ F : Area n, F ∈ comps → ∃ x : Fin n, x ∈ F := by
       intro F hF
       obtain ⟨v, hv, hside⟩ := shape F hF

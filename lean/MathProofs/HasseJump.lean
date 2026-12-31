@@ -1168,3 +1168,5 @@ import MathProofs.HasseJump.BagGuideDelete
 import MathProofs.HasseJump.BagGuideBudget
 import MathProofs.HasseJump.BagGuideCalls
 import MathProofs.HasseJump.BagGuideSearch
+import MathProofs.HasseJump.BagGuideTree
+import MathProofs.HasseJump.BagGuideRecover
