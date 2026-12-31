@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 67-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 68-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -208,7 +208,7 @@ library. The [separator construction](../../research/reports/2026-11-29-general-
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [67-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [68-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -246,12 +246,15 @@ reader calls $u$ its `w` field. In the paper $w$ is the junction width.
 | [Labels.eq_labels, build, budget](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSupport.lean) | This order gives exactly the last-occurrence order in `Build.labels`, including the zero-bit case. Restore the endpoint columns and counts in at most $6N^2+N$ steps and $3N+1$ local bits. |
 | [Index.recover, search_eq, front](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean) | From raw input through the dictionary, $6N^2+8N+3$ steps and $6N+s+29+Z$ bits suffice. The dictionary and restored columns give the same search as the original records. |
 | [Query.directed, call, adj_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean) | Two names held in dictionary format, every bit doubled with the low bit on top, are popped in lockstep onto the query. The pair of first components puts the high bit of each name on top, which is the column order. The probe then runs inside the pass and the restored query is popped back onto both registers. The call takes exactly $2p+m(3p+4)+6$ steps and at most $m+6p+2mp+7$ bits at every prefix, and answers exactly the adapter of the checked search. Unequal registers stall. |
+| [Cursor.run, take, give, stall](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCursor.lean) | A unary clock of $p$ marks delimits one name on a dictionary-format tape that may hold many. The pop phase reverses the doubled name onto a turn stack and the push phase reverses it again onto the target, so the low bit is on top again. One move takes exactly $2p+2$ steps, the start is the peak, and a source shorter than the clock stalls. Loading the top dictionary name into a register and storing it back are the two orientations. Rearming the pass between moves and exchanging the tape roles is left to the controller. |
 
 The observer's fuel bounds evaluation of a trace. The transitions do
-not inspect this number. Query words are now produced by a charged pass
-from names in dictionary format. Loading names from the dictionary
-into those registers, the search and the subsequent plan construction
-remain executable list computations outside the charged traces.
+not inspect this number. Query words are produced by a charged pass
+from names in dictionary format, and one name moves between the
+dictionary, a register and other name tapes at bit cost. Enumerating
+the dictionary into registers as the search requires, the search
+itself and the subsequent plan construction remain executable list
+computations outside the charged traces.
 
 ### A checked search from records
 
@@ -470,8 +473,8 @@ $$
 The service must still implement the scheduled keyed events,
 preserve the client invariant and meet the local bounds.
 
-**Remaining formal work.** Load names from the dictionary into the
-query registers, run separator search, group the records, assign slots
+**Remaining formal work.** Enumerate the dictionary into registers
+and name tapes, run separator search, group the records, assign slots
 and write the preorder file of the numbered tree at bit cost,
 clearing the dictionary and the planner's own data. Derive the row layout and integrate classification, branch execution,
 forest tests, canonicalization, signed arithmetic, insertion and the

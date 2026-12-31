@@ -125,10 +125,13 @@ checks the serialized bag trees and tests signed histograms using
 the Python tables. The Mathlib solver still needs a formal translation
 of the new occurrence semantics. The [query pass](URMPostorderGraphQuery.lean)
 produces a query word from two names in dictionary format, answers it
-on the columns and restores both registers at bit cost. The physical
-planner still has to load names into those registers, run the search,
-group the records, assign slots and write the preorder file of the
-numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
+on the columns and restores both registers at bit cost, and the
+[cursor](URMPostorderGraphCursor.lean) moves one name between
+dictionary-format tapes in $2p+2$ steps, which loads a register from
+the dictionary and stores it back. The physical planner still has to
+enumerate the dictionary into registers as the search requires, run
+the search, group the records, assign slots and write the preorder
+file of the numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
 into the reverse script and the unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
 start there.
 

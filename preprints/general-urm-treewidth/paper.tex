@@ -2894,8 +2894,35 @@ the formation mode and move nothing.
 \texttt{Query.directed} proves the bound for names $x,y<2^p$ on a packet
 with $m$ records, and \texttt{Query.adj\_eq} identifies the answer with
 the adapter \texttt{Probe.adj} that the checked search uses on natural
-names. Loading names from the dictionary into the registers, the
-search itself and the planner's traversal remain uncharged.
+names. Moving one name between the dictionary and a register is
+charged on page~\pageref{sec:cursor}; the search itself and the
+planner's traversal remain uncharged.
+
+\paragraph{Moving one name between dictionary tapes.}
+\label{sec:cursor}
+A register is a dictionary-format tape holding one name. A unary clock
+of $p$ marks delimits one name on a source tape that may hold many,
+such as the dictionary. The pop phase moves the top $p$ doubled bits
+onto a turn stack, so the name arrives high bit on top. One transition
+closes the clock and the push phase moves the turned name onto the
+target, each symbol keeping only its first component, so the low bit is
+on top again; one further transition halts. The move takes exactly
+$2p+2$ transitions, and nothing else on either tape moves. Storage is
+the clock plus two bits per symbol on the three tapes and two mode
+bits. The clock drains while the name is in flight, so the start is
+the peak: $p+2(\lvert a\rvert+\lvert b\rvert)+2$ bits for source and
+target tapes of $\lvert a\rvert$ and $\lvert b\rvert$ symbols.
+\texttt{Cursor.run} proves the exact run and the peak,
+\texttt{Cursor.take} loads the top dictionary name into a register,
+\texttt{Cursor.give} stores a register back on top of a dictionary
+tape, and \texttt{Cursor.stall} records that a source shorter than the
+clock halts after moving the symbols it has. Taking the names of a
+dictionary onto a register stack one by one and giving them back in
+reverse order restores the dictionary. Between two moves the controller
+resets the clock and exchanges the tape roles; this rearming is not a
+transition of this pass. Enumerating the dictionary into registers as
+the search requires, the search itself and the planner's traversal
+remain uncharged.
 
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
@@ -9287,8 +9314,9 @@ algorithm on page~\pageref{sec:directbits} has a written bound
 from graph records through the reply. The search and grouping
 are checked on page~\pageref{sec:checkedgroup}, with operand service
 on page~\pageref{sec:checkedtrial}. The clocks are constructed on
-page~\pageref{sec:clocks}, and the query word is formed on
-page~\pageref{sec:query}. The intervening planner and the remaining
+page~\pageref{sec:clocks}, the query word is formed on
+page~\pageref{sec:query}, and one name moves between tapes on
+page~\pageref{sec:cursor}. The intervening planner and the remaining
 local operations still require bit bounds.
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
