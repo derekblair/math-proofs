@@ -2242,7 +2242,7 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 ## Tranche 95
 
-**Lean verified on nibbles; kernel replay passed.** The three new modules below compiled afresh with Lean 4.35.0 at `-M24576` with warnings as errors, and the changed umbrella and the full audit compiled afresh. The kernel then replayed every object of the library, the companion modules and the three audit roots: once over the imported external base, and once from an empty environment through `Init`, `Lean` and Mathlib. The [checks](../../VERIFY-196.md#tranche-95-checks) give the logs and the limits. The unrestricted sharper bound remains open.
+**Lean verified on nibbles; kernel replay passed.** The three new modules below compiled afresh with Lean 4.35.0 at `-M24576` with warnings as errors, and the changed umbrella and the full audit compiled afresh. The kernel then replayed every object of the library, the companion modules and the three audit roots: once over the imported external base, and once from an empty environment through `Init`, `Lean` and Mathlib, with 733 unsafe and 4,029 partial external constants added without checking. The [checks](../../VERIFY-196.md#tranche-95-checks) give the logs and the limits. The unrestricted sharper bound remains open.
 
 ### The centroid of a marked layout, the covered cut and the branching
 
@@ -2256,4 +2256,4 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 The [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-95-replays) checks the descent on every binary tree with one to six leaves under every assignment of one to six marks, the cover equivalence on all labelled graphs through four vertices, and the branching rule on all such graphs with all sets of protected marks and deletion sets.
 
-**Remaining steps.** The guide search itself, its budget arithmetic, the bound on the number of calls and the recovery of the guide remain written. So do the linked decomposition of Section 16.1, the complete leaf procedures of Section 16.3, the fast counts and the end-to-end time bounds. The kernel replay over the imported base trusts the external objects; the fresh replay checks them too.
+**Remaining steps.** The guide search itself, its budget arithmetic, the bound on the number of calls and the recovery of the guide remain written. So do the linked decomposition of Section 16.1, the complete leaf procedures of Section 16.3, the fast counts and the end-to-end time bounds. The kernel replay over the imported base trusts the external objects; the fresh replay checks them too, apart from the unsafe and partial constants that the replay function of Lean 4 skips. On this toolchain `lean --trust=0` does not send imported declarations to the kernel.

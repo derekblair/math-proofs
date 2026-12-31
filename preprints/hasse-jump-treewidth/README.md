@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 94 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 95 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 94 · PARTIAL, Lean verified.** The whole library, the three audit roots and the drafts of [tranches 88](../../lean/docs/hasse-jump.md#tranche-88)–[93](../../lean/docs/hasse-jump.md#tranche-93) compiled afresh on nibbles with `-M24576` inside the lane's 12 GiB limit. The first compile of 29 drafts failed; the repairs are listed in the [proof map](../../lean/docs/hasse-jump.md#tranche-94-repairs). The new [module](#tranche-94) proves that the selected cuts of [Section 16.1](paper.pdf#page=210) split into the small cuts and one disjoint part per block. The full audit swept 28,149 declarations with only the three standard axioms. The unrestricted sharper bound remains open. See the [checks](../../VERIFY-196.md#tranche-94-checks).
+**Tranche 95 · PARTIAL, Lean verified on nibbles, kernel replay passed.** [Three new modules](#tranche-95) prove the centroid argument of [Lemma 16.4](paper.pdf#page=210), the separation of the two open sides of a covered cut and the branching rule of the second guide test. The full audit swept 28,235 declarations in 1,290 project modules with only the three standard axioms, and the kernel replayed every object of the library and of the three audit roots, first over the imported base and then from an empty environment through `Init`, `Lean` and Mathlib. The guide search itself, the linked decomposition, the complete leaf procedures and the end-to-end time bounds remain written arguments, and the unrestricted sharper bound remains open. See the [checks](../../VERIFY-196.md#tranche-95-checks).
+
+**Historical checkpoint, tranche 94 · PARTIAL, Lean verified.** The whole library, the three audit roots and the drafts of [tranches 88](../../lean/docs/hasse-jump.md#tranche-88)–[93](../../lean/docs/hasse-jump.md#tranche-93) compiled afresh on nibbles with `-M24576` inside the lane's 12 GiB limit. The first compile of 29 drafts failed; the repairs are listed in the [proof map](../../lean/docs/hasse-jump.md#tranche-94-repairs). The new [module](#tranche-94) proves that the selected cuts of [Section 16.1](paper.pdf#page=210) split into the small cuts and one disjoint part per block. The full audit swept 28,149 declarations with only the three standard axioms. The unrestricted sharper bound remains open. See the [checks](../../VERIFY-196.md#tranche-94-checks).
 
 **Historical checkpoint, tranche 93 · PARTIAL.** [Section 16](#tranche-93) of the [217-page paper](paper.pdf#page=208) gives the sharper bound for both optima when large blocks have small interfaces. This includes the parallel arms that obstructed earlier enumeration methods. The unrestricted sharper bound remains open. The eight Lean drafts were **UNVERIFIED** at this checkpoint and compiled in tranche 94. See the [checks](../../VERIFY-196.md#tranche-93-checks).
 
@@ -80,8 +82,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 94) | `060e3627b2daedc28d272fd95fed70667c3d6b0ded424138311608e6e29c1118` |
-| [paper.pdf](paper.pdf) (tranche 94) | `4b305466ed746582b687e85e75be5c3c728d4297167f53d5d45c62a9b275f6ba` |
+| [paper.tex](paper.tex) (tranche 95) | `265a0089bb0ceaafe8c0a7dfbe010b58dc76666f4ae6eae9b99d6e65d89c5304` |
+| [paper.pdf](paper.pdf) (tranche 95) | `80a8e71478168c0d4b1cdeb234e85ae3905dbb854959e1c685b032542e983311` |
 
 ## Citation
 
@@ -90,7 +92,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 31 December 2026, tranche 94, math-proofs PR \#196},
+  note = {Preprint, 31 December 2026, tranche 95, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -816,3 +818,11 @@ For the time bound above, [§16.2](paper.pdf#page=210) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 95
+
+**Verification.** The [three new modules](../../lean/docs/hasse-jump.md#tranche-95) compiled afresh on nibbles with Lean 4.35.0 at `-M24576` with warnings as errors inside the lane's 12 GiB limit, as did the changed umbrella and the full audit. The audit swept 28,235 declarations in 1,290 project modules, including 19,962 theorems, and only `propext`, `Classical.choice` and `Quot.sound` occurred. The kernel then replayed every object of the library, the companion modules and the three audit roots: once over the imported external base, and once from an empty environment through `Init`, `Lean` and Mathlib. On this toolchain `lean --trust=0` does not send imported declarations to the kernel; both replays use `Lean.Kernel.Environment.replay` on the stored objects. The fresh run checked 792,532 of the 798,311 external constants; the 733 unsafe and 4,029 partial ones were added without checking, and 1,017 repeated theorem entries passed the equality test of the replay function.
+
+**The centroid, the covered cut and the branching.** [Lemma 16.4](paper.pdf#page=210) chooses a centroid of a layout with `4t+1` marks. `Tree.centroid` proves that the descent into a child with more than half of the marks stops at a node whose upper side and children hold at most half each. With `4t+1` marks, `Centroid.edge` shows that at a fork centroid one branch has between `t+1` and `2t` marks and the edge into it has at most `3t` marks on the near side, `fork_not_root` excludes the root, and `leaf_marks` with `leaf_choice` give the `2t` marks above and the `2t+1` marks inside a leaf centroid. `Guards.separate` shows that the complement of a cover of the crossing edges joins no name of one open side to a name of the other, so the cover is among the vertex cuts of the first test. `Spread.must_delete` shows that every solution of the second test deletes an unprotected member of a set of `p+1` vertices grown from a protected mark.
+
+**Open.** The guide search itself, its budget arithmetic, the bound on its number of calls, the linked decomposition of Section 16.1, the complete leaf procedures of Section 16.3, the fast counts and the end-to-end time bounds remain written arguments. The unrestricted sharper bound for both optima remains open.

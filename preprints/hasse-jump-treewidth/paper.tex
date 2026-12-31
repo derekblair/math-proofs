@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 94)}
+\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 95)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -164,8 +164,29 @@ statements apart from two renamed declarations, two binder changes
 and one corrected transitivity proof. All axiom reports of the full audit matched their
 source queries, and only \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound} occurred. The build ran at the default trust level
-and no kernel replay was run. Section~\ref{sec:open}
+and no kernel replay was run at that checkpoint. Section~\ref{sec:open}
 summarizes the remaining questions.
+
+For tranche 95 three new modules in \lean{Detour.Guide} compiled afresh
+on nibbles in the same way, together with the changed umbrella and the
+full audit. The audit swept 28,235 declarations in 1,290 project
+modules, including 19,962 theorems, and only \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound} occurred. The kernel
+then replayed every object of the library, the companion modules and
+the three audit roots, 30,094 constants including 21,403 theorems,
+first over the imported external base and then from an empty
+environment through \lean{Init}, \lean{Lean} and Mathlib: 10,976
+external modules with 798,311 constants, including 549,030 theorems.
+In the second run the kernel checked the external objects too; the 733
+unsafe and 4,029 partial external constants were added without
+checking, as the replay function of Lean 4 does, and 1,017 repeated
+theorem entries passed its equality test. On this toolchain
+\texttt{lean --trust=0} does not send imported declarations to the
+kernel, so both runs applied \lean{Lean.Kernel.Environment.replay} to
+the stored objects. The modules prove the centroid argument of
+Lemma~\ref{lem:layout-guide}, the separation of the two open sides of
+a covered cut and the branching rule of the second guide test
+(Section~\ref{sec:layout-guide}).
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -15641,6 +15662,26 @@ we can recover a layout with $5t+1$ in place of $t$ for the
 selective method. A failure says nothing by itself about the
 width budget.
 
+\paragraph{Verified pieces (tranche 95).}
+Three statements of this construction are proved in Lean, in
+\lean{Detour.Guide}. A \lean{Tree} carries regions at its leaves and
+\lean{region} is the union below a node. \lean{Tree.centroid} shows
+that the descent into a child holding more than half of the marks
+stops at a position whose upper side and children each hold at most
+half of the marks. With $4t+1$ marks, \lean{Centroid.edge} shows that
+at a fork centroid one of the three branches has at least $t+1$ and at
+most $2t$ marks and that the edge into it has at most $3t$ marks on the
+near side, \lean{fork\_not\_root} excludes the root once the marks lie
+in the tree, and \lean{leaf\_marks} with \lean{leaf\_choice} give
+the $2t$ marks above and the $2t+1$ marks inside a leaf centroid.
+\lean{Layout.tree} produces such a tree from a layout derivation.
+\lean{Guards.separate} shows that the complement of a cover of the
+crossing edges joins no name of one open side to a name of the other,
+so the cover is among the vertex cuts tried by the first test, and
+\lean{Spread.must\_delete} shows that every solution of the second test
+deletes an unprotected member of a set of $p+1$ vertices grown from a
+protected mark.
+
 \subsection{Testing a leaf against a prescribed profile}\label{sec:layout-leaf}
 
 Consider one additional leaf. Let $A$ be its intersection with
@@ -15964,14 +16005,18 @@ sufficient conditions, without a lower bound on width decision.
 \subsection{Verification scope}
 
 These are written arguments. The \lean{Detour.Select} drafts,
-compiled in tranche 94, use the existence of a compatible decomposition. They
+compiled in tranche 94 and replayed by the kernel in tranche 95, use the
+existence of a compatible decomposition. They
 address hereditary coverage, the descent in a binary layout,
 explicit lists and weighted certification against a filtered
 wide search. The \lean{Corridor} recovery draft still assumes
 linked bags at the optimum and a correct independent reviewer.
 The \lean{Profile.Arrow} draft treats the local direction laws
-given distance properties of a tree. The fatness argument,
-guide construction, fast count, complete leaf algorithms and
+given distance properties of a tree. The \lean{Detour.Guide} modules of
+tranche 95 prove the centroid argument of Lemma~\ref{lem:layout-guide},
+the separation of the two open sides of a covered cut and the branching
+rule of the second test. The fatness argument, the guide search itself,
+the fast count, complete leaf algorithms and
 end-to-end time bounds have no Lean verification here.
 
 In finite tests the hereditary search matched both minima and
