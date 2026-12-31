@@ -23,11 +23,13 @@ modules=(
     URMPostorderGraphReader
     URMPostorderGraphSetup
     URMPostorderGraphInput
+    URMPostorderGraphProbe
+    URMPostorderGraphAdjacency
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
     URMPostorderTrialEdge URMPostorderTrialReuse
-    URMPostorderGraphInput
+    URMPostorderGraphAdjacency
 )
 
 check_lean() {
@@ -89,7 +91,7 @@ import URMPostorderComponents
 import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
-import URMPostorderGraphInput
+import URMPostorderGraphAdjacency
 open Lean
 run_cmd do
   let env ← getEnv
@@ -108,7 +110,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 34 do throwError "unexpected module count"
+  unless nmods == 36 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -117,7 +119,7 @@ import URMPostorderComponents
 import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
-import URMPostorderGraphInput
+import URMPostorderGraphAdjacency
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -383,7 +385,38 @@ def reuseTest : IO Unit := do
           calls := calls+words.length
   IO.println s!"PASS {tests} double passes, {calls} reusable two-operand calls"
 
+def probeTests : IO Unit := do
+  let mut tested := 0
+  for p in [:4] do
+    for n in [:5] do
+      let es : List (Graph.Row p 2) := (List.range n).map fun i =>
+        ((BitVec.ofNat p (i+1),BitVec.ofNat p (3*i)),i%2 == 0,i%2 == 1,BitVec.ofNat 3 i)
+      let c := Graph.columns es
+      let tape := Graph.Probe.tape c
+      for x in [:2^p+1] do
+        for y in [:2^p+1] do
+          let hit := es.any fun e => e.1.1.toNat == x && e.1.2.toNat == y
+          expect (Graph.Probe.adj p n c x y == hit) "directed probe, including overflow"
+          if x < 2^p && y < 2^p then
+            let q := Graph.Probe.key (BitVec.ofNat p x) (BitVec.ofNat p y)
+            let mut s := Graph.Probe.start n q tape
+            for _ in [:Graph.Probe.time n p] do
+              expect (Graph.Probe.cells s == Graph.Probe.space n p) "probe space"
+              let some t := Graph.Probe.step s | throw (IO.userError "probe halted")
+              s := t
+            expect (s == Graph.Probe.finish n q tape hit && (Graph.Probe.step s).isNone)
+              "probe restoration"
+            tested := tested+1
+      let some snap := Graph.parse (Graph.packet es ++ [true,false])
+        | throw (IO.userError "packet parse")
+      let a := Graph.Probe.group snap
+      let b := Graph.group snap
+      expect (a.tail == [true,false] && a.trials == b.trials && a.guess == b.guess &&
+        a.tree.rows.map Graph.names == b.tree.rows.map Graph.names) "probe grouping"
+  IO.println s!"PASS {tested} directed probes at every prefix and 20 probe-backed searches"
+
 def main : IO Unit := do
+  probeTests
   networkTests
   shapeTests
   trialFieldsTest
@@ -415,6 +448,28 @@ def main : IO Unit := do
       for h in [:3] do
         processTest d j h
   IO.println "PASS 54 packet-to-table synthetic clients, including empty jobs"
+LEAN
+cat > "$out/Columns.lean" <<'LEAN'
+import URMPostorderGraphAdjacency
+open URMBitRun URMBitRun.Graph URMSeparator
+
+def dump {p w : Nat} : Shape (Row p w) → String
+  | .nil => "null"
+  | .edge ((x,y),a,b,c) =>
+    s!"[{x.toNat},{y.toNat},{a.toNat},{b.toNat},{c.toInt}]"
+  | .fork l r => "[" ++ dump l ++ "," ++ dump r ++ "]"
+
+def main (args : List String) : IO Unit := do
+  let [file] := args | throw (IO.userError "expected binary lines")
+  for line in ← IO.FS.lines file do
+    let bits := line.toList.map (· == '1')
+    let some s := Graph.parse bits | throw (IO.userError "reader failed")
+    let es := Setup.decode s
+    if packet es ++ s.1.input != bits || columns es != s.2.2.2.1 then
+      throw (IO.userError "wire or column round trip failed")
+    let a := Graph.group s
+    let tail := String.ofList (a.tail.map fun b => if b then '1' else '0')
+    IO.println s!"[{a.p},{a.w},\"{tail}\",{a.trials},{a.guess},{a.tree.width names},{dump a.tree}]"
 LEAN
 cat > "$out/Group.lean" <<'LEAN'
 import URMPostorderGrouping
@@ -450,6 +505,9 @@ check_lean "$out/Replay.log" --run "$out/Replay.lean" "$toolchain" "${modules[@]
 check_lean "$out/Audit.log" "$out/Audit.lean"
 check_lean "$out/Test.log" --run "$out/Test.lean"
 sha256sum -c "$out/sources.sha256"
+python3 -B "$src/urm-column-audit.py" > "$out/packets"
+check_lean "$out/Columns.log" --run "$out/Columns.lean" "$out/packets" > "$out/columns.jsonl"
+python3 -B "$src/urm-column-audit.py" "$out/columns.jsonl" | tee "$out/column-audit.log"
 python3 -B "$src/urm-group-audit.py" > "$out/edges"
 check_lean "$out/groups.jsonl" --run "$out/Group.lean" "$out/edges" > /dev/null
 test -s "$out/groups.jsonl"
