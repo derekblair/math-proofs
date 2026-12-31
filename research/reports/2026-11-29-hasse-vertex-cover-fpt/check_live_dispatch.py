@@ -7,9 +7,10 @@ With --initial or --native, advance selected probes from logged returns.
 The logs must contain whole probes in order. Check each transfer on the
 live tapes and carry the returned state into the next instruction.
 With --point, split the first move on its logged cuts before later calls.
-With --run-probe, dispatch one later probe from its live entry. The
-parallel slices share control and use calculated offsets within the
-scan. Only the native log is eligible for additional coverage.
+With --run-probe, dispatch one later probe from its live entry.
+With --jobs 1 every native request uses the preceding return. With
+multiple jobs the slices use calculated offsets within the scan.
+Both share control. Only new native reads can add coverage.
 """
 from argparse import ArgumentParser
 from collections import deque
@@ -86,9 +87,10 @@ class NativeProbe:
     exe: Path
     jobs: int
     log: Path
+    prefix: Path | None = None
 
     def scan(self, pc, tapes, phase, start, end):
-        """Fan out from one actual entry, then join returns in execution order."""
+        """Consume each return on the live stack before issuing the next serial request."""
         if not __debug__:
             raise RuntimeError("enable assertions")
         check_file(pc, tapes, phase, tuple(state(tapes)))
@@ -99,24 +101,47 @@ class NativeProbe:
         assert parts <= end-start < min(tapes[k][0][1] for k in reads)
         positions = [start+(end-start)*j//parts for j in range(parts+1)]
 
-        def issue(j):
+        def issue(j, entry):
             a, b = positions[j:j+2]
-            label, entry, spare = seek(True, pc, tapes, a-start)
-            assert label == pc and not spare
             request = (b-a, phase, *reads, *(k for k, _ in writes), 793, *state(entry), -1, -1)
             raw = subprocess.check_output([self.exe.resolve()], input=" ".join(map(str, request))+"\n",
                                           text=True)
-            return entry, tuple(map(int, raw.split()))
+            return tuple(map(int, raw.split()))
+
+        def independent(j):
+            label, entry, spare = seek(True, pc, tapes, positions[j]-start)
+            assert label == pc and not spare
+            return entry, issue(j, entry)
 
         rows = []
         current = tapes
+
+        def accept(j, result):
+            nonlocal current
+            a, b = positions[j:j+2]
+            assert result[:3] == (b-a, phase, 793) and len(result) == 15
+            current = transfer(pc, current, b-a, result[3:])
+            rows.append((a, b, phase, result[3:]))
+            return record((self.probe, j, a, b), result)
+
+        if self.prefix is not None:
+            assert self.jobs == 1
+            with self.prefix.open("rb") as saved:
+                for j, raw in enumerate(saved):
+                    assert j < parts
+                    result = tuple(map(int, raw.split()[5:]))
+                    expected = accept(j, result)
+                    assert raw == (expected+"\n").encode("ascii")
+            assert rows
+
         with self.log.open("x", encoding="ascii") as out, ThreadPoolExecutor(self.jobs) as pool:
-            for j, (entry, result) in enumerate(pool.map(issue, range(parts))):
-                a, b = positions[j:j+2]
-                assert entry == current and result[:3] == (b-a, phase, 793) and len(result) == 15
-                current = transfer(pc, current, b-a, result[3:])
-                print(record((self.probe, j, a, b), result), file=out, flush=True)
-                rows.append((a, b, phase, result[3:]))
+            if self.jobs == 1:
+                for j in range(len(rows), parts):
+                    print(accept(j, issue(j, current)), file=out, flush=True)
+            else:
+                for j, (entry, result) in enumerate(pool.map(independent, range(parts))):
+                    assert entry == current
+                    print(accept(j, result), file=out, flush=True)
         return rows
 
 
@@ -269,7 +294,8 @@ if __name__ == "__main__":
     parser.add_argument("--run-probe", type=int, help="execute one later global probe from the live caller")
     parser.add_argument("--exe", type=Path, help="check_div_gap executable")
     parser.add_argument("--log", type=Path, help="new native log, one line per validated return")
-    parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--jobs", type=int, default=1, help="one for serial handoff, more for independent cuts")
+    parser.add_argument("--after-prefix", type=Path, help="validate saved serial cuts and log only the suffix")
     args = parser.parse_args()
     native = {}
     for initial, paths in [(True, args.initial), (False, args.native)]:
@@ -285,15 +311,19 @@ if __name__ == "__main__":
             parser.error("provide --exe, --log and 1 to 56 workers")
         if args.log.exists() or args.log == args.save:
             parser.error("the native log requires a new, distinct path")
-        launch = NativeProbe(p, args.exe, args.jobs, args.log)
-    elif args.exe or args.log or args.jobs != 1:
-        parser.error("--exe, --log and --jobs require --run-probe")
+        if args.after_prefix and args.jobs != 1:
+            parser.error("--after-prefix requires serial handoff with --jobs 1")
+        launch = NativeProbe(p, args.exe, args.jobs, args.log, args.after_prefix)
+    elif args.exe or args.log or args.jobs != 1 or args.after_prefix:
+        parser.error("--exe, --log, --after-prefix and --jobs require --run-probe")
     point = args.point.read_bytes().splitlines(keepends=True) if args.point else None
     m = replay(native, launch, point)
     if point:
         print("Checked", len(point), "point rows through", point_move.START+m.stop, "exclusive")
     if launch:
-        print("Executed probe", launch.probe, "in 56 native slices from the live caller")
+        print("Checked probe", launch.probe, "in 56 slices from the live caller,",
+              "serial" if launch.jobs == 1 else "parallel",
+              "with saved prefix" if launch.prefix else "with all new returns")
     if native:
         print("Used", sum(map(len, native.values())), "logged returns from probes", *sorted(native))
     for k, call in enumerate(m.calls):

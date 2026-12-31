@@ -1,6 +1,8 @@
 /* Check a stable division scan of two zero runs. Each source
    has its own immutable page. Read both pages afresh on every use.
-   The two destinations can share the verified zero runs. */
+   The two destinations can share the verified zero runs. With
+   -fopenmp a single request can distribute full pages across CPUs.
+   Leave the height updates and any tail on the calling thread. */
 #ifdef NDEBUG
 #error "enable assertions"
 #endif
@@ -55,6 +57,27 @@ static uint64_t scan(uint64_t n, int tape, int64_t fault) {
     return done;
 }
 
+static uint64_t transfer(uint64_t n, int tape, int64_t fault) {
+    assert((tape == -1 && fault == -1) ||
+           ((tape == 0 || tape == 1) && fault >= 0 && (uint64_t)fault < n));
+#ifdef _OPENMP
+    /* A fault writes shared memory. Join all clean reads before the
+       single scan containing that fault, even on a partial last page. */
+    const uint64_t block = 65536 * PAGE;
+    uint64_t blocks = (fault < 0 ? n : (uint64_t)fault)/block;
+    if (blocks > 1) {
+        uint64_t done = 0;
+        #pragma omp parallel for schedule(dynamic,1) reduction(+:done)
+        for (uint64_t i = 0; i < blocks; ++i)
+            done += scan(block, -1, -1);
+        assert(done == blocks*block);
+        if (done == n) return done;
+        return done + scan(n-done, tape, fault < 0 ? -1 : fault-(int64_t)done);
+    }
+#endif
+    return scan(n, tape, fault);
+}
+
 int main(void) {
     int pc, first, second, out, save, word, tape;
     int64_t fault;
@@ -73,7 +96,7 @@ int main(void) {
     }
     assert(n && n < zeros[first] && n < zeros[second]);
     assert(scanf("%d%" SCNd64, &tape, &fault) == 2 && fault >= -1);
-    uint64_t done = scan(n, tape, fault);
+    uint64_t done = transfer(n, tape, fault);
     assert(done == n);
     for (int j = 0; j < 2; ++j) {
         height[first+j] -= done;
