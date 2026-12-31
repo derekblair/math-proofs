@@ -18,7 +18,7 @@ In the graph induced on `U`, every residual component at a name of `U` lies in `
 namespace HasseJump.Frontier.Detour.Guide
 open Finset Detour
 
-variable {n : ℕ} {G : Fin n → Fin n → Bool} {W Y S Z X U : Area n} {t p : ℕ}
+variable {n : ℕ} {G : Fin n → Fin n → Bool} {W Y S Z X A B U : Area n} {t p : ℕ}
 
 /-- Two distinct names of one residual component are linked through the complement
 of the deleted names. -/
@@ -76,13 +76,13 @@ theorem sideOf_induced_subset {S : Area n} {v : Fin n} (hv : v ∈ U) :
   · obtain ⟨xs, r, _⟩ := link
     exact (Route.induced_ends r).1
 
-/-- A successful first test deletes `Z ∪ X`: a set of at most `t` names such that
-every residual component has at most `3t` marks. -/
-theorem First.budget (sym : ∀ u v, G u v = G v u) (first : First G W t) :
-    ∃ S, S.card ≤ t ∧ ∀ v ∈ univ \ S, ((sideOf G univ S v) ∩ W).card ≤ 3*t := by
-  obtain ⟨Z, A, B, X, split, dZA, dZB, dAB, cA, cB, dAX, dBX, size, apart⟩ := first
-  refine ⟨Z ∪ X, size, ?_⟩
-  intro v hv
+/-- The set `Z ∪ X` of a successful first test bounds the marks of every residual
+component: the component meets at most one of the two sides. -/
+theorem First.set_budget (sym : ∀ u v, G u v = G v u) (split : Z ∪ A ∪ B = W)
+    (dAB : Disjoint A B) (cA : A.card ≤ 3*t) (cB : B.card ≤ 3*t)
+    (apart : ∀ a ∈ A, ∀ b ∈ B, ¬ Link G (univ \ (Z ∪ X)) a b) {v : Fin n}
+    (hv : v ∈ univ \ (Z ∪ X)) :
+    ((sideOf G univ (Z ∪ X) v) ∩ W).card ≤ 3*t := by
   have offZ : ∀ w ∈ sideOf G univ (Z ∪ X) v, w ∉ Z := fun w hw hz =>
     (mem_sdiff.mp (sideOf_subset G _ v hw)).2 (mem_union_left _ hz)
   have sides : ∀ w ∈ sideOf G univ (Z ∪ X) v ∩ W, w ∈ A ∨ w ∈ B ∨ w ∈ Z := by
@@ -110,6 +110,13 @@ theorem First.budget (sym : ∀ u v, G u v = G v u) (first : First G W t) :
       · exact (offZ w (mem_inter.mp hw).1 h).elim
     exact (card_le_card sub).trans cB
 
+/-- A successful first test deletes `Z ∪ X`: a set of at most `t` names such that
+every residual component has at most `3t` marks. -/
+theorem First.budget (sym : ∀ u v, G u v = G v u) (first : First G W t) :
+    ∃ S, S.card ≤ t ∧ ∀ v ∈ univ \ S, ((sideOf G univ S v) ∩ W).card ≤ 3*t := by
+  obtain ⟨Z, A, B, X, split, dZA, dZB, dAB, cA, cB, dAX, dBX, size, apart⟩ := first
+  exact ⟨Z ∪ X, size, fun v hv => First.set_budget sym split dAB cA cB apart hv⟩
+
 /-- The bag of a successful test has at most `5t+1` names. -/
 theorem bag_size (marks : W.card = 4*t+1) (size : S.card ≤ t) : (W ∪ S).card ≤ 5*t+1 :=
   (card_union_le _ _).trans (by rw [marks]; omega)
@@ -123,17 +130,12 @@ theorem First.child (sym : ∀ u v, G u v = G v u) (first : First G W t) (marks 
   refine ⟨S, size, bag_size marks size, fun v hv => ?_⟩
   exact (card_union_le _ _).trans (by have := low v hv; omega)
 
-/-- A successful second test returns the protected marks and a set of at most `t`
-names. The residual components meeting the marks have at most `p` vertices and
-every other residual component has at most `2t` marks. -/
-theorem Second.budget (sym : ∀ u v, G u v = G v u) (second : Second G W t p)
-    (marks : W.card = 4*t+1) :
-    ∃ Y S, Y.card = 2*t+1 ∧ S.card ≤ t ∧ ∀ v ∈ univ \ S,
-      (¬ Disjoint (sideOf G univ S v) Y ∧ (sideOf G univ S v).card ≤ p) ∨
-      (Disjoint (sideOf G univ S v) Y ∧ ((sideOf G univ S v) ∩ W).card ≤ 2*t) := by
-  obtain ⟨Y, S, subY, cardY, size, sol⟩ := second
-  refine ⟨Y, S, cardY, size, ?_⟩
-  intro v hv
+/-- A solution of the second test bounds its residual components: those meeting
+the protected marks have at most `p` vertices, the others at most `2t` marks. -/
+theorem Solution.set_budget (sym : ∀ u v, G u v = G v u) (subY : Y ⊆ W) (cardY : Y.card = 2*t+1)
+    (marks : W.card = 4*t+1) (sol : Solution G Y S p) (v : Fin n) (hv : v ∈ univ \ S) :
+    (¬ Disjoint (sideOf G univ S v) Y ∧ (sideOf G univ S v).card ≤ p) ∨
+    (Disjoint (sideOf G univ S v) Y ∧ ((sideOf G univ S v) ∩ W).card ≤ 2*t) := by
   by_cases hit : Disjoint (sideOf G univ S v) Y
   · right
     refine ⟨hit, ?_⟩
@@ -156,6 +158,17 @@ theorem Second.budget (sym : ∀ u v, G u v = G v u) (second : Second G W t p)
       · exact Or.inr (l.flip sym)
     rw [sideOf.same sym hyI yside]
     exact sol.2 y hyY
+
+/-- A successful second test returns the protected marks and a set of at most `t`
+names. The residual components meeting the marks have at most `p` vertices and
+every other residual component has at most `2t` marks. -/
+theorem Second.budget (sym : ∀ u v, G u v = G v u) (second : Second G W t p)
+    (marks : W.card = 4*t+1) :
+    ∃ Y S, Y.card = 2*t+1 ∧ S.card ≤ t ∧ ∀ v ∈ univ \ S,
+      (¬ Disjoint (sideOf G univ S v) Y ∧ (sideOf G univ S v).card ≤ p) ∨
+      (Disjoint (sideOf G univ S v) Y ∧ ((sideOf G univ S v) ∩ W).card ≤ 2*t) := by
+  obtain ⟨Y, S, subY, cardY, size, sol⟩ := second
+  exact ⟨Y, S, cardY, size, fun v hv => Solution.set_budget sym subY cardY marks sol v hv⟩
 
 /-- A successful second test gives a bag of at most `5t+1` names. Every child
 either is private, with at most `p` vertices, or has at most `3t` boundary names. -/
