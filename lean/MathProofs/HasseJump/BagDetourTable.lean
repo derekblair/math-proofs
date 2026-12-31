@@ -74,7 +74,7 @@ theorem sound (yes : accepts P W k = true) : treewidth (HasseAdj P.code.rel) ≤
 
 theorem complete (allRows : Covers T W) : accepts P W k = true := by
   obtain ⟨U,m,h⟩ := present (j := P.code.N+1) allRows (root T) (by simp)
-  refine pick_pass m ?_
+  refine pick_pass (p := shortBit P k) m ?_
   rw [shortBit,Bool.and_eq_true,decide_eq_true_eq,within_iff]
   exact ⟨by simpa using h.length,U,rfl,by simpa using h.full,h.small⟩
 

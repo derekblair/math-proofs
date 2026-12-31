@@ -97,7 +97,8 @@ theorem mem_successors {row : Table n} :
     cases eq
   rintro ⟨y,ys,e,ok,h,rfl⟩
   refine ⟨y,List.mem_finRange _,?_⟩
-  rw [if_pos ⟨e,ok⟩,h,Option.map_some]
+  have take : G v y = true ∧ y ∉ X := ⟨e,ok⟩
+  rw [if_pos take,h,Option.map_some]
 
 private theorem fetch_map (f : Fin n → Option (List (Fin n))) (v : Fin n) :
     fetch ((List.finRange n).map f) v = f v := by
