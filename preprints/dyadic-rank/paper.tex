@@ -27405,12 +27405,15 @@ $c_2=600$.
 \head{Status.}
 Sections 590--595 give the word-step and bit-step pieces of Section 586
 as twelve source modules with 68 theorem statements. On nibbles, the
-five modules that rest on verified sources compiled cleanly with
+five modules whose family imports have all compiled did so cleanly with
 \code{lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true}
-and one thread each, after repairs that followed a first compile; see
-the verification record for the per-file logs. Three repaired modules
+and one thread each, after repairs that followed a first compile. The
+resumable serial build has compiled the first 430 modules of the serial
+order in the memory windows that other lanes left; see the
+verification record for the per-file logs. Three repaired modules
 wait for a free memory window and four wait on unbuilt sources. None
-has an axiom report or a kernel replay yet. Still open in Lean: the
+of the modules compiled on nibbles has an axiom report or a kernel
+replay yet. Still open in Lean: the
 construction of a valid trace from the interleaved file, the refinement
 of every loop of Sections 581--585 to the stated step counts, the choice
 of widths from $n,e,M$ and $p$, the sum over the screened primes, and
@@ -27460,8 +27463,8 @@ $1+9a+2m$ inside the heap, as before.
 These runs use 64-bit heap cells, host arithmetic and control. They
 test particular traces and the constants of the model. They do not
 certify the asymptotic running time. The Lean statements above are
-separate targets: five compile, the rest await a build, and all await
-the kernel.
+separate targets: five compile, as do the first 430 modules of the
+serial order; the rest await a build, and all await the kernel.
 \endgroup
 
 \end{document}
