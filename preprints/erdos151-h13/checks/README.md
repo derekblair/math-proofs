@@ -1,6 +1,27 @@
 # Independent finite checks
 
+[Tranche 101](../../../VERIFY-179.md#tranche-101-2026-12-31) · [Kernel checks of the copy framework](#kernel-checks-of-the-copy-framework) · [Build log](tranche101-lean.log)
+
 [Tranche 100](../../../VERIFY-179.md#tranche-100-2026-12-30) · [Numberings and reserved rows](#numberings-and-reserved-rows) · [External log](tranche100-external.log)
+
+## Kernel checks of the copy framework
+
+[Tranche 101](../../../VERIFY-179.md#tranche-101-2026-12-31) · [Build log and axiom audit](tranche101-lean.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101)
+
+[replay101.sh](replay101.sh) runs the Lean checks of §§880–883 on a host with the pinned toolchain. It takes the two stream directories of [replay100.sh](replay100.sh) and a new private scratch directory outside the checkout. Set `LEAN_PATH` to the object tree of the manifest revision `56a005855ea17e0b0958f73ec801ae140b0a1679` of Mathlib on toolchain 4.35.0, with its dependencies, and nothing else. The script puts the private object tree first. Nothing is installed or fetched. Use `WORKERS` to set the number of parallel lean processes; the default is two.
+
+```bash
+export LEAN_PATH=/path/to/packages/mathlib/.lake/build/lib/lean:...
+bash replay101.sh "$prior" "$data" "$fresh"
+```
+
+Every lean call uses `--trust=0 -j1 -t0 -M24576 -DwarningAsError=true -DElab.async=false`. The lane cap is not lowered. A run stopped by a lane limit is reported as a failure.
+
+* [closure101.py](closure101.py) lists the local import closure of the ten hand-written roots in dependency order: 206 modules. [build101.py](build101.py) builds a list of stems in that order with at most `WORKERS` processes, each writing its object and one JSON record with elapsed seconds, peak resident memory and the source digest into the scratch directory. Built modules whose record matches the source are reused; a failed module blocks its dependents.
+* The script then builds the 173 table modules of the 19/40 family and one interval page as a measurement. On the tranche host the table modules took 4,514 seconds in all and the page 1,461.9 seconds at 11,348,204 KiB. The remaining 943 pages at 19/40 and the 25/67 stage are not attempted: the first cut page `RamseyOut100P0` was stopped by the lane after 952.5 seconds at 8.0 GiB and completed nothing.
+* [audit101.py](audit101.py) imports every built module, prints the axioms of named declarations and applies `collectAxioms` to each constant of every listed module. The audit passes only when `propext`, `Classical.choice` and `Quot.sound` are the only axioms and the `AUDITED` line is printed.
+
+The log records the source digests, elapsed seconds and peak resident set of every fresh build. On the tranche host the load average was near 38 on 16 cores; the elapsed times are not a measure of the work.
 
 ## Numberings and reserved rows
 
@@ -37,7 +58,7 @@ The default [stream100.py](stream100.py) pass checks dependency order, uniquenes
 python3 -IB stream100.py "$fresh" "$prior" --module RamseyCopy100
 ```
 
-The optional `--write` takes a new absolute directory outside the checkout. This would produce 37,614 modules totaling 415,051,762 source bytes. The dry run here created no such tree. The proposed root imports earlier sources plus the generated families and interval proofs. The independent decoder validates finite data. Only successful Lean compilation and a fresh axiom audit could establish formal coverage. The 12 GiB lane precluded the required `-M24576` run. New Lean is **UNVERIFIED**.
+The optional `--write` takes a new absolute directory outside the checkout. This would produce 37,614 modules totaling 415,051,762 source bytes. The dry run here created no such tree. The proposed root imports earlier sources plus the generated families and interval proofs. The independent decoder validates finite data. Only successful Lean compilation and a fresh axiom audit could establish formal coverage. Tranche 101 completed the first such compilation for the framework, the 19/40 tables and one interval page; see [the preceding section](#kernel-checks-of-the-copy-framework). The remaining generated modules are **UNVERIFIED**.
 
 ## Previous tranche links
 

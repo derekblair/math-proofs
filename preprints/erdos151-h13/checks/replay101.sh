@@ -24,6 +24,8 @@ export TMPDIR="$PWD"
 : "${LEAN_PATH:?set LEAN_PATH to the pinned Mathlib objects and nothing else}"
 export LEAN_PATH="$scratch/olean:$LEAN_PATH"
 workers=${WORKERS:-2}
+lean=${LEAN:-lean}   # the pinned 4.35.0 executable
+[[ "$("$lean" --version)" == *"4.35.0"* ]] || { echo "need Lean 4.35.0" >&2; exit 2; }
 
 # 1. The streams of replay100.sh, by digest.
 (
@@ -49,34 +51,34 @@ tail -1 stream.log
 roots=(RamseyGuard100 RamseyMap100 RamseySeed100 RamseySeed100Bridge RamseyFree99
        RamseySlots99 RamseyRank99 RamseyHigh99 RamseyPair99 RamseyModels99)
 python3 -IB "$checks/closure101.py" --checkout "$checkout/lean" --list list-small.txt "${roots[@]}"
-python3 -IB "$checks/build101.py" --scratch "$scratch" --gen "$scratch/gen" \
+python3 -IB "$checks/build101.py" --scratch "$scratch" --gen "$scratch/gen" --lean "$lean" \
     --checkout "$checkout/lean" --workers "$workers" --list list-small.txt >build-small.out
 
-# 4. The complete 19/40 stage: the 172,534 numbered tables and 1,896 inputs.
-grep -E '^RamseyMid100' list-gen-all.txt >list-mid.txt
-grep -E '^RamseyVia100Q(15|14|13)E' list-gen-all.txt >>list-mid.txt
-echo RamseyMiddle100 >>list-mid.txt
-python3 -IB "$checks/build101.py" --scratch "$scratch" --gen "$scratch/gen" \
-    --checkout "$checkout/lean" --workers "$workers" --list list-mid.txt >build-mid.out
+# 4. The 19/40 numbered tables (173 modules) and one interval page as a
+#    measurement. The remaining 943 pages at 19/40 and the 25/67 stage are
+#    out of reach of a lane run; see tranche101-lean.log for the costs.
+grep -E '^RamseyMid100' list-gen-all.txt >list-midpages.txt
+printf '%s\n' RamseyVia100Q15E25P0N0 >list-mid-sample.txt
+python3 -IB "$checks/build101.py" --scratch "$scratch" --gen "$scratch/gen" --lean "$lean" \
+    --checkout "$checkout/lean" --workers "$workers" --list list-midpages.txt >build-mid.out
+python3 -IB "$checks/build101.py" --scratch "$scratch" --gen "$scratch/gen" --lean "$lean" \
+    --checkout "$checkout/lean" --workers 1 --list list-mid-sample.txt >build-mid-sample.out
 
-# 5. Samples of the 25/67 stage, measured but not completed.
-grep -E '^RamseyOut100P' list-gen-all.txt | awk 'NR % 512 == 1' >list-out-sample.txt
-python3 -IB "$checks/build101.py" --scratch "$scratch" --gen "$scratch/gen" \
-    --checkout "$checkout/lean" --workers "$workers" --list list-out-sample.txt >build-out-sample.out
-
-# 6. Axiom audits of everything built.
-grep -v '^#' list-small.txt | sed 's/^MathProofs.Erdos151.//' >audit-small.txt
-sed 's/^MathProofs.Erdos151.//' list-mid.txt >audit-mid.txt
-sed 's/^MathProofs.Erdos151.//' list-out-sample.txt >audit-out.txt
+# 5. Axiom audit of everything built: every module is imported, named
+#    declarations are printed, and collectAxioms runs on every constant.
 map="Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100"
-python3 -IB "$checks/audit101.py" --scratch "$scratch" --name Audit101Small \
-    --roots "$(IFS=,; echo "${roots[*]}")" --list audit-small.txt \
-    --named "Erdos151.ActiveCuts.RowMasks.CutSearch.Positive97.Guard100.copy,$map.part,$map.join,\
-$map.finish,$map.single,$map.merge,$map.each,Erdos151.ActiveCuts.RowMasks.CutSearch.Rank99.restore,\
-Erdos151.ActiveCuts.RowMasks.CutSearch.Rank99.assemble,Erdos151.ActiveCuts.RowMasks.CutSearch.Rank99.copy,\
+find "$scratch/olean" -name '*.olean' | sed 's|.*/||; s/\.olean$//' | sort >audit-all.txt
+python3 -IB "$checks/audit101.py" --scratch "$scratch" --lean "$lean" --name Audit101All \
+    --roots RamseySeed100Bridge,RamseyGuard100,RamseyMap100,RamseyVia100Q15E25P0N0 \
+    --list audit-all.txt --named "Erdos151.ActiveCuts.RowMasks.CutSearch.Positive97.Guard100.copy,\
+$map.part,$map.join,$map.finish,$map.single,$map.merge,$map.each,\
+Erdos151.ActiveCuts.RowMasks.CutSearch.Rank99.restore,Erdos151.ActiveCuts.RowMasks.CutSearch.Rank99.assemble,\
+Erdos151.ActiveCuts.RowMasks.CutSearch.Rank99.copy,Erdos151.ActiveCuts.RowMasks.CutSearch.Rank99.inner_known,\
+Erdos151.ActiveCuts.RowMasks.CutSearch.Rank99.middle_known,\
 Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Seed100.covered14_23,\
-Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Seed100.of_images"
-python3 -IB "$checks/audit101.py" --scratch "$scratch" --name Audit101Mid \
-    --roots RamseyMiddle100 --list audit-small.txt --list audit-mid.txt \
-    --named "$map.covered19_40"
-sha256sum build-small.out build-mid.out build-out-sample.out audit/Audit101Small.log audit/Audit101Mid.log
+Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Seed100.known_inputs,\
+Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Seed100.of_images,\
+Erdos151.Window96.high_copy_of_stages,Erdos151.Window96.noHigh_of_stages,Erdos151.Window96.Pair99.hall,\
+Erdos151.Models99.classify,Erdos151.ActiveCuts.RowMasks.CutSearch.Positive97.Free99.copy,\
+$map.q15e25x0p0,$map.q15e25x0p11,$map.numbered,$map.middle"
+sha256sum build-small.out build-mid.out build-mid-sample.out audit/Audit101All.log

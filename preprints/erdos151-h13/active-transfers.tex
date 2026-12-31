@@ -12782,4 +12782,110 @@ sources have no fresh build or axiom audit. Formal copy coverage,
 the four tests of Section 169 and general Erd\H{o}s \#151 remain
 open. Sections 842--843 use none of these new tests.
 
+\clearpage
+\section*{Kernel checks of the copy framework (Sections 880--883)}
+
+The hand-written Lean sources of Sections 848--867 were built with the
+pinned Lean 4.35.0 executable at trust level $0$, with warnings as
+errors, one thread and the required \texttt{-M24576}. The lane allows
+$12$ GiB in all; no lower cap replaced it and no run was stopped by the
+limit. All new objects went into a private object tree outside the
+checkout; the dependency objects came from an existing build of the
+manifest revision and nothing was installed or fetched.
+
+{\raggedright
+The ten roots are \texttt{RamseyGuard100}, \texttt{RamseyMap100},
+\texttt{RamseySeed100}, \texttt{RamseySeed100Bridge}, \texttt{RamseyFree99},
+\texttt{RamseySlots99}, \texttt{RamseyRank99}, \texttt{RamseyHigh99},
+\texttt{RamseyPair99} and \texttt{RamseyModels99}. Their import closure
+has 206 local modules, and all were built.\par}
+
+\subsection*{What the kernel accepted}
+
+\begin{center}{\small\begin{tabular}{ll}
+\texttt{Map100.part} & a kernel-decided alignment of numbered targets with one\\
+ & filtered band gives an \texttt{Interval};\\
+\texttt{Map100.join}, \texttt{finish}, \texttt{single}, & intervals and spans assemble into one \texttt{Goal}\\
+\texttt{merge}, \texttt{each} & and one \texttt{Each};\\
+\texttt{Guard100.excluded}, \texttt{positive}, & \texttt{copy} derives \texttt{Contains34} from \texttt{Rank99.Stages}\\
+\texttt{Guard100.copy} & at $6/25/67$ with slope $6$, a residual graph and an eight\\
+ & leaving $67$ edges;\\
+\texttt{Rank99.restore}, \texttt{assemble}, & a numbering is supplied only when every restored\\
+\texttt{Rank99.copy} & vertex passes the rank inequality;\\
+\texttt{Seed100.covered14\_23} & the slope-two cover of Section 864;\\
+\texttt{Seed100.of\_images} & the image certificate gives \texttt{Known $V$ 6 19 40 gs}.
+\end{tabular}}\end{center}
+
+The audit imports every built module and applies \texttt{collectAxioms}
+to each of 7,484 constants. Only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound} occur. This is a
+verified implication, not a verified copy: the stages that
+\texttt{Guard100.copy} and \texttt{Seed100.of\_images} consume are
+finite certificates that remain to be checked.
+
+\subsection*{Lint repairs}
+
+Six modules written before tranche 99 fail under warnings as errors.
+One binder in \texttt{descend} of \texttt{RamseyActiveSmall} is unused
+and is now \texttt{\_gap}. Five uses of \texttt{if\_pos} and
+\texttt{if\_neg} use names deprecated in the core since 2026-07-21
+and are replaced by \texttt{ite\_eq\_left} and \texttt{ite\_eq\_right}.
+{\raggedright
+The five files are \texttt{RamseyRowMasks}, \texttt{RamseyRowCheck},
+\texttt{RamseyCutSearch}, \texttt{RamseyBudgetRows} and
+\texttt{RamseyForcedScreen}. All six modules and their dependents were
+rebuilt.\par}
+
+\subsection*{The 19/40 tables and one interval page}
+
+The generator emits the 172,534 numbered targets of the 19/40 stage as
+169 pages of 1,024 graphs, three join modules and a root defining the
+pages, the lookup \texttt{middle}, the family, the predicate
+\texttt{Mid} and the numbering witness. All 173 modules pass; the group
+needed 4,514 seconds and at most 3,049,580 KiB. One interval page with
+twelve theorems of the form
+\texttt{Interval Mid 5 19 5 40 3 25 tight15 lo hi}, each by
+\texttt{Map100.part} and \texttt{decide +kernel}, passed after
+1,461.9 seconds with a peak of 11,348,204 KiB and no other process
+beside it. The kernel thus accepted the generator's format, the
+alignment of the emitted integers with the numbered targets and the
+reduction itself on one page. The other 943 pages at 19/40, the nine
+input roots and \texttt{RamseyMiddle100} are UNVERIFIED.
+\[
+\begin{array}{lrrl}
+\text{stage}&\text{modules}&\text{constants}&\text{status}\\ \hline
+\text{framework of the copy implication}&206&7484&\text{verified}\\
+\text{19/40 numbered tables}&173&175&\text{verified}\\
+\text{19/40 interval pages}&944&24&\text{one page verified, 943 open}\\
+\text{25/67 cut pages}&25554&0&\text{none; first page stopped}\\
+\text{25/67 raw maps, pages, root}&10959&0&\text{none}
+\end{array}
+\]
+{\raggedright
+The audit covers all 380 built modules and 7,683 constants. Only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+occur.\par}
+
+\subsection*{The cost of the remaining certificates}
+
+The first cut page holds 24 certificates \texttt{Good Settled}, each a
+kernel decision on \texttt{spokeCheck 7 8} for a 34-vertex graph with 67
+edges. After 952.5 seconds it had reached 8.0 GiB of resident memory and
+was stopped by the lane; the cgroup counters stayed at zero. At this
+scale the remaining certificates are out of reach of a lane run: the
+943 interval pages at 19/40 and 10,445 at 25/67 near 10.8 GiB each, and
+the 25,554 cut pages at 8 GiB and a quarter of an hour or more each. A
+coordinator must choose between a long run on a host with more memory
+and cores, and a cheaper certificate for the cut pages. Neither was
+attempted here.
+
+\subsection*{The four tests}
+
+The four tests of Section 169 are unchanged. The implications from the
+stages to \texttt{Copy67} and from the 19/40 images to \texttt{Known}
+are verified; the finite stages that would supply them are not. Eleven
+profiles remain at 131 after the external checks, and the 132-edge
+placement argument remains external. General Erd\H{o}s \#151 remains
+open.
+
 \end{document}

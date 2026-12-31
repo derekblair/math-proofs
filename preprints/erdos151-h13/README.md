@@ -1,10 +1,22 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 438 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-100-2026-12-30)
+[Manuscript, 442 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-101-2026-12-31)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §879. The TeX supplement has 217 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §883. The TeX supplement has 219 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 101 · Kernel checks of the copy framework
+
+**PARTIAL. Framework verified, finite certificates of the 25/67 stage UNVERIFIED.** The slope-two 14/23 cover and the 172,534 numbered tables of the 19/40 family are verified. The hand-written sources of tranches 99 and 100 pass [the pinned Lean at trust level 0 with warnings as errors](checks/README.md#kernel-checks-of-the-copy-framework) on nibbles under the 12 GiB lane limit with `-M24576`. The [build log and axiom audit](checks/tranche101-lean.log) cover 380 built modules and 7,683 constants, the 206-module framework closure among them; only propositional extensionality, classical choice and quotient soundness occur. Six older modules needed lint repairs and were rebuilt.
+
+[Guard100.copy](../../lean/MathProofs/Erdos151/RamseyGuard100.lean) turns the stages at 25/67 into `Erdos151.MarkSums.Copy67`, and [Seed100.of_images](../../lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) turns the 19/40 images into a known family. Both implications, [the 1,588 tables of the slope-two 14/23 cover](../../lean/MathProofs/Erdos151/RamseySeed100.lean) and the 173 [generated table modules](checks/stream100.py) of the 19/40 family are kernel-checked with the standard axioms only.
+
+One generated interval page passed after 24 minutes at 10.8 GiB, 1.2 GiB below the lane limit. The other 943 pages at 19/40 are **UNVERIFIED**.
+
+The first cut page of the 25/67 stage reached 8 GiB after 16 minutes and was stopped. The 25,554 cut pages, 925 raw map modules, 10,445 interval modules and the root `RamseyCopy100` are **UNVERIFIED** and need a coordinator decision on a longer run or a cheaper certificate. See [the log](checks/tranche101-lean.log).
+
+Formal copy coverage, [all four separate tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101) and general Erdős #151 remain open. The earlier order-free theorem and its extension use none of these modules.
 
 ## Tranche 100 · Second copy check and eleven profiles at 131
 

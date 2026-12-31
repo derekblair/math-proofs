@@ -1,8 +1,66 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 100 · External copy replay and eleven profiles at 131 · New Lean UNVERIFIED · PARTIAL.** The 415-module replay checks the K₄-free result at H(n) = 13 without an order restriction, and the extension with two small vertices in each undetermined four-clique. The proof uses two generated block modules. The old interval chains and the whole-project build remain unverified. General Erdős #151 is open.
+**Tranche 101 · Copy framework and 19/40 tables verified in Lean · certificates measured · PARTIAL.** The hand-written modules of tranches 99 and 100 pass the pinned Lean 4.35.0 at trust level 0: [Guard100.copy](lean/MathProofs/Erdos151/RamseyGuard100.lean) turns the stages at 25/67 into `Copy67`, [Seed100.of_images](lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) turns the 19/40 images into a known family, and the slope-two 14/23 cover and the 172,534 numbered 19/40 tables are complete. The [build log and axiom audit](preprints/erdos151-h13/checks/tranche101-lean.log) cover 380 modules and 7,683 constants with the standard axioms only. The 19/40 interval pages, the whole 25/67 stage and [the four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101) remain UNVERIFIED or open; one page of each certificate kind was measured. General Erdős #151 is open.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-the-order-free-proof) · [Build log](preprints/erdos151-h13/checks/tranche98-lean.log)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-the-order-free-proof) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 101 (2026-12-31)
+
+**PARTIAL. Framework of the copy implication verified; finite certificates of the 25/67 stage UNVERIFIED.** Started clean on nibbles at fetched draft head `6bfff218c6d326da480c32db08620ae7ef8e464c`. Both starting-head builds were queued, still queued at the last inspection. The earlier [415-module replay](#tranche-98-2026-12-30) remains the evidence for the order-free K₄-free result at H(n) = 13 and the two-vertex extension. This tranche kernel-checks the hand-written sources of tranches 99 and 100 for the first time. It also verifies the 172,534 numbered tables of the 19/40 family and one generated interval page, and measures the cost of the remaining certificates. General Erdős #151 is open.
+
+### Evidence and limits
+
+[Commands](preprints/erdos151-h13/checks/README.md#kernel-checks-of-the-copy-framework) · [Replay script](preprints/erdos151-h13/checks/replay101.sh) · [Build log and axiom audit](preprints/erdos151-h13/checks/tranche101-lean.log) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101)
+
+* Lean ran on nibbles with the required cap. Every call used the pinned executable `/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean` with `--trust=0 -j1 -t0 -M24576 -DwarningAsError=true -DElab.async=false`. The lane cgroup's `memory.max` was 12,884,901,888 bytes; physical memory was 32,386,544 KiB. The largest framework object reached 10,801,912 KiB and the one interval page 11,348,204 KiB of resident memory, much of it shared mapped files. The cgroup counters `oom`, `oom_kill` and `max` stayed at zero throughout. No lower cap was used.
+* The dependency objects came from an existing read-only build of the manifest revision `56a005855ea17e0b0958f73ec801ae140b0a1679` on toolchain 4.35.0 under `~/projects/math/math-proofs/worktrees/math-verify-140/lean/.lake/packages`. The shared cache `~/lean-cache` pins another revision and toolchain and was not used. Nothing was installed or fetched. All new objects, logs and the generated tree are in the private directory `/home/derekblair/projects/math/formalize101-179.qsDa5dp8/`, outside the checkout and outside `~`.
+* [stream100.py](preprints/erdos151-h13/checks/stream100.py) wrote the proposed proof as 37,614 modules of 415,051,762 bytes. The digest `246e10f15415cd3452f41753bc6d35b52a948656c0dd726cc31576886efd747e` over stem, line feed and source matches tranche 100.
+* Six modules written before tranche 99 fail under warnings as errors. `descend` in [RamseyActiveSmall](lean/MathProofs/Erdos151/RamseyActiveSmall.lean) names an unused binder, now `_gap`. [RamseyRowMasks](lean/MathProofs/Erdos151/RamseyRowMasks.lean), [RamseyRowCheck](lean/MathProofs/Erdos151/RamseyRowCheck.lean), [RamseyCutSearch](lean/MathProofs/Erdos151/RamseyCutSearch.lean), [RamseyBudgetRows](lean/MathProofs/Erdos151/RamseyBudgetRows.lean) and [RamseyForcedScreen](lean/MathProofs/Erdos151/RamseyForcedScreen.lean) use the core names `if_pos` and `if_neg`, deprecated since 2026-07-21 in favour of `ite_eq_left` and `ite_eq_right`. The five files use the new names. All six modules and every dependent were rebuilt. The ordinary Lake build never sees these warnings; the strict flags are the lane standard of tranches 34 and 98.
+
+### The framework closure
+
+The ten hand-written roots `RamseyGuard100`, `RamseyMap100`, `RamseySeed100`, `RamseySeed100Bridge`, `RamseyFree99`, `RamseySlots99`, `RamseyRank99`, `RamseyHigh99`, `RamseyPair99` and `RamseyModels99` have an import closure of 206 local modules. All 206 were built fresh in 36,321 seconds of elapsed time on a host with a load average near 38. The audit imports every module and applies `collectAxioms` to each of 7,484 constants. Only `propext`, `Classical.choice` and `Quot.sound` occur. Twenty-six named prints include `Guard100.copy`, the nine `Map100` declarations, `Rank99.restore`, `assemble`, `copy`, `inner_known` and `middle_known`, `Seed100.covered14_23`, `Seed100.known_inputs` and `of_images`, the high stages, `Pair99.hall`, `Models99.classify`, `Free99.copy`, two theorems of the interval page, `numbered` and `middle`.
+
+| Module | Result |
+| --- | --- |
+| [RamseyMap100](lean/MathProofs/Erdos151/RamseyMap100.lean) | `part`, `join`, `finish`, `single`, `merge` and `each` pass. `part` turns a kernel-decided alignment into an `Interval`; the others join intervals and spans into one `Goal` and one `Each`. |
+| [RamseyGuard100](lean/MathProofs/Erdos151/RamseyGuard100.lean) | `excluded`, `positive` and `copy` pass. `copy` derives `Contains34 X` from `Rank99.Stages (Fin 34) 6 25 67 6 Window94.outer Settled`, a residual graph and an eight leaving 67 edges. This is the final step of the proposed `Copy67` proof. |
+| [RamseyRank99](lean/MathProofs/Erdos151/RamseyRank99.lean) | `restore`, `assemble`, `inner_known`, `middle_known` and `copy` pass. |
+| [RamseySeed100](lean/MathProofs/Erdos151/RamseySeed100.lean) with [RamseySeed100Tables](lean/MathProofs/Erdos151/RamseySeed100Tables.lean), [RamseySeed100Small](lean/MathProofs/Erdos151/RamseySeed100Small.lean) and ten blocks | `covered14_23` passes. The slope-two cover of §864 is complete in Lean: 1,588 tables from 72 inputs, with the 807 small maps of the three auxiliary families. The ten blocks needed between 959 and 5,265 seconds each on the loaded host. |
+| [RamseySeed100Bridge](lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) | `inputs`, `known_inputs` and `of_images` pass. Together with `Rank99.middle_known` this closes the implication from the 19/40 images to `Known V 6 19 40 gs`. |
+| [RamseyFree99](lean/MathProofs/Erdos151/RamseyFree99.lean), [RamseySlots99](lean/MathProofs/Erdos151/RamseySlots99.lean), [RamseyHigh99](lean/MathProofs/Erdos151/RamseyHigh99.lean), [RamseyPair99](lean/MathProofs/Erdos151/RamseyPair99.lean), [RamseyModels99](lean/MathProofs/Erdos151/RamseyModels99.lean) | All declarations pass, including `high_copy_of_stages`, `noHigh_of_stages`, `hall` and `classify`. |
+
+This is a verified implication, not a verified copy. The stages that `Guard100.copy` and `Seed100.of_images` consume are finite certificates: 12,217 interval theorems on 1,896 inputs at 19/40, 210,119 on 194,420 inputs at 25/67, the 613,285 cut certificates, the three raw map families and the final root.
+
+### The 19/40 stage
+
+The 173 generated table modules of [stream100.py](preprints/erdos151-h13/checks/stream100.py) were built fresh: 169 pages of 1,024 graphs, three join modules and the root `RamseyMid100`. They define `pages19`, `middle`, `family19_40`, `Mid` and `numbered`, the 172,534 numbered targets of the 19/40 stage. The group needed 4,514 seconds and at most 3,049,580 KiB. Its 175 constants pass the audit.
+
+One generated interval page was built as a measurement: `RamseyVia100Q15E25P0N0`, twelve theorems of the form `Interval Mid 5 19 5 40 3 25 tight15 lo hi` by `Map100.part` and `decide +kernel`. It passed after 1,461.9 seconds with a peak of 11,348,204 KiB, 1.2 GiB below the lane limit and with no other process beside it. This confirms the generator's format, the alignment of the emitted integers with the numbered targets and the kernel reduction on one page. It also fixes the scale of the remaining work: 943 further pages at 19/40 and 10,445 at 25/67, each near the lane limit, cannot be built in a lane run. The 19/40 interval stage and `RamseyMiddle100` are **UNVERIFIED** beyond this page.
+
+### The 25/67 stage
+
+No module of the 25/67 stage was completed. The first cut page, `RamseyOut100P0`, holds 24 certificates `Good Settled` by `decide +kernel` on `spokeCheck 7 8`. After 952.5 seconds it had reached 8.0 GiB of resident memory and was stopped by the lane with SIGTERM; the cgroup counters stayed at zero and the exit was not an OOM kill. The page is not a verified module. At this scale the 25,554 cut pages, the 925 raw map modules, the 10,445 interval modules and the root `RamseyCopy100` need a coordinator decision: a long run on a host with more memory and cores, or a cheaper certificate for the cut pages. Neither was attempted here.
+
+### Four Lean hypotheses after tranche 101
+
+| Hypothesis | Status after tranche 101 |
+| --- | --- |
+| [PocketContactTest 258](lean/MathProofs/Erdos151/RamseyPocket91Test.lean) | Unchanged. [RamseyContact100](lean/MathProofs/Erdos151/RamseyContact100.lean) has a closure of 10,653 modules and was not built. |
+| [MarkSums.Sparse94](lean/MathProofs/Erdos151/RamseySparse94.lean) | The implications from the stages to `Copy67` and from the 19/40 images to `Known` are kernel-checked. The finite stages are not: 943 interval pages at 19/40, the whole 25/67 stage and `RamseyCopy67Bridge` (closure 10,652) remain UNVERIFIED. |
+| [Endpoint117 131 forty131](lean/MathProofs/Erdos151/RamseyForty94.lean) | Unchanged. [RamseyEndpoint100](lean/MathProofs/Erdos151/RamseyEndpoint100.lean) has a closure of 10,701 modules. Eleven profiles remain open even externally. |
+| [Endpoint117 132 only132](lean/MathProofs/Erdos151/RamseyFloor117Limits.lean) | Unchanged. The placement checks of §§728–741 remain external. |
+
+All four tests and general Erdős #151 remain open in Lean.
+
+### Manuscript
+
+[Both papers](preprints/erdos151-h13/README.md) reach §883. Pycairo rendered 442 pages with page-fit checks and cached-only Tectonic rendered 219 supplement pages. The new sections are §§880–883.
+
+| PDF | Pages | SHA-256 |
+| --- | ---: | --- |
+| [Main](preprints/erdos151-h13/paper.pdf) | 442 | `c69ac2115b83c483ab21cce3685451133935e6e90ede4950bef45ef5ad257001` |
+| [TeX supplement](preprints/erdos151-h13/active-transfers.pdf) | 219 | `a8bda3908dbfacb8692de4bbf54226c8278a7c1d1a2c1943e4608cb5f58074de` |
 
 ## Tranche 100 (2026-12-30)
 

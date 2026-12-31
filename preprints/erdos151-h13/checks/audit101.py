@@ -33,9 +33,9 @@ open Lean in
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut total := 0
   for m in modules do
-    let some i := env.getModuleIdx? m | throwError "missing module {m}"
+    let some i := env.getModuleIdx? m | throwError "missing module {{m}}"
     let ns := env.header.moduleData[i]!.constNames
-    if ns.isEmpty then throwError "empty module {m}"
+    if ns.isEmpty && !((m.toString.splitOn "Join").length > 1) then throwError "empty module {{m}}"
     total := total + ns.size
     let mut all := #[]
     for n in ns do

@@ -9689,6 +9689,42 @@ Apply §183 and discard restored orders above 28. Require B(x) ≥ 1 for every x
 
 The 1,067 surviving inventories concern only these two profiles. Neither profile is excluded. Eleven profiles remain at 131 after the external checks. The new Lean sources and generated copy proof have no build or axiom audit. Formal copy coverage, all four tests of §169 and general Erdős #151 remain open.
 
+---
+# The kernel checks of tranche 101
+
+## The framework of the copy implication
+
+### 880   What the kernel accepted
+
+Lean 4.35.0 at trust level 0, with warnings as errors and a 24 GiB memory cap, accepted the hand-written modules of §§848–867 on nibbles. The lane allows 12 GiB in total. The import closure of these modules has 206 members. Every constant in it depends only on propositional extensionality, classical choice and quotient soundness; the audit covers 7,484 constants.
+
+In Map100, `part` turns a kernel-decided alignment of numbered targets with one filtered band into an interval, and `join`, `finish`, `single`, `merge` and `each` assemble intervals and spans into one goal and one family. In Guard100, `excluded` and `positive` settle the reserved and the listed tables, and `copy` derives the spanning copy from `Rank99.Stages (Fin 34) 6 25 67 6 Window94.outer Settled`, a residual graph and an eight leaving 67 edges. In Rank99, `restore` and `assemble` supply a numbering only when every restored vertex passes the rank inequality. Seed100 proves `covered14_23`, the slope-two cover of §864 with its 1,588 tables from 72 inputs, and Seed100Bridge fixes the nine input families of the 19/40 stage and turns an image certificate into `Known V 6 19 40 gs`. Free99, Slots99, High99, Pair99 and Models99 supply the exclusion by a sweep or by support, the slot degrees and sums, the two high stages, the two deletion orders and the four single-edge models.
+
+The consequence is a verified implication, not a verified copy. `Guard100.copy` proves `Erdos151.MarkSums.Copy67` from the stages at 25/67, and `Seed100.of_images` proves `Known V 6 19 40 gs` from the stages at 19/40. The finite certificates that would supply these stages are the subject of the next step.
+
+---
+### 881   Lint repairs and the object tree
+
+Six modules written before tranche 99 fail under warnings as errors. One binder in `descend` of RamseyActiveSmall is unused and is now `_gap`. Five uses of `if_pos` and `if_neg` in RamseyRowMasks, RamseyRowCheck, RamseyCutSearch, RamseyBudgetRows and RamseyForcedScreen use the deprecated names and are replaced by `ite_eq_left` and `ite_eq_right`. All six were rebuilt together with their dependents. The largest framework object needed 10,801,912 KiB of resident memory and 90 minutes on a loaded host; no framework run was stopped by the lane limit and no lower cap was used. The objects live in a private tree outside the checkout. The dependency objects come from an existing build of the manifest revision; nothing was installed or fetched.
+
+---
+## The numbered tables of the 19/40 stage
+
+### 882   Table modules and one interval page
+
+The generator emits the 172,534 numbered targets of the 19/40 stage as 169 pages of 1,024 graphs, three join modules and a root. The root defines the pages, the lookup `middle`, the family, the predicate `Mid` and the numbering witness. All 173 modules pass with 175 constants; the group needed 4,514 seconds and at most 3,049,580 KiB.
+
+One interval page was built as a measurement. It holds twelve theorems of the form `Interval Mid 5 19 5 40 3 25 tight15 lo hi`, each by `Map100.part` and `decide +kernel`. It passed after 1,461.9 seconds with a peak of 11,348,204 KiB, with no other process beside it. The kernel thus accepted the generator's format, the alignment of the emitted integers with the numbered targets and the reduction itself on one page. The other 943 pages at 19/40, the nine input roots and `RamseyMiddle100` are UNVERIFIED. Each page needs about 25 minutes and 10.8 GiB on the tranche host, 1.2 GiB below the lane limit.
+
+---
+## The cost of the remaining certificates
+
+### 883   What the measurements mean
+
+The first cut page holds 24 certificates `Good Settled`, each a kernel decision on `spokeCheck 7 8` for a 34-vertex graph with 67 edges. After 952.5 seconds it had reached 8.0 GiB of resident memory and was stopped by the lane. The cgroup counters stayed at zero. At the measured scale the remaining certificates are out of reach of a lane run: the 943 interval pages at 19/40 and 10,445 at 25/67 near 10.8 GiB each, the 25,554 cut pages at 8 GiB and a quarter of an hour or more each, and the 925 raw map modules. A coordinator must choose between a long run on a host with more memory and cores, and a cheaper certificate for the cut pages. Neither was attempted here.
+
+The four tests of §169 are unchanged. The implications from the stages to `Copy67` and from the 19/40 images to `Known` are verified; the finite stages that would supply them are not. Eleven profiles remain at 131 after the external checks, and the 132-edge placement argument remains external. General Erdős #151 remains open.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.
