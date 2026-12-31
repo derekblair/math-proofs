@@ -13,7 +13,7 @@ def kept (t : Tile) (z : ℕ) : Tile :=
 
 theorem kept_ticks (t : Tile) (z base : ℕ) :
     (occurrences z base t.expand).length = (t.kept z).ticks := by
-  rw [occurrences_length,Tally.select_tile,Tile.length] <;> rfl
+  rw [occurrences_length,Tally.select_tile,Tile.length]; rfl
 
 def eventAt (t : Tile) (z base j : ℕ) : Option (ℕ × ℕ) :=
   let u := t.kept z
@@ -110,7 +110,7 @@ theorem fold_eq (z : ℕ) (ts : List Tile) (base j : ℕ) :
   | cons t ts ih =>
     simp only [List.foldl_cons,visit,selectEvent]
     by_cases hit : j < (t.kept z).ticks
-    · rw [ite_eq_left hit,ite_eq_left hit,locked] <;> rfl
+    · rw [ite_eq_left hit,ite_eq_left hit,locked]; rfl
     · rw [ite_eq_right hit,ite_eq_right hit,ih]
 
 end Picker

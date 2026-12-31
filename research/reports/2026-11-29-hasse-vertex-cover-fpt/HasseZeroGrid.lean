@@ -14,7 +14,7 @@ theorem visits_zero_cols (P : ℕ → ℕ → ℤ) (f : ℤ → ℕ) :
     visitsSum P 0 2 f = f 1 + f 1 := by
   have aug (k : ℕ) :
       (Matrix.of fun i j : Fin 1 => augSub P [] [] k i j).det = 1 := by
-    rw [Matrix.det_fin_one] <;> rfl
+    rw [Matrix.det_fin_one]; rfl
   unfold visitsSum
   rw [← sum_range_list]
   change [0, 0, 0, ([(Matrix.of fun i j : Fin 1 => augSub P [] [] 0 i j).det,
@@ -34,14 +34,14 @@ private theorem compact_one (W : ℕ) : compactInspection W 1 = 1 := by
     exact Nat.digits_add 2 (by decide) _ _ (by decide : 1 < 2)
       (by decide : 1 ≠ 0 ∨ (0 : ℕ) ≠ 0)
   change ones 1 = 1
-  rw [ones, encodeCount, digits] <;> rfl
+  rw [ones, encodeCount, digits]; rfl
 
 theorem zero_grid_visits (n : ℕ) :
     Layout.gridVisits 0 n (compactInspection (Layout.width 0 n)) =
       Layout.points 0 n * 2 := by
   unfold Layout.gridVisits
   simp only [Nat.zero_mul, Nat.mul_zero, Nat.zero_add, visits_zero_cols, compact_one, Finset.sum_const,
-    Finset.card_range, smul_eq_mul] <;> rfl
+    Finset.card_range, smul_eq_mul]
 
 end Minor
 

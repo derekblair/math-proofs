@@ -28,7 +28,7 @@ theorem receive_ok {s : Option (Position K L)}
     | some j =>
       obtain ⟨good,first⟩ := readBand_ok (P := P) (eq := eq) (m := m) (l := j) (v := w)
         (b := b) next
-      refine ⟨by rw [List.all_cons,good,pos] <;> rfl,_,rfl,?_⟩
+      refine ⟨by rw [List.all_cons,good,pos]; rfl,_,rfl,?_⟩
       intro i le
       exact (first i le).append (rest i le)
 

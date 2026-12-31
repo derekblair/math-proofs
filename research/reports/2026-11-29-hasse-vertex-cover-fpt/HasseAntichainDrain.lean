@@ -11,7 +11,7 @@ set_option maxHeartbeats 2000000
 
 private theorem marks (I : Input) (h : (Exec.core I).length = 0) :
     I.n + 49 = (Reader.retained I).length := by
-  rw [← Reader.tableNodes_eq, h, Reader.zero_node_count] <;> rfl
+  rw [← Reader.tableNodes_eq, h, Reader.zero_node_count]; rfl
 
 theorem antichain_drain_trial (I : Input) (h : (Exec.core I).length = 0) (d : Cut)
     (hd : d.index = 0) (fuel : ℕ) :

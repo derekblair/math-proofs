@@ -14,11 +14,11 @@ def copies (n : ℕ) (r : Line) := (List.replicate n (letters r)).flatten
 
 theorem copies_add (m n : ℕ) (r : Line) :
     copies (m+n) r = copies m r ++ copies n r := by
-  rw [copies,List.replicate_add,List.flatten_append] <;> rfl
+  rw [copies,List.replicate_add,List.flatten_append]; rfl
 
 theorem copies_succ (n : ℕ) (r : Line) :
     copies (n+1) r = letters r ++ copies n r := by
-  rw [copies,List.replicate_succ,List.flatten_cons] <;> rfl
+  rw [copies,List.replicate_succ,List.flatten_cons]; rfl
 
 private def joinBand (m : ℕ) (b : Band) : Row → Row
   | [] => [b]
@@ -47,7 +47,7 @@ theorem coalesce_eq (m i : ℕ) (le : i ≤ m) (bs : Row) :
   induction bs with
   | nil => rfl
   | cons b bs ih =>
-    rw [List.foldr_cons,join_eq m i le,ih] <;> rfl
+    rw [List.foldr_cons,join_eq m i le,ih]; rfl
 
 private def line (bs : Row) : Line := bs.map fun b => (b.1.size 0,b.2)
 

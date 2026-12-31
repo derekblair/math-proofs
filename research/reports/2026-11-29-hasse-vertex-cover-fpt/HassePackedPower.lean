@@ -49,7 +49,7 @@ private theorem edit_tape (d : Fin 5) (n : ℕ) (t : Tape) :
   · rw [ite_eq_left pop,ite_eq_left pop,cutTape_bits]
   · rw [ite_eq_right pop,ite_eq_right pop]
     by_cases z : n = 0
-    · subst n; rw [ite_eq_left rfl] <;> rfl
+    · subst n; rw [ite_eq_left rfl]; rfl
     · have pos : 0 < (fixedSpan n).val 0 := by simp [fixedSpan,Span.val]; omega
       rw [ite_eq_right z,push_bits le_rfl pos,fixed_size]
 
@@ -65,7 +65,7 @@ theorem powerFile_eq (n : ℕ) (ds : Path K) (v : File K) :
   | nil => rfl
   | cons x ds ih =>
     obtain ⟨k,d⟩ := x
-    rw [powerFile,ih,memory_write,edit_tape,power] <;> rfl
+    rw [powerFile,ih,memory_write,edit_tape,power]; rfl
 
 /-- Specialize the row before applying the column offset. Offset zero
 also serves instructions with several operations on the same key. -/

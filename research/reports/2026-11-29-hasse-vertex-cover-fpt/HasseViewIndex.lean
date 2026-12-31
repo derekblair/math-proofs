@@ -39,7 +39,7 @@ theorem rowShot_eq (i : ℕ) (xs : List (BandView K L)) (j : ℕ) :
     · have fits : j < (x.edges P i).length := by rw [len]; exact hit
       have col : j < (List.range (x.band.1.size i)).length := by rw [List.length_range]; exact hit
       rw [ite_eq_left hit,List.getElem?_append_left fits,BandView.edges,List.getElem?_map,
-        List.getElem?_eq_getElem col,List.getElem_range] <;> rfl
+        List.getElem?_eq_getElem col,List.getElem_range]; rfl
     · have past : (x.edges P i).length ≤ j := by rw [len]; exact not_lt.mp hit
       rw [ite_eq_right hit,List.getElem?_append_right past,len,ih]
 
@@ -96,7 +96,7 @@ theorem TileView.lookup_eq (x : TileView K L) (j : ℕ) :
     have past : ((TileView.mk xs i).edges P).length ≤ j := by rw [TileView.length]; exact left
     rw [pre,step,List.getElem?_append_right past,TileView.length]
     exact rowShot_eq P i xs (j-Tile.before t.runs i)
-  · rw [ite_eq_right hit,List.getElem?_eq_none (by rw [TileView.length]; exact not_lt.mp hit)] <;> rfl
+  · rw [ite_eq_right hit,List.getElem?_eq_none (by rw [TileView.length]; exact not_lt.mp hit)]; rfl
 
 def findShot : List (TileView K L) → ℕ → Option (Shot K L)
   | [], _ => none

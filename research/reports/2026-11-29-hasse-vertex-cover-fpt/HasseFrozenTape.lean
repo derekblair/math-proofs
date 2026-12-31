@@ -95,7 +95,6 @@ theorem popped (ht : Runs True 0 work t) : Runs True 0 work (popOne t).2 := by
       | zero => exact tail
       | succ n =>
         refine cons_iff.mpr ⟨⟨?_,fun _ => rfl⟩,sep,tail⟩
-        change 0 < (Span.mk ((n : ℤ)+1) 0).val 0
         simp only [Span.val,mul_zero,add_zero]
         omega
 

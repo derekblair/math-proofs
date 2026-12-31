@@ -12,13 +12,13 @@ namespace Minor
 
 private theorem det_one (W : ℕ) : Det.detTicks 1 W = 2*W^2 + 33*W + 146 := by
   have prod : Det.productTicks 1 W [0] = Det.factorTicks 1 W 0 0 + 9 := by
-    rw [Det.productTicks, Finset.sum_range_one] <;> rfl
+    rw [Det.productTicks, Finset.sum_range_one]; rfl
   have sign : Det.signTicks W [0] = 19 := by
     change 16 + ((0*(6*W+13)+0+2) + (0+1)) = 19
     rw [Nat.zero_mul]
   have sweep : orderSweepTicks 1 1 Det.never (fun _ _ => 1) (Det.termTicks 1 W) =
       (16 + (Det.termTicks 1 W [0] + 2)) + 10 + 1 + 1 := by
-    rw [orderSweepTicks, sweepTicks, pow_one, Finset.sum_range_one] <;> rfl
+    rw [orderSweepTicks, sweepTicks, pow_one, Finset.sum_range_one]; rfl
   rw [Det.detTicks, sweep, Det.termTicks, prod, sign, Nat.sub_self]
   unfold Det.factorTicks Records.readCost Routines.mulCost Mul.ticks
   ring
@@ -41,11 +41,11 @@ private theorem tests_nil (W : ℕ) :
 theorem zero_minors (W : ℕ) : minorsFixed 2 0 W = 4*W^2 + 76*W + 680 := by
   let price := fun w => roundCharge 2 0 w (testsFixed 2 0 W w)
   have first : price [1,1] = 63 := by
-    simp only [price, roundCharge, splitTicks, ← sum_range_list] <;> rfl
+    simp only [price, roundCharge, splitTicks, ← sum_range_list]; rfl
   have second : price [0,1] = 57 := by
-    simp only [price, roundCharge, splitTicks, ← sum_range_list] <;> rfl
+    simp only [price, roundCharge, splitTicks, ← sum_range_list]; rfl
   have third : price [1,0] = 57 := by
-    simp only [price, roundCharge, splitTicks, ← sum_range_list] <;> rfl
+    simp only [price, roundCharge, splitTicks, ← sum_range_list]; rfl
   have last : price [0,0] = 51 + testsFixed 2 0 W [0,0] := by
     simp only [price, roundCharge, splitTicks, ← sum_range_list]
     change 39 + 3 + (testsFixed 2 0 W [0,0]+1) + 8 = _
@@ -70,7 +70,7 @@ theorem zero_grid (n : ℕ) :
     ring
   have sizes : Layout.sizesTicks 0 n = 7*n + 715 := by
     have dbl : Layout.pow2Ticks (2+1) = 59 := by
-      rw [Layout.pow2Ticks, ← Minor.sum_range_list] <;> rfl
+      rw [Layout.pow2Ticks, ← Minor.sum_range_list]; rfl
     change Layout.sizeCharge 0 n (Layout.pointSizeCharge 1 2 n (Layout.pow2Ticks (2+1))) = _
     rw [dbl, Layout.sizeCharge, pts]
     change 20 + 6 + Layout.pointSizeCharge 1 2 n 59 +
@@ -79,7 +79,7 @@ theorem zero_grid (n : ℕ) :
     ring
   have tables (W : ℕ) : Layout.tablesTicks W 0 = 33 := by
     simp only [Layout.tablesTicks, Layout.buildTicks, Layout.visitTicks, Nat.zero_mul,
-      Finset.range_zero, Finset.sum_empty] <;> rfl
+      Finset.range_zero, Finset.sum_empty]; rfl
   dsimp only [gridFixed]
   rw [sizes, tables, pts, wid]
   change 7*n+715 + (33 + filterFixed 2 0 (n+52) (n+49)) + (n+49)*2 = _

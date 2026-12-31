@@ -11,13 +11,13 @@ set_option maxRecDepth 5000
 theorem zero_indices (I : Input) (h : (Exec.core I).length = 0) :
     Loop.indices I = [0] := by
   unfold Loop.indices Loop.valid Loop.tuple Loop.rounds
-  rw [h] <;> rfl
+  rw [h]; rfl
 
 theorem zero_census (I : Input) (h : (Exec.core I).length = 0) :
     Census.censusTicks I [] = 26*I.n + 24 := by
   have label (j : ℕ) (cs : List ℕ) : Census.labelTicks I [] j cs = 22 := by
     unfold Census.labelTicks Census.digitType
-    rw [h] <;> rfl
+    rw [h]; rfl
   have visit (j : ℕ) : Census.visitTicks I [] j + 1 = 23 := by
     rw [Census.visitTicks, label]
   simp only [Census.censusTicks, h, visit, Finset.sum_const, Finset.card_range, smul_eq_mul]
@@ -28,12 +28,12 @@ private theorem orders_zero (I : Input) (h : (Exec.core I).length = 0) (price : 
     Loop.ordersTicks I price = Cover.coverTicks I + 47 + 27*I.n + price 0 := by
   have empty := List.length_eq_zero_iff.mp h
   have rounds : Loop.rounds I = 1 := by simp [Loop.rounds, h]
-  have word : Loop.tuple I 0 = [] := by rw [Loop.tuple, h] <;> rfl
+  have word : Loop.tuple I 0 = [] := by rw [Loop.tuple, h]; rfl
   have start : Loop.frontTicks I = Cover.coverTicks I + 7 := by
-    rw [Loop.frontTicks, empty] <;> rfl
-  have close : Loop.closeTicks I = 4 := by rw [Loop.closeTicks, empty] <;> rfl
+    rw [Loop.frontTicks, empty]; rfl
+  have close : Loop.closeTicks I = 4 := by rw [Loop.closeTicks, empty]; rfl
   have trial (a : ℕ) : Loop.passTicks I 0 a = 2 + (26*I.n+24 + (a + (I.n+1+1)) + 2) + 4 := by
-    rw [Loop.passTicks, Loop.trialTicks, Loop.bodyTicks, word, zero_census I h, h] <;> rfl
+    rw [Loop.passTicks, Loop.trialTicks, Loop.bodyTicks, word, zero_census I h, h]; rfl
   rw [Loop.ordersTicks, start, close, Loop.loopTicks, rounds, Finset.sum_range_one, trial]
   ring
 

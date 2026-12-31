@@ -23,7 +23,7 @@ def acceptJump (n : ℕ) (r : Jump K L)
   else none
 
 def unitStride (Q : Program K L) (i : L) (w : File K) (k : ℕ) : Stride Q i w k := by
-  have len : (single Q i w).2.2.ticks = 1 := by rw [← Tile.length] <;> rfl
+  have len : (single Q i w).2.2.ticks = 1 := by rw [← Tile.length]; rfl
   refine ⟨single Q i w,single_ok Q i w,?_,?_⟩
   · rw [len]
     exact Nat.zero_lt_one

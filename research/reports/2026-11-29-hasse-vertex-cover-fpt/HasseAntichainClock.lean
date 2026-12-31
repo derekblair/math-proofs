@@ -11,7 +11,7 @@ set_option maxHeartbeats 1800000
 
 theorem zero_scale : scaleTicks 0 = 333893 := by
   simp only [scaleTicks, sampleFactorFlowTicks, degreeFlowTicks, entryFlowTicks,
-    Layout.pow2Ticks, Layout.powerTicks, ← Minor.sum_range_list] <;> decide
+    Layout.pow2Ticks, Layout.powerTicks, ← Minor.sum_range_list]; decide
 
 def antichainInterpolation (n : ℕ) :=
   let G := n+49
@@ -28,7 +28,7 @@ theorem antichain_interpolation (n : ℕ) :
     change 1*(2*1+(n+49+1))+1 + 2 + 0 + 2*(0*2*(1*(2*1+(n+49+1))+1)) + 5 = _
     ring
   dsimp only [zeroInterpolation]
-  rw [zero_grid, clean, prepareTicks, zero_scale] <;> rfl
+  rw [zero_grid, clean, prepareTicks, zero_scale]; rfl
 
 def antichainPaired (n : ℕ) := zeroOutside n + antichainInterpolation n
 
@@ -41,9 +41,9 @@ theorem zero_clocks (I : Input) (h : (Exec.core I).length = 0) :
     fun a => neg a.1
   constructor
   · rw [pairedTicks, zero_outside I h, zero_indices I h, List.map_singleton, List.sum_singleton,
-      interpolationTicks, ite_eq_right neg, zero_interpolation I h, antichain_interpolation] <;> rfl
+      interpolationTicks, ite_eq_right neg, zero_interpolation I h, antichain_interpolation]; rfl
   · rw [adaptiveTicks, ite_eq_right skip, zero_outside I h, zero_indices I h, List.map_singleton,
-      List.sum_singleton, bypassTicks, ite_eq_left h] <;> rfl
+      List.sum_singleton, bypassTicks, ite_eq_left h]; rfl
 
 /-- Both cutoffs include the initial and final TM2 protocol. -/
 def AntichainBudgets (I : Input) (p a : ℕ) : Prop :=

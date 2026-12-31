@@ -35,7 +35,7 @@ def rankBefore (t : Tile) (z j : ℕ) : ℕ :=
 
 private theorem whole (t : Tile) (z : ℕ) :
     (t.expand.filter (· == z)).length = (t.kept z).ticks := by
-  rw [Tally.select_tile,Tile.length] <;> rfl
+  rw [Tally.select_tile,Tile.length]; rfl
 
 private theorem take_rows (bs : Row) (n k j : ℕ) (le : j ≤ before bs n) :
     (Tile.mk bs (n+k)).expand.take j = (Tile.mk bs n).expand.take j := by
@@ -60,7 +60,7 @@ theorem rankBefore_eq (t : Tile) (z j : ℕ) :
     have past : (Tile.mk bs i).expand.length ≤ j := by rw [Tile.length]; exact left
     change ((Tile.mk bs i).kept z).ticks + rowHits z i bs (j-before bs i) = _
     rw [pre,step,List.take_append,List.take_of_length_le past,List.filter_append,
-      List.length_append,whole,Tile.length,rowHits_eq] <;> rfl
+      List.length_append,whole,Tile.length,rowHits_eq]; rfl
   · have past : (Tile.mk bs n).expand.length ≤ j := by rw [Tile.length]; exact not_lt.mp hit
     rw [ite_eq_right hit,List.take_of_length_le past,whole]
 

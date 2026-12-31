@@ -60,7 +60,7 @@ def wordAt (t : Tile) (j : ℕ) : Option ℕ :=
 
 private theorem row_at (bs : Row) (i j : ℕ) :
     Projection.lookup (bs.map fun b => (b.1.size i,b.2)) j = (Batch.expand i bs)[j]? := by
-  rw [Projection.lookup_eq,Projection.decode,List.flatMap_map] <;> rfl
+  rw [Projection.lookup_eq,Projection.decode,List.flatMap_map]; rfl
 
 private theorem prefix_at (bs : Row) (n k j : ℕ) (lt : j < before bs n) :
     (Tile.mk bs (n+k)).expand[j]? = (Tile.mk bs n).expand[j]? := by

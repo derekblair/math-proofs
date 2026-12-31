@@ -13,7 +13,7 @@ namespace PointEval.Two
 
 theorem numerator_nonneg (t n : ℕ) : 0 ≤ numerator (entries t) n := by
   have hz (k : Fin 2) : 0 ≤ entries t k := by
-    fin_cases k <;> simp [entries] <;> positivity
+    fin_cases k <;> simp [entries]; positivity
   have hd (x : Fin 2 → ℤ) (hx : ∀ k, 0 ≤ x k) : 0 ≤ dot unitMass (entries t) x := by
     exact Finset.sum_nonneg fun k _ =>
       mul_nonneg (mul_nonneg (Int.natCast_nonneg _) (hz k)) (hx k)

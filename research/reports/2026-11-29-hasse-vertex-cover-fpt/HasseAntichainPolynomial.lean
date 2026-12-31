@@ -55,7 +55,7 @@ private theorem twice_lag (n W w : ℕ) :
         2*(if n%4 = 1 ∨ n%4 = 2 then 4*(W+1) else 0) := by
   dsimp only [Lagrange.positiveTicks, Lagrange.closedTicks]
   rw [antichain_sign, lag_even]
-  by_cases h : n%4 = 1 ∨ n%4 = 2 <;> simp [h] <;> ring
+  by_cases h : n%4 = 1 ∨ n%4 = 2 <;> simp [h]; ring
 
 private theorem twice_interpolation (n : ℕ) :
     let G := n+49
