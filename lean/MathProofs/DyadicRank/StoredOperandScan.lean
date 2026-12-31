@@ -35,16 +35,16 @@ def row (A u b : ℕ) (d m a : Bank) (g : Fin n → I) :
       let y := row A u b d m a g t r.2.1 (extend b (g x) acc z.1)
       (y.1,r.2.2+1+z.2+y.2)
 
-def trace (b : ℕ) (f : Fin n → ZMod q) (g : Fin n → I) (xs l : List (Fin n)) :=
+def rowTokens (b : ℕ) (f : Fin n → ZMod q) (g : Fin n → I) (xs l : List (Fin n)) :=
   tokens (applyRow (screen l xs.toFinset) (fun x => .leaf (g x))
     (fun x => StoredDigit.numeral b (f x).val))
 
 theorem extend_eq (b : ℕ) (f : Fin n → ZMod q) (g : Fin n → I)
     (xs l : List (Fin n)) (x : Fin n) :
-    extend b (g x) (trace b f g xs l) (if x ∈ xs then some (f x).val else none) =
-      trace b f g xs (x::l) := by
+    extend b (g x) (rowTokens b f g xs l) (if x ∈ xs then some (f x).val else none) =
+      rowTokens b f g xs (x::l) := by
   by_cases h : x ∈ xs <;>
-    simp [trace,applyRow,screen,extend,h,Tape.Formula.collect,tokens,(digits_spec I b _).1,
+    simp [rowTokens,applyRow,screen,extend,h,Tape.Formula.collect,tokens,(digits_spec I b _).1,
       List.append_assoc]
 
 def rate (A H n b : ℕ) := inputCost H (bits n)+1+guardFee A n+cell n b
@@ -53,8 +53,8 @@ set_option maxHeartbeats 1200000 in
 theorem row_spec (hp : PanelAt A s (panel N xs ys).1 u) (hi : Image b xs f m)
     (g : Fin n → I) (l w : List (Fin n)) (hr : Reads H a k (StoredHead.line l))
     (ht : l.length < t) :
-    let z := row A u b s.mem m a g t (addr H k) (trace b f g xs w)
-    z.1 = trace b f g xs (l.reverse ++ w) ∧
+    let z := row A u b s.mem m a g t (addr H k) (rowTokens b f g xs w)
+    z.1 = rowTokens b f g xs (l.reverse ++ w) ∧
       z.2 ≤ (l.length+1)*rate A H n b := by
   induction l generalizing k t w with
   | nil =>

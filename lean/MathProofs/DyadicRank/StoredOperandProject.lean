@@ -23,7 +23,7 @@ theorem project_spec (hp : PanelAt A s (panel N xs ys).1 u) (hi : Image b xs f m
     (g : Fin n → I) (l : List (Fin n)) {c : Option (Word H)}
     (hr : Points a c l.reverse) (hl : l.length ≤ n) :
     let z := project A u b s.mem m a g c
-    z.1 = trace b f g xs l ∧ z.2 ≤ (l.length+1)*rate A H n b := by
+    z.1 = rowTokens b f g xs l ∧ z.2 ≤ (l.length+1)*rate A H n b := by
   obtain ⟨k,rfl,hr⟩ := hr
   have ht : l.reverse.length < n+1 := by rw [List.length_reverse]; omega
   have h := row_spec hp hi g l.reverse [] hr ht
