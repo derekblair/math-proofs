@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **121,554,089,362,717,676** distinct positions on empty input.
-The **72,938** [remaining gaps](#individual-coverage-in-tranche-103)
-include 104 later sample interiors and 17 gaps in the final division.
+Native checks cover **129,999,336,747,762,393** distinct positions on empty input.
+The **72,933** [remaining gaps](#individual-coverage-in-tranche-104)
+include 99 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3667,6 +3667,34 @@ contains division coverage alone. To count the zero words and point
 move once, pass `--historical --completed-move` to the [union](check_zero_union.py).
 The combined coverage is **121,554,089,362,717,676** positions
 with **72,938 gaps** through first halt.
+
+### Individual coverage in tranche 104
+
+[Probes 58, 59, 61, 62 and 63](../../../VERIFY-187.md#probes-58-59-61-62-and-63)
+ran serially from the live caller. Each slice started at the preceding
+return. They close the two later interiors of sample 14 and the three
+of sample 15. Together they add **8,445,247,385,044,717** positions.
+The [live caller](check_live_dispatch.py) checked all 2,123 point rows
+and 3,024 division returns against its instructions and tapes in one
+grouped run. The entry states and shared control leave continuous
+replay open.
+
+The tranche 103 receipts bind a removed checkout path and the
+earlier head, so the [fresh counts-first queue](../../../VERIFY-187.md#fresh-lean-under-the-12-gib-cgroup-in-tranche-104)
+rebuilt every module from the current head. At `-M24576` under the
+12 GiB cgroup it chained **351 of the 369** prerequisite modules of the
+certificate groups, each with only the standard axioms in its local
+reports. The 352nd, `HasseEdgeDrainBounds`, exceeded the lane's 9 GiB
+`memory.high` with 8.7 GiB in the host's swap and was stopped by
+signal. No stage driver has run, so the 896-module audit remains
+**UNVERIFIED**.
+
+Continue from [restart 48](../../../VERIFY-187.md#reproducing-restart-48)
+at **job 48, probe 65**, the subtraction in sample 16. The restart
+contains division coverage alone. To count the zero words and point
+move once, pass `--historical --completed-move` to the [union](check_zero_union.py).
+The combined coverage is **129,999,336,747,762,393** positions
+with **72,933 gaps** through first halt.
 
 ## Near-optimal jump score histograms
 

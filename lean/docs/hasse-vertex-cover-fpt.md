@@ -41,11 +41,12 @@ carried the returned tapes forward through all 56 slices. The
 [first point move](../../VERIFY-187.md#both-legs-of-the-first-moveword)
 also carried the returned heights through both transfers and both
 empty tests. [Probes 50 through 57](../../VERIFY-187.md#probes-50-51-53-54-55-and-57)
+and [58, 59, 61, 62 and 63](../../VERIFY-187.md#probes-58-59-61-62-and-63)
 each passed the live tapes down all 56 slices. Entry was grouped and
 control shared. A continuous physical run remains open. The
-[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-103)
-counts only observed positions. The [reverse check](../../VERIFY-187.md#reproducing-restart-43)
-reconstructs both stopping points of all 38 published restarts.
+[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-104)
+counts only observed positions. The [reverse check](../../VERIFY-187.md#reproducing-restart-48)
+reconstructs both stopping points of all 43 published restarts.
 
 ## One edge
 
@@ -89,9 +90,11 @@ typed `Span` examples after 1, 2, 4, 8, 16, 32 and 64 groups, then
 clock module and checks 38 typed examples. These new Lean checks are
 **UNVERIFIED**. The [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
 remains the last combined Lean result. On nibbles the
-[pinned compiler](../../VERIFY-187.md#fresh-lean-under-the-12-gib-cgroup)
-rebuilt part of the 369 prerequisites with chained receipts. No stage
-driver has run on that host.
+[pinned compiler](../../VERIFY-187.md#fresh-lean-under-the-12-gib-cgroup-in-tranche-104)
+chained 351 of the 369 prerequisites with only the standard axioms in
+their local reports. The 352nd, `HasseEdgeDrainBounds`, needs more than
+the 12 GiB lane holds and was stopped; it is in no earlier receipt. No
+stage driver has run on that host.
 
 The [alternative order](../../VERIFY-187.md#checking-the-bit-total-before-unrelated-imports)
 uses `--counts-first`. It starts with the 369 prerequisites of the
@@ -107,4 +110,6 @@ of 618 includes every module of the earlier receipt and 130 more.
 The 12 GiB lane limit is below the `-M24576` cap; the queue's guard
 refuses it, and a [launcher](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue_host.py)
 logs the limit in place of the guard while leaving every flag, receipt
-and log check unchanged.
+and log check unchanged. The lane also enforces a 9 GiB `memory.high`;
+a module above it pages to the host's swap rather than failing, so the
+queue was stopped by hand once that module had 8.7 GiB in swap.

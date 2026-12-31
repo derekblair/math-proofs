@@ -11,11 +11,11 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 103](#tranche-103-on-nibbles) dispatched [probes 50 through 57](#probes-50-51-53-54-55-and-57)
+[Tranche 104](#tranche-104-on-nibbles) dispatched [probes 58, 59, 61, 62 and 63](#probes-58-59-61-62-and-63)
 serially from the live caller, each slice starting at the preceding
-return. The **9,435,392,563,762,801** new positions bring coverage to
-**121,554,089,362,717,676** positions with **72,938 gaps**, including
-104 later sample interiors and 17 final division gaps. The [combined audit](#tranche-97-verification-totals)
+return. The **8,445,247,385,044,717** new positions bring coverage to
+**129,999,336,747,762,393** positions with **72,933 gaps**, including
+99 later sample interiors and 17 final division gaps. The [combined audit](#tranche-97-verification-totals)
 covers 488 modules with only the standard axioms. Its source and
 driver fingerprints [still match](#matching-the-earlier-audit-to-current-sources).
 The [degree-six computation](#the-last-degree-six-job)
@@ -24,11 +24,12 @@ matched all **37,278,589,560,845** positive tail bits numerically.
 The [whole total](#the-whole-positive-total-in-one-word) fits in one
 256-bit word; a native residue count reproduces every bit and fixes
 every digit of all eight one-edge predictions for both machines at
-three through six labels. For the first time on nibbles, the
-[pinned compiler](#fresh-lean-under-the-12-gib-cgroup) ran the
-counts-first queue at `-M24576` under the 12 GiB cgroup and rebuilt
-**207 of the 369** prerequisite modules with chained receipts and
-only standard axioms in their local reports. No stage driver has run.
+three through six labels. On nibbles the [pinned compiler](#fresh-lean-under-the-12-gib-cgroup-in-tranche-104)
+ran the counts-first queue at `-M24576` under the 12 GiB cgroup from a
+fresh directory at this head and chained **351 of the 369** prerequisite
+modules with only the standard axioms in their local reports. The
+352nd, `HasseEdgeDrainBounds`, outgrew the lane at 8.9 GiB resident and
+8.7 GiB swapped and was stopped by signal. No stage driver has run.
 The full Lean reduction and 896-module audit remain open. **Later
 Lean stages UNVERIFIED.** For one edge on
 three labels, the [first sufficient power of two](#three-label-threshold)
@@ -37,10 +38,10 @@ is $2^{2472}$ for both machines.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 103. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
+`sorryAx`. This receipt precedes tranches 89 through 104. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
-and [rebuilt twice](#tranche-103-manuscript) on nibbles. Earlier status
+and [rebuilt twice](#tranche-104-manuscript) on nibbles. Earlier status
 statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -428,6 +429,235 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 104 on nibbles
+
+**PARTIAL. Fresh Lean reached 351 of the 369 prerequisites and then
+stopped at a module the 12 GiB lane cannot hold.** The clean checkout
+and fetched draft agreed at `fc9a0a4b604025d02421d8179ec7db48721905c9`.
+Both hosted builds were queued, none failed. The [queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+again found the cgroup limit of 12,884,901,888 bytes, half of the
+`-M24576` cap, with a 9 GiB `memory.high` below it. [Probes 58, 59, 61, 62 and 63](#probes-58-59-61-62-and-63)
+added **8,445,247,385,044,717** positions, bringing physical coverage
+to **129,999,336,747,762,393** positions with **72,933 gaps**. The
+[fresh queue](#fresh-lean-under-the-12-gib-cgroup-in-tranche-104)
+chained **351 module receipts** at this head with only the standard
+axioms in every local report, then spent 14 minutes on
+`HasseEdgeDrainBounds` with 8.9 GiB resident and 8.7 GiB swapped before
+it was stopped by signal, 259 MiB short of the host's swap. No lower
+cap was tried. That module and the 17 prerequisites after it, the
+`PrerequisiteAudit` stage, the 64 certificate groups and the
+`ExactAudit` and `CompleteAudit` stages remain **UNVERIFIED** in Lean.
+`HasseEdgeDrainBounds` has no receipt in any earlier audit either; the
+[488-module receipt](#tranche-97-verification-totals) excludes it.
+
+### Fresh Lean under the 12 GiB cgroup in tranche 104
+
+The [tranche 103 queue](#fresh-lean-under-the-12-gib-cgroup) cannot be
+resumed or adopted from this checkout. Its receipts record the removed
+`math-formalize103-187` path in every compiler command, its inputs bind
+head `138bc16e6b48a616c7a14a6a0974409cd9e16cdc`, and two of its hashed
+inputs, `check-machine.py` and `check_probe_resume.py`, changed in the
+tranche 103 commit. No Lean source changed between the two heads. The
+queue therefore started a [new private directory](#reproducing-restart-48)
+beside the worktrees and outside the checkout, and rebuilt every module.
+The [host launcher](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue_host.py)
+kept the queue file, the flags `-M24576 -j2 --trust=0 -DwarningAsError=true`,
+the receipt chain, the log checks and the axiom allowlist unchanged and
+replaced the guard by one log line. The compiler binary has SHA-256
+`bf8d54e4714cc4b03d3f6bb34c83b7202b87e49c8bfcbff6895c085bb90ceb38`,
+the queue file `36d59173148c9af8baf4e6eafcc80cc35332be0e974021d4ad353110c712de9b`
+and the recorded inputs `d2dfb947211c82bcdb706c3bb16d6b9c2f475a893723b3259cec3b9e4c3a54ff`,
+the last differing from tranche 103 only in the head and the two scripts.
+
+Under a host load of 10 to 21 runnable threads the queue compiled
+**351 of the 369 prerequisite modules** of the 64 certificate groups
+in dependency order. Every module compiled with return code zero in
+5,561 seconds of compiler time and at most 9.56 GiB of resident memory;
+`HasseEdgeMasks` was the slowest at 989 seconds. Each log has no error,
+warning, `sorry`, `admit` or `native_decide`. The 162 local `#print axioms`
+reports in the modules reached gave only `propext`, `Classical.choice`
+and `Quot.sound`. Each receipt chains the object digest, the exact
+command, the resources and the log digest of its module to the previous
+receipt, from `VertexCoverMoments` with SHA-256
+`70604e687c234e679d1bf153e9de15ac996ed770f5a8e250af49c82339657f36`
+to `HasseEdgeBlock252` with SHA-256
+`e853802a4c5e5d4502bfd8030bdd0b029154186b16df635a4baf45af7eaf5707`.
+The cgroup peaked at 9,792,667,648 bytes including page cache, with no
+out-of-memory event.
+
+The 352nd module, `HasseEdgeDrainBounds`, did not fit. Its lane holds
+resident memory at the 9 GiB `memory.high` and pages the rest to the
+host's swap. After 831.9 seconds the compiler had used 164.3 seconds of
+user time and 664.9 seconds of system time, with 8,854 MiB resident and
+8,714 MiB swapped, and the host's 16,383 MiB of swap had 259 MiB free.
+It was stopped by `SIGTERM` at that point, before the swap was
+exhausted, with the cgroup recording 96,726 `memory.high` events and
+no out-of-memory kill. The attempt left `run.json` with exit `-15` and
+an empty log in its `try-` directory and earned no receipt. A `--resume`
+would repeat the same module with the same result, so the queue was not
+resumed. Later modules, including the 64 certificate groups and the
+stage drivers, were not attempted. Their order in the queue is unchanged.
+
+### Probes 58, 59, 61, 62 and 63
+
+Jobs 43 through 47 dispatched five later probes from the live caller
+with one worker, each from the live tapes at its entry and each native
+slice from the preceding return. Tranche 103 named probe 58 the
+comparison in sample 14; its phase is the first rewind, and probe 59 is
+the comparison. The [caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+sent the live tapes directly to the first slice of each probe. After
+each return it checked the six heights, the leading zeros, the control
+and the action word, kept the two buried ones and issued the next
+request from that state. The [native scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
+binary is byte-identical to the tranche 102 and 103 `serial_div`. The
+first two runs consumed the 2,744 returns logged through probe 57; the
+last three also consumed this tranche's earlier logs. Every run returned
+zero, and its 9,800 rows matched the [tranche 102 caller](#probe-47-and-restart-36)
+byte for byte. A separate grouped run consumed all 3,024 logged returns
+together and produced the same rows and sample lines.
+
+| Probe | Sample and phase | Positions | Interval | Page, vector and bit pairs |
+| ---: | --- | ---: | --- | ---: |
+| 58 | 14, first rewind | 1,572,565,427,293,980 | $[316599122886139893220051724610433,316599122886139894792617151904413)$ | 191,963,553,096; 1,288; 1,820 |
+| 59 | 14, comparison | 2,154,985,675,868,353 | $[322026536421330862810122276480449,322026536421330864965107952348802)$ | 263,059,774,880; 168; 8,385 |
+| 61 | 15, second rewind | 990,145,178,719,755 | $[332881363491712801990263380220481,332881363491712802980408558940236)$ | 120,867,331,368; 560; 9,739 |
+| 62 | 15, subtraction | 1,572,565,427,294,128 | $[338308777026903771580333932090497,338308777026903773152899359384625)$ | 191,963,553,096; 1,288; 1,968 |
+| 63 | 15, first rewind | 2,154,985,675,868,501 | $[343736190562094741170404483960513,343736190562094743325390159829014)$ | 263,059,774,880; 168; 8,533 |
+
+Each probe used 56 serial slices. The five probes close the two later
+interiors of sample 14 and the three of sample 15. The grouped
+execution outside the probes earns no further credit. The six runs
+before this tranche took 11 to 73 minutes; these five took 26, 29, 13,
+24 and 28 minutes under a host load of 10 to 21 threads.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 58 | `4ab5e4604ee10d159c6bcf47fb143c25108287d9f037f64a9a71fa1ec1b1dedd` |
+| Native probe 59 | `d9ea5a44b48b050ff712b238f36e62afd03ecd0546dfcc419a378bca5610f695` |
+| Native probe 61 | `0d7afc4961a1f7ca61c8a9439e5468748ad6b1dd05ae08075a51676395d8d106` |
+| Native probe 62 | `f41c16b3659f5aa329894ef5ebe03a89b6718ff564084500e18a8b006eed5297` |
+| Native probe 63 | `596207fff229c7b8b6f882e9f961289f880707e2beb54d8d1f587e787bf89dd8` |
+| Live caller returns, five runs and the grouped run | `f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2` |
+
+### Reproducing restart 48
+
+The direct update from 43, a stepwise update through 47 and a rebuild
+from the tranche 90 ordered stream agreed byte for byte. The
+71,727,584-byte restart contains 9,997 interiors with 46,784 ordered
+runs. The [history check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+matched both stops of all 43 published restarts and both original
+orders, and reproduced the five new log digests by prediction alone
+after they were published here.
+
+| Record | SHA-256 |
+| --- | --- |
+| Probe-only, two terms, 106,236,604,889,023,939 positions, 6,739 gaps | `2d9c7ec34b220d88de61a264ca363537346a0a40f5a9eee28748df3b14377eec` |
+| Probe-only, first halt, 111,362,026,232,335,891 positions, 72,934 gaps | `359e23be65f4d738870fe87ad423fd55cf436297419f730e1c26b09472b24ae4` |
+| Combined, two terms, 124,873,915,404,450,441 positions, 6,738 gaps | `3ffe0795bc5086dac8a1730e28e24134ef67d8f3ea9ace873f7b40e9d2f68825` |
+| Combined, first halt, 129,999,336,747,762,393 positions, 72,933 gaps | `ca9378aa9a84bc3d3591f39f84e0dce377959907b9686f2737268b5ade3d2fb8` |
+
+The [union](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+counts the zero words and the complete point move once by digest.
+Its first gap is unchanged at word 199 of `copyWord one b tmp aux` and
+spans $[29412253309150451,36401296292042942)$. Of 932 sample gaps,
+588 are padding, 245 lie between windows and 99 are later probe
+interiors. The final division still has 12 padding gaps and five
+between windows. Through halt
+**54,806,021,878,359,603,136,700,144,838,075,492** positions remain
+unchecked.
+
+Let `t102` be the tranche 102 output directory, `t103` the tranche 103
+output directory and `ordered90` the tranche 90 ordered stream. Run
+from the report directory in a fresh private `$work`. The queue
+stopped at its 352nd module; a host with more memory can continue the
+same directory with `--resume`.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=4 OMP_WAIT_POLICY=PASSIVE
+base=/home/derekblair/projects/math
+first=("$base"/formalize83-187.*/div.log "$base"/formalize84-187.*/next.log "$base"/formalize{85..90}-187.*/div.log)
+later=("$base"/formalize92-187.*/later4.log "$base"/formalize93-187.*/later{4,5}.log "$base"/formalize94-187.*/later{6,7,8}.log
+       "$base"/math-formalize98-187.*/probe{38,39}.log "$base"/math-formalize99-187.*/probe{41,42,43}.log
+       "$base"/math-formalize100-187.*/probe45.log "$t101"/probe46.log "$t102"/probe47.log "$t102"/probe49.log
+       "$t103"/probe{50,51,53,54,55,57}.log)
+python3 -B check_clock_queue_host.py "$work/queue" \
+  --compiler "$HOME/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean" \
+  --packages "$base"/math-proofs/worktrees/math-verify-140/lean/.lake/packages --counts-first &
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/serial_div" check_div_gap.c
+for p in 58 59 61 62 63; do
+  nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --run-probe "$p" --exe "$work/serial_div" --jobs 1 \
+    --log "$work/probe$p.log" --save "$work/live$p.rows" > "$work/live$p.log"
+  cmp "$t102/live49.rows" "$work/live$p.rows"
+  sed -n "s/^ProbeReturn $p /Division $p /p" "$work/live$p.rows" | cmp - "$work/probe$p.log"
+  later+=("$work/probe$p.log")
+done
+nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" \
+  --native "${later[@]}" --point "$t102/point2.log" --save "$work/mixed48.rows" > "$work/mixed48.log"
+cmp "$work/live58.rows" "$work/mixed48.rows"
+tail -n+3 "$work/mixed48.log" | cmp - <(tail -n+4 "$work/live58.log")
+logs=("$work"/probe{58,59,61,62,63}.log)
+python3 -B check_probe_resume.py "$t103/inc43" "${logs[@]}" --first 43 --end 48 --save "$work/direct48"
+python3 -B check_probe_checkpoint.py "$ordered90" --first 43 --end 48 \
+  --logs "${logs[@]}" --save "$work/rebuilt48"
+cmp "$work/direct48" "$work/rebuilt48"
+python3 -B check_probe_history.py "$work/direct48" --checkpoint 48
+python3 -B check_zero_union.py "$work/direct48" --checkpoint 48 --historical --completed-move
+```
+
+Continue from the probe-only `direct48` at **job 48, probe 65**, the
+subtraction in sample 16. Select `--run-probe 65 --jobs 1` with fresh
+output names, then `--first 48 --end 49` for the receipt. The digests of
+restarts 44 through 48 are in `BASES` of [check_probe_resume.py](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py).
+
+### Tranche 104 focused checks
+
+All **185 distinct tests passed without skips**: 76 phase and receipt
+tests, 33 queue and driver tests, 42 numerical tests, eight live return
+tests, 11 zero-word tests, ten point tests and five reverse checks.
+The time-bound checker verified 94 size bindings and fields and 50
+polynomial differences with 11,316 nonzero coefficients. Shell syntax
+passed. The static check resolved 8,815 named declarations across 896
+modules and screened the report sources, three standalone drivers and
+all 11 generated drivers. All eleven [counts-first driver hashes](#checking-the-bit-total-before-unrelated-imports)
+and all three [488-module fingerprints](#matching-the-earlier-audit-to-current-sources)
+matched tranche 103. No Lean source changed in this tranche;
+`check_probe_resume.py` gained the five restart entries.
+
+```bash
+ulimit -c 0
+export OMP_NUM_THREADS=3 OMP_WAIT_POLICY=PASSIVE
+export HASSE_LOW128_LIB="$work/tops128.so" HASSE_LOW256_LIB="$work/tops256.so"
+python3 -B -m unittest -v test_clock_lean test_clock_milestones test_clock_queue test_edge_block252 \
+  test_edge_bounds test_edge_curvature test_edge_low128 test_edge_low256 test_edge_residues test_edge_scalar
+python3 -B -m unittest -v test_live_returns test_point_move
+python3 -B -m unittest -v test_probe_history check_zero_pair_tests check_zero_finish_tests
+python3 -B check-machine.py
+python3 -B check-time-bounds.py
+```
+
+### Tranche 104 manuscript
+
+The formal scope on page four gives the new physical coverage and the
+memory limit that stopped the queue. Two cached builds of the final
+[source](preprints/hasse-vertex-cover-fpt/paper.tex)
+in separate private directories produced identical [PDFs](preprints/hasse-vertex-cover-fpt/paper.pdf)
+and identical text from `pdftotext -layout`. Both used
+`SOURCE_DATE_EPOCH=1797292800` and
+`tectonic --only-cached --untrusted --keep-logs paper.tex`. The logs
+had no warnings, errors or box diagnostics. The PDF has four US Letter
+pages, 58,296 bytes and 14 embedded fonts. The last page was inspected
+visually. A rebuild of the committed tranche 103 source in the same way
+reproduced its `dad3a93db934fb86a30307463bb97b4b8c2b06c6ef66a4c1002cbac2ea3f37f8`
+before the box changed.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `58c54672f6a531f777c3290fe989668c75b9fe5b822357802bcd27d628fb83d6` |
+| `paper.pdf` | `11297ac5f5db5f12fe4533554a3a72f5683235b750658ba6df6b42bdabea43d3` |
 
 ## Tranche 103 on nibbles
 
