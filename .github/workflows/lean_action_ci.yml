@@ -16,6 +16,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    # Minimum GITHUB_TOKEN scopes for checkout and read-only cache REST queries.
+    permissions:
+      contents: read
+      actions: read
 
     steps:
       - uses: actions/checkout@v5
@@ -116,20 +120,26 @@ jobs:
               raise ValueError("bounded cache listing incomplete")
           
           def main():
-              ref = os.environ["GITHUB_REF"]
-              run = int(os.environ["GITHUB_RUN_ID"])
-              attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
-              if run < 1 or attempt < 1:
-                  raise ValueError("invalid run or attempt")
-              prefix = identity_prefix(os.environ["RUNNER_OS"],os.environ["RUNNER_ARCH"],
-                  os.environ["INPUT_HASH"],os.environ["GITHUB_SHA"],ref)
-              save = prefix + f"{run}-{attempt}"
               try:
-                  key, mode = choose(read_all_caches(prefix,ref),prefix,ref,run,attempt)
-              except Exception as ex:
-                  # Do not log the exception text: it may embed request details.
-                  print(f"::warning::Cache listing unavailable ({type(ex).__name__}); cold build")
-                  key, mode = "", "cold-list-unavailable"
+                  ref = os.environ["GITHUB_REF"]
+                  run = int(os.environ["GITHUB_RUN_ID"])
+                  attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
+                  if run < 1 or attempt < 1:
+                      raise ValueError("invalid run or attempt")
+                  prefix = identity_prefix(os.environ["RUNNER_OS"],os.environ["RUNNER_ARCH"],
+                      os.environ["INPUT_HASH"],os.environ["GITHUB_SHA"],ref)
+                  save = prefix + f"{run}-{attempt}"
+              except (KeyError, ValueError) as ex:
+                  # Missing identity cannot safely restore OR save; full Lake still runs cold.
+                  print(f"::warning::Checkpoint identity unavailable ({type(ex).__name__}); cold build, no save")
+                  save, key, mode = "", "", "cold-identity-invalid"
+              else:
+                  try:
+                      key, mode = choose(read_all_caches(prefix,ref),prefix,ref,run,attempt)
+                  except Exception as ex:
+                      # Do not log the exception text: it may embed request details.
+                      print(f"::warning::Cache listing unavailable ({type(ex).__name__}); cold build")
+                      key, mode = "", "cold-list-unavailable"
               with open(os.environ["GITHUB_OUTPUT"],"a") as out:
                   out.write(f"save_key={save}\nselected_key={key}\nmode={mode}\n")
               print(f"Checkpoint lineage: {mode}; nominated key: {key or '(none)'}")
@@ -198,32 +208,40 @@ jobs:
             exit 0
           fi
           # Bound the entire streaming pipeline; never create a second archive.
-          # Match cache compression closely, with bounded threads.
+          # Match cache compression closely, with bounded threads. This is a second
+          # compression pass; log its duration separately from the actual save.
+          measure_start=$SECONDS
           if ! bytes=$(timeout --signal=TERM --kill-after=30s 8m bash -o pipefail -c 'tar --posix -cf - lean/.lake/build | zstd -T2 --long=30 -c | wc -c'); then
             echo "::warning::Checkpoint compression estimate failed or timed out; no save"
             echo 'checkpoint_ok=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # wc may pad its result; remove surrounding whitespace only.
+          echo "Checkpoint measurement duration: $((SECONDS-measure_start)) seconds"
           export MEASURED_BYTES="$bytes"
           python3 - <<'PY'
           import json
           import os
           import urllib.request
           
-          def admissible(compressed, usage, limit_gb):
+          def capacity_report(compressed, usage, limit_gb):
               # 10 decimal GB is the conservative free ceiling; never raise the quota.
-              if type(compressed) is not int or compressed <= 0:
-                  return False
-              if type(usage) is not int or usage < 0:
-                  return False
-              if type(limit_gb) is not int or limit_gb <= 0:
-                  return False
+              if (type(compressed) is not int or compressed <= 0 or
+                  type(usage) is not int or usage < 0 or
+                  type(limit_gb) is not int or limit_gb <= 0):
+                  return False, "invalid-capacity", None, None, None
               cap = min(limit_gb * 1_000_000_000, 10_000_000_000)
-              # Cache usage is stale and concurrent writers are possible; this is a conservative
-              # admission estimate, not an atomic reservation. Compression is approximate.
+              # Usage is stale and concurrent writers are possible; not an atomic reservation.
+              # Preserve the existing repository-wide guard rather than intentionally evict
+              # unrelated caches, especially the master dependency cache.
               reserve = 1_000_000_000 + (compressed + 9) // 10
-              return usage + compressed + reserve <= cap
+              deficit = max(0, usage + compressed + reserve - cap)
+              reason = "admitted" if not deficit else (
+                  "repository-over-capacity" if usage >= cap else "insufficient-headroom")
+              return deficit == 0, reason, cap, reserve, deficit
+          
+          def admissible(compressed, usage, limit_gb):
+              return capacity_report(compressed, usage, limit_gb)[0]
           
           def get_json(path):
               url=os.environ["GITHUB_API_URL"].rstrip("/")+"/repos/"+os.environ["GITHUB_REPOSITORY"]+path
@@ -243,13 +261,15 @@ jobs:
                   compressed=int(raw)
                   usage=get_json("/actions/cache/usage").get("active_caches_size_in_bytes")
                   limit=get_json("/actions/cache/storage-limit").get("max_cache_size_gb")
-                  ok=admissible(compressed, usage, limit)
-                  print(f"Cache admission: measured={compressed}, usage={usage}, configured GB={limit}, accepted={ok}")
+                  ok, reason, cap, reserve, deficit=capacity_report(compressed, usage, limit)
+                  print(f"Cache admission: measured={compressed}, usage={usage}, configured GB={limit}, accepted={ok}, reason={reason}, cap={cap}, reserve={reserve}, deficit={deficit}")
+                  if not ok:
+                      print(f"::warning::Checkpoint not saved: {reason}; required additional headroom bytes={deficit}")
               except Exception as ex:
                   print(f"::warning::Cache capacity unavailable ({type(ex).__name__}); no checkpoint save")
-                  ok=False
+                  ok, reason=False, "capacity-unavailable"
               with open(os.environ["GITHUB_OUTPUT"],"a") as out:
-                  out.write(f"checkpoint_ok={str(ok).lower()}\n")
+                  out.write(f"checkpoint_reason={reason}\ncheckpoint_ok={str(ok).lower()}\n")
           
           if __name__ == "__main__":
               main()
