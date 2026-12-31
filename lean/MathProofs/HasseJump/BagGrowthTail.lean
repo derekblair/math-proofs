@@ -74,7 +74,7 @@ theorem local_correct (q : Input) (easy : ready K q = true) :
   exact (Atoms.guarded_exact (K+2) (K+3) P (.inl on)).1
 
 theorem local_time :
-    ∃ (b : ℕ → ℕ) t, M.Runs (localBit K) t ∧
+    ∃ b : ℕ → ℕ, ∃ t, M.Runs (localBit K) t ∧
       PolyIn t (fun q => b q.val.1 + csize q) :=
   comparison_time (local_passes K) (Atoms.fpt_guarded M _ _)
 

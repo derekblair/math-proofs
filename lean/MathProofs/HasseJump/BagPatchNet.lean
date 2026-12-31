@@ -31,7 +31,11 @@ theorem Packed.cover (bound : Packed G A S r d) (sym : ∀ u v, G u v = G v u)
     ∃ C, C.card ≤ r ∧ Net G A S C d := by
   classical
   let pool := (rim G A S).powerset.filter fun W => Far G A W d
-  have base : (∅ : Area n) ∈ pool := by simp [pool,Far]
+  have empty : Far G A (∅ : Area n) d := by
+    intro u mu
+    simp at mu
+  have base : (∅ : Area n) ∈ pool :=
+    mem_filter.mpr ⟨mem_powerset.mpr (empty_subset _),empty⟩
   obtain ⟨W,mem,top⟩ := exists_max_image pool Finset.card ⟨∅,base⟩
   obtain ⟨sub,apart⟩ := mem_filter.mp mem
   have inc := mem_powerset.mp sub

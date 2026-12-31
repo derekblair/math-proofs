@@ -76,7 +76,7 @@ theorem stem_path (i j : Fin 5) : touches (target d p) (q.r i.val) (q.r j.val) â
   rw [e]
   exact iff_of_false (Cuts.no_loop _ p _) (by omega)
 
-def strip (long : 4 â‰¤ n) : Strip (Fin p.code.N) where
+def strip : Strip (Fin p.code.N) where
   d := d
   G := target d p
   v i := q.r i.val
