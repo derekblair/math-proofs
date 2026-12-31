@@ -8248,6 +8248,53 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredOperand.side_le
 #print axioms DyadicRank.StoredOperand.emit_spec
 #print axioms DyadicRank.StoredOperand.table_spec
+#print axioms DyadicRank.StoredBit.cube_le
+#print axioms DyadicRank.StoredBit.cubes_le
+#print axioms DyadicRank.StoredBit.batch_words
+#print axioms DyadicRank.StoredBit.hits_le
+#print axioms DyadicRank.StoredBit.split_steps
+#print axioms DyadicRank.StoredBit.batches_le
+#print axioms DyadicRank.StoredBit.levels_le
+#print axioms DyadicRank.StoredBit.frames_le
+#print axioms DyadicRank.StoredBit.root_frames
+#print axioms DyadicRank.StoredBit.half_le
+#print axioms DyadicRank.StoredBit.pair_key_lt
+#print axioms DyadicRank.StoredBit.hit_key_lt
+#print axioms DyadicRank.StoredBit.hit_key_div
+#print axioms DyadicRank.StoredBit.hit_key_mod
+#print axioms DyadicRank.StoredBit.same_column
+#print axioms DyadicRank.StoredBit.fit
+#print axioms DyadicRank.StoredBit.within
+#print axioms DyadicRank.StoredBit.disjoint
+#print axioms DyadicRank.StoredBit.sort_fit
+#print axioms DyadicRank.StoredBit.passes_le
+#print axioms DyadicRank.StoredBit.moves_le
+#print axioms DyadicRank.StoredBit.clog_cover
+#print axioms DyadicRank.StoredBit.passes_clog
+#print axioms DyadicRank.StoredBit.moves_clog
+#print axioms DyadicRank.StoredBit.inverse_eq
+#print axioms DyadicRank.StoredBit.add_columns
+#print axioms DyadicRank.StoredBit.mul_columns
+#print axioms DyadicRank.StoredBit.div_columns
+#print axioms DyadicRank.StoredBit.inv_columns
+#print axioms DyadicRank.StoredBit.width_bounds
+#print axioms DyadicRank.StoredBit.add_le
+#print axioms DyadicRank.StoredBit.mul_le
+#print axioms DyadicRank.StoredBit.div_le
+#print axioms DyadicRank.StoredBit.inverse_le
+#print axioms DyadicRank.StoredBit.access_eq
+#print axioms DyadicRank.StoredBit.reverseAccesses_eq
+#print axioms DyadicRank.StoredBit.record_accesses
+#print axioms DyadicRank.StoredBit.four_pow
+#print axioms DyadicRank.StoredBit.gridRate_zero
+#print axioms DyadicRank.StoredBit.grid_bound
+#print axioms DyadicRank.StoredBit.rate_bound
+#print axioms DyadicRank.StoredBit.extraRate_bound
+#print axioms DyadicRank.StoredBit.heapRate_le
+#print axioms DyadicRank.StoredBit.reserve_bound
+#print axioms DyadicRank.StoredBit.mul_pow
+#print axioms DyadicRank.StoredBit.total_le
+#print axioms DyadicRank.StoredBit.step_le
 
 open Lean
 
@@ -8270,7 +8317,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2134 && checked > 0 do
+  unless modules == 2145 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

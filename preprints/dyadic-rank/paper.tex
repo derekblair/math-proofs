@@ -27216,4 +27216,228 @@ remaining storage and control obligations. No new Lean
 source in these sections has been kernel-checked here.
 \endgroup
 
+\page{From columns to bits}
+\begingroup\normalsize
+\head{Machine.}
+The targets \code{StoredBit.add\_le}, \code{mul\_le}, \code{div\_le},
+\code{inverse\_le} and \code{step\_le} give the bit time of one word
+operation in the model of Section 586 with explicit constants. A
+\code{Machine} carries an address width $A$, a word width $W$ and a
+residue width $b$. One transfer moves a data bit and its address, $1+A$
+bits. One adder column on a residue of width $w$ is one visit of
+$5(1+A)+(w+1)$ bits: three input bits, two output bits and one loop
+index at the working width $w+1$. Shifting a word, selecting a
+conditional operand and reading an indexed bit cost at most
+$7w(w+1)$ transfers per routine, and the final selection of an
+addition costs $2(w+1)$ transfers. The column counts are those of
+Section 14 on natural words. Ripple addition with its conditional
+subtraction uses $2(w+1)$ columns, schoolbook multiplication
+$4w(w+1)$, restoring division $w(w+1)$, and powering $2b$ times the
+multiplication count. The targets \code{add\_columns},
+\code{mul\_columns}, \code{div\_columns} and \code{inv\_columns}
+identify the second components of \code{Bits.plus}, \code{Bits.times},
+\code{Bits.divide} and \code{Bits.reciprocal} with these counts.
+
+\head{Bounds at $\lambda$.}
+Put $\code{add}=2(w+1)\,[5(1+A)+(w+1)]+2(w+1)(1+A)$,
+$\code{mul}=4w(w+1)\,[5(1+A)+(w+1)]+7w(w+1)(1+A)$, and $\code{div}$ with
+$w(w+1)$ in place of $4w(w+1)$. Inversion squares and multiplies once per
+bit of the exponent at the residue width,
+$\code{inverse}=2b\cdot\code{mul}(b)+b\cdot 7b(b+1)(1+A)$; the exponent
+register and the selected operand are the second term. For
+$w\le W\le\lambda^2$, $A\le\lambda$, $1\le\lambda$ and $b\le\lambda$,
+$$
+ \code{add}\le56\lambda^4,\quad
+ \code{mul}\le124\lambda^6,\quad
+ \code{div}\le52\lambda^6,\quad
+ \code{inverse}\le276\lambda^7 .
+$$
+A step that uses one of each obeys $\code{step\_le}$, at most
+$600\lambda^7$. The residue width enters only through $b\le\lambda$: a
+packed CRT word is wider than the residues it holds, and inversion never
+runs on the packed word. The model prices the stated operations only.
+Selection between the two sums of a modular addition, wiring of the
+complement, and the field comparison that selects a body are not
+charged here.
+\endgroup
+
+\page{Reverse accesses and one merge level}
+\begingroup\normalsize
+\head{Reverse order.}
+For a record list $rs$ with $|rs|$ records, of which $m$ are products,
+\code{StoredBit.reverseAccesses\_eq} gives $1+9|rs|+2m$ word accesses.
+Each record reads its own adjoint and the four preceding words and
+writes both parents once, even on coincident parents: nine accesses.
+A product also reads both parent values. The seed writes once. The
+target counts accesses of the record list only; links are followed
+without search, as in Section 581. The joined check of Section 596
+asserts the same identity inside the reverse sweep of the linked heap.
+
+\head{One merge level.}
+Take the batches of one merge level as a list of pairs $(a,m)$: $a$
+candidates and $m$ hits. The target \code{batch\_words} evaluates the
+Section 582 account,
+$a+2m+a^2+3a+a(a+1)=2m+2a^2+4a$. In \code{cube\_le}, $a\le2r$ gives
+$a^3\le(2r)^2a$. Hence \code{cubes\_le}: a list of batch sizes below
+$2r$ with sum at most $n$ has $\sum a^3\le(2r)^2n$. In \code{hits\_le},
+$\sum am\le2r\sum m$. The target \code{split\_steps} separates the
+three sums, and \code{batches\_le} bounds one level by
+$$
+ \sum\bigl(1+am+a^3\bigr)\le n+2re+(2r)^2n,
+$$
+counting an inverse as one step, for a level with at most $n$ batches,
+candidates summing to at most $n$ and hits to at most $e$. The
+disjointness of the source intervals is a property of the split tree,
+not of the list; it enters as the two sum hypotheses. The target
+\code{levels\_le} repeats a per-level bound $c$ over $L$ levels as
+$Lc$. The joins of Section 586 between these pieces and the loops of
+Sections 582–583 are not formalized.
+\endgroup
+
+\page{Keys, merge passes, frames and the prefix}
+\begingroup\normalsize
+\head{Keys.}
+In \code{StoredBitKeys}, \code{pair\_key\_lt} gives $nx+y<n^2$ for
+$x,y<n$ and $n\ge1$, and \code{hit\_key\_lt} gives $ja+i<n^2$ for
+$i<a$, $j<n$ and $a\le n$. Both key formats of Section 582 fit below
+the square of the order. The targets \code{hit\_key\_div} and
+\code{hit\_key\_mod} recover $j$ and $i$ by division and remainder at
+$a>0$, and \code{same\_column} draws the conclusion of Section 582:
+equal quotients by the candidate count give the same active column.
+
+\head{Merge passes.}
+\code{StoredBitSort.passes} and \code{moves} count the passes and word
+moves of the two-buffer merge at initial run width $w$, with fuel $L$.
+The targets \code{passes\_le} and \code{moves\_le} give at most $L$
+passes and $2mL$ moves whenever $1\le w$ and $m\le w2^L$.
+\code{clog\_cover} supplies $m\le2^{\lceil\log_2(m+1)\rceil}$, so
+\code{passes\_clog} and \code{moves\_clog} give at most
+$\beta(m)$ passes and $2m\beta(m)$ moves from width one. This is the
+$O(\lambda m)$ sort of Section 586 with $\lambda\ge\beta(m)$.
+
+\head{Frames.}
+\code{StoredBitFrames.frames} counts the live frames of a descent that
+visits both halves of every interval of size at least two. The target
+\code{frames\_le} gives at most $L$ frames below the root whenever
+$hi-lo\le2^L$, and \code{root\_frames} applies it at the whole order.
+\code{half\_le} records the two half sizes. The square recursion of
+Section 584 has its own depth, bounded in Section 470 by the same $H$.
+
+\head{Prefix.}
+\code{StoredBitPrefix} lays out the persistent prefix of Section 581 as
+six blocks: permutation, inverse, raw keys, compacted targets, $n+1$
+row boundaries and the null cell. The targets \code{within} and
+\code{disjoint} place the blocks inside $\code{words}=3n+2e+2$ words,
+and \code{fit} gives $\code{words}\le2+3n+3e$. \code{sort\_fit} places
+the two sorted copies of the raw keys inside the same prefix. The
+cursor that finds the next free word is a register. The check of
+Section 596 rejects the first layout, whose null cell overlapped the
+last boundary, before this one passed.
+\endgroup
+
+\page{The constant in the reserve}
+\begingroup\normalsize
+\head{Tile allowance.}
+Section 585 compares the two rates with $10^7(p+1)H^{p+2}$ using
+$\code{gridRate}(0)\le4\cdot64\cdot10002$. The target
+\code{StoredBit.four\_pow} gives $4^{14/5}\le4^3$ since the exponent is
+below three, and \code{gridRate\_zero} gives
+$\lceil4\cdot4^{14/5}\cdot10002\rceil\le4\cdot64\cdot10002$. The exact
+value is $1{,}940{,}506$; the check of Section 596 computes it by an
+integer fifth root.
+
+\head{Rates.}
+With \code{rate} $=30(p+1)+2\,\code{gridRate}(0)$, the target
+\code{rate\_bound} gives $\code{rate}\le30(p+1)+5121024$. The target
+\code{extraRate\_bound} gives
+$\code{extraRate}(p,h)\le79(p+1)(h+2)^2$: the two quadratic terms and
+the four linear terms are each below $(h+2)^2$ times a multiple of $p$
+or of $p+1$, with $49+69p\le79(p+1)$. Hence \code{heapRate\_le}: for
+$p\ge1$,
+$$
+ \code{heapRate}(p,h)\le10^7(p+1)(h+2)^{p+2}.
+$$
+The body term uses $2h(h+2)^p\,\code{rate}\le(h+2)^{p+2}(60(p+1)+10242048)$,
+and $139(p+1)+10242048\le10^7(p+1)$ already at $p=1$.
+\code{StoredBitReserve.reserve\_bound} combines this with
+\code{StoredUniform.reserve\_le}:
+$$
+ \code{reserve}\le2308+2(p+2)n+p!\,Q\cdot10^7(p+1)(h+2)^{p+2},
+ \quad Q=er+(n+1)\lceil r^{p-\lfloor p/2\rfloor/5}\rceil,
+$$
+for $r\ge1$, $p\ge3$ and both directed rank bounds at most $r$. This is
+the numerical comparison that Section 585 states in words. It bounds the
+allocation ledger. It does not assert that an implementation refines to
+the ledger.
+\endgroup
+
+\page{Assembly of the two bounds}
+\begingroup\normalsize
+\head{Product.}
+The target \code{StoredBitTotal.mul\_pow} evaluates
+$\bigl(c_1Q\lambda^{p+3}\bigr)\bigl(c_2\lambda^7\bigr)
+=c_1c_2\,Q\lambda^{p+10}$. The conditional target \code{total\_le}
+states: if the word steps are at most $c_1Q\lambda^{p+3}$ and each step
+costs at most $c_2\lambda^7$ bits, their product is at most
+$c_1c_2Q\lambda^{p+10}$. \code{step\_le} supplies the second hypothesis
+for a machine whose four operations each run once per step, with
+$c_2=600$.
+
+\head{Status.}
+Sections 590–595 give the word-step and bit-step pieces of Section 586
+as eleven source modules with 47 theorem statements. None has been
+kernel-checked on nibbles at the time of writing; see the verification
+record for the state of the serial build. Still open in Lean: the
+construction of a valid trace from the interleaved file, the refinement
+of every loop of Sections 581–585 to the stated step counts, the choice
+of widths from $n,e,M$ and $p$, the sum over the screened primes, and
+the enumeration of at most $p!$ partitions. The bit bound of Section 580
+therefore remains a written result. The checks below test the constants, the
+column counts and the step counts on bounded instances.
+\endgroup
+
+\page{Checking the bit model and the word steps}
+\begingroup\normalsize
+\head{Bit model.}
+In \code{check\_cut\_bit\_words.py} the four routines of Section 14 run
+on bit arrays of widths one to seven behind an access meter, at primes
+from three to below $2^7$ and address widths one to three. Every value
+agrees with modular arithmetic, including 1,329 inverses by powering.
+Every column count equals the formula of \code{StoredBitWords}. Every
+measured access count is at most the charged cost; the largest ratio of
+measured to charged cost is one, so the allowances are tight somewhere
+and never low. At 168 width, address and $\lambda$ triples with
+$w\le\lambda^2$, the charged costs obey the four bounds and the step
+sum. The integer fifth root of $(4\cdot10002)^5\,2^{28}$ is
+$1{,}940{,}506$, below $4\cdot64\cdot10002$. In all, the meter reports
+$12{,}663$ additions, $12{,}663$ multiplications, $71{,}971$ divisions
+and $11{,}511{,}152$ columns.
+
+\head{Word steps.}
+In \code{check\_cut\_bit\_steps.py} the joined computation of Section
+589 runs with three instrumented parts on the same seven graphs. The
+merge sort of every key array takes exactly $\lceil\log_2 m\rceil$
+passes; over $38{,}887$ sorts and $31{,}190$ passes this is at most
+$\beta(m)$, and the $319{,}520$ moves are at most $2m\beta(m)$. Every
+batch keeps its keys below $n^2$, uses at most $2m+2a^2+4a$ heap words
+and offers at most $2r$ candidates at rational rank $r\ge1$. Replaying
+the split tree of each of the $12{,}150$ directed cuts matches every
+pool with the selected identifiers of its two children. At each of the
+$6{,}390$ pairs of a tree depth and a merge depth, the shores are
+disjoint, the candidates sum to at most $n$, the cubes to at most
+$4r^2n$, the hits to at most $e$ and the batch words to at most
+$2e+(4r+4)n$. The split tree of every shore is at most
+$\lceil\log_2|X|\rceil$ deep. After each of the $112$ primes, the heap
+used is at most the explicit reserve $2308+2S_0+p![Z+2hnH^pT(r)F]$ of
+Section 585, which is below the constant of Section 594. The prefix
+layout fits its six disjoint blocks. The reverse sweep asserts
+$1+9a+2m$ inside the heap, as before.
+
+\head{Scope.}
+These runs use 64-bit heap cells, host arithmetic and control. They
+test particular traces and the constants of the model. They do not
+certify the asymptotic running time, and the Lean statements above are
+separate targets awaiting the kernel.
+\endgroup
+
 \end{document}

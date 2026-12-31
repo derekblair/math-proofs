@@ -2023,6 +2023,17 @@ import MathProofs.DyadicRank.StoredUniformTree
 import MathProofs.DyadicRank.StoredUniformHeap
 import MathProofs.DyadicRank.StoredOperandBank
 import MathProofs.DyadicRank.StoredOperandTable
+import MathProofs.DyadicRank.StoredBitBatches
+import MathProofs.DyadicRank.StoredBitFrames
+import MathProofs.DyadicRank.StoredBitKeys
+import MathProofs.DyadicRank.StoredBitPrefix
+import MathProofs.DyadicRank.StoredBitSort
+import MathProofs.DyadicRank.StoredBitWords
+import MathProofs.DyadicRank.StoredBitRecords
+import MathProofs.DyadicRank.StoredBitGrid
+import MathProofs.DyadicRank.StoredBitRate
+import MathProofs.DyadicRank.StoredBitReserve
+import MathProofs.DyadicRank.StoredBitTotal
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
