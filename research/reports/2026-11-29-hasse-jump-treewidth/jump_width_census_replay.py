@@ -13,13 +13,17 @@ from jump_width_holes_replay import adjacency, merge
 from jump_width_profiles_replay import bits, subsets
 
 
-def census(adj, tree, live, k, emit=False):
+def census(adj, tree, live, k, emit=False, *, region=None, outside=0):
     """Return the multiplicity, or all triples (S,A,B) by unranking.
 
     Partition () means absent, (0,) means finished. Each side may finish
     only once. Costs count forgotten separator vertices, never the bag.
+    If given a region, allow at most outside separator vertices off it.
+    Charge them just once, at forget, including those on both join sides.
     """
-    empty = (0, (), (), 0, 0, 0)
+    if region is None:
+        region = live
+    empty = (0, (), (), 0, 0, 0, 0)
     unit = {empty: (1, [])}
 
     def entries():
@@ -39,29 +43,32 @@ def census(adj, tree, live, k, emit=False):
     def align(source, target, rows):
         for x in bits(source & ~target):
             out = entries()
-            for (s, a, b, u, v, j), record in rows.items():
+            for (s, a, b, u, v, j, h), record in rows.items():
                 if x & s and (j == k or not x & u & v):
+                    continue
+                spent = h + bool(x & s & ~region)
+                if spent > outside:
                     continue
                 p, q = forget(a, x), forget(b, x)
                 if p is not None and q is not None:
                     extra = (x & s, x & sum(a), x & sum(b))
-                    extend(out, (s & ~x, p, q, u & ~x, v & ~x, j+bool(x & s)), record, extra)
+                    extend(out, (s & ~x, p, q, u & ~x, v & ~x, j+bool(x & s), spent), record, extra)
             rows = out
         bag = source & target
         for x in bits(target & ~source):
             out = entries()
             near = adj[x] & bag
-            for (s, a, b, u, v, j), record in rows.items():
+            for (s, a, b, u, v, j, h), record in rows.items():
                 la, lb = near & sum(a), near & sum(b)
                 if not (la | lb):  # unused
-                    extend(out, (s, a, b, u, v, j), record)
+                    extend(out, (s, a, b, u, v, j, h), record)
                 if j + s.bit_count() < k:
-                    extend(out, (s | x, a, b, u | (x if la else 0), v | (x if lb else 0), j),
+                    extend(out, (s | x, a, b, u | (x if la else 0), v | (x if lb else 0), j, h),
                            record)
                 if a != (0,) and not near & ~(s | la):
-                    extend(out, (s, merge(a, [x | la]), b, u | (near & s), v, j), record)
+                    extend(out, (s, merge(a, [x | la]), b, u | (near & s), v, j, h), record)
                 if b != (0,) and not near & ~(s | lb):
-                    extend(out, (s, a, merge(b, [x | lb]), u, v | (near & s), j), record)
+                    extend(out, (s, a, merge(b, [x | lb]), u, v | (near & s), j, h), record)
             rows, bag = out, bag | x
         return rows
 
@@ -72,13 +79,13 @@ def census(adj, tree, live, k, emit=False):
 
     def join(left, right):
         out = entries()
-        for (s, a, b, u, v, j), lrow in left.items():
-            for (t, c, d, w, z, i), rrow in right.items():
-                if s != t or j + i + s.bit_count() > k:
+        for (s, a, b, u, v, j, h), lrow in left.items():
+            for (t, c, d, w, z, i, g), rrow in right.items():
+                if s != t or h + g > outside or j + i + s.bit_count() > k:
                     continue
                 p, q = combine(a, c), combine(b, d)
                 if p is not None and q is not None:
-                    extend(out, (s, p, q, u | w, v | z, j+i), lrow, right=rrow)
+                    extend(out, (s, p, q, u | w, v | z, j+i, h+g), lrow, right=rrow)
         return out
 
     stack, tables = [(tree, False)], []
@@ -95,7 +102,7 @@ def census(adj, tree, live, k, emit=False):
         tables.append((bag, rows))
     (root,) = tables
     final = align(root[0], 0, root[1])
-    good = [record for (_, a, b, _, _, _), record in final.items() if a == b == (0,)]
+    good = [record for (_, a, b, _, _, _, _), record in final.items() if a == b == (0,)]
     if not emit:
         return sum(row[0] for row in good)
     return (unrank(row, i) for row in good for i in range(row[0]))
