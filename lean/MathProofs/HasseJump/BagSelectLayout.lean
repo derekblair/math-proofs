@@ -73,6 +73,6 @@ theorem Layout.descend (tree : Layout G b L D) (good : Linked G W)
 theorem Layout.near (tree : Layout G b L univ) (good : Linked G W) : Near L b W := by
   by_cases low : W.card ≤ 3*b
   · exact .inl low
-  exact .inr (tree.descend good (lt_of_not_ge low) (by simp))
+  exact .inr (tree.descend good (lt_of_not_ge low) (by rw [show W \ univ = ∅ from by ext x; simp]; simp))
 
 end HasseJump.Frontier.Detour.Select
