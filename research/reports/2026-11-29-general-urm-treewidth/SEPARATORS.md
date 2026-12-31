@@ -78,11 +78,35 @@ It exists even on an empty file. The program never evaluates it.
    incident with the exterior. The resulting tree is trimmed and its
    record list is a permutation of the input, preserving all payloads.
 
-The [independent replay](urm-group-audit.py) takes the serialized trees
-produced by the [Lean driver](urm-bit-pass-check.sh), checks connected
-occurrences and edge coverage, recomputes widths and tests signed
-histograms using the Python tables. The link to the earlier Mathlib
-nice-tree driver and the cost of bit-level setup remain open.
+### Using the grouped records
+
+[Graph.specification](URMPostorderGraphInput.lean) reads packet bits
+and preserves the suffix, masks, signed words and oriented endpoints.
+The [five column stacks](URMPostorderGraphColumns.lean) hold the last
+record on top, high bit first. [Probe.directed](URMPostorderGraphAdjacency.lean)
+compares the two endpoint columns simultaneously with supplied $p$-bit
+words. With $m$ unary count marks it takes $m(3p+4)+3$ steps and
+$m+2(p+mp)+5$ bits, including the query and the endpoint columns.
+Reversing both columns back restores the file. The adapter handles
+out-of-range names. [Probe.substitute](URMPostorderGraphAdjacency.lean)
+proves the same search result with this directed query.
+
+[Slots.assign_ok](URMPostorderGraphSlots.lean) preserves assignments
+on the exterior part of a junction. [Slots.build_ok](URMPostorderGraphNumber.lean)
+uses this same assignment for both children. Each child introduces
+only names absent throughout its subtree. They join on identical slots
+and the parent forgets the internal names. The [result](URMPostorderGraphPlan.lean)
+has empty root bag, one edge operation per record occurrence and at
+most $(2m+1)(3(w+1)+2)$ instructions at the measured width $w$.
+
+The [packet audit](urm-column-audit.py) reconstructs the ordered shape
+from slot instructions annotated with names at additions and drops.
+The driver checks that erasing the names gives the emitted commands.
+The [group audit](urm-group-audit.py)
+checks the serialized bag trees and tests signed histograms using
+the Python tables. The Mathlib solver still needs a formal translation
+of the new occurrence semantics. Beyond the column reader and query
+the bit costs of this list construction remain open.
 
 ## Reference implementation and written bound
 

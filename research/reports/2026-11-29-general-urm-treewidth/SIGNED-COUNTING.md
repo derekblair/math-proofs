@@ -423,13 +423,20 @@ bits per score and $2J+H+HD+2$ bits for each of $D+1$ coefficients.
 implement the recurrence on these bounds. At a close, even a rejected
 last index saves the table.
 
-[Process.execute and tables](URMPostorderPacketPass.lean) give a
-**conditional** bound and decoded result. The [proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
-lists the exact hypotheses. [Pages 41–43](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
-describe the separate [checked grouping](URMPostorderGrouping.lean)
-and the [trial address gate](URMPostorderTrialFields.lean). The
-[edge classifier](URMPostorderTrialEdge.lean) costs $3a+5$ steps
-including return, with the row and mask flags supplied.
+[Graph.planned](URMPostorderGraphPlan.lean) constructs the numbered
+tree from packet bits. [Script.execute](URMPostorderGraphScript.lean)
+proves stack execution even with a saved stack and a command suffix.
+[Keyed.scheduled](URMPostorderGraphCollect.lean) uses a fixed $J$-bit
+key and arbitrary payload competition. Replacing a hit retains its key
+and appending a miss preserves distinctness. Thus each collected suffix
+has at most $2^J$ rows. This discharges operand fit for the trial order.
+It does not give the sharper $S$ bound or the cost of insertion.
+
+[Graph.machine](URMPostorderGraphMachine.lean) gives a **conditional**
+bound and decoded root table. Setup after the [five tapes](URMPostorderGraphSetup.lean)
+must construct the script and clocks. The service must implement the
+scheduled updates. See the [proof map](../../../lean/docs/general-urm-treewidth.md#what-the-conditional-theorem-requires)
+and [pages 41–44](../../../preprints/general-urm-treewidth/paper.pdf#page=41).
 
 For two prepared tables with $n_i$ rows and $C_i$ two-bit symbols,
 set $V=C_1+C_2$ and $F_i=(2J+3)n_i+2C_i+2$.
@@ -439,8 +446,16 @@ restoration and cleanup. Under its local event and storage contract
 with $T_0$ worker steps and $P_0$ persistent bits, the time is at most
 $5\cdot2^a-2+2^a(3a+6+F_1+F_2+T_0+V)$ and peak storage is at most
 $3a+16+3V+P_0$ bits. A miss still delivers the close bit.
-The bit implementation of setup, routing tables between jobs,
-decoding and processing rows and writing the reply remains open.
+
+[Action.service](URMPostorderTrialAction.lean) implements classification
+on fetched rows. It uses two mask bits and a common layout for the left
+table. Each endpoint slot contains activity, coverage and an $R$-bit
+rank. Skip $A$ bits before the first slot and $B$ between slots.
+[Row.bounded](URMPostorderTrialFacts.lean) restores the row and unary
+inputs. For classification with $H>0$ use $P_0=A+B+R+13$ and
+$T_0=3A+3B+5R+16+H+1$. The worker retains the action and close bit.
+Executing that action, switching tables, computing the signed values,
+implementing insertion and close and writing the reply remain open.
 
 ### Full endpoint cells and the solver
 

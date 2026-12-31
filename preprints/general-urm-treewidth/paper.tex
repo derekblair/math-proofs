@@ -27,9 +27,10 @@ exhaustive search and evaluates the same histogram using joins.
 This search takes factorially many trials in the edge count.
 A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
-numbered recurrence. Lean verifies a separator search and the
-record grouping. It checks framing, the loop controller and operand
-reads, with conditional bounds for the remaining work.
+numbered recurrence. Lean verifies the construction of a numbered
+plan from packet bits and its evaluation for parameterized row rules.
+The bit bounds cover record decoding, an adjacency query and selected
+trial operations. The full time and space theorem remains conditional.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -2790,6 +2791,51 @@ actual counters. The maximum applies inside calls as well as at
 boundaries. The generic table conclusion requires fitting operands
 and agreement of each scheduled decoded update with the stated event.
 
+\paragraph{From packet bits to five tapes.}
+\label{sec:columns}
+The checked controller continues directly on the stacks left by
+framing. Consume the $p$ unary marks on the first endpoint and
+return them on the second. Read one bit into each mask column.
+Add one sign tick to the weight clock at startup, spend its $u+1$
+marks on the score and restore them after each record. Move a count
+mark to the completed stack on each visit. A final transition removes
+the sign tick. This costs exactly
+\[
+ m(2p+2u+9)+2\le 3m\ell+2
+\]
+additional transitions. Each data bit moves to one of five stacks.
+The newest record and the high bit of each word are on top. Reading
+the fields in reverse and reversing the record list recovers the input
+in order. This holds even for $p=0$, $u=0$, repeated records and a
+required but forbidden edge. No promise about the graph enters this
+identity.
+
+Write $Z$ for the initial client's size in addition to the controller.
+The transition into setup takes one step. Through the five tapes,
+\texttt{Setup.front} gives at most $7N+3$ steps and $5N+s+10+Z$
+bits at every prefix, including the untouched suffix and the old
+stride clock. The executable observer uses fuel to evaluate this trace
+and freezes at handoff. None of the transitions reads a fuel counter.
+
+\emph{Adjacency.}
+View the endpoint stacks in lockstep. Compare each pair of bits
+with the corresponding query bits, retaining a conjunction for this
+record and a disjunction over completed matches. Restore the query
+after each comparison of words. Finally restore the endpoint stacks
+and the unary record count. Even zero-width words consume a count
+mark. For supplied $p$-bit words this takes
+\[
+ m(3p+4)+3\quad\text{steps},\qquad
+ m+2(p+mp)+5\quad\text{bits}
+\]
+including the two endpoint columns and query, excluding parked data.
+The forward passes cost $m(2p+3)$, the final passes $mp+m+3$.
+The answer is the directed occurrence predicate. The separator
+algorithm still handles both orientations. The adapter returns false
+for out-of-range names. Substituting this query for list membership
+gives exactly the same grouping, including the trial count. This
+does not charge the production of query words or the search itself.
+
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
 The Lean program \texttt{Build.group} takes records and an endpoint
@@ -2866,6 +2912,69 @@ list up to permutation. The junction bound counts distinct endpoints
 incident with more than one region. The proof uses this dossier's
 list representation independently of the earlier nice-tree driver.
 
+\paragraph{Numbered plans from the computed grouping.}
+\label{sec:directplan}
+Let $V$ be the names in a piece and $O$ the exterior names.
+The incoming map needs distinct slots only on $O\cap V$.
+At a fork with children on $A,B$ take the junction
+\[
+ Q=((A\cup B)\cap O)\cup(A\cap B).
+\]
+Keep the slots on $Q\cap O$ and assign each remaining name in $Q$
+the first unused slot. Before an insertion the distinct names
+already assigned and the new name all lie in $Q$, so the $b$ slots
+suffice. For the left child the interface is
+$A\cap(O\cup B)=Q\cap A$, and symmetrically on the right.
+Thus both children inherit their common slots. In evaluation order,
+add the missing junction names to each child. They are fresh even
+relative to the entire child support. Join on the identical maps
+and drop $Q\setminus O$. The supports meet exactly on the junction.
+At a leaf apply the same allocation to the distinct endpoints, emit
+the edge with its own two mask bits and signed weight, and drop the
+internal names. The empty grouping emits a single empty instruction.
+
+In Lean, \texttt{Graph.planned} gives an empty root, a derivation
+of these local rules and a permutation of all input occurrences.
+An edge leaf needs at most $2b+2$ instructions and a fork adds at
+most $3b+1$. The trimmed tree has at most $2m+1$ pieces, giving the
+convenient uniform bound
+\[
+ D\le (2m+1)(3b+2),\qquad b=w+1\le4(t+1)+1.
+\]
+This construction uses occurrences. Applying a simple-graph matching
+theorem still requires the graph promises and a formal identification
+with its decomposition and row semantics.
+
+\emph{Postorder execution.}
+The checked command list evaluates the left subtree, then the right,
+so the right table is on top at a join. An induction over the tree
+with arbitrary command suffix and saved stack leaves precisely the
+recursive result above the old stack. An emitted row has a $J$-bit
+key and a payload. On a hit replace only the first equal key's
+payload by the competition of new and old values. On a miss append.
+The key set after insertion is its former set union the incoming key.
+Induction preserves distinctness even if competition returns the empty
+payload. Thus each collected suffix has at most $2^J$ entries. This
+discharges the operand capacity requirement for these keyed rules.
+
+For a branch function emitting optional keyed rows and a payload
+competition function, \texttt{Graph.machine} combines this script
+with the packet and trial controllers. Now let $U'$ and $M'$ bound
+the remaining preparation \emph{after} the five tapes. It must
+deliver the clocks and a state decoding to the generated script,
+empty table stack and empty accumulator.
+With the earlier service hypotheses the bounds become
+\[
+\begin{split}
+ &7N+U'+4+D(5\cdot2^a-2)+D2^aT,\\
+ &2+\max\{5N+s+8+Z,M',D+a+2+P\}.
+\end{split}
+\]
+The decoded final stack has just the recursive root table.
+The theorem counts transitions of the supplied setup and service.
+Interpreting this as a bit bound requires elementary steps and a
+faithful size measure. Keyed insertion alone is a list computation.
+
 \paragraph{Checked operations on a trial.}
 \label{sec:checkedtrial}
 A bit controller takes $2a+2$ transitions to produce the proposal,
@@ -2900,10 +3009,32 @@ state through close and reader reset, the bounds are
  &3a+16+3V+P_0\quad\text{bits at every prefix}.
 \end{split}
 \]
-These checks leave open the bit implementation of graph setup,
-the connection to the nice-tree solver, changing tables between jobs,
-deriving row flags, the remaining local computations and writing the
-reply. The overall bit theorem remains a written result.
+\emph{Reading endpoint facts.}
+The service \texttt{Action.service} instantiates the reusable
+readers for classification. In a left row of length $n$, skip $A$
+bits to the earlier slot, then $B$ intervening bits between slots.
+Each slot stores an activity bit, a coverage bit and an $R$-bit rank.
+The codes must agree exactly when the ranks agree. Copy the first rank,
+turn it and compare in order on the second. Conjoin the activity
+bits and the two negated coverage bits. Rewind the row and restore
+the three unary counters. The checked scan costs exactly
+$3A+3B+5R+16$ steps and $n+A+B+R+7$ bits. This is independent of
+which endpoint comes first in the record.
+
+Given the offsets, rank width and masks, the classifier needs
+$P_0=A+B+R+13$ persistent bits and at most
+$T_0=3A+3B+5R+16+H+1$ worker steps for $H>0$. A miss on either
+operand gives a vacancy. A right singleton implements the dummy
+operand. High proposal bits cancel an otherwise successful action.
+Every case retains the close flag. This service reports actions.
+It leaves execution of scans, insertion and close to a further worker.
+
+The open bit costs include separator and plan construction beyond
+the proved tape operations, clocks, switching tables, deriving the
+row layout, forest and canonical tests, arithmetic and the reply.
+Identifying the parameterized row rules with the earlier numbered
+matching solver is also open. The overall bit theorem remains a
+written result.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set

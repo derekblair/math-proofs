@@ -733,18 +733,28 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [30-module check](urm-bit-pass-check.sh) proves
-[the grouping bound at ordinary treewidth](URMPostorderGrouping.lean)
-without supplying a decomposition. It includes [residual search](URMPostorderFlow.lean),
-[component balance](URMPostorderComponents.lean) and
-[recursive assembly](URMPostorderBagBuild.lean). The trial proofs
-now cover [address splitting](URMPostorderTrialFields.lean), an
-[edge classifier](URMPostorderTrialEdge.lean) with supplied flags
-and [reusable operand reads through one job](URMPostorderTrialReuse.lean).
-[Pages 41–43](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
-give the statements and the remaining hypotheses. See the
-[proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
-for what still separates these results from a verified bit bound.
+The separate [46-module check](urm-bit-pass-check.sh) starts with
+the [packet reader and column tapes](URMPostorderGraphSetup.lean).
+It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
+for the [separator search](URMPostorderGrouping.lean).
+[Graph.planned](URMPostorderGraphPlan.lean) produces a numbered tree
+from packet bits with no supplied decomposition. At width $w\le4(t+1)$
+its script has at most $(2m+1)(3(w+1)+2)$ commands. The [postorder proof](URMPostorderGraphScript.lean)
+checks operand order over any saved stack. [First-hit insertion](URMPostorderGraphCollect.lean)
+bounds table lengths, including after a zero result.
+
+The [edge service](URMPostorderTrialAction.lean) reads two slots in a
+fetched row and retains the classification and close flag.
+[Pages 41–44](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+give the bounds. The [machine theorem](URMPostorderGraphMachine.lean)
+still needs the remaining setup, event implementations and the link
+from the row functions to the matching solver. The [proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
+distinguishes the list proofs from the physical steps.
+
+The driver also runs [urm-column-audit.py](urm-column-audit.py)
+on 1,041 raw packets. It checks signed fields, orientations, both masks
+and suffixes, independently measures widths and replays the slot stack
+for all 35,758 instructions.
 
 The [driver](urm-bit-pass-check.sh) writes Lean trees and groupings
 to `groups.jsonl` in its output directory. Pass that file to
@@ -3279,7 +3289,7 @@ producer, waiting transfers, guard reloads, return controller,
 writer settlements, nested writer reuse, slot output, clock
 setup, marker sources, the four-head scan, pauses within
 bank transfers, the two-field file and combined observations.
-The [PDF](../../../preprints/general-urm-treewidth/paper.pdf) was rebuilt on nibbles on 30 December 2026 with the direct bit algorithm.
+The [PDF](../../../preprints/general-urm-treewidth/paper.pdf) was rebuilt on nibbles on 30 December 2026 with the column reader, numbered plans and endpoint scan.
 
 ### Finite checks
 
