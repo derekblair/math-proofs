@@ -1986,6 +1986,9 @@ import MathProofs.DyadicRank.StoredTranslateLower
 import MathProofs.DyadicRank.StoredTranslatePlay
 import MathProofs.DyadicRank.StoredTranslateRun
 import MathProofs.DyadicRank.StoredTranslatePins
+import MathProofs.DyadicRank.StoredTranslateSelected
+import MathProofs.DyadicRank.StoredTransitPipe
+import MathProofs.DyadicRank.StoredTransitPorts
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
