@@ -197,8 +197,9 @@ theorem reduce (first : Copy67) (nextCut : At131) (test : Endpoint117 131 profil
     have m := r.mass_eq.trans (le_antisymm r.upper r.lower)
     obtain ⟨none,few,_⟩ := degrees r.thin34 m (cuts first nextCut r out)
     have bound := excess130 (of_layer r ok)
+    have limit : (∑ x, (L x).card) + 2*(blank L).card + (once L).card ≤ 70 := by omega
     have i : ((blank L).card,(once L).card,∑ x, (L x).card) ∈ profiles :=
-      List.mem_filter.mpr ⟨listed,decide_eq_true (by dsimp; omega)⟩
+      List.mem_filter.mpr ⟨listed,decide_eq_true limit⟩
     exact ok.symm.trans (test X r out L inv i shape degree p budget seven old price sat upper
       floor charge contacts)
 

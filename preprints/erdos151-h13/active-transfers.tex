@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--855}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--863}
 \author{Math Proofs project}
 \date{30 December 2026}
 
@@ -161,8 +161,8 @@ Sections 828--835 give the complete price certificates and reduce
 all five pair searches. Sections 836--841 treat the other layouts,
 the remaining two branches at $130$ and the linked sixes at $132$.
 Sections 842--843 return to the order-free proof.
-Sections 844--855 give an external copy test without an edge floor,
-exclude the assigned $19/39$ branch and restrict $18/34$.
+Sections 844--863 give an external copy test without an edge floor,
+classify the graphs at $130$ edges and restrict those at $131$.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -12280,8 +12280,148 @@ cannot give more than eight independent vertices. Thus
 $|N(U)\cap A|\ge |U|$. Hall's theorem gives a matching saturating
 $B$, which is perfect since $|A|=|B|$.
 
-The new enumerations are external. The complete $18/34$ search,
-the four formal tests of Section 169 and general Erd\H{o}s
-\#151 remain open. The order-free proof uses none of these tests.
+\section*{All assignments to 18/34 (Sections 856--857)}
+
+Remove the $4\,573$ selected inputs, keeping the others in order.
+Apply the six-row test of Sections 848--849 in $78$ consecutive
+groups of $2\,000$. Of $10\,778\,275$ lists after the spoke tests,
+$1\,220\,776$ pass the score comparisons. Together with the earlier
+$198\,066$ this gives $1\,418\,842$ assignments.
+
+The sum of the distinct table counts within groups is $1\,124\,752$.
+Join these tables to the earlier $116\,804$ and discard $961\,907$
+duplicate occurrences. This leaves $279\,649$ tables. Every minimum
+has score $80$. Exactly $47$ tables have only sixes minimizing.
+The other $279\,602$ have both fives and sixes at the minimum.
+
+Repeat Section 847 at all $1\,334\,053$ minimizing sixes. This
+recovers $1\,418\,842$ lists on $60\,537$ inputs, with agreement
+on each of the $78$ groups separately. The other $1\,571\,736$
+minimizers give cuts of type $19/40$. They occur on tables
+assigned to $18/34$ by the tie rule of Section 801.
+
+Apply the pair union and deficit bounds of Section 851. Both
+the ordered search and the search by independent color classes
+give $124$ enlarged lists on fifteen tables. Enumerate these
+lists again by decreasing row size and seek a missed independent
+six. In each list three rows miss the same independent six.
+The corresponding three neighbors and those six vertices are
+independent, even after deleting any optional entries.
+
+With no size or union bounds there are $146\,771\,620$ maximal
+rows. On $64$ tables some row meets every independent seven.
+The early tests leave $70\,408$ lists on $55$ tables. None
+passes. This excludes the twelfth branch externally even
+without specifying the ambient edge count.
+
+\section*{The census at 130 edges (Sections 858--859)}
+
+Let $G$ be triangle-free on $34$ vertices, with $\alpha(G)\le8$
+and $130$ edges. Suppose it contains no spanning copy of the
+reference graph. By Sections 657, 707, 759 and 846 every
+closed neighborhood deletion at degree eight leaves at least
+$68$ edges. The sum in Section 762 uses only the degree and
+cut bounds. It gives at least six such deletions leaving exactly
+$68$ edges.
+
+Choose one, then take a minimum in the remaining graph on
+$25$ vertices as in Sections 764 and 801. Eight branches force
+a spanning copy by Sections 787--788 and 798--799.
+Sections 824--825, 851 and 857 exclude restoration at $130$
+edges in the other four branches. Thus the external enumeration
+forces a spanning copy.
+
+The reference has fourteen vertices of degree seven and twenty of degree eight.
+There is one extra edge. Both ends have degree seven in the
+reference graph since all neighborhoods in $G$ are independent.
+They are nonadjacent in the reference and have no common neighbor.
+These conditions suffice, since adding an edge cannot increase
+the independence number. With vertices numbered from zero the
+thirteen choices give the following four representatives.
+Write $n_c$ for the number of degree-eight vertices leaving
+$c$ edges after closed neighborhood deletion.
+\[
+\begin{array}{c|r|rrrrr}
+\text{added edge}&\text{choices}&n_{66}&n_{67}&n_{68}&n_{69}&n_{70}\\ \hline
+(1,4)   &6&0&4& 9&8&1\\
+(1,7)   &3&0&4&10&8&0\\
+(2,18)  &3&0&4& 8&8&2\\
+(15,25) &1&2&0&12&8&0
+\end{array}
+\]
+For each of the thirteen extensions check a bijection to its
+representative on all $34^2$ ordered pairs. The invariant $n_{68}$
+distinguishes the four classes. Counting with multiplicities
+gives $6\cdot9+3\cdot10+3\cdot8+12=120$, as in Section 788.
+
+\section*{Critical spanning subgraphs (Sections 860--861)}
+
+Suppose instead that $G$ has $131$ or $132$ edges and contains
+no spanning copy. Choose a spanning subgraph $Y$ minimal subject
+to $\alpha(Y)\le8$. It too contains no spanning copy. By the
+$129$-edge floor and Sections 758 and 858, $Y$ has at least
+$131$ edges. Deleting any edge of $Y$ permits an independent
+nine, necessarily containing both ends. That edge is therefore
+the only edge of $Y$ on those nine vertices. At $131$ edges
+this applies to every edge of $G$. At $132$ edges it applies
+either to $G$ or to the graph after one deletion.
+
+At $131$ edges, the existence of a spanning copy is equivalent
+externally to some degree-eight deletion leaving $68$ edges.
+For necessity, the two added edges must be a matching among
+the thirteen choices of Section 859. Of the $66$ such matchings,
+the numbers giving $4,6,7,8$ such deletions are $12,24,12,18$.
+Conversely the $55$ entries needed at $131$ edges are covered by
+the threshold of $54$ in Section 755. Sections 765, 787--788 and
+798--799 give $30,28,12$ actual lists at $18/30,18/31,18/32$
+respectively, all containing a copy, and none on the five other
+early branches. Sections 824--825, 851 and 857 exclude all four
+later branches. The exceptions of Section 789 concern $132$ edges.
+
+\newpage
+\section*{At least twelve cuts at 69 (Sections 862--863)}
+
+Take $131$ edges and assume no spanning copy. By Sections 657,
+707, 846 and 861 the floor for a degree-eight deletion is now
+$69$. The floors at degrees $5,6,7$ are $93,84,76$ respectively
+by Sections 678 and 685. Write $T$ for the vertices of degree
+below eight, with $a$ fives and $b$ sixes. Then
+$|T|=10-2a-b$ since the degree sum is $262$.
+
+Give each vertex of degree $d$ weight $\min(2,8-d)$. Let $u$
+be the weight of its neighbors. Before capping this is
+$c+8d-131$ when deletion leaves $c$ edges. Thus $u\ge1$,
+with $u\ge2$ off $T$. Reversing the sum gives
+$\sum u=70-11a-2b$. If $m$ counts edges in $T$ twice then
+$m\ge |T|$ since every vertex has a neighbor in $T$.
+The sum on $T$ is at least $m+b$ since each six contributes
+at least twice there. Consequently
+\[
+ 70-11a-2b\ge m+b+2(34-|T|),\qquad 13a+4b\le12.
+\]
+This gives $a=0$, and $b=3$ would require $m=|T|=7$ in
+violation of parity. Hence $b\le2$ and capping has no effect.
+
+An eight leaves $67+u$ edges. Except at a cut of size $69$
+it costs at least three units. The number leaving $69$ edges
+is therefore at least
+\[
+ 3(34-|T|)+m+b-(70-2b).
+\]
+Taking the least even $m\ge|T|$ gives $12,18,22$ at $b=0,1,2$.
+Since $d+i\le9$ for a vertex with $i$ marks, the excess
+$s+2t+p-68$ in Section 651 is at most $b$. The bound eliminates
+$(3,24,41),(4,23,40),(4,24,40)$ from the list of $22$.
+The latter two already failed externally. With Sections 744--747
+and 774--777 this leaves sixteen profiles.
+
+The census through $130$ bypasses the short-layer obstruction
+and rules out long layers without a copy through that size.
+The stronger standalone contact test still requires proof.
+The classification uses external enumeration. The new Lean
+sources have no fresh build or axiom audit. The four formal
+tests of Section 169 and general Erd\H{o}s \#151 remain open.
+The order-free proof in Section 843 is independent of these
+enumerations.
 
 \end{document}

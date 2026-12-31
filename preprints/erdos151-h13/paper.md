@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–855 report separate external checks. Earlier verification notes describe the checks available at those stages. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–863 give an external classification at 130 edges and restrict the graphs at 131. Earlier verification notes describe the checks available at those stages. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
 
 ### 1   From a free set to a transversal
 
@@ -9390,7 +9390,91 @@ For every subset U of B, its neighbors in the neighborhood of r lie in A by tria
 
 ### 855   Scope of the checks
 
-The external tests in §§844–853 do not supply formal certificates of the numbered families or of their row searches. The remaining 18/34 inputs, the four formal tests of §169 and general Erdős #151 remain open. The order-free theorem of §843 uses none of these new checks.
+The external tests in §§844–853 do not supply formal certificates of the numbered families or of their row searches. Sections 856–859 complete the external test on 18/34 and apply it to graphs on 34 vertices. The order-free theorem of §843 uses none of these new checks.
+
+---
+# The whole branch at 18/34
+
+## Keeping every tie with a five
+
+### 856   The remaining inputs
+
+Remove the 4,573 inputs of §852 from the ordered family, preserving the order of the rest. In 78 consecutive groups of 2,000 use the six-row test of §§848–849. The spoke tests leave 10,778,275 lists. The test at every vertex retains 1,220,776. Together with the 198,066 assigned lists of §852 this gives 1,418,842.
+
+There are 1,124,752 distinct tables counted within groups and then summed. Merge these with the 116,804 tables of §852. Removing 961,907 duplicate occurrences leaves 279,649 tables. Every minimum has score 80. Exactly 47 tables have only sixes at the minimum. All other tables have fives as well as sixes there.
+
+Delete all 1,334,053 minimizing sixes in turn. Recovering the sorted lists as in §847 gives 1,418,842 lists on 60,537 inputs. The counts agree on each of the 78 groups separately. The other 1,571,736 minimizing roots give 19/40 cuts. These are ties in the present branch. They were correctly omitted by the assignment to 19/40 in §801.
+
+### 857   The last row test
+
+Apply the union and deficit bounds of §851. Both the ordered search and the search by independent color classes give 124 enlarged lists on fifteen tables. Enumerate the lists on those tables again by decreasing row size. In each case three rows miss the same independent six. The corresponding three neighbors and these six vertices remain independent after any deletion of optional entries.
+
+Without the union or size bounds there are 146,771,620 maximal rows. On 64 tables some row meets every independent seven. The early tests leave 70,408 lists on 55 tables. None passes. Thus the twelfth branch is excluded externally even without specifying the ambient edge count.
+
+---
+# Four graphs at 130 edges
+
+## The consequence for the unmarked census
+
+### 858   From a cut to the whole graph
+
+Consider a triangle-free graph G of order 34 with independence number at most eight and 130 edges. Suppose it contains no spanning copy of the reference. By §§657, 707, 759 and 846 every closed neighborhood deletion at degree eight leaves at least 68 edges. The count in §762 uses only the degree and cut bounds and gives at least six such deletions leaving exactly 68.
+
+Take any one. On the remaining 25 vertices choose a minimum as in §§764 and 801. The eight earlier branches force a spanning copy by §§787–788 and 798–799. The other four admit no restoration at 130 edges by §§824–825, 851 and 857. Both conclusions contradict the assumption. This proves the spanning-copy assertion by external enumeration.
+
+### 859   Separating the models
+
+The reference has 129 edges, with fourteen vertices of degree seven and twenty of degree eight. Both ends of the extra edge must have degree seven in the reference, since each neighborhood in G is independent. They must be nonadjacent and have no common neighbor. These conditions are sufficient as adding an edge cannot increase the independence number. There are thirteen choices.
+
+| Edge | Choices | Cuts at 66, 67, 68, 69, 70 edges |
+| 1, 4 | 6 | 0, 4, 9, 8, 1 |
+| 1, 7 | 3 | 0, 4, 10, 8, 0 |
+| 2, 18 | 3 | 0, 4, 8, 8, 2 |
+| 15, 25 | 1 | 2, 0, 12, 8, 0 |
+
+For each choice a permutation identifies its graph with the indicated representative, using the numbering of base34 from zero. Check all ordered pairs. The counts at 68 distinguish the four representatives, since the counts of degree-eight deletions of each size are isomorphism invariants. Counting with the multiplicities in the middle column gives the 120 controls of §788.
+
+---
+# Beyond the census
+
+## Critical edges at the next two sizes
+
+### 860   Deleting down to a minimal graph
+
+Let G now have 131 or 132 edges with the same order and independence bound, still triangle-free, and suppose it contains no spanning copy. Choose a spanning subgraph Y minimal subject to having independence number at most eight. By §§706, 758 and 858, Y has at least 131 edges. It too has no spanning copy.
+
+Every edge of Y is the only edge on some nine vertices. Indeed, its deletion permits an independent nine, which must contain both ends. At 131 edges this holds for every edge of G. At 132 edges either G itself has this property or one edge can be deleted to obtain such a graph. These are necessary conditions on the two remaining sizes.
+
+### 861   Recognizing a copy at 131
+
+At 131 edges a spanning copy exists exactly when some degree-eight deletion leaves 68 edges, by external enumeration. For the forward direction add two edges to the reference. They must form a matching among the thirteen choices of §859. Of the 66 choices, the numbers giving 4, 6, 7 and 8 such deletions are 12, 24, 12 and 18 respectively.
+
+In the other direction the eight rows now have 55 entries. The search in §755 at a threshold of 54 still covers every list. The tests in §§765, 787–788 and 798–799 account for the eight earlier branches. Their 30, 28 and 12 lists on 18/30, 18/31 and 18/32 all contain a copy. The other four branches give no list by §§824–825, 851 and 857. The exceptions of §789 concern 132 edges.
+
+---
+# At least twelve cuts at 69
+
+## Counting neighbors below degree eight
+
+### 862   A parity constraint
+
+Assume 131 edges and no spanning copy. By §§657, 707, 846 and 861 each eight leaves at least 69 edges. For degrees 5, 6 and 7 the floors are 93, 84 and 76 by §§678 and 685. Write T for the vertices of degree below eight, with a fives and b sixes. The total degree deficit from eight is ten, so |T| = 10 − 2a − b.
+
+Give a vertex of degree d weight min(2,8 − d). Write u for the weight of its neighbors. Before capping, their weight is c + 8d − 131 when the cut leaves c edges. Thus u is at least one everywhere and at least two outside T. Summing u over the graph gives 70 − 11a − 2b by reversing the count.
+
+Let m count the edges within T twice. Each vertex has a neighbor in T. Thus m ≥ |T| and the sum of u on T is at least m + b, counting the contribution of each six a second time. Consequently
+
+> 70 − 11a − 2b ≥ m + b + 2(34 − |T|).
+
+This gives 13a + 4b ≤ 12. Hence a = 0. At b = 3 equality forces m = |T| = 7, impossible by parity. Thus b ≤ 2.
+
+### 863   The remaining labels
+
+The cap on weights is now redundant. An eight leaves 67 + u edges. Each such vertex costs at least three units except when it leaves 69. Hence the number leaving 69 is at least 3(34 − |T|) + m + b − (70 − 2b). Taking the least even m ≥ |T| gives 12, 18 and 22 at b = 0, 1 and 2 respectively.
+
+At a vertex with i marks we have d + i ≤ 9. There are no fives, so every excess mark beyond two needs a six. In §651 this gives s + 2t + p ≤ 70. Of the 22 profiles it removes (3,24,41), (4,23,40) and (4,24,40). The last two already failed externally. With §§744–747 and 774–777 sixteen remain.
+
+The census through 130 bypasses the short-layer obstruction. The stronger standalone contact test still needs proof. The new enumerations are external and the new Lean sources have no fresh build or axiom audit. The four formal tests of §169 and general Erdős #151 remain open. Section 843 uses none of these enumerations.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
