@@ -1466,7 +1466,16 @@ without using the proposed totals. This fixes **731 of 745** leading
 digits for each three-label prediction, one more than before.
 The four-label prefix still has 1,030 digits. See the
 [derivation and numerical checks](../../../VERIFY-187.md#bounding-the-remaining-bits-by-curvature).
-The full Lean bit count remains open.
+
+The [backward scan](check_edge_low128.c) counts **33,825,839,405,707**
+ones in the low 128 bits. The [checker](check_edge_low128.py) uses
+the sum of bits 96 through 127 as 32-bit words to recover the exact
+fractional correction. The [resulting interval](../../../VERIFY-187.md#recovering-the-low-128-bits-and-their-sum)
+for the full positive count is **36,548,148,714,541** through
+**38,063,565,394,790**. Its endpoints fix 732, 1,031, 1,032 and
+1,033 leading digits for three, four, five and six labels respectively
+on both machines. Each prediction has 13 digits left undetermined by
+these numerical bounds. The full Lean bit count remains open.
 
 The proposed [literal cutoffs](HasseEdgeLiteral.lean) specify the result
 at every budget. Write $p$ for the [paired time](clock-predictions.json).

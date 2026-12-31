@@ -21,10 +21,9 @@ driver fingerprints [still match](#matching-the-earlier-audit-to-current-sources
 The [degree-six computation](#the-last-degree-six-job)
 proves one subtotal of 6,150,368,727 set bits. The [direct scalar count](#direct-signed-inspection-count)
 matched all **37,278,589,560,845** positive tail bits numerically.
-The [low 30 bits](#bounding-the-remaining-bits-by-curvature) contribute
-8,885,065,035,311 ones. The numerical bounds fix 731 of 745 leading
-digits for both three-label predictions and 1,030 of 1,044 for
-four labels. The full Lean reduction and 896-module audit remain
+The [low 128 bits](#recovering-the-low-128-bits-and-their-sum) contribute
+33,825,839,405,707 ones. Numerical bounds fix all but the last 13
+digits for both machines at three through six labels. The full Lean reduction and 896-module audit remain
 open. **Fresh Lean UNVERIFIED.** For one edge on
 three labels, the [first sufficient power of two](#three-label-threshold)
 is $2^{2472}$ for both machines.
@@ -551,6 +550,96 @@ sed -n 's/^ProbeReturn 47 /Division 47 /p' "$work/live47.rows" | cmp - "$work/pr
 cmp "$prev/grouped.rows" "$work/live47.rows"
 python3 -B check_probe_resume.py "$prev/inc35" "$work/probe47.log" \
   --first 35 --end 36 --save "$work/inc36"
+```
+
+### Recovering the low 128 bits and their sum
+
+The [native calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_low128.c)
+uses unsigned arithmetic modulo $M=2^{128}$. Each job covers
+$[a,b)$, with $n=b-a<2^{32}$. Start at $b$ with the backward
+differences $D_j(t)=\nabla^j p(t)$. The update
+$D_j(t-1)=D_j(t)-D_{j+1}(t)$ in increasing order uses the old
+value on the right. The top difference stays constant. Count
+the low and high halves of $D_0$ after each update. This visits
+$b-1$ first and $a$ last. The [Python checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_low128.py)
+compares the entire final row with the differences formed directly
+at $a$.
+
+The fractional bounds can use the **exact** sum of the residues
+$r_t=p(t)\bmod M$ without storing them or adding them at full width.
+Write $r_t=2^{96}u_t+v_t$ with $0\le v_t<2^{96}$. The native loop
+accumulates $U=\sum u_t$ in 64 bits since $u_t<2^{32}$. Separately
+the Newton expansion gives the integer sum
+$$
+T=\sum_{j=0}^{\deg p}\binom{n}{j+1}\Delta^j p(a).
+$$
+Then $V=(T-2^{96}U)\bmod M$ equals $\sum v_t$ because
+$n2^{96}<M$. Thus $R=2^{96}U+V$ recovers $\sum r_t$ even when
+it exceeds $M$.
+
+Apply the [curvature bounds](#bounding-the-remaining-bits-by-curvature)
+with $w=128$. If $L,H$ bound the total fractional sum for $j>128$,
+the higher bits contribute an integer in
+$$
+[\max(0,L-\lfloor R/M\rfloor),\ H-\lceil R/M\rceil].
+$$
+All initial forward differences are nonnegative with the first
+three positive. Hence the higher contribution vanishes whenever
+$p(b-1)<M$. We added the observed low popcounts and formed the
+weighted interval before reading the proposed certificate amounts.
+
+| Weighted quantity | Lower | Upper |
+| --- | ---: | ---: |
+| Low 64 bits | 19,203,703,603,814 | 19,203,703,603,814 |
+| Next 64 bits | 14,622,135,801,893 | 14,622,135,801,893 |
+| Low 128 bits | 33,825,839,405,707 | 33,825,839,405,707 |
+| Higher bits | 2,722,309,308,834 | 4,237,725,989,083 |
+| All positive tails | 36,548,148,714,541 | 38,063,565,394,790 |
+| Common inspections | 189,133,110,470,472 | 190,648,527,150,721 |
+
+The four-worker run took 748.035 seconds and exited zero. All
+9,970 distinct job totals lay inside the intervals. Of 10,107
+occurrences, 4,394 had equal endpoints. The ordered rows had
+SHA-256 `42459cdfb632f1f1c21227fa20273a08aef09d9b9fc0b4891db36511194ebbc8`.
+The aggregate interval is 95.8% narrower than the previous one.
+
+Recomputing the fixed charge gave 152,584,961,755,931. For both
+machines the endpoints now agree through **all but the last 13
+digits** of each prediction. The [direct numerical count](#direct-signed-inspection-count)
+remains inside this interval. The full Lean reduction is open.
+
+| Labels | Leading digits fixed for each machine | Digits in prediction |
+| ---: | ---: | ---: |
+| 3 | 732 | 745 |
+| 4 | 1,031 | 1,044 |
+| 5 | 1,032 | 1,045 |
+| 6 | 1,033 | 1,046 |
+
+Run from the report directory with a fresh private `$work` and a
+compiler supporting unsigned 128-bit arithmetic and POPCNT.
+
+```bash
+set -euo pipefail
+export HASSE_LOW128_LIB="$work/tops.so"
+cc -O3 -mpopcnt -std=c11 -Wall -Wextra -Werror -fPIC -shared \
+  -o "$HASSE_LOW128_LIB" check_edge_low128.c
+python3 -B -m unittest -v test_edge_low128
+nice -n 12 python3 -Bu check_edge_low128.py "$HASSE_LOW128_LIB" \
+  --workers 4 > "$work/tops.log"
+python3 -B - "$work/tops.log" <<'PY'
+from check_edge_bounds import HERE, N, baselines, batches, check_clocks, visits
+import json, sys
+pairs, valuations, _, _, charges, _ = map(sum, zip(*batches(), strict=True))
+totals = list(map(sum, zip(*visits(), strict=True)))
+fixed = totals[9]+pairs*322*N-valuations+charges
+assert fixed == 152584961755931
+bases = baselines(totals)
+lo, hi = [fixed+int(x) for x in next(line for line in open(sys.argv[1])
+                                     if line.startswith("Positive bounds ")).split()[2:]]
+assert (lo, hi) == (189133110470472, 190648527150721)
+check_clocks(json.loads((HERE/'clock-predictions.json').read_text())['one_edge'],
+             bases, lo, hi, unfixed=(13,13,13,13))
+PY
 ```
 
 ## Tranche 101 on nibbles

@@ -61,11 +61,12 @@ reconstructs both stopping points of all 30 published restarts.
   matched [all 159,520 distinct slices](../../VERIFY-187.md#direct-signed-inspection-count)
   and all four grid predictions numerically.
 
-The [numerical bounds](../../VERIFY-187.md#bounding-the-remaining-bits-by-curvature)
-count **8,885,065,035,311** ones in the low 30 bits by residue class.
-First and second differences bound the higher bits. Without assuming
-the proposed slice counts, the endpoints agree on 731 of 745 leading
-digits for three labels and 1,030 of 1,044 for four on both machines.
+The [numerical bounds](../../VERIFY-187.md#recovering-the-low-128-bits-and-their-sum)
+use backward differences modulo $2^{128}$ to count **33,825,839,405,707**
+low bits. A separate sum of the residues gives the exact correction
+to the bounds for the higher bits. Before reading the proposed counts,
+the endpoints agree on all but the last 13 digits of each prediction
+for three through six labels on both machines.
 
 ## Declaration audit
 
