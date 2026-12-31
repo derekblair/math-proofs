@@ -45,11 +45,11 @@ def store (z : Data α) (a : Serial.State) : Data α :=
   {z with pc := promote a.pc, script := a.input, park := a.park, pending := a.out, slots := a.slots}
 
 abbrev S (α : Type) := Store (Data α)
+abbrev Planner (α : Type) := S α → Option (S α)
 
 /-- Replace the setup's data by the stored serial state. -/
 def receive (s : S α) (a : Serial.State) : S α :=
   (s.1,s.2.1,(s.2.2.1,s.2.2.2.1,store s.2.2.2.2 a))
-abbrev Planner (α : Type) := S α → Option (S α)
 
 def blank (x : α) : Data α := {pc := .plan, payload := x}
 

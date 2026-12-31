@@ -27,7 +27,7 @@ work here. Its three edited modules are checked in the Init build.
 The clean linked checkout matched the fetched draft head
 `73c37d6d549e3efed911edefaba842391f4327cb`. Both GitHub checks were
 queued there and remained queued at the pushed checkpoint
-`32a1ae508d`. The following evidence is local to nibbles.
+`4f5b2560aa`. The following evidence is local to nibbles.
 
 ### What the new proofs cover
 
@@ -94,9 +94,13 @@ All invocations used installed Lean 4.35.0 with
 `-M24576 -j1 --trust=0`. A first driver run failed on
 `URMPostorderGraphRun`, whose planner hypothesis still named the
 handoff state. After the fix the driver ran again from an empty
-output directory and exited zero in 13 min 04.94 s. GNU time
-reported 1,558,000 KiB maximum RSS. The 12 GiB cgroup recorded no
-OOM events. The machine was shared with two other Lean lanes.
+output directory and exited zero in 13 min 04.94 s while two other
+Lean lanes were active. A cosmetic blank line in the clock module
+then changed, so the driver ran once more from an empty directory
+on the final sources. It exited zero in 5 min 47.07 s. GNU time
+reported 1,567,108 KiB maximum RSS. The 12 GiB cgroup recorded no
+OOM events in either run. Every other digest below was the same in
+both runs.
 
 * All 66 modules built on `Init`. All source hashes matched after replay.
   There were no warnings or errors and no `sorry`, `sorryAx`,
@@ -143,22 +147,22 @@ The following SHA-256 digests use paths there except for the last
 two repository paths.
 
 ~~~text
-d3ea2eac4b1560cc61e6e29748be2105b9ca158b0207cc155c0e6da161ee262c  run2/out/sources.sha256
-16dd33aa743836cd6916d7b4b17716e62063cb8a905c4ba8e699dad5beea3cd9  run2/out/checked.log
-67670b4e1f56d289bcedbfa05233987fec3cd128256d11a62a031e47aaae6027  run2/out/Replay.log
-3dc2822df83b07749f03a14fb0d5cb38a68444236ee6128335f691f150790952  run2/out/Audit.log
-b019a62b47a9c166c3e6390ec270f8549ad0db8455034aea39d51947943763ec  run2/out/Test.log
-87c7e032e0b0f3c55b380382bf1b2af510dce922574f52ac18711d55bae71429  run2/out/columns.jsonl
-42614f92f31ca9bb95ee67b737a7b146308956973f3c8b110c55862d433b7769  run2/out/groups.jsonl
-ba41ac5d730061ca46540999d3f35ce710be9e5b1ca2822c4bfa9cad9680016b  run2/out/column-audit.log
-67ece761dba20edcdcd6aa4af143131d81387c069b16e69b66d11f60f95eab73  run2/group.log
+df6359d12a5bf90fb827579a26eba662c702cd1e2070beaba0f05195f7351f01  run3/out/sources.sha256
+16dd33aa743836cd6916d7b4b17716e62063cb8a905c4ba8e699dad5beea3cd9  run3/out/checked.log
+67670b4e1f56d289bcedbfa05233987fec3cd128256d11a62a031e47aaae6027  run3/out/Replay.log
+3dc2822df83b07749f03a14fb0d5cb38a68444236ee6128335f691f150790952  run3/out/Audit.log
+b019a62b47a9c166c3e6390ec270f8549ad0db8455034aea39d51947943763ec  run3/out/Test.log
+87c7e032e0b0f3c55b380382bf1b2af510dce922574f52ac18711d55bae71429  run3/out/columns.jsonl
+42614f92f31ca9bb95ee67b737a7b146308956973f3c8b110c55862d433b7769  run3/out/groups.jsonl
+ba41ac5d730061ca46540999d3f35ce710be9e5b1ca2822c4bfa9cad9680016b  run3/out/column-audit.log
+67ece761dba20edcdcd6aa4af143131d81387c069b16e69b66d11f60f95eab73  run3/group.log
 56c73d0e9c1c30566ebc8c14b8edde8486b7ce94c071446235b2a5a2abc321a7  audit/audit.log
 075c1310d79d3c80199079f1ce77d34487553ebb9c7795b0a48fe8a81af57629  audit/negative.log
 e15c36d1d8db8b45f1d1197d35357efeb3b2eca1ccfab0cee19988b6dc786df2  audit/compare.log
 32006d9e30f46c4ce174b8363d20784cff2128bf2cfbfb4c666afa02ebd1cd8e  audit/static.log
 d85e523959ea35c3a68db95fecf604f9fbcc14a411c1efbca7ec09ef2b589405  audit/parser.log
-2d3b40d9cc75cde277037de327357ded498b9b99c32c4650bfdbb50f2098f2cd  run2/run.log
-67d2f22c2e6c3bd7181a65377d4609dd13a99b161bfa5515dade0ce825b8a539  run2/run.resources
+3eb574132bade3817404f6b3ac1ed0337457558d70e7efe47bb3d1c66f00a175  run3/run.log
+eb5c75b64193a7b58ad6f5428d07e431f6de5bd2ccadd9d0848b45fbe55f3754  run3/run.resources
 d96cfcaf0e915e9ab516d34f9351a43b4710b03841ac8182a597415fa552d888  preprints/general-urm-treewidth/paper.tex
 d9b9b8177cd4d49fc2e789e731944ea87705048267107a7e338223457c1fddd3  preprints/general-urm-treewidth/paper.pdf
 ~~~
