@@ -40,6 +40,7 @@ modules=(
     URMPostorderGraphHalve
     URMPostorderGraphTape
     URMPostorderGraphRelease
+    URMPostorderGraphSerial
     URMPostorderGraphClocks
     URMPostorderGraphLaunch
     URMPostorderTrialBranches
@@ -66,6 +67,7 @@ roots=(
     URMPostorderGraphRun
     URMPostorderGraphReslot
     URMPostorderTrialClose
+    URMPostorderGraphSerial
 )
 
 check_lean() {
@@ -133,6 +135,7 @@ import URMPostorderGraphSimple
 import URMPostorderGraphRun
 import URMPostorderGraphReslot
 import URMPostorderTrialClose
+import URMPostorderGraphSerial
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 open Lean
@@ -153,7 +156,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 65 do throwError "unexpected module count"
+  unless nmods == 66 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -539,8 +542,54 @@ def keyedTests : IO Unit := do
         tested := tested+1
   IO.println s!"PASS {tested} keyed postorder jobs against recursive tables"
 
+-- Deep and wide numbered trees beyond the packet fixtures: the serial
+-- pass must reproduce the reverse script tape and stop at its bound.
+open URMBitRun.Graph.Serial URMBitRun.Graph.Script in
+private def spine : Nat → Code 1 0 1
+  | 0 => .leaf
+  | n+1 =>
+    if n % 3 == 0 then .add 0 ⟨n % 2, by omega⟩ (spine n)
+    else if n % 3 == 1 then .drop 0 ⟨(n+1) % 2, by omega⟩ (spine n)
+    else .edge ((BitVec.ofNat 1 0, BitVec.ofNat 1 1), true, n % 2 == 0, BitVec.ofNat 1 1)
+      ⟨n % 2, by omega⟩ ⟨(n+1) % 2, by omega⟩ (spine n)
+
+open URMBitRun.Graph.Serial URMBitRun.Graph.Script in
+private def wide : Nat → Code 1 0 1
+  | 0 => .leaf
+  | n+1 => .join (wide n) (.add 0 ⟨1, by omega⟩ (wide n))
+
+open URMBitRun.Graph.Serial URMBitRun.Graph.Script in
+private def mixed : Nat → Code 1 0 1
+  | 0 => .leaf
+  | n+1 => .join (spine (n % 5)) (.edge ((BitVec.ofNat 1 1, BitVec.ofNat 1 0), false, true,
+      BitVec.ofNat 1 0) ⟨0, by omega⟩ ⟨1, by omega⟩ (mixed n))
+
+open URMBitRun.Graph.Serial URMBitRun.Graph.Script in
+def serialTest : IO Unit := do
+  let trees : List (Code 1 0 1) :=
+    [spine 60, wide 7, mixed 40, .leaf, .join (.join .leaf .leaf) .leaf]
+  let mut total := 0
+  for d in trees do
+    let tape := (URMBitRun.Graph.Tape.file d).reverse
+    let mut s := start d
+    let mut steps := 0
+    unless cells s ≤ 2*(preorder d).length+6 do throw (IO.userError "serial start")
+    for _ in [:time d] do
+      let some t := URMBitRun.Graph.Serial.step s | throw (IO.userError "serial halt")
+      s := t
+      steps := steps+1
+      unless cells s ≤ 2*(preorder d).length+6 do throw (IO.userError "serial peak")
+    unless s == finish d && (URMBitRun.Graph.Serial.step s).isNone && s.out == tape &&
+        s.slots == 2 && steps == time d do throw (IO.userError "serial output")
+    -- Decoding the forward script must give the postorder commands.
+    unless URMBitRun.Graph.Tape.view 0 1 s.out.reverse == emit d [] do
+      throw (IO.userError "serial decode")
+    total := total+steps
+  IO.println s!"PASS {trees.length} serial passes on deep and wide trees, {total} steps"
+
 def main : IO Unit := do
   keyedTests
+  serialTest
   actionTests
   probeTests
   networkTests
@@ -665,7 +714,22 @@ def physical {p w t : Nat} (es : List (Row p w)) (tail : Packet.Bits)
       s.2.1.bits.all id && s.2.1.nodes == d.nodes do
     throw (IO.userError "clock setup or script")
   let j ← transfers w (Script.emit d [])
-  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j}]"
+  -- The serial pass turns the preorder file into the reverse script and
+  -- the slot marks. No planner is consulted. The handoff state results.
+  let N := (packet es).length
+  let cap := Clocks.serial_space N tail.length (Tape.file d).length (t+1) 0
+  let make : Clocks.Planner Unit := fun _ => none
+  let mut u := Clocks.serial es tail d ()
+  let mut q := 0
+  for _ in [:Serial.time d] do
+    unless Process.used (fun _ => 0) u ≤ cap do throw (IO.userError "serial peak")
+    let some v := Clocks.step make u | throw (IO.userError "serial halt")
+    u := v
+    q := q+1
+  unless u == Clocks.handoff es tail d () do throw (IO.userError "serial handoff")
+  let pending := String.ofList (u.2.2.2.2.pending.map fun z =>
+    match z with | none => 'n' | some b => if b then '1' else '0')
+  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\"]"
 
 def main (args : List String) : IO Unit := do
   let [file] := args | throw (IO.userError "expected binary lines")

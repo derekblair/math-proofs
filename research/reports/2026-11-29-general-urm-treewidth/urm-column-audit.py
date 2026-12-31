@@ -177,7 +177,36 @@ def physical(case, width, script):
         peek = 0 if i+1 == len(script) else lengths[i+1]
         switches += lengths[i]+1 + 2*peek+2 + old + out+4 + 1
         switches += sum(stack[-j-1]+1 for j in range(following))
-    return [list(reversed(names)), index, symbols, ticks, bits, switches]
+
+    # The serial pass reads the preorder file: a header of width+1 marks,
+    # then per node four steps for a leaf, two word lengths plus four for
+    # a unary command and eight for a join, each on top of its subtrees.
+    def low(x, n):
+        return "".join(str((x >> i) & 1) for i in range(n))
+
+    def word(cmd):
+        match cmd:
+            case [0]:
+                return "00"
+            case [4]:
+                return "01"
+            case [1, _, i]:
+                return "100" + "1"*i + "0"
+            case [2, _, i]:
+                return "101" + "1"*i + "0"
+            case [3, i, j, req, allow, cost]:
+                return "11" + str(req) + str(allow) + "1"*i + "0" + "1"*j + "0" + low(cost, w+1)
+            case _:
+                raise ValueError("unknown command")
+
+    costs = []
+    for i, cmd in enumerate(script):
+        arity = 0 if cmd[0] == 0 else 2 if cmd[0] == 4 else 1
+        base = 4 if cmd[0] == 0 else 8 if cmd[0] == 4 else 2*lengths[i]+4
+        costs.append(sum(costs.pop() for _ in range(arity)) + base)
+    serial = width+3+costs[-1]
+    pending = "".join("n" + word(cmd) for cmd in reversed(script))
+    return [list(reversed(names)), index, symbols, ticks, bits, switches, serial, pending]
 
 
 def check(case, line):
@@ -228,14 +257,15 @@ def main():
         for i, (case, line) in enumerate(zip(cases(), source, strict=True), 1):
             try:
                 k, steps, forks, receipt = check(case, line)
-                totals.update(dict(zip(("index", "symbols", "setup", "trial bits", "close"),
-                                       receipt[1:], strict=True)))
+                totals.update(dict(zip(("index", "symbols", "setup", "trial bits", "close", "serial"),
+                                       receipt[1:7], strict=True)))
                 guesses[k] += 1
                 instructions += steps
                 joins += forks
             except (ValueError, TypeError) as exc:
                 raise ValueError(f"fixture {i}: {exc}") from exc
     print("PASS distinct names and exact physical counts", dict(totals))
+    print("PASS serial reverse scripts", guesses.total(), "packets")
     print("PASS Lean packet columns, typed records, suffixes and groupings",
           guesses.total(), dict(guesses))
     print(f"PASS {guesses.total()} numbered scripts, {instructions} instructions, {joins} joins")
