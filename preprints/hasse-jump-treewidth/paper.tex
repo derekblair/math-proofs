@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 92)}
+\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 93)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -77,7 +77,11 @@ on a guide and can first undo subdivisions. Counting small
 separators before listing them gives the sharper simultaneous
 bound also when, apart from a bounded number of exceptions, the
 cycles of a binary basis through any vertex cover polynomially
-many edges in $w+2$. No basis is required as input.
+many edges in $w+2$. A different sufficient condition partitions
+the vertices into blocks of polynomial size in $w+2$ on a binary
+tree. At each tree cut, $O(\sqrt{\log(w+2)})$ vertices must
+cover the crossing edges. Neither a basis nor a tree is needed
+as input.
 
 We also study deletion to small forests, signed weights and
 expressions for the cover graph. Counts of feasible bump sets can
@@ -146,8 +150,8 @@ and~\ref{sec:fixed-palette} give written results. The full
 reduction for the palette gap has no Lean verification. The profile
 algorithm and certificate review in Section~\ref{sec:profiles} have
 finite tests and uncompiled drafts for parts of the proofs.
-The same status applies to Sections~\ref{sec:detour}
-and~\ref{sec:patch}.
+The same status applies to
+Sections~\ref{sec:detour}--\ref{sec:layout}.
 Section~\ref{sec:open}
 summarizes the remaining questions.
 
@@ -15326,6 +15330,635 @@ minima against exhaustive enumeration. The final incidence
 peak exceeded optimum in 258 small trials. The lemma gives
 a bound on that peak, without claiming optimality.
 
+\section{Large blocks with small interfaces (tranche 93)}
+\label{sec:layout}
+
+A large number of minimal separators need not force a large width
+search. We give two ways to avoid listing them. The first keeps
+only separators which could lie in a suitably chosen bag. The second
+processes a whole block at a leaf of the guide. For that step we
+can infer directions on the retained tree from the proposed bags,
+even when a block contains many more vertices than the width budget.
+
+A \emph{layout} is a rooted binary tree whose leaves partition
+$V(G)$ into blocks, each of size at most $p$. For every edge, consider
+the partition of the vertices induced by the two sides of the edge.
+Require that at most $t$ vertices cover all graph edges across this
+partition. They may be chosen on either side, separately for each
+tree edge. Allow a single leaf, and use the empty leaf for the
+empty graph. Take $p\ge1$ and $t\ge0$. At $p=1$ this is the cut
+condition for maximum matching width, by bipartite vertex cover
+duality. See \href{https://arxiv.org/abs/1507.02384}{Jeong,
+S\ae ther and Telle} for that parameter. Here edges inside a block
+are unrestricted.
+
+\begin{theorem}\label{thm:layout}
+One deterministic algorithm, given $G,k$ only, decides
+$\tw(G)\le k$ and returns a decomposition on success. For every
+layout as above, writing $K=k+1$, its time is at most
+\[
+  2^{O\left(K(t+1)^2+\min\{p,\,K\log(p+2)\}\right)}
+       (n+1)^{O(1)} .
+\]
+For both optima on a numbered order, including the tape of $2n+1$
+records, replace $k$ by the cover graph width $w$ and add
+$O((w+1)\log(w+2))$ to the exponent. In particular we obtain
+the sharper simultaneous bound whenever
+\[
+       t=O(\sqrt{\log(w+2)}),\qquad p=(w+2)^{O(1)} .
+\]
+More generally the exponent outside the polynomial in $n+1$
+is $o(w^2)$ for $t=o(\sqrt{w})$ and $\log(p+2)=o(w)$ as
+$w$ grows. No layout, parameters or width estimate have to be
+supplied.
+\end{theorem}
+
+The two leaf tests take time exponential in the block size
+or polynomial in that size with degree linear in $K$. Neither
+alternative raises $n$ to a power depending on $t$. We first give
+a separate output-sensitive result that also works with large
+blocks for which few separators survive.
+
+\subsection{Selecting separators in the original graph}\label{sec:select}
+
+Call a family hereditary if it contains every subset of each of
+its members. Test membership in one fixed hereditary family $\mathcal F$ of
+sets of \emph{original} names, even on proper prefixes. Suppose
+$\mathcal F$ contains the bags of some width-at-most-$k$
+decomposition whenever one exists.
+
+\begin{lemma}\label{lem:select}
+In Lemma~\ref{lem:detour-prefix} it suffices to supply the small
+minimal separators belonging to $\mathcal F$, allowing surplus
+sets. The same one-successor rule and row bound work, now with
+$q$ bounding the lengths of the supplied lists. The resulting
+width decision and witness remain exact.
+\end{lemma}
+\begin{proof}
+Fix a witnessing decomposition. In the minimization proof of
+Lemma~\ref{lem:detour-normal}, also require each bag to lie in
+a bag of this witness. Contracting containment and splitting
+at a missing link use only subsets of previous bags. Both
+improvements are still available. Hence there is a decomposition
+by candidates in $\mathcal F$. Equivalently, the stable relation
+proof can minimize within the original co-occurrence relation.
+Every clique in the result then lies in an original bag by the
+subtree intersection argument, with the empty set handled separately.
+
+Now follow just the candidates in $\mathcal F$ backwards through
+Lemma~\ref{lem:detour-prefix}. The required old candidate is
+unchanged or has one name removed. Each requested separator,
+including the one shrunk in the old prefix, is a subset of the
+current candidate. Heredity proves coverage by induction. We
+need never filter the generated rows. The component table of
+Section~\ref{sec:detour} is sound on arbitrary surplus rows
+of the permitted size and complete on the witnessing bags.
+\end{proof}
+
+For a set $W$, consider any separation $L,X,R$, a partition of
+the graph with no edge from $L$ to $R$. Use the condition
+\begin{equation}\label{eq:layout-linked}
+  \min\{|W\cap L|,|W\cap R|\}\le |X\setminus W|.
+\end{equation}
+This hereditary condition follows from well-linkedness. Indeed,
+if both numbers are larger, use $W\cap X$ on both sides as
+common terminals and add $|X\setminus W|+1$ terminals on each
+open side. Disjoint paths between the two terminal sets would
+all meet $X$. We recall the one-bag argument for existence,
+following the fatness method of
+\href{https://www.math.uni-hamburg.de/home/diestel/papers/LeanTDs.pdf}
+{Bellenbaum and Diestel} for lean tree decompositions.
+
+\begin{lemma}\label{lem:layout-linked}
+Some optimal decomposition satisfies \eqref{eq:layout-linked}
+at every bag and every separation.
+\end{lemma}
+\begin{proof}
+Among optimal finite trees minimize lexicographically the numbers
+of bags of successive sizes, largest first. Suppose $W$ fails
+the test. Put $C=W\cap X$, $c=|C|$, and take equally large sets
+$A\subseteq W\cap L$, $B\subseteq W\cap R$ of size
+$s=|X|-c+1$. In $G-C$ choose a minimum vertex cut $Y$ between
+$A,B$, allowing terminal deletion. Its size $r$ is less than $s$.
+By the vertex form of Menger's theorem (unit capacities on split
+vertices, including terminals) take $r$ disjoint paths from $A$
+to $B$, each using exactly one distinct member of $Y$. Separate
+the graph along $C\cup Y$, assigning components on the two open
+sides according to their surviving terminals, arbitrarily when
+there are none.
+
+Root at $W$. Make two copies of the tree, restricting bags to
+the respective closed sides. In both extend each separator
+name's occurrence subtree to the root by the shortest tree path.
+Join the roots. This covers every edge and connects every name.
+At an old bag $Z$ write $a,b$ for its open-side sizes, $u$ for
+its separator size and $h$ for the number of added names.
+All additions come from $Y$ since $C$ already occurs at the root.
+For each addition the original subtree lies below $Z$. Each half
+of its disjoint path has connected occurrence union reaching
+the root, so meets $Z$. The added name itself is absent there.
+This gives distinct witnesses in the two open sides, also distinct
+between paths. Thus $h\le\min(a,b)$ and $u+h\le c+r$.
+
+Both copy sizes $a+u+h,b+u+h$ are at most $|Z|$. If one equals
+$|Z|$, the other is $u+2h\le c+2r<|W|$. At the root both
+shrink, since each open side has at least $s-(u-c)>c+r-u=h$
+names there. Take the largest original size at least $|W|$
+at which both copies of some bag shrink. All larger sizes have
+unchanged counts and this size has a strictly smaller count.
+This contradicts the choice of tree.
+\end{proof}
+
+If $D$ is one side of any layout cut and $X$ covers its crossing
+edges, apply \eqref{eq:layout-linked} off $X$. In particular
+\[
+           \min(|W\cap D|,|W\setminus D|)\le |X|\le t .
+\]
+Only this weaker test is needed for the next argument. If
+$|W|>3t$, descend from the root maintaining at most $t$ members
+outside the current region. At least one child contains more
+than $t$ members, so that child also has at most $t$ outside.
+We end at a leaf. For the block list $\mathcal L$ it therefore suffices to
+use the hereditary family defined by
+\begin{equation}\label{eq:layout-near}
+    |S|\le 3t\quad\text{or}\quad
+    |S\setminus D|\le t\ \text{for some }D\in\mathcal L .
+\end{equation}
+For a supplied layout the search can just use every subset of
+size at most $3t$ and, for each block, every union of at most $k$
+names in it with at most $t$ arbitrary names. This gives
+\[
+   q\le (n+1)^{3t}+|\mathcal L|(p+1)^k(n+1)^t .
+\]
+At each prefix restrict the precomputed lists to subsets of
+that prefix. The row cutoff still applies. Alternatively, directly list the allowed
+bags with $k+1$ in place of $k$ and take all their subsets.
+
+\paragraph{Counting with a restriction.}
+For any prescribed region $D$ add a counter to
+Lemma~\ref{lem:patch-count} for forgotten separator names off $D$.
+Charge only at forget and add at joins. The extra factor in states
+is at most $k+1$. At the root the two counts specify exactly
+which ranks to unroll. Count sizes through $3t$ once and larger
+sizes with at most $t$ outsiders separately per block. The latter
+families are disjoint, since two disjoint blocks could not both
+contain all but $t$ names. On each prefix we thus obtain the sum
+of the old positive weights over exactly the desired cuts.
+This also certifies a list after checking membership, minimality,
+size and distinctness. Filtering an unrestricted enumeration
+afterwards could pay much more.
+
+Let $Q$ now denote the maximum number of qualifying minimal
+separators of size at most $k$ on a prefix. Using a separate
+ordinary guide for the count, \eqref{eq:patch-adaptive} holds
+with this smaller $Q$, including on rejection. This permits
+comparing polynomially many layouts and insertion orders by
+their weighted totals. A supplied layout can be checked in
+polynomial time by matching the bipartite crossing graphs.
+For instance, in ten paths of eight edges between two common
+ends take each open path as one block and each end separately.
+The two ends cover every crossing. At budget ten, the final
+count drops from $564\,951\,128$ to $630$. The difference is
+exactly twice the $7^{10}$ ways of taking one internal vertex
+per path. Section~\ref{sec:layout-examples} gives a limit even
+for filtering by every separation.
+
+\subsection{Constructing the guide without the layout}\label{sec:layout-guide}
+
+For a set $X$, its torso is $G[X]$ with each neighbourhood of
+a component of $G-X$ made a clique. A sufficient condition for
+a layout with parameters $t,p$ is a torso with bag size at most
+$t$ and all outside components of size at most $p$. Indeed,
+hang each component as a block at a bag containing its contacts.
+Hang each torso vertex as a singleton at a bag containing it.
+Resolve high degrees by copying bags. Keep the tree joining the
+labelled leaves, rooting and suppressing redundant nodes as
+needed. At any cut through the old tree the bag at an endpoint
+covers all crossing edges, by connectedness of occurrences.
+The same holds for the attaching edges. Empty torsos can use one
+empty bag. This is related to $\mathcal H$-treewidth for the
+class of graphs with component size at most $p$. For approximation
+by deletion see \href{https://arxiv.org/abs/2306.17065}{Jansen,
+de Kroon and W{\l}odarczyk}. We give the particular search and
+its dependence on both parameters, starting even from the layout
+condition alone.
+
+\begin{lemma}\label{lem:layout-guide}
+Given $t,p$ one can find a rooted guide with ordinary bags of
+size at most $5t+1$ and additional leaves having at most $p$
+private vertices each, or certify that no such layout of
+parameters $t,p$ exists. The root is ordinary. The time is
+$(p+2)^{O(t+1)}(n+1)^{O(1)}$.
+\end{lemma}
+\begin{proof}
+The layout promise passes to induced subgraphs by restriction.
+On a current vertex set $U$ require the root to contain a
+prescribed boundary $B$ of size at most $4t$, initially empty.
+Use just one bag if $|U|\le4t+1$. Otherwise pad $B$ to $4t+1$
+marks $W$. Seek a set $S$ of at most $t$ vertices by two tests.
+\begin{enumerate}
+\item Try all colourings of $W$ into deleted names and two
+sides with at most $3t$ marks each. Remove the deleted marks,
+debiting their number. Seek a vertex cut between the remaining
+colour classes avoiding their members, within the remaining
+budget. Use the usual split-vertex flow with capacity $t+1$ on
+protected names and graph arcs. On success use the union of the
+deletions and this cut as $S$.
+\item Otherwise guess $2t+1$ marks $Y$ and protect them.
+Seek $S$ disjoint from $Y$ such that every remaining component
+meeting $Y$ has size at most $p$. If a component violates this,
+grow a connected set of size $p+1$ starting at a mark of $Y$
+in it. Any solution must delete some unprotected member of that
+set. Branch on those choices, decreasing the budget. Stop on
+success, exhausted choices or exhausted budget, testing success
+even at budget zero.
+\end{enumerate}
+To see sufficiency, assign marks to their leaves in a witnessing
+layout. Choose a centroid, so each incident branch has at most
+$2t$ marks. One exists by moving into a branch containing more
+than half while possible. At an internal centroid some branch
+has at least $t+1$ marks, since there are at most three branches.
+That edge thus has at most $3t$ marks on either side. A crossing
+cover gives the first test, assigning any deleted marks their own
+colour. At a leaf centroid take the crossing cover of its edge,
+or the empty set for a single leaf. The opposite side has at
+most $2t$ marks. If the leaf side retains at most $3t$ marks
+after deletion, the first test again works. Otherwise choose
+$Y$ among its surviving marks. Their components stay in the
+leaf block, so the second test works, including when $t=0$.
+
+Make $W\cup S$ the current bag. For every component $D$ of
+$G[U]-S$ use a child on $D\cup S$. In the second test a component
+meeting $Y$ gets this entire set as a leaf. Its private part has
+size at most $p$. In all other cases $D$ contains at most $3t$
+marks, since in the second test the marks outside $Y$ number
+only $2t$. Recur with boundary $(D\cap W)\cup S$.
+This covers every edge and keeps the occurrences of old names
+connected through the current bag. The recursive interiors are
+disjoint subsets of $U\setminus B$ and miss a fresh mark.
+Thus at most $n$ nonterminal calls are needed, each with at most
+$n$ children. The colouring and subset guesses cost $2^{O(t+1)}$
+and the deletion tree has at most $(t+1)(p+1)^t$ nodes per
+guess. This proves the claim.
+\end{proof}
+
+Success supplies a usable guide even if the original promise
+fails. In particular the ordinary bags cover a torso of bag
+size at most $5t+1$. Each remaining component is confined to
+one private leaf and has its contacts in the parent bag. Thus
+we can recover a layout with $5t+1$ in place of $t$ for the
+selective method. A failure says nothing by itself about the
+width budget.
+
+\subsection{Testing a leaf against a prescribed profile}\label{sec:layout-leaf}
+
+Consider one additional leaf. Let $A$ be its intersection with
+the parent, $P$ its private set, $a=|A|$, $m=|P|$, and $H$ the
+graph induced on $A\cup P$. We want the table for this graph
+with boundary $A$. Processing the leaf one vertex at a time and
+keeping all names on the boundary could cost a cubic exponent in
+$m$. We give two direct tests.
+
+Generate the shapes on $A$ by the introduction rules of
+Section~\ref{sec:profile-steps} on $H[A]$ alone. The two invariants
+there give precisely the needed shapes. Indeed restriction to $A$
+keeps the retained tree, and the load words on the restriction
+are all zero after shortening. Alternatively enumerate ordered
+trees of groups directly, testing the boundary masks, connected
+occurrences, edge coverage, pruning and the highest occurrences.
+For each shape propose all typical load words within capacity,
+using just a singleton at each terminal group. They can be
+generated from a minimum and the two subsets in the proof of
+Lemma~\ref{lem:profile-loads}, checking the reconstructed words.
+We ask whether a real candidate lies below the proposed target
+on this shape.
+
+Expand each nonterminal load entry into any positive number of
+copies. Call the resulting tree of positions $T$. The mask is
+fixed at each position, and its load is an \emph{upper} bound on
+the number of private names placed there. Permit arbitrary
+branches hanging off $T$, subject to width $k$ and with no new
+highest boundary occurrences. This formulation is equivalent to
+the comparison question. In one direction expand the actual and
+proposed words to their common alignment and copy actual bags
+accordingly. In the other, the copies witness comparison after
+each repeated target entry is identified. In particular even
+when an intermediate load is constant, different copies may
+need different bags. A terminal retained node is already a
+single position in the comparison and needs no copies.
+
+\paragraph{A test exponential in $m$.}
+Guess which private names meet $T$. Let $Z$ consist of these
+names and $A$. For every component $C$ of $H-Z$, set $S=N_H(C)$.
+Require a width-$k$ decomposition of $H[C\cup S]$ with $S$
+completed to a clique, and require the same clique in the graph
+on $Z$ to be covered on $T$. Indeed all of $C$ must occupy a
+single hidden branch. Every contact occurs at its attachment by
+connectedness. Conversely the clique on $T$ supplies an attachment
+point by subtree intersection, and the completed piece has a bag
+containing $S$. Attach there, choosing any bags for $S=\varnothing$.
+Edges with both ends on the retained tree are covered there even
+if first witnessed in a hidden branch.
+
+For the piece test one may use the table of
+Section~\ref{sec:detour} with all subsets of size at most $K$
+on the piece. With a graph of size $u$ there are at most
+$\min(2^u,(u+1)^K)$ such subsets. They can be generated within
+polynomial overhead in this count and $u+1$. Every allowed
+decomposition is covered, so the test gives witnesses and
+decides rejections at the same cost.
+
+For a fixed expansion, store the bag $M$ at a node and the set
+$F$ occurring anywhere in its rooted subtree. Require the
+prescribed mask and load bound everywhere, and $F=Z$ at the root. With child data $(M_i,F_i)$ set
+$F=M\cup\bigcup_i F_i$. Require
+\[
+ M\cap F_i\subseteq M_i,\qquad F_1\cap F_2\subseteq M
+       \quad\text{when both children exist}.
+\]
+For each child forbid required edges from $F_i\setminus M$ to
+$Z\setminus F_i$. The inclusions give connected occurrences by
+induction. The edge test is necessary since its two sets occur
+exclusively on opposite sides of the tree edge. It suffices
+because disjoint connected occurrence sets have a separating
+tree edge. With three statuses per name the table has at most
+$3^{m+a}$ entries per position. This gives $2^{O(m+a)}$ cost
+up to polynomial factors, including the guesses and piece tests.
+
+\paragraph{A test using bags of size at most $K$.}
+We next avoid guessing a subset of the whole private set.
+At every position $i$ of $T$ try each actual bag $M_i$ with
+the prescribed mask and allowed load. For each component of
+$H-M_i$ use the following rule.
+\begin{itemize}
+\item If it contains boundary names, their retained occurrences
+must all lie in the same direction from $i$, that is, in one
+component of $T-i$. Otherwise reject this choice. Give every
+vertex of the component an arrow to the neighbour in that
+direction.
+\item If there are no boundary names, mark the whole component
+\emph{neutral} at $i$. Test the piece on this component and its
+neighbourhood with that neighbourhood completed to a clique,
+as above.
+\end{itemize}
+Members of $M_i$ are marked \emph{real}. For each name call both
+real and neutral marks occupied. The word neutral permits the
+same hidden component to have several possible attachment
+positions. Impose the following two checks on each tree edge $ij$.
+\begin{enumerate}
+\item For each name, either both ends are occupied with the same
+mark, or exactly one end directs that name across the edge.
+\item No graph edge has one endpoint directed from $i$ to $j$
+and the other from $j$ to $i$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:layout-arrow}
+These local checks decide the comparison question on the given
+expansion. A successful assignment gives a real witness.
+\end{lemma}
+\begin{proof}
+First take a realizing decomposition, minimizing the total
+number of private occurrences on $T$ for this fixed expansion.
+A component of $H-M_i$ carrying boundary names lies on just
+one side of $i$ in the whole decomposition. Its occurrence union
+is connected, misses $i$ and reaches the retained occurrences of
+those names. This forces the indicated direction. A component
+without boundary names has no retained occurrence anywhere.
+Otherwise remove all its vertices from the bags and attach at
+$i$ a fresh copy of the old decomposition restricted to the
+component and its neighbours, joining at the copy of $i$.
+Those neighbours are in $M_i$, so the filled piece test passes.
+No boundary occurrence is needed higher than before. We have
+strictly decreased the minimized number.
+
+Thus names meeting $T$ have the real mark on their occurrence
+subtree and point towards it everywhere else. Each component
+$C$ wholly off $T$, taken after deleting all names meeting $T$,
+has its neighbours together at an attachment. Each of its
+vertices is neutral exactly on the nonempty connected intersection
+of the occurrence subtrees of those neighbours, taking all of
+$T$ for no neighbours. Indeed containing all neighbours isolates
+$C$ after bag deletion. Conversely a neutral component cannot
+include any neighbour that meets $T$, by minimality. Elsewhere
+the arrows point towards this intersection since they point
+towards the actual attachment. This proves the first check.
+Oppositely directed names occur on disjoint sides of the tree
+edge in the realizing decomposition, proving the second.
+
+Conversely fix one name. There is an occupied node since
+following arrows on a finite tree must stop or traverse an
+edge in both directions. The latter is forbidden. On a path
+from an occupied node, the first unoccupied node points back,
+and the first check forces all subsequent nodes to point back
+as well. Hence occupied nodes are connected, have a uniform
+mark and attract all arrows. Every boundary name has real
+occurrences. Two adjacent real names must meet, for an edge
+between disjoint occurrence subtrees would violate the second
+check.
+
+At a neutral position the entire neutral component consists
+of names which are never real. Conversely every connected
+component of the never-real names containing such a vertex
+lies in that same component of $H-M_i$. Thus these components
+coincide. For each one attach its successful filled piece just
+once at a neutral position. Its contacts are real there. All
+edges are covered, occurrences are connected and the retained
+boundary masks are unchanged. This realizes the target.
+\end{proof}
+
+\paragraph{Computing with unknown repetitions.}
+For the direction test, the boundary names off the mask have
+known directions. The sets below the child groups and above
+the current group follow from the masks in the shape. On an
+extra unary copy all the downward directions merge into one.
+Thus the bag determines all marks and arrows once we know
+whether the position carries the children or just continues
+the path. Send to the parent the real set, the neutral set and
+the names pointing up. The parent knows the set pointing down
+each child edge, so the checks need only these messages. At
+the root there can be no upward arrow. There are at most
+$(m+1)^K$ choices of private part of a bag, including the empty
+one, using padded lists. The pieces to test have at most $m+K$
+vertices, since their neighbourhoods fit in a bag. Their costs
+are bounded by $(m+K+1)^{O(K)}$ by the subset table. One can
+also bound that cost by $2^{O(K)}(m+2)^{O(K)}$, using the
+powerset bound when $m<K$.
+
+For either test work upwards. At the last entry of a group try
+the child tables. For each preceding entry start with one unary
+step above the table just obtained. At each nonterminal entry
+(including the last of a nonterminal group) close the resulting
+set of states under further unary steps with this same mask
+and load. Retain a first derivation for each state and stop
+when none is added. This gives exactly the positive repetitions
+by induction on their number. Only the last copy carries the
+original children. A terminal group instead has just one copy.
+The time per entry is polynomial in the number of states, the
+piece-test time and the graph size, since there are at most two
+children. The first derivations also bound expansion length by
+one plus the state count per entry. Subtrees rooted in distinct
+child groups use disjoint parts of the target. Backtracking
+does not unfold an exponentially branching derivation at each
+unary step.
+
+\begin{proof}[Proof of Theorem~\ref{thm:layout}]
+For a trial $t,p$ use Lemma~\ref{lem:layout-guide}. On a successful
+guide process its ordinary bags by Section~\ref{sec:profiles}.
+At an additional leaf supply the table just proved on its
+intersection with its parent. Introduce any missing parent names
+as usual. Each retained target has a real witness below it.
+Conversely the shortened words of any binary realizing candidate
+are among the proposed targets and compare both ways with the
+original words. Thus the two profile invariants are preserved.
+For witnesses use the blocks of copies supplied by the leaf test,
+one block per target entry. The same expansion and detached
+branch rules of Section~\ref{sec:profile-realize} apply. The sum
+of the sizes of the initial leaf witnesses replaces the initial
+bag count in that argument. Subsequent duplication and alignment
+still add only polynomially many bags to this sum along a
+derivation. In particular the construction cost is polynomial
+in the table cost.
+
+For $t>K$ use Theorem~\ref{thm:profiles} directly, so assume
+$t\le K$. There are $O((t+1)^2)$ groups on any boundary. Each
+mask and typical word costs $O(K)$ bits. The product scans,
+markings, fresh paths and joins of Section~\ref{sec:profile-steps}
+therefore cost $2^{O(K(t+1)^2)}$ times a polynomial in $n+1$,
+including enumeration of targets. The two leaf tests contribute
+respectively $2^{O(p+t+1)}$ and $(p+2)^{O(K)}$ per target up
+to polynomial factors. The guide search fits either bound after
+including the group cost. For the first use
+$t\log(p+2)=O(p+(t+1)^2)$, by splitting at $p+2=(t+1)^2$
+or using $\log x=O(\sqrt{x})$.
+
+Interleave both tests as separate algorithms for all
+$0\le t\le n+1$, $1\le p\le n+1$. Bounds outside this range
+give no improvement. Discard failed guide searches. Every
+completed exact table, including one on a guide obtained outside
+the promise, decides correctly. A single block suffices for
+eventual completion. We may include the unrestricted quadratic
+algorithm of Section~\ref{sec:clock} in the same race.
+There are only polynomially many simulations. Equivalently,
+double a step allowance, rerunning from the start and accepting
+the first completed decision with its witness on success. The
+geometric sum is within a constant factor of the first adequate
+allowance per simulation. This scheme uses no clock depending
+on unknown structural data. All operations and outputs are on
+finite lists. For the transfer of Section~\ref{sec:clock}, truncate the
+budget at $n$ as before. On a fixed tape machine even the
+single-block search finishes by $2^{c(n+2)^3}$ steps for
+some fixed integer $c$, including output. In the abstract model
+use an outer fold of $c(n+2)^3+1$ rounds starting at allowance
+one. In an active round simulate from the start for this allowance
+by the strict inner fold of Section~\ref{sec:clock}. Double only
+after an incomplete round. Freeze both allowance and result on
+completion, supplying zero steps to the inner fold thereafter.
+Even copying the frozen state costs only a polynomial in the
+largest allowance used plus $n+1$. The first sufficient power
+of two is less than twice the required positive step count.
+This establishes the same time form in the cost models.
+
+Try the budgets up to the first success. The same layout works
+for every budget, so all earlier failures fit the bound at $w$.
+Apply Theorem~\ref{thm:profile-tape} to the successful family for
+the two outputs. This accounts for the extra exponent and proves
+the claimed time, freezing the budget search after success as in
+Section~\ref{sec:patch}.
+\end{proof}
+
+\subsection{Examples and limits}\label{sec:layout-examples}
+
+The two parallel-arm examples of Sections~\ref{sec:detour}
+and~\ref{sec:patch} satisfy the sharper bound here. Keep the
+strip vertices as a torso, putting the rest of the attached
+biclique in one block of size at most $2k$. The strip guide
+with bags of size at most nine already covers the identified
+layer, including its completion. Thus $t$ is bounded even
+when the arm lengths are exponential in $k$. This argument
+does not enumerate the final separators.
+
+\begin{lemma}\label{lem:layout-limit}
+Even listing just the well-linked small minimal separators can
+cost more than the sharper bound on graphs covered by
+Theorem~\ref{thm:layout} in its sharper regime. On unrestricted
+graphs there can be $2^{\Omega(k^2)}$ such separators for
+$n=2^{O(k)}$ even with no split at a clique plus one vertex.
+Both assertions hold for height-two cover graphs.
+\end{lemma}
+\begin{proof}
+Take $k\ge12$, $2\le r\le k/6$, and two disjoint copies of
+$K_{k,k^2}$. Choose $r$ disjoint triples of terminals on the
+smaller side of each copy. Join corresponding triples by arms
+of length $\ell\ge3$, with independent internal triples and
+complete adjacency between consecutive triples. Align the
+bipartitions and orient from one class to the other. Deleting
+a clique and at most one other vertex leaves each triple
+populated and both bicliques connected. Minimum degree is at
+least six. The bicliques force width at least $k$. For the
+upper bound use a central bag of the $6r$ terminals. Attach
+the ordinary biclique bags on each side, with all $k$ small-side
+vertices and one opposite vertex. On each arm keep its left
+terminal triple with consecutive layers, starting at the centre
+with the last two layers and proceeding backwards. The largest
+arm bag has size at most nine. Thus the width is $k$.
+Using both bicliques minus their terminals as private blocks
+gives a torso of bag size at most $6r$, since both terminal
+cliques fit at the centre.
+
+Choose one internal triple independently per arm. Deleting
+their union separates two full sides. The $3r$ chosen vertices
+have disjoint routes to distinct left terminals by following
+their own positions in the successive triples. For any two
+equal-sized subsets take singleton paths on their intersection.
+Match the remaining ends arbitrarily, use their disjoint routes
+and connect the terminal pairs through distinct vertices on the
+opposite side of the left biclique. This is well-linkedness.
+There are $(\ell-1)^r$ choices.
+
+For the first assertion let $r=\lfloor\sqrt{\log_2 k}\rfloor$
+and $\ell=(k+2)^k$ for sufficiently large $k$. Here
+$\log n=O(k\log k)$, $t\le6r$ and $p\le k+k^2$. The output
+exponent exceeds $k\log k$ by an unbounded factor. For the
+second take $r=\lfloor k/6\rfloor$ and $\ell=2^k$.
+In this second regime even the layout parameter cannot always
+be made small by regrouping the names. If $p$ is polynomial
+in $k$, choose successive internal triples avoiding all blocks
+met by earlier choices. At most $3rp$ positions per arm are
+excluded. Every block then contains at most three members
+of the selected set. If $t<r$ this contradicts
+\eqref{eq:layout-near}. This is a limit on the stated
+sufficient conditions, without a lower bound on width decision.
+\end{proof}
+
+\subsection{Verification scope}
+
+These are written arguments. The uncompiled \lean{Detour.Select}
+drafts use the existence of a compatible decomposition. They
+address hereditary coverage, the descent in a binary layout,
+explicit lists and weighted certification against a filtered
+wide search. The \lean{Corridor} recovery draft still assumes
+linked bags at the optimum and a correct independent reviewer.
+The \lean{Profile.Arrow} draft treats the local direction laws
+given distance properties of a tree. The fatness argument,
+guide construction, fast count, complete leaf algorithms and
+end-to-end time bounds have no Lean verification here.
+
+In finite tests the hereditary search matched both minima and
+the tie tag on $5\,232$ shuffled orders through six names.
+The guide search passed all $8\,602$ instances satisfying an
+independently tested torso promise. A direct comparison on
+$2\,863$ layouts included 81 cases outside that torso promise.
+In the examples of Lemma~\ref{lem:layout-limit} the replay
+checked $672$ prescribed cuts, with disjoint path witnesses for
+$18\,480$ pairs of terminal subsets on the smaller examples.
+The two leaf tests agreed
+on $91\,438$ proposed targets. At a final join of two leaves,
+$8\,480$ budget tests agreed with elimination on $2\,144$
+graphs. In $132$ rejections both leaves were individually
+feasible. The larger joins rooted the candidate at a prescribed
+boundary name, which is safe for that final join. These
+comparisons do not verify arbitrary guide compositions.
+
 \section{Scope of verification and open problems}\label{sec:open}
 
 The following distinctions matter when applying the results.
@@ -15349,6 +15982,10 @@ Theorem~\ref{thm:patch} gives the same sharper bound with a
 polynomial local cycle load and boundedly many exceptions.
 Section~\ref{sec:patch-examples} also gives examples where the
 contact test suffices beyond both cycle bounds.
+Theorem~\ref{thm:layout} allows large blocks with small cuts
+between them. Even well-linked separators can be too numerous
+on these inputs, so the algorithm can instead test directions
+on a prescribed tree of positions.
 The unrestricted sharper bound and formalization of the entire
 decision procedure and its cost remain open here.
 
