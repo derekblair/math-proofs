@@ -32,7 +32,7 @@ theorem load_spec (h : Image k (lengths n e p b r L B) f d)
       Window k (k+ws.sum) d v.2.1 ∧
       v.2.2 = price A n p P.k b (P.code.length+1) := by
   have hs : StoredSource.capacity n p L ≤ (f (source n e p b r L B)).size :=
-    (h.size _).ge
+    (h.size (source n e p b r L B)).ge
   obtain ⟨_,hi,hw,hc⟩ := absolute_spec (hd.trans_lt (lt_two_pow _)) (load e b r B q P hl hk) h
   rw [load_run (bits d.size) e b r B q P hl hk hp f hs] at hi hc
   dsimp only

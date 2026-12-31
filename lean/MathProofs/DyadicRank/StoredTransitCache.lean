@@ -28,7 +28,8 @@ structure Cache (P : Program m p) where
 def capture {d : Bank} (s : State (J+1)) (he : s = prepare J P d)
     (hl : P.code.length ≤ J) (hk : P.k+1 ≤ J) (hd : capacity m p J ≤ d.size) :
     Cache P := by
-  obtain ⟨_,hs,hc,_⟩ := prepare_spec P hl hk hd
+  have hc := (prepare_spec P hl hk hd).2.2.1
+  have hs := (prepare_spec P hl hk hd).2.1
   refine ⟨s.bank,bits (capacity m p J),s.pos.val,by rw [he,hc],?_,?_⟩
   · rw [he,hc]
     exact (StoredSource.fits P hl hk).1.trans_lt (lt_two_pow _)

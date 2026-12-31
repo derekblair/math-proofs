@@ -37,8 +37,7 @@ theorem good_field {z : ℤ} (hz : |z| ≤ (M : ℤ)) : (good M (field (bits M) 
   apply (good_spec M _).1.mpr
   simp only [field,split_concat,narrow_ok _ _ (h.trans_lt (lt_two_pow M))]
   refine ⟨h,fun he => ?_⟩
-  simp only [sign,if_neg (show ¬ z < 0 by omega)]
-  <;> rfl
+  rw [sign,if_neg (show ¬ z < 0 by omega)] <;> rfl
 
 def recover (M : ℕ) (x : Word (bits M+1)) : ℤ :=
   let t := splitWord (bits M) 1 x
