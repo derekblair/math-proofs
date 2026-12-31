@@ -1,5 +1,7 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
+**PARTIAL · [Tranche 110 on nibbles](#tranche-110-on-nibbles).** Sections 590–596 of the [599-page paper](preprints/dyadic-rank/paper.pdf) split the passage from word steps to bit steps into twelve source modules with 56 theorem statements and add two finite checks; 15 reruns reproduced their digests. A fresh serial build of the family under the lane's 12 GiB limit was in progress at this commit: 309 modules compiled and none failed; the rest, including the twelve additions, are **UNVERIFIED** until it completes. The bit bound for the original host remains a written result and the physical integration of the doubled compiler remains open.
+
 **PARTIAL · [Tranche 109 on nibbles](#tranche-109-on-nibbles).** Sections 574–589 of the [593-page paper](preprints/dyadic-rank/paper.pdf) add sizing, projection operands, physical signed recovery and a written bit bound for two-edge paths on the original host. [Six new checks and nine reruns](#tranche-109-checks) passed. On seven graphs the joined computation matched all 3,491 modular adjoints and 163 signed pins. The 34 new Lean modules are **UNVERIFIED**. The [last kernel replay](#tranche-105-on-bakkie) predates tranches 106–109. Full verification of the bit bound and physical integration of the doubled compiler remain open.
 
 **PARTIAL · [Tranche 108 on nibbles](#tranche-108-on-nibbles).** Sections 559–573 of the [577-page paper](preprints/dyadic-rank/paper.pdf) cover compact input, rank-48 mixture tokens, scratch sizing, cached relocation and absolute playback. [Five new checks and nine reruns](#tranche-108-checks) passed. The full replay compared 14,927,886 moved instructions. A smaller joined test recovered all 25 signed pins over 18 primes. The 47 new Lean modules are **UNVERIFIED**. The [last completed kernel replay](#tranche-105-on-bakkie) predates tranches 106–108. Unrestricted bit time remains open.
@@ -2261,6 +2263,35 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 **Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
 
+## Tranche 110 on nibbles
+
+**PARTIAL · fresh serial build in progress.** Started on 2026-12-30 at clean fetched draft head `d31355fb90b2`; both incoming build checks were queued. The [proof map](lean/docs/dyadic-rank.md) links all twelve additions and the [two new finite checks with 15 reruns](#tranche-110-checks). The additions split the passage from word steps to bit steps of Section 586 into separate targets. They do not formalize the refinement itself.
+
+### Word steps and bit steps for the original host
+
+**Bits per operation.** [StoredBitWords](lean/MathProofs/DyadicRank/StoredBitWords.lean) charges the four word routines of Section 14 on a machine with address width $A$, word width $W$ and residue width $b$. One transfer is $1+A$ bits; one adder column on a residue of width $w$ is a visit of $5(1+A)+(w+1)$ bits; shifts and selections cost at most $7w(w+1)$ transfers and the selection after an addition $2(w+1)$. The targets `add_columns`, `mul_columns`, `div_columns` and `inv_columns` identify the second components of `Bits.plus`, `Bits.times`, `Bits.divide` and `Bits.reciprocal` with $2(w+1)$, $4w(w+1)$, $w(w+1)$ and $2b\cdot4b(b+1)$ columns. For $w\le W\le\lambda^2$, $A\le\lambda$, $1\le\lambda$ and $b\le\lambda$: `add_le` $56\lambda^4$, `mul_le` $124\lambda^6$, `div_le` $52\lambda^6$, `inverse_le` $276\lambda^7$, and `step_le` in [StoredBitTotal](lean/MathProofs/DyadicRank/StoredBitTotal.lean) sums four of them to $600\lambda^7$. `mul_pow` and `total_le` multiply a step bound $c_1Q\lambda^{p+3}$ by a bit bound $c_2\lambda^7$. This is the explicit-constant form of the $O_p(\lambda^7)$ per step of Section 586.
+
+**Word steps.** [reverseAccesses_eq](lean/MathProofs/DyadicRank/StoredBitRecords.lean) gives $1+9a+2m$ accesses for the reverse sweep over $a$ records with $m$ products. [StoredBitBatches](lean/MathProofs/DyadicRank/StoredBitBatches.lean) proves $a^3\le(2r)^2a$ for $a\le2r$, $\sum a^3\le(2r)^2n$ over a level with $\sum a\le n$, $\sum am\le2r\sum m$, the account $a+2m+a^2+3a+a(a+1)=2m+2a^2+4a$, and $\sum(1+am+a^3)\le n+2re+(2r)^2n$ per merge level. [StoredBitLevels](lean/MathProofs/DyadicRank/StoredBitLevels.lean) adds $\sum a^2\le2r\sum a$, the word bound $2e+(4r+4)n$ per pair of depths, and the products $L_1L_2$ over a grid of depths; `words_square` is the Section 582 account $H^2[2e+(4r+4)n]$. The disjoint shores are hypotheses. [StoredBitKeys](lean/MathProofs/DyadicRank/StoredBitKeys.lean) places both key formats below $n^2$ and recovers $j$ and $i$ from $ja+i$. [StoredBitSort](lean/MathProofs/DyadicRank/StoredBitSort.lean) gives at most $\beta(m)$ merge passes and $2m\beta(m)$ moves. [StoredBitFrames](lean/MathProofs/DyadicRank/StoredBitFrames.lean) gives at most $L$ live frames below an interval of size at most $2^L$. [StoredBitPrefix](lean/MathProofs/DyadicRank/StoredBitPrefix.lean) fits six disjoint blocks in $3n+2e+2\le2+3n+3e$ words.
+
+**The constant.** [StoredBitGrid](lean/MathProofs/DyadicRank/StoredBitGrid.lean) proves $4^{14/5}\le64$ and `gridRate 0 ≤ 4·64·10002` (the exact value is 1,940,506). [StoredBitRate](lean/MathProofs/DyadicRank/StoredBitRate.lean) gives `rate p ≤ 30(p+1)+5121024`, `extraRate p h ≤ 79(p+1)(h+2)^2` and, for $p\ge1$, `heapRate p h ≤ 10^7(p+1)(h+2)^{p+2}`. [StoredBitReserve](lean/MathProofs/DyadicRank/StoredBitReserve.lean) combines the last with `StoredUniform.reserve_le`: the reserve is at most $2308+2(p+2)n+p!\,Q\cdot10^7(p+1)(h+2)^{p+2}$ for $Q=er+(n+1)\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$. This is the numerical comparison that Section 585 states in words.
+
+**Open.** The construction of a valid trace from the interleaved file, the refinement of every loop of Sections 581–585 to these counts, the choice of the widths $A$, $W$, $b$ from $n,e,M$ and $p$, and the sums over primes and partitions are not formalized.
+
+### Fresh serial build on nibbles
+
+The lane cgroup reports `memory.max = 12884901888`, `memory.high = 9663676416` and `memory.oom.group = 1`. The required `-M24576` exceeds that limit. The cap was kept as required and each invocation was left to the cgroup: a module above the limit would have been killed and marked UNVERIFIED. A watchdog watched the anonymous memory of the lane and would have killed the lane's own Lean process at 10.5 GB, below the group kill.
+
+Unlike tranches 106–109, the nine package checkouts at the manifest revisions with compiled libraries exist on nibbles at `~/projects/math/math-proofs/worktrees/math-verify-293/lean/.lake/packages` (Mathlib `56a00585`, Lean 4.35.0 `eb6cafb7`); they were read in place. [build_serial.py](preprints/dyadic-rank/build_serial.py) compiled the serial order below from a Git archive of the sources with `LEAN_NUM_THREADS=1` and `lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true`, one process at a time under the shared lock, resuming by Merkle trace. It waited whenever `MemAvailable` fell below 16 GiB; other lanes ran up to three concurrent Lean processes during the pass, and free disk stayed between 103 and 106 GB, below the recipe's 100 GiB gate, with a 95 GiB stop.
+
+At the time of this commit the first pass has compiled 309 modules of the 2,145-source order with 0 failures and 0 skips, in 2543 seconds of compiler time; the largest resident set so far is 5640484 kB (EightCorrection). The remaining modules, the twelve additions, the umbrella, the audit and the kernel replay are **UNVERIFIED** until the pass completes.
+
+### Verification boundary for tranche 110
+
+Lean and test sources at `fc8c44b90c3a2ebeac71bfe76f7379bb4bd4c351`. Family tree `093d1fa475f9f970cd96a02d733e3af6022224d1`. No axiom report or kernel replay has been produced on nibbles for this revision yet. All modules since [tranche 105](#tranche-105-on-bakkie) remain **UNVERIFIED** until the serial build, the audit and the replay complete; the record will be updated with their logs and hashes.
+
+**Paper.** Revision `10725c813e` adds Sections 590–596 and `fc8c44b90c` leaves the TeX unchanged. Two fresh offline Tectonic 0.17.0 renders at `SOURCE_DATE_EPOCH=1797292800` are byte-identical to the committed 599-page, 1,699,643-byte PDF, with no box warnings or missing characters; all 24 fonts are embedded. Pages 594–599 were rendered and inspected. `qpdf` is not installed on nibbles; `pdfinfo` and `pdffonts` were used. - [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `c12fbc20501afff7fd626c7e35e592438b6c4ab98bf26d0a7ce10bad7b333bbd`
+- [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `eddd64bd153891cdc0804bbf984c69a106f50f47a4aa674a332a2ca2a7a017f1`
+
 ## Tranche 109 on nibbles
 
 **PARTIAL · New Lean UNVERIFIED.** Started on 2026-12-30 at clean fetched draft head `ab4d010996f53a704d64080c56810265c2cfff1d`. Both incoming build checks were queued. The [proof map](lean/docs/dyadic-rank.md) links all 34 additions and [six new finite checks](#tranche-109-checks). The following distinguishes the written argument, the unbuilt source targets and the scope of the executable checks.
@@ -2869,6 +2900,49 @@ The other packets add distinct claims. In this table $\Delta$ is maximum degree 
 The explicit separation families, numerical matrix-multiplication coefficients and comparisons with other algorithms in these packets have no Lean validation here. No unrestricted speedup, timing result or end-to-end implementation follows from this verification.
 
 ## Independent checks
+
+### Tranche 110 checks
+
+Python 3.12.3 on nibbles with assertions enabled. Both new tests passed. The last fifteen scripts are unchanged from the incoming head and each reproduced its previously recorded stdout digest. Run from `preprints/dyadic-rank`.
+
+```bash
+set -e
+for part in bit_words bit_steps; do
+  python3 -B "check_cut_$part.py"
+done
+for part in bank_capacity bank_operands bank_finish uniform_pivot uniform_square uniform \\
+    bank_pipeline bank_acquire bank_translate bank_coeff bank_grid bank_layers \\
+    bank_choices bank_reserve bank_sink; do
+  python3 -B "check_cut_$part.py"
+done
+```
+
+| New check | Evidence and limits |
+|---|---|
+| [Bit model](preprints/dyadic-rank/check_cut_bit_words.py) | Widths one to seven, primes from three to below $2^7$, address widths one to three. 12,663 additions, 12,663 multiplications, 71,971 divisions and 1,329 inverses by powering agreed with modular arithmetic; 11,511,152 columns equal the formulas of `StoredBitWords`. Every measured access count is at most the charged cost, with a largest ratio of one. At 168 triples with $w\le\lambda^2$ the charged costs obey the four bounds and the step sum. The integer fifth root of $(4\cdot10002)^5\,2^{28}$ is 1,940,506. The model prices the stated operations only. |
+| [Word steps](preprints/dyadic-rank/check_cut_bit_steps.py) | The joined computation of Section 589 with three instrumented parts on the same seven graphs and 112 primes. 38,887 merge sorts took exactly $\lceil\log_2m\rceil$ passes (31,190 passes, 319,520 moves). 38,880 batches at 12,150 directed cuts kept keys below $n^2$, used at most $2m+2a^2+4a$ words and offered at most $2r$ candidates. Replaying each split tree matched every pool with its children's selections. At all 6,390 pairs of a tree depth and a merge depth the shores were disjoint, with candidates at most $n$, cubes at most $4r^2n$, hits at most $e$ and words at most $2e+(4r+4)n$. Every shore's split tree was at most $\lceil\log_2|X|\rceil$ deep. After each prime the heap used was at most the explicit reserve $2308+2S_0+p![Z+2hnH^pT(r)F]$ of Section 585, below the constant of Section 594. The first prefix layout was rejected for an overlapping null cell before the current one passed. Host arithmetic and control; particular traces only. |
+
+The two scripts take about 24 seconds and three minutes on nibbles. They use 64-bit heap cells, host arithmetic and control. They do not certify the asymptotic running time, and the Lean statements of Sections 590–595 are separate targets.
+
+| Script suffix after `check_cut_` | SHA-256 of script | SHA-256 of complete stdout |
+|---|---|---|
+| `bit_words` | `eb9c66f5ba945a472fa4a292ffc1e0158d1386d2d3790745816b2f5d85747d9a` | `5030a8d1cf0f13caada2791c3be19732ebf7b29719c53a09fad6b03e73408b14` |
+| `bit_steps` | `263b1646e2c205c6a259a1447f4aa77ce39de3f26417806fb525f5a74b572846` | `0339503b66d660dc829f045a3846cef907bd6c01749ba465c7134ff02d8c15b6` |
+| `bank_capacity` | `f8f43350ea3528cda5e4e95aceb4d7f94d4332c477012178e64b6b002f3fa55d` | `476463662b604b81d68e7a3c71862f13f7cadb2a815e72de6d68a358651c59d7` |
+| `bank_operands` | `552aa746690cda13d927e6efb2286a6003b8bb48cef04b395e1cb53255481675` | `1268cefbdd0c03a60fb548ebf74608055cfce3594ccccbe5f9ff70dda40618d1` |
+| `bank_finish` | `fbb4bb3cf42539b77c85687031c4678e38303bb14ea2d94d2d7eb03eec7a1a97` | `b906674f000cceb0f758bb97e43383c7ea632b6f85d300d3ab0192341b6e3d28` |
+| `uniform_pivot` | `dcd63a07d67f183c3287e787f4687637e4b07a502d253a70885d7200b40379cb` | `d8295da5fd5cdcd542c591afdba4a8867e2627239d2c15566bcc5263e6682aed` |
+| `uniform_square` | `d520143c31b6aefab287a73b6e3480081c71bea0afbb1dc6226ff589f613d6c6` | `ae141eec86127e129338bf414c962d4149d87d8e51bd369f9be6c01a593b1ece` |
+| `uniform` | `aadf5cd54d687f1cfaa78d444322290f98efc8f8a9a05553063dfe8d162167f6` | `419d5cbbd93b29130163942eba2e97cbc1579c1dc3cabdcb8d8f0e5e67af9132` |
+| `bank_pipeline` | `abdf25e1b45f7631f77a1bbba9efadb0140d7bb13883526f81d70a98b56ac458` | `70c1e179363ee1dc5f1c8646a7b26d1fd46a77403f5c650e02cff942259f9a38` |
+| `bank_acquire` | `3df2994cdaea44d183190f7892bcea4664745704074cb3b7ab2b3e5fc2b51314` | `035ebd9e0ffed9269b4a498240c80031e3607e0f68fe923d2c8c7b244ebd9513` |
+| `bank_translate` | `2e616cdcbfbf3f925c702e1740725064d8413ca5619b6af6a440a571a8ddb1f6` | `ed604abc8a41cb8973def246c64fa15636ed40e1fd2f3a52cf24a07ed9d63b57` |
+| `bank_coeff` | `f69e0d6dc9733079ff6beac1f27857a93ae95b0cab72de46bb120241a2da9bcf` | `524fd3024ee6777051fc9396c136804a32291acc762025e8a71bbd89fe729f76` |
+| `bank_grid` | `5957132c1f9b8b0aa0276d09a5d6986bdc3f8110b4fd51c1f93cb9ae93d7c8da` | `f81fbc0c355da6506ca6261b1e337261934efc7a73448bc6020af9cb4ed06f25` |
+| `bank_layers` | `21d5bb3a49e9950a4bb30e4b6f02df6cdb2734c8704144f5e023cb10a4915d57` | `f0c9e967606b7ae9980915cca207dee3bb8afd34280f9e860ce6ae7d6eca7b2d` |
+| `bank_choices` | `286633e44694bc12537c727a7b97ab10cf3d19db7ca20676bb9f0682c5bd87d` | `5d1f7de71bd130f799c8868b1d6ed2fa1f7b439951b441592a3f409c4c23f051a` |
+| `bank_reserve` | `b93161269bed57f51880687062a18a36a11d5ab1bdd7fd3ee9583e148f24741c` | `661312cca94d9a46f78857e84d2ca600adfe30abc3fd7813e7528a70a394df6f` |
+| `bank_sink` | `9bb55b2abdfe94d99c4f783efed2f05037b7bf3618fdcb24dfdc81cff37c8e31` | `0f78bc19584c79c796614df19820be12e85be57ccf1ad5208d662ca1b9e8cce2` |
 
 ### Tranche 109 checks
 
