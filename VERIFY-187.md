@@ -737,10 +737,9 @@ or predicted positions earned additional coverage.
 ### Reproducing restart 35
 
 Use the [tranche 100 inputs](#reproducing-restart-34), including
-its probe-only `$inc34`, `$ordered90` and the arrays of historical
-logs. Let `prior` contain the arguments used with `--initial` and
-`--native` there through probe 45, including both option names.
-Run from the report directory with a fresh private `$work`.
+its `$prev`, `$ordered90`, the historical log arrays and the two
+probe paths. Set `t100` to that run's output directory. Run from
+the report directory with a fresh private `$work`.
 These are the full reproduction commands. To resume without
 repeating either native run, use the next paragraph instead.
 
@@ -748,6 +747,9 @@ repeating either native run, use the next paragraph instead.
 set -euo pipefail
 ulimit -c 0
 export TMPDIR="$work"
+inc34="$t100/inc34"
+prior=(--initial "${first[@]}" --native "${later[@]}" "$probe38" "$probe39"
+       "$prev"/probe{41,42,43}.log "$t100/probe45.log")
 for program in check_div_gap check_zero_restore; do
   cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o "$work/$program" "$program.c"
 done
@@ -783,6 +785,37 @@ optionally `--point` followed by the fresh suffix. This verifies the
 published prefix by digest. With the original point log available,
 use `--after-prefix` instead and concatenate the two logs in order
 for a full log check.
+
+### Tranche 101 focused checks
+
+All **160 distinct tests passed without skips**. The count includes
+76 phase and receipt tests, 29 queue and driver tests, 25 numerical
+tests, six live return tests, 11 zero-word tests, eight point tests
+and five reverse checks. The first phase run exposed a regression
+in the rejection of stale logs. The checkpoint reader now validates
+saved logs before reconstructing the order. Only a named pipe starts
+reconstruction before consuming the new log. The targeted regression
+test and all 76 tests in the rerun passed. The saved-log and pipe
+runs produced identical reports and restart bytes.
+
+The static audit and the source comparison repeated successfully.
+The time-bound check verified 94 size bindings and fields and 50
+polynomial differences across 11,316 nonzero coefficients. Shell
+syntax passed. All ten SHA-256 values in this tranche matched the
+files or accounting logs. The reverse check also matched the 60
+checkpoint values across the two stops.
+
+Repeat the [tranche 100 focused checks](#tranche-100-focused-checks)
+with the current sources. Use the [orbit library](#bounding-the-remaining-bits-by-curvature)
+and [updated native executable](#reproducing-restart-35) for the
+additional checks. The last command performs the static scan only.
+
+```bash
+export HASSE_RESTORE_EXE="$work/check_zero_restore"
+export HASSE_ORBIT_LIB="$work/orbits.so"
+python3 -B -m unittest -v test_point_move test_edge_curvature
+python3 -B check-machine.py
+```
 
 ### Tranche 101 manuscript
 
