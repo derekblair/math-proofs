@@ -61,24 +61,10 @@ roots=(
     URMPostorderGraphAdjacency
     URMPostorderGraphMachine
     URMPostorderTrialAction
-    URMPostorderGraphCount
-    URMPostorderGraphWidth
-    URMPostorderGraphHalve
-    URMPostorderGraphTape
-    URMPostorderGraphRelease
-    URMPostorderGraphClocks
-    URMPostorderGraphLaunch
     URMPostorderTrialBranches
-    URMPostorderGraphDictionary
     URMPostorderGraphSimple
-    URMPostorderGraphLabels
-    URMPostorderGraphSupport
-    URMPostorderGraphIndex
     URMPostorderGraphRun
-    URMPostorderGraphVacant
     URMPostorderGraphReslot
-    URMPostorderTrialSwitch
-    URMPostorderTrialCursor
     URMPostorderTrialClose
 )
 
@@ -142,24 +128,10 @@ import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
 import URMPostorderTrialAction
-import URMPostorderGraphCount
-import URMPostorderGraphWidth
-import URMPostorderGraphHalve
-import URMPostorderGraphTape
-import URMPostorderGraphRelease
-import URMPostorderGraphClocks
-import URMPostorderGraphLaunch
 import URMPostorderTrialBranches
-import URMPostorderGraphDictionary
 import URMPostorderGraphSimple
-import URMPostorderGraphLabels
-import URMPostorderGraphSupport
-import URMPostorderGraphIndex
 import URMPostorderGraphRun
-import URMPostorderGraphVacant
 import URMPostorderGraphReslot
-import URMPostorderTrialSwitch
-import URMPostorderTrialCursor
 import URMPostorderTrialClose
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
@@ -191,24 +163,10 @@ import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
 import URMPostorderTrialAction
-import URMPostorderGraphCount
-import URMPostorderGraphWidth
-import URMPostorderGraphHalve
-import URMPostorderGraphTape
-import URMPostorderGraphRelease
-import URMPostorderGraphClocks
-import URMPostorderGraphLaunch
 import URMPostorderTrialBranches
-import URMPostorderGraphDictionary
 import URMPostorderGraphSimple
-import URMPostorderGraphLabels
-import URMPostorderGraphSupport
-import URMPostorderGraphIndex
 import URMPostorderGraphRun
-import URMPostorderGraphVacant
 import URMPostorderGraphReslot
-import URMPostorderTrialSwitch
-import URMPostorderTrialCursor
 import URMPostorderTrialClose
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
@@ -517,6 +475,13 @@ def actionTests : IO Unit := do
         let f : Row.Fields := ⟨List.replicate r true,k.testBit 0,k.testBit 1,
           List.replicate r false,[false,true],k.testBit 2,k.testBit 3,
           List.replicate r (k.testBit 4),[true]⟩
+        for mode in [:4] do
+          let scan := fun (_ : Word) (take : Bool) =>
+            if mode.testBit take.toNat then some 0 else none
+          let gotRows := raw 3 [f.row,f.row] Graph.Script.dummy
+            (Branches.offer c (fun _ => f) (fun _ => 1) scan)
+          let want := Branches.alternatives c f 1 (scan [])
+          expect (gotRows == want ++ want && gotRows.length ≤ 4) "ordered edge alternatives"
         let xs := [f.row]
         let ys := [[]]
         let j := 1
@@ -546,6 +511,7 @@ def actionTests : IO Unit := do
           expect (stopped && s == (w,state)) "edge service or reset"
           count := count+1
           if i ≥ 4 then misses := misses+1
+  IO.println "PASS 1536 ordered edge lists with failed scans and repeated rows"
   IO.println s!"PASS {count} reusable edge calls including {misses} padded misses"
 
 def keyedTests : IO Unit := do
@@ -612,6 +578,9 @@ LEAN
 cat > "$out/Columns.lean" <<'LEAN'
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
+import URMPostorderGraphRun
+import URMPostorderGraphReslot
+import URMPostorderTrialClose
 open URMBitRun URMBitRun.Graph URMSeparator
 
 def dump {p w : Nat} : Shape (Row p w) → String
@@ -639,6 +608,65 @@ def eraseNames : List Int → List Int
   | [op,_,i] => [op,i]
   | cmd => cmd
 
+open URMBitRun.Trial in
+def transfers {t : Nat} (w : Nat) (cs : List (Script.Cmd t)) : IO Nat := do
+  let mut e : Script.Env t := (cs,[])
+  let mut steps := 0
+  for i in [:cs.length] do
+    -- Vary the synthetic accumulator independently of the command.
+    let x : Script.Table := match i%4 with
+      | 0 => []
+      | 1 => [[]]
+      | 2 => [[false,true],[],[true]]
+      | _ => [[true,false,true],[false]]
+    let mut a := Close.start w e x
+    let bound := Close.cells a
+    for _ in [:Close.time w e x] do
+      let some next := Close.step a | break
+      a := next
+      steps := steps+1
+      unless Close.cells a ≤ bound do throw (IO.userError "close peak")
+    e := Close.saved e x
+    unless (Close.step a).isNone && a.1.code == Cursor.file w e.1 &&
+        a.1.rev == [] && a.2 == Switch.finish e do
+      throw (IO.userError "next command or switch")
+  unless e.1 == [] && e.2.length == 1 do throw (IO.userError "root stack")
+  return steps
+
+def physical {p w t : Nat} (es : List (Row p w)) (tail : Packet.Bits)
+    (d : Script.Code p w t) : IO String := do
+  let N := (packet es).length
+  let make : Clocks.Planner (Index.Aux Unit) := Index.route (fun _ => none)
+  let mut a := Setup.ready es tail (Index.boot ())
+  let mut n := 0
+  for _ in [:Labels.time es.length p] do
+    let some v := Setup.prep (Clocks.step make) a | break
+    a := v
+    n := n+1
+    unless Process.used (Index.used (fun _ => 0)) a ≤ Index.limit N tail.length 0 do
+      throw (IO.userError "index peak")
+  unless a == Index.indexed es tail () && Index.vertices a == Build.labels names es do
+    throw (IO.userError "label order or column restoration")
+  let C := (Tape.file d).length
+  let b := t+1
+  let x := Index.init ()
+  let cap := Clocks.space N tail.length C d.nodes b (Index.cost (fun _ => 0) x)
+  -- Separate boundary fixture. No physical planner or event implementation.
+  let mut s := Clocks.handoff es tail d x
+  let mut k := 0
+  for _ in [:Clocks.time N tail.length C b] do
+    let some v := Setup.prep (Clocks.step make) s | break
+    s := v
+    k := k+1
+    unless Process.used (Index.used (fun _ => 0)) s ≤ cap do
+      throw (IO.userError "clock setup peak")
+  unless s == Clocks.terminal tail d x && (Setup.prep (Clocks.step make) s).isNone &&
+      Tape.view w t s.2.2.2.2.script == Script.emit d [] &&
+      s.2.1.bits.all id && s.2.1.nodes == d.nodes do
+    throw (IO.userError "clock setup or script")
+  let j ← transfers w (Script.emit d [])
+  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j}]"
+
 def main (args : List String) : IO Unit := do
   let [file] := args | throw (IO.userError "expected binary lines")
   for line in ← IO.FS.lines file do
@@ -651,9 +679,12 @@ def main (args : List String) : IO Unit := do
     let tail := String.ofList (a.tail.map fun b => if b then '1' else '0')
     let d := Slots.number Graph.names a.tree
     let script := instructions d []
+    let audit ← physical es s.1.input d
+    if instructions (Slots.reslot Graph.names d [] (fun _ => 0)) [] != script then
+      throw (IO.userError "reslot")
     if (Script.emit d []).map plain != script.map eraseNames || d.nodes != script.length then
       throw (IO.userError "numbered instructions or length")
-    IO.println s!"[{a.p},{a.w},\"{tail}\",{a.trials},{a.guess},{a.tree.width names},{dump a.tree},{script}]"
+    IO.println s!"[{a.p},{a.w},\"{tail}\",{a.trials},{a.guess},{a.tree.width names},{dump a.tree},{script},{audit}]"
 LEAN
 cat > "$out/Group.lean" <<'LEAN'
 import URMPostorderGrouping

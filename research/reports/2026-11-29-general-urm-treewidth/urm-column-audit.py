@@ -129,9 +129,60 @@ def replay(script, width, tree, rows):
     return joins
 
 
+def physical(case, width, script):
+    """Independently price dictionary construction, setup and each close."""
+    p, w, rows, suffix = case
+    m = len(rows)
+    names = {}
+    index = m * p + m + 3
+    for x, y, *_ in reversed(rows):
+        index += 2*p+5
+        for v in (y, x):
+            index += len(names)*(3*p+4)+3 + 2*p+3
+            names[v] = None
+
+    def payload(cmd):
+        match cmd:
+            case [0] | [4]:
+                return 2
+            case [1 | 2, _, i]:
+                return 4 + i
+            case [3, i, j, *_]:
+                return 7 + i + j + w
+        raise ValueError("unknown command")
+
+    lengths = list(map(payload, script))
+    symbols = sum(lengths) + len(script)
+    b = width+1
+    log = (b+1).bit_length()-1
+    bits = 2*(log+3)*(15*b+2) + (log+4)*(7*b+1)+1
+    drain = len(suffix) + 2*p + w + m + m*(2*p+w+3)
+    ticks = drain + 1 + symbols + 1 + 121*b+20
+    n = b+1
+    while n > 1:
+        ticks += n+1 + n//2+1 + 40*b+8
+        n //= 2
+    ticks += 2
+
+    # The separate local switch fixture supplies a repeating family
+    # of arbitrary completed tables. Count symbols including row ends.
+    stack = []
+    switches = 0
+    arities = [0 if cmd[0] == 0 else 2 if cmd[0] == 4 else 1 for cmd in script]
+    for i, arity in enumerate(arities):
+        out = (0, 1, 6, 6)[i % 4]
+        old = sum(stack.pop() for _ in range(arity)) + 2-arity
+        stack.append(out)
+        following = 0 if i+1 == len(script) else arities[i+1]
+        peek = 0 if i+1 == len(script) else lengths[i+1]
+        switches += lengths[i]+1 + 2*peek+2 + old + out+4 + 1
+        switches += sum(stack[-j-1]+1 for j in range(following))
+    return [list(reversed(names)), index, symbols, ticks, bits, switches]
+
+
 def check(case, line):
     p, w, rows, suffix = case
-    a, b, tail, trials, k, width, tree, script = json.loads(line)
+    a, b, tail, trials, k, width, tree, script, receipt = json.loads(line)
     if not all(type(v) is int for v in (a, b, trials, k, width)):
         raise ValueError("expected integer dimensions and counts")
     if (a, b, tail) != (p, w, suffix):
@@ -158,7 +209,10 @@ def check(case, line):
         raise ValueError(f"guess {k}, width {width}, optimum {t}")
     if not (0 <= trials <= k*n*3**(3*k+1)) or (trials == 0) != (n <= 4):
         raise ValueError(f"unexpected trial count {trials}")
-    return k, len(script), replay(script, width, tree, rows)
+    joins = replay(script, width, tree, rows)
+    if receipt != physical(case, width, script):
+        raise ValueError("distinct labels, script, setup or switch charge mismatch")
+    return k, len(script), joins, receipt
 
 
 def main():
@@ -168,16 +222,20 @@ def main():
         return
     [output] = sys.argv[1:]
     guesses = Counter()
+    totals = Counter()
     instructions = joins = 0
     with open(output) as source:
         for i, (case, line) in enumerate(zip(cases(), source, strict=True), 1):
             try:
-                k, steps, forks = check(case, line)
+                k, steps, forks, receipt = check(case, line)
+                totals.update(dict(zip(("index", "symbols", "setup", "trial bits", "close"),
+                                       receipt[1:], strict=True)))
                 guesses[k] += 1
                 instructions += steps
                 joins += forks
             except (ValueError, TypeError) as exc:
                 raise ValueError(f"fixture {i}: {exc}") from exc
+    print("PASS distinct names and exact physical counts", dict(totals))
     print("PASS Lean packet columns, typed records, suffixes and groupings",
           guesses.total(), dict(guesses))
     print(f"PASS {guesses.total()} numbered scripts, {instructions} instructions, {joins} joins")
