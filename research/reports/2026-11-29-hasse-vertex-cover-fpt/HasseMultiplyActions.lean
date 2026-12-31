@@ -40,22 +40,22 @@ theorem feed_words (code : ∀ e a c, p (feed e a c) = column feed rewind e a c)
     subst z
     refine atLabel ?_ ?_
     · simp [code,column,execute,mem,digitPass]
-    · rw [code] <;> rfl
+    · rw [code]; rfl
   | cons b y ih =>
     cases z with
     | nil => simp at h
     | cons d z =>
-      simp only [digitPass,List.reverse_cons,List.append_assoc,List.singleton_append,
+      simp only [digitPass,List.reverse_cons,List.append_assoc,
         forward,List.cons_append]
       refine beforeRest ?_ ?_ (ih z (b :: u) (sumBit a (e && b) c :: v)
         d (carry a (e && b) c) (by simpa using h))
       · simp [code,column,execute,mem]
-      · rw [code] <;> rfl
+      · rw [code]; rfl
 
 /-- From the first factor dispatch through its final failed read. -/
 theorem mul_words (enter : p start = next feed exit)
     (step : ∀ e a c, p (feed e a c) = column feed rewind e a c)
-    (back : p rewind = restore rewind start)
+    (back : p rewind = Mul.restore rewind start)
     (x y z : List Bool) (h : z.length = y.length) :
     Follows p (some start) (mem s x y z [] []) (some exit)
       (mem s [] y (product x y z) [] []) (mulWords x y z) := by
@@ -63,7 +63,7 @@ theorem mul_words (enter : p start = next feed exit)
   | nil =>
     refine atLabel ?_ ?_
     · simp [enter,next,execute,mem,product]
-    · rw [enter] <;> rfl
+    · rw [enter]; rfl
   | cons e x ih =>
     have sz := (digit_step e y z h).1
     have f := feed_words s p feed rewind step x y z [] [] e false false h
@@ -72,6 +72,6 @@ theorem mul_words (enter : p start = next feed exit)
     simp only [mulWords,addRow_eq e y z h]
     refine beforeRest ?_ ?_ ((f.append g).append (ih _ sz))
     · simp [enter,next,execute,mem]
-    · rw [enter] <;> rfl
+    · rw [enter]; rfl
 
 end HasseCounting.Stack.Replay.Columns

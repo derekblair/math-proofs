@@ -46,7 +46,7 @@ theorem move_valid {X Y : K} {x y : ℕ} {s : Memory K}
     (moveRoute X Y x y s).Valid s := by
   have rev := ne.symm
   unfold moveRoute
-  refine flat_valid ?_ ?_ ?_
+  apply flat_valid
   · rw [unpack_marks, unpack_marks, Nat.sub_zero, Nat.add_zero, ← hx, Function.update_eq_self,
       ← hy, Function.update_eq_self]
   · intro i lt

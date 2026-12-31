@@ -60,7 +60,7 @@ private theorem run_linear (n : ℕ) (e : E) (xs : List E) (j : ℕ) (a : Origin
   | succ n ih =>
     rw [List.replicate_succ, List.cons_append]
     cases j with
-    | zero => rw [ite_eq_left (Nat.succ_pos n)] <;> rfl
+    | zero => rw [ite_eq_left (Nat.succ_pos n)]; rfl
     | succ j =>
       rw [linear, ih, skip_more, skip_more, Nat.succ_sub_succ_eq_sub]
       simp only [Nat.succ_lt_succ_iff]
@@ -99,12 +99,12 @@ theorem seek_eq (see : Edge K L → E)
       · have live : resolve P a = some e.1 := by
           rcases ready with h | h
           · exact h
-          · exact (Option.noConfusion (erased.symm.trans (h e.2)))
+          · exact absurd ((h e.2).symm.trans erased) (Option.some_ne_none _)
         rw [erased]
         refine ⟨?_, ?_⟩
         · rw [readOne, live]
           change (Turing.TM2.step (fun i => compile (P i)) e.1).map (fun d => (e.1,d)) = some e
-          rw [step] <;> rfl
+          rw [step]; rfl
         · unfold resolve at live ⊢
           dsimp only [deferSteps]
           rw [Function.iterate_succ_apply', live]

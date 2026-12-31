@@ -54,7 +54,7 @@ theorem of_site (site : Site P p) (save : Store K → A)
       (cfg (some site.next) t) ∧ save t = save s := by
   have placed : Placed (standalone p) p some none := fun _ => rfl
   obtain ⟨es, links, eq, keepAll⟩ := internal site save keep see event read (run.trace placed) rfl
-  rw [Option.map_some, Flow.map_entry] at links
+  rw [Option.map_some, Flow.map_entry p some none site.relocate] at links
   refine ⟨⟨es, links, ?_⟩, keepAll⟩
   simpa only [decode, List.flatMap_cons, List.flatMap_nil, List.append_nil] using eq
 
