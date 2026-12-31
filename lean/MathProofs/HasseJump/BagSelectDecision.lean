@@ -24,7 +24,7 @@ theorem selected_cover (down : Hereditary Q) (empty : Q ∅) (fit : Compatible P
   have base := Detour.envelope_of_bags (G := graph P) (fun x y => (graph_iff P x y).mp) T
   obtain ⟨H,e,st,inside⟩ := base.stabilize
   obtain ⟨D,cl⟩ := rebuild e
-  have add (X) (m : X ∈ bank (graph P) k F vs) : Slices.names P X ∈ panel P vs k F := by
+  have add (X) (m : X ∈ Detour.Patch.bank (graph P) k F vs) : Slices.names P X ∈ panel P vs k F := by
     rw [panel,Finset.mem_sort]
     exact mem_image.mpr ⟨X,m,rfl⟩
   refine ⟨D,add ∅ (mem_insert_self _ _),?_⟩

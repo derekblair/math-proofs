@@ -40,7 +40,7 @@ abbrev Key (α β : Type) := List α × List β × List ℕ
 abbrev Table (α β : Type) := List (Key α β × Option (List (α × β)))
 
 def keys (X : List α) (Y : List β) (S : List ℕ) :=
-  (suffixes X).product ((suffixes Y).product (suffixes S))
+  (suffixes X) ×ˢ ((suffixes Y) ×ˢ (suffixes S))
 
 theorem keys_length (X : List α) (Y : List β) (S : List ℕ) :
     (keys X Y S).length = (X.length + 1) * ((Y.length + 1) * (S.length + 1)) := by
@@ -110,8 +110,8 @@ theorem tabulate_spec (f : α → ℕ) (g : β → ℕ)
       · exact ih a b' c (by simp only [List.length_cons]; omega)
       · exact ih a b c' (by simp only [List.length_cons]; omega)
     all_goals
-      rw [cell]
-      refine ⟨fun _ e => by cases e,?_⟩
+      simp only [cell]
+      refine ⟨fun _ e => (by cases e),?_⟩
       rintro ⟨t,p,h⟩
       simp only [List.map_cons,List.map_nil] at p
       cases p <;> cases h
