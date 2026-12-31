@@ -39,9 +39,9 @@ theorem option_mem (sz : S.card ≤ r) : S ∈ options n r := by
   | succ r ih =>
     rw [options]
     rcases S.eq_empty_or_nonempty with eq | ⟨v,m⟩
-    · exact mem_union_left _ (ih (by simp [eq]))
+    · exact mem_union_left _ (ih (S := S) (by simp [eq]))
     exact mem_union_right _ (mem_biUnion.mpr ⟨v,mem_univ _,
-      mem_image.mpr ⟨S.erase v,ih (by have := card_erase_add_one m; omega),insert_erase m⟩⟩)
+      mem_image.mpr ⟨S.erase v,ih (S := S.erase v) (by have := card_erase_add_one m; omega),insert_erase m⟩⟩)
 
 def proposals (G : Fin n → Fin n → Bool) (k r d : ℕ) (U : Area n) :=
   (options n r).biUnion fun C => (options n r).biUnion fun D =>

@@ -19413,6 +19413,180 @@ open HasseJump.Frontier.Detour in
   unless decide (({0,1} : Area 3) ∈ W ∧ ({1,2} : Area 3) ∈ W) do
     throw (IO.userError "prefix inheritance")
 
+-- Tranche 92
+-- BagPatchPath
+#check HasseJump.Frontier.Detour.Patch.PairsOf
+#print axioms HasseJump.Frontier.Detour.Patch.PairsOf
+#check HasseJump.Frontier.Detour.Patch.pairs
+#print axioms HasseJump.Frontier.Detour.Patch.pairs
+#check HasseJump.Frontier.Detour.Patch.mem_pairs
+#print axioms HasseJump.Frontier.Detour.Patch.mem_pairs
+#check HasseJump.Frontier.Detour.Patch.family
+#print axioms HasseJump.Frontier.Detour.Patch.family
+#check HasseJump.Frontier.Detour.Patch.probe
+#print axioms HasseJump.Frontier.Detour.Patch.probe
+#check HasseJump.Frontier.Detour.Patch.finds
+#print axioms HasseJump.Frontier.Detour.Patch.finds
+#check HasseJump.Frontier.Detour.Patch.leaves
+#print axioms HasseJump.Frontier.Detour.Patch.leaves
+#check HasseJump.Frontier.Detour.Patch.leaves_card
+#print axioms HasseJump.Frontier.Detour.Patch.leaves_card
+#check HasseJump.Frontier.Detour.Patch.probe_visits
+#print axioms HasseJump.Frontier.Detour.Patch.probe_visits
+#check HasseJump.Frontier.Detour.Patch.leaves_complete
+#print axioms HasseJump.Frontier.Detour.Patch.leaves_complete
+-- BagPatchNet
+#check HasseJump.Frontier.Detour.Patch.rim
+#print axioms HasseJump.Frontier.Detour.Patch.rim
+#check HasseJump.Frontier.Detour.Patch.Far
+#print axioms HasseJump.Frontier.Detour.Patch.Far
+#check HasseJump.Frontier.Detour.Patch.Packed
+#print axioms HasseJump.Frontier.Detour.Patch.Packed
+#check HasseJump.Frontier.Detour.Patch.Net
+#print axioms HasseJump.Frontier.Detour.Patch.Net
+#check HasseJump.Frontier.Detour.Patch.Packed.cover
+#print axioms HasseJump.Frontier.Detour.Patch.Packed.cover
+#check HasseJump.Frontier.Detour.Patch.last_contact
+#print axioms HasseJump.Frontier.Detour.Patch.last_contact
+#check HasseJump.Frontier.Detour.Patch.Net.restores
+#print axioms HasseJump.Frontier.Detour.Patch.Net.restores
+-- BagPatchCuts
+#check HasseJump.Frontier.Detour.Patch.options
+#print axioms HasseJump.Frontier.Detour.Patch.options
+#check HasseJump.Frontier.Detour.Patch.options_card
+#print axioms HasseJump.Frontier.Detour.Patch.options_card
+#check HasseJump.Frontier.Detour.Patch.option_mem
+#print axioms HasseJump.Frontier.Detour.Patch.option_mem
+#check HasseJump.Frontier.Detour.Patch.proposals
+#print axioms HasseJump.Frontier.Detour.Patch.proposals
+#check HasseJump.Frontier.Detour.Patch.cap
+#print axioms HasseJump.Frontier.Detour.Patch.cap
+#check HasseJump.Frontier.Detour.Patch.proposals_card
+#print axioms HasseJump.Frontier.Detour.Patch.proposals_card
+#check HasseJump.Frontier.Detour.Patch.Local
+#print axioms HasseJump.Frontier.Detour.Patch.Local
+#check HasseJump.Frontier.Detour.Patch.proposal_mem
+#print axioms HasseJump.Frontier.Detour.Patch.proposal_mem
+#check HasseJump.Frontier.Detour.Patch.local_wide
+#print axioms HasseJump.Frontier.Detour.Patch.local_wide
+-- BagPatchPrefix
+#check HasseJump.Frontier.Detour.Patch.Source
+#print axioms HasseJump.Frontier.Detour.Patch.Source
+#check HasseJump.Frontier.Detour.Patch.Along
+#print axioms HasseJump.Frontier.Detour.Patch.Along
+#check HasseJump.Frontier.Detour.Patch.Enough
+#print axioms HasseJump.Frontier.Detour.Patch.Enough
+#check HasseJump.Frontier.Detour.Patch.extend
+#print axioms HasseJump.Frontier.Detour.Patch.extend
+#check HasseJump.Frontier.Detour.Patch.rows
+#print axioms HasseJump.Frontier.Detour.Patch.rows
+#check HasseJump.Frontier.Detour.Patch.bank
+#print axioms HasseJump.Frontier.Detour.Patch.bank
+#check HasseJump.Frontier.Detour.Patch.Along.here
+#print axioms HasseJump.Frontier.Detour.Patch.Along.here
+#check HasseJump.Frontier.Detour.Patch.Along.imp
+#print axioms HasseJump.Frontier.Detour.Patch.Along.imp
+#check HasseJump.Frontier.Detour.Patch.includes
+#print axioms HasseJump.Frontier.Detour.Patch.includes
+#check HasseJump.Frontier.Detour.Patch.bank_mem
+#print axioms HasseJump.Frontier.Detour.Patch.bank_mem
+#check HasseJump.Frontier.Detour.Patch.Packing
+#print axioms HasseJump.Frontier.Detour.Patch.Packing
+#check HasseJump.Frontier.Detour.Patch.enough
+#print axioms HasseJump.Frontier.Detour.Patch.enough
+#check HasseJump.Frontier.Detour.Patch.fallback
+#print axioms HasseJump.Frontier.Detour.Patch.fallback
+#check HasseJump.Frontier.Detour.Patch.rows_small
+#print axioms HasseJump.Frontier.Detour.Patch.rows_small
+#check HasseJump.Frontier.Detour.Patch.rows_card
+#print axioms HasseJump.Frontier.Detour.Patch.rows_card
+#check HasseJump.Frontier.Detour.Patch.bank_card
+#print axioms HasseJump.Frontier.Detour.Patch.bank_card
+#check HasseJump.Frontier.Detour.Patch.patch_card
+#print axioms HasseJump.Frontier.Detour.Patch.patch_card
+-- BagPatchRank
+#check HasseJump.Frontier.Detour.Patch.Tests
+#print axioms HasseJump.Frontier.Detour.Patch.Tests
+#check HasseJump.Frontier.Detour.Patch.Tests.packed
+#print axioms HasseJump.Frontier.Detour.Patch.Tests.packed
+#check HasseJump.Frontier.Detour.Patch.Trace
+#print axioms HasseJump.Frontier.Detour.Patch.Trace
+#check HasseJump.Frontier.Detour.Patch.Trace.factor
+#print axioms HasseJump.Frontier.Detour.Patch.Trace.factor
+#check HasseJump.Frontier.Detour.Patch.Trace.tests
+#print axioms HasseJump.Frontier.Detour.Patch.Trace.tests
+#check HasseJump.Frontier.Detour.Patch.RankBound
+#print axioms HasseJump.Frontier.Detour.Patch.RankBound
+#check HasseJump.Frontier.Detour.Patch.RankBound.packing
+#print axioms HasseJump.Frontier.Detour.Patch.RankBound.packing
+-- BagPatchDecision
+#check HasseJump.Frontier.Exact.Corridor.panel
+#print axioms HasseJump.Frontier.Exact.Corridor.panel
+#check HasseJump.Frontier.Exact.Corridor.panel_length
+#print axioms HasseJump.Frontier.Exact.Corridor.panel_length
+#check HasseJump.Frontier.Exact.Corridor.panel_covers
+#print axioms HasseJump.Frontier.Exact.Corridor.panel_covers
+#check HasseJump.Frontier.Exact.Corridor.panel_iff
+#print axioms HasseJump.Frontier.Exact.Corridor.panel_iff
+#check HasseJump.Frontier.Exact.Corridor.patch_iff
+#print axioms HasseJump.Frontier.Exact.Corridor.patch_iff
+#check HasseJump.Frontier.Exact.Corridor.scan
+#print axioms HasseJump.Frontier.Exact.Corridor.scan
+#check HasseJump.Frontier.Exact.Corridor.recover
+#print axioms HasseJump.Frontier.Exact.Corridor.recover
+#check HasseJump.Frontier.Exact.Corridor.scan_eq
+#print axioms HasseJump.Frontier.Exact.Corridor.scan_eq
+#check HasseJump.Frontier.Exact.Corridor.recover_checked
+#print axioms HasseJump.Frontier.Exact.Corridor.recover_checked
+#check HasseJump.Frontier.Exact.Corridor.fromNets
+#print axioms HasseJump.Frontier.Exact.Corridor.fromNets
+#check HasseJump.Frontier.Exact.Corridor.rank_joint
+#print axioms HasseJump.Frontier.Exact.Corridor.rank_joint
+#check HasseJump.Frontier.Exact.Corridor.fallback_joint
+#print axioms HasseJump.Frontier.Exact.Corridor.fallback_joint
+-- BagPatchCensus
+#check HasseJump.Frontier.Detour.Patch.sides
+#print axioms HasseJump.Frontier.Detour.Patch.sides
+#check HasseJump.Frontier.Detour.Patch.weight
+#print axioms HasseJump.Frontier.Detour.Patch.weight
+#check HasseJump.Frontier.Detour.Patch.total
+#print axioms HasseJump.Frontier.Detour.Patch.total
+#check HasseJump.Frontier.Detour.Patch.reference
+#print axioms HasseJump.Frontier.Detour.Patch.reference
+#check HasseJump.Frontier.Detour.Patch.Certified
+#print axioms HasseJump.Frontier.Detour.Patch.Certified
+#check HasseJump.Frontier.Detour.Patch.two_sides
+#print axioms HasseJump.Frontier.Detour.Patch.two_sides
+#check HasseJump.Frontier.Detour.Patch.weight_bounds
+#print axioms HasseJump.Frontier.Detour.Patch.weight_bounds
+#check HasseJump.Frontier.Detour.Patch.Certified.enough
+#print axioms HasseJump.Frontier.Detour.Patch.Certified.enough
+#check HasseJump.Frontier.Detour.Patch.certified_iff
+#print axioms HasseJump.Frontier.Detour.Patch.certified_iff
+#check HasseJump.Frontier.Exact.Corridor.census_joint
+#print axioms HasseJump.Frontier.Exact.Corridor.census_joint
+
+open HasseJump.Frontier.Detour.Patch in
+example {n : ℕ} (G : Fin n → Fin n → Bool) (U : Finset (Fin n)) (k r d : ℕ) :
+    (proposals G k r d U).card ≤ (n+1)^r * ((n+1)^r * (2*d+1)^k) :=
+  proposals_card G k r d U
+
+open HasseJump.Frontier.Exact.Corridor in
+example (P : Poset) :
+    let w := fromNets P (List.finRange P.code.N) P.code.N 0
+    w.2.2.2.length = 2*P.code.N+1 :=
+  (fallback_joint P).2
+
+open HasseJump.Frontier.Detour.Patch in
+#eval show IO Unit from do
+  let G : Fin 4 → Fin 4 → Bool := fun u v => decide (u.val % 2 ≠ v.val % 2)
+  let U := (Finset.univ : Finset (Fin 4))
+  unless decide ((options 4 2).card = 11) do throw (IO.userError "terminal sets")
+  unless decide (reference G 2 U = 4) do throw (IO.userError "two ordered pairs per cut")
+  unless decide (reference G 1 U = 0) do throw (IO.userError "no small cut")
+  unless decide (({0,2} : Finset (Fin 4)) ∈ proposals G 2 1 0 U) do
+    throw (IO.userError "opposite contacts")
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -19435,5 +19609,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1271 || decls == 0 then throwError "Expected 1271 project modules, found {mods}"
+  if mods != 1278 || decls == 0 then throwError "Expected 1278 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

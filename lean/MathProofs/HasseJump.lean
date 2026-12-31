@@ -1144,3 +1144,10 @@ import MathProofs.HasseJump.BagProfileBlockCell
 import MathProofs.HasseJump.BagProfileBlockJoin
 import MathProofs.HasseJump.BagProfileBlockTable
 import MathProofs.HasseJump.BagProfileMark
+import MathProofs.HasseJump.BagPatchPath
+import MathProofs.HasseJump.BagPatchNet
+import MathProofs.HasseJump.BagPatchCuts
+import MathProofs.HasseJump.BagPatchPrefix
+import MathProofs.HasseJump.BagPatchRank
+import MathProofs.HasseJump.BagPatchDecision
+import MathProofs.HasseJump.BagPatchCensus

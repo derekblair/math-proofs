@@ -8,7 +8,8 @@ the final cut, but a different pair may certify each restoration.
 -/
 
 namespace HasseJump.Frontier.Detour.Patch
-open Finset Exact
+open Finset
+open Exact (row row_set)
 
 variable {n : ℕ}
 
@@ -21,7 +22,14 @@ theorem mem_pairs {a b : Fin n} {A B : Area n} :
     (a,b) ∈ pairs A B ↔ a ∈ A ∧ b ∈ B := by
   have mem (v : Fin n) (W : Area n) : v ∈ row W ↔ v ∈ W := by
     rw [← List.mem_toFinset,row_set]
-  simp [pairs,mem]
+  rw [pairs,List.mem_flatMap]
+  constructor
+  · rintro ⟨u,mu,hit⟩
+    obtain ⟨v,mv,eq⟩ := List.mem_map.mp hit
+    cases eq
+    exact ⟨(mem _ _).mp mu,(mem _ _).mp mv⟩
+  rintro ⟨ma,mb⟩
+  exact ⟨a,(mem _ _).mpr ma,List.mem_map.mpr ⟨b,(mem _ _).mpr mb,rfl⟩⟩
 
 def family (G : Fin n → Fin n → Bool) (ps : PairsOf n) (P : Area n) :=
   ∃ a b, (a,b) ∈ ps ∧ paths G a b P
@@ -74,13 +82,13 @@ def leaves (G : Fin n → Fin n → Bool) (A B : Area n) (k L : ℕ) :=
 
 theorem leaves_card (G : Fin n → Fin n → Bool) (A B : Area n) (k L : ℕ) :
     (leaves G A B k L).card ≤ (max 1 L)^k := by
-  apply card_search _ (le_max_left 1 L)
+  refine card_search ?_ (le_max_left 1 L) k ∅
   intro X P hit
   exact ((finds G L (pairs A B)).bounded X P hit).trans (le_max_right _ _)
 
 theorem probe_visits (G : Fin n → Fin n → Bool) (A B : Area n) (k L : ℕ) :
     visits (probe G L (pairs A B)) k ∅ ≤ (k+1)*(max 1 L)^k := by
-  apply visits_le _ (le_max_left 1 L)
+  refine visits_le ?_ (le_max_left 1 L) k ∅
   intro X P hit
   exact ((finds G L (pairs A B)).bounded X P hit).trans (le_max_right _ _)
 
