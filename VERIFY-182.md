@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 110 on nibbles](#tranche-110-on-nibbles).** Sections 590–596 of the [599-page paper](preprints/dyadic-rank/paper.pdf) split the passage from word steps to bit steps into twelve source modules with 56 theorem statements and add two finite checks; 15 reruns reproduced their digests. A fresh serial build of the family under the lane's 12 GiB limit was in progress at this commit: 309 modules compiled and none failed; the rest, including the twelve additions, are **UNVERIFIED** until it completes. The bit bound for the original host remains a written result and the physical integration of the doubled compiler remains open.
+**PARTIAL · [Tranche 110 on nibbles](#tranche-110-on-nibbles).** Sections 590–596 of the [599-page paper](preprints/dyadic-rank/paper.pdf) split the passage from word steps to bit steps into twelve source modules with 56 theorem statements and add two finite checks; 15 reruns reproduced their digests. A fresh serial build under the lane's 12 GiB limit compiled the first 309 modules of the 2,145-source serial order with no failure before other lanes' processes held `MemAvailable` below the 16 GiB launch gate; the other 1824 sources, including the twelve additions, are **UNVERIFIED**, and nothing from this build has an axiom report or kernel replay yet. The bit bound for the original host remains a written result and the physical integration of the doubled compiler remains open.
 
 **PARTIAL · [Tranche 109 on nibbles](#tranche-109-on-nibbles).** Sections 574–589 of the [593-page paper](preprints/dyadic-rank/paper.pdf) add sizing, projection operands, physical signed recovery and a written bit bound for two-edge paths on the original host. [Six new checks and nine reruns](#tranche-109-checks) passed. On seven graphs the joined computation matched all 3,491 modular adjoints and 163 signed pins. The 34 new Lean modules are **UNVERIFIED**. The [last kernel replay](#tranche-105-on-bakkie) predates tranches 106–109. Full verification of the bit bound and physical integration of the doubled compiler remain open.
 
@@ -2265,7 +2265,7 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 ## Tranche 110 on nibbles
 
-**PARTIAL · fresh serial build in progress.** Started on 2026-12-30 at clean fetched draft head `d31355fb90b2`; both incoming build checks were queued. The [proof map](lean/docs/dyadic-rank.md) links all twelve additions and the [two new finite checks with 15 reruns](#tranche-110-checks). The additions split the passage from word steps to bit steps of Section 586 into separate targets. They do not formalize the refinement itself.
+**PARTIAL · fresh serial build paused by the memory gate.** Started on 2026-12-30 at clean fetched draft head `d31355fb90b2`; both incoming build checks were queued. The [proof map](lean/docs/dyadic-rank.md) links all twelve additions and the [two new finite checks with 15 reruns](#tranche-110-checks). The additions split the passage from word steps to bit steps of Section 586 into separate targets. They do not formalize the refinement itself.
 
 ### Word steps and bit steps for the original host
 
@@ -2279,21 +2279,33 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 ### Fresh serial build on nibbles
 
-The lane cgroup reports `memory.max = 12884901888`, `memory.high = 9663676416` and `memory.oom.group = 1`. The required `-M24576` exceeds that limit. The cap was kept as required and each invocation was left to the cgroup: a module above the limit would have been killed and marked UNVERIFIED. A watchdog watched the anonymous memory of the lane and would have killed the lane's own Lean process at 10.5 GB, below the group kill.
+The lane cgroup reports `memory.max = 12884901888`, `memory.high = 9663676416`, `memory.swap.max = max` and `memory.oom.group = 1`. The required `-M24576` exceeds that limit. The cap was kept as required and each invocation was left to the cgroup: a module above the limit would have been killed and marked UNVERIFIED. A separate watchdog watched the lane's anonymous memory and would have killed the lane's own Lean process at 10.5 GB, below the group kill. It never fired; the lane's anonymous memory peaked at 5.7 GB.
 
-Unlike tranches 106–109, the nine package checkouts at the manifest revisions with compiled libraries exist on nibbles at `~/projects/math/math-proofs/worktrees/math-verify-293/lean/.lake/packages` (Mathlib `56a00585`, Lean 4.35.0 `eb6cafb7`); they were read in place. [build_serial.py](preprints/dyadic-rank/build_serial.py) compiled the serial order below from a Git archive of the sources with `LEAN_NUM_THREADS=1` and `lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true`, one process at a time under the shared lock, resuming by Merkle trace. It waited whenever `MemAvailable` fell below 16 GiB; other lanes ran up to three concurrent Lean processes during the pass, and free disk stayed between 103 and 106 GB, below the recipe's 100 GiB gate, with a 95 GiB stop.
+Unlike tranches 106–109, the nine package checkouts at the manifest revisions with compiled libraries exist on nibbles at `~/projects/math/math-proofs/worktrees/math-verify-293/lean/.lake/packages` (Mathlib `56a00585`, Lean 4.35.0 `eb6cafb7`, matching the tranche 26 pins); they were read in place. [build_serial.py](preprints/dyadic-rank/build_serial.py) compiled the serial order below from a Git archive of `d31355fb90b2` with `LEAN_NUM_THREADS=1` and `lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true`, one process at a time under the shared lock, resuming by Merkle trace. It waited whenever `MemAvailable` fell below 16 GiB, the lane's 12 GiB cap plus the 4 GiB of the fleet rule. Other lanes ran up to three concurrent Lean processes on the host during the pass, and the host began to swap; free disk stayed between 103 and 106 GB, below the recipe's 100 GiB gate, with a 95 GiB stop that never fired.
 
-At the time of this commit the first pass has compiled 309 modules of the 2,145-source order with 0 failures and 0 skips, in 2543 seconds of compiler time; the largest resident set so far is 5640484 kB (EightCorrection). The remaining modules, the twelve additions, the umbrella, the audit and the kernel replay are **UNVERIFIED** until the pass completes.
+At 2026-12-31T06:08Z the first pass has compiled the first 309 modules of the order (309 records) with 0 failures and 0 skips, in 2543 seconds of compiler time; the largest resident set is 5640484 kB (EightCorrection). The driver has paused 11 times and is waiting for memory. The remaining 1824 sources, the twelve additions, the umbrella, the audit and the kernel replay are **UNVERIFIED**. Each per-file log records the command, exit code, elapsed time, resident set and source digest; every compiled source matches the archive of the commit. The private nibbles record is under `~/projects/math/scratch/math-formalize110-182-wxrXhk`.
+
+```text
+b8fc58fa2bb1e7112a4d654787fd2f467bbff68897d25559a5cdc9c6362a3da9  logs/build.log
+28c04377af56f52687ff3891ea405a07df1df8dce3cd2b059966137c9998ddce  state.json
+```
 
 ### Verification boundary for tranche 110
 
-Lean and test sources at `fc8c44b90c3a2ebeac71bfe76f7379bb4bd4c351`. Family tree `093d1fa475f9f970cd96a02d733e3af6022224d1`. No axiom report or kernel replay has been produced on nibbles for this revision yet. All modules since [tranche 105](#tranche-105-on-bakkie) remain **UNVERIFIED** until the serial build, the audit and the replay complete; the record will be updated with their logs and hashes.
+Lean and test sources at `8d3575db78eb86b757b93d37e619a41baf007fdf`. Family tree `093d1fa475f9f970cd96a02d733e3af6022224d1`, umbrella blob `b7a1cad5f459122f854f2e974f5072f7b284ec1f`, audit blob `6969c9692075f218223c9f97dcca5ba64a14d40d`. The static checks below cover the whole family; the build covers the first 309 modules only. No axiom report or kernel replay has been produced on nibbles for this revision. All modules since [tranche 105](#tranche-105-on-bakkie) remain **UNVERIFIED**; the 309 compiled modules have clean build logs but no audit or replay, and the remaining 1824 have no build log.
 
-**Paper.** Revision `10725c813e` adds Sections 590–596 and `fc8c44b90c` leaves the TeX unchanged. Two fresh offline Tectonic 0.17.0 renders at `SOURCE_DATE_EPOCH=1797292800` are byte-identical to the committed 599-page, 1,699,643-byte PDF, with no box warnings or missing characters; all 24 fonts are embedded. Pages 594–599 were rendered and inspected. `qpdf` is not installed on nibbles; `pdfinfo` and `pdffonts` were used.
+| Static check | Evidence |
+|---|---|
+| [Aggregate](lean/MathProofs/DyadicRank.lean) and [serial order](#reproduction-and-evidence) | All 2,145 family sources occur once in the serial order and all 3,257 internal import edges point to earlier modules. The 2,037 direct imports reach the entire family. |
+| [Audit source](lean/DyadicRankAudit.lean) | 7,086 explicit queries, 7,052 distinct. Each of the 56 new theorem names occurs once. Expected module count 2,146 with the umbrella. |
+| Raw scan | Balanced comments and delimiters in 2,148 files including the umbrella, audit and research copy. No whole-word hits for `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp`. |
+
+The static checks establish neither elaboration nor dependencies on axioms. The next capable worker should resume the same driver on a free host: it rebuilds only what changed, then compiles the umbrella and the audit and replays the family.
+
+**Paper.** Revision `10725c813e` adds Sections 590–596; later commits leave the TeX unchanged. Two fresh offline Tectonic 0.17.0 renders at `SOURCE_DATE_EPOCH=1797292800` are byte-identical to the committed 599-page, 1,699,643-byte PDF, with no box warnings or missing characters; all 24 fonts are embedded. Pages 594–599 were rendered and inspected. `qpdf` is not installed on nibbles; `pdfinfo` and `pdffonts` were used. The render used private scratch with about 103 GiB free, below the example's 100 GiB disk check.
 
 - [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `c12fbc20501afff7fd626c7e35e592438b6c4ab98bf26d0a7ce10bad7b333bbd`
 - [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `eddd64bd153891cdc0804bbf984c69a106f50f47a4aa674a332a2ca2a7a017f1`
-
 
 ## Tranche 109 on nibbles
 
