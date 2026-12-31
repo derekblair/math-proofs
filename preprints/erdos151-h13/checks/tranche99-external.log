@@ -170,3 +170,11 @@ fc48285ce5e86fa053266f99ff65a2f18068182f99857fd6f0386436508287c7  1834-pre.g
 cbdcbf96817713c3a486791035767602fe9cc38e39c7711193e0ab0cf8f8b467  both.g
 354cafb1807f05554c49b4031ff0a81f07cdad352262b8aaa25e2d3dea671643  extreme.g
 5463bb42725a5f2800610c5a0fd20d2ac2b7e38d3f3eec90f64b2be2d345c6bb  combined.g
+
+models99.log
+rooted controls at 72, 74, 76 60 30 30
+model (1, 4) cuts 66..70 [0, 4, 9, 8, 1] edges [(1, 4), (2, 21), (5, 18), (7, 23), (11, 19), (13, 16)]
+model (1, 7) cuts 66..70 [0, 4, 10, 8, 0] edges [(1, 7), (5, 21), (13, 19)]
+model (2, 18) cuts 66..70 [0, 4, 8, 8, 2] edges [(2, 18), (4, 23), (11, 16)]
+model (15, 25) cuts 66..70 [2, 0, 12, 8, 0] edges [(15, 25)]
+RamseyModels99.lean matches

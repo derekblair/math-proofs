@@ -13,6 +13,10 @@ The [order-free theorem](../MathProofs/Erdos151/RamseyAllH13.lean) and [two-vert
 3. [RamseyHigh99](../MathProofs/Erdos151/RamseyHigh99.lean) uses the exact tie comparison of [RamseyTwo97](../MathProofs/Erdos151/RamseyTwo97.lean). At high scores either unrestricted exclusion or emptiness of the 54-entry list suffices. [RamseyPair99](../MathProofs/Erdos151/RamseyPair99.lean) separately compares the two deletion orders and gives the Hall inequalities.
 4. [RamseyStageBridge99](../MathProofs/Erdos151/RamseyStageBridge99.lean) states `MarkSums.Copy67.of_stages`, transfers an actual spanning map for each 54-entry list at scores through 76, and combines the three staged hypotheses in `Window96.sparse_of_stages`. No external computation is imported as a theorem.
 
+### The census and the next two sizes
+
+[RamseyCensus99](../MathProofs/Erdos151/RamseyCensus99.lean) states that under `Copy67`, the low-score and high-score tests together are equivalent to [Census34](../MathProofs/Erdos151/RamseyRemaining.lean). The resulting earlier `ShortTest34` bypasses the short-layer obstruction. It does not establish the standalone `PocketContactTest 258`. Under this census every graph without a copy at 131 edges must be critical. At 132 it contains a critical spanning subgraph with at least 131 edges. [RamseyModels99](../MathProofs/Erdos151/RamseyModels99.lean) reduces the 130-edge models to four representatives under the census. Its [generator](../../preprints/erdos151-h13/checks/models99.py) checks the thirteen maps externally.
+
 ### Four Lean hypotheses after tranche 99
 
 | Edges | Original hypothesis | Evidence and remaining work |
