@@ -73,7 +73,7 @@ theorem product_valid {X S Y Z T : K} {x y z : ℕ} {s : Memory K}
     refine move_valid (by assumption) ?_ ?_
     · simp [rows, productRows, rowRoute, rowHead, unpack_marks, *]
     · simp [rows, productRows, rowRoute, rowHead, unpack_marks, *]
-  refine Route.repack (first.join last) ?_ ?_
+  apply Route.repack (first.join last)
   · change x*(2*y+2+1)+1+(x+1) = x*(2*y+2+1)+x+2
     omega
   · rw [unpack_marks]

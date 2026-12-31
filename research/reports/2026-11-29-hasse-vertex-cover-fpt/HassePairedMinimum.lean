@@ -7,6 +7,7 @@ namespace HasseCounting.Stack.SampleSweep.Segment
 open HasseVertexCoverFPT
 set_option maxRecDepth 6000
 set_option maxHeartbeats 2000000
+set_option exponentiation.threshold 1000
 
 def pairedMinimum : ℕ := 54806021878359603266699481585837885
 
@@ -20,8 +21,33 @@ theorem paired_minimum (I : Input) :
     · rw [zero]
       decide
     have poly := antichain_polynomial I.n
-    unfold antichainPolynomial at poly
-    unfold pairedMinimum
+    have base := antichain_polynomial 0
+    rw [show antichainPaired 0 = pairedMinimum from by decide,
+      show antichainSurcharge 0 = 0 from by decide, Nat.mul_zero, Nat.add_zero] at base
+    -- The polynomial grows by n times a positive polynomial.
+    have fact : antichainPolynomial I.n = antichainPolynomial 0 + I.n *
+        (670546087445781233058885064338431826 +
+         (1721640702325005507007773473762179799*I.n +
+         2386650827964879865812793070283771536*I.n^2 +
+         1904913602581326684198060440921460965*I.n^3 +
+         855121566950548407896862660688240468*I.n^4 +
+         190111441310669282814969376868705424*I.n^5 +
+         14176404153918812569264281484481792*I.n^6 +
+         217096541407638783602822074800640*I.n^7)) := by
+      unfold antichainPolynomial
+      ring
+    rw [fact, ← base] at poly
+    have slope : 670546087445781233058885064338431826 ≤ I.n *
+        (670546087445781233058885064338431826 +
+         (1721640702325005507007773473762179799*I.n +
+         2386650827964879865812793070283771536*I.n^2 +
+         1904913602581326684198060440921460965*I.n^3 +
+         855121566950548407896862660688240468*I.n^4 +
+         190111441310669282814969376868705424*I.n^5 +
+         14176404153918812569264281484481792*I.n^6 +
+         217096541407638783602822074800640*I.n^7)) :=
+      (Nat.le_mul_of_pos_left (n := I.n) _ (by omega)).trans
+        (Nat.mul_le_mul_left _ (Nat.le_add_right _ _))
     omega
   have size : (Exec.core I).length ≤ I.n := by
     rw [(Exec.core_perm I).length_eq, Finset.length_toList]

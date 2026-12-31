@@ -11,7 +11,7 @@ def turns (n : ℕ) (zs : List ℕ) := (List.range n).flatMap fun _ => zs
 
 theorem turns_succ (n : ℕ) (zs : List ℕ) :
     turns (n+1) zs = turns n zs ++ zs := by
-  rw [turns,List.range_succ,List.flatMap_append,List.flatMap_singleton] <;> rfl
+  rw [turns,List.range_succ,List.flatMap_append,List.flatMap_singleton]; rfl
 
 theorem turns_add (n k : ℕ) (zs : List ℕ) :
     turns (n+k) zs = turns n zs ++ turns k zs := by
@@ -23,7 +23,7 @@ theorem turns_add (n k : ℕ) (zs : List ℕ) :
 theorem turns_length (n : ℕ) (zs : List ℕ) :
     (turns n zs).length = n * zs.length := by
   induction n with
-  | zero => rw [Nat.zero_mul] <;> rfl
+  | zero => rw [Nat.zero_mul]; rfl
   | succ n ih => rw [turns_succ,List.length_append,ih,Nat.succ_mul]
 
 private theorem turns_at {n i k j : ℕ} {zs : List ℕ} (row : i < n)
@@ -47,7 +47,7 @@ theorem row_words {n w z : ℕ} {head : ℕ → Memory K} {body : ℕ → Route 
     (rowRoute c n w head body).Spells (turns n (z :: zs) ++ [5]) := by
   have size : (turns n (z :: zs)).length = n*(w+1) := by
     rw [turns_length,List.length_cons,len]
-  refine ⟨by rw [List.length_append,size] <;> rfl,?_⟩
+  refine ⟨by rw [List.length_append,size]; rfl,?_⟩
   intro J addr next j lt
   change j < n*(w+1)+1 at lt
   let i := j / (w+1)
@@ -66,13 +66,15 @@ theorem row_words {n w z : ℕ} {head : ℕ → Memory K} {body : ℕ → Route 
     rw [List.getElem?_append_left (by rw [size]; omega),hit]
     by_cases zero : k = 0
     · rw [ite_eq_left zero]
-      simp only [Flow.code,jump_stamp,test i row.le,ite_eq_right (show ¬ n-i = 0 by omega)]
-      rw [zero] <;> rfl
+      have word : stamp c (unpack (head (j/(w+1)))) = z := by
+        rw [test (j/(w+1)) row.le,ite_eq_right (show ¬ n-j/(w+1) = 0 by omega)]
+      simp only [Flow.code,jump_stamp,word]
+      rw [zero]; rfl
     · rw [ite_eq_right zero]
       have place : (z :: zs)[k]? = zs[k-1]? := by
-        cases k with
-        | zero => contradiction
-        | succ r => rfl
+        obtain ⟨r, hr⟩ : ∃ r, k = r+1 := ⟨k-1, by omega⟩
+        rw [hr, show r+1-1 = r by omega]
+        rfl
       rw [place]
       have h := each i row
       exact h.2 (fun x => addr (.inr x)) (addr (.inl ())) (k-1)
@@ -86,8 +88,9 @@ theorem row_words {n w z : ℕ} {head : ℕ → Memory K} {body : ℕ → Route 
       omega
     rw [List.getElem?_append_right (by rw [size]; omega),size,
       show j-n*(w+1) = 0 by omega,ite_eq_left zero]
-    have stop := test i eq.le
-    rw [ite_eq_left (by omega)] at stop
-    simp only [Flow.code,jump_stamp,stop] <;> rfl
+    have stop : stamp c (unpack (head (j/(w+1)))) = 5 := by
+      rw [test (j/(w+1)) eq.le,ite_eq_left (show n-j/(w+1) = 0 by rw [show j/(w+1) = i from rfl, eq]; omega)]
+    simp only [Flow.code,jump_stamp,stop]
+    rfl
 
 end HasseCounting.Stack.Packed

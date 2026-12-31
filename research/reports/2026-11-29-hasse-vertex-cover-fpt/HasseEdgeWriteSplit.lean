@@ -38,6 +38,8 @@ private theorem setup (f : Address → Address → ℕ) :
     populateTicks (order 6 2) (reverseVisits f) = 57629 + ∑ p, ∑ q, f p q := by
   rw [populate_sum]
   simp only [Finset.sum_add_distrib, Finset.sum_const, size, smul_eq_mul]
+  -- omega distinguishes the two spellings of the double sum.
+  rw [show (∑ x : Address, ∑ x_1, f x x_1) = (∑ p : Address, ∑ q, f p q) from rfl]
   have h := edge_order
   omega
 
@@ -64,8 +66,13 @@ private theorem oneColumn (w j : ℕ) (k : Fin 6) (p x : Address)
   simp only [recordTicks, pairTicks, dispatchWordTicks, decide_eq_true_eq, hit, left, right]
   by_cases e : p = x
   · simp only [ite_eq_left e, Finset.sum_add_distrib, Finset.sum_const, size, smul_eq_mul]
+    rw [show (∑ x : Address, rowCharge x) = (∑ q : Address, rowCharge q) from rfl,
+      show (∑ x : Address, ordinary w p x) = (∑ q : Address, ordinary w p q) from rfl,
+      show (∑ x : Address, rhs w x) = (∑ q : Address, rhs w q) from rfl]
     omega
   · simp only [ite_eq_right e, Finset.sum_add_distrib, Finset.sum_const, size, smul_eq_mul]
+    rw [show (∑ x : Address, rowCharge x) = (∑ q : Address, rowCharge q) from rfl,
+      show (∑ x : Address, ordinary w p x) = (∑ q : Address, ordinary w p q) from rfl]
     omega
 
 private theorem atTarget (w j : ℕ) (k : Fin 6) (ok : (tuple 6 2 j).sum ≤ 6) :
@@ -79,8 +86,14 @@ private theorem atTarget (w j : ℕ) (k : Fin 6) (ok : (tuple 6 2 j).sum ≤ 6) 
   have one (c : ℕ) : (∑ p, if p = x then c else 0) = c := by simp
   simp only [Finset.sum_add_distrib, Finset.sum_const, size, smul_eq_mul, one,
     ← Finset.mul_sum] at h
+  rw [show (∑ x : Address, ∑ q, recordTicks w 2 0 j units k x q) =
+      (∑ p : Address, ∑ q, recordTicks w 2 0 j (fun x => 1) k p q) from rfl,
+    show (∑ i : Address, columnCharge i) = (∑ p : Address, columnCharge p) from rfl,
+    show (∑ i : Address, markTicks 6 2 j ↑k ↑i) = (∑ p : Address, markTicks 6 2 j ↑k ↑p) from rfl,
+    show (∑ x : Address, ∑ q, ordinary w x q) = (∑ p : Address, ∑ q, ordinary w p q) from rfl] at h
   rw [edgeWriterAt, writerTicks, setup]
   unfold common fixed
+  generalize hr : (∑ p : Address, ∑ q, recordTicks w 2 0 j (fun x => 1) k p q) = R at h ⊢
   omega
 
 def fixedTotal :=
