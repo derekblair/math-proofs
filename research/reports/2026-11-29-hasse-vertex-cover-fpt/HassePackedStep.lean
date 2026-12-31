@@ -15,7 +15,7 @@ variable [DecidableEq K]
 theorem unpack_write (s : Memory K) (k : K) (x : Tape) :
     unpack (Function.update s k x) = Function.update (unpack s) k (expand x) := by
   funext j
-  by_cases h : j = k <;> simp [unpack, Function.update_apply, h]
+  by_cases h : j = k <;> simp [unpack, h]
 
 def issue : Code K L → Memory K → Option L × Memory K
   | .jump i, s => (some i, s)
@@ -31,14 +31,14 @@ theorem issue_eq (q : Code K L) (s : Memory K) :
   | jump => rfl
   | halt => rfl
   | put k b q ih =>
-    rw [issue, ← ih, unpack_write] <;> rfl
+    rw [issue, ← ih, unpack_write]; rfl
   | take k f ih =>
     let v := Function.update s k (pop (s k)).2
     change execute (.take k f) (unpack s) =
       ((issue (f (pop (s k)).1) v).1, unpack (issue (f (pop (s k)).1) v).2)
     rw [← ih]
     unfold v
-    rw [unpack_write, (pop_spec (s k)).1, (pop_spec (s k)).2] <;> rfl
+    rw [unpack_write, (pop_spec (s k)).1, (pop_spec (s k)).2]; rfl
 
 def advance (P : Program K L) : ℕ → Option L → Memory K → Option L × Memory K
   | 0, i, s => (i, s)
@@ -71,6 +71,6 @@ theorem log_edge {P : Program K L} {i : Option L} {s t : Store K}
   obtain ⟨b, hit, step⟩ := links.at_trace tr (by simp)
   change some (Turing.TM2.stepAux (compile (P j)) none (unpack u)) = some b at step
   rw [compile_exact, issue_eq] at step
-  rw [hit, ← Option.some.inj step] <;> rfl
+  rw [hit, ← Option.some.inj step]; rfl
 
 end HasseCounting.Stack.Packed
