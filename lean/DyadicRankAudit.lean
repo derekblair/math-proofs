@@ -8249,6 +8249,7 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredOperand.emit_spec
 #print axioms DyadicRank.StoredOperand.table_spec
 #print axioms DyadicRank.StoredBit.cube_le
+#print axioms DyadicRank.StoredBit.cubes_sum
 #print axioms DyadicRank.StoredBit.cubes_le
 #print axioms DyadicRank.StoredBit.batch_words
 #print axioms DyadicRank.StoredBit.hits_le
@@ -8257,7 +8258,6 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.levels_le
 #print axioms DyadicRank.StoredBit.squares_le
 #print axioms DyadicRank.StoredBit.split_words
-#print axioms DyadicRank.StoredBit.members
 #print axioms DyadicRank.StoredBit.words_le
 #print axioms DyadicRank.StoredBit.levelSteps_eq
 #print axioms DyadicRank.StoredBit.grid_le
@@ -8272,6 +8272,18 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.hit_key_div
 #print axioms DyadicRank.StoredBit.hit_key_mod
 #print axioms DyadicRank.StoredBit.same_column
+#print axioms DyadicRank.StoredBit.start_perm
+#print axioms DyadicRank.StoredBit.start_inv
+#print axioms DyadicRank.StoredBit.start_keys
+#print axioms DyadicRank.StoredBit.start_targets
+#print axioms DyadicRank.StoredBit.start_bounds
+#print axioms DyadicRank.StoredBit.start_null
+#print axioms DyadicRank.StoredBit.length_perm
+#print axioms DyadicRank.StoredBit.length_inv
+#print axioms DyadicRank.StoredBit.length_keys
+#print axioms DyadicRank.StoredBit.length_targets
+#print axioms DyadicRank.StoredBit.length_bounds
+#print axioms DyadicRank.StoredBit.length_null
 #print axioms DyadicRank.StoredBit.fit
 #print axioms DyadicRank.StoredBit.within
 #print axioms DyadicRank.StoredBit.disjoint

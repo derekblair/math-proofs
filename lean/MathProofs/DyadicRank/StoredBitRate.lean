@@ -1,5 +1,6 @@
 import MathProofs.DyadicRank.StoredUniformHeap
 import MathProofs.DyadicRank.StoredBitGrid
+import Mathlib.Tactic.Ring
 
 /-! The two rates of the reserve of Section 585. The extra arrays fit a
 constant times (p + 1)H², and both orientations of the contraction fit

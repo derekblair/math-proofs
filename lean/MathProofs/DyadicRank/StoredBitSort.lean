@@ -1,5 +1,6 @@
 import MathProofs.DyadicRank.TaggedBlock
 import Mathlib.Data.Nat.Log
+import Mathlib.Tactic.Ring
 
 /-! Bottom-up merge sort with two buffers. The run width doubles at
 every pass and each pass moves every key twice. With width one, the
@@ -50,9 +51,9 @@ theorem clog_cover (m : ℕ) : m ≤ 2 ^ Nat.clog 2 (m + 1) :=
   (Nat.le_succ m).trans (Nat.le_pow_clog (by decide) (m + 1))
 
 theorem passes_clog (m : ℕ) : passes (Nat.clog 2 (m + 1)) 1 m ≤ Nat.clog 2 (m + 1) :=
-  passes_le _ 1 m (Nat.le_refl 1) (by rw [Nat.mul_one]; exact clog_cover m)
+  passes_le _ 1 m (Nat.le_refl 1) (by rw [Nat.one_mul]; exact clog_cover m)
 
 theorem moves_clog (m : ℕ) : moves (Nat.clog 2 (m + 1)) 1 m ≤ 2 * m * Nat.clog 2 (m + 1) :=
-  moves_le _ 1 m (Nat.le_refl 1) (by rw [Nat.mul_one]; exact clog_cover m)
+  moves_le _ 1 m (Nat.le_refl 1) (by rw [Nat.one_mul]; exact clog_cover m)
 
 end DyadicRank.StoredBit

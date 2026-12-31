@@ -1,4 +1,6 @@
 import MathProofs.DyadicRank.StoredFastTile
+import Mathlib.Tactic.NormNum
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-! The tile allowance at width parameter zero is a constant. Padding to
 powers of four contributes at most the factor 4^3, since the exponent

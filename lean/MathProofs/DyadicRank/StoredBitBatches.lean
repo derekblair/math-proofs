@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.TaggedBlock
+import Mathlib.Tactic.Ring
 
 /-! Word and step counts for one merge level of Section 582. The batches
 at one level draw their candidates from disjoint source intervals, so
@@ -14,25 +15,22 @@ theorem cube_le {a r : ℕ} (h : a ≤ 2 * r) : a ^ 3 ≤ (2 * r) ^ 2 * a := by
     _ ≤ (2 * r) * (2 * r) * a := Nat.mul_le_mul_right a (Nat.mul_le_mul h h)
     _ = (2 * r) ^ 2 * a := by rw [Nat.pow_two]
 
-theorem cubes_le (r n : ℕ) (l : List ℕ) (hl : ∀ a ∈ l, a ≤ 2 * r) (hs : l.sum ≤ n) :
-    (l.map (fun a => a ^ 3)).sum ≤ (2 * r) ^ 2 * n := by
+theorem cubes_sum {α : Type} (r : ℕ) (l : List α) (f : α → ℕ) (hl : ∀ a ∈ l, f a ≤ 2 * r) :
+    (l.map (fun a => (f a) ^ 3)).sum ≤ (2 * r) ^ 2 * (l.map f).sum := by
   induction l with
   | nil => exact Nat.zero_le _
   | cons a l ih =>
-    have ha : a ≤ 2 * r := hl a (List.mem_cons_self)
-    have hl' : ∀ b ∈ l, b ≤ 2 * r := fun b hb => hl b (List.mem_cons_of_mem _ hb)
-    have hs' : l.sum ≤ n := by
-      have := hs
-      rw [List.sum_cons] at this
-      omega
+    have ha : f a ≤ 2 * r := hl a (List.mem_cons_self)
+    have hl' : ∀ b ∈ l, f b ≤ 2 * r := fun b hb => hl b (List.mem_cons_of_mem _ hb)
     rw [List.map_cons, List.sum_cons]
-    calc a ^ 3 + (l.map (fun a => a ^ 3)).sum ≤ (2 * r) ^ 2 * a + (2 * r) ^ 2 * l.sum :=
-          Nat.add_le_add (cube_le ha) (ih hl' hs')
-      _ = (2 * r) ^ 2 * (a + l.sum) := by rw [Nat.mul_add]
-      _ ≤ (2 * r) ^ 2 * n := by
-          have := hs
-          rw [List.sum_cons] at this
-          exact Nat.mul_le_mul_left _ (by omega)
+    calc (f a) ^ 3 + (l.map (fun a => (f a) ^ 3)).sum
+        ≤ (2 * r) ^ 2 * f a + (2 * r) ^ 2 * (l.map f).sum :=
+          Nat.add_le_add (cube_le ha) (ih hl')
+      _ = (2 * r) ^ 2 * (f a + (l.map f).sum) := by rw [Nat.mul_add]
+
+theorem cubes_le {α : Type} (r n : ℕ) (l : List α) (f : α → ℕ) (hl : ∀ a ∈ l, f a ≤ 2 * r)
+    (hs : (l.map f).sum ≤ n) : (l.map (fun a => (f a) ^ 3)).sum ≤ (2 * r) ^ 2 * n :=
+  (cubes_sum r l f hl).trans (Nat.mul_le_mul_left _ hs)
 
 theorem batch_words (a m : ℕ) : a + 2 * m + a ^ 2 + a + a + a * (a + 1) = 2 * m + 2 * a ^ 2 + 4 * a := by
   ring
@@ -70,15 +68,7 @@ theorem batches_le (r n e : ℕ) (l : List (ℕ × ℕ)) (hl : ∀ p ∈ l, p.1 
     (l.map (fun p => 1 + p.1 * p.2 + p.1 ^ 3)).sum ≤ n + 2 * r * e + (2 * r) ^ 2 * n := by
   have h₁ : (l.map (fun p => p.1 * p.2)).sum ≤ 2 * r * e :=
     (hits_le r l hl).trans (Nat.mul_le_mul_left _ hm)
-  have h₂ : (l.map (fun p => p.1 ^ 3)).sum ≤ (2 * r) ^ 2 * n :=
-    cubes_le r n (l.map Prod.fst) (by
-      intro a ha
-      have : ∃ p ∈ l, Prod.fst p = a := by
-        rw [List.mem_map] at ha
-        exact ha
-      obtain ⟨p, hp, hpa⟩ := this
-      rw [← hpa]
-      exact hl p hp) hn
+  have h₂ : (l.map (fun p => p.1 ^ 3)).sum ≤ (2 * r) ^ 2 * n := cubes_le r n l Prod.fst hl hn
   rw [split_steps]
   omega
 

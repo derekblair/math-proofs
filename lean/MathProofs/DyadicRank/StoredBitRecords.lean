@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.StoredUniformTrace
+import Mathlib.Tactic.Ring
 
 /-! Word accesses of the reverse sweep of Section 581. Newest record
 first. Each record reads its own adjoint, the four words before its

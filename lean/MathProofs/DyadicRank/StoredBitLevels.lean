@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.StoredBitBatches
+import Mathlib.Tactic.Ring
 
 /-! All batches of the split tree, grouped by tree depth and merge depth.
 At each pair of depths the shores are disjoint, so candidates sum to at
@@ -6,21 +7,21 @@ most the order and hits to at most the raw length. These are hypotheses
 on the grouping; the bounds are per level and over all levels. -/
 namespace DyadicRank.StoredBit
 
-theorem squares_le (r : ℕ) (l : List ℕ) (hl : ∀ a ∈ l, a ≤ 2 * r) :
-    (l.map (fun a => a ^ 2)).sum ≤ 2 * r * l.sum := by
+theorem squares_le {α : Type} (r : ℕ) (l : List α) (f : α → ℕ) (hl : ∀ a ∈ l, f a ≤ 2 * r) :
+    (l.map (fun a => (f a) ^ 2)).sum ≤ 2 * r * (l.map f).sum := by
   induction l with
-  | nil => simp
+  | nil => exact Nat.zero_le _
   | cons a l ih =>
-    have ha : a ≤ 2 * r := hl a (List.mem_cons_self)
-    have hl' : ∀ b ∈ l, b ≤ 2 * r := fun b hb => hl b (List.mem_cons_of_mem _ hb)
-    have h1 : a ^ 2 ≤ 2 * r * a := by
-      have h0 : a ^ 2 = a * a := Nat.pow_two a
+    have ha : f a ≤ 2 * r := hl a (List.mem_cons_self)
+    have hl' : ∀ b ∈ l, f b ≤ 2 * r := fun b hb => hl b (List.mem_cons_of_mem _ hb)
+    have h1 : (f a) ^ 2 ≤ 2 * r * f a := by
+      have h0 : (f a) ^ 2 = f a * f a := Nat.pow_two (f a)
       rw [h0]
-      exact Nat.mul_le_mul_right a ha
+      exact Nat.mul_le_mul_right (f a) ha
     rw [List.map_cons, List.sum_cons]
-    calc a ^ 2 + (l.map (fun a => a ^ 2)).sum ≤ 2 * r * a + 2 * r * l.sum :=
+    calc (f a) ^ 2 + (l.map (fun a => (f a) ^ 2)).sum ≤ 2 * r * f a + 2 * r * (l.map f).sum :=
           Nat.add_le_add h1 (ih hl')
-      _ = 2 * r * (a + l.sum) := by rw [Nat.mul_add]
+      _ = 2 * r * (f a + (l.map f).sum) := by rw [Nat.mul_add]
 
 theorem split_words (l : List (ℕ × ℕ)) :
     (l.map (fun p => 2 * p.2 + 2 * p.1 ^ 2 + 4 * p.1)).sum =
@@ -29,14 +30,8 @@ theorem split_words (l : List (ℕ × ℕ)) :
   induction l with
   | nil => rfl
   | cons p l ih =>
-    rw [List.map_cons, List.sum_cons, List.map_cons, List.sum_cons,
-      List.map_cons, List.sum_cons, List.map_cons, List.sum_cons,
-      List.map_cons, List.sum_cons, ih]
+    simp only [List.map_cons, List.sum_cons, ih]
     ring
-
-theorem members (l : List (ℕ × ℕ)) {a : ℕ} (ha : a ∈ l.map Prod.fst) : ∃ p ∈ l, p.1 = a := by
-  rw [List.mem_map] at ha
-  exact ha
 
 /-- Heap words of the batches at one pair of depths. -/
 def levelWords (l : List (ℕ × ℕ)) : ℕ :=
@@ -45,12 +40,8 @@ def levelWords (l : List (ℕ × ℕ)) : ℕ :=
 theorem words_le (r n e : ℕ) (l : List (ℕ × ℕ)) (hl : ∀ p ∈ l, p.1 ≤ 2 * r)
     (hn : (l.map Prod.fst).sum ≤ n) (hm : (l.map Prod.snd).sum ≤ e) :
     levelWords l ≤ 2 * e + (4 * r + 4) * n := by
-  have h1 : (l.map (fun p => p.1 ^ 2)).sum ≤ 2 * r * (l.map Prod.fst).sum := by
-    refine squares_le r (l.map Prod.fst) ?_
-    intro a ha
-    obtain ⟨p, hp, hpa⟩ := members l ha
-    rw [← hpa]
-    exact hl p hp
+  have h1 : (l.map (fun p => p.1 ^ 2)).sum ≤ 2 * r * (l.map Prod.fst).sum :=
+    squares_le r l Prod.fst hl
   have h3 : 2 * (2 * r * (l.map Prod.fst).sum) ≤ 4 * r * n := by
     rw [show 2 * (2 * r * (l.map Prod.fst).sum) = 4 * r * (l.map Prod.fst).sum by ring]
     exact Nat.mul_le_mul_left _ hn
@@ -78,8 +69,8 @@ theorem grid_le (L₁ L₂ c : ℕ) (g : ℕ → ℕ → ℕ) (h : ∀ i < L₁,
 theorem steps_levels (L₁ L₂ r n e : ℕ) (f : ℕ → ℕ → List (ℕ × ℕ))
     (hl : ∀ i < L₁, ∀ j < L₂, ∀ p ∈ f i j, p.1 ≤ 2 * r)
     (hk : ∀ i < L₁, ∀ j < L₂, (f i j).length ≤ n)
-    (hm : ∀ i < L₁, ∀ j < L₂, (f i j).map Prod.snd |>.sum ≤ e)
-    (hn : ∀ i < L₁, ∀ j < L₂, (f i j).map Prod.fst |>.sum ≤ n) :
+    (hm : ∀ i < L₁, ∀ j < L₂, ((f i j).map Prod.snd).sum ≤ e)
+    (hn : ∀ i < L₁, ∀ j < L₂, ((f i j).map Prod.fst).sum ≤ n) :
     ((List.range L₁).map (fun i => ((List.range L₂).map (fun j => levelSteps f i j)).sum)).sum ≤
       L₁ * L₂ * (n + 2 * r * e + (2 * r) ^ 2 * n) :=
   grid_le L₁ L₂ _ (fun i j => levelSteps f i j)
@@ -88,8 +79,8 @@ theorem steps_levels (L₁ L₂ r n e : ℕ) (f : ℕ → ℕ → List (ℕ × �
 
 theorem words_levels (L₁ L₂ r n e : ℕ) (f : ℕ → ℕ → List (ℕ × ℕ))
     (hl : ∀ i < L₁, ∀ j < L₂, ∀ p ∈ f i j, p.1 ≤ 2 * r)
-    (hn : ∀ i < L₁, ∀ j < L₂, (f i j).map Prod.fst |>.sum ≤ n)
-    (hm : ∀ i < L₁, ∀ j < L₂, (f i j).map Prod.snd |>.sum ≤ e) :
+    (hn : ∀ i < L₁, ∀ j < L₂, ((f i j).map Prod.fst).sum ≤ n)
+    (hm : ∀ i < L₁, ∀ j < L₂, ((f i j).map Prod.snd).sum ≤ e) :
     ((List.range L₁).map (fun i => ((List.range L₂).map (fun j => levelWords (f i j))).sum)).sum ≤
       L₁ * L₂ * (2 * e + (4 * r + 4) * n) :=
   grid_le L₁ L₂ _ (fun i j => levelWords (f i j))
@@ -98,8 +89,8 @@ theorem words_levels (L₁ L₂ r n e : ℕ) (f : ℕ → ℕ → List (ℕ × �
 /-- The Section 582 account of all batches in a tree of depth range H. -/
 theorem words_square (H r n e : ℕ) (f : ℕ → ℕ → List (ℕ × ℕ))
     (hl : ∀ i < H, ∀ j < H, ∀ p ∈ f i j, p.1 ≤ 2 * r)
-    (hn : ∀ i < H, ∀ j < H, (f i j).map Prod.fst |>.sum ≤ n)
-    (hm : ∀ i < H, ∀ j < H, (f i j).map Prod.snd |>.sum ≤ e) :
+    (hn : ∀ i < H, ∀ j < H, ((f i j).map Prod.fst).sum ≤ n)
+    (hm : ∀ i < H, ∀ j < H, ((f i j).map Prod.snd).sum ≤ e) :
     ((List.range H).map (fun i => ((List.range H).map (fun j => levelWords (f i j))).sum)).sum ≤
       H * H * (2 * e + (4 * r + 4) * n) :=
   words_levels H H r n e f hl hn hm

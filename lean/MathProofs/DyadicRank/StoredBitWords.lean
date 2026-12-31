@@ -1,5 +1,8 @@
 import MathProofs.DyadicRank.Division
 import MathProofs.DyadicRank.WordField
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-! A bit-time charge for one word operation of Section 590. The column
 counts are those of `Bits` on natural words: ripple addition, schoolbook
@@ -63,87 +66,86 @@ theorem mul_columns (b : ℕ) (hp : p ≤ 2 ^ b) (x y : ZMod p) :
 
 theorem div_columns (b d x : ℕ) (hd : 0 < d) (hb : d ≤ 2 ^ b) (hx : x < 2 ^ b) :
     (DyadicRank.Bits.divide b d b x).2.2 = divColumns b := by
-  simp only [DyadicRank.Bits.divide_spec b d hd hb b hx, divColumns]
+  simp only [DyadicRank.Bits.divide_spec b d hd hb b x hx, divColumns]
 
 variable [Fact p.Prime]
 
+omit [NeZero p] in
 theorem inv_columns (b : ℕ) (hp : p ≤ 2 ^ b) (x : ZMod p) (hx : x ≠ 0) :
     (DyadicRank.Bits.reciprocal b p x.val).2 = invColumns b := by
-  simp only [DyadicRank.Bits.reciprocal_spec b hp x hx, invColumns,
+  simp only [DyadicRank.Bits.reciprocal_spec b hp x hx, invColumns, mulColumns,
     DyadicRank.Bits.productCost]
   ring
 
 end
 
-theorem width_bounds {w A λ : ℕ} (hw : w ≤ λ ^ 2) (hA : A ≤ λ) (hλ : 1 ≤ λ) :
-    w + 1 ≤ 2 * λ ^ 2 ∧ 5 * (1 + A) + (w + 1) ≤ 12 * λ ^ 2 ∧ 1 + A ≤ 2 * λ := by
-  have h1 : 1 ≤ λ ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h3 : λ ≤ λ ^ 2 :=
-    (Nat.le_mul_of_pos_left λ (by omega)).trans_eq (Nat.pow_two λ).symm
+theorem width_bounds {w A ℓ : ℕ} (hw : w ≤ ℓ ^ 2) (hA : A ≤ ℓ) (hℓ : 1 ≤ ℓ) :
+    w + 1 ≤ 2 * ℓ ^ 2 ∧ 5 * (1 + A) + (w + 1) ≤ 12 * ℓ ^ 2 ∧ 1 + A ≤ 2 * ℓ := by
+  have h1 : 1 ≤ ℓ ^ 2 := Nat.one_le_pow _ _ (by omega)
+  have h3 : ℓ ≤ ℓ ^ 2 :=
+    (Nat.le_mul_of_pos_left ℓ (by omega)).trans_eq (Nat.pow_two ℓ).symm
   refine ⟨by nlinarith, by nlinarith, by nlinarith⟩
 
-theorem add_le {m : Machine} {w λ : ℕ} (hw : m.word ≤ λ ^ 2) (hA : m.address ≤ λ)
-    (hλ : 1 ≤ λ) (hw' : w ≤ m.word) : add m w ≤ 56 * λ ^ 4 := by
-  obtain ⟨h2, h4, h5⟩ := width_bounds ((le_trans hw' hw)) hA hλ
-  have h6 : 8 * λ ^ 3 ≤ 8 * λ ^ 4 :=
+theorem add_le {m : Machine} {w ℓ : ℕ} (hA : m.address ≤ ℓ)
+    (hℓ : 1 ≤ ℓ) (hw : w ≤ ℓ ^ 2) : add m w ≤ 56 * ℓ ^ 4 := by
+  obtain ⟨h2, h4, h5⟩ := width_bounds hw hA hℓ
+  have h6 : 8 * ℓ ^ 3 ≤ 8 * ℓ ^ 4 :=
     Nat.mul_le_mul_left 8 (Nat.pow_le_pow_right (by omega) (by omega))
   unfold add column select transfer addColumns
   calc 2 * (w + 1) * (5 * (1 + m.address) + (w + 1)) + 2 * (w + 1) * (1 + m.address)
-      ≤ 2 * (2 * λ ^ 2) * (12 * λ ^ 2) + 2 * (2 * λ ^ 2) * (2 * λ) :=
+      ≤ 2 * (2 * ℓ ^ 2) * (12 * ℓ ^ 2) + 2 * (2 * ℓ ^ 2) * (2 * ℓ) :=
       Nat.add_le_add (Nat.mul_le_mul (Nat.mul_le_mul_left _ h2) h4)
         (Nat.mul_le_mul (Nat.mul_le_mul_left _ h2) h5)
-    _ = 48 * λ ^ 4 + 8 * λ ^ 3 := by ring
-    _ ≤ 48 * λ ^ 4 + 8 * λ ^ 4 := Nat.add_le_add_left h6 _
-    _ = 56 * λ ^ 4 := by ring
+    _ = 48 * ℓ ^ 4 + 8 * ℓ ^ 3 := by ring
+    _ ≤ 48 * ℓ ^ 4 + 8 * ℓ ^ 4 := Nat.add_le_add_left h6 _
+    _ = 56 * ℓ ^ 4 := by ring
 
-theorem mul_le {m : Machine} {w λ : ℕ} (hw : m.word ≤ λ ^ 2) (hA : m.address ≤ λ)
-    (hλ : 1 ≤ λ) (hw' : w ≤ m.word) : mul m w ≤ 124 * λ ^ 6 := by
-  obtain ⟨h2, h4, h5⟩ := width_bounds ((le_trans hw' hw)) hA hλ
-  have h7 : w ≤ λ ^ 2 := le_trans hw' hw
-  have h8 : 28 * λ ^ 5 ≤ 28 * λ ^ 6 :=
+theorem mul_le {m : Machine} {w ℓ : ℕ} (hA : m.address ≤ ℓ)
+    (hℓ : 1 ≤ ℓ) (h7 : w ≤ ℓ ^ 2) : mul m w ≤ 124 * ℓ ^ 6 := by
+  obtain ⟨h2, h4, h5⟩ := width_bounds h7 hA hℓ
+  have h8 : 28 * ℓ ^ 5 ≤ 28 * ℓ ^ 6 :=
     Nat.mul_le_mul_left 28 (Nat.pow_le_pow_right (by omega) (by omega))
   unfold mul column shifts transfer
   calc 4 * w * (w + 1) * (5 * (1 + m.address) + (w + 1)) + 7 * w * (w + 1) * (1 + m.address)
-      ≤ ((4 * λ ^ 2) * (2 * λ ^ 2)) * (12 * λ ^ 2) + ((7 * λ ^ 2) * (2 * λ ^ 2)) * (2 * λ) := by
+      ≤ ((4 * ℓ ^ 2) * (2 * ℓ ^ 2)) * (12 * ℓ ^ 2) + ((7 * ℓ ^ 2) * (2 * ℓ ^ 2)) * (2 * ℓ) := by
         exact Nat.add_le_add
           (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left _ h7) h2) h4)
           (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left 7 h7) h2) h5)
-    _ = 96 * λ ^ 6 + 28 * λ ^ 5 := by ring
-    _ ≤ 96 * λ ^ 6 + 28 * λ ^ 6 := Nat.add_le_add_left h8 _
-    _ = 124 * λ ^ 6 := by ring
+    _ = 96 * ℓ ^ 6 + 28 * ℓ ^ 5 := by ring
+    _ ≤ 96 * ℓ ^ 6 + 28 * ℓ ^ 6 := Nat.add_le_add_left h8 _
+    _ = 124 * ℓ ^ 6 := by ring
 
-theorem div_le {m : Machine} {w λ : ℕ} (hw : m.word ≤ λ ^ 2) (hA : m.address ≤ λ)
-    (hλ : 1 ≤ λ) (hw' : w ≤ m.word) : div m w ≤ 52 * λ ^ 6 := by
-  obtain ⟨h2, h4, h5⟩ := width_bounds ((le_trans hw' hw)) hA hλ
-  have h7 : w ≤ λ ^ 2 := le_trans hw' hw
-  have h8 : 28 * λ ^ 5 ≤ 28 * λ ^ 6 :=
+theorem div_le {m : Machine} {w ℓ : ℕ} (hA : m.address ≤ ℓ)
+    (hℓ : 1 ≤ ℓ) (h7 : w ≤ ℓ ^ 2) : div m w ≤ 52 * ℓ ^ 6 := by
+  obtain ⟨h2, h4, h5⟩ := width_bounds h7 hA hℓ
+  have h8 : 28 * ℓ ^ 5 ≤ 28 * ℓ ^ 6 :=
     Nat.mul_le_mul_left 28 (Nat.pow_le_pow_right (by omega) (by omega))
   unfold div column shifts transfer
   calc w * (w + 1) * (5 * (1 + m.address) + (w + 1)) + 7 * w * (w + 1) * (1 + m.address)
-      ≤ ((λ ^ 2) * (2 * λ ^ 2)) * (12 * λ ^ 2) + ((7 * λ ^ 2) * (2 * λ ^ 2)) * (2 * λ) := by
+      ≤ ((ℓ ^ 2) * (2 * ℓ ^ 2)) * (12 * ℓ ^ 2) + ((7 * ℓ ^ 2) * (2 * ℓ ^ 2)) * (2 * ℓ) := by
         exact Nat.add_le_add (Nat.mul_le_mul (Nat.mul_le_mul h7 h2) h4)
           (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left 7 h7) h2) h5)
-    _ = 24 * λ ^ 6 + 28 * λ ^ 5 := by ring
-    _ ≤ 24 * λ ^ 6 + 28 * λ ^ 6 := Nat.add_le_add_left h8 _
-    _ = 52 * λ ^ 6 := by ring
+    _ = 24 * ℓ ^ 6 + 28 * ℓ ^ 5 := by ring
+    _ ≤ 24 * ℓ ^ 6 + 28 * ℓ ^ 6 := Nat.add_le_add_left h8 _
+    _ = 52 * ℓ ^ 6 := by ring
 
-theorem inverse_le {m : Machine} {λ : ℕ} (hw : m.word ≤ λ ^ 2) (hA : m.address ≤ λ)
-    (hλ : 1 ≤ λ) (hr : m.residue ≤ λ) : inverse m ≤ 276 * λ ^ 7 := by
-  have hr2 : m.residue ≤ λ ^ 2 :=
-    hr.trans ((Nat.le_mul_of_pos_left λ (by omega)).trans_eq (Nat.pow_two λ).symm)
-  have h := mul_le (m := m) (w := m.residue) hw hA hλ hr2
-  obtain ⟨h2, -, h5⟩ := width_bounds hr2 hA hλ
-  have h8 : 28 * λ ^ 5 ≤ 28 * λ ^ 7 :=
+theorem inverse_le {m : Machine} {ℓ : ℕ} (hA : m.address ≤ ℓ)
+    (hℓ : 1 ≤ ℓ) (hr : m.residue ≤ ℓ) : inverse m ≤ 276 * ℓ ^ 7 := by
+  have hr2 : m.residue ≤ ℓ ^ 2 :=
+    hr.trans ((Nat.le_mul_of_pos_left ℓ (by omega)).trans_eq (Nat.pow_two ℓ).symm)
+  have h := mul_le (m := m) (w := m.residue) hA hℓ hr2
+  obtain ⟨h2, -, h5⟩ := width_bounds hr2 hA hℓ
+  have h8 : 28 * ℓ ^ 5 ≤ 28 * ℓ ^ 7 :=
     Nat.mul_le_mul_left 28 (Nat.pow_le_pow_right (by omega) (by omega))
   unfold inverse shifts transfer
   calc 2 * m.residue * mul m m.residue +
         m.residue * (7 * m.residue * (m.residue + 1) * (1 + m.address))
-      ≤ 2 * λ * (124 * λ ^ 6) + λ * (7 * λ * (2 * λ ^ 2) * (2 * λ)) :=
+      ≤ 2 * ℓ * (124 * ℓ ^ 6) + ℓ * (7 * ℓ * (2 * ℓ ^ 2) * (2 * ℓ)) :=
       Nat.add_le_add (Nat.mul_le_mul (Nat.mul_le_mul_left 2 hr) h)
         (Nat.mul_le_mul hr
           (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left 7 hr) h2) h5))
-    _ = 248 * λ ^ 7 + 28 * λ ^ 5 := by ring
-    _ ≤ 248 * λ ^ 7 + 28 * λ ^ 7 := Nat.add_le_add_left h8 _
-    _ = 276 * λ ^ 7 := by ring
+    _ = 248 * ℓ ^ 7 + 28 * ℓ ^ 5 := by ring
+    _ ≤ 248 * ℓ ^ 7 + 28 * ℓ ^ 7 := Nat.add_le_add_left h8 _
+    _ = 276 * ℓ ^ 7 := by ring
 
 end DyadicRank.StoredBit
