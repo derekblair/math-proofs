@@ -19615,6 +19615,72 @@ open HasseJump.Frontier.Detour.Patch in
 #check HasseJump.Frontier.Exact.Corridor.selected_joint
 #print axioms HasseJump.Frontier.Exact.Corridor.selected_joint
 
+-- BagSelectLayout
+#check HasseJump.Frontier.Detour.Select.Guards
+#print axioms HasseJump.Frontier.Detour.Select.Guards
+#check HasseJump.Frontier.Detour.Select.Thin
+#print axioms HasseJump.Frontier.Detour.Select.Thin
+#check HasseJump.Frontier.Detour.Select.Linked
+#print axioms HasseJump.Frontier.Detour.Select.Linked
+#check HasseJump.Frontier.Detour.Select.linked_empty
+#print axioms HasseJump.Frontier.Detour.Select.linked_empty
+#check HasseJump.Frontier.Detour.Select.linked_down
+#print axioms HasseJump.Frontier.Detour.Select.linked_down
+#check HasseJump.Frontier.Detour.Select.Linked.cross
+#print axioms HasseJump.Frontier.Detour.Select.Linked.cross
+#check HasseJump.Frontier.Detour.Select.Layout
+#print axioms HasseJump.Frontier.Detour.Select.Layout
+#check HasseJump.Frontier.Detour.Select.Near
+#print axioms HasseJump.Frontier.Detour.Select.Near
+#check HasseJump.Frontier.Detour.Select.Layout.descend
+#print axioms HasseJump.Frontier.Detour.Select.Layout.descend
+#check HasseJump.Frontier.Detour.Select.Layout.near
+#print axioms HasseJump.Frontier.Detour.Select.Layout.near
+
+-- BagSelectLists
+#check HasseJump.Frontier.Detour.Select.localSets
+#print axioms HasseJump.Frontier.Detour.Select.localSets
+#check HasseJump.Frontier.Detour.Select.local_mem
+#print axioms HasseJump.Frontier.Detour.Select.local_mem
+#check HasseJump.Frontier.Detour.Select.local_card
+#print axioms HasseJump.Frontier.Detour.Select.local_card
+#check HasseJump.Frontier.Detour.Select.offers
+#print axioms HasseJump.Frontier.Detour.Select.offers
+#check HasseJump.Frontier.Detour.Select.listBound
+#print axioms HasseJump.Frontier.Detour.Select.listBound
+#check HasseJump.Frontier.Detour.Select.offers_card
+#print axioms HasseJump.Frontier.Detour.Select.offers_card
+#check HasseJump.Frontier.Detour.Select.offers_mem
+#print axioms HasseJump.Frontier.Detour.Select.offers_mem
+#check HasseJump.Frontier.Detour.Select.Layout.supplies
+#print axioms HasseJump.Frontier.Detour.Select.Layout.supplies
+
+-- BagSelectCensus
+#check HasseJump.Frontier.Detour.Select.nearBit
+#print axioms HasseJump.Frontier.Detour.Select.nearBit
+#check HasseJump.Frontier.Detour.Select.near_iff
+#print axioms HasseJump.Frontier.Detour.Select.near_iff
+#check HasseJump.Frontier.Detour.Select.retained
+#print axioms HasseJump.Frontier.Detour.Select.retained
+#check HasseJump.Frontier.Detour.Select.Counted
+#print axioms HasseJump.Frontier.Detour.Select.Counted
+#check HasseJump.Frontier.Detour.Select.Counted.supplies
+#print axioms HasseJump.Frontier.Detour.Select.Counted.supplies
+#check HasseJump.Frontier.Detour.Select.counted_iff
+#print axioms HasseJump.Frontier.Detour.Select.counted_iff
+#check HasseJump.Frontier.Detour.Select.Layout.counted
+#print axioms HasseJump.Frontier.Detour.Select.Layout.counted
+
+-- BagSelectRecovery
+#check HasseJump.Frontier.Exact.Corridor.layout_length
+#print axioms HasseJump.Frontier.Exact.Corridor.layout_length
+#check HasseJump.Frontier.Exact.Corridor.layout_iff
+#print axioms HasseJump.Frontier.Exact.Corridor.layout_iff
+#check HasseJump.Frontier.Exact.Corridor.layout_joint
+#print axioms HasseJump.Frontier.Exact.Corridor.layout_joint
+#check HasseJump.Frontier.Exact.Corridor.counted_joint
+#print axioms HasseJump.Frontier.Exact.Corridor.counted_joint
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -19637,5 +19703,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1281 || decls == 0 then throwError "Expected 1281 project modules, found {mods}"
+  if mods != 1285 || decls == 0 then throwError "Expected 1285 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
