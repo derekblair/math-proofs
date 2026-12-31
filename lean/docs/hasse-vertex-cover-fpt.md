@@ -41,12 +41,12 @@ carried the returned tapes forward through all 56 slices. The
 [first point move](../../VERIFY-187.md#both-legs-of-the-first-moveword)
 also carried the returned heights through both transfers and both
 empty tests. [Probes 50 through 57](../../VERIFY-187.md#probes-50-51-53-54-55-and-57)
-and [58, 59, 61, 62, 63, 65, 66, 67, 69, 70 and 71](../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-and-71)
+and [58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74 and 75](../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-and-75)
 each passed the live tapes down all 56 slices. Entry was grouped and
 control shared. A continuous physical run remains open. The
 [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-104)
-counts only observed positions. The [reverse check](../../VERIFY-187.md#reproducing-restart-54)
-reconstructs both stopping points of all 49 published restarts.
+counts only observed positions. The [reverse check](../../VERIFY-187.md#reproducing-restart-57)
+reconstructs both stopping points of all 52 published restarts.
 
 ## One edge
 
