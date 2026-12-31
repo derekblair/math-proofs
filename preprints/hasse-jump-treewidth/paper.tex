@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 95)}
+\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 96)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -186,6 +186,22 @@ kernel, so both runs applied \lean{Lean.Kernel.Environment.replay} to
 the stored objects. The modules prove the centroid argument of
 Lemma~\ref{lem:layout-guide}, the separation of the two open sides of
 a covered cut and the branching rule of the second guide test
+(Section~\ref{sec:layout-guide}).
+
+For tranche 96 five new modules in \lean{Detour.Guide} compiled afresh
+on nibbles in the same way, together with the changed umbrella and the
+full audit. The audit swept 28,382 declarations in 1,295 project
+modules, including 20,069 theorems, and only \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound} occurred. The kernel
+then replayed every object of the library, the companion modules and
+the three audit roots over the imported external base of the second
+fresh replay of tranche 95: 30,251 constants including 21,518 theorems,
+of which 29,963 were checked by the kernel and 122 were repeated
+theorem entries. The fresh replay from an empty environment was not
+repeated. The modules prove the two tests of the guide search and
+their success from a layout, the deletion tree of the second test
+with its node bound, the budget of the two tests, the bound on the
+number of calls and the existence of a tree of calls from a layout
 (Section~\ref{sec:layout-guide}).
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
@@ -15682,6 +15698,78 @@ so the cover is among the vertex cuts tried by the first test, and
 deletes an unprotected member of a set of $p+1$ vertices grown from a
 protected mark.
 
+\paragraph{Verified pieces (tranche 96).}
+The guide search itself and its budget and call bounds are proved in
+Lean, in five further modules of \lean{Detour.Guide}. \lean{First} is
+the first test, a colouring of the marks into deleted names and two
+sides of at most $3t$ marks each with a cut off both sides that keeps
+the sides apart within the budget, and \lean{Second} is the second
+test, $2t+1$ protected marks and a set of at most $t$ names off them
+whose residual component at every protected mark has at most $p$
+vertices. Both are stated for a graph. \lean{Layout.tests} shows that
+a layout with blocks of at most $p$ vertices makes one of the two tests
+succeed in the graph induced on the current set: at a fork the cover
+of a branch of the centroid is the cut of the first test with its own
+marks deleted (\lean{first\_of\_cover}), and at a leaf the marks off
+the cover either fit in one side of the first test or $2t+1$ of them
+are protected in the second test, whose residual components the cover
+confines to the block (\lean{Guards.confine}, \lean{leaf\_tests}).
+
+The deletion tree of the second test is specified by \lean{Grows}: a
+finder reports the unprotected part of a set of $p+1$ vertices grown
+from a protected mark off the current deletions whose residual
+component is too large, and reports something whenever there is such a
+mark; \lean{deleteFind} is such a finder. \lean{Grown.step} grows a set
+by one vertex of the component along an edge, \lean{Grown.exists}
+grows $p+1$ vertices when the component has more than $p$, and
+\lean{Grown.spread} turns a grown set with two members into a spread
+set, so that \lean{Spread.must\_delete} applies. \lean{Grows.sound}
+shows that every set returned from a start avoiding the marks is a
+solution, \lean{Grows.complete} that every solution of size at most the
+budget covers a returned one, and \lean{Grows.visits} bounds the
+visited nodes by $(t+1)(p+1)^t$ and the returned sets by $(p+1)^t$.
+\lean{Solution.zero} notes that at $p=0$ a solution protects no mark.
+
+\lean{First.set\_budget} shows that every residual component of the
+set $Z\cup X$ of a successful first test has at most $3t$ marks, since
+it meets at most one side, and \lean{Solution.set\_budget} that a
+solution of the second test has residual components of at most $p$
+vertices at the protected marks and of at most $2t$ marks elsewhere.
+\lean{First.child}, \lean{Second.child} and \lean{tests\_budget} give
+the bag of at most $5t+1$ names and the child boundaries of at most
+$4t$ names, or at most $3t$ names off the protected marks.
+
+A \lean{Call} is one call of the search on a current set with a
+boundary: a single bag, or a successful test whose residual components
+with boundaries of at most $4t$ names are the children, one call each,
+in the graph induced on the component with the deleted names.
+\lean{Call.bound} shows that a tree on $U$ with a boundary $B$ inside
+$U$ of at most $4t$ names has at most $|U\setminus B|$ nonterminal
+calls, since the interiors $D\setminus W$ of the children are disjoint
+subsets of $U\setminus W$ and the marks $W\setminus B$ padded to the
+boundary lie off them, and \lean{Call.children\_bound} that every call
+has at most $|U|$ children. \lean{Layout.restrict} shows that the
+layout promise passes to induced subgraphs, since restricting the
+blocks of a layout to a subset keeps every cover.
+
+\lean{Call.exists} shows that from a layout of the graph with blocks
+of at most $p$ vertices the search builds a tree of calls from the
+empty boundary. A nonterminal call pads its boundary to $4t+1$ marks
+inside the set (\lean{exists\_pad}), one of the two tests succeeds, and
+its deleted names are chosen inside the set: a cut of the first test by
+its part inside the set, which keeps the sides apart since the interior
+of a route of the induced graph lies in the set
+(\lean{Link.induced\_interior}), and a solution of the second test by
+its part inside the set, which changes no residual component at a name
+of the set (\lean{sideOf\_congr}). Every component that is not a
+private leaf becomes a child on $D\cup S$, a set strictly smaller than
+$U$ since the component misses a mark, and the restricted layout serves
+the child. So the search never certifies failure when a layout exists.
+The proof is by induction on a bound on the size of the current set.
+The recovery of a usable guide from the tree of calls, the enumeration
+of the colourings and cuts of the first test and the running time
+remain written.
+
 \subsection{Testing a leaf against a prescribed profile}\label{sec:layout-leaf}
 
 Consider one additional leaf. Let $A$ be its intersection with
@@ -16015,9 +16103,13 @@ The \lean{Profile.Arrow} draft treats the local direction laws
 given distance properties of a tree. The \lean{Detour.Guide} modules of
 tranche 95 prove the centroid argument of Lemma~\ref{lem:layout-guide},
 the separation of the two open sides of a covered cut and the branching
-rule of the second test. The fatness argument, the guide search itself,
-the fast count, complete leaf algorithms and
-end-to-end time bounds have no Lean verification here.
+rule of the second test. The five modules of tranche 96 prove the two
+tests and their success from a layout, the deletion tree of the second
+test with its node bound, the budget of the two tests, the call bound
+and the existence of a tree of calls from a layout. The fatness
+argument of Lemma~\ref{lem:layout-linked}, the recovery of a usable
+guide from the tree of calls, the fast count, complete leaf algorithms
+and end-to-end time bounds have no Lean verification here.
 
 In finite tests the hereditary search matched both minima and
 the tie tag on $5\,232$ shuffled orders through six names.
