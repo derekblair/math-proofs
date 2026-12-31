@@ -89,7 +89,7 @@ def baselines(charges):
     return result
 
 
-def check_clocks(saved, bases, lo, hi):
+def check_clocks(saved, bases, lo, hi, *, unfixed=(15, 14, 15, 16)):
     assert [row["n"] for row in saved] == [3, 4, 5, 6]
     for row in saved:
         n = row["n"]
@@ -102,7 +102,7 @@ def check_clocks(saved, bases, lo, hi):
             while (base+lo)//10**d != (base+hi)//10**d:
                 d += 1
             assert (base+lo)//10**d == predicted//10**d
-            assert d == {3: 15, 4: 14, 5: 15, 6: 16}[n]
+            assert d == unfixed[n-3]
             print(n, name, len(str(predicted))-d, "of", len(str(predicted)), "digits")
 
 

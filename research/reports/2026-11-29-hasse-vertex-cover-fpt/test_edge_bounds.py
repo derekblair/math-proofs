@@ -38,6 +38,10 @@ class BoundsTests(TestCase):
         endpoints = 155590607294783, 224422060904290
         with redirect_stdout(StringIO()):
             check_clocks(saved, bases, *endpoints)
+            with self.assertRaises(AssertionError):
+                check_clocks(saved, bases, *endpoints, unfixed=(14, 14, 15, 16))
+            exact = 189863551316776
+            check_clocks(saved, bases, exact, exact, unfixed=(0, 0, 0, 0))
             for name in ("paired", "adaptive"):
                 saved[1][name] = str(int(saved[1][name])+10**16)
             with self.assertRaises(AssertionError):

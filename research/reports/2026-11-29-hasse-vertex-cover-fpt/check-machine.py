@@ -1472,7 +1472,7 @@ def source_state():
         "check_width_ledger.py", "check_width_stream.py", "check_width_stream.js", "check_width_packets.py",
         "check_guide_files.py", "check_double_lanes.py", "check_zero_prefix.py", "check_zero_prefix.c",
         "check_zero_pairs.py", "check_zero_pairs.c", "check_clock_lean.py", "check_clock_queue.py",
-        "check_zero_restore.c", "check_zero_finish.py", "check_zero_union.py",
+        "check_zero_restore.c", "check_zero_finish.py", "check_zero_union.py", "check_point_move.py",
         "check_cube_rows.py", "check_cube_rows.c", "check_width_polynomials.py",
         "check_double_steps.py", "check_double_steps.c",
         "check_live_dispatch.py", "check_probe_slices.py", "check_probe_replay.py", "check_probe_resume.py", "check_probe_checkpoint.py", "check_probe_history.py", "check_probe_lean.py", "check_order_tables.py",
@@ -1496,7 +1496,8 @@ def source_state():
         "clock-predictions.json", "check_empty_clock.py", "check_grid_signs.py", "check_edge_parts.py",
         "check_edge_masks.py", "check_edge_inspections.py", "check_edge_tails.py", "check_edge_certificates.py",
         "check_edge_pivots.py", "check_edge_bounds.py", "check_edge_scalar.py", "check_edge_scalar.c",
-        "check_edge_residues.py", "check_edge_residues.c", "check_edge_advance.py", "le-vertex-cover-fpt.py"))
+        "check_edge_residues.py", "check_edge_residues.c", "check_edge_curvature.py", "check_edge_orbits.c",
+        "check_edge_advance.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
             "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()
