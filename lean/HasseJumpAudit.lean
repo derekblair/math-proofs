@@ -20094,6 +20094,181 @@ example : (Classical.choice (Call.exists path5_sym layout5 blocks5_small)).count
 
 end Tranche96
 
+-- Tranche 97
+
+-- BagGuideTree
+#check HasseJump.Frontier.Detour.Guide.GuideTree
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree
+#check HasseJump.Frontier.Detour.Guide.GuideTree.tip
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.tip
+#check HasseJump.Frontier.Detour.Guide.GuideTree.fork
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.fork
+#check HasseJump.Frontier.Detour.Guide.GuideTree.bag
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.bag
+#check HasseJump.Frontier.Detour.Guide.GuideTree.names
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.names
+#check HasseJump.Frontier.Detour.Guide.GuideTree.bags
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.bags
+#check HasseJump.Frontier.Detour.Guide.GuideTree.at
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.at
+#check HasseJump.Frontier.Detour.Guide.GuideTree.at_nil
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.at_nil
+#check HasseJump.Frontier.Detour.Guide.GuideTree.at_tip
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.at_tip
+#check HasseJump.Frontier.Detour.Guide.GuideTree.at_left
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.at_left
+#check HasseJump.Frontier.Detour.Guide.GuideTree.at_right
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.at_right
+#check HasseJump.Frontier.Detour.Guide.GuideTree.bag_subset_names
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.bag_subset_names
+#check HasseJump.Frontier.Detour.Guide.GuideTree.at_names
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.at_names
+#check HasseJump.Frontier.Detour.Guide.GuideTree.at_bags
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.at_bags
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Connected
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Connected
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Linked
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Linked
+#check HasseJump.Frontier.Detour.Guide.linked_step
+#print axioms HasseJump.Frontier.Detour.Guide.linked_step
+#check HasseJump.Frontier.Detour.Guide.GuideTree.linked_connected
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.linked_connected
+#check HasseJump.Frontier.Detour.Guide.GuideTree.occurs
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.occurs
+#check HasseJump.Frontier.Detour.Guide.GuideTree.highest
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.highest
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Covers
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Covers
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Covers.mono
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Covers.mono
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Covers.induced
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Covers.induced
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Sized
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Sized
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Sized.root
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Sized.root
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Usable
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Usable
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Usable.connected
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Usable.connected
+#check HasseJump.Frontier.Detour.Guide.GuideTree.Usable.highest
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.Usable.highest
+-- BagGuideRecover
+#check HasseJump.Frontier.Detour.Guide.residual
+#print axioms HasseJump.Frontier.Detour.Guide.residual
+#check HasseJump.Frontier.Detour.Guide.residual_mem
+#print axioms HasseJump.Frontier.Detour.Guide.residual_mem
+#check HasseJump.Frontier.Detour.Guide.mem_residual
+#print axioms HasseJump.Frontier.Detour.Guide.mem_residual
+#check HasseJump.Frontier.Detour.Guide.residual_comp
+#print axioms HasseJump.Frontier.Detour.Guide.residual_comp
+#check HasseJump.Frontier.Detour.Guide.mem_sideOf_self
+#print axioms HasseJump.Frontier.Detour.Guide.mem_sideOf_self
+#check HasseJump.Frontier.Detour.Guide.sideOf_edge
+#print axioms HasseJump.Frontier.Detour.Guide.sideOf_edge
+#check HasseJump.Frontier.Detour.Guide.sideOf_eq_of_mem
+#print axioms HasseJump.Frontier.Detour.Guide.sideOf_eq_of_mem
+#check HasseJump.Frontier.Detour.Guide.exists_spine
+#print axioms HasseJump.Frontier.Detour.Guide.exists_spine
+#check HasseJump.Frontier.Detour.Guide.Call.recover
+#print axioms HasseJump.Frontier.Detour.Guide.Call.recover
+#check HasseJump.Frontier.Detour.Guide.GuideTree.exists_of_layout
+#print axioms HasseJump.Frontier.Detour.Guide.GuideTree.exists_of_layout
+-- BagGuideCalls
+#check HasseJump.Frontier.Detour.Guide.Call.Confined
+#print axioms HasseJump.Frontier.Detour.Guide.Call.Confined
+-- BagGuideSearch
+#check HasseJump.Frontier.Detour.Guide.Call.exists_confined
+#print axioms HasseJump.Frontier.Detour.Guide.Call.exists_confined
+
+section Tranche97
+open HasseJump.Frontier.Detour
+open HasseJump.Frontier.Detour.Guide
+open HasseJump.Frontier.Detour.Select
+
+private def path7 : Fin 7 → Fin 7 → Bool := fun i j => i.val + 1 == j.val || j.val + 1 == i.val
+
+private theorem path7_sym : ∀ i j, path7 i j = path7 j i := by
+  intro i j
+  simp [path7, Bool.or_comm]
+
+/-- A guide tree of the path on seven names: the bag of the first call, then the single
+call on one component and the second call on the other. -/
+private def guide7 : GuideTree 7 :=
+  .fork {0,1,2,3,4} (.tip {0,1,2})
+    (.fork {0,1,2,3,4} (.tip {2,3})
+      (.fork {0,1,2,3,4} (.tip {3,4,5,6}) (.tip {0,1,2,3,4})))
+
+private theorem guide7_linked : guide7.Linked := by
+  simp [guide7, GuideTree.Linked, GuideTree.names, GuideTree.bag]
+  decide
+
+private theorem guide7_covers : guide7.Covers path7 := by
+  show ∀ u ∈ guide7.names, ∀ v ∈ guide7.names, path7 u v = true →
+    ∃ q ∈ guide7.bags, u ∈ q ∧ v ∈ q
+  decide
+
+private theorem guide7_sized : guide7.Sized 1 1 guide7.bag :=
+  ⟨by decide, Or.inl (by decide),
+    ⟨by decide, Or.inl (by decide), ⟨by decide, Or.inl (by decide), Or.inl (by decide)⟩⟩⟩
+
+example : guide7.Usable path7 1 1 :=
+  ⟨by decide, guide7_covers, guide7_linked, guide7_sized⟩
+
+example : guide7.Connected := guide7.linked_connected guide7_linked
+
+/-- The name `5` has its highest occurrence at the leaf `{3,4,5,6}`: its parent, the bag
+of the second call, lacks the name, so every occurrence lies below that leaf. -/
+example (q μ) (hq : guide7.at q = some μ) (h5 : (5 : Fin 7) ∈ μ.bag) :
+    [true, true, false] <+: q := by
+  rcases guide7.linked_connected guide7_linked 5 [true, true, false] _ rfl (by decide) with
+    ⟨ρ, hρ, h5ρ⟩ | below
+  · have eq : ρ = GuideTree.fork ({0,1,2,3,4} : Finset (Fin 7)) (.tip {3,4,5,6})
+        (.tip {0,1,2,3,4}) :=
+      Option.some.inj (hρ.symm.trans
+        (show guide7.at ([true, true, false] : List Bool).dropLast = some _ from rfl))
+    subst eq
+    exact absurd h5ρ (by decide)
+  · exact below q μ hq h5
+
+/-- The search from a layout of the path gives a usable guide tree on all names. -/
+example : ∃ g : GuideTree 7, g.Usable path7 1 1 ∧ g.names = Finset.univ :=
+  GuideTree.exists_of_layout path7_sym (L := {{0},{1},{2},{3},{4},{5},{6}})
+    (Layout.fork (A := {0,1,2}) (B := {3,4,5,6}) ⟨{2}, by unfold Guards; decide⟩ ⟨{3}, by unfold Guards; decide⟩
+      (Layout.fork (A := {0,1}) (B := {2}) ⟨{1}, by unfold Guards; decide⟩ ⟨{2}, by unfold Guards; decide⟩
+        (Layout.fork (A := {0}) (B := {1}) ⟨{0}, by unfold Guards; decide⟩ ⟨{1}, by unfold Guards; decide⟩
+          (Layout.leaf (by decide)) (Layout.leaf (by decide)))
+        (Layout.leaf (by decide)))
+      (Layout.fork (A := {3}) (B := {4,5,6}) ⟨{3}, by unfold Guards; decide⟩ ⟨{4}, by unfold Guards; decide⟩
+        (Layout.leaf (by decide))
+        (Layout.fork (A := {4}) (B := {5,6}) ⟨{4}, by unfold Guards; decide⟩ ⟨{5}, by unfold Guards; decide⟩
+          (Layout.leaf (by decide))
+          (Layout.fork (A := {5}) (B := {6}) ⟨{5}, by unfold Guards; decide⟩ ⟨{6}, by unfold Guards; decide⟩
+            (Layout.leaf (by decide)) (Layout.leaf (by decide))))))
+    (by
+      intro C hC
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hC
+      rcases hC with h | h | h | h | h | h | h <;> rw [h] <;> decide)
+
+#eval show IO Unit from do
+  let G : Fin 7 → Fin 7 → Bool := fun i j => i.val + 1 == j.val || j.val + 1 == i.val
+  let g : GuideTree 7 := guide7
+  let all : Finset (Fin 7) := Finset.univ
+  let bags : Finset (Finset (Fin 7)) := {{0,1,2,3,4}, {0,1,2}, {2,3}, {3,4,5,6}}
+  let comps : Finset (Finset (Fin 7)) := {{0,1},{3,4,5,6}}
+  let far : Finset (Fin 7) := {3,4,5,6}
+  unless g.names == all do
+    throw (IO.userError "names of the guide")
+  unless g.bags == bags do
+    throw (IO.userError "bags of the guide")
+  unless residual G Finset.univ {2} == comps do
+    throw (IO.userError "residual components")
+  unless sideOf G Finset.univ {2} 5 == far do
+    throw (IO.userError "component of the far end")
+  IO.println "tranche 97 guide tree names, bags and residual components checked"
+
+end Tranche97
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -20116,5 +20291,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1295 || decls == 0 then throwError "Expected 1295 project modules, found {mods}"
+  if mods != 1297 || decls == 0 then throwError "Expected 1297 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
