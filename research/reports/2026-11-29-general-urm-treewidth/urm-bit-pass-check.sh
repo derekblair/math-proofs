@@ -34,13 +34,14 @@ modules=(
     URMPostorderGraphMachine
     URMPostorderTrialRow
     URMPostorderTrialFacts
+    URMPostorderTrialAction
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
     URMPostorderTrialEdge URMPostorderTrialReuse
     URMPostorderGraphAdjacency
     URMPostorderGraphMachine
-    URMPostorderTrialFacts
+    URMPostorderTrialAction
 )
 
 check_lean() {
@@ -102,7 +103,7 @@ import URMPostorderComponents
 import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
-import URMPostorderTrialFacts
+import URMPostorderTrialAction
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 open Lean
@@ -123,7 +124,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 45 do throwError "unexpected module count"
+  unless nmods == 46 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -132,7 +133,7 @@ import URMPostorderComponents
 import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
-import URMPostorderTrialFacts
+import URMPostorderTrialAction
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 open URMBitRun
@@ -430,7 +431,75 @@ def probeTests : IO Unit := do
         a.tree.rows.map Graph.names == b.tree.rows.map Graph.names) "probe grouping"
   IO.println s!"PASS {tested} directed probes at every prefix and 20 probe-backed searches"
 
+def actionTests : IO Unit := do
+  let mut count := 0
+  let mut misses := 0
+  for r in [:3] do
+    for masks in [:4] do
+      let c : Action.Layout := ⟨r,2,r,masks.testBit 0,masks.testBit 1⟩
+      for k in [:32] do
+        let f : Row.Fields := ⟨List.replicate r true,k.testBit 0,k.testBit 1,
+          List.replicate r false,[false,true],k.testBit 2,k.testBit 3,
+          List.replicate r (k.testBit 4),[true]⟩
+        let xs := [f.row]
+        let ys := [[]]
+        let j := 1
+        let h := 2
+        let a := j+(j+h)
+        let mut state := Reuse.ready j h xs ys (Action.ready c .vacant false)
+        for i in [:2^a] do
+          let w := (List.range a).map (fun l => i.testBit l)
+          let mut s := (w,state)
+          let mut stopped := false
+          for _ in [:3*a+4+Reuse.overhead xs ys j (Action.cost c h)] do
+            expect (s.1.length + Gate.size (Reuse.size Action.bits) s.2 ≤
+              3*a+3+Reuse.allowance xs ys (Action.allowance c)) "edge service peak"
+            let (done,u) := Reuse.dispatch Action.step s
+            s := u
+            if done then
+              stopped := true
+              break
+          let active := k.testBit 0 && k.testBit 2
+          let free := !(k.testBit 1) && !(k.testBit 3)
+          let same := r == 0 || !(k.testBit 4)
+          let want : Edge.Action :=
+            if i == 0 && !c.required then (if active then .unselected else .pass)
+            else if i == 1 && active && free && same && c.allowed then .selected
+            else .vacant
+          state := Reuse.ready j h xs ys (Action.ready c want (i == 0))
+          expect (stopped && s == (w,state)) "edge service or reset"
+          count := count+1
+          if i ≥ 4 then misses := misses+1
+  IO.println s!"PASS {count} reusable edge calls including {misses} padded misses"
+
+def keyedTests : IO Unit := do
+  let mut tested := 0
+  for j in [:3] do
+    for h in [:3] do
+      for n in [:6] do
+        let es : List (Graph.Row 3 3) := (List.range n).map fun i =>
+          ((BitVec.ofNat 3 i,BitVec.ofNat 3 (i+1)),i%2 == 0,true,BitVec.ofNat 4 (9+i))
+        let d := Graph.tree es
+        let branch : Graph.Script.Keyed.Branch (Graph.width es) j := fun cmd x y i =>
+          let k := match cmd with
+            | .leaf => i
+            | .join => value x + 2*value y + i
+            | .one (.add a) => value x + a.val + i
+            | .one (.drop a) => value x + a.val + 2*i
+            | .one (.edge _ _ _ _ cost) => value x + cost.natAbs + i
+          if (k+n)%5 == 3 then none else some (BitVec.ofNat j k,[k.testBit 0,k.testBit 1])
+        let a := Graph.Script.Keyed.rules (fun x y => if x == y then [] else x) branch
+        let jobs := Graph.Script.jobs a
+        let init := ((Graph.Script.emit d [],[]),([] : Graph.Script.Table))
+        let out := (rounds (j+(j+h)) d.nodes).foldr (fun u => jobs.event j h (value u)) init
+        let want := Graph.Script.table a h d
+        expect (out == (([],[want]),[]) && want.length ≤ 2^j) "keyed scheduled script"
+        tested := tested+1
+  IO.println s!"PASS {tested} keyed postorder jobs against recursive tables"
+
 def main : IO Unit := do
+  keyedTests
+  actionTests
   probeTests
   networkTests
   shapeTests
