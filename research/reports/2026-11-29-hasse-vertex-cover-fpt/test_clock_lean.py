@@ -183,6 +183,8 @@ end X.Y"""
                     audit.check("\n".join(lines[:i]+lines[i+1:]))
             for bad in (log.replace("5 theorem", "4 theorem"), log.replace("propext", "bogus"),
                         log.replace(audit.marker, audit.marker+"0"), lines[3]+"\n"+log,
+                        "Audit.lean:93:9: error(lean.unknownIdentifier): bad proof\n"+log,
+                        "Audit.lean:9:3-10:4: warning(lean.deprecated): bad name\n"+log,
                         "warning: failed\n"+log, "error: failed\n"+log, log+audit.marker):
                 with self.assertRaises(ValueError):
                     audit.check(bad)

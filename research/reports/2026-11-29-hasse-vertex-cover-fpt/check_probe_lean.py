@@ -80,8 +80,7 @@ def sample_clocks():
 
 
 def check(output, owners, requests):
-    if "error:" in output or "sorryAx" in output:
-        raise ValueError("failed Lean log")
+    DRIVER["check_diagnostics"](output)
     DRIVER["check_audit"](output, requests, owners)
     clocks = [line for line in output.splitlines() if line.startswith("Sample ")]
     if clocks != list(sample_clocks()):

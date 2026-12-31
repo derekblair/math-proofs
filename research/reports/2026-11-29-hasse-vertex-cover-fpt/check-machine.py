@@ -668,6 +668,12 @@ def plan():
     return [paths[name] for name in order], graph, requests
 
 
+def check_diagnostics(output):
+    """Lean may insert the diagnostic name between the severity and colon."""
+    if match := re.search(r"\b(?:warning|error)(?:\([^\r\n)]*\))?:|sorryAx|PANIC", output):
+        raise ValueError(f"failed log containing {match[0]}")
+
+
 def axiom_rows(output):
     """Keep Lean's two possible answers separate for the scoped receipt."""
     return re.findall(
@@ -733,6 +739,7 @@ def check_scoped_logs(work, modules):
 
 def check_named_axioms(output, requests):
     """Require one report per proof, including proofs without dependencies."""
+    check_diagnostics(output)
     reports = Counter()
     used = set()
     for name, deps in axiom_rows(output):
@@ -1395,6 +1402,7 @@ def run_logged(args, env, log, capture=False):
 
 def check_kernel(output, names):
     """Require the requested modules exactly once, in any worker order."""
+    check_diagnostics(output)
     seen = Counter(line.removeprefix("replaying ") for line in output.splitlines()
                    if line.startswith("replaying "))
     expected = Counter(names)

@@ -110,7 +110,8 @@ class QueueTests(TestCase):
         chain = self.build(True, valid)
         self.assertEqual(self.build(True), chain)
         check = queue.DRIVER["check_module_log"]
-        for bad in (answer*2, answer.replace("x'", "other'"), answer.replace("propext", "bogus")):
+        for bad in ("A.lean:9:2: error(lean.unknownIdentifier): failed\n"+answer,
+                    answer+"A.lean:9:2: warning(lean.deprecated): failed\n", answer*2, answer.replace("x'", "other'"), answer.replace("propext", "bogus")):
             with self.assertRaises(ValueError):
                 check(path, bad)
 

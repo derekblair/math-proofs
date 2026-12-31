@@ -2642,7 +2642,8 @@ class ReceiptTests(TestCase):
                 with self.assertRaises(ValueError):
                     lean.check("\n".join(bad+rows), owners, requests)
             for bad in (rows[1:], rows + rows[-1:], [rows[1], rows[0], *rows[2:]],
-                        [*rows[:-1], rows[-1]+"1"], ["error: bad proof", *rows]):
+                        [*rows[:-1], rows[-1]+"1"], ["error: bad proof", *rows],
+                        ["error(lean.unknownIdentifier): missing", *rows]):
                 with self.assertRaises(ValueError):
                     lean.check("\n".join(clocks+bad), owners, requests)
 
@@ -2668,6 +2669,7 @@ class ReceiptTests(TestCase):
         with redirect_stdout(StringIO()):
             paired.check("\n".join(rows), names)
             for bad in (rows[1:], rows + rows[:1], rows + ["error: failed"],
+                        rows + ["warning(lean.deprecated): old proof"],
                         [rows[0].replace("propext", "bogus"), *rows[1:]]):
                 with self.assertRaises(ValueError):
                     paired.check("\n".join(bad), names)
