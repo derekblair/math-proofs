@@ -12,6 +12,7 @@ namespace HasseJump.Frontier.Exact.Corridor
 open HasseTreedepth Param Finset BagTree Completion
 open Atoms.Incident (Border)
 open Slices (part tag)
+open scoped Classical
 
 variable {P : Poset} {k : ℕ} {H : Fin P.code.N → Fin P.code.N → Prop}
   {S B : Finset (Fin P.code.N)}

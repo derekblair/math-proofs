@@ -148,8 +148,10 @@ theorem cell_cons {r : Reader α β}
       have h := t.sound ps he
       exact ⟨h.grid,h.walk,stay e h.walk h.below⟩
     have combined := diag.pick (left.pick (right.pick still))
-    exact ⟨combined.sound,fun h => combined.complete (Fits.cases h).2⟩
+    refine ⟨combined.sound,?_⟩
+    intro h
+    exact combined.complete (Fits.cases h).2
   rw [if_neg e]
-  exact ⟨fun _ h => by cases h,fun h => False.elim (e (Fits.cases h).1)⟩
+  exact ⟨fun _ h => (by cases h),fun h => False.elim (e (Fits.cases h).1)⟩
 
 end HasseJump.Frontier.Profile.Block

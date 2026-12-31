@@ -128,7 +128,7 @@ theorem realize {α : Type} {xs : List α} (f : α → ℕ)
 the finite enumeration finds a componentwise smaller triple. -/
 theorem pull (h : Copies w (l ++ (m ++ r))) (g : Fits k l m r) :
     ∃ p q s, (p,q,s) ∈ options k w ∧ Below p l ∧ Below q m ∧ Below s r :=
-  options_replace h.below (mem_options.mpr
+  options_replace h.toBelow (mem_options.mpr
     ⟨⟨_,Cut.split l (m ++ r),Cut.split m r⟩,g⟩)
 
 def Feasible (k : ℕ) (w : List ℕ) (first last : Bool) : Prop :=
