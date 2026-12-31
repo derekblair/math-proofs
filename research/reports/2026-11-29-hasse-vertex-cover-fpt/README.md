@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **102,741,638,528,479,194** distinct positions on empty input.
-The **72,947** [remaining gaps](#individual-coverage-in-tranche-100)
-include 113 later sample interiors and 17 gaps in the final division.
+Native checks cover **104,454,941,444,128,031** distinct positions on empty input.
+The **72,946** [remaining gaps](#individual-coverage-in-tranche-101)
+include 112 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -245,6 +245,14 @@ and the joined positive sum before the final clock module.
 The [new drivers](../../../VERIFY-187.md#matching-source-declarations-to-modules)
 remain **UNVERIFIED** in Lean. The queue passed restart tests with
 synthetic objects and logs.
+
+The [source comparison](../../../VERIFY-187.md#matching-the-earlier-audit-to-current-sources)
+reproduced the three fingerprints of the 488-module audit and matched
+all 259 local axiom requests to their source declarations. The queue
+accepts earlier audits with `--prefix 265 --prefix 618 --prefix 724`.
+Module 618 finishes the shortest build prefix that includes the
+previous 488 modules. It adds 130 modules and 388 public proofs outside
+that set. The 12 GiB lane limit prevented a fresh Lean build at `-M24576`.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
@@ -1440,6 +1448,18 @@ cyclic arithmetic progression in the next 12. Their combined
 contribution is **7,049,336,067,779** set bits. Bounding the higher
 bits separately gives [tighter numerical bounds](../../../VERIFY-187.md#counting-the-low-24-bits)
 on the positive tails, with the same four-label prefix length.
+
+The [30-bit calculation](check_edge_orbits.c) slides a window along
+each progression modulo 32,768. The low and next 15 bits together
+contribute **8,885,065,035,311** ones. For the higher bits the
+[curvature bounds](check_edge_curvature.py) use first and second
+differences of the job polynomials. They put the total positive
+tail count between **19,448,841,429,688** and **55,156,878,225,793**
+without using the proposed totals. This fixes **731 of 745** leading
+digits for each three-label prediction, one more than before.
+The four-label prefix still has 1,030 digits. See the
+[derivation and numerical checks](../../../VERIFY-187.md#bounding-the-remaining-bits-by-curvature).
+The full Lean bit count remains open.
 
 The proposed [literal cutoffs](HasseEdgeLiteral.lean) specify the result
 at every budget. Write $p$ for the [paired time](clock-predictions.json).
@@ -3553,6 +3573,27 @@ back into the ordered gap stream. It recovered [both stops of all
 and both original orders. Matching the recorded hashes of the
 predicted slice rows adds no physical observations. Resume with the
 probe-only checkpoint for **job 34, probe 46**.
+
+### Individual coverage in tranche 101
+
+The [first point test](check_point_move.py) and 64 serial transfers
+extend the gap-free prefix by **140,737,488,355,329** positions.
+The [native loop](check_zero_restore.c) used the preceding return
+at each cut. The first unchecked interval is now
+$[24893628808910785,36401296292042942)$. In sample 11 the
+[56 slices of probe 46](../../../VERIFY-187.md#serial-point-transfers-and-probe-46)
+closed a separate gap of **1,572,565,427,293,508** positions.
+
+The [union](check_zero_union.py) covers **104,454,941,444,128,031**
+positions with **72,946 gaps** through first halt. The [live caller](check_live_dispatch.py)
+checked all 65 point rows and 2,296 division returns inside a grouped
+run. Its 9,800 rows agree with the grouped interpreter. The entry
+states and shared control still leave continuous replay open.
+
+The [reverse check](check_probe_history.py) matched both stops of all
+30 restarts. Continue from [restart 35](../../../VERIFY-187.md#reproducing-restart-35)
+at **job 35, probe 47**. Use the probe-only stream for division and
+`--point-checkpoint` for the separate serial continuation.
 
 ## Near-optimal jump score histograms
 

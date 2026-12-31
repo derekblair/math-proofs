@@ -36,10 +36,12 @@ connects entry, width, samples, reconstruction and readout.
 Physical replay is a separate experiment. The [live interpreter](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
 can run a selected probe from the caller's actual tapes and use its
 native returns inside a grouped run. Parallel slices still use
-calculated offsets and shared control. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-100)
+calculated offsets and shared control. For the [first point loop](../../VERIFY-187.md#serial-point-transfers-and-probe-46)
+64 serial cuts carry forward the returned heights from a grouped
+entry. A continuous physical run remains open. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-101)
 counts only observed positions and lists the remaining gaps. The
-[reverse check](../../VERIFY-187.md#checking-all-published-restarts)
-reconstructs both stopping points of all 29 published restarts.
+[reverse check](../../VERIFY-187.md#reproducing-restart-35)
+reconstructs both stopping points of all 30 published restarts.
 
 ## One edge
 
@@ -59,10 +61,11 @@ reconstructs both stopping points of all 29 published restarts.
   matched [all 159,520 distinct slices](../../VERIFY-187.md#direct-signed-inspection-count)
   and all four grid predictions numerically.
 
-The [numerical bounds](../../VERIFY-187.md#counting-the-low-24-bits)
-count the low 24 bits by residue class and bound higher bits by
-intervals. They fix 1,030 of 1,044 leading digits for each
-four-label prediction without assuming the proposed slice counts.
+The [numerical bounds](../../VERIFY-187.md#bounding-the-remaining-bits-by-curvature)
+count **8,885,065,035,311** ones in the low 30 bits by residue class.
+First and second differences bound the higher bits. Without assuming
+the proposed slice counts, the endpoints agree on 731 of 745 leading
+digits for three labels and 1,030 of 1,044 for four on both machines.
 
 ## Declaration audit
 
@@ -78,3 +81,9 @@ typed `Span` examples after 1, 2, 4, 8, 16, 32 and 64 groups, then
 clock module and checks 38 typed examples. These new Lean checks are
 **UNVERIFIED**. The [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
 remains the last combined Lean result.
+
+The [source comparison](../../VERIFY-187.md#matching-the-earlier-audit-to-current-sources)
+matched all three earlier fingerprints. The queue can audit prefixes
+of 265, 618 and 724 modules before the 830-module stage. The prefix
+of 618 includes every module of the earlier receipt and 130 more.
+The 12 GiB lane limit precluded a fresh build at `-M24576`.
