@@ -3,7 +3,8 @@ import URMPostorderGraphIndex
 /-!
 The physical prefix and suffix of setup meet one remaining planner
 contract. Its input is the populated incident dictionary. Its output
-contains the reverse script but neither trial clock.
+contains the preorder file of the numbered tree but no reverse
+script and neither trial clock. The serial pass produces the script.
 -/
 namespace URMBitRun.Graph.Index
 open Trial Script Setup Clocks Width
@@ -21,7 +22,7 @@ theorem execute (es : List (Row p w)) (tail : Word) (best : Keyed.Best)
     (branch : Keyed.Branch (width es) (key (width es+1)))
     (tables : Aux α → List Table × Table)
     (planning : Span (prep (Clocks.step (route search))) (Process.used (used u)) L
-      (indexed es tail z) U (handoff es tail (tree es) x))
+      (indexed es tail z) U (serial es tail (tree es) x))
     (service : Service call (used u) (total (width es+1)) P T good act)
     (hx : good (client tail (tree es) x)) (empty : tables x = ([],[]))
     (event : let b := width es+1
@@ -54,7 +55,7 @@ theorem execute (es : List (Row p w)) (tail : Word) (best : Keyed.Best)
     (fun _ _ e => e)
   obtain ⟨n,y,small,trace,result,peak⟩ :=
     launch es tail best branch tables (first.append next) service hx empty event
-  obtain ⟨timeLe,spaceLe⟩ := polynomial es tail.length (cost u x)
+  obtain ⟨timeLe,installLe,serialLe⟩ := polynomial es tail.length (cost u x)
   refine ⟨n,y,?_,trace,result,fun k s h => ?_⟩
   · unfold E D a b N
     omega
