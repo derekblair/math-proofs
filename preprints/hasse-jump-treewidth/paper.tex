@@ -15508,6 +15508,25 @@ This also certifies a list after checking membership, minimality,
 size and distinctness. Filtering an unrestricted enumeration
 afterwards could pay much more.
 
+\paragraph{The two counts as a disjoint union.}
+For pairwise disjoint blocks, as the leaves of a layout are, the
+split into the two counts is an identity for arbitrary weights and
+any candidate family. Charge a cut of size greater than $3t$ to a
+block if it keeps at most $t$ names outside that block. At most one
+block is charged: the cut has at most $t$ names inside any other
+block and at most $t$ names outside both. So the selected cuts are
+the small cuts together with the disjoint union, over the blocks, of
+the charged cuts. The weighted sum over the selected cuts equals the
+sum over the small cuts plus one sum per block. This holds in
+particular for the census weights of Section~\ref{sec:patch-count}
+on every prefix, and the number of selected cuts is at most the
+number of small cuts plus the numbers of charged cuts. The drafts
+\lean{Near.unique}, \lean{sum\_filter\_near},
+\lean{card\_filter\_near} and \lean{total\_split} in
+\lean{Detour.Select} prove these statements. Neither the fast
+computation of either sum nor the charge at forget steps is
+formalized.
+
 Let $Q$ now denote the maximum number of qualifying minimal
 separators of size at most $k$ on a prefix. Using a separate
 ordinary guide for the count, \eqref{eq:patch-adaptive} holds

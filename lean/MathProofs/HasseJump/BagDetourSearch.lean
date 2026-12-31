@@ -82,7 +82,7 @@ theorem Target.extend (h : Target find S) (sub : X ⊆ S)
     by_cases eq : X = S
     · subst X
       simp [search,h.stop]
-    obtain ⟨P,e,x,mx,inS⟩ := h.hit X (ssubset_iff_subset_ne.mpr ⟨sub,eq⟩)
+    obtain ⟨P,e,x,mx,inS⟩ := h.hit X (Finset.ssubset_iff_subset_ne.mpr ⟨sub,eq⟩)
     rw [search,e]
     refine mem_biUnion.mpr ⟨x,mx,ih (insert_subset inS sub) ?_⟩
     rw [card_insert_of_notMem (mem_sdiff.mp mx).2]

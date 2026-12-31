@@ -1469,3 +1469,17 @@ done
 **Where the restrictions matter.** On the small orders, the hereditary filter skipped no genuine cuts. For $K_{2,r}$ with $4\le r\le7$ at two budgets it skipped two cuts and omitted four candidates while retaining valid tapes. In ten parallel paths of eight edges the final count at budget ten fell from 564,951,128 ordered triples to 630. This measures the two weighted counts at that budget, without listing the larger family.
 
 **Scope.** For more than four vertices the direction test samples at most twelve initial shapes per trial. The six-vertex join tests prescribe a boundary root at the final join. They do not test arbitrary compositions of guides. The [proof map](../../../lean/docs/hasse-jump.md#tranche-93) and [verification record](../../../VERIFY-196.md#tranche-93-checks) distinguish these comparisons from kernel verification.
+
+## Tranche 94 replays
+
+Run from this directory with Python assertions enabled.
+
+```bash
+python3 -B jump_width_disjoint_replay.py
+```
+
+| Replay | Comparison | Coverage |
+|---|---|---|
+| [Selected cuts as a disjoint union](jump_width_disjoint_replay.py) | Beyond size $3b$ a selected cut keeps at most $b$ names outside one block. Check that at most one of the pairwise disjoint blocks has this property, that the selected family equals the small cuts plus the disjoint union of the cuts charged to the blocks, and that both the weighted sum and the count split accordingly. A control with two overlapping blocks is charged twice. On graphs the weights are $f(S)(f(S)-1)$ for the $f(S)$ full sides of each genuine minimal separator. | Every family of pairwise disjoint blocks on up to six names (1,155 families) at three budgets, with all candidate sets and three random subfamilies under random weights: 190,803 candidate sets in the full families. On the 1,100 labelled graphs through five vertices, 6,794 layouts from recursive bisection with crossing covers of size $b\le2$ and blocks of size $p\le3$; 3,106 parameter choices admit no such layout. The 40,089 budget decisions cover 65,153 minimal separators, of which 357 are charged to a block. |
+
+**Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. It does not compute either count by the fast method, which remains on paper.
