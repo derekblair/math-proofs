@@ -321,3 +321,10 @@ SHA-256
 de23c719a1f6c2d84fd1f563755952765112de08cc72df8b10e97fd94a7bbe1c  all18.reverse
 31ee545b49cfead7a0fca2cf995ba92d15d69bb0ada4c33e0563fcaf702ec9dc  all18.trace
 e09994dd6414a8784647fdd78b401593c25122cd6354aa6a6113530ecbb7bf43  all18.nines
+
+131 edges, arithmetic and paired controls (endpoint99.py)
+admissible neighbor degree multisets 419
+fives, sixes, sevens and minimum number of cuts at 69 {(0, 0, 10): 12, (0, 1, 8): 18, (0, 2, 6): 22}
+source 22 filtered 19 removed [(3, 24, 41), (4, 23, 40), (4, 24, 40)]
+after previous external checks 16 [(0, 24, 44), (1, 23, 43), (1, 24, 42), (1, 24, 43), (2, 22, 42), (2, 23, 41), (2, 23, 42), (2, 24, 40), (2, 24, 41), (2, 24, 42), (3, 21, 41), (3, 22, 40), (3, 22, 41), (3, 23, 40), (3, 23, 41), (3, 24, 40)]
+paired controls at 131, numbered forms 15 cuts at 68 [(4, 12), (6, 24), (7, 12), (8, 18)]

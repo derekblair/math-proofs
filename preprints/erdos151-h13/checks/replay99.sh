@@ -19,6 +19,7 @@ done
 python3 -IB "$checks/positive97.py"
 python3 -IB "$checks/cover98.py"
 python3 -IB "$checks/models99.py"
+python3 -IB "$checks/endpoint99.py"
 python3 -IB "$checks/seeds94.py" >67.in
 ./restore94 <67.in >67.g 2>67.counts
 ./spokes94 --colour --free <67.g >67.free 2>67.progress
