@@ -29,6 +29,7 @@ theorem part (gs : List (Good P)) (codes : List ℕ)
     Interval P k n a e (d+1) c g lo hi := by
   intro xs i l r pass
   have sub : validTests g (allRows g) = true := by
+    unfold validTests
     apply List.all_eq_true.mpr
     intro z m
     exact decide_eq_true m
