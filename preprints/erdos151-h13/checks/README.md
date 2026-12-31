@@ -1,5 +1,46 @@
 # Independent finite checks
 
+[Tranche 100](../../../VERIFY-179.md#tranche-100-2026-12-30) · [Numberings and reserved rows](#numberings-and-reserved-rows) · [External log](tranche100-external.log)
+
+## Numberings and reserved rows
+
+[replay100.sh](replay100.sh) collects the individual commands used for §§864–879. It takes two absolute paths, the directory containing four prior streams and a new private scratch directory. It checks the prior digests before use and creates no Lean build tree. Use assertion-enabled Python 3.12 and C++17 with OpenMP. From this directory run
+
+```bash
+bash replay100.sh "$prior" "$fresh"
+```
+
+The four files are `67.in`, `67.counts`, `67.g` and `1940.cores` from [replay99.sh](replay99.sh). To regenerate just these from the checked-in sources in an empty private directory, set `checks` to the absolute path of this directory and run
+
+```bash
+export TMPDIR="$PWD" OMP_NUM_THREADS=4
+g++ -O3 -std=c++17 -march=native -fopenmp -Wall -Wextra -Werror "$checks/restore94.cpp" -o restore94
+python3 -IB "$checks/seeds94.py" >67.in
+./restore94 <67.in >67.g 2>67.counts
+python3 -IB "$checks/outer96.py" 19 40 >1940.in
+./restore94 --cores <1940.in >1940.cores 2>1940.corelog
+```
+
+### What the replay checks
+
+* [seed100.py](seed100.py) regenerates and compares fourteen Lean modules, with 807 smaller maps and the 45,917 lists at 14/23. It checks the exact order of the 1,588 outputs against the digest obtained from the older slope-eight window. [raw100.py](raw100.py) decodes 544,962 maps in the three transformed covers, including the serialized local indices.
+* [maps100.cpp](maps100.cpp) matches all minimum roots to the input numberings. The five layout indices are replaced by their proved numberings before computing the maps. It checks every permutation and all adjacencies. [decode100.py](decode100.py) and [decode100.cpp](decode100.cpp) read the emitted numerals back, including the low ten bits indexing the local target. They reconstruct the row lists, check the target graph conditions and root comparison, verify interval continuity and ordering, and compare with the earlier forward minimum count separately on every branch. This uses the earlier forward enumeration for exhaustiveness.
+* [pairs100.cpp](pairs100.cpp) enumerates maximal rows on all 613,285 tables and uses the full pool for each of 3,362 reservations. [guards100.py](guards100.py) without flags rebuilds the 454 tables with compatible lists on the nonempty tags and uses the C++ verdicts on the others. The `--full` option in the replay rebuilds all 2,639 exceptional tables by direct independent-set enumeration. Both produce [guards100.txt](guards100.txt). A line gives the zero-based table index, then either `layout` and its index, or `ban` and the reserved row masks followed by `test` and zero or one independent six in the original table numbering.
+* [contact100.py](contact100.py) checks the allowed neighborhoods in the Lean source, recurses on uncovered targets, then enumerates independent subsets through size seven without that recursion.
+* [endpoint100.py](endpoint100.py) counts independent quadruples on 25/65 and the two exceptions at 25/66 and checks the four gain comparisons. [triples100.py](triples100.py) takes the §730 stream from [endpoint95cuts.py](endpoint95cuts.py). It checks all independent quadruples on the 24/56 and 24/57 tables, then the 3,591 inventories and all 422 private assignments. The equality of the load on each private group to twice its size is essential. [linked100.py](linked100.py) tests the subset inequalities in §878. [bounds100.py](bounds100.py) independently checks the nineteen-profile partition and the incompatibility of the proposed upper and lower numerical bounds. The graph estimates and their dependencies remain external.
+
+### Generating the copy proof
+
+The default [stream100.py](stream100.py) pass checks dependency order, uniqueness of module names, use of all targets and absence of prohibited proof shortcuts, and hashes the source without saving it. The digest covers the UTF-8 stem followed by LF followed by the UTF-8 module text, in emission order. For inspection after a replay use
+
+```bash
+python3 -IB stream100.py "$fresh" "$prior" --module RamseyCopy100
+```
+
+The optional `--write` takes a new absolute directory outside the checkout. This would produce 37,614 modules totaling 415,051,762 source bytes. The dry run here created no such tree. The proposed root imports earlier sources plus the generated families and interval proofs. The independent decoder validates finite data. Only successful Lean compilation and a fresh axiom audit could establish formal coverage. The 12 GiB lane precluded the required `-M24576` run. New Lean is **UNVERIFIED**.
+
+## Previous tranche links
+
 [Tranche 99](../../../VERIFY-179.md#tranche-99-2026-12-30) · [Unrestricted copy test and high branches](#unrestricted-copy-test-and-high-branches) · [External log](tranche99-external.log)
 
 [Tranche 98](../../../VERIFY-179.md#tranche-98-2026-12-30) · [Order-free proof](#replaying-the-order-free-proof) · [Layouts](#the-five-layouts-and-a-negative-sample) · [Last spoke](#a-last-spoke-on-the-two-remaining-branches)

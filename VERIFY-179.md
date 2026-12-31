@@ -1,8 +1,43 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 99 · External census through 130 edges · New Lean UNVERIFIED · PARTIAL.** The 415-module replay checks the K₄-free result at H(n) = 13 without an order restriction, and the extension with two small vertices in each undetermined four-clique. The proof uses two generated block modules. The old interval chains and the whole-project build remain unverified. General Erdős #151 is open.
+**Tranche 100 · External copy replay and eleven profiles at 131 · New Lean UNVERIFIED · PARTIAL.** The 415-module replay checks the K₄-free result at H(n) = 13 without an order restriction, and the extension with two small vertices in each undetermined four-clique. The proof uses two generated block modules. The old interval chains and the whole-project build remain unverified. General Erdős #151 is open.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-the-order-free-proof) · [Build log](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 100 (2026-12-30)
+
+**PARTIAL. New Lean UNVERIFIED.** Started clean on nibbles at fetched draft head `903487a639ec64df0d8407c6d275be6c1f41c187`. Both starting-head builds were queued, still queued at the last inspection. The earlier [415-module replay](#tranche-98-2026-12-30) verifies the order-free K₄-free result at H(n) = 13 and the two-vertex extension. Neither uses this tranche. The ordinary project build, formal copy implication, [four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-100) and general Erdős #151 remain open.
+
+### Evidence and limits
+
+[Commands](preprints/erdos151-h13/checks/README.md#numberings-and-reserved-rows) · [Replay script](preprints/erdos151-h13/checks/replay100.sh) · [External counts and digests](preprints/erdos151-h13/checks/tranche100-external.log) · [Proof map](lean/docs/erdos151-h13.md#from-the-smaller-covers-to-copy67)
+
+* Ran the constituent checks in private scratch `/home/derekblair/projects/math/formalize100-179.Jtesgg39/` with Python 3.12.3 and GCC 13.3.0, assertions enabled. Used the four digest-pinned streams from tranche 99 read-only. The replay script collects the steps. No fresh full tranche 99 run, new worktree, installation or large generated source tree.
+* The lane cgroup's `memory.max` was 12,884,901,888 bytes. Physical memory was 32,386,544 KiB. The required `-M24576` exceeds both the lane limit and half of physical RAM. No Lean invocation, lower cap, build or new axiom audit. The 19 new local Lean files and the generated proof are **UNVERIFIED**. A static word search over 10,781 local Erdős 151 Lean files found zero occurrences of `sorry`, `sorryAx`, `admit` or `native_decide`. The new files also have zero `axiom`, `unsafe`, `implemented_by` or `extern` and no missing direct local imports. The generator checks all eight words on its output.
+* Source generation in memory visited 37,614 distinct additional modules, 415,051,762 bytes in dependency order. The replay checks names and data. It cannot detect all elaboration errors or ensure that kernel reductions fit available resources. Building the proposed `RamseyCopy100` root, verifying all dependencies and checking the axioms of the actual result remain necessary. No claim of CI success.
+
+### What changed at 25/67
+
+`724c54968a` supplies a slope-two 14/23 cover. Regeneration matches the fourteen modules byte for byte, including the auxiliary 807 maps. The 45,917 completions on 72 inputs recover the same 1,588 ordered tables as the earlier window. `5883bf2e1a` also recovers 544,962 maps to the three input families at 20/46, 19/39 and 18/32. `a19708234b`, `909d1d3488` and `a8a57e82fd` supply the reverse maps, the in-memory proof generator and an independent decoder. A missing 19/37 import was corrected before the recorded generation pass.
+
+| Target | Inputs | Intervals | Decoded minimum lists | Target tables |
+| --- | ---: | ---: | ---: | ---: |
+| 19/40 | 1,896 | 12,217 | 964,629 | 172,534 |
+| 25/67 | 194,420 | 210,119 | 1,781,901 | 613,285 |
+
+The decoder recovers the lists directly from the emitted integers and checks every target, position, rank comparison and interval. It requires strict increase per input. Every branch agrees with the independent forward count. This comparison relies on the preceding forward enumeration. The proposed proof would recompute each filtered interval in Lean.
+
+`83c6174923` and `b98e3780a8` split the unbudgeted test at rows with empty tags. Across all 613,285 tables the 3,362 reservations all fail with seven partners, including the reserved row among the candidates. There are 610,646 ordinary exclusions. Another 2,185 tables have no list left. Each of the other 449 negative tables has one independent six refuting every remaining list, 5,932 lists in total. The five positive layouts give nine candidates, one rejected and eight supported. The full independent-set replay on 2,639 exceptional tables matched the shorter replay and the checked-in certificates byte for byte. This is a second **external** check of the unrestricted implication.
+
+### Short rows and endpoints
+
+`870973edac` checks independent domination number seven throughout the triangle-free spanning extensions of the reference. The five independent centers in the pocket test dominate. The proposed reduction under a census through 130 still needs the standalone contact test from mass 262 upward.
+
+`5883bf2e1a`, `e4dbe3cf82` and `7dd47ed2dc` concern the 131-edge long layer without a copy. All four remaining profiles with forty incidences fail by comparing the gains and losses. Independent numerical replay checked 315 combinations in the proposed bounds. For (3,23,41), 3,591 inventories give 175,339 eligible graphs, 30 pass the row sums and seven pass the disjoint-label demands. At equality each private group must receive twice its size in weight. No match exists on the 422 assignments. The other two three-blank profiles at 41 have 1,067 surviving inventories, each with one six-entry row or two intersecting ones. Eleven profiles remain externally. The arithmetic source makes the two graph inequalities and the other four profile exclusions explicit hypotheses. The 132-edge placement argument remains external.
+
+### Manuscript
+
+`e4dbe3cf82` extends both sources through §879. Pycairo rendered 438 pages with page-fit checks. Cached-only Tectonic rendered 217 supplement pages with no overfull or underfull boxes, missing characters or warnings. Checked page counts and extracted the new text. The external log gives both SHA-256 values.
 
 ## Tranche 99 (2026-12-30)
 

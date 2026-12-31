@@ -1,10 +1,18 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 430 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-99-2026-12-30)
+[Manuscript, 438 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-100-2026-12-30)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §863. The TeX supplement has 210 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §879. The TeX supplement has 217 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 100 · Second copy check and eleven profiles at 131
+
+**PARTIAL. New Lean UNVERIFIED.** Sections 864–879 give a second external check that a degree-eight deletion leaving 67 edges forces a spanning copy of the reference. The [decoder](checks/decode100.cpp) reads the generated numberings and matches the forward counts in all nineteen branches. On the 613,285 final tables, reserving a row that meets every independent seven leaves just 449 negative tables needing a smaller witness. [One independent six per table](checks/guards100.txt) rejects all 5,932 remaining lists on them. The five positive layouts retain the eight supported lists.
+
+In every triangle-free spanning extension of the reference, the smallest independent dominating set has size seven. The five centers of the short test therefore preclude a copy. At 131 edges the [gain comparison](checks/endpoint100.py) and [private row matching](checks/triples100.py) exclude five of the sixteen profiles remaining after tranche 99. [Two further profiles](checks/linked100.py) require one or two rows of length six, with an intersection if there are two.
+
+The [replay](checks/README.md#numberings-and-reserved-rows) streams the proposed copy proof without creating a large source tree. The 12 GiB lane limit precluded the required 24 GiB Lean run. There is no new build or axiom audit. Formal copy coverage, [all four separate tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-100) and general Erdős #151 remain open. The earlier theorem and its extension use none of the new searches.
 
 ## Tranche 99 · External census through 130 edges · New Lean UNVERIFIED
 

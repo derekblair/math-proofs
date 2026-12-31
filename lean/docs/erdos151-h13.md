@@ -1,6 +1,28 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §863](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §879](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 100 · Source for the copy implication
+
+**PARTIAL. New Lean UNVERIFIED.** The [external counts](../../preprints/erdos151-h13/checks/tranche100-external.log) and [replay](../../preprints/erdos151-h13/checks/README.md#numberings-and-reserved-rows) concern §§864–879. The lane's 12 GiB limit blocked the required 24 GiB run. No new module or generated interval has a fresh build or axiom audit. The previous [415-module replay](../../preprints/erdos151-h13/checks/tranche98-lean.log) remains the evidence for the order-free K₄-free result and two-vertex extension.
+
+### From the smaller covers to Copy67
+
+1. [RamseySeed100](../MathProofs/Erdos151/RamseySeed100.lean) uses slope two at 14/23 and the original 1,588 target numberings. [RamseySeed100Bridge](../MathProofs/Erdos151/RamseySeed100Bridge.lean) fixes the nine middle inputs in `Seed100.known_inputs`. Its `of_images` reduces the cover at 19/40 to the minimum-list images. The [smaller cover generator](../../preprints/erdos151-h13/checks/raw100.py) transports the maps of the 20/46, 19/39 and 18/32 steps to their original target families.
+2. [RamseyMap100](../MathProofs/Erdos151/RamseyMap100.lean) uses the slot degrees and neighbor sums in [RamseySlots99](../MathProofs/Erdos151/RamseySlots99.lean) before permuting. `Map100.part` checks the filtered lists in an interval of the first two masks. `join` and `finish` cover a single input. `Span` combines consecutive input indices. An empty list of codes still requires a check on the input.
+3. [RamseyGuard100](../MathProofs/Erdos151/RamseyGuard100.lean) splits `Settled` into an ordinary spoke bound, an unrestricted exclusion and a supported layout. The second case excludes each reserved row using the full pool, then drops those rows and tests any remaining lists on the supplied six. The third uses [RamseyCover98](../MathProofs/Erdos151/RamseyCover98.lean).
+4. [stream100.py](../../preprints/erdos151-h13/checks/stream100.py) emits `RamseyRaw100`, `RamseyMiddle100`, the guarded and direct tests, and the ten outer branches. Its final `RamseyCopy100` proposes `ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.copy67 : MarkSums.Copy67` within `Erdos151`. The 37,614 streamed modules are generated on demand. The [packed decoder](../../preprints/erdos151-h13/checks/decode100.py) compares all nineteen branches with external forward counts. Lean still has to accept the dependencies, the computations and the final application. In particular this does not supply the separate 68-edge tests.
+
+### Four Lean hypotheses after tranche 100
+
+| Hypothesis | Progress and remaining evidence |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | [RamseyContact100](../MathProofs/Erdos151/RamseyContact100.lean) gives a lower bound seven and a persistent witness of size seven for independent domination in triangle-free extensions. The pocket five dominates. Under `Copy67` it suffices to test mass at least 260, or at least 262 under `Census34`. The standalone test has no upper limit. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | External census through 130 in tranche 99. The proposed `Copy67` source and both low and high 68-edge stage hypotheses of [RamseyCensus99](../MathProofs/Erdos151/RamseyCensus99.lean) still need Lean verification. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | [RamseyEndpoint100](../MathProofs/Erdos151/RamseyEndpoint100.lean) splits the nineteen profiles under `Copy67` and `Endpoint99.At131`. Four require `Test Upper` and `Test Lower`, with their numerical incompatibility written separately. The four in `other` require the three earlier four-blank exclusions and the two-triple matching at (3,23,41). The eleven in `remaining` are open even externally. |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | The external exclusions of §§728–741 still require formal placement and contact checks. |
+
+All four remain open in Lean. The preceding scope notes below describe earlier stages. General Erdős #151 is open.
 
 ## Tranche 99 · External census through 130 · New Lean UNVERIFIED
 
