@@ -42,7 +42,7 @@ private theorem fork_step (s : Store Bus) (W i : ℕ) (hi : i < W) :
 
 theorem fork_trace (I : Input) (h : (Exec.core I).length = 0)
     (i : ℕ) (hi : i ≤ Reader.pairWidth 0 I.n) :
-    Trace pairedCode (some .header) (slots (encodeInput I) [] [] [])
+    Trace pairedCode (some .header) (slots (encodeInput I) List.nil List.nil List.nil)
       (some pairedSite.right.right.beginAt) (Packed.unpack (forkMemory I i))
       (recordBoundary I.n + i) := by
   rw [unpack_fork]
@@ -50,8 +50,9 @@ theorem fork_trace (I : Input) (h : (Exec.core I).length = 0)
   | zero =>
     have start : spread (Packed.unpack (packedRecords I)) (Reader.pairWidth 0 I.n) 0 =
         Packed.unpack (packedRecords I) := by
-      have hp : Packed.unpack (packedRecords I) (lag .pw) = unary (Reader.pairWidth 0 I.n) :=
-        Packed.expand_block _ _
+      have hp : Packed.unpack (packedRecords I) (lag .pw) = unary (Reader.pairWidth 0 I.n) := by
+        show Packed.expand (Packed.block true (Reader.pairWidth 0 I.n)) = _
+        exact Packed.expand_block _ _
       have ht : Packed.unpack (packedRecords I) (lag .t1) = [] := rfl
       have hq : Packed.unpack (packedRecords I) (lag .qw) = [] := rfl
       have clear : Function.update (Packed.unpack (packedRecords I)) (lag .t1) (unary 0) =

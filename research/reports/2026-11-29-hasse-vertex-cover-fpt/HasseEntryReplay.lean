@@ -42,7 +42,7 @@ theorem entry_middle (site : Site P pairedInterpolation) (I : Input)
     Trace P r.2.1 (Replay.store r.2.2) (some (pairedInterpolation.lastEntry site.addr site.next))
       (Replay.store j.cells) j.ticks := by
   have marks : I.n+49 = (Reader.retained I).length := by
-    rw [← Reader.tableNodes_eq, h, Reader.zero_node_count] <;> rfl
+    rw [← Reader.tableNodes_eq, h, Reader.zero_node_count]; rfl
   obtain ⟨_, cells, price⟩ := entry_jump site I h d valid
   have whole := (interpolation_drain I d valid).reach site.placed _ marks.le
   rw [← callCells_eq I d, ← drainCells_eq I d (I.n+49), ← cells, ← price,
@@ -92,11 +92,13 @@ theorem entry_trial (I : Input) (h : (Exec.core I).length = 0) (fuel : ℕ) :
   rw [Loop.indices, List.mem_filter, List.mem_range] at mem
   have valid : Valid I d := mem
   dsimp only [EntryRun.trial, EntryRun.used, runEntry]
-  split
-  · rename_i enough
+  -- split and rw do not find the condition; simp rewrites it in place.
+  by_cases enough : (jumpScale I.n (entryFront pairedSite I ⟨0,0,0⟩).2.2).ticks +
+      entryFrontTicks I.n + (zeroOutside I.n - antichainTail I) ≤ fuel
+  · simp only [enough, ite_true]
     rw [← entry_continue pairedSite I h d valid, ← antichain_entry_header I h,
       Nat.add_assoc, Nat.sub_add_cancel enough, read_header]
-  · rename_i short
+  · simp only [enough, ite_false]
     have price := (entry_jump pairedSite I h ⟨0,0,0⟩ valid).2.2
     rw [literalCost_eq (empty_clock I h) valid, zero_interpolation I h, antichain_interpolation]
       at price

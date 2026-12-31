@@ -66,7 +66,10 @@ theorem paired_blocks_zero :
       decode (pairedBlocks I) = (pairedLog I).map observeEdge := by
   let I := Points.antichain 0
   have h := (emptyCore_iff I).mpr (Points.antichain_cover 0)
-  have len := (antichain_blocks I h).1
+  have len : (pairedBlocks I).length = 160 := by
+    rw [(antichain_blocks I h).1]
+    show zeroOutside (Points.antichain 0).n + 3 = 160
+    rfl
   have time := (paired_block_ticks I).trans ((paired_minimum I).2.mpr rfl)
   exact ⟨len, time, (paired_blocks I).1⟩
 

@@ -24,7 +24,7 @@ private theorem read_at (x : pairedInterpolation.Lbl) (u : Store Bus)
     (pairedSite.read (pairedSite.addr x)) = _
   rw [(pairedSite.read_eq _ x).mpr rfl]
   change Event.inside (phaseOf x) (caller u) (caller v) = _
-  rw [eq] <;> rfl
+  rw [eq]; rfl
 
 theorem call_blocks (I : Input) (d : Cut) (valid : Valid I d) :
     Represents pairedCode observeEdge (cfg (some pairedSite.beginAt) (before I d))
