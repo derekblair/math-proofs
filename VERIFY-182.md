@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 112 on nibbles](#tranche-112-on-nibbles).** The tranche 111 driver, found alive after the gate reopened at 18:32Z, compiled `DestinationRecovery` through `MomentFastTable` (positions 431–609 of the serial order) before its pass limit ended it; the tranche 112 worker recorded that harvest and resumed the same driver on the same checkpoint. The first 733 modules of the serial order and the five tranche 110 additions now have clean build logs with the required flags. The other 1407 family sources, the seven remaining additions, the umbrella and the audit are **UNVERIFIED**, and nothing built on nibbles has an axiom report or kernel replay.
+**PARTIAL · [Tranche 112 on nibbles](#tranche-112-on-nibbles).** The tranche 111 driver, found alive after the gate reopened at 18:32Z, compiled `DestinationRecovery` through `MomentFastTable` (positions 431–609 of the serial order) before its pass limit ended it; the tranche 112 worker recorded that harvest and resumed the same driver on the same checkpoint. The first 1691 modules of the serial order and the five tranche 110 additions now have clean build logs with the required flags. The other 449 family sources, the seven remaining additions, the umbrella and the audit are **UNVERIFIED**, and nothing built on nibbles has an axiom report or kernel replay.
 
 **PARTIAL · [Tranche 111 on nibbles](#tranche-111-on-nibbles).** The resumable serial driver resumed the tranche 110 checkpoint at `d248a18b334b` and compiled the next 121 family sources of the serial order cleanly with the required flags, without repair, in the memory windows that other lanes left. The first 430 modules of the serial order and the five tranche 110 additions now have clean build logs. The other 1,710 family sources, the seven remaining additions, the umbrella and the audit are **UNVERIFIED**, and nothing built on nibbles has an axiom report or kernel replay.
 
@@ -2269,7 +2269,7 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 ## Tranche 112 on nibbles
 
-**PARTIAL · resumed serial build on nibbles: the first 733 family modules of the serial order and five additions compile.** Started on 2026-12-31 at clean fetched draft head `7bcc612ee5fd`; both incoming build checks were queued and none had failed. No Lean source or test changed in this tranche; the paper only states the compile results. Three tokens that the tranche 111 record left unfilled — the module count in the status bullet of the root `README.md` and the two digests in the reproduction table of the [preprint README](preprints/dyadic-rank/README.md#reproduction) — are filled.
+**PARTIAL · resumed serial build on nibbles: the first 1691 family modules of the serial order and five additions compile.** Started on 2026-12-31 at clean fetched draft head `7bcc612ee5fd`; both incoming build checks were queued and none had failed. No Lean source or test changed in this tranche; the paper only states the compile results. Three tokens that the tranche 111 record left unfilled — the module count in the status bullet of the root `README.md` and the two digests in the reproduction table of the [preprint README](preprints/dyadic-rank/README.md#reproduction) — are filled.
 
 ### Harvest of the predecessor driver
 
@@ -2279,26 +2279,26 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 **Checkpoint.** The sources in the scratch snapshot are byte-identical to `7bcc612ee5fd` (`diff -rq` clean on the family, the umbrella and the audit), and the Merkle traces of the recorded modules match, so the driver rebuilt nothing. The same [driver](preprints/dyadic-rank/build_serial.py) was resumed on the same scratch directory under the same gates: `--pass-limit 500`, an 80 GiB disk floor, a 3,600 s module timeout, at most one Lean process of another lane, a 16 GiB `MemAvailable` floor and the 10.5 GiB anonymous-memory watchdog. The lane cgroup reports `memory.max = 12884901888`, `memory.high = 9663676416` and `memory.oom.group = 1`, as before. Every invocation used `lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true` with `LEAN_NUM_THREADS=1`; the cap was kept above the cgroup limit as required and each compile was left to the cgroup.
 
-**Result.** From 18:40Z the resumed driver compiled `MomentFastScreen` through `MomentOrbitSingle`, positions 610–733 of the serial order, 124 modules with 124 clean and 0 failed, in 1 pass; the compiler time was 267.0 s. The slowest module was MomentWidthAux at 3.55 s, the largest resident set FlatInPlaceRun at 3,443,632 kB and the lane's anonymous memory peaked at 435,696 kB (FlatSupplyReach). The watchdog never fired. This is a checkpoint record written while the passes continue; the counts are those of `state.json` at the hash below. Nibbles had 89.1–94.3 GB free and the output directory with its logs occupies about 212 MB. The private nibbles record is under `~/projects/math/scratch/math-formalize111-182-B5bM9g`.
+**Result.** From 18:40Z the resumed driver compiled `MomentFastScreen` through `StoredNetGridPorts`, positions 610–1691 of the serial order, 1082 modules with 1082 clean and 0 failed, in 3 passes; the compiler time was 2456.2 s. The slowest module was MomentOrbitSingleBound at 62.79 s, the largest resident set MomentDuoPrefix at 3,559,468 kB and the lane's anonymous memory peaked at 710,544 kB (MomentOrbitSingleBound). The watchdog never fired. This is a checkpoint record written while the passes continue; the counts are those of `state.json` at the hash below. Nibbles had 87.5–124.0 GB free and the output directory with its logs occupies about 352 MB. The private nibbles record is under `~/projects/math/scratch/math-formalize111-182-B5bM9g`.
 
 | Range | Result |
 |---|---|
 | `DestinationRecovery` … `MomentFastTable`, positions 431–609 of the serial order | harvested: compiled by the tranche 111 driver, 179 modules, 403.3 s of compiler time, no failure |
-| `MomentFastScreen` … `MomentOrbitSingle`, positions 610–733 of the serial order | compiled, 124 modules, 267.0 s of compiler time |
+| `MomentFastScreen` … `StoredNetGridPorts`, positions 610–1691 of the serial order | compiled, 1082 modules, 2456.2 s of compiler time |
 | `StoredBitBatches`, `StoredBitFrames`, `StoredBitKeys`, `StoredBitSort`, `StoredBitWords` | compiled in tranche 110; traces match, not rebuilt |
 | `StoredBitLevels`, `StoredBitPrefix`, `StoredBitTotal` | repaired in tranche 110; awaiting their turn at positions 2135, 2138, 2145 of the serial order
 | `StoredBitRecords`, `StoredBitGrid`, `StoredBitRate`, `StoredBitReserve` | not attempted: awaiting their turn at positions 2141, 2142, 2143, 2144 of the serial order |
-| `MomentOrbitSingleBound` and the other 1413 entries of the order, the umbrella and the audit | not attempted yet: the passes are still running at the time of this checkpoint record |
+| `StoredNetGridRun` and the other 455 entries of the order, the umbrella and the audit | not attempted yet: the passes are still running at the time of this checkpoint record |
 
 ```text
-b2aa0660d145b60ab360e36f44879dcac436db9f44fe5424834958724f2b8831  state.json
-e98598af815b35a87b5284bee5512f706d8df6d93f9843720a1fea8bf70676a5  logs/build.log
-0f7b85babf9861e1582cb009455249fafcc474a447c7cea0a8f7f568877f565e  samples3.jsonl
+8e6c2970b6989648ab54276e1e6cb93f3235a95b913003c185cbf1ed6d5b33d7  state.json
+ca6b754dab4cac8d02dc8aa46dfb2ebefd8d1c6517ee3fef7579e9403d7167f5  logs/build.log
+ae04a1d90d14f7753c803e5d599c70770dda4e7b4426ff66016f50ab34db664a  samples3.jsonl
 ```
 
 ### Verification boundary for tranche 112
 
-Lean and test sources at `23442811a2722942621424acc781c876d63ee57b`, unchanged in this tranche. Family tree `9acec22b7f06b5914c9811281ae43e9f6f33d4ea`, umbrella blob `b7a1cad5f459122f854f2e974f5072f7b284ec1f`, audit blob `47e880028fb769d031da7eb3824e4ea47830df12`. The build covers the first 733 modules of the serial order and five additions; these have clean build logs under the required flags but no audit or replay. The remaining 1407 family sources and seven additions have no passing build. No axiom report or kernel replay has been produced on nibbles for this revision. Everything since [tranche 105](#tranche-105-on-bakkie) remains **UNVERIFIED** in the sense of the record.
+Lean and test sources at `23442811a2722942621424acc781c876d63ee57b`, unchanged in this tranche. Family tree `9acec22b7f06b5914c9811281ae43e9f6f33d4ea`, umbrella blob `b7a1cad5f459122f854f2e974f5072f7b284ec1f`, audit blob `47e880028fb769d031da7eb3824e4ea47830df12`. The build covers the first 1691 modules of the serial order and five additions; these have clean build logs under the required flags but no audit or replay. The remaining 449 family sources and seven additions have no passing build. No axiom report or kernel replay has been produced on nibbles for this revision. Everything since [tranche 105](#tranche-105-on-bakkie) remains **UNVERIFIED** in the sense of the record.
 
 | Static check | Evidence |
 |---|---|
@@ -2308,10 +2308,10 @@ Lean and test sources at `23442811a2722942621424acc781c876d63ee57b`, unchanged i
 
 The static checks establish neither elaboration nor dependencies on axioms. The passes continue; the next record completes them.
 
-**Paper.** The Status of Section 595 and the Scope of Section 596 state the resumed serial build with the count of this checkpoint. Two fresh offline Tectonic 0.17.0 renders at `SOURCE_DATE_EPOCH=1797292800` are byte-identical, 599 pages and 1,700,422 bytes, with no box warnings or missing characters; all 24 fonts are embedded. Pages 598–599 were rendered and inspected. `qpdf` is not installed on nibbles; `pdfinfo` and `pdffonts` were used. The render used private scratch with about 89 GB free, below the recipe's 100 GiB disk check.
+**Paper.** The Status of Section 595 and the Scope of Section 596 state the resumed serial build with the count of this checkpoint. Two fresh offline Tectonic 0.17.0 renders at `SOURCE_DATE_EPOCH=1797292800` are byte-identical, 599 pages and 1,700,414 bytes, with no box warnings or missing characters; all 24 fonts are embedded. Pages 598–599 were rendered and inspected. `qpdf` is not installed on nibbles; `pdfinfo` and `pdffonts` were used. The render used private scratch with about 121 GB free.
 
-- [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `0aa34f4f468a1f071d1406aad52013ee3ebeaf097824e1f387dce6049bbcba04`
-- [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `783f92f93d520b66d29995a396976906d85e85779ae64192e82330c1b0cbd3aa`
+- [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `17ac1d679c06df3b6a97cd3358b1143bb340584fa5c7858aa0b0195f0a335309`
+- [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `79fcb6bc0c3ac6fbf159ace8a34fdf5b53bf62b1a1772965027253fc2435b33a`
 
 ## Tranche 111 on nibbles
 

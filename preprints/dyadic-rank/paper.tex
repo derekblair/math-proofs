@@ -27408,7 +27408,7 @@ as twelve source modules with 68 theorem statements. On nibbles, the
 five modules whose family imports have all compiled did so cleanly with
 \code{lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true}
 and one thread each, after repairs that followed a first compile. The
-resumable serial build has compiled the first 733 modules of the serial
+resumable serial build has compiled the first 1691 modules of the serial
 order in the memory windows that other lanes left; see the
 verification record for the per-file logs. Three repaired modules
 and four that import unbuilt sources wait for their turn at the end
@@ -27463,7 +27463,7 @@ $1+9a+2m$ inside the heap, as before.
 These runs use 64-bit heap cells, host arithmetic and control. They
 test particular traces and the constants of the model. They do not
 certify the asymptotic running time. The Lean statements above are
-separate targets: five compile, as do the first 733 modules of the
+separate targets: five compile, as do the first 1691 modules of the
 serial order; the rest await a build, and all await the kernel.
 \endgroup
 
