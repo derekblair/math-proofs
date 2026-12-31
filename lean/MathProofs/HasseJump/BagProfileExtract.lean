@@ -11,12 +11,14 @@ namespace HasseJump.Frontier.Exact.Incidence.Coded.Direct
 open HasseTreedepth Param Finset BagTree Completion Transfer.Traversal
 open Atoms.Incident (Border)
 open Slices (part tag)
+open scoped Classical
 
 variable {P : Poset} {k : ℕ} (T : Decomposition (HasseAdj P.code.rel) k)
 
 theorem candidates {B : Finset (Fin P.code.N)} {i : ℕ}
     (cl : CliqueOn (Profile.together T) B) (ne : (part P B i).Nonempty) :
     (choices P (Profile.together T) (part P B i) B).Nonempty := by
+  classical
   have sub : contacts P (part P B i) B ⊆ B := filter_subset _ _
   have hit : CliqueOn (Profile.together T) (contacts P (part P B i) B) :=
     fun x mx y my => cl x (sub mx) y (sub my)
@@ -28,6 +30,7 @@ theorem subtree {S B : Finset (Fin P.code.N)} (fuel : ℕ)
     (cl : CliqueOn (Profile.together T) B) (sep : Disjoint S B) (fence : Border P S B)
     (room : S.card < fuel) :
     Witness P k S B (Completion.tree P (Profile.together T) fuel S B) := by
+  classical
   induction fuel generalizing S B with
   | zero => omega
   | succ j ih =>
@@ -47,7 +50,7 @@ theorem subtree {S B : Finset (Fin P.code.N)} (fuel : ℕ)
       have hl := ih (S := D.erase z) (B := C) next dis left (by omega)
       have hr := ih (S := S \ D) (B := B) cl
         (sep.mono_left (show S \ D ⊆ S from sdiff_subset)) info.2.2.2 (by omega)
-      simp only [Completion.tree,dif_pos ne,dif_pos ok]
+      rw [Completion.tree,dif_pos ne,dif_pos ok]
       refine ⟨?_,rfl,?_,?_⟩
       · refine CoversRegion.fork (X := B) (L := D.erase z ∪ C) (R := (S \ D) ∪ B)
           (row_nd B) (row_set B) subset_union_right cover meet edges hl.full ?_ hr.full ?_

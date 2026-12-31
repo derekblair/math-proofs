@@ -29,13 +29,13 @@ theorem mem_generate {a b s : List ℕ} {f : ℕ} (room : a.length + b.length �
         rw [generate,List.mem_singleton]
         exact ⟨fun e => e.symm ▸ SumPath.nil,fun h => by cases h; rfl⟩
       | cons y ys =>
-        rw [generate]
-        exact ⟨fun h => False.elim (List.not_mem_nil h),fun h => by cases h⟩
+        simp only [generate]
+        exact ⟨fun h => False.elim (List.not_mem_nil h),fun h => nomatch h⟩
     | cons x xs =>
       cases b with
       | nil =>
-        rw [generate]
-        exact ⟨fun h => False.elim (List.not_mem_nil h),fun h => by cases h⟩
+        simp only [generate]
+        exact ⟨fun h => False.elim (List.not_mem_nil h),fun h => nomatch h⟩
       | cons y ys =>
         simp only [List.length_cons] at room
         have one (t : List ℕ) : t ∈ generate f xs ys ↔ SumPath xs ys t :=

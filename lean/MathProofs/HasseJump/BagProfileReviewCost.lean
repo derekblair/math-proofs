@@ -37,7 +37,8 @@ theorem useReply_time (run : M.Runs d t) (cost : PolyIn t (fun q => b q.1 + csiz
   obtain ⟨_,post,hp⟩ := (pts_finish (M := M)).1
   have ask := PolyIn.comp (f := fun q : Request => q.1) cost (fee.add (raw.mono csize_fst_le))
   have tail := PolyIn.comp (f := reply) hp (PolyIn.comp (f := id) small raw)
-  exact ⟨_,M.comp (M.pair (M.comp left run) right) post,
+  exact ⟨_,M.comp (f := fun q : Request => (d q.1,q.2)) (g := finish)
+      (M.pair (M.comp (f := fun q : Request => q.1) left run) right) post,
     (((PolyIn.const i).add ask).add (PolyIn.const j)).add tail⟩
 
 /-- The parameter allowance never uses the untrusted width or guess. -/
@@ -67,6 +68,7 @@ theorem check_time (mono : Monotone b)
     ⟨C,E,fun i => Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_succ i) _)⟩
   have start := (PolyIn.comp (f := fun x => (U x+1)*(csize x+1)) power product).mono lim
   obtain ⟨_,answer,ha⟩ := useReply_time run cost
-  exact ⟨_,M.comp setup answer,start.add (PolyIn.comp (f := pre) ha (fee.add size))⟩
+  exact ⟨_,M.comp (f := fun x : Message => prepare (x,solution x.1)) (g := useReply d)
+      setup answer,start.add (PolyIn.comp (f := pre) ha (fee.add size))⟩
 
 end HasseJump.Frontier.Exact.Incidence.Coded.Review
