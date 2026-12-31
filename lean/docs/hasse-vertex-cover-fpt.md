@@ -82,8 +82,15 @@ clock module and checks 38 typed examples. These new Lean checks are
 **UNVERIFIED**. The [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
 remains the last combined Lean result.
 
+The [alternative order](../../VERIFY-187.md#checking-the-bit-total-before-unrelated-imports)
+uses `--counts-first`. It starts with the 369 prerequisites of the
+64 certificate groups. The positive sum comes at 434 and the eight
+exact clock examples at 494. The last 402 modules bring the final
+scope to the same 896 modules. This changes when a compiler can
+report each result. All 161,712 slice entries still require proof.
+
 The [source comparison](../../VERIFY-187.md#matching-the-earlier-audit-to-current-sources)
-matched all three earlier fingerprints. The queue can audit prefixes
+matched all three earlier fingerprints. The default order can audit prefixes
 of 265, 618 and 724 modules before the 830-module stage. The prefix
 of 618 includes every module of the earlier receipt and 130 more.
 The 12 GiB lane limit precluded a fresh build at `-M24576`.

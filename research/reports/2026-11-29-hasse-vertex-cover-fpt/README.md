@@ -248,11 +248,18 @@ synthetic objects and logs.
 
 The [source comparison](../../../VERIFY-187.md#matching-the-earlier-audit-to-current-sources)
 reproduced the three fingerprints of the 488-module audit and matched
-all 259 local axiom requests to their source declarations. The queue
+all 259 local axiom requests to their source declarations. The default order
 accepts earlier audits with `--prefix 265 --prefix 618 --prefix 724`.
 Module 618 finishes the shortest build prefix that includes the
 previous 488 modules. It adds 130 modules and 388 public proofs outside
 that set. The 12 GiB lane limit prevented a fresh Lean build at `-M24576`.
+
+To [check the bit total earlier](../../../VERIFY-187.md#checking-the-bit-total-before-unrelated-imports),
+start a new serial queue with `--counts-first --milestones`. The
+prerequisites end at module 369. Optional prefixes must end earlier.
+The positive sum comes at 434 and the exact clocks at 494. The final
+driver retains all 896 modules and all 4,695 named requests. The
+ordering and restart tests passed with simulated compiler output.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).

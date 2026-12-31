@@ -508,6 +508,51 @@ any optional prefixes must end before 369. The command
 `python3 -B check_clock_lean.py --counts-first --stage exact --driver`
 emits the exact stage alone.
 
+### Probe 47 and restart 36
+
+We verified the digests of the tranche 101 probe-only stream and
+point log before starting job 35. The [live caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+used all 65 point rows. At the first rewind in sample 11 it sent
+56 slices to 14 workers. Each began at a calculated offset from
+the caller's entry. Each return was checked against the next entry
+in order. The two sources were read afresh on each reuse of a page.
+Control was shared. The run through grouped first halt took
+851.567 seconds and returned zero.
+
+The new interval
+$[256897573999039227729275654040257,256897573999039229884261329908138)$
+contains **2,154,985,675,867,881** positions. These used
+263,059,774,880 page pairs, 168 further vector pairs and 7,913
+remaining bit pairs. This closes all four probe interiors of
+sample 11. Padding and the intervals between windows remain.
+The 9,800 returned rows matched the grouped reference byte for byte.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 47 | `e052facb2d1f20e8e28e5867da375e8d604e806674c8d3ceeb2e45e1b0b7c52b` |
+| Live caller returns | `f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2` |
+| Probe-only, two terms, 87,365,819,761,497,124 positions, 6,751 gaps | `eed86b10743ff75b865ac8b341dd9ed83ed24eaad03fc730d7973c70c0c2bcf0` |
+| Probe-only, first halt, 92,491,241,104,809,076 positions, 72,946 gaps | `00d03ad9ab992734e1fbda9c6ffe505b76077f67298074607d2fa97dee2eb8d9` |
+
+For the same run, start with the [tranche 101 outputs](#reproducing-restart-35)
+in `$prev`. Use a new private `$work` outside the checkout. Compile the
+probe 47 executable at `2cd8ecb3dae6` to reproduce that binary. The
+new version also supports serial requests with threaded page reads.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work"
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o "$work/check_div_gap" check_div_gap.c
+nice -n 8 python3 -Bu check_live_dispatch.py --run-probe 47 \
+  --exe "$work/check_div_gap" --jobs 14 --point "$prev/point.log" \
+  --log "$work/probe47.log" --save "$work/live47.rows" > "$work/live47.log"
+sed -n 's/^ProbeReturn 47 /Division 47 /p' "$work/live47.rows" | cmp - "$work/probe47.log"
+cmp "$prev/grouped.rows" "$work/live47.rows"
+python3 -B check_probe_resume.py "$prev/inc35" "$work/probe47.log" \
+  --first 35 --end 36 --save "$work/inc36"
+```
+
 ## Tranche 101 on nibbles
 
 **PARTIAL. Fresh Lean UNVERIFIED.** GitHub and the clean checkout
