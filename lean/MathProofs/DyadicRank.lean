@@ -2021,6 +2021,8 @@ import MathProofs.DyadicRank.StoredUniformTrace
 import MathProofs.DyadicRank.StoredUniformSweep
 import MathProofs.DyadicRank.StoredUniformTree
 import MathProofs.DyadicRank.StoredUniformHeap
+import MathProofs.DyadicRank.StoredOperandBank
+import MathProofs.DyadicRank.StoredOperandTable
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
