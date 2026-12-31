@@ -48,6 +48,7 @@ modules=(
     URMPostorderGraphQuery
     URMPostorderGraphCursor
     URMPostorderGraphSweep
+    URMPostorderGraphMatrix
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -74,6 +75,7 @@ roots=(
     URMPostorderGraphQuery
     URMPostorderGraphCursor
     URMPostorderGraphSweep
+    URMPostorderGraphMatrix
 )
 
 check_lean() {
@@ -147,6 +149,7 @@ import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
 import URMPostorderGraphCursor
 import URMPostorderGraphSweep
+import URMPostorderGraphMatrix
 open Lean
 run_cmd do
   let env ← getEnv
@@ -165,7 +168,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 69 do throwError "unexpected module count"
+  unless nmods == 70 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -185,6 +188,7 @@ import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
 import URMPostorderGraphCursor
 import URMPostorderGraphSweep
+import URMPostorderGraphMatrix
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -734,12 +738,82 @@ def serialTest : IO Unit := do
     total := total+steps
   IO.println s!"PASS {trees.length} serial passes on deep and wide trees, {total} steps"
 
+-- Two sweeps of the same two dictionaries, the second with the two
+-- endpoint columns paired the other way, give the directed table and its
+-- aligned transpose. The matrix pass keeps the disjunction in row-major
+-- order; every entry is the membership question that links asks.
+open URMBitRun.Graph.Matrix in
+def matrixTest : IO Unit := do
+  let mut tested := 0
+  let mut pairs := 0
+  for p in [:4] do
+    for n in [:5] do
+      let es : List (Graph.Row p 2) := (List.range n).map fun i =>
+        ((BitVec.ofNat p (i+1),BitVec.ofNat p (3*i)),i%2 == 0,i%2 == 1,BitVec.ofNat 3 i)
+      let ts := Graph.Probe.tape (Graph.columns es)
+      expect (ts.map Prod.swap == Graph.Probe.tape (Graph.columns (es.map Graph.Matrix.swap))) "transposed view"
+      let xs : List (BitVec p) := (List.range (p+2)).map fun i => BitVec.ofNat p (i*2+1)
+      let ys : List (BitVec p) := (List.range (p+1)).map fun i => BitVec.ofNat p (i+2)
+      let mut first := Graph.Sweep.start es.length xs ys ts
+      let mut second := Graph.Sweep.start es.length xs ys (ts.map Prod.swap)
+      for _ in [:Graph.Sweep.time xs.length ys.length p es.length] do
+        let some t := Graph.Sweep.step first | throw (IO.userError "first sweep halted")
+        first := t
+        let some u := Graph.Sweep.step second | throw (IO.userError "second sweep halted")
+        second := u
+      expect (first == Graph.Sweep.finish es.length xs ys ts (Graph.Sweep.table es xs ys).reverse &&
+        (Graph.Sweep.step first).isNone && first.out == (Graph.Sweep.table es xs ys).reverse) "first sweep"
+      expect (second == Graph.Sweep.finish es.length xs ys (ts.map Prod.swap)
+        (Graph.Sweep.table (es.map Graph.Matrix.swap) xs ys).reverse && (Graph.Sweep.step second).isNone &&
+        second.out == (Graph.Sweep.table (es.map Graph.Matrix.swap) xs ys).reverse) "second sweep"
+      let mut m := Graph.Matrix.start first.out second.out
+      for _ in [:Graph.Matrix.time xs.length ys.length] do
+        expect (Graph.Matrix.cells m ≤ Graph.Matrix.space xs.length ys.length) "matrix peak"
+        let some t := Graph.Matrix.step m | throw (IO.userError "matrix halted")
+        m := t
+      expect (m == Graph.Matrix.finish (Graph.Matrix.sym es xs ys) && (Graph.Matrix.step m).isNone) "matrix output"
+      let U := (xs ++ ys).map BitVec.toNat
+      let adj := URMSeparator.Build.graph Graph.names es
+      for i in [:xs.length] do
+        for j in [:ys.length] do
+          let X := xs[i]!
+          let Y := ys[j]!
+          let s := (Graph.Matrix.sym es xs ys)[i*ys.length+j]!
+          let want : Bool := (URMSeparator.VertexCut.Node.output X.toNat,
+            URMSeparator.VertexCut.Node.input Y.toNat) ∈ URMSeparator.VertexCut.links adj U
+          expect (s == want && s == (adj X.toNat Y.toNat || adj Y.toNat X.toNat)) "entry against links"
+      tested := tested+1
+      pairs := pairs+xs.length*ys.length
+  -- A stack shorter than its partner stalls the read.
+  expect ((Graph.Matrix.step ⟨Graph.Matrix.Mode.read, [true], [], []⟩).isNone &&
+    (Graph.Matrix.step ⟨Graph.Matrix.Mode.read, [], [true], []⟩).isNone) "matrix stall"
+  IO.println s!"PASS {tested} matrix passes with {pairs} symmetrized entries against links"
+
+-- The search reads the adjacency only through its symmetric closure.
+def dumpBags : URMSeparator.Bags → String
+  | .empty => "null"
+  | .bag s n l r => "[" ++ toString s ++ "," ++ toString n ++ "," ++
+      dumpBags l ++ "," ++ dumpBags r ++ "]"
+
+def congrTest : IO Unit := do
+  let mut checked := 0
+  for code in [:512] do
+    let adj : Nat → Nat → Bool := fun x y => x < 4 && y < 4 && x ≠ y && code.testBit (x*4+y)
+    let U := List.range 4
+    let a := URMSeparator.Build.search (fun x y => adj x y || adj y x) U
+    let b := URMSeparator.Build.search adj U
+    expect (a.1 == b.1 && a.2.1 == b.2.1 && dumpBags a.2.2 == dumpBags b.2.2) "search_symmetric"
+    checked := checked+1
+  IO.println s!"PASS {checked} searches agree with their symmetrized oracle"
+
 def main : IO Unit := do
   keyedTests
   serialTest
   actionTests
   cursorTest
   sweepTest
+  matrixTest
+  congrTest
   queryTest
   probeTests
   networkTests
@@ -780,6 +854,7 @@ import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
 import URMPostorderGraphCursor
 import URMPostorderGraphSweep
+import URMPostorderGraphMatrix
 import URMPostorderGraphRun
 import URMPostorderGraphReslot
 import URMPostorderTrialClose
@@ -958,7 +1033,34 @@ def physical {p w t : Nat} (es : List (Row p w)) (tail : Packet.Bits)
   unless z == Sweep.finish es.length xs xs (Graph.Probe.tape (Graph.columns es)) sw.reverse &&
       (Sweep.step z).isNone do throw (IO.userError "sweep answers or restoration")
   let sbits := String.ofList (sw.map fun b => if b then '1' else '0')
-  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\",{qsteps},\"{qbits}\",{csteps},{ssteps},\"{sbits}\"]"
+  -- The second sweep asks every pair with the two endpoint columns paired
+  -- the other way; the matrix pass keeps the disjunction of the two answer
+  -- stacks in row-major order, the order in which links visits the pairs.
+  let ts := Graph.Probe.tape (Graph.columns es)
+  unless ts.map Prod.swap == Graph.Probe.tape (Graph.columns (es.map Graph.Matrix.swap)) do
+    throw (IO.userError "transposed view")
+  let sw' := Sweep.table (es.map Graph.Matrix.swap) xs xs
+  let mut z2 := Sweep.start es.length xs xs (ts.map Prod.swap)
+  let mut s2steps := 0
+  for _ in [:Sweep.time ns.length ns.length p es.length] do
+    unless Sweep.cells z2 ≤ Sweep.space es.length p ns.length ns.length + ns.length*ns.length do
+      throw (IO.userError "second sweep peak")
+    let some v := Sweep.step z2 | throw (IO.userError "second sweep halt")
+    z2 := v
+    s2steps := s2steps+1
+  unless z2 == Sweep.finish es.length xs xs (ts.map Prod.swap) sw'.reverse && (Sweep.step z2).isNone do
+    throw (IO.userError "second sweep answers or restoration")
+  let mut y := Graph.Matrix.start z.out z2.out
+  let mut msteps := 0
+  for _ in [:Graph.Matrix.time ns.length ns.length] do
+    unless Graph.Matrix.cells y ≤ Graph.Matrix.space ns.length ns.length do throw (IO.userError "matrix peak")
+    let some v := Graph.Matrix.step y | throw (IO.userError "matrix halt")
+    y := v
+    msteps := msteps+1
+  unless y == Graph.Matrix.finish (Graph.Matrix.sym es xs xs) && (Graph.Matrix.step y).isNone do
+    throw (IO.userError "matrix output")
+  let mbits := String.ofList ((Graph.Matrix.sym es xs xs).map fun b => if b then '1' else '0')
+  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\",{qsteps},\"{qbits}\",{csteps},{ssteps},\"{sbits}\",{msteps},\"{mbits}\"]"
 
 def main (args : List String) : IO Unit := do
   let [file] := args | throw (IO.userError "expected binary lines")

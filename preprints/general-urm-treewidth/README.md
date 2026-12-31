@@ -56,7 +56,16 @@ is never consumed and name counts carried by the name in flight: for
 $d$ and $d'$ names and $m$ records it asks every ordered pair in
 exactly $d(d'(8p+m(3p+4)+12)+6p+8)+2$ steps, keeps the start plus one
 bit per pair as the peak, and restores both dictionaries, so the
-enumeration of the dictionaries is now charged.
+enumeration of the dictionaries is now charged. The [matrix
+pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMatrix.lean)
+reads the enumerated pairs in the order the separator search reads
+them: the search depends on the adjacency only through its symmetric
+closure (`Build.search_congr`), the aligned transpose of the directed
+table is a second sweep on the same dictionaries with the two endpoint
+columns paired the other way, and the pass keeps the disjunction of
+the two answer stacks in exactly $dd'+1$ steps with the start as the
+peak at $2dd'+1$ bits, the output being the symmetrized table in
+row-major order.
 The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
 turns a preorder file of the numbered tree into the reverse script
 and the unary slot count in polynomial time and space. Given those,

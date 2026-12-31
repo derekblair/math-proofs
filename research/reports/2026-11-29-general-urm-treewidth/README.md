@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [69-module check](urm-bit-pass-check.sh) starts with
+The separate [70-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -771,9 +771,24 @@ $d(d'(8p+m(3p+4)+12)+6p+8)+2$ steps and at most
 $m+2mp+5+p+(d+d')(2p+1)+4+dd'$ bits at every prefix, the halt being
 the peak, and its answer stack is the reversed row-major table of the
 directed occurrence predicate. A source shorter than its count stalls
-in the move. The search's own traversal of the enumerated pairs, the
-grouping, slot assignment and the planner's traversal remain
-uncharged.
+in the move. The [matrix pass](URMPostorderGraphMatrix.lean) reads
+the enumerated pairs in the order the separator search reads them.
+`VertexCut.links` keeps an arc from $x$ to $y$ when either orientation
+is an edge, and `Build.search_congr` proves that two oracles with the
+same symmetric closure give the same trial count, guess and tree; the
+search therefore reads the directed table only through its closure.
+The aligned transpose of that table is the sweep of the packet with
+the two names of every record exchanged, whose pair probe is the same
+two endpoint columns paired the other way, so the second sweep costs
+the same as the first on the restored dictionaries. The pass pops both
+answer stacks in lockstep and keeps the disjunction in exactly $dd'+1$
+steps and at most $2dd'+1$ bits at every prefix, the start being the
+peak; its output is the symmetrized table in row-major order, the
+order in which `links` visits the pairs, and `sym_mem` identifies each
+entry with the membership question that `links` asks. Unequal stacks
+stall. The terminal enumeration, the vertex cuts and the rest of the
+search on that table, the grouping, slot assignment and the planner's
+traversal remain uncharged.
 The [serial pass](URMPostorderGraphSerial.lean) turns the preorder
 file of that tree into the reverse script. A leaf costs four steps,
 a unary command twice its word length plus four and a join eight;
@@ -785,10 +800,11 @@ charges the serial pass at $3N+s+2C+2b+X+30$ bits with no planner step.
 
 [Pages 41–48](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
 give the bounds. The [machine theorem](URMPostorderGraphRun.lean)
-still needs a physical planner from the dictionary to the preorder
-file of the numbered tree, including the search's traversal of the
-enumerated pairs, the rest of the separator search, grouping, slot
-assignment and the dictionary cleanup, and an event service. The [edge alternatives](URMPostorderTrialBranches.lean)
+still needs a physical planner from the symmetrized table to the
+preorder file of the numbered tree, including the terminal
+enumeration, the vertex cuts and the rest of the separator search,
+grouping, slot assignment and the dictionary cleanup, and an event
+service. The [edge alternatives](URMPostorderTrialBranches.lean)
 preserve skip and select order given the finished branch results.
 The separate [table switch](URMPostorderTrialClose.lean) starts after
 accumulation. Both must be integrated into the service. The
@@ -805,11 +821,13 @@ prices every ordered pair among the first three dictionary names
 through the physical query pass and compares the answer bits. It
 prices taking those names onto a register stack and giving them back.
 It prices the whole sweep on those names from the record count and
-name width alone and compares the row-major answer bits. The
+name width alone and compares the row-major answer bits. It prices
+the second sweep on the transposed view and the matrix pass on those
+names at $dd'+1$ steps and compares the symmetrized bits. The
 [corruption check](urm-column-corrupt.py) feeds the audit altered
-receipts: one extra query, move or sweep step, a flipped, dropped or
-swapped query or sweep answer, and a receipt cut back to the earlier
-fields; every one is rejected.
+receipts: one extra query, move, sweep or matrix step, a flipped,
+dropped or swapped query, sweep or matrix answer, and a receipt cut
+back to the earlier fields; every one is rejected.
 
 The [driver](urm-bit-pass-check.sh) writes Lean trees and groupings
 to `groups.jsonl` in its output directory. Pass that file to

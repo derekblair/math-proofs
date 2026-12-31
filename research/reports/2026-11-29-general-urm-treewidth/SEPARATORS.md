@@ -134,10 +134,23 @@ $p$ marks that is never consumed and name counts carried by the name
 in flight: it asks the directed query for every ordered pair of $d$
 and $d'$ names in exactly $d(d'(8p+m(3p+4)+12)+6p+8)+2$ steps, keeps
 the start plus one bit per pair as the peak, and restores both
-dictionaries. The physical planner still has to traverse those
-enumerated pairs as the search requires, run the rest of the search,
-group the records, assign slots and write the preorder file of the
-numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
+dictionaries. The [matrix pass](URMPostorderGraphMatrix.lean) reads
+the search's traversal of those pairs. `VertexCut.links` keeps an arc
+from $x$ to $y$ when either orientation is an edge, and
+`Build.search_congr` proves that two oracles with the same symmetric
+closure give the same trial count, guess and tree. The aligned
+transpose of the directed table is the sweep of the packet with the
+two names of every record exchanged, whose pair probe is the same two
+endpoint columns paired the other way, so a second sweep on the
+restored dictionaries costs the same. The pass pops both answer stacks
+in lockstep and keeps the disjunction in exactly $dd'+1$ steps with the
+start as the peak at $2dd'+1$ bits; `decode` of the output is the
+symmetrized table in row-major order, the order in which `links`
+visits the pairs, and `sym_mem` identifies each entry with the
+membership question that `links` asks. The physical planner still has
+to run the terminal enumeration, the vertex cuts and the rest of the
+search on that table, group the records, assign slots and write the
+preorder file of the numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
 into the reverse script and the unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
 start there.
 

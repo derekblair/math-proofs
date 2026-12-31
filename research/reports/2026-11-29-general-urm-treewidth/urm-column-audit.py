@@ -227,8 +227,15 @@ def physical(case, width, script):
     d = len(order)
     sweeps = d * (d * (8*p + m*(3*p+4) + 12) + 6*p + 8) + 2
     sbits = "".join("1" if (a, b) in directed else "0" for a in order for b in order)
+    # The second sweep costs the same on the transposed view. The matrix
+    # pass pops both answer stacks in lockstep, one step per ordered pair
+    # plus the exit, and keeps the disjunction: the symmetrized table in
+    # row-major order, the order in which the search's links visits the pairs.
+    matrix = d*d + 1
+    mbits = "".join("1" if ((a, b) in directed or (b, a) in directed) else "0"
+                    for a in order for b in order)
     return [list(reversed(names)), index, symbols, ticks, bits, switches, serial, pending, queries, qbits, moves,
-            sweeps, sbits]
+            sweeps, sbits, matrix, mbits]
 
 
 def check(case, line):
@@ -261,10 +268,10 @@ def check(case, line):
     if not (0 <= trials <= k*n*3**(3*k+1)) or (trials == 0) != (n <= 4):
         raise ValueError(f"unexpected trial count {trials}")
     joins = replay(script, width, tree, rows)
-    if len(receipt) != 13:
-        raise ValueError("expected thirteen receipt fields")
+    if len(receipt) != 15:
+        raise ValueError("expected fifteen receipt fields")
     if receipt != physical(case, width, script):
-        raise ValueError("distinct labels, script, setup, switch, query, cursor or sweep charge mismatch")
+        raise ValueError("distinct labels, script, setup, switch, query, cursor, sweep or matrix charge mismatch")
     return k, len(script), joins, receipt
 
 
@@ -276,7 +283,7 @@ def main():
     [output] = sys.argv[1:]
     guesses = Counter()
     totals = Counter()
-    instructions = joins = asked = answered = swept = hits = 0
+    instructions = joins = asked = answered = swept = hits = joined = symmetrized = 0
     with open(output) as source:
         for i, (case, line) in enumerate(zip(cases(), source, strict=True), 1):
             try:
@@ -286,10 +293,13 @@ def main():
                 totals["queries"] += receipt[8]
                 totals["moves"] += receipt[10]
                 totals["sweeps"] += receipt[11]
+                totals["matrix"] += receipt[13]
                 asked += len(receipt[9])
                 answered += receipt[9].count("1")
                 swept += len(receipt[12])
                 hits += receipt[12].count("1")
+                joined += len(receipt[14])
+                symmetrized += receipt[14].count("1")
                 guesses[k] += 1
                 instructions += steps
                 joins += forks
@@ -300,6 +310,7 @@ def main():
     print(f"PASS {asked} physical directed queries on the first three dictionary names, {answered} hits")
     print("PASS name moves between dictionary tapes and register stacks on every packet")
     print(f"PASS {swept} enumerated pairs with {hits} hits through the physical sweep on every packet")
+    print(f"PASS {joined} symmetrized entries with {symmetrized} hits through the matrix pass on every packet")
     print("PASS Lean packet columns, typed records, suffixes and groupings",
           guesses.total(), dict(guesses))
     print(f"PASS {guesses.total()} numbered scripts, {instructions} instructions, {joins} joins")

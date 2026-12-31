@@ -2,11 +2,11 @@
 """Reject corrupted packet receipts.
 
 Argument: the columns.jsonl written by urm-bit-pass-check.sh. Every
-corruption must be rejected by urm-column-audit.check: one extra sweep step,
-a flipped sweep answer, a dropped sweep answer, a swapped sweep answer, one
-extra query step, a flipped query answer, one move added and one move
-removed, and on every packet a receipt truncated to the eleven earlier
-fields.
+corruption must be rejected by urm-column-audit.check: one extra sweep or
+matrix step, a flipped, dropped or swapped sweep answer, a flipped or
+swapped matrix entry, one extra query step, a flipped query answer, one
+move added and one move removed, and on every packet a receipt truncated
+to the thirteen earlier fields.
 """
 import copy
 import json
@@ -29,12 +29,12 @@ def main():
             named = bool(receipt[12])
             corruptions = []
             if named:
-                for field, change in ((11, lambda v: v + 1), (8, lambda v: v + 1),
+                for field, change in ((11, lambda v: v + 1), (13, lambda v: v + 1), (8, lambda v: v + 1),
                                       (10, lambda v: v + 1), (10, lambda v: v - 1)):
                     bad = copy.deepcopy(record)
                     bad[-1][field] = change(bad[-1][field])
                     corruptions.append(bad)
-                for field in (9, 12):
+                for field in (9, 12, 14):
                     bits = receipt[field]
                     for j in (0, len(bits) // 2, len(bits) - 1):
                         for kind in ("flip", "drop", "swap"):
@@ -51,7 +51,7 @@ def main():
                             if bad[-1][field] != bits:
                                 corruptions.append(bad)
             bad = copy.deepcopy(record)
-            bad[-1] = receipt[:11]
+            bad[-1] = receipt[:13]
             corruptions.append(bad)
             for bad in corruptions:
                 try:

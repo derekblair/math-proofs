@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 69-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 70-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -208,7 +208,7 @@ library. The [separator construction](../../research/reports/2026-11-29-general-
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [69-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [70-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -248,14 +248,20 @@ reader calls $u$ its `w` field. In the paper $w$ is the junction width.
 | [Query.directed, call, adj_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean) | Two names held in dictionary format, every bit doubled with the low bit on top, are popped in lockstep onto the query. The pair of first components puts the high bit of each name on top, which is the column order. The probe then runs inside the pass and the restored query is popped back onto both registers. The call takes exactly $2p+m(3p+4)+6$ steps and at most $m+6p+2mp+7$ bits at every prefix, and answers exactly the adapter of the checked search. Unequal registers stall. |
 | [Cursor.run, take, give, stall](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCursor.lean) | A unary clock of $p$ marks delimits one name on a dictionary-format tape that may hold many. The pop phase reverses the doubled name onto a turn stack and the push phase reverses it again onto the target, so the low bit is on top again. One move takes exactly $2p+2$ steps, the start is the peak, and a source shorter than the clock stalls. Loading the top dictionary name into a register and storing it back are the two orientations. Rearming the pass between moves and exchanging the tape roles is left to the controller. |
 | [Sweep.sweep, call, table_eq, answer_eq, stall, form_stall](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSweep.lean) | Two dictionary-format tapes are enumerated pair by pair. The left dictionary is consumed once, each name being loaded into the left register and parked; for every left name the right dictionary is consumed onto a parked tape, each name being taken into the right register, asked by the query pass and parked, and the right names are returned before the next row; finally the left dictionary is recalled. The clock of $p$ marks is never consumed: popped symbols park a mark on a spent stack and pushed symbols return it. Name counts are unary marks whose in-flight mark is carried between the source and target counts, so zero-bit names are enumerated by their marks. Every move conserves storage and takes exactly $2p+2$ steps. For $d$ and $d'$ names and $m$ records the sweep takes exactly $d(d'(8p+m(3p+4)+12)+6p+8)+2$ steps and at most $m+2mp+5+p+(d+d')(2p+1)+4+dd'$ bits at every prefix, the halt being the peak. The answer stack is the reversed row-major table of the directed occurrence predicate, and each answer is the adapter of the checked search. A source shorter than its count stalls in the move and unequal registers stall in the formation. |
+| [Matrix.pass, sym_eq, sweep_transpose, sym_mem, search_congr](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMatrix.lean) | `VertexCut.links` keeps an arc from $x$ to $y$ when either orientation is an edge. `Build.search_congr` proves that two oracles with the same symmetric closure give the same trial count, guess and tree, and `Build.search_symmetric` instantiates this for the closure. The aligned transpose of the directed table is the sweep of the packet with the two names of every record exchanged, whose pair probe is the same two endpoint columns paired the other way (`tape_swap`, `sweep_transpose`). The matrix pass pops both answer stacks in lockstep and keeps the disjunction in exactly $dd'+1$ steps with the start as the peak at $2dd'+1$ bits. The output is the symmetrized table in row-major order, the order in which `links` visits the pairs, and `sym_mem` identifies each entry with the membership question that `links` asks. Unequal stacks stall. |
 
 The observer's fuel bounds evaluation of a trace. The transitions do
 not inspect this number. Query words are produced by a charged pass
 from names in dictionary format, one name moves between the
 dictionary, a register and other name tapes at bit cost, and both
 dictionaries are enumerated pair by pair at bit cost, which hands the
-search a materialized adjacency table. The search's traversal of those
-pairs, the search itself and the subsequent plan construction remain
+search a materialized adjacency table. A second sweep with the two
+endpoint columns paired the other way gives the aligned transpose, and
+the matrix pass reads both tables in lockstep and keeps the
+disjunction, so the search receives its symmetrized table in the order
+in which `links` visits the pairs. The search depends on the adjacency
+only through that closure (`Build.search_congr`). The separator search
+itself, the vertex cut and the subsequent plan construction remain
 executable list computations outside the charged traces.
 
 ### A checked search from records
@@ -275,6 +281,7 @@ assignments are at most $(t+1)2m3^{3(t+1)+1}$, including failed guesses.
 |---|---|
 | [Flow.augment_spec, minimum, failed](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFlow.lean) | The outgoing cut identity on every Boolean side survives unit reversals, including cancellation. Failure excludes every cut within budget. |
 | [VertexCut.encode_cost, minimum, success_iff](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderVertexCut.lean) | A fixed terminal split gives an exact minimum deletion or a proof that the budget is too small. |
+| [VertexCut.links_congr, network_congr, search_congr](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMatrix.lean), [TerminalSearch.run_congr](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMatrix.lean), [Build.grow_congr, scan_congr, search_congr, search_symmetric](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMatrix.lean) | Two adjacency oracles with the same symmetric closure give the same links, network, cut, terminal search, growth, scan and search, including the trial count and the returned tree. The search therefore reads a directed table only through its symmetric closure, which is what the matrix pass materializes. |
 | [VertexCut.measured_spec](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderFlowWork.lean) | For $n$ live vertices and budget $r$, at most $r+1$ searches and $(r+1)(n+(r+1)(3n+n^2))^2$ individual frontier tests. A test uses list membership. |
 | [walk_bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTerminalSplit.lean), [trials, found, failed](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTerminalSearch.lean) | Three marks per terminal. Count all tested assignments and recover a deletion and a Boolean color on survivors. |
 | [of_classes](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderColor.lean), [decision](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderComponents.lean) | For a distinct set of $3k+1$ terminals the search succeeds iff some deletion of size at most $k$ leaves at most $2k$ terminals per component. |

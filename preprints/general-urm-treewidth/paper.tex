@@ -2963,8 +2963,46 @@ the reversed row-major table and \texttt{Sweep.answer\_eq} identifies
 each answer with the adapter of the checked search. A source shorter
 than its count stalls in the move and unequal registers stall in the
 formation. The sweep hands the search a materialized adjacency table;
-the search's own traversal of that table, the grouping, slot assignment
-and the planner's traversal remain uncharged.
+its traversal is charged on page~\pageref{sec:matrix}; the grouping,
+slot assignment and the planner's traversal remain uncharged.
+
+\paragraph{The symmetrized table.}
+\label{sec:matrix}
+The separator search reads the directed table only through its
+symmetric closure. \texttt{VertexCut.links} keeps an arc from $x$ to
+$y$ when either orientation is an edge, and \texttt{Build.search\_congr}
+proves that two oracles with the same symmetric closure give the same
+links, network, cut, terminal search, growth, scan and search,
+including the trial count and the returned tree;
+\texttt{Build.search\_symmetric} instantiates this for the closure
+itself. The aligned transpose of the directed table is the sweep of
+the packet with the two names of every record exchanged
+(\texttt{Matrix.answer\_swap}), whose pair probe is the same two
+endpoint columns paired the other way (\texttt{Matrix.tape\_swap}), so
+a second sweep of the same two dictionaries with the columns paired
+the other way (\texttt{Matrix.sweep\_transpose}) produces it at the
+sweep's own cost, the first sweep having restored both dictionaries;
+the first table is parked and adds $dd'$ bits to the second sweep's
+allowance. The matrix pass pops both answer stacks in lockstep and
+keeps the disjunction. The latest answer leaves first, so the output
+is the symmetrized table in row-major order, the order in which
+\texttt{links} visits the pairs, with the first pair on top. Every
+step moves one bit on each input and one bit to the output, so
+storage falls by one bit per step and the start is the peak: for $d$
+and $d'$ names the pass takes exactly
+\[
+  dd'+1
+\]
+transitions and at most $2dd'+1$ bits at every prefix, two bits per
+unread pair, one per output bit and one mode bit.
+\texttt{Matrix.pass} proves the exact run and the peak,
+\texttt{Matrix.sym\_eq} identifies the output with the row-major
+symmetrized table, and \texttt{Matrix.sym\_mem} identifies each entry
+with the membership question that \texttt{links} asks of the ordered
+pairs of the two dictionaries. Unequal stacks stall. The terminal
+enumeration, the vertex cuts and the rest of the search on that
+table, the grouping, slot assignment and the planner's traversal
+remain uncharged.
 
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
@@ -3284,10 +3322,10 @@ and two bits per remaining script symbol including the current
 command. The local theorem \texttt{Close.transfer} combines these
 bounds independently of the row values.
 
-The open bit costs include the search's traversal of the enumerated
-pairs, the rest of separator search, slot and script construction,
-deriving row layouts, branch generation, forest and canonical tests,
-arithmetic, insertion and the reply. The local
+The open bit costs include the terminal enumeration, the vertex cuts
+and the rest of the separator search on the symmetrized table, slot
+and script construction, deriving row layouts, branch generation,
+forest and canonical tests, arithmetic, insertion and the reply. The local
 handoff still needs integration with the event service. Identifying
 the keyed rules with the matching solver is also open. The overall
 bit theorem remains a written result.
@@ -9359,8 +9397,11 @@ are checked on page~\pageref{sec:checkedgroup}, with operand service
 on page~\pageref{sec:checkedtrial}. The clocks are constructed on
 page~\pageref{sec:clocks}, the query word is formed on
 page~\pageref{sec:query}, one name moves between tapes on
-page~\pageref{sec:cursor}, and both dictionaries are enumerated pair
-by pair on page~\pageref{sec:sweep}. The intervening planner and the
+page~\pageref{sec:cursor}, both dictionaries are enumerated pair
+by pair on page~\pageref{sec:sweep}, and the enumerated pairs are
+symmetrized in the order the search reads them on
+page~\pageref{sec:matrix}. The terminal enumeration, the vertex cuts,
+the intervening planner and the
 remaining local operations still require bit bounds.
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
