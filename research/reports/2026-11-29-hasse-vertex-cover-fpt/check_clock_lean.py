@@ -8,7 +8,9 @@ checks just the first N modules before the independent stage, with all
 their public requests. It does not include later typed examples. LOG
 must contain the driver's Lean output alone. --groups N includes the
 first N groups in build order. --stage positive also checks the sum
-before the final clock module. This script never runs Lean.
+before the final clock module. With --counts-first the stages are
+prerequisites, positive, exact and complete. Each is the smallest
+import closure for its target. This script never runs Lean.
 """
 from argparse import ArgumentParser
 from contextlib import redirect_stdout
@@ -93,6 +95,13 @@ def audit_tail(text, names, stage):
     """Preserve the typed examples alongside the stage's named requests."""
     if stage is None:
         return "\n".join("#print axioms "+n for n in names)
+    if stage == "exact":
+        _, rest = text.split("-- Begin exact count checks\n")
+        checks, _ = rest.split("-- End exact count checks\n")
+        if not checks.strip():
+            raise ValueError("missing exact count checks")
+        return (audit_tail(text, names, None)+"\nsection\n"
+                "open HasseCounting.Stack HasseCounting.Stack.SampleSweep.Segment\n"+checks+"end")
     tail = text[text.index("\n#print axioms ")+1:].rstrip()
     if stage == "independent":
         before, rest = tail.split("-- Begin exact count checks\n")
@@ -138,12 +147,47 @@ def render(roots, files, names, minimum, stage, extra="", subtotal=""):
     return Scope(files, names, minimum, source+f'#eval IO.println "{marker}"\n', marker, subtotal)
 
 
+def counts_first_scopes():
+    """Bring the positive sum, then the exact clocks, ahead of unrelated modules.
+
+    Stable sorting by nested import closures preserves the existing small
+    groups first. Check every import again before generating any driver.
+    """
+    with redirect_stdout(sys.stderr):
+        paths, graph, requests = DRIVER["plan"]()
+    total = "HasseEdgePositiveTotal"
+    groups = {f"HasseEdgeProof{i:02}" for i in range(64)}
+    if set(graph[total]) != groups:
+        raise ValueError("unexpected positive sum imports")
+    positive = DRIVER["dependency_closure"](graph, [total])
+    prerequisites = positive - groups - {total}
+    exact = DRIVER["dependency_closure"](graph, ["HasseEdgeExact"])
+    if not prerequisites or not positive < exact:
+        raise ValueError("unexpected exact clock imports")
+    ordered = sorted(paths, key=lambda p: (p.stem not in exact, p.stem not in positive,
+                                          p.stem not in prerequisites))
+    roots = stage_roots(ordered, graph, "complete")
+
+    def within(owners, imports, stage):
+        files = ordered[:len(owners)]
+        if ({p.stem for p in files} != owners or
+                DRIVER["dependency_closure"](graph, imports) != owners):
+            raise ValueError("incomplete count audit prefix")
+        names, minimum = targets(paths, requests, owners)
+        return render(imports, files, names, minimum, stage)
+
+    imported = {dep for name in prerequisites for dep in graph[name]}
+    return (within(prerequisites, sorted(prerequisites-imported), None),
+            within(exact, ["HasseEdgeExact"], "exact"),
+            within(set(graph), roots, "complete"))
+
+
 def prefix_stages(early, counts):
     """Recover the exact roots of each requested initial segment, including isolated files."""
     previous = 0
     for n in counts:
         if type(n) is not int or not previous < n < len(early.files):
-            raise ValueError("prefix sizes must increase strictly before the independent audit")
+            raise ValueError(f"prefix sizes must increase strictly before module {len(early.files)}")
         files = early.files[:n]
         owners, imported = set(), set()
         for path in files:
@@ -159,7 +203,7 @@ def prefix_stages(early, counts):
         previous = n
 
 
-def count_stages(early, complete, counts):
+def count_stages(early, complete, counts, *, counts_first=False):
     """Check each selected group at its exact type, even before the final join.
 
     Reconstruct the job ordering, multiplicities and natural totals from
@@ -176,9 +220,10 @@ def count_stages(early, complete, counts):
         raise ValueError("expected 1 to 64 certificate groups")
     first = len(early.files)
     rest = complete.files[first:]
-    if (complete.files[:first] != early.files or len(rest) != 66
+    if (complete.files[:first] != early.files or len(rest) < 66
+            or (not counts_first and len(rest) != 66)
             or {p.name for p in rest[:64]} != {cert.filename(g) for g in range(64)}
-            or [p.stem for p in rest[64:]] != ["HasseEdgePositiveTotal", "HasseEdgeExact"]):
+            or rest[64].stem != "HasseEdgePositiveTotal" or rest[-1].stem != "HasseEdgeExact"):
         raise ValueError("unexpected certificate queue")
     roots = re.findall(r"^import (\w+)", early.source, re.M)
     with redirect_stdout(sys.stderr):
@@ -213,13 +258,15 @@ def count_stages(early, complete, counts):
         subtotal = f"Groups {n}, jobs {jobs}, slices {jobs*cert.COUNT}, {bits} proposed bits"
         print(subtotal, file=sys.stderr)
         yield render(roots+[p.stem for p in included], early.files+included, names,
-                     early.minimum+len(included), "independent", "\n".join(checks)+"\n", subtotal)
+                     early.minimum+len(included), None if counts_first else "independent",
+                     "\n".join(checks)+"\n", subtotal)
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--counts-first", action="store_true", help="prioritize the bit total and exact clocks")
     stage = parser.add_mutually_exclusive_group()
-    stage.add_argument("--stage", choices=("independent", "positive", "complete"))
+    stage.add_argument("--stage", choices=("independent", "prerequisites", "positive", "exact", "complete"))
     stage.add_argument("--prefix", type=int, metavar="N", help="audit a build prefix before long counts")
     stage.add_argument("--groups", type=int, metavar="N", help="include the first N certificate groups")
     parser.add_argument("roots", nargs="*", metavar="MODULE", help="e.g. HasseEdgeSlices")
@@ -229,7 +276,21 @@ if __name__ == "__main__":
     action.add_argument("--check", type=Path, metavar="LOG", help="check the Lean audit output")
     args = parser.parse_args()
     try:
-        if args.prefix is not None:
+        if args.counts_first:
+            if args.roots or (args.prefix is None and args.groups is None
+                              and args.stage in (None, "independent")):
+                parser.error("--counts-first requires a prefix, groups or a count-first stage")
+            early, exact, full = counts_first_scopes()
+            if args.prefix is not None:
+                audit, = prefix_stages(early, [args.prefix])
+            elif args.groups is not None or args.stage == "positive":
+                audit, = count_stages(early, exact, [args.stage if args.groups is None else args.groups],
+                                      counts_first=True)
+            else:
+                audit = {"prerequisites": early, "exact": exact, "complete": full}[args.stage]
+        elif args.stage in ("prerequisites", "exact"):
+            parser.error("this stage requires --counts-first")
+        elif args.prefix is not None:
             if args.roots:
                 parser.error("choose either a build prefix or explicit roots")
             audit, = prefix_stages(scope([], stage="independent"), [args.prefix])

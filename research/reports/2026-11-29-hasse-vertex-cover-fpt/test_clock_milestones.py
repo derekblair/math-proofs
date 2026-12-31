@@ -17,6 +17,7 @@ class MilestoneTests(TestCase):
     def setUpClass(cls):
         with redirect_stderr(StringIO()):
             cls.stages = queue.audit_stages(True)
+            cls.prioritized = queue.audit_stages(True, [265], counts_first=True)
         with redirect_stdout(StringIO()):
             cls.plan = DRIVER["plan"]()
         cls.early = cls.stages[0][1]
@@ -50,6 +51,64 @@ class MilestoneTests(TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected certificate queue"):
             list(count_stages(self.full, self.early, [1]))
 
+    def test_counts_first(self):
+        _, graph, _ = self.plan
+        stages = dict(self.prioritized)
+        self.assertEqual([len(a.files) for _, a in self.prioritized],
+                         [265, 369, 370, 371, 373, 377, 385, 401, 433, 434, 494, 896])
+        previous, names = [], set()
+        for key, audit in self.prioritized:
+            self.assertEqual(audit.files[:len(previous)], previous)
+            self.assertLess(names, set(audit.names))
+            imports = DRIVER["imports"](DRIVER["cleaned"](Path(key+".lean"), audit.source))
+            owners = {p.stem for p in audit.files}
+            self.assertEqual(DRIVER["dependency_closure"](graph, imports), owners)
+            self.assertEqual(len(owners), len(audit.files))
+            self.assertEqual(re.findall(r"^#print axioms (\S+)", audit.source, re.M), audit.names)
+            entries = DRIVER["source_owners"](audit.files)
+            public = {n for n, (_, proof) in entries.items() if proof and not n.startswith("_private.")}
+            self.assertLessEqual(public, set(audit.names))
+            self.assertEqual(audit.minimum, len(public))
+            if key.startswith("CountAudit"):
+                original = dict(self.stages)[key]
+                self.assertEqual(audit.subtotal, original.subtotal)
+                self.assertEqual(audit.source.split("namespace HasseCounting.Stack.Minor.Tails\n")[-1]
+                                 .split("#eval")[0],
+                                 original.source.split("namespace HasseCounting.Stack.Minor.Tails\n")[-1]
+                                 .split("#eval")[0])
+            previous, names = audit.files, set(audit.names)
+
+        positive = DRIVER["dependency_closure"](graph, ["HasseEdgePositiveTotal"])
+        exact = DRIVER["dependency_closure"](graph, ["HasseEdgeExact"])
+        self.assertEqual(positive, {p.stem for p in stages["CountAuditpositive"].files})
+        self.assertEqual(exact, {p.stem for p in stages["ExactAudit"].files})
+        checks = self.full.source.split("-- Begin exact count checks\n")[1].split("-- End exact count checks")[0]
+        self.assertIn(checks, stages["ExactAudit"].source)
+        full = stages["CompleteAudit"]
+        self.assertEqual(set(full.files), set(self.full.files))
+        self.assertEqual(full.source.rsplit("#eval", 1)[0], self.full.source.rsplit("#eval", 1)[0])
+        self.assertNotEqual(full.marker, self.full.marker)
+        done = set()
+        for path in full.files:
+            self.assertTrue(done.issuperset(graph[path.stem]))
+            done.add(path.stem)
+
+    def test_counts_first_without_group_milestones(self):
+        with redirect_stderr(StringIO()):
+            stages = queue.audit_stages(False, counts_first=True)
+        self.assertEqual(stages, [self.prioritized[1], *self.prioritized[-3:]])
+        with self.assertRaisesRegex(ValueError, "increase strictly"):
+            list(prefix_stages(stages[0][1], [369]))
+
+    def test_bad_count_imports(self):
+        paths, graph, requests = self.plan
+        for name, deps, message in (("HasseEdgePositiveTotal", [], "positive sum imports"),
+                                    ("HasseEdgeExact", [], "exact clock imports"),
+                                    ("HasseEdgeCertificates", ["HasseEdgeProof63"], "invalid build order")):
+            with patch.dict(DRIVER, plan=lambda: (paths, {**graph, name: deps}, requests)):
+                with self.assertRaisesRegex(ValueError, message):
+                    queue.counts_first_scopes()
+
     def test_early_prefixes(self):
         for counts in ([0], [830], [265,265], [618,265], [True], [831]):
             with self.assertRaisesRegex(ValueError, "increase strictly"):
@@ -78,7 +137,15 @@ class MilestoneTests(TestCase):
     def test_full_restart(self):
         # Text placeholders exercise every receipt, never the actual compiler.
         stages = [(f"PrefixAudit{len(a.files)}", a) for a in prefix_stages(self.early, [265,618,724])]
-        stages += self.stages
+        self.check_restart(stages+self.stages, ["HasseEdgeExact", "CompleteAudit"])
+
+    def test_counts_first_restart(self):
+        audits = dict(self.prioritized)
+        rest = audits["CompleteAudit"].files[len(audits["ExactAudit"].files):]
+        self.check_restart(self.prioritized, ["HasseEdgeExact", "ExactAudit",
+                                             *(p.stem for p in rest), "CompleteAudit"])
+
+    def check_restart(self, stages, expected):
         names = dict(stages)
         calls = []
         owners = DRIVER["source_owners"](self.full.files)
@@ -120,7 +187,7 @@ class MilestoneTests(TestCase):
             self.assertFalse((work / "done/HasseEdgeExact").exists())
             before = len(calls)
             chain = queue.queue(work, stages, state, {}, None, resume=True)
-            self.assertEqual(calls[before:], ["HasseEdgeExact", "CompleteAudit"])
+            self.assertEqual(calls[before:], expected)
             self.assertEqual(len(calls), len(self.full.files)+len(stages)+1)
             calls.clear()
             self.assertEqual(queue.queue(work, stages, state, {}, None, resume=True), chain)
