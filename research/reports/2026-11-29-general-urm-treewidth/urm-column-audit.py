@@ -215,7 +215,11 @@ def physical(case, width, script):
     directed = {(x, y) for x, y, *_ in rows}
     qbits = "".join("1" if (a, b) in directed else "0" for a in order for b in order)
     queries = len(order)**2 * (2*p + m*(3*p+4) + 3 + 3)
-    return [list(reversed(names)), index, symbols, ticks, bits, switches, serial, pending, queries, qbits]
+    # The cursor moves one name between dictionary-format tapes in two
+    # steps per bit plus two mode changes; each of the first three names
+    # is taken onto a register stack and given back.
+    moves = 2 * len(order) * (2*p + 2)
+    return [list(reversed(names)), index, symbols, ticks, bits, switches, serial, pending, queries, qbits, moves]
 
 
 def check(case, line):
@@ -248,10 +252,10 @@ def check(case, line):
     if not (0 <= trials <= k*n*3**(3*k+1)) or (trials == 0) != (n <= 4):
         raise ValueError(f"unexpected trial count {trials}")
     joins = replay(script, width, tree, rows)
-    if len(receipt) != 10:
-        raise ValueError("expected ten receipt fields")
+    if len(receipt) != 11:
+        raise ValueError("expected eleven receipt fields")
     if receipt != physical(case, width, script):
-        raise ValueError("distinct labels, script, setup, switch or query charge mismatch")
+        raise ValueError("distinct labels, script, setup, switch, query or cursor charge mismatch")
     return k, len(script), joins, receipt
 
 
@@ -271,6 +275,7 @@ def main():
                 totals.update(dict(zip(("index", "symbols", "setup", "trial bits", "close", "serial"),
                                        receipt[1:7], strict=True)))
                 totals["queries"] += receipt[8]
+                totals["moves"] += receipt[10]
                 asked += len(receipt[9])
                 answered += receipt[9].count("1")
                 guesses[k] += 1
@@ -281,6 +286,7 @@ def main():
     print("PASS distinct names and exact physical counts", dict(totals))
     print("PASS serial reverse scripts", guesses.total(), "packets")
     print(f"PASS {asked} physical directed queries on the first three dictionary names, {answered} hits")
+    print("PASS name moves between dictionary tapes and register stacks on every packet")
     print("PASS Lean packet columns, typed records, suffixes and groupings",
           guesses.total(), dict(guesses))
     print(f"PASS {guesses.total()} numbered scripts, {instructions} instructions, {joins} joins")

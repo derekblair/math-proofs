@@ -46,6 +46,7 @@ modules=(
     URMPostorderTrialBranches
     URMPostorderGraphDictionary
     URMPostorderGraphQuery
+    URMPostorderGraphCursor
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -70,6 +71,7 @@ roots=(
     URMPostorderTrialClose
     URMPostorderGraphSerial
     URMPostorderGraphQuery
+    URMPostorderGraphCursor
 )
 
 check_lean() {
@@ -141,6 +143,7 @@ import URMPostorderGraphSerial
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
+import URMPostorderGraphCursor
 open Lean
 run_cmd do
   let env ← getEnv
@@ -159,7 +162,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 67 do throwError "unexpected module count"
+  unless nmods == 68 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -177,6 +180,7 @@ import URMPostorderTrialClose
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
+import URMPostorderGraphCursor
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -442,6 +446,61 @@ def reuseTest : IO Unit := do
           calls := calls+words.length
   IO.println s!"PASS {tests} double passes, {calls} reusable two-operand calls"
 
+-- Move names between dictionary-format tapes: take the first names of
+-- a dictionary onto a register stack, give them back in reverse order and
+-- check that both tapes return to their start. A short source stalls.
+open URMBitRun.Graph.Cursor in
+def cursorTest : IO Unit := do
+  let mut moved := 0
+  let mut stalled := 0
+  for p in [:4] do
+    for k in [:5] do
+      let all : List (BitVec p) := (List.range (k+3)).map fun i => BitVec.ofNat p (i*2+1)
+      let mut ds := all
+      let mut regs : List (BitVec p) := []
+      let mut b : Tape := []
+      let cap := p + 2*((Graph.Dict.file all).length) + 2
+      for _ in [:k] do
+        let mut x := BitVec.ofNat p 0
+        match ds with
+        | y :: rest => x := y; ds := rest
+        | [] => throw (IO.userError "short dictionary")
+        let mut s := start p (Graph.Dict.file (x :: ds)) b
+        for _ in [:time p] do
+          expect (cells s ≤ cap) "cursor peak"
+          let some t := step s | throw (IO.userError "cursor halt")
+          s := t
+        regs := x :: regs
+        b := Graph.Dict.file regs
+        expect (s == finish (Graph.Dict.file ds) b && (step s).isNone) "cursor take"
+        moved := moved+1
+      for _ in [:k] do
+        let mut x := BitVec.ofNat p 0
+        match regs with
+        | y :: rest => x := y; regs := rest
+        | [] => throw (IO.userError "short registers")
+        let mut s := start p b (Graph.Dict.file ds)
+        for _ in [:time p] do
+          expect (cells s ≤ cap) "cursor peak"
+          let some t := step s | throw (IO.userError "cursor halt")
+          s := t
+        ds := x :: ds
+        b := Graph.Dict.file regs
+        expect (s == finish b (Graph.Dict.file ds) && (step s).isNone) "cursor give"
+        moved := moved+1
+      expect (ds == all && b == [] && regs == []) "cursor restoration"
+  for p in [:4] do
+    for k in [:p] do
+      let x := BitVec.ofNat p 5
+      let short : Tape := (Graph.Dict.entry x).drop (p-k)
+      let mut s := start p short []
+      for _ in [:k] do
+        let some t := step s | throw (IO.userError "cursor stopped early")
+        s := t
+      expect (s.clock == p-k && s.src == [] && s.via.length == k && (step s).isNone) "cursor stall"
+      stalled := stalled+1
+  IO.println s!"PASS {moved} name moves between dictionary tapes with restoration, {stalled} stalled short sources"
+
 -- Form every directed query from two dictionary names, run the probe
 -- and restore both registers. Unequal registers stall in the formation.
 open URMBitRun.Graph.Query in
@@ -633,6 +692,7 @@ def main : IO Unit := do
   keyedTests
   serialTest
   actionTests
+  cursorTest
   queryTest
   probeTests
   networkTests
@@ -671,6 +731,7 @@ cat > "$out/Columns.lean" <<'LEAN'
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
+import URMPostorderGraphCursor
 import URMPostorderGraphRun
 import URMPostorderGraphReslot
 import URMPostorderTrialClose
@@ -792,7 +853,46 @@ def physical {p w t : Nat} (es : List (Row p w)) (tail : Packet.Bits)
           (Query.step z).isNone do throw (IO.userError "query answer or restoration")
       qsteps := qsteps + Query.time es.length p
       qbits := qbits ++ (if hit then "1" else "0")
-  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\",{qsteps},\"{qbits}\"]"
+  -- The first three dictionary names are taken onto a register stack and
+  -- given back in reverse order, one clock of p marks per move.
+  let mut ds : List Nat := Build.labels Graph.names es
+  let mut regs : List (BitVec p) := []
+  let mut b : Cursor.Tape := []
+  let mut csteps := 0
+  let cap := p + 2*((Graph.Dict.file ((Build.labels Graph.names es).map (BitVec.ofNat p))).length) + 2
+  for _ in (Build.labels Graph.names es).take 3 do
+    let mut x := 0
+    match ds with
+    | y :: rest => x := y; ds := rest
+    | [] => throw (IO.userError "short dictionary")
+    let X := BitVec.ofNat p x
+    let mut z := Cursor.start p (Graph.Dict.file (X :: ds.map (BitVec.ofNat p))) b
+    for _ in [:Cursor.time p] do
+      unless Cursor.cells z ≤ cap do throw (IO.userError "cursor peak")
+      let some v := Cursor.step z | throw (IO.userError "cursor halt")
+      z := v
+    regs := X :: regs
+    b := Graph.Dict.file regs
+    unless z == Cursor.finish (Graph.Dict.file (ds.map (BitVec.ofNat p))) b && (Cursor.step z).isNone do
+      throw (IO.userError "cursor take")
+    csteps := csteps + Cursor.time p
+  for _ in [:regs.length] do
+    let mut x := BitVec.ofNat p 0
+    match regs with
+    | y :: rest => x := y; regs := rest
+    | [] => throw (IO.userError "short registers")
+    let mut z := Cursor.start p b (Graph.Dict.file (ds.map (BitVec.ofNat p)))
+    for _ in [:Cursor.time p] do
+      unless Cursor.cells z ≤ cap do throw (IO.userError "cursor peak")
+      let some v := Cursor.step z | throw (IO.userError "cursor halt")
+      z := v
+    ds := x.toNat :: ds
+    b := Graph.Dict.file regs
+    unless z == Cursor.finish b (Graph.Dict.file (ds.map (BitVec.ofNat p))) && (Cursor.step z).isNone do
+      throw (IO.userError "cursor give")
+    csteps := csteps + Cursor.time p
+  unless ds == Build.labels Graph.names es && b == [] do throw (IO.userError "cursor restoration")
+  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\",{qsteps},\"{qbits}\",{csteps}]"
 
 def main (args : List String) : IO Unit := do
   let [file] := args | throw (IO.userError "expected binary lines")
