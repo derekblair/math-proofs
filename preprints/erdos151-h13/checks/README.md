@@ -1,8 +1,26 @@
 # Independent finite checks
 
+[Tranche 102](../../../VERIFY-179.md#tranche-102-2026-12-31) · [The colour-bounded spoke search](#the-colour-bounded-spoke-search) · [Build log](tranche102-lean.log) · [Node counts](tranche102-nodes.log)
+
 [Tranche 101](../../../VERIFY-179.md#tranche-101-2026-12-31) · [Kernel checks of the copy framework](#kernel-checks-of-the-copy-framework) · [Build log](tranche101-lean.log)
 
 [Tranche 100](../../../VERIFY-179.md#tranche-100-2026-12-30) · [Numberings and reserved rows](#numberings-and-reserved-rows) · [External log](tranche100-external.log)
+
+## The colour-bounded spoke search
+
+[Tranche 102](../../../VERIFY-179.md#tranche-102-2026-12-31) · [Build log and axiom audit](tranche102-lean.log) · [Node counts](tranche102-nodes.log) · [Proof map](../../../lean/docs/erdos151-h13.md#tranche-102--the-colour-bounded-spoke-search--verified--its-kernel-cost-unverified)
+
+[replay102.sh](replay102.sh) rebuilds the framework closure of tranche 101 without the Seed100 blocks with one worker, then builds and audits [RamseyColor102](../../../lean/MathProofs/Erdos151/RamseyColor102.lean), then counts the nodes of the three searches. It takes a new private scratch directory outside the checkout and the directory holding `67.g` of [replay99.sh](replay99.sh). Set `LEAN_PATH` as for [replay101.sh](replay101.sh). Every lean call uses `--trust=0 -j1 -t0 -M24576 -DwarningAsError=true -DElab.async=false`. Nothing is installed or fetched. One lean process runs at a time.
+
+```bash
+export LEAN_PATH=/path/to/packages/mathlib/.lake/build/lib/lean:...
+bash replay102.sh "$fresh" "$prior"
+```
+
+* [build101.py](build101.py) with `--workers 1` builds the 189 modules of [closure101.py](closure101.py) for the ten tranche 99–100 roots minus the Seed100 modules, then `RamseyColor102`. Tranche 102 built the first 159 framework modules and the new module; the remaining 30 were not built. [audit101.py](audit101.py) imports `RamseyColor102`, prints the axioms of eight named declarations and applies `collectAxioms` to each of its 103 constants.
+* `RamseyColor102` keeps the signatures of `spokeSignatures k g`. Two positions are adjacent when each disjointness mask contains the other; `masksOf` builds the masks in list order. `grow` builds one colour class from the highest remaining candidate and drops its neighbours from the candidates, `sort` runs the classes in increasing colour order and returns the list beginning with the highest colour, `scan` ends a branch when the wanted clique size exceeds the colour at the head and otherwise follows the neighbours of the head with `noClique` for a clique of size one less. Fuel only produces `none`. `noClique_sound`, `excludes_of_noPack` and `spokeCheck_of_color` are the verified theorems; the last states `spokeCheck' k d g = true → spokeCheck k d g = true`.
+* [color102.py](color102.py) replicates `rows`, `signatureAt` and `excludes`, the bit-mask form with the same branching order, and the colour-bounded search in Python with assertions on. On the 24 tables of the first cut page and every 12,000th table it asserts that every table has nonzero signatures and passes all three, and prints the filter steps, the scanned positions, the calls and scan steps of the new search and the colouring steps. It reads `67.g` by digest, runs no Lean and proves nothing.
+* Not done: no decision of `spokeCheck'` on a real table ran in the kernel, so the kernel time and memory of a colour-bounded certificate are UNVERIFIED. [stream100.py](stream100.py) still emits the old certificates; a page proving `Settled g` from `spokeCheck_of_color` was not generated.
 
 ## Kernel checks of the copy framework
 

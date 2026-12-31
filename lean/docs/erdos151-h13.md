@@ -1,6 +1,35 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §883](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-101-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §886](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-102-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 102 · The colour-bounded spoke search · verified · its kernel cost UNVERIFIED
+
+**PARTIAL. Soundness and implication verified; no certificate decided in the kernel.** [RamseyColor102](../MathProofs/Erdos151/RamseyColor102.lean) replaces the tail filter of `excludes` by a greedy colouring of the candidate signatures and a branch that ends when the remaining colour classes are too few for a clique. The module passes [the pinned Lean 4.35.0 at trust level 0 with warnings as errors](../../preprints/erdos151-h13/checks/README.md#the-colour-bounded-spoke-search) in 2.7 seconds and 2.3 GiB. Its [build log and axiom audit](../../preprints/erdos151-h13/checks/tranche102-lean.log) cover 103 constants that depend only on propositional extensionality, classical choice and quotient soundness. `spokeCheck_of_color` turns a certificate of the new check into `spokeCheck k d g = true`, so the `Settled` pages of the proposed copy proof could use it and [Guard100.copy](../MathProofs/Erdos151/RamseyGuard100.lean) would consume them unchanged. No decision of the new check on a real table ran in the kernel: the kernel cost of a colour-bounded certificate is **UNVERIFIED**, the generator [stream100.py](../../preprints/erdos151-h13/checks/stream100.py) is unchanged, and no cut or interval page was built. An [external count](../../preprints/erdos151-h13/checks/tranche102-nodes.log) on 75 tables gives about 345 times fewer elementary steps for the search part. General Erdős #151 is open.
+
+### What the kernel accepted
+
+| Module | Checked declarations | Role |
+| --- | --- | --- |
+| [RamseyColor102](../MathProofs/Erdos151/RamseyColor102.lean) | `noClique_sound`, `excludes_of_noPack`, `spokeCheck_of_color`, `scan_sound`, `grow_spec`, `sort_spec`, `Colors.append_classes`, `testBit_disjointMask` | `Adj`, `Clique`, `clear`, `grow`, `sort`, `scan`, `noClique`, `Colors`, `disjointMask`, `masksOf` and `spokeCheck'` are the definitions. `noClique_sound` shows that a certificate excludes a clique of the wanted size inside the mask. `excludes_of_noPack` shows that a list without zeros and without a pack of `d` pairwise disjoint values satisfies `excludes d`. `spokeCheck_of_color` picks positions for a pack, turns it into a clique of masks and contradicts the certificate. |
+
+The search keeps the signatures of `spokeSignatures k g` and the nonzero test. Two positions are adjacent when each disjointness mask contains the other; `masksOf` builds the masks in list order. A greedy colouring divides the candidates into classes without adjacent pairs, each built from the highest remaining candidate, in increasing order of colour, and the sorted list begins with the highest colour. The search takes the positions in that order. It ends a branch when the wanted clique size exceeds the colour at the head, since the remaining positions use no colour above it, and otherwise follows the neighbours of the head for a clique of size one less and continues with the rest. Fuel only produces `none`; a run that runs out of fuel certifies nothing, and the proofs never reason about it.
+
+### What is measured and what is not
+
+[color102.py](../../preprints/erdos151-h13/checks/color102.py) replicates the three searches in Python on the 24 tables of the first cut page and every 12,000th table of the stream, 75 tables in all. The list form of `excludes 8` needs 469,471,357 filter steps on the sample, the bit-mask form with the same order 4,464,668 positions, and the colour-bounded search 14,384 calls, 28,693 scan steps and 1,436,919 colouring steps. On the 51 stride tables a table costs 5.1 million filter steps against 14,900 colouring steps and 269 scan steps. This is an external count, not a kernel measurement. The walk over the independent sets, the signatures and the disjointness masks are unchanged and, by a count of their definitions, would dominate a colour-bounded certificate.
+
+The tranche 101 framework closure was rebuilt on the tranche host as far as 159 of the 189 modules without the Seed100 blocks, beside a kernel micro-benchmark that the coordinator stopped after 7.5 hours with the host swap full; the elapsed times of that build are not comparable with tranche 101. The last 30 modules, the Seed100 blocks and every generated module remain as in tranche 101: the 943 interval pages at 19/40, the whole 25/67 stage and `RamseyCopy67Bridge` are **UNVERIFIED**.
+
+### Four Lean hypotheses after tranche 102
+
+| Hypothesis | Progress and remaining evidence |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Unchanged. [RamseyContact100](../MathProofs/Erdos151/RamseyContact100.lean) was not built. The standalone test is not covered by the census route. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | The implications from the stages to `Copy67` and from the 19/40 images to `Known` are kernel-checked (tranche 101). The cut certificates have a kernel-checked cheaper form whose kernel cost is unmeasured and which the generator does not yet emit. The 943 interval pages at 19/40, the whole 25/67 stage and `RamseyCopy67Bridge` remain UNVERIFIED. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | Unchanged. [RamseyEndpoint100](../MathProofs/Erdos151/RamseyEndpoint100.lean) was not built. Eleven profiles remain open even externally. |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | Unchanged. The placement checks of §§728–741 remain external. |
+
+All four tests and general Erdős #151 remain open in Lean. The sections below record earlier stages.
 
 ## Tranche 101 · Kernel checks of the copy framework · the 19/40 tables verified · certificates measured
 

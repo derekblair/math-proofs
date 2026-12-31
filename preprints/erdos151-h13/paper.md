@@ -9725,6 +9725,52 @@ The first cut page holds 24 certificates `Good Settled`, each a kernel decision 
 
 The four tests of §169 are unchanged. The implications from the stages to `Copy67` and from the 19/40 images to `Known` are verified; the finite stages that would supply them are not. Eleven profiles remain at 131 after the external checks, and the 132-edge placement argument remains external. General Erdős #151 remains open.
 
+---
+# A colour-bounded spoke certificate
+
+## The colour-bounded search
+
+### 884   Colouring instead of filtering
+
+The spoke test of a 25/67 table decides `spokeCheck 7 8 g`: every maximal row has a nonzero signature and no eight signatures are pairwise disjoint. The second part is `excludes 8`, which scans every tail of the signature list and filters it once for each member. On the tables of §885 the scan of one certificate visits between 0.2 and 3.4 million lists and between 2.7 and 62 million filter steps. The kernel decision on twenty-four such certificates reached 8 GiB in 952 seconds without finishing (§883).
+
+[RamseyColor102](../../lean/MathProofs/Erdos151/RamseyColor102.lean) keeps the signatures and replaces the scan. Two positions are adjacent when each disjointness mask contains the other. A greedy colouring divides the candidates into classes without adjacent pairs, so a clique takes at most one position of each class. The classes are built in increasing order of colour, each from the highest remaining candidate, and the result starts with the highest colour. The search takes the positions in that order. It ends a branch as soon as the wanted clique size exceeds the colour at the head, since the remaining positions use no colour above it. Otherwise it follows the neighbours of the head for a clique of size one less and continues with the rest. Every set is a bit mask; one step of the colouring is a shift, an exclusive or and a mask. Fuel only produces `none`, and a run that runs out of fuel certifies nothing.
+
+`noClique_sound` proves that a certificate of the search excludes a clique of the wanted size inside the mask. `excludes_of_noPack` proves that a list without zeros admits no pack of `d` pairwise disjoint values only if `excludes d` holds. `spokeCheck_of_color` combines the two: a certificate of the colour-bounded check `spokeCheck'` on the signatures of a table gives `spokeCheck k d g = true`. The implication is the whole bridge. A generated cut page can therefore prove `Settled g` from the new check, and `Guard100.copy` consumes the page unchanged.
+
+---
+## Node counts and limits
+
+### 885   What is verified, what is measured
+
+The [module](../../lean/MathProofs/Erdos151/RamseyColor102.lean) passes the pinned Lean 4.35.0 at trust level 0 with warnings as errors, in 2.7 seconds and 2.3 GiB. Its 103 constants depend only on propositional extensionality, classical choice and quotient soundness ([audit](checks/tranche102-audit.log)). The definitions, the soundness of the search and the implication for `spokeCheck` are verified. No decision of the new check on a real table was run in the kernel: the kernel cost of a colour-bounded certificate is **UNVERIFIED**, the generator was not changed and no cut page was built.
+
+The cost of the search itself was counted externally with [color102.py](checks/color102.py), a Python replica of the three searches on the 24 tables of the first cut page and every 12,000th table of the stream, 75 tables in all ([counts](checks/tranche102-nodes.log)). Every table passes all three. The table gives the totals and the maxima over the sample.
+
+| quantity | 75 tables | largest |
+| --- | ---: | ---: |
+| filter steps | 469,471,357 | 61,676,149 |
+| list steps | 33,431,494 | 3,357,533 |
+| mask steps | 4,464,668 | 325,251 |
+| search calls | 14,384 | 4,258 |
+| scan steps | 28,693 | 8,515 |
+| colour steps | 1,436,919 | 291,772 |
+
+Filter steps are the element tests in the tail filters of `excludes 8`, list steps the positions its scan visits, mask steps the positions of the bit-mask form with the same branching order, search calls and scan steps the calls of the colour-bounded search and the positions it visits, and colour steps the steps of the greedy colouring.
+
+The smallest and largest table need 198,805 and 3,357,533 list positions, 36 and 4,258 calls of the new search, and 5,166 and 291,772 colouring steps.
+
+---
+## What the counts mean
+
+### 886   The limits of this tranche
+
+The colour-bounded search replaces the filter steps by colouring steps and scan steps. On the 51 tables of the stride sample a table costs 5.1 million filter steps against 14,900 colouring steps and 269 scan steps, about 345 times fewer elementary steps. A filter step and a colouring step each cost a few kernel reductions, so the search part of a certificate should shrink by a like factor. The walk over the independent sets of the table, the signatures and the disjointness masks are unchanged. A count of their definitions, not a measurement, gives roughly 0.4, 1.8 and 2.5 million kernel reductions per table for the three; they would dominate a colour-bounded certificate. They were not changed here.
+
+The framework of tranche 101 was rebuilt on this host as far as the lane allowed. The 189-module import closure of the ten roots without the Seed100 blocks was built with the lane flags; the first 159 modules passed with no OOM event ([log](checks/tranche102-lean.log)). The build ran beside a kernel micro-benchmark that was not part of the plan, took 7.5 hours and 10.3 GB of swapped pages, and was stopped by the coordinator. Its elapsed times measure the swap pressure and are not comparable with §881. Two modules started afterwards were stopped to return to one build at a time, and the last 30 modules of the list, the Seed100 blocks and the interval and cut pages were not attempted. The verification of the framework in §881 stands; this partial replay adds nothing to it.
+
+The four tests of §169 are unchanged. The finite stages that would supply the copy implication remain UNVERIFIED, the interval pages and the raw maps were not touched, and general Erdős #151 remains open.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.

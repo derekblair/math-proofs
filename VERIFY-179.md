@@ -1,8 +1,75 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 101 · Copy framework and 19/40 tables verified in Lean · certificates measured · PARTIAL.** The hand-written modules of tranches 99 and 100 pass the pinned Lean 4.35.0 at trust level 0: [Guard100.copy](lean/MathProofs/Erdos151/RamseyGuard100.lean) turns the stages at 25/67 into `Copy67`, [Seed100.of_images](lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) turns the 19/40 images into a known family, and the slope-two 14/23 cover and the 172,534 numbered 19/40 tables are complete. The [build log and axiom audit](preprints/erdos151-h13/checks/tranche101-lean.log) cover 380 modules and 7,683 constants with the standard axioms only. The 19/40 interval pages, the whole 25/67 stage and [the four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101) remain UNVERIFIED or open; one page of each certificate kind was measured. General Erdős #151 is open.
+**Tranche 102 · Colour-bounded spoke search verified in Lean · its kernel cost UNVERIFIED · PARTIAL.** [RamseyColor102](lean/MathProofs/Erdos151/RamseyColor102.lean) replaces the tail filter of `excludes` by a greedy colouring of the candidate signatures and a branch that ends when the remaining colour classes are too few for a clique. Its soundness and the implication `spokeCheck_of_color : spokeCheck' k d g = true → spokeCheck k d g = true` pass the pinned Lean 4.35.0 at trust level 0 with warnings as errors; the [build log and axiom audit](preprints/erdos151-h13/checks/tranche102-lean.log) cover 103 constants with the standard axioms only, so a generated cut page could prove `Settled g` from the new check and `Guard100.copy` would consume it unchanged. An [external count](preprints/erdos151-h13/checks/tranche102-nodes.log) on 75 tables gives about 345 times fewer elementary steps for the search part of a certificate. No decision of the new check ran in the kernel, the generator is unchanged, and no cut or interval page was built; the 19/40 interval pages, the whole 25/67 stage and [the four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-102) remain UNVERIFIED or open. The tranche 101 framework closure was rebuilt here as far as 159 of 189 modules, beside a kernel micro-benchmark that was stopped by the coordinator after 7.5 hours with the host swap full. General Erdős #151 is open.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-the-order-free-proof) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+**Tranche 101, previous · Copy framework and 19/40 tables verified in Lean · certificates measured · PARTIAL.** The hand-written modules of tranches 99 and 100 pass the pinned Lean 4.35.0 at trust level 0: [Guard100.copy](lean/MathProofs/Erdos151/RamseyGuard100.lean) turns the stages at 25/67 into `Copy67`, [Seed100.of_images](lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) turns the 19/40 images into a known family, and the slope-two 14/23 cover and the 172,534 numbered 19/40 tables are complete. The [build log and axiom audit](preprints/erdos151-h13/checks/tranche101-lean.log) cover 380 modules and 7,683 constants with the standard axioms only. The 19/40 interval pages, the whole 25/67 stage and [the four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101) remain UNVERIFIED or open; one page of each certificate kind was measured. General Erdős #151 is open.
+
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#the-colour-bounded-spoke-search) · [Build log, tranche 102](preprints/erdos151-h13/checks/tranche102-lean.log) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 102 (2026-12-31)
+
+**PARTIAL. Colour-bounded spoke search verified in Lean; its kernel cost UNVERIFIED.** Started clean on nibbles at fetched draft head `089449ac46b958b93bf51212927fb4b8849e2f09`. Both CI runs on that head and on the two later commits were queued at inspection. The [415-module replay](#tranche-98-2026-12-30) remains the evidence for the order-free K₄-free result at H(n) = 13 and the two-vertex extension; the [tranche 101 build](#tranche-101-2026-12-31) remains the evidence for the copy framework and the 19/40 tables. This tranche designs a cheaper certificate for the 25/67 cut pages, verifies its soundness and its implication for `spokeCheck`, counts its cost externally, and builds no cut or interval page. General Erdős #151 is open.
+
+### Evidence and limits
+
+[Commands](preprints/erdos151-h13/checks/README.md#the-colour-bounded-spoke-search) · [Replay script](preprints/erdos151-h13/checks/replay102.sh) · [Build log](preprints/erdos151-h13/checks/tranche102-lean.log) · [Axiom audit](preprints/erdos151-h13/checks/tranche102-audit.log) · [Node counts](preprints/erdos151-h13/checks/tranche102-nodes.log) · [Proof map](lean/docs/erdos151-h13.md#tranche-102--the-colour-bounded-spoke-search--verified--its-kernel-cost-unverified)
+
+* Lean ran on nibbles with the required cap. Every call used the pinned executable `/home/derekblair/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean` with `--trust=0 -j1 -t0 -M24576 -DwarningAsError=true -DElab.async=false`. The lane cgroup's `memory.max` was 12,884,901,888 bytes; its `oom`, `oom_kill` and `max` counters stayed at zero throughout. No lower cap was used.
+* The dependency objects came from the existing read-only build of the manifest revision `56a005855ea17e0b0958f73ec801ae140b0a1679` on toolchain 4.35.0 under `~/projects/math/math-proofs/worktrees/math-verify-140/lean/.lake/packages`. Nothing was installed or fetched. All objects, logs, records and rendered pages were in the private directory `/home/derekblair/projects/math/formalize102-179.Gmd3K6yd/`, outside the checkout and outside `~`. Its object tree of 81 MB stays there; the generated tree of tranche 101 was read, not rewritten.
+* **Incident.** A kernel micro-benchmark, `Lookup.lean` with 20,000 list lookups evaluated by the kernel, ran beside the framework build in two workers from about 02:50 UTC. The coordinator stopped it at 18:29 UTC after 7.5 hours with 10.3 GB of its pages swapped out, the host swap full and four successor lanes queued on memory. It produced no result, is not evidence and is not committed. The two modules the second worker started afterwards, `RamseyPackFourteen` and `RamseySupport97`, were stopped at 18:31 UTC to return to one build at a time; they have no record here. From then on one lean process ran at a time.
+
+### The colour-bounded search
+
+`spokeCheck 7 8 g` asks that every maximal row of the table has a nonzero signature and that `excludes 8` holds on the signatures. `excludes` scans every tail of the list and filters it once for each member; on the tables of the first cut page the scan of one certificate visits between 0.2 and 3.4 million lists and between 2.7 and 62 million filter steps.
+
+[RamseyColor102](lean/MathProofs/Erdos151/RamseyColor102.lean) keeps the signatures and treats them as positions of a graph in which two are adjacent when each disjointness mask contains the other. A greedy colouring divides the candidates into classes without adjacent pairs, each built from the highest remaining candidate, in increasing order of colour; the sorted list begins with the highest colour. The search takes the positions in that order, ends a branch when the wanted clique size exceeds the colour at the head, since the remaining positions use no colour above it, and otherwise follows the neighbours of the head for a clique of size one less and continues with the rest. Every set is a bit mask. Fuel only produces `none`; a run that runs out of fuel certifies nothing.
+
+| Module | Result |
+| --- | --- |
+| [RamseyColor102](lean/MathProofs/Erdos151/RamseyColor102.lean) | `noClique_sound` passes: a certificate of the search excludes a clique of the wanted size inside the mask. `excludes_of_noPack` passes: a list without zeros with no pack of `d` pairwise disjoint values satisfies `excludes d`. `spokeCheck_of_color` passes: `spokeCheck' k d g = true` gives `spokeCheck k d g = true`. The supporting `scan_sound`, `grow_spec`, `sort_spec`, `Colors.append_classes` and `testBit_disjointMask` pass. The module imports `RamseySpokeBound` and `Mathlib.Data.Nat.Bitwise`. |
+
+The module passes with warnings as errors in 2.7 seconds at 2,327,232 KiB. The audit imports it, prints the axioms of eight named declarations and applies `collectAxioms` to each of its 103 constants. Only `propext`, `Classical.choice` and `Quot.sound` occur. The implication is the whole bridge to the framework: a generated cut page can prove `Settled g` from the new check, and [Guard100.copy](lean/MathProofs/Erdos151/RamseyGuard100.lean), verified in tranche 101, consumes the page unchanged.
+
+**Not verified.** No decision of `spokeCheck'` on a real table ran in the kernel. The kernel time and memory of a colour-bounded certificate are UNVERIFIED. The generator [stream100.py](preprints/erdos151-h13/checks/stream100.py) is unchanged and still emits the old certificates. No cut page, interval page, raw map module or root was built.
+
+### Node counts
+
+[color102.py](preprints/erdos151-h13/checks/color102.py) replicates the three searches in Python with assertions on and runs them on the 24 tables of the first cut page and every 12,000th table of the stream, 75 tables in all. Every table has nonzero signatures and passes all three searches. This is an **external** count. It says nothing about kernel reductions.
+
+| Quantity | Total over 75 tables | Largest table |
+| --- | ---: | ---: |
+| Filter steps of `excludes 8` | 469,471,357 | 61,676,149 |
+| List positions scanned by `excludes 8` | 33,431,494 | 3,357,533 |
+| Positions scanned by the bit-mask form of the same order | 4,464,668 | 325,251 |
+| Calls of the colour-bounded search | 14,384 | 4,258 |
+| Positions scanned by the colour-bounded search | 28,693 | 8,515 |
+| Colouring steps | 1,436,919 | 291,772 |
+
+On the 51 tables of the stride sample a table costs 5.1 million filter steps against 14,900 colouring steps and 269 scan steps, about 345 times fewer elementary steps. A filter step and a colouring step each cost a few kernel reductions, so the search part of a certificate should shrink by a like factor. The walk over the independent sets, the signatures and the disjointness masks are unchanged; a count of their definitions, not a measurement, gives roughly 0.4, 1.8 and 2.5 million kernel reductions per table for the three. They would dominate a colour-bounded certificate.
+
+### Framework replay
+
+The 189-module import closure of the ten tranche 99–100 roots without the Seed100 blocks was built with the lane flags and two workers. The first 159 modules pass with exit 0 and no OOM event ([log](preprints/erdos151-h13/checks/tranche102-lean.log)); `RamseyPackSmall` needed 7,068,164 KiB, the largest resident set of the tranche. The elapsed times of the modules built beside the benchmark measure the swap pressure, not the work: `RamseyPackSmall` and `RamseyTightFloors` took 25,246 and 27,233 seconds here against 473 and 1,091 seconds in tranche 101. The remaining 30 modules of the list, among them `RamseyPackFourteen`, `RamseySupport97`, `Rank99`, `Guard100` and `Map100`, the Seed100 blocks and all generated modules were not built. The verification of the framework in tranche 101 stands; this partial replay adds nothing to it.
+
+### Four Lean hypotheses after tranche 102
+
+| Hypothesis | Status after tranche 102 |
+| --- | --- |
+| [PocketContactTest 258](lean/MathProofs/Erdos151/RamseyPocket91Test.lean) | Unchanged. [RamseyContact100](lean/MathProofs/Erdos151/RamseyContact100.lean) was not built. |
+| [MarkSums.Sparse94](lean/MathProofs/Erdos151/RamseySparse94.lean) | The implications from the stages to `Copy67` and from the 19/40 images to `Known` are kernel-checked (tranche 101). A cheaper certificate for the cut pages is now sound and kernel-checked, but no certificate of that form was decided in the kernel and the generator does not yet emit it. The 943 interval pages at 19/40, the whole 25/67 stage and `RamseyCopy67Bridge` remain UNVERIFIED. |
+| [Endpoint117 131 forty131](lean/MathProofs/Erdos151/RamseyForty94.lean) | Unchanged. Eleven profiles remain open even externally. |
+| [Endpoint117 132 only132](lean/MathProofs/Erdos151/RamseyFloor117Limits.lean) | Unchanged. The placement checks of §§728–741 remain external. |
+
+All four tests and general Erdős #151 remain open in Lean.
+
+### Manuscript
+
+[Both papers](preprints/erdos151-h13/README.md) reach §886. Pycairo rendered 445 pages with page-fit checks and cached-only Tectonic rendered 221 supplement pages with no overfull or underfull boxes, missing characters or warnings. The new sections are §§884–886.
+
+| PDF | Pages | SHA-256 |
+| --- | ---: | --- |
+| [Main](preprints/erdos151-h13/paper.pdf) | 445 | `692a4eeb32297ce4e069eff672d38eafd78eb84113c0f4d1f167b44dea023f2a` |
+| [TeX supplement](preprints/erdos151-h13/active-transfers.pdf) | 221 | `4ee14870a81043bb3128e2fd02321eb207c472d66a1a64d7dc5c9d1f3753c66a` |
 
 ## Tranche 101 (2026-12-31)
 

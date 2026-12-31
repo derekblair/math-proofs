@@ -139,8 +139,9 @@ def main():
     assert len(lines) == 613285
     chosen = sorted(set(range(24*a.page, 24*a.page+24)) | set(range(0, len(lines), a.stride)))
     print('tables', len(chosen), 'page', a.page, 'stride', a.stride)
-    print('index rows 7-rows nonzero excludes8 list-element-steps list-iterations '
-          'bitmask-iterations colour-nodes colour-scan-steps colouring-steps seconds')
+    print('index rows 7-rows list-element-steps list-iterations bitmask-iterations '
+          'colour-nodes colour-scan-steps colouring-steps seconds')
+    print('every table has nonzero signatures and excludes8 = true (asserted, not printed)')
     totals = [0]*6
     worst = [0]*6
     for i in chosen:

@@ -1,10 +1,18 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 442 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-101-2026-12-31)
+[Manuscript, 445 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-102-2026-12-31)
 
 **Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §883. The TeX supplement has 219 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 102 · A colour-bounded spoke certificate
+
+**PARTIAL. Soundness and implication verified; the kernel cost of the new certificate UNVERIFIED.** Sections 884–886 replace the tail filter of `excludes` in the spoke test by a greedy colouring of the candidate signatures and a branch that ends when the remaining colour classes are too few for a clique. [RamseyColor102](../../lean/MathProofs/Erdos151/RamseyColor102.lean) passes [the pinned Lean at trust level 0 with warnings as errors](checks/README.md#the-colour-bounded-spoke-search) in 2.7 seconds; its 103 constants depend on the standard axioms only. `spokeCheck_of_color` turns a certificate of the new check into `spokeCheck k d g = true`, so the cut pages could use it and `Guard100.copy` would consume them unchanged.
+
+No decision of the new check on a real table ran in the kernel, the generator is unchanged, and no cut or interval page was built. An [external count](checks/tranche102-nodes.log) on 75 tables gives about 345 times fewer elementary steps for the search part of a certificate. The tranche 101 framework closure was rebuilt on the tranche host as far as 159 of 189 modules, beside a kernel micro-benchmark that the coordinator stopped after 7.5 hours; that build adds nothing to the tranche 101 verification.
+
+Formal copy coverage, [all four separate tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-102) and general Erdős #151 remain open.
 
 ## Tranche 101 · Kernel checks of the copy framework
 
