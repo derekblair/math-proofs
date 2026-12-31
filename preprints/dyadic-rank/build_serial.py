@@ -11,14 +11,22 @@ A module is rebuilt unless its Merkle trace (its own source hash joined
 with the traces of its family imports) matches the recorded one and its
 olean exists. Dependents of a failed or rebuilt module are rebuilt or
 skipped. The shared build lock is held for the whole pass. A new launch
-waits while MemAvailable is below 16 GiB and stops below the disk floor.
-Nothing outside S is written except the lock file.
+waits while MemAvailable is below 16 GiB, while more than --max-lean-others
+Lean processes of other lanes run on the host (so that a launch never makes
+three concurrent Lean processes), and stops below the disk floor. During a
+compile a watchdog kills the lane's own Lean process when the anonymous
+memory of the lane's cgroup exceeds --anon-limit-gib, below the group kill
+of a 12 GiB lane; the module is then recorded as killed. Nothing outside S
+is written except the lock file.
 
 Usage: build_serial.py --scratch S [--packages PKGS] [--lean LEAN]
        [--lock LOCK] [--order FILE] [--pass-limit N] [--disk-floor BYTES]
+       [--memory-floor BYTES] [--max-lean-others N] [--anon-limit-gib G]
+       [--module-timeout SECONDS] [--only LIST] [--dry-run]
 """
 import argparse
 import fcntl
+import glob
 import hashlib
 import json
 import os
@@ -26,6 +34,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 
 FAMILY = "MathProofs.DyadicRank"
@@ -60,6 +69,62 @@ def available():
             if line.startswith("MemAvailable"):
                 return int(line.split()[1]) * 1024
     raise RuntimeError("no MemAvailable")
+
+
+def my_cgroup():
+    with open("/proc/self/cgroup") as handle:
+        return handle.read().strip().split("\n")[0].split(":", 2)[2]
+
+
+def other_lean_processes():
+    """Pids of Lean processes outside this lane's cgroup."""
+    mine = my_cgroup()
+    pids = []
+    for comm in glob.glob("/proc/[0-9]*/comm"):
+        try:
+            with open(comm) as handle:
+                if handle.read().strip() != "lean":
+                    continue
+            with open(comm.replace("/comm", "/cgroup")) as handle:
+                if handle.read().strip().split("\n")[0].split(":", 2)[2] == mine:
+                    continue
+        except OSError:
+            continue
+        pids.append(int(comm.split("/")[2]))
+    return pids
+
+
+def lane_anon():
+    """Anonymous resident memory of this lane's cgroup in bytes."""
+    path = os.path.join("/sys/fs/cgroup" + my_cgroup(), "memory.stat")
+    with open(path) as handle:
+        for line in handle:
+            if line.startswith("anon "):
+                return int(line.split()[1])
+    return 0
+
+
+class Watchdog(threading.Thread):
+    """Kills the lane's own Lean child above the anonymous memory limit."""
+
+    def __init__(self, pid, limit):
+        super().__init__(daemon=True)
+        self.pid, self.limit = pid, limit
+        self.peak = 0
+        self.killed = False
+        self.stop = threading.Event()
+
+    def run(self):
+        while not self.stop.wait(0.25):
+            anon = lane_anon()
+            self.peak = max(self.peak, anon)
+            if anon > self.limit:
+                self.killed = True
+                try:
+                    os.kill(self.pid, 9)
+                except OSError:
+                    pass
+                return
 
 
 def load_state():
@@ -115,7 +180,7 @@ def up_to_date(name, state, cache):
     return rec.get("trace") == trace(name, state, cache)
 
 
-def compile_one(name, state, cache, floor):
+def compile_one(name, state, cache, args):
     rel = module_file(name)
     os.makedirs(os.path.dirname(os.path.join(OUT, rel)), exist_ok=True)
     env = dict(os.environ)
@@ -132,26 +197,45 @@ def compile_one(name, state, cache, floor):
     cmd += [rel]
     log = os.path.join(LOGS, name + ".log")
     timef = os.path.join(LOGS, name + ".time")
+    started = time.time()
+    timed_out = False
     with open(log, "wb") as out:
         out.write((" ".join(cmd) + "\n").encode())
         out.flush()
-        tm = subprocess.run(
+        tm = subprocess.Popen(
             ["/usr/bin/time", "-f", "%e %M", "-o", timef] + cmd,
             cwd=LEAN_SRC, env=env, stdout=out, stderr=subprocess.STDOUT)
+        watchdog = Watchdog(tm.pid, int(args.anon_limit_gib * 1024 ** 3))
+        watchdog.start()
+        try:
+            tm.wait(timeout=args.module_timeout or None)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            try:
+                os.kill(tm.pid, 9)
+            except OSError:
+                pass
+            tm.wait()
+        watchdog.stop.set()
+        watchdog.join()
     elapsed, rss = "", ""
     if os.path.exists(timef):
         with open(timef) as handle:
             parts = handle.read().split()
         if len(parts) >= 2:
             elapsed, rss = parts[0], parts[1]
-    status = "ok" if tm.returncode == 0 else "fail"
+    code = tm.returncode
+    status = "ok" if code == 0 else ("killed" if watchdog.killed else
+                                      ("timeout" if timed_out else "fail"))
     if status != "ok" and name != "AUDIT":
         if os.path.exists(olean_path(name)):
             os.remove(olean_path(name))
     with open(log, "rb") as handle:
         data = handle.read()
     state[name] = {"status": status, "trace": trace(name, state, cache),
-                   "exit": tm.returncode, "time": elapsed, "rss_kb": rss,
+                   "exit": code, "time": elapsed, "rss_kb": rss,
+                   "wall": round(time.time() - started, 1),
+                   "anon_peak_kb": watchdog.peak // 1024,
                    "source": sha(open(os.path.join(LEAN_SRC, rel), "rb").read()),
                    "log": sha(data), "log_bytes": len(data)}
     return state[name]
@@ -171,6 +255,13 @@ def main():
         "~/projects/math/math-proofs/.git/lean-build.lock"))
     ap.add_argument("--order", default=None)
     ap.add_argument("--memory-floor", type=int, default=16 * 1024 ** 3)
+    ap.add_argument("--max-lean-others", type=int, default=1,
+                    help="wait while more Lean processes of other lanes run")
+    ap.add_argument("--anon-limit-gib", type=float, default=10.5)
+    ap.add_argument("--module-timeout", type=int, default=0,
+                    help="wall-clock limit per compile in seconds; 0 is none")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="classify the order without compiling or locking")
     args = ap.parse_args()
     global S, LEAN_SRC, OUT, LOGS, STATE, PKGS, LOCK, LEAN, MEMORY_FLOOR
     S = os.path.abspath(args.scratch)
@@ -186,13 +277,33 @@ def main():
     only = set(x for x in args.only.split(",") if x)
     state = load_state()
     cache = {}
+    if args.dry_run:
+        counts = {"ok": 0, "fail": 0, "skip": 0, "fresh": 0}
+        pending = []
+        for name in order:
+            if only and name not in only:
+                continue
+            if not deps_ok(name, state, cache):
+                counts["skip"] += 1
+                pending.append(name)
+            elif up_to_date(name, state, cache):
+                counts["ok"] += 1
+            else:
+                counts["fresh"] += 1
+                pending.append(name)
+        print(json.dumps({"counts": counts, "pending_head": pending[:12],
+                          "other_lean": other_lean_processes(),
+                          "avail": available()}))
+        return
     lock = open(LOCK, "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
     disk = shutil.disk_usage(S).free
     with open(os.path.join(LOGS, "build.log"), "a") as summary:
         summary.write(json.dumps({"event": "start", "time": time.strftime("%FT%TZ", time.gmtime()),
-                                  "free": disk, "pid": os.getpid()}) + "\n")
-        counts = {"ok": 0, "fail": 0, "skip": 0, "fresh": 0}
+                                  "free": disk, "pid": os.getpid(),
+                                  "args": {k: v for k, v in vars(args).items()
+                                           if k not in ("packages", "lean", "lock")}}) + "\n")
+        counts = {"ok": 0, "fail": 0, "skip": 0, "fresh": 0, "killed": 0, "timeout": 0}
         for name in order:
             if only and name not in only:
                 continue
@@ -205,29 +316,34 @@ def main():
                 counts["ok"] += 1
                 continue
             avail = available()
-            if avail < MEMORY_FLOOR:
-                summary.write(json.dumps({"event": "memory-pause", "avail": avail}) + "\n")
+            others = other_lean_processes()
+            if avail < MEMORY_FLOOR or len(others) > args.max_lean_others:
+                summary.write(json.dumps({"event": "memory-pause", "avail": avail,
+                                          "other_lean": len(others), "m": name}) + "\n")
                 summary.flush()
-                while available() < MEMORY_FLOOR:
-                    time.sleep(60)
+            while avail < MEMORY_FLOOR or len(others) > args.max_lean_others:
+                time.sleep(30)
+                avail = available()
+                others = other_lean_processes()
             free = shutil.disk_usage(S).free
             if free < args.disk_floor:
                 summary.write(json.dumps({"event": "disk-stop", "free": free}) + "\n")
                 print("DISK STOP", free)
                 break
-            rec = compile_one(name, state, cache, args.disk_floor)
+            rec = compile_one(name, state, cache, args)
             counts["fresh"] += 1
             counts[rec["status"]] += 1
             line = {"m": name, "status": rec["status"], "exit": rec["exit"],
                     "time": rec["time"], "rss_kb": rec["rss_kb"],
+                    "wall": rec["wall"], "anon_peak_kb": rec["anon_peak_kb"],
                     "free": shutil.disk_usage(S).free}
             summary.write(json.dumps(line) + "\n")
             summary.flush()
             save_state(state)
             with open(os.path.join(S, "status.txt"), "w") as st:
                 st.write(json.dumps({"last": name, **counts, "at": time.strftime("%FT%TZ", time.gmtime()), "free": free}) + "\n")
-            if rec["status"] == "fail":
-                print("FAIL", name, flush=True)
+            if rec["status"] != "ok":
+                print(rec["status"].upper(), name, flush=True)
             if args.pass_limit and counts["fresh"] >= args.pass_limit:
                 break
         summary.write(json.dumps({"event": "end", **counts, "free": shutil.disk_usage(S).free,
