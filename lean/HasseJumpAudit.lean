@@ -19681,6 +19681,46 @@ open HasseJump.Frontier.Detour.Patch in
 #check HasseJump.Frontier.Exact.Corridor.counted_joint
 #print axioms HasseJump.Frontier.Exact.Corridor.counted_joint
 
+-- BagProfileArrow
+#check HasseJump.Frontier.Profile.Arrow.Metric
+#print axioms HasseJump.Frontier.Profile.Arrow.Metric
+#check HasseJump.Frontier.Profile.Arrow.Local
+#print axioms HasseJump.Frontier.Profile.Arrow.Local
+#check HasseJump.Frontier.Profile.Arrow.Local.fixed
+#print axioms HasseJump.Frontier.Profile.Arrow.Local.fixed
+#check HasseJump.Frontier.Profile.Arrow.Local.closer
+#print axioms HasseJump.Frontier.Profile.Arrow.Local.closer
+#check HasseJump.Frontier.Profile.Arrow.Local.convex
+#print axioms HasseJump.Frontier.Profile.Arrow.Local.convex
+#check HasseJump.Frontier.Profile.Arrow.Local.uniform
+#print axioms HasseJump.Frontier.Profile.Arrow.Local.uniform
+#check HasseJump.Frontier.Profile.Arrow.Local.meet
+#print axioms HasseJump.Frontier.Profile.Arrow.Local.meet
+
+open HasseJump.Frontier.Detour.Select in
+example {n b : ℕ} {G : Fin n → Fin n → Bool} {L : Finset (Finset (Fin n))}
+    (tree : Layout G b L Finset.univ) (W : Finset (Fin n))
+    (good : Linked G W) (big : 3*b < W.card) :
+    ∃ C ∈ L, (W \ C).card ≤ b :=
+  (tree.near good).resolve_left (not_le.mpr big)
+
+open HasseJump.Frontier.Profile.Arrow in
+example {I : Type} [Fintype I] [Nonempty I] {d : I → I → ℕ} {f g : I → I}
+    (metric : Metric d) (a : Local d f) (b : Local d g)
+    (edges : ∀ x y, d x y = 1 → g x = y → f y ≠ x) :
+    ∃ x, f x = x ∧ g x = x :=
+  a.meet b metric edges
+
+open HasseJump.Frontier.Detour.Select in
+#eval show IO Unit from do
+  let L : Finset (Finset (Fin 8)) := {{0,1,2,3},{4,5,6,7}}
+  let S : Finset (Fin 8) := {0,1,2,5}
+  let T : Finset (Fin 8) := {0,1,5,6}
+  unless nearBit L 1 S do throw (IO.userError "one outside")
+  if nearBit L 1 T then throw (IO.userError "two on each side")
+  unless decide (S ∈ offers L 1 4 Finset.univ) do throw (IO.userError "missing proposal")
+  if decide (T ∈ offers L 1 4 Finset.univ) then throw (IO.userError "unwanted proposal")
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -19703,5 +19743,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1285 || decls == 0 then throwError "Expected 1285 project modules, found {mods}"
+  if mods != 1286 || decls == 0 then throwError "Expected 1286 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
