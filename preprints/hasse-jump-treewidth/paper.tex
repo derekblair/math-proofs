@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 90)}
+\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 91)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -70,6 +70,10 @@ incidence orders. An external exact treewidth algorithm gives
 both optima in $2^{O((w+1)^2)}\operatorname{poly}(n)$ time.
 We also give an explicit profile algorithm with a cubic exponent.
 It recovers both witnesses from one successful width search.
+A different search gives both optima in
+$2^{O((w+1)\log(w+h+2))}\operatorname{poly}(n)$ time, where $h$
+bounds induced cycle length. The algorithm measures this length
+on a guide and can first undo subdivisions.
 
 We also study deletion to small forests, signed weights and
 expressions for the cover graph. Counts of feasible bump sets can
@@ -137,7 +141,9 @@ treewidth theorem is not formalized here. Sections~\ref{sec:fringe}
 and~\ref{sec:fixed-palette} give written results. The full
 reduction for the palette gap has no Lean verification. The profile
 algorithm and certificate review in Section~\ref{sec:profiles} have
-finite tests and uncompiled drafts for parts of the proofs. Section~\ref{sec:open}
+finite tests and uncompiled drafts for parts of the proofs.
+The same status applies to Section~\ref{sec:detour}.
+Section~\ref{sec:open}
 summarizes the remaining questions.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
@@ -14217,6 +14223,568 @@ uses a decision cost bound. The full tree table, the preservation
 of its real bags and the running time of the new search remain
 written proofs with executable examples. They have no Lean audit.
 
+\section{Short paths through a separator (tranche 91)}
+\label{sec:detour}
+
+The profile algorithm pays for information on many paths at once.
+Here we use paths in the input graph instead. For a simple graph
+$G$ put
+\[
+ h(G)=\max\bigl(\{3\}\cup
+     \{|V(C)|: C\text{ is an induced cycle of }G\}\bigr).
+\]
+This convention includes forests. Write $h=h(G)$. Every induced
+subgraph has the same upper bound $h$.
+
+\begin{theorem}\label{thm:detour}
+Given $G$ and $k$, one can decide $\tw(G)\le k$ and on success
+produce a decomposition of width at most $k$ in time
+\[
+             2^{O((k+1)\log(k+h+2))}(n+1)^{O(1)} .
+\]
+On a numbered order, with $G$ its cover graph, one can return both
+optima, including a tape of $2n+1$ records and a minimum-jump
+extension, in the same bound with $w=\tw(G)$ in place of $k$.
+Neither algorithm requires $h$ or a decomposition as input.
+In particular the running time for both witnesses is
+$2^{O((w+1)\log(w+2))}(n+1)^{O(1)}$ whenever $h\le(w+2)^c$
+for any fixed $c$.
+\end{theorem}
+
+We use the potential maximal clique method of Bouchitt\'e and
+Todinca. For the characterization and incremental generation see
+also \href{https://arxiv.org/pdf/2610.19850#page=15}{Berg\'e,
+Limouzy and Schivre, Lemmas 9--13}. We supply the arguments for
+the size cutoffs and the use of an overestimate of the family.
+The point of the path bound below is that one pair of terminals
+works for \emph{all} single restorations of a separator. Neither
+the number of neighbours of a vertex nor the diameter of a
+component needs a bound.
+
+\subsection{Bags, full components and distances}
+
+In the current induced graph, vertices $x,y$ are linked through
+$I$ if there is a path between them with all internal vertices in
+$I$. This includes an edge. A component $A$ after deleting $S$ is
+\emph{full} if its external neighbourhood $N(A)$ is $S$.
+Call $S$ a minimal separator if there are two full components.
+Equivalently $S$ is inclusion-minimal for separating some pair
+outside it. Indeed each restored vertex joins the two full sides.
+Conversely each restored vertex must see both terminal components
+if it is indispensable. The empty separator is possible.
+
+Call a set $\Omega$ a candidate if every two distinct members are
+linked through its complement and no component of the complement
+is full for $\Omega$. Include the empty set on the empty graph.
+
+\begin{lemma}\label{lem:detour-normal}
+Whenever $\tw(G)\le k$, there is a decomposition of width at most
+$k$ all of whose bags are candidates. For any candidate $\Omega$,
+each component $D$ outside it has $N(D)\subsetneq\Omega$ a minimal
+separator. Any two members of $\Omega$ are at distance at most
+$\lfloor h/2\rfloor$ in $G$.
+\end{lemma}
+\begin{proof}
+Among finite tree decompositions of width at most $k$, minimize
+first the number of distinct unordered pairs occurring together,
+then the number of nodes. Join separate roots if necessary.
+Contraction rules out containment of either bag at adjacent nodes
+in the other. If a component outside a bag is full, its occurrence
+subtree meets the subtree of each bag member. These latter subtrees
+meet at the bag. By the tree intersection argument of
+Theorem~\ref{thm:profile-tape}, some other node contains the whole
+bag and a vertex of the component. The first step to that node
+already contradicts noncontainment.
+
+Suppose $x,y$ in a bag $\Omega$ lack a link. Replace the tree by
+two adjacent nodes $\Omega\setminus\{x\}$ and
+$\Omega\setminus\{y\}$ with the following attachments. For each
+component $D$ outside $\Omega$, take a fresh copy of the original
+tree restricted to $D\cup N(D)$. Attach its old $\Omega$ node,
+now labelled $N(D)$, to a half containing $N(D)$. Such a half
+exists since $D$ cannot see both $x,y$. The two halves cover all
+edges internal to $\Omega$ since $xy$ is absent. The attachments
+cover all remaining edges and stay connected to every old name
+they use in $\Omega$. No new pair occurs, and $x,y$ no longer
+occur together. This proves the first assertion.
+
+For any candidate, set $S=N(D)$. It is proper by the full
+component test. All of $\Omega\setminus S$ belongs to one
+component after deleting $S$, by the link condition. This component
+differs from $D$ and sees every member of $S$, again by the
+links. Thus $S$ is minimal. A nonadjacent pair of candidate members
+belongs to such an $S$ by taking the component used by its link.
+Shortest paths between the pair through each of two full sides
+form an induced cycle, since neither path has a chord and there
+are no cross edges. The shorter has length at most $\lfloor h/2\rfloor$.
+Edges already meet this bound.
+\end{proof}
+
+\begin{lemma}[common terminals]\label{lem:detour-centre}
+For every minimal separator $S$ and any two full components $A,B$
+there are $a\in A,b\in B$ such that for each $x\in S$ the graph
+with $S\setminus\{x\}$ deleted has an $a$--$b$ path of at most
+$2h$ edges.
+\end{lemma}
+\begin{proof}
+Take arbitrary terminals for empty $S$. Otherwise work inside
+$G[A]$, with distances measured there. For $x\in S$ let $L_x$
+be its nonempty set of neighbours in $A$. Along a shortest path
+in $A$ between two members of $L_x$, consecutive encounters with
+$L_x$ are at distance at most $h-2$. The intervening segment
+closes with $x$ to an induced cycle. For distinct $x,y\in S$,
+take a shortest $x$--$y$ path with nonempty interior in $A$,
+ignoring the edge $xy$. If present, that edge closes the path
+to an induced cycle. Otherwise use a shortest path through $B$.
+Thus the distance between $L_x,L_y$ in $A$ is at most $h-3$,
+after discounting the two end edges and at least one closing edge.
+
+Set $r=\lfloor h/2\rfloor-1$. The closed $r$-neighbourhoods of
+the sets $L_x$ in $A$ are connected since $2r+1\ge h-2$, and
+pairwise intersect since $2r\ge h-3$. Apply
+Lemma~\ref{lem:detour-normal} to $G[A]$ itself. The occurrence
+subtrees of these connected regions meet pairwise, so some bag
+hits them all. Any vertex $a$ of this bag is within
+$\lfloor h/2\rfloor+r\le h-1$ of every $L_x$ inside $A$.
+Choose $b$ in $B$ in the same way. The two internal routes and
+the two edges incident with the restored $x$ give the claim.
+\end{proof}
+
+\subsection{Enumerating only small separators and bags}
+
+Take any order of insertion of the vertices. In each prefix search
+for separators of size at most $k$ with the same limit $L=2h-1$
+on the number of \emph{internal} path vertices. For each distinct
+ordered pair $a,b$ start with $X=\varnothing$. At each visit
+look for a shortest $a$--$b$ path after deleting $X$.
+\begin{enumerate}
+\item If disconnected, output $X$ only if restoring each single
+member in turn gives a path within the limit. End this branch.
+\item If connected, stop without output on a direct edge, a path
+over the limit or $|X|=k$. Otherwise branch by adding each
+internal vertex of the chosen path separately to $X$.
+\end{enumerate}
+Test disconnection without a length cutoff. Each output is minimal.
+For any desired separator use the terminals of
+Lemma~\ref{lem:detour-centre}. At every proper subset $X$ of it,
+one of the short restoration paths still exists. The chosen path
+must meet the remaining separator. Following such a child reaches
+the separator and passes all tests. This also explains why testing
+only one prescribed terminal pair could miss a separator. On
+a cycle of length 16, opposite terminals already need eight edges
+before the first deletion. There are at most $(k+1)L^k$ visits per
+pair and at most
+\[
+                        q=n^2 L^k
+\]
+distinct outputs per prefix by the leaf bound. Each visit takes
+polynomial time by breadth first search.
+
+Start with just the empty bag. Given the preceding prefix $U$,
+insert $v$. Form the following sets, discarding duplicates and
+sets of size greater than $k+1$.
+\begin{enumerate}
+\item For each old row $R$ produce just one successor. Add $v$
+if it links to every member of $R$ through $U\setminus R$.
+Otherwise keep $R$ unchanged.
+\item For each new-prefix separator $S$ on the list, form
+$S\cup\{v\}$ and also $S\cup T$ for every preceding-prefix
+separator $T$ on the old list.
+\end{enumerate}
+
+\begin{lemma}\label{lem:detour-prefix}
+Every candidate of size at most $k+1$ occurs at its prefix.
+At every stage there are at most $1+n(q+q^2)$ rows, even without
+testing whether a generated row is a candidate.
+\end{lemma}
+\begin{proof}
+Proceed by induction. If the new candidate $\Omega$ contains $v$,
+put $R=\Omega\setminus\{v\}$. Its pair links survive in $U$.
+If a full component for $R$ existed there, it cannot see $v$,
+since then it would be full for $\Omega$ in the new graph.
+After deleting $R$ in the new graph it stays separate from $v$,
+whose component also sees all of $R$ by the links. Hence $R$
+is a new-prefix minimal separator of size at most $k$. Otherwise
+$R$ is an old candidate and the successor adds $v$.
+
+If $v\notin\Omega$, an old full component would still lie in
+a full component. If all pair links survive deletion of $v$,
+the old candidate is retained unchanged, since $v$ cannot see
+all of it through the complement. Otherwise take a pair $x,y$
+losing its link. The component of $v$ outside $\Omega$ has
+neighbourhood $S\subsetneq\Omega$ containing $x,y$, a new-prefix
+minimal separator. In $U$, deleting $\Omega\setminus\{x,y\}$
+separates $x,y$. Shrink this set to a minimal separator $T$ for
+the pair. Every $z\in\Omega\setminus S$ still links to both
+$x,y$ through $U\setminus\Omega$, since a link using $v$ would
+put $z$ in $S$. Concatenation forces $z\in T$. Thus
+$\Omega=S\cup T$ with both sizes at most $k$. Finally each step
+adds at most $q+q^2$ to the old count.
+\end{proof}
+
+\subsection{Deciding from a directory of possible boundaries}
+
+Use the empty set and all subsets of final rows as a directory
+$\mathcal W$. It has size at most
+\[
+                       1+2^{k+1}(1+n(q+q^2)).
+\]
+Every row has size at most $k+1$. Although the directory may
+contain every bag of one good decomposition, taking the union of
+its co-occurring pairs could introduce a much larger clique.
+
+For each $B\in\mathcal W$ list the components of $G-B$.
+Keep each distinct component $D$ just once. In increasing order of
+size, mark $D$ if some $z\in D$ satisfies both tests
+\[
+  N(D)\cup\{z\}\in\mathcal W,\qquad
+  \text{every component of }G[D\setminus\{z\}]\text{ is marked}.
+\]
+These smaller components are on the list since deletion of
+$N(D)\cup\{z\}$ isolates them from the exterior. Save one passing
+$z$ as pivot. Accept if every component of $G$ is marked.
+
+To see soundness, start with all vertices as interior $I$ and empty
+boundary $B$. Each call has $B\in\mathcal W$, disjoint from $I$ and
+containing every exterior contact of $I$. All components of $G[I]$
+are marked. Output a node $B$, a leaf for empty $I$. Otherwise take
+a component $D$ with its saved pivot $z$ and recur on
+\[
+       (D\setminus\{z\},N(D)\cup\{z\}),\qquad (I\setminus D,B).
+\]
+The invariants hold since $N(D)\subseteq B$. Edges inside the
+boundary are covered there, all contacts are passed down and names
+shared by children occur in their parent. This gives running
+intersection and edge coverage as in Theorem~\ref{thm:profile-tape}.
+Each fork uses up one pivot. Thus even arbitrary surplus rows
+of the permitted size give sound tapes with $2n+1$ records.
+
+For completeness fix one decomposition from
+Lemma~\ref{lem:detour-normal}. By Lemma~\ref{lem:detour-prefix}
+its bags and their subsets are available. Induct on $|D|$ for
+components whose neighbourhood fits in one of these bags, allowing
+an empty neighbourhood. The occurrence subtree of $D$ meets the
+subtrees of all its neighbours, which meet one another. A common
+node supplies a pivot $z$ with $N(D)\cup\{z\}$ in one bag. All
+child neighbourhoods are subsets of this bag. Induction proves
+that this choice passes, even if a different choice is saved.
+This proves completeness at the empty boundary.
+
+\paragraph{A second coverage proof for the tape table.}
+It suffices that each bag in one decomposition be \emph{contained}
+in a small candidate. Here is an alternative proof of this weaker
+statement which avoids manipulating edges of a decomposition tree.
+Use a symmetric relation $H$ containing the graph edges, counting
+the diagonal in clique tests. Require two properties.
+Every $H$-clique has size at most $k+1$. Also, whenever a nonempty
+$H$-connected set $C$ touches every member of an $H$-clique $B$
+by $H$-edges, some $z\in C$ makes $B\cup\{z\}$ an $H$-clique.
+The co-occurrence relation of a width certificate satisfies both
+by the subtree argument, using the same decomposition for its
+co-occurrence graph.
+
+Minimize the number of pairs in such a relation. For any
+$H$-clique $S$, colour the vertices outside $S$ with two colours,
+constant on each component of $G-S$. Delete all $H$-pairs
+between different colours outside $S$. The graph edges and size
+bound persist. For the pivot condition take $C,B$ in the reduced
+relation. A closed side consists of one colour and $S$. Choose
+one containing $B$ and meeting $C$. This is possible by a
+contact of a coloured member of $B$, or by any member of $C$
+if $B\subseteq S$. The restriction of $C$ to this side stays
+connected in $H$, since excursions through the other side enter
+and leave via the clique $S$. It still touches $B$. A lost contact
+can only concern a member of $S$, and in that case $C$ meets $S$
+on its way to the discarded vertex. A pivot in the restriction
+therefore works in the reduced relation. By minimality no pair
+could have been deleted.
+
+Extend any $H$-clique to a maximal one $\Omega$. For two distinct
+members $x,y$, take $S=\Omega\setminus\{x,y\}$. Different
+components of $G-S$ could be coloured differently, so $x,y$
+must have an exterior link. A full component outside $\Omega$
+would give a pivot enlarging it. Thus $\Omega$ is a candidate.
+Starting with the empty boundary, the contact construction above
+now works using $H$-cliques throughout. Each bag fits in a small
+candidate, as required. Minimization of $H$ is only an existence
+argument. The algorithm never has to find it.
+
+\subsection{Obtaining the length bound and charging the search}
+
+\begin{proof}[Proof of Theorem~\ref{thm:detour}]
+Truncate excessive budgets at $n$. First run the guide trial of
+Section~\ref{sec:automatic} at $k$. Failure permits immediate
+rejection. On success use the operations of
+Section~\ref{sec:profiles} on the guide of bag size at most
+$5(k+1)+1$, forgetting all remaining names at the root.
+
+To measure $h$, select vertices and use \emph{all} edges between
+selected vertices. Keep their intersection with the current bag,
+their degrees there in the processed induced selection, and the
+partition of the selected bag by connectivity through the selection.
+Record the maximum total selected size per state. Require degrees
+at most two, forgotten selected vertices of degree two and every
+component still represented in the bag. Start empty.
+\begin{itemize}
+\item At an introduction either skip or select, in the latter case
+adding every edge to a selected old neighbour. They are all in the
+bag. Update both ends' degrees and merge the incident blocks with
+the new vertex.
+\item At a join match selections in the common bag and take the
+equivalence closure of the two partitions. Add the degrees,
+subtracting the degree in the selected bag, and add the sizes,
+subtracting the number selected in the bag. Exactly the bag and
+its induced edges were counted twice.
+\item Forgetting a selected vertex requires degree two. Erase the
+name from the partition, retaining the connections it certified.
+If a block disappears, do not continue this entry. If it was the
+only block, record its total score as an attainable cycle length.
+\end{itemize}
+A disappearing component cannot acquire further edges. When it is
+alone, all its vertices have degree two, so it is one induced cycle.
+All remaining vertices outside the processed part may be left
+unselected. Conversely follow a longest induced cycle through the
+operations. It cannot lose a whole component before completion by
+connectedness. The empty root ensures a final disappearance.
+Extensions use only the stored information, so maximizing the score
+per state is safe. Take the largest recorded value or three if
+larger. With $b$ boundary names there are at most $4^b(b+1)^b$
+states, even encoding each block by a representative. Pair scans,
+including failed ones, meet the claimed bound.
+
+Now run the prefix search, followed by the component table with at
+most $n|\mathcal W|$ entries. All remaining scans and set operations
+are polynomial in $n+1$, $q+1$ and $2^{k+1}$. This proves the time
+bound also for negative answers. On the cover graph try budgets
+from zero to the first success. Their sum of costs satisfies the
+same estimate at $w$. The measured width of this tape is then $w$.
+Use the assigned cover steps and tag recovery of
+Theorem~\ref{thm:profile-tape} on the original order. Their time
+fits because $\log(w+2)\le\log(w+h+2)$. The tables can be scanned sequentially with polynomial overhead. The
+clock simulation of Section~\ref{sec:clock} therefore preserves
+the time form, using a power of $(k+h+2)^{k+1}$ after measuring
+$h$ on the guide.
+\end{proof}
+
+One can retain the quadratic exponent of Section~\ref{sec:clock}
+for unrestricted inputs by using the external exact algorithm
+when $h>2^{k+1}$ in a trial. The guide and cycle measurement fit
+both bounds. This gives the smaller of the two exponents up to
+constant factors. In the short-cycle regime the proof above uses
+only the guide and explicit searches.
+
+\begin{corollary}\label{cor:detour-core}
+In Theorem~\ref{thm:detour} one may instead use the maximum $h$ of
+the remaining pieces after the following reductions, with default
+three. Repeatedly eliminate a minimum-degree vertex of degree at
+most two with fill. One may also split at clique separators,
+including the empty separator. In particular arbitrary subdivisions
+of a graph with $h$ polynomial in its treewidth admit the sharper
+joint bound when used as cover graphs.
+\end{corollary}
+\begin{proof}
+Deleting a vertex of degree at most one takes a subgraph. At degree
+two the new graph is also a minor, by contracting one incident
+edge. In a decomposition this just identifies the two names, whose
+subtrees intersect. Each recorded degree is a lower bound at that
+step by the minimum-degree argument of Section~\ref{sec:profiles}.
+In reverse, attach the vertex with its surviving neighbours at a
+bag containing those neighbours, which now form a clique. Use an
+empty root if needed. Thus the width is exactly the maximum of
+the recorded degrees and the final width. Smoothing never increases
+$h$. An induced cycle using a new edge lifts by reinserting the
+eliminated vertex, and other induced cycles persist in the old graph.
+
+At a clique separator split into two induced subgraphs sharing the
+clique, with nonempty sides and no edges across. The maximum of
+the two widths suffices by joining bags containing the clique.
+To find such a split at budget $k$, run the guide trial and test
+subsets of guide bags. Every clique occurs in a bag. Failure of
+the guide or a recorded degree exceeding $k$ rejects the trial.
+The split count is polynomial since the sum of the numbers of
+nonedges in the children decreases strictly, and elimination
+never increases this quantity. Between splits there are at most
+$n$ eliminations. Use a fixed rule for ties. The preceding bounds
+therefore apply to the whole search. Restore the bags, then
+use Theorem~\ref{thm:profile-tape} for a short tape and the
+original covers for the list.
+
+For the subdivision assertion, exhaust low degrees before any
+splits. The final graph of this elimination alone is independent
+of choices even if any degree at most two is permitted. Indeed,
+eliminating such a vertex never raises another degree. Two eligible
+choices can thus be taken in either order. After both deletions
+two surviving names are adjacent exactly when linked through the
+deleted pair, independent of order. Induction on the number of
+vertices gives the same final graph. For bounding $h$ we can
+therefore suppress all subdivision vertices first and continue
+on the original graph, a minor. For recording width lower bounds
+the algorithm still takes a minimum degree at each step.
+\end{proof}
+
+\subsection{Two limits on explicit enumeration}
+
+\begin{lemma}\label{lem:detour-limit}
+Even on connected height-two cover graphs of width $k\ge4$ with
+minimum degree at least three and no clique separator, listing all
+minimal separators of size at most $k$ may require
+$2^{\Omega(k^2)}$ outputs with $n=2^{O(k)}$.
+\end{lemma}
+\begin{proof}
+Take $m=\lfloor k/2\rfloor$ internally disjoint paths of length
+$\ell\ge3$ with the same two ends. Double every internal vertex
+to two nonadjacent twins, using complete adjacency between
+consecutive layers. Identify one doubled layer with two vertices
+on one side of $K_{k,k}$. Align the bipartitions and orient all
+edges from the first class to the second. The minimum degree is
+at least three. Removing a clique leaves a vertex in every doubled
+layer, at least one terminal and a connected biclique still
+attached to a surviving layer vertex. Thus no clique separates.
+
+The biclique forces width at least $k$ by minimum degree. Use a
+central bag with the two terminals. On each arm take consecutive
+layers together with the first terminal, treating endpoints as
+singleton layers. Attach the last pair of layers at the centre,
+then work backwards. These bags have size at most five. Attach
+the usual biclique bags (the whole identified side and one
+opposite vertex at a time) as a path at a bag with the identified
+pair. This proves equality. Here $h=2\ell$. An induced cycle
+using both twins of a layer has length four since they have
+identical neighbours. This covers cycles crossing between the
+two pieces. Inside the strip with at most one vertex per doubled
+layer, a cycle uses two complete arms.
+
+Independently select one whole doubled layer on every arm.
+Deleting these $2m$ vertices separates the terminals, and restoring
+any one reconnects them along its arm. This gives
+$(\ell-1)^m$ minimal separators. Set $\ell=2^k$. The count exceeds
+$2^{O(k\log k)}(n+1)^{O(1)}$ for any fixed constants.
+\end{proof}
+
+\begin{lemma}\label{lem:profile-comb}
+For $K=k+1=5m$, $m\ge1$, the table of
+Section~\ref{sec:profile-steps} with only duplicate removal
+can reach a single shape containing a Boolean lattice of dimension
+$m^3$ under word comparison. This holds on one prescribed guide
+with polynomially many vertices.
+\end{lemma}
+\begin{proof}
+Use an edgeless graph. In a unary guide introduce $m$ common names
+then $m$ tip names, retaining these $2m$ at the boundary. Follow
+with $4m^4$ pairs of operations, each introducing and immediately
+forgetting a fresh isolated name. The largest guide bag has size
+$2m+1$. Force the table steps, bypassing optional shortcuts.
+
+Mark the root with the common names. For each new tip attach an
+arm from the root losing the common names in order, one per step,
+down to the empty mask. Finish by introducing the tip alone.
+When necessary copy the root so its old fork continues as the
+right child and the new arm is on the left. These are the
+fresh path introductions. There are $m^2$ distinct nonterminal
+groups on the arms after the first losses, counting the empty
+mask on each arm. All start with word $(0)$.
+
+Independently in each such group choose $m$ bits $b_i$ and form
+\[
+ (0,H_1,a_1,\ldots,H_m,a_m),\qquad
+ H_i=4m-i+1,\qquad a_i=2i-1+b_i \quad(1\le i\le m).
+\]
+Keep the current last valley (initially zero) and raise a copy
+by units to $a_i$. Keep this new valley on the right and raise
+its left copy to $H_i$. Each unit is a singleton mark followed
+by a forget, splitting a copy at the start of a run of raises.
+After forgetting, the mask agrees again and the words concatenate.
+Every intermediate word survives shortening. Starting at any
+position all later entries lie strictly on one side of its value,
+and the next entry is strictly farther on that side than every
+entry after it. This follows from the increasing valleys and
+decreasing peaks, including a final rise still in progress.
+Hence no interval of length at least three has bounding ends.
+Loads never exceed $4m$ and these masks have size at most $m-1$.
+At most $4m$ units per stage suffice. Spend unused operations on
+fresh tips at a terminal, immediately pruned on forgetting.
+This realizes every pattern on the same guide.
+
+Bitwise comparison suffices by the diagonal alignment. Conversely
+when the upper word visits its $i$th valley, the lower word must
+already have passed its $i$th peak. It cannot be there now, and
+all future upper entries are strictly smaller than that peak.
+All lower entries after that peak are at least the corresponding
+lower valley. Thus each lower bit is at most its upper mate.
+Take the product over groups.
+\end{proof}
+
+This gives $2^{m^3}$ distinct reachable rows and a middle
+antichain of size at least $2^{m^3}/(m^3+1)$. The all-zero
+\emph{load} row can still dominate those rows. This example
+concerns the full table on a prescribed guide. Neither lemma
+rules out selective generation, dominance pruning or a different
+decision algorithm.
+
+\subsection{Local witness algorithms and verification scope}
+
+Two local procedures also apply to the preceding profile algorithm.
+For a nonempty interval mark on a word of length $s$, cut twice,
+each time between entries or splitting one entry into two copies.
+The second cut is on the suffix. This gives at most $(2s+1)^2$
+options of total length at most $s+2$ each. Require one free unit
+at every marked entry and capacity elsewhere. In any repeated
+word, runs within each of the three parts can be contracted to
+one copy per original position per part. Conversely the two cuts
+are legal repetitions. Along a comparison pull the cuts back
+through the common repetition and contract again. The three
+parts compare separately and emptiness of each is preserved,
+including both endpoint flags.
+
+For a join one can recover a walk of two real paths below a given
+target word by tabulating triples of suffixes. Accept three empty
+suffixes and reject mixed emptiness. Otherwise require the sum
+of the first two loads to fit the third. Try each of the seven
+nonempty subsets of coordinates to advance by one. These are
+exactly the moves of a sum path compared with the target, by
+synchronizing their shared word. Emit the current pair only if
+at least one real coordinate advances. When only the target moves,
+the next pair is unchanged. Thus the output length is at most
+the sum of the two real lengths, with at most
+$(s+1)(t+1)(u+1)$ cells for lengths $s,t,u$. If every opposite
+pair of bags intersects in exactly the common mask, taking unions
+keeps the mask and adds the private loads. Each private name
+occurs in an interval along one projection and hence along the
+walk. Every old bag is represented, so all old edges remain covered.
+
+The uncompiled \lean{Frontier.Profile} drafts address these two
+path procedures. The \lean{Frontier.Detour} drafts handle the
+common terminal given the local metric hypotheses, bounded
+search, prefix generation and cardinalities. When $n\le2h-1$
+the path cutoff is harmless even without the metric hypotheses.
+The \lean{Frontier.Exact.Corridor} drafts use the two-boundary
+index of Section~\ref{sec:boundary-width} for the tape table,
+with a previous boundary and a suffix of the current components.
+They address correctness with a covering directory and polynomial
+cost relative to a supplied directory. The second coverage argument
+feeds \lean{Corridor.exact\_trial} and \lean{Corridor.exact\_joint}.
+The latter uses the separate \lean{jumpResult} for the list and
+assumes a correct decision test for independent review. At allowance
+$h=n+1$, \lean{Corridor.wide\_joint} uses the exhaustive reviewer
+and has no geometric or decomposition premise. This allowance
+gives an input-dependent base in the directory bound. The derivation
+of the metric hypotheses from induced cycles, the cycle table and
+the total search cost remain written arguments. There is no Lean
+verification of this section.
+
+Finite replays compared the length calculation with direct subset
+tests on all 33,868 labelled graphs through six vertices and checked
+the prefix search at 6,505 graph and budget pairs through five.
+The two-output replay checked 5,232 numbered orders through six,
+including 7,221 failed budgets. Starting from both optimal fills and complete relations,
+an independent test followed all strict splits of the second
+coverage proof through five vertices. All 4,031 maximal cliques
+at stable outcomes were candidates. Ten of the 1,341 rebuilt
+tapes used more than optimum width, all from wider starting
+bounds. This illustrates the need to search for the first
+passing budget. Separate tests cover subdivisions, the two
+enumeration examples and the path witness operations.
+
 \section{Scope of verification and open problems}\label{sec:open}
 
 The following distinctions matter when applying the results.
@@ -14233,8 +14801,11 @@ it using an external exact treewidth algorithm. Its quadratic
 exponent leaves the sharper target open. Section~\ref{sec:profiles}
 gives a direct construction with a cubic exponent, removes the
 pair trials when bags are available and adds an independent
-width-optimality bit. Formalizing the entire decision procedure
-and its cost remains open here.
+width-optimality bit. Theorem~\ref{thm:detour} attains the sharper
+bound when induced cycle lengths are polynomial in $w+2$, even
+if this holds only after the reductions of Corollary~\ref{cor:detour-core}.
+The unrestricted sharper bound and formalization of the entire
+decision procedure and its cost remain open here.
 
 \item \textbf{Counting with a small deletion parameter.}
 The joint proof gives a nonadaptive reduction, including the cost
@@ -14291,7 +14862,6 @@ The implications neither establish ETH nor separate W[1] from FPT.
 
 \end{enumerate}
 
-\newpage
 \section*{Attribution and prior art}
 
 Philip and V\r{a}gset
