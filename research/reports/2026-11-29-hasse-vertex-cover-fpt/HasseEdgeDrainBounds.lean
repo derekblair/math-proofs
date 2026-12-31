@@ -7,6 +7,7 @@ exactly and bound only the remaining 321 bits per test. -/
 namespace HasseCounting.Stack
 open Grid Minor Odometer
 set_option maxHeartbeats 1200000
+set_option exponentiation.threshold 400
 
 private theorem partition_length (w : List ℕ) (o m : ℕ) :
     (picks w o m).length + (skips w o m).length = m := by
@@ -54,9 +55,12 @@ theorem edge_short_point (t : ℕ) :
       split_ifs <;> simp
     simp only [List.map_const', List.sum_replicate, smul_eq_mul, Nat.mul_one, size]
     exact short_word (roundValues (pt (acceptZ 2) powerZ t) 10 6 w)
-  unfold edgeVisits visitsSum
+  rw [edgeVisits, edgeVisits, visitsSum, visitsSum]
+  -- Name the range size. A literal 2^16 lets the elaborator unfold the range.
+  obtain ⟨N, size⟩ : ∃ N, 2^(10+6) = N := ⟨_, rfl⟩
+  rw [size]
   rw [Finset.mul_sum]
-  have mask (j : ℕ) := bounds (unrank 2 16 (2^16-1-j))
+  have mask (j : ℕ) := bounds (unrank 2 (10+6) (N-1-j))
   exact ⟨Finset.sum_le_sum fun j _ => (mask j).1, Finset.sum_le_sum fun j _ => (mask j).2⟩
 
 theorem edge_word_range {t : ℕ} (ht : t ≤ 60555271) (w : List ℕ) :

@@ -36,7 +36,7 @@ theorem entry_halt (prior : List Cut) (d : Cut) (rest : List Cut)
   refine and_congr ?_ Iff.rfl
   simp only [entryTime, remaining, outside, List.map_append, List.sum_append,
     List.length_append, List.map_cons, List.sum_cons, List.length_cons, Nat.sub_zero,
-    Nat.add_mul, Nat.succ_mul, Nat.one_mul]
+    Nat.add_mul, Nat.succ_mul]
   omega
 
 /-- On an empty core there is just one call. Stop the search at entry,
@@ -70,8 +70,8 @@ theorem antichain_visit (I : Input) (h : (Exec.core I).length = 0) :
   have time := (check_trace pairedSite I _ 0 w.last _ (empty_clock I h) ok).halt_length
     (paired_exact I)
   rw [(zero_clocks I h).1, antichainPaired] at time
-  simp only [outside, List.map_singleton, List.sum_singleton, Nat.mul_zero, Nat.add_zero,
-    zero_interpolation I h, antichain_interpolation] at time
+  simp only [outside, List.map_singleton, List.sum_singleton, Nat.mul_zero, Nat.add_zero] at time
+  simp only [zero_interpolation I h, antichain_interpolation] at time
   have price : w.last + steps = zeroOutside I.n := Nat.add_right_cancel time
   have run := ok
   rw [check, replay] at run
