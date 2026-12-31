@@ -23,8 +23,7 @@ theorem Flow.code_avoids (p : Flow K) (hp : p.Avoids a) (ι : p.Lbl → L)
   | seq p q left right =>
     change p.Lbl ⊕ q.Lbl at x
     cases x with
-    | inl i => exact left (ι := fun y => ι (.inl y))
-        (n := q.entry (fun y => ι (.inr y)) n) (x := i) hp.1
+    | inl i => exact left (ι := fun y => ι (.inl y)) (n := q.entry (fun y => ι (.inr y)) n) (x := i) hp.1
     | inr j => exact right (ι := fun y => ι (.inr y)) (n := n) (x := j) hp.2
   | test c p q left right =>
     change Unit ⊕ (p.Lbl ⊕ q.Lbl) at x
