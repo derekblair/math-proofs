@@ -131,7 +131,7 @@ below is from that run unless stated.
   with 93 ordered local imports in the Init driver. Parsed 119 Python
   files and ran `bash -n` on both shell drivers. Synthetic parser
   tests covered 6,068 queries with eight accepted and 110 rejected
-  examples. All 3,006 relative links in six touched documents resolved.
+  examples. All 3,014 relative links in six touched documents resolved.
   These checks do not certify the Mathlib build, which was not run.
   The diff from the starting head passed `git diff --check`.
 
@@ -176,6 +176,7 @@ e514b95e9403e7c1250f2890bb767e280d46f7071e32619af3578aa4382bbdad  regress1/signe
 9ec45b5b56f08ee3aa09828f888678d49a1c4e2e2e94b2c3a97d534a999509cd  regress1/signed-tiny.log
 2ccfd3e17497afb1df37bdbb0f4e4724f648c7ed1a9352f33ba50102c95c7500  regress1/repair-selftest.log
 5b18213d8a6008f783c6f8b5c7c910d5222610ec98cd7aa94ecfeb054a485852  static/inventory-run1.log
+a84b8fa9c381505c6482ff6a34ab9408ee40a1ecb7ecce492e1e71248f66129d  static/inventory-run2.log
 70a1650613956e2351965aba0a908d3351a3e22681e3b9bcc8aaabd67fdc4a94  tex/one/paper.pdf
 decd76643b9209fc084a0789673da81c68e62ade9848ab8f1eb3303470ef3ac8  tex/one/paper.log
 61e8fd302764eeaa3c336f244f8dcc9b1bd1d43765bf4bd9262dd346c752ff27  run1/run.log
