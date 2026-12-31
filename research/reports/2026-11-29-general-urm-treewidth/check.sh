@@ -154,6 +154,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphRun \
         URMPostorderGraphVacant \
         URMPostorderGraphReslot \
+        URMPostorderTrialSwitch \
+        URMPostorderTrialCursor \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
