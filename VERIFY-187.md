@@ -425,6 +425,144 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 103 on nibbles
+
+**PARTIAL.** The clean checkout and fetched draft agreed at
+`138bc16e6b48a616c7a14a6a0974409cd9e16cdc`. Both hosted builds were
+queued. The [queue guard](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+again found a cgroup limit of 12,884,901,888 bytes, half of the required
+`-M24576` cap. The host reports 32,386,544 KiB of physical RAM.
+Tranches 98 through 102 therefore ran no Lean command. This tranche
+looked for the pinned toolchain instead of assuming its absence.
+Lean 4.35.0 at `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` is installed
+under `~/.elan/toolchains/leanprover--lean4---v4.35.0`. The nine
+package revisions of the manifest are checked out, clean, under
+`math-proofs/worktrees/math-verify-140/lean/.lake/packages`, and the
+pinned Mathlib `56a005855e` is prebuilt there. Nothing was installed.
+The counts-first queue is running under that limit
+with the pinned compiler and packages. Its completed stages will be
+recorded in this section.
+
+### Reproducing the static checks
+
+The static check resolved 8,815 named declarations across 896
+modules and screened the report sources, three standalone drivers and
+all 11 generated drivers for placeholders and native decision calls.
+All eleven [counts-first driver hashes](#checking-the-bit-total-before-unrelated-imports)
+matched the tranche 102 table, and all three fingerprints of the
+[488-module audit](#matching-the-earlier-audit-to-current-sources)
+matched again. The generator reproduced all 65 certificate sources and
+the 9,970 distinct jobs with 10,107 occurrences and 161,712 slice
+entries. No Lean source changed in this tranche. From the report
+directory run `python3 -B check-machine.py` and the two snippets in
+[tranche 101](#matching-the-earlier-audit-to-current-sources) and
+[tranche 102](#checking-the-bit-total-before-unrelated-imports).
+
+### Probes 50, 51, 53 and 54
+
+Jobs 37 through 40 dispatched four later probes from the live caller
+with one worker. The [caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+sent the six live tapes directly to the first slice of each probe.
+After each return it checked the six heights, the leading zeros, the
+control and the action word, kept the two buried ones and issued the
+next request from that state. The [native scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
+distributed immutable reads in blocks of 65,536 page pairs across its
+OpenMP threads and joined them before reading any tail and updating
+the heights. The binary is byte-identical to the tranche 102 `serial_div`.
+The four runs used the tranche 101 and 102 inputs, all 2,123 point
+rows and the 2,408 earlier division returns. Each run returned zero,
+and its 9,800 rows matched the [tranche 102 caller](#probe-47-and-restart-36)
+byte for byte. A separate grouped run consumed all 2,632 logged returns
+together and produced the same rows and sample lines.
+
+| Probe | Sample and scan | Positions | Interval | Page, vector and bit pairs |
+| ---: | --- | ---: | --- | --- |
+| 50 | 12, first rewind | 1,572,565,427,293,670 | $[273179814604612136499487309650305,273179814604612138072052736943975)$ | 191,963,553,096; 1,288; 1,510 |
+| 51 | 12, comparison | 2,154,985,675,868,043 | $[278607228139803106089557861520321,278607228139803108244543537388364)$ | 263,059,774,880; 168; 8,075 |
+| 53 | 13, subtraction | 990,145,178,719,454 | $[289462055210185045269698965260353,289462055210185046259844143979807)$ | 120,867,331,368; 560; 9,438 |
+| 54 | 13, second rewind | 1,572,565,427,293,827 | $[294889468745376014859769517130369,294889468745376016432334944424196)$ | 191,963,553,096; 1,288; 1,667 |
+
+Each probe used 56 serial slices. The four probes close the two
+remaining interiors of sample 12 and two of the three interiors of
+sample 13. They add **6,290,261,709,174,994** distinct positions. The
+grouped execution outside the probes earns no further credit.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 50 | `d596e40bf35fdf303c0790cd1aa6b03165c8ac2fb3033c7846884b42e808c9f9` |
+| Native probe 51 | `ac7c89dc3d5fe636aa5f129b7526ca41ba5aaddfe9c7d154feb2a9000a8d66a4` |
+| Native probe 53 | `0f73b0a27c1ce604bed83f807ccb3d4c6491d1497485ea24a27e3ddfc6e21466` |
+| Native probe 54 | `8d5d245946eace1ee72f1a5d8f8a31ceac214d875eba05902f5909cbff7b07ee` |
+| Live caller returns, four runs and the grouped run | `f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2` |
+
+### Reproducing restart 41
+
+The direct update from 37, four stepwise updates and a rebuild from
+the tranche 90 ordered stream agreed byte for byte. The
+71,728,352-byte restart contains 10,004 interiors with 46,791 ordered
+runs. The [history check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+matched both stops of all 36 published restarts and both original
+orders. It reproduced the four new log digests by prediction alone
+after they were published here.
+
+| Record | SHA-256 |
+| --- | --- |
+| Probe-only, two terms, 94,646,226,649,391,415 positions, 6,746 gaps | `f43820f4bd276da1799ff9af8c447e43b502eeb90c5c35ab7a13ed3229fae0c7` |
+| Probe-only, first halt, 99,771,647,992,703,367 positions, 72,941 gaps | `68e22d0cf728d8696e0afcb8574e8101981b9a037cce23799770faa8d547d412` |
+| Combined, two terms, 113,283,537,164,817,917 positions, 6,745 gaps | `f06364c6d03f38e139a9f1b64e5c88e2d39e69f135126949d5c1462283a2c09f` |
+| Combined, first halt, 118,408,958,508,129,869 positions, 72,940 gaps | `96474e2c8bb801f9862fbd0a0dfc5f213c81759083fa376f5af98f122daf655e` |
+
+The [union](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+counts the zero words and the complete point move once by digest.
+Its first gap is unchanged at word 199 of `copyWord one b tmp aux` and
+spans $[29412253309150451,36401296292042942)$. Of 939 sample gaps,
+588 are padding, 245 lie between windows and 106 are later probe
+interiors. The final division still has 12 padding gaps and five
+between windows. Through halt
+**54,806,021,878,359,603,148,290,523,077,708,016** positions remain
+unchecked.
+
+Let `t102` be the tranche 102 output directory, `t101` the tranche 101
+output directory and `ordered90` the tranche 90 ordered stream. Run
+from the report directory in a fresh private `$work`. The four caller
+runs took 10, 34, 19 and 28 minutes under a loaded host.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=4 OMP_WAIT_POLICY=PASSIVE
+base=/home/derekblair/projects/math
+first=("$base"/formalize83-187.*/div.log "$base"/formalize84-187.*/next.log "$base"/formalize{85..90}-187.*/div.log)
+later=("$base"/formalize92-187.*/later4.log "$base"/formalize93-187.*/later{4,5}.log "$base"/formalize94-187.*/later{6,7,8}.log
+       "$base"/math-formalize98-187.*/probe{38,39}.log "$base"/math-formalize99-187.*/probe{41,42,43}.log
+       "$base"/math-formalize100-187.*/probe45.log "$t101"/probe46.log "$t102"/probe47.log "$t102"/probe49.log)
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/serial_div" check_div_gap.c
+for p in 50 51 53 54; do
+  nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --run-probe "$p" --exe "$work/serial_div" --jobs 1 \
+    --log "$work/probe$p.log" --save "$work/live$p.rows" > "$work/live$p.log"
+  cmp "$t102/live49.rows" "$work/live$p.rows"
+  sed -n "s/^ProbeReturn $p /Division $p /p" "$work/live$p.rows" | cmp - "$work/probe$p.log"
+done
+nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" \
+  --native "${later[@]}" "$work"/probe{50,51,53,54}.log --point "$t102/point2.log" \
+  --save "$work/mixed41.rows" > "$work/mixed41.log"
+cmp "$work/live50.rows" "$work/mixed41.rows"
+tail -n+3 "$work/mixed41.log" | cmp - <(tail -n+4 "$work/live50.log")
+logs=("$work"/probe{50,51,53,54}.log)
+python3 -B check_probe_resume.py "$t102/inc37" "${logs[@]}" --first 37 --end 41 --save "$work/inc41"
+python3 -B check_probe_checkpoint.py "$ordered90" --first 37 --end 41 \
+  --logs "${logs[@]}" --save "$work/rebuilt41"
+cmp "$work/inc41" "$work/rebuilt41"
+python3 -B check_probe_history.py "$work/inc41" --checkpoint 41
+python3 -B check_zero_union.py "$work/inc41" --checkpoint 41 --historical --completed-move
+```
+
+Continue from the probe-only `inc41` at **job 41, probe 55**, the
+comparison in sample 13. Select `--run-probe 55 --jobs 1` with fresh
+output names, then `--first 41 --end 42` for the receipt after adding
+its digests to `BASES` in [check_probe_resume.py](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py).
+
 ## Tranche 102 on nibbles
 
 **PARTIAL. Fresh Lean UNVERIFIED.** The clean checkout and fetched
