@@ -7,6 +7,7 @@ Nonnegative Horner suffixes at the first point propagate to its right. -/
 namespace HasseCounting.Stack.Minor.Tails
 open Residue
 set_option maxHeartbeats 1800000
+set_option exponentiation.threshold 400
 
 structure Job where
   coeffs : List ℤ

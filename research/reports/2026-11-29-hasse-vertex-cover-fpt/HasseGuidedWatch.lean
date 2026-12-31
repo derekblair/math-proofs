@@ -81,6 +81,6 @@ theorem packets_watch {eq : MatchPC L} {xs : List Packet} {u : State K L Tally}
   obtain ⟨r,pass,last⟩ := watch_linked (s := s) links see f agree a
   rw [words] at pass
   refine ⟨r,pass,?_,last⟩
-  rw [← watchSupply_forget P see _ s a,pass] <;> rfl
+  rw [← watchSupply_forget P see _ s a,pass]; rfl
 
 end HasseCounting.Stack.Replay.Batch

@@ -32,7 +32,7 @@ def fitOffer (n : ℕ) (g : Guide) (x : Jump K L)
 
 def oneOffer (P : Program K L) (eq : MatchPC L) (l : L) (v : File K)
     (n : ℕ) : BoundedOffer P eq l v n := by
-  have len : (single P l v).2.2.ticks = 1 := by rw [← Tile.length] <;> rfl
+  have len : (single P l v).2.2.ticks = 1 := by rw [← Tile.length]; rfl
   refine ⟨⟨single P l v,single_ok P l v,?_,?_⟩,.literal,read_literal P eq l v⟩
   · rw [len]; exact Nat.zero_lt_one
   · rw [len]; exact Nat.succ_le_succ (Nat.zero_le _)

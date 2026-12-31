@@ -56,8 +56,8 @@ theorem Follows.mount {P : Program J L} {ρ : Rename K J} {r : Routine K S E}
         rw [List.map_cons]
         refine Columns.beforeRest ?_ ?_ (ih (i := y) (s := v) tail)
         · change execute (P (ι x)) _ = _
-          rw [site x,execute_mount,step] <;> rfl
+          rw [site x,execute_mount,step]; rfl
         · change stamp (P (ι x)) _ = _
-          rw [site x,Packed.mount_stamp,edgeStamp,links.1] <;> rfl
+          rw [site x,Packed.mount_stamp,edgeStamp,links.1]; rfl
 
 end HasseCounting.Stack.Replay.Batch

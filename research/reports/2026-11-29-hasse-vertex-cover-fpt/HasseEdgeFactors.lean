@@ -58,7 +58,7 @@ private theorem cancellation :
 
 private theorem value_diag (z : ℤ) (d : Fin 168 → Coeffs) :
     value z (expand (List.ofFn d)) = ∏ i, value z (d i) := by
-  rw [value_expand, List.map_ofFn, List.prod_ofFn] <;> rfl
+  rw [value_expand, List.map_ofFn, List.prod_ofFn]; rfl
 
 theorem determinant_eq (t : ℕ) (ht : 2 ≤ t) :
     SampleSweep.Segment.edgeDet t = -value ((t : ℤ)-5) (expand factors) := by

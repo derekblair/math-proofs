@@ -7,6 +7,7 @@ count the complement of the predecessor throughout the progression. -/
 namespace HasseCounting.Stack.Minor.Affine
 open Residue
 set_option maxHeartbeats 1700000
+set_option exponentiation.threshold 400
 
 def length : ℕ := 60555267
 

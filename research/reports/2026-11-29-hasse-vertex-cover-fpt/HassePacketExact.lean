@@ -14,7 +14,7 @@ private theorem failed (P : Program K L) (eq : MatchPC L) (xs : List Packet) :
   | cons x xs ih =>
     have step : retryPacket P eq none x = none := by
       change ReaderState.visit P none x.2 = none
-      rw [ReaderState.visit_eq] <;> rfl
+      rw [ReaderState.visit_eq]; rfl
     rw [List.foldl_cons,step,ih]
 
 theorem OnLog.retry_sound (h : OnLog P es t s) {xs : List Packet}

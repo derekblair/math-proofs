@@ -31,10 +31,10 @@ private theorem prices (I : Input) (d : Cut) (valid : Valid I d) :
   dsimp only [durations]
   by_cases zero : (Exec.core I).length = 0
   · have grid : gridDuration I d = entryGridTicks I.n := by
-      rw [gridDuration_eq, zero, gridTicks_compact, Minor.zero_grid_visits, zero_grid] <;> rfl
+      rw [gridDuration_eq, zero, gridTicks_compact, Minor.zero_grid_visits, zero_grid]; rfl
     have back : suffixTicks I =
         Lagrange.positiveTicks (I.n+49) (Reader.pairWidth 0 I.n) (Points.interpWidth I.n) := by
-      rw [suffixTicks, reconstructionTicks, zero, Reader.zero_node_count] <;> rfl
+      rw [suffixTicks, reconstructionTicks, zero, Reader.zero_node_count]; rfl
     rw [literalCost_eq (empty_clock I zero) valid, zero_interpolation I zero,
       antichain_interpolation] at split
     simp only [ite_eq_left zero]

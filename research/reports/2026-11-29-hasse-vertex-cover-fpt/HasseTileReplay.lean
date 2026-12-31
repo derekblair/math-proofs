@@ -47,7 +47,7 @@ private theorem copies_eq (z n : ℕ) (s : ReaderState K L) :
     cases s with
     | none => rfl
     | some s =>
-      rw [copies,ih,List.replicate_succ,feed_cons] <;> rfl
+      rw [copies,ih,List.replicate_succ,feed_cons]; rfl
 
 private def row (i : ℕ) (s : ReaderState K L) (bs : Row) :=
   bs.foldl (fun a b => copies P b.2 (b.1.size i) a) s

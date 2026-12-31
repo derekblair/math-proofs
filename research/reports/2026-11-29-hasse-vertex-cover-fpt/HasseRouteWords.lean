@@ -39,7 +39,7 @@ def Spells (r : Route p) (zs : List ℕ) : Prop :=
 
 theorem Spells.join {u : Route p} {v : Route q} (a : u.Spells xs) (b : v.Spells ys) :
     (u.join v).Spells (xs ++ ys) := by
-  refine ⟨by rw [List.length_append,a.1,b.1] <;> rfl,?_⟩
+  refine ⟨by rw [List.length_append,a.1,b.1]; rfl,?_⟩
   intro J addr next j lt
   change j < u.ticks + v.ticks at lt
   dsimp only [Route.join]
@@ -70,7 +70,7 @@ private theorem flat_words (c : Code K Bool) (n z : ℕ) (state : ℕ → Memory
   · rw [ite_eq_right (by omega),List.getElem?_append_left (by simpa using live),
       List.getElem?_eq_getElem (by simpa using live),List.getElem_replicate]
   · rw [ite_eq_left (by omega),List.getElem?_append_right (by rw [List.length_replicate]; omega),
-      List.length_replicate,show j-n = 0 by omega] <;> rfl
+      List.length_replicate,show j-n = 0 by omega]; rfl
 
 theorem drop_words (X : K) (x : ℕ) (s : Memory K) :
     (dropRoute X x s).Spells (runWords x 7) := by
@@ -99,6 +99,6 @@ theorem push_words (X : K) (x : ℕ) (s : Memory K) :
   refine ⟨rfl,?_⟩
   intro J addr next j lt
   change j < 1 at lt
-  rw [show j = 0 by omega] <;> rfl
+  rw [show j = 0 by omega]; rfl
 
 end HasseCounting.Stack.Packed
