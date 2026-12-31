@@ -3022,12 +3022,12 @@ faithful size measure. Keyed insertion alone is a list computation.
 \paragraph{Preparing the physical trial clocks.}
 \label{sec:clocks}
 The planner now starts with the incident dictionary. It must leave
-the restored packet and columns, $b$ unary marks, a reversed command
+the restored reader and columns, $b$ unary marks, a reversed command
 tape and a client representing empty tables. The next passes require
-no supplied timing information. Turn the suffix onto a saved stack
-and clear the old data. Shift the $p$ marks out and back, spending
-one stride mark at each step. Spending $u$ more restores the original
-three stride marks. Including the count and five columns this takes
+no supplied timing information. Turn the suffix onto a saved stack.
+Move the $p$ marks to a spare stack, then discard them. Each move
+or discard spends one stride mark. Spending $u$ more leaves three
+stride marks. Including the count and five columns this takes
 $s+2p+u+m+m\ell\le 2N+s$ steps.
 
 Encode a leaf or join in two bits, an addition or drop in three
