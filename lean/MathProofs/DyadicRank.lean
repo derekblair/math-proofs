@@ -1989,6 +1989,38 @@ import MathProofs.DyadicRank.StoredTranslatePins
 import MathProofs.DyadicRank.StoredTranslateSelected
 import MathProofs.DyadicRank.StoredTransitPipe
 import MathProofs.DyadicRank.StoredTransitPorts
+import MathProofs.DyadicRank.StoredCapacitySearch
+import MathProofs.DyadicRank.StoredCapacityRadicals
+import MathProofs.DyadicRank.StoredCapacityPlan
+import MathProofs.DyadicRank.StoredCapacityRun
+import MathProofs.DyadicRank.StoredCapacityAux
+import MathProofs.DyadicRank.StoredCapacityQuota
+import MathProofs.DyadicRank.StoredOperandScatter
+import MathProofs.DyadicRank.StoredOperandProbe
+import MathProofs.DyadicRank.StoredOperandScan
+import MathProofs.DyadicRank.StoredOperandProject
+import MathProofs.DyadicRank.StoredOperandCut
+import MathProofs.DyadicRank.StoredOperandIndex
+import MathProofs.DyadicRank.StoredOperandRow
+import MathProofs.DyadicRank.StoredOperandBudget
+import MathProofs.DyadicRank.StoredFinishSweep
+import MathProofs.DyadicRank.StoredFinishMap
+import MathProofs.DyadicRank.StoredFinishDigit
+import MathProofs.DyadicRank.StoredFinishRound
+import MathProofs.DyadicRank.StoredFinishScan
+import MathProofs.DyadicRank.StoredFinishCompact
+import MathProofs.DyadicRank.StoredFinishPorts
+import MathProofs.DyadicRank.StoredFinishPlayback
+import MathProofs.DyadicRank.StoredFinishSigned
+import MathProofs.DyadicRank.StoredFinishSelected
+import MathProofs.DyadicRank.StoredFinishColumns
+import MathProofs.DyadicRank.StoredUniformSquare
+import MathProofs.DyadicRank.StoredUniformGrid
+import MathProofs.DyadicRank.StoredUniformRectangle
+import MathProofs.DyadicRank.StoredUniformTrace
+import MathProofs.DyadicRank.StoredUniformSweep
+import MathProofs.DyadicRank.StoredUniformTree
+import MathProofs.DyadicRank.StoredUniformHeap
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

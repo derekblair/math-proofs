@@ -33,10 +33,10 @@ theorem probe_spec (hp : PanelAt A s (panel N xs ys).1 u) (hi : Image b xs f m)
     he.trans (StoredStream.present N (Route.mask ys) xs x)
   by_cases hx : x ∈ xs
   · simp only [probe,hm,decide_eq_true hx,if_true,read_spec hi hx,ite_eq_left hx]
-    exact ⟨trivial,Nat.add_le_add_right (Nat.add_le_add_right hc 1) _⟩
+    exact ⟨by trivial,Nat.add_le_add_right (Nat.add_le_add_right hc 1) _⟩
   · simp only [probe,hm,decide_eq_false hx,Bool.false_eq_true,if_false,ite_eq_right hx,
       Nat.add_zero]
-    exact ⟨trivial,Nat.add_le_add_right hc 1⟩
+    exact ⟨by trivial,Nat.add_le_add_right hc 1⟩
 
 def direct (I : Type) (A u b : ℕ) (d m : Bank) (x : Fin n) : List (Token I) × ℕ :=
   let z := probe A u b d m x
@@ -50,9 +50,10 @@ theorem direct_spec (I : Type) (hp : PanelAt A s (panel N xs ys).1 u)
   obtain ⟨he,hc⟩ := probe_spec hp hi x
   by_cases hx : x ∈ xs
   · rw [ite_eq_left hx] at he hc
-    exact ⟨by simp only [direct,he,Option.getD_some,(digits_spec I b _).1],hc⟩
+    exact ⟨by simp only [direct,he,Option.getD_some,(digits_spec I b (f x).val).1],hc⟩
   · rw [ite_eq_right hx] at he hc
     refine ⟨?_,hc.trans (Nat.add_le_add_left (Nat.zero_le _) _)⟩
-    simp only [direct,he,(show (none : Option ℕ).getD 0 = 0 by rfl),hf x hx,ZMod.val_zero,(digits_spec I b _).1]
+    simp only [direct,he,(show (none : Option ℕ).getD 0 = 0 by rfl),hf x hx,ZMod.val_zero,
+      (digits_spec I b 0).1]
 
 end DyadicRank.StoredOperand

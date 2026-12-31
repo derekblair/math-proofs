@@ -26,9 +26,10 @@ theorem project_spec (hp : PanelAt A s (panel N xs ys).1 u) (hi : Image b xs f m
     z.1 = rowTokens b f g xs l ∧ z.2 ≤ (l.length+1)*rate A H n b := by
   obtain ⟨k,rfl,hr⟩ := hr
   have ht : l.reverse.length < n+1 := by rw [List.length_reverse]; omega
-  have h := row_spec hp hi g l.reverse [] hr ht
-  rw [List.reverse_reverse,List.append_nil,List.length_reverse] at h
-  exact h
+  obtain ⟨he,hc⟩ := row_spec hp hi g l.reverse [] hr ht
+  rw [List.reverse_reverse,List.append_nil] at he
+  rw [List.length_reverse] at hc
+  exact ⟨he,hc⟩
 
 theorem write_row (l : List (Fin n)) (hm : k+(l.length+1)*bits n ≤ a.size)
     (ha : k+(l.length+1)*bits n < 2^H) :

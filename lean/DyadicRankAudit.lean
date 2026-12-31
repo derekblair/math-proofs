@@ -8147,6 +8147,98 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredTranslate.selected_spec
 #print axioms DyadicRank.StoredTransit.pipe_run
 #print axioms DyadicRank.StoredTransit.pipe_spec
+#print axioms DyadicRank.StoredCapacity.descend_spec
+#print axioms DyadicRank.StoredCapacity.radical_spec
+#print axioms DyadicRank.StoredCapacity.fifth_cut
+#print axioms DyadicRank.StoredCapacity.rank_cut
+#print axioms DyadicRank.StoredCapacity.grid_cut
+#print axioms DyadicRank.StoredCapacity.scales_spec
+#print axioms DyadicRank.StoredCapacity.bus_spec
+#print axioms DyadicRank.StoredCapacity.code_eq
+#print axioms DyadicRank.StoredCapacity.plan_eq
+#print axioms DyadicRank.StoredCapacity.spans_fit
+#print axioms DyadicRank.StoredCapacity.fresh_eq
+#print axioms DyadicRank.StoredCapacity.provision_spec
+#print axioms DyadicRank.StoredCapacity.bill_eq
+#print axioms DyadicRank.StoredCapacity.run_spec
+#print axioms DyadicRank.StoredCapacity.add_rate
+#print axioms DyadicRank.StoredCapacity.mul_rate
+#print axioms DyadicRank.StoredCapacity.max_rate
+#print axioms DyadicRank.StoredCapacity.linked_le
+#print axioms DyadicRank.StoredCapacity.packet_le
+#print axioms DyadicRank.StoredCapacity.route_le
+#print axioms DyadicRank.StoredCapacity.directory_le
+#print axioms DyadicRank.StoredCapacity.work_le
+#print axioms DyadicRank.StoredCapacity.banks_le
+#print axioms DyadicRank.StoredCapacity.total_le
+#print axioms DyadicRank.StoredCapacity.total_bits
+#print axioms DyadicRank.StoredCapacity.init_le
+#print axioms DyadicRank.StoredOperand.scatter_spec
+#print axioms DyadicRank.StoredOperand.read_spec
+#print axioms DyadicRank.StoredOperand.probe_spec
+#print axioms DyadicRank.StoredOperand.direct_spec
+#print axioms DyadicRank.StoredOperand.extend_eq
+#print axioms DyadicRank.StoredOperand.row_spec
+#print axioms DyadicRank.StoredOperand.project_spec
+#print axioms DyadicRank.StoredOperand.write_row
+#print axioms DyadicRank.StoredOperand.fill_spec
+#print axioms DyadicRank.StoredOperand.supply_spec
+#print axioms DyadicRank.StoredOperand.count_eq
+#print axioms DyadicRank.StoredOperand.select_eq
+#print axioms DyadicRank.StoredOperand.install_spec
+#print axioms DyadicRank.StoredOperand.head_spec
+#print axioms DyadicRank.StoredOperand.indexed_spec
+#print axioms DyadicRank.StoredOperand.short
+#print axioms DyadicRank.StoredOperand.outgoing
+#print axioms DyadicRank.StoredOperand.incoming
+#print axioms DyadicRank.StoredOperand.writes_le
+#print axioms DyadicRank.StoredOperand.budget_le
+#print axioms DyadicRank.StoredOperand.doubled
+#print axioms DyadicRank.StoredFinish.size_run
+#print axioms DyadicRank.StoredFinish.sized
+#print axioms DyadicRank.StoredFinish.Frontier.next
+#print axioms DyadicRank.StoredFinish.sweep_run
+#print axioms DyadicRank.StoredFinish.map_run
+#print axioms DyadicRank.StoredFinish.valid
+#print axioms DyadicRank.StoredFinish.update_eq
+#print axioms DyadicRank.StoredFinish.final_eq
+#print axioms DyadicRank.StoredFinish.turn_run
+#print axioms DyadicRank.StoredFinish.blank
+#print axioms DyadicRank.StoredFinish.initial
+#print axioms DyadicRank.StoredFinish.scan_run
+#print axioms DyadicRank.StoredFinish.compact_run
+#print axioms DyadicRank.StoredFinish.finish_run
+#print axioms DyadicRank.StoredFinish.read_run
+#print axioms DyadicRank.StoredFinish.ports
+#print axioms DyadicRank.StoredFinish.playback_good
+#print axioms DyadicRank.StoredFinish.issue_good
+#print axioms DyadicRank.StoredFinish.short
+#print axioms DyadicRank.StoredFinish.signed_spec
+#print axioms DyadicRank.StoredFinish.selected_spec
+#print axioms DyadicRank.StoredFinish.wide_columns
+#print axioms DyadicRank.StoredFinish.power_columns
+#print axioms DyadicRank.StoredFinish.shared_columns
+#print axioms DyadicRank.StoredFinish.site_columns
+#print axioms DyadicRank.StoredFinish.turn_columns
+#print axioms DyadicRank.StoredFinish.columns
+#print axioms DyadicRank.StoredUniform.gates_exact
+#print axioms DyadicRank.StoredUniform.pointers_exact
+#print axioms DyadicRank.StoredUniform.tile_words
+#print axioms DyadicRank.StoredUniform.tile_fit
+#print axioms DyadicRank.StoredUniform.grid_fit
+#print axioms DyadicRank.StoredUniform.long_le
+#print axioms DyadicRank.StoredUniform.short_le
+#print axioms DyadicRank.StoredUniform.body_le
+#print axioms DyadicRank.StoredUniform.pair_bump
+#print axioms DyadicRank.StoredUniform.pair_pull
+#print axioms DyadicRank.StoredUniform.sweep_pair
+#print axioms DyadicRank.StoredUniform.sweep_spec
+#print axioms DyadicRank.StoredUniform.pin
+#print axioms DyadicRank.StoredUniform.cross_le
+#print axioms DyadicRank.StoredUniform.bodies_le
+#print axioms DyadicRank.StoredUniform.root_le
+#print axioms DyadicRank.StoredUniform.extra_le
+#print axioms DyadicRank.StoredUniform.reserve_le
 
 open Lean
 
@@ -8169,7 +8261,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2100 && checked > 0 do
+  unless modules == 2132 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

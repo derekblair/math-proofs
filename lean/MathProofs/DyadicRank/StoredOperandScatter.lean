@@ -58,7 +58,8 @@ theorem read_spec {xs : List (Fin n)} {f : Fin n → ZMod q}
     (h : Image b xs f m) {x : Fin n} (hx : x ∈ xs) :
     read b m x = ((f x).val,cell n b) := by
   have ha : 0+n*b < 2^bits (n*b) := by rw [Nat.zero_add]; exact lt_two_pow _
-  simp only [read,get_eq x m ha,h.2 x hx]
-  rfl
+  dsimp only [read]
+  rw [get_eq x m ha]
+  exact Prod.ext (h.2 x hx) rfl
 
 end DyadicRank.StoredOperand

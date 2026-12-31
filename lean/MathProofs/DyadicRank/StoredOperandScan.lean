@@ -44,7 +44,7 @@ theorem extend_eq (b : ℕ) (f : Fin n → ZMod q) (g : Fin n → I)
     extend b (g x) (rowTokens b f g xs l) (if x ∈ xs then some (f x).val else none) =
       rowTokens b f g xs (x::l) := by
   by_cases h : x ∈ xs <;>
-    simp [rowTokens,applyRow,screen,extend,h,Tape.Formula.collect,tokens,(digits_spec I b _).1,
+    simp [rowTokens,applyRow,screen,extend,h,Tape.Formula.collect,tokens,(digits_spec I b (f x).val).1,
       List.append_assoc]
 
 def rate (A H n b : ℕ) := inputCost H (bits n)+1+guardFee A n+cell n b
@@ -64,7 +64,7 @@ theorem row_spec (hp : PanelAt A s (panel N xs ys).1 u) (hi : Image b xs f m)
     | zero => omega
     | succ t =>
       simp only [row,he,List.reverse_nil,List.nil_append,List.length_nil,Nat.zero_add,Nat.one_mul]
-      exact ⟨rfl,by unfold rate; omega⟩
+      exact ⟨by trivial,by unfold rate; omega⟩
   | cons x l ih =>
     change Reads H a k (some x :: StoredHead.line l) at hr
     obtain ⟨he,hw⟩ := readWord_eq hr
@@ -79,6 +79,6 @@ theorem row_spec (hp : PanelAt A s (panel N xs ys).1 u) (hi : Image b xs f m)
       simp only [row,he,hz,extend_eq,List.reverse_cons,List.append_assoc,
         List.singleton_append,hv,List.length_cons]
       rw [Nat.succ_mul (l.length+1),Nat.add_comm _ (rate A H n b)]
-      exact ⟨rfl,Nat.add_le_add hq hf⟩
+      exact ⟨by trivial,Nat.add_le_add hq hf⟩
 
 end DyadicRank.StoredOperand

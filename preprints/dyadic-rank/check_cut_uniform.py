@@ -188,7 +188,7 @@ def run(n, p, limit, src, tensor, rng, observe, stats):
             slab.word(5, i, b, m[w+2*i+1])
         slab.audit({5: (0, s)}, {5: b})
         finish.step(q, g.weight)
-        observe(q, m.a, w, out)
+        observe(q, m.a, w, out, st['rank'])
         used, r = m.top-mark, max(1, st.pop('rank', 0))
         assert used <= budget(n, g.e, p, r)
         stats.update(st)
@@ -212,7 +212,9 @@ def check():
     rng, stats, tensor = Random(182581), Counter(), coefficients()
     for n, p, raw in ((0, 3, []), (1, 3, [[]]), (4, 4, [[1], [3], [0], [2]]),
                       (5, 3, [[2, 3, 4, 2], [], [1, 1], [1], [1]]),
-                      (5, 3, [[y for y in range(5) if y != x] for x in range(5)])):
+                      (5, 3, [[y for y in range(5) if y != x] for x in range(5)]),
+                      (6, 4, [[1, 2, 3, 4, 4], [5], [5, 5], [5], [5], []]),
+                      (8, 4, [[y for y in range(8) if x % 4 != y % 4] for x in range(8)])):
         seq = rng.sample(range(n), n)
         pairs = [(x, y) for x, row in enumerate(raw) for y in row]
         rng.shuffle(pairs)
@@ -221,10 +223,15 @@ def check():
         rows = [[rng.randint(-2, 2) for _ in raw] for _ in range(p+2)]
         if n == 5 and not raw[1]:
             rows = [[1]*n, [-1]*n, [0, 1, -2, 1, 1], [1, 0, 0, 2, 1], [1, 1, 2, -1, 1]]
+        if n >= 6:
+            pairs = [(n, x) for x in range(n)]+[(x, y) for x, row in enumerate(raw) for y in row]
+            rows = [[1]*n, [-1]*n, [2]*n, [1]*n, [1]*n, [1]*n]
         total, grad, pins = reference(raw, rows, Counter())
         src = encode(n, 2, sum(rows, []), pairs)
 
-        def observe(q, data, w, out):
+        def observe(q, data, w, out, rank):
+            if n == 8:
+                assert rank == (3 if q == 3 else 4)
             assert data[out] == total % q
             assert all(data[w+2*i+1] == x % q for i, x in enumerate(grad))
 
