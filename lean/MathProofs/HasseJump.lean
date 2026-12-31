@@ -1160,3 +1160,6 @@ import MathProofs.HasseJump.BagSelectCensus
 import MathProofs.HasseJump.BagSelectRecovery
 import MathProofs.HasseJump.BagProfileArrow
 import MathProofs.HasseJump.BagSelectDisjoint
+import MathProofs.HasseJump.BagGuideCentroid
+import MathProofs.HasseJump.BagGuideCover
+import MathProofs.HasseJump.BagGuideBranch

@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 93 · PARTIAL · Lean UNVERIFIED.** [Eight drafts](#tranche-93) address hereditary selection, binary layouts, weighted checks, recovery and local directions on a tree. The [written bound](../../preprints/hasse-jump-treewidth/README.md#tranche-93) uses two tests for large leaves. The [checks](../../VERIFY-196.md#tranche-93-checks) leave the last complete Lean audit at tranche 87.
+**Tranche 95 · PARTIAL · Lean verified on nibbles, kernel replay passed.** [Three new modules](#tranche-95) prove the centroid argument of the guide construction, the separation of the two open sides of a covered cut, and the branching rule of the second guide test. The kernel replayed every object of the library and of the three audit roots, first over the imported base and then from an empty environment through `Init`, `Lean` and Mathlib. See the [checks](../../VERIFY-196.md#tranche-95-checks). The unrestricted sharper bound remains open.
+
+**Historical checkpoint, tranche 93 · PARTIAL · Lean UNVERIFIED at that checkpoint.** [Eight drafts](#tranche-93) address hereditary selection, binary layouts, weighted checks, recovery and local directions on a tree. The [written bound](../../preprints/hasse-jump-treewidth/README.md#tranche-93) uses two tests for large leaves. The [checks](../../VERIFY-196.md#tranche-93-checks) leave the last complete Lean audit at tranche 87.
 
 **Historical checkpoint, tranche 92 · PARTIAL · Lean UNVERIFIED.** [Seven drafts](#tranche-92) connect binary tests on contacts and counted prefix lists to both optima. The [paper](../../preprints/hasse-jump-treewidth/README.md#tranche-92) derives the tests from a cycle basis with exceptions. The [static and finite checks](../../VERIFY-196.md#tranche-92-checks) leave the last complete Lean audit at tranche 87.
 
@@ -2237,3 +2239,21 @@ The first fresh compile of each module below failed. The repairs keep the statem
 | ExpressionPendantRay, ExpressionPendantGrid, ExpressionPendantKernel | `Ray.strip` takes the length hypothesis once. Path positions compare by value. The constructor sets have fresh names and `Shortens.preserves` is renamed `shortens_preserves`. |
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
+
+## Tranche 95
+
+**Lean verified on nibbles; kernel replay passed.** The three new modules below compiled afresh with Lean 4.35.0 at `-M24576` with warnings as errors, and the changed umbrella and the full audit compiled afresh. The kernel then replayed every object of the library, the companion modules and the three audit roots: once over the imported external base, and once from an empty environment through `Init`, `Lean` and Mathlib. The [checks](../../VERIFY-196.md#tranche-95-checks) give the logs and the limits. The unrestricted sharper bound remains open.
+
+### The centroid of a marked layout, the covered cut and the branching
+
+[Section 16.2](../../preprints/hasse-jump-treewidth/paper.pdf#page=210) proves the guide construction by assigning the $4t+1$ marks to the leaves of a witnessing layout and choosing a centroid. The three modules use `HasseJump.Frontier.Detour.Guide`.
+
+| Module | Scope |
+|---|---|
+| [BagGuideCentroid](../MathProofs/HasseJump/BagGuideCentroid.lean) | `Tree` is a rooted binary tree with regions at its leaves and `region` the union below a node. `node` returns the subtree at a position. `Tree.centroid` proves that descending into a child with more than half of the marks stops at a position whose upper side and children hold at most half each. With `4t+1` marks, `Centroid.edge` shows that at a fork centroid some branch has at least $t+1$ and at most $2t$ marks and that the edge into it has at most $3t$ marks on the near side; `fork_not_root` excludes the root once the marks lie in the tree; `leaf_marks` and `leaf_choice` give the $2t$ marks above and the $2t+1$ marks inside a leaf centroid. `Realizes` and `Layout.tree` produce such a tree from a `Layout` derivation of `Detour.Select`, and `node_region` confines the region of a subtree to the region of the tree. |
+| [BagGuideCover](../MathProofs/HasseJump/BagGuideCover.lean) | `Route.covered` shows that a route whose ends lie on opposite open sides of a region and whose interior and ends avoid the cover contradicts `Guards`: the first crossing edge has both ends off the cover. `Guards.separate` states that the complement of the cover joins no name of one open side to a name of the other, and `Guards.classes` applies it to the two mark classes of the first test. `classes_off` keeps both classes off the cover. |
+| [BagGuideBranch](../MathProofs/HasseJump/BagGuideBranch.lean) | `Spread` is a set grown from one of its members through itself, and `Solution` is a deletion set that avoids the protected marks and leaves at most $p$ vertices in the residual component of each. `mem_sideOf` places a reachable residual vertex in its component, and `Spread.must_delete` shows that every solution deletes an unprotected member of a spread set of $p+1$ vertices through a protected mark. |
+
+The [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-95-replays) checks the descent on every binary tree with one to six leaves under every assignment of one to six marks, the cover equivalence on all labelled graphs through four vertices, and the branching rule on all such graphs with all sets of protected marks and deletion sets.
+
+**Remaining steps.** The guide search itself, its budget arithmetic, the bound on the number of calls and the recovery of the guide remain written. So do the linked decomposition of Section 16.1, the complete leaf procedures of Section 16.3, the fast counts and the end-to-end time bounds. The kernel replay over the imported base trusts the external objects; the fresh replay checks them too.

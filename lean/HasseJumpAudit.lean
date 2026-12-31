@@ -19778,6 +19778,115 @@ open HasseJump.Frontier.Detour.Patch in
     throw (IO.userError "selected family")
   IO.println s!"selected census {total} = {split}"
 
+-- Tranche 95
+
+-- BagGuideCentroid
+#check HasseJump.Frontier.Detour.Guide.Tree
+#print axioms HasseJump.Frontier.Detour.Guide.Tree
+#check HasseJump.Frontier.Detour.Guide.region
+#print axioms HasseJump.Frontier.Detour.Guide.region
+#check HasseJump.Frontier.Detour.Guide.node
+#print axioms HasseJump.Frontier.Detour.Guide.node
+#check HasseJump.Frontier.Detour.Guide.Half
+#print axioms HasseJump.Frontier.Detour.Guide.Half
+#check HasseJump.Frontier.Detour.Guide.Above
+#print axioms HasseJump.Frontier.Detour.Guide.Above
+#check HasseJump.Frontier.Detour.Guide.Balanced
+#print axioms HasseJump.Frontier.Detour.Guide.Balanced
+#check HasseJump.Frontier.Detour.Guide.Centroid
+#print axioms HasseJump.Frontier.Detour.Guide.Centroid
+#check HasseJump.Frontier.Detour.Guide.Above.of_not_half
+#print axioms HasseJump.Frontier.Detour.Guide.Above.of_not_half
+#check HasseJump.Frontier.Detour.Guide.Tree.centroid
+#print axioms HasseJump.Frontier.Detour.Guide.Tree.centroid
+#check HasseJump.Frontier.Detour.Guide.Half.two_thirds
+#print axioms HasseJump.Frontier.Detour.Guide.Half.two_thirds
+#check HasseJump.Frontier.Detour.Guide.Above.two_thirds
+#print axioms HasseJump.Frontier.Detour.Guide.Above.two_thirds
+#check HasseJump.Frontier.Detour.Guide.Centroid.edge
+#print axioms HasseJump.Frontier.Detour.Guide.Centroid.edge
+#check HasseJump.Frontier.Detour.Guide.Centroid.fork_not_root
+#print axioms HasseJump.Frontier.Detour.Guide.Centroid.fork_not_root
+#check HasseJump.Frontier.Detour.Guide.Centroid.leaf_marks
+#print axioms HasseJump.Frontier.Detour.Guide.Centroid.leaf_marks
+#check HasseJump.Frontier.Detour.Guide.Centroid.leaf_choice
+#print axioms HasseJump.Frontier.Detour.Guide.Centroid.leaf_choice
+#check HasseJump.Frontier.Detour.Guide.Realizes
+#print axioms HasseJump.Frontier.Detour.Guide.Realizes
+#check HasseJump.Frontier.Detour.Guide.Layout.tree
+#print axioms HasseJump.Frontier.Detour.Guide.Layout.tree
+#check HasseJump.Frontier.Detour.Guide.node_region
+#print axioms HasseJump.Frontier.Detour.Guide.node_region
+
+-- BagGuideCover
+#check HasseJump.Frontier.Detour.Guide.Route.covered
+#print axioms HasseJump.Frontier.Detour.Guide.Route.covered
+#check HasseJump.Frontier.Detour.Guide.Guards.separate
+#print axioms HasseJump.Frontier.Detour.Guide.Guards.separate
+#check HasseJump.Frontier.Detour.Guide.Guards.classes
+#print axioms HasseJump.Frontier.Detour.Guide.Guards.classes
+#check HasseJump.Frontier.Detour.Guide.Guards.classes_off
+#print axioms HasseJump.Frontier.Detour.Guide.Guards.classes_off
+
+-- BagGuideBranch
+#check HasseJump.Frontier.Detour.Guide.Spread
+#print axioms HasseJump.Frontier.Detour.Guide.Spread
+#check HasseJump.Frontier.Detour.Guide.Solution
+#print axioms HasseJump.Frontier.Detour.Guide.Solution
+#check HasseJump.Frontier.Detour.Guide.mem_sideOf
+#print axioms HasseJump.Frontier.Detour.Guide.mem_sideOf
+#check HasseJump.Frontier.Detour.Guide.Spread.must_delete
+#print axioms HasseJump.Frontier.Detour.Guide.Spread.must_delete
+
+open HasseJump.Frontier.Detour.Guide in
+example : Centroid ({0,1,2,3,4} : Finset (Fin 5))
+    (Tree.fork (Tree.fork (Tree.leaf {0,1}) (Tree.leaf {2})) (Tree.leaf {3,4})) [false] :=
+  ⟨Tree.fork (Tree.leaf {0,1}) (Tree.leaf {2}), by simp [node], by unfold Above; decide,
+    by unfold HasseJump.Frontier.Detour.Guide.Balanced Half; decide⟩
+
+open HasseJump.Frontier.Detour in
+open HasseJump.Frontier.Detour.Guide in
+open HasseJump.Frontier.Detour.Select in
+example : ¬ Link (fun i j : Fin 4 => i.val + 1 == j.val || j.val + 1 == i.val)
+    (Finset.univ \ {1}) 0 2 :=
+  Guards.separate (G := fun i j : Fin 4 => i.val + 1 == j.val || j.val + 1 == i.val)
+    (L := ({0,1} : Finset (Fin 4))) (X := {1}) (a := 0) (b := 2) (by
+      unfold Guards
+      intro u hu v hv e
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv
+      fin_cases u <;> fin_cases v <;> simp_all) (by decide) (by decide) (by decide) (by decide)
+
+open HasseJump.Frontier.Detour in
+open HasseJump.Frontier.Detour.Guide in
+example : ∃ w ∈ ({0,1} : Finset (Fin 4)), w ∉ ({0} : Finset (Fin 4)) ∧
+    w ∈ ({1} : Finset (Fin 4)) :=
+  Spread.must_delete (G := fun i j : Fin 4 => i.val + 1 == j.val || j.val + 1 == i.val || i = j)
+    (Y := {0}) (S := {1}) (Z := {0,1}) (y := 0) (p := 1) (by
+      unfold Spread
+      refine ⟨by decide, ?_⟩
+      intro z hz
+      fin_cases z <;> simp_all <;> exact Link.edge (by decide))
+    (by decide) (by unfold Solution; exact ⟨by decide, by decide⟩) (by decide)
+
+open HasseJump.Frontier.Detour.Guide in
+open HasseJump.Frontier.Detour in
+#eval show IO Unit from do
+  let tr : Tree 5 :=
+    Tree.fork (Tree.fork (Tree.leaf {0,1}) (Tree.leaf {2})) (Tree.leaf {3,4})
+  unless (node tr []).map region == some {0,1,2,3,4} &&
+      (node tr [false]).map region == some {0,1,2} &&
+      (node tr [false,false]).map region == some {0,1} &&
+      (node tr [false,true]).map region == some {2} && (node tr [true,true]).isNone do
+    throw (IO.userError "positions of the marked tree")
+  let G : Fin 4 → Fin 4 → Bool := fun i j => i.val + 1 == j.val || j.val + 1 == i.val || i = j
+  unless linkBit G (Finset.univ \ {1}) 0 2 == false && linkBit G (Finset.univ \ {1}) 0 3 == false &&
+      linkBit G Finset.univ 0 3 == true && linkBit G (Finset.univ \ {1}) 2 3 == true do
+    throw (IO.userError "covered cut")
+  unless sideOf G Finset.univ {1} 0 == {0} && sideOf G Finset.univ ∅ 0 == Finset.univ &&
+      sideOf G Finset.univ {1} 3 == {2,3} do
+    throw (IO.userError "residual components")
+  IO.println "tranche 95 positions, covered cut and residual components checked"
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -19800,5 +19909,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1287 || decls == 0 then throwError "Expected 1287 project modules, found {mods}"
+  if mods != 1290 || decls == 0 then throwError "Expected 1290 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

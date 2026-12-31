@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 94 · PARTIAL, Lean verified.** The [selected cuts as a disjoint union](#tranche-94-replays) are checked for every family of disjoint blocks through six names and on all labelled graphs through five vertices. The same identity is a [Lean module](../../../lean/docs/hasse-jump.md#tranche-94), and the whole library compiled afresh on nibbles. The unrestricted sharper bound remains open. See the [checks](../../../VERIFY-196.md#tranche-94-checks).
+**Tranche 95 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [centroid of a marked layout, the covered cut and the branching](#tranche-95-replays) are checked on every binary tree through six leaves under every assignment of six marks, on all labelled graphs through four vertices with all regions and covers, and on the same graphs with all protected marks and deletion sets. The same three statements are [Lean modules](../../../lean/docs/hasse-jump.md#tranche-95), and the kernel replayed every object of the library and of the three audit roots. The unrestricted sharper bound remains open. See the [checks](../../../VERIFY-196.md#tranche-95-checks).
+
+**Historical checkpoint, tranche 94 · PARTIAL, Lean verified.** The [selected cuts as a disjoint union](#tranche-94-replays) are checked for every family of disjoint blocks through six names and on all labelled graphs through five vertices. The same identity is a [Lean module](../../../lean/docs/hasse-jump.md#tranche-94), and the whole library compiled afresh on nibbles. The unrestricted sharper bound remains open. See the [checks](../../../VERIFY-196.md#tranche-94-checks).
 
 **Historical checkpoint, tranche 93 · PARTIAL.** [Seven replays](#tranche-93-replays) test selected cuts, guide construction and two ways to process a large leaf in [Section 16](../../../preprints/hasse-jump-treewidth/README.md#tranche-93). The Lean drafts were **UNVERIFIED** at this checkpoint and compiled in tranche 94. See the [checks](../../../VERIFY-196.md#tranche-93-checks).
 
@@ -1485,3 +1487,17 @@ python3 -B jump_width_disjoint_replay.py
 | [Selected cuts as a disjoint union](jump_width_disjoint_replay.py) | Beyond size $3b$ a selected cut keeps at most $b$ names outside one block. Check that at most one of the pairwise disjoint blocks has this property, that the selected family equals the small cuts plus the disjoint union of the cuts charged to the blocks, and that both the weighted sum and the count split accordingly. A control with two overlapping blocks is charged twice. On graphs the weights are $f(S)(f(S)-1)$ for the $f(S)$ full sides of each genuine minimal separator. | Every family of pairwise disjoint blocks on up to six names (1,155 families) at three budgets, with all candidate sets and three random subfamilies under random weights: 190,803 candidate sets in the full families. On the 1,100 labelled graphs through five vertices, 6,794 layouts from recursive bisection with crossing covers of size $b\le2$ and blocks of size $p\le3$; 3,106 parameter choices admit no such layout. The 40,089 budget decisions cover 65,153 minimal separators, of which 357 are charged to a block. |
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. It does not compute either count by the fast method, which remains on paper.
+
+## Tranche 95 replays
+
+Run from this directory with Python assertions enabled.
+
+```bash
+python3 -B jump_guide_centroid_replay.py
+```
+
+| Replay | Comparison | Coverage |
+|---|---|---|
+| [Centroid, covered cut and branching](jump_guide_centroid_replay.py) | Descend from the root into a child with more than half of the marks while one exists; check that the node where this stops has at most half of the marks above it and in each child. With $4t+1$ marks check that a fork centroid is not the root, that one of its three branches has at least $t+1$ and at most $2t$ marks with at most $3t$ marks on the near side of its edge, and that a leaf centroid has at most $2t$ marks above and at least $2t+1$ inside. Check that a cover of the crossing edges of a region exists exactly when no path through its complement joins the two open sides. Check that a solution of the second test deletes an unprotected member of every connected set of $p+1$ vertices through a protected mark. | Every binary tree with one to six leaves under every assignment of one to six marks to its leaves: 2,251,222 marked trees, with 2,111,288 fork centroids, 139,934 leaf centroids, 68,520 balanced edges and 15,130 leaf choices. All labelled graphs through four vertices with every region and cover: 12,198 covers, 4,734 cuts without a cover, 3,434 separated pairs. All labelled graphs through four vertices with every set of protected marks and deletion set: 11,768 solutions and 8,230 spread sets. |
+
+**Scope.** The three statements are Lean theorems for arbitrary trees, marks, graphs and sets, so the replay checks the reading of the descent, the cover and the residual components rather than the proofs. It does not run the guide search, which remains on paper.
