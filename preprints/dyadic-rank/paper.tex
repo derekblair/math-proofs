@@ -25855,4 +25855,639 @@ relocation, and control of the remaining passes. In particular
 one must translate the signed client's actual accesses.
 Unrestricted bit time remains open.
 \endgroup
+
+\page{Reading a compact external file}
+\begingroup\normalsize
+\head{Convention.}
+Here and below $\beta(x)=\lceil\log_2(x+1)\rceil$ for
+a natural number $x$. Take the hypotheses of Section 556,
+but give the reader an immutable file of exactly $D$ bits.
+Supply $n,p,M,r$ and word widths. The occurrence count,
+successor lists, permutation and signed rows are all data.
+Set
+\[
+ S=(2+p)n,\quad h=\beta(M),\quad V=S(h+1),\quad
+ w=\beta(n),\quad d=\max(1,2w).
+\]
+The first $V$ bits contain the $S$ weights in site order,
+with the sign in the low bit of each field. The remaining
+bits contain pairs of $w$-bit words $(x,y)$ in file order,
+as in Section 547. Require $x\le n$, $y<n$ and $x\ne y$.
+Row $n$ specifies the order, and each other row describes
+outgoing occurrences. Equal pairs in the latter rows are legal.
+No offsets or empty row markers occur in this file.
+
+\head{Inferring the count.}
+Use a width $B$ with $2+p,n,h+1,d,D,V<2^B$.
+Compute $S,V$ by two products and compare $D$ with $V$.
+Reject a short prefix. Otherwise divide $D-V$ by $d$ to
+obtain quotient $K$ and remainder $z$. Reject $z\ne0$ or
+$K<n$. The candidate count is $e=K-n$. These tests use
+\[
+ 4B^2+5B+B(B+1)+4
+\]
+columns and control units. The two products cost $4B^2$,
+the three tests and two subtractions $5B$, and division
+$B(B+1)$. A short prefix costs just $4B^2+B+1$.
+Every promised input gives $K=e+n$. For $n=0$ the promised
+file is empty. The artificial divisor one keeps division
+defined, and a spurious pair fails $y<n$.
+
+\head{Boundary.}
+The length is the exact external end. Padding could encode
+additional records. Acquiring that end, choosing the widths
+and obtaining the backing memory are separate obligations.
+\endgroup
+
+\page{Checking fields before following pointers}
+\begingroup\normalsize
+\head{Weights.}
+Start at $V$ and retreat by $h+1$ for each field. Compare
+its magnitude with $M$ and test it for zero. Keep a Boolean
+which remains false after the first failure. The test accepts
+a field exactly when the magnitude is at most $M$ and a zero
+has positive sign. Decoding then re-encoding gives the same
+word, including at zero. After $j$ iterations the cursor is
+$V-j(h+1)$ and the Boolean describes exactly the last $j$
+fields. With $F_a(t)=t(2a+1)+a$ the cost is
+\[
+ T_w=S\big(F_B(h+1)+2h+4+B+2\big)+1 .
+\]
+The signed client may reread the original fields. This scan
+requires no second copy of the weights.
+
+\head{Pairs.}
+Reserve the linked region of Section 547 in a different bank
+and use its address width $A$. Start the external cursor at
+$D$ and the free cell cursor at $U$. With $k$ pairs unread
+the cursors are $V+2kw$ and $1+(n+1)A+k(2A+1)$.
+Read $y$ and then $x$. Test $n<x$, $y<n$, $x<y$, $y<x$
+and $x<n$. The first four decide validity. On a valid pair
+the last decides whether to increment an $A$-bit order count.
+Only a valid pair can reach the insertion of Section 548.
+
+After each insertion the heads describe precisely the suffix
+already read, in file order. Its order row has length equal
+to the count. Indeed the new record is prepended to just
+one list. Its cell lies immediately below all previous cells.
+The count is at most $K<2^A$. These facts imply the invariant
+by induction even if an entire row has repeated targets.
+At the end compare the count with $n$ in both directions.
+A successful test fixes the number of ordinary occurrences
+at $e$. It still permits repeated vertices in the order.
+The separate permutation test of Section 525 excludes these.
+\endgroup
+
+\page{From a file to the signed input banks}
+\begingroup\normalsize
+\head{Price of the linked image.}
+Retain $S_0,Z,I$ for the setup, clear and insertion fees
+called $S,Z,I$ in Section 548. Keep the same setup even
+though the pair cursor can start at the supplied end.
+A successful scan now costs
+\[
+ \begin{aligned}
+ T_p &= S_0+Z+K\big(2F_B(w)+5w+A+8+I+A+1\big)+2A+3 .
+ \end{aligned}
+\]
+The two pulls use width $B$. The next group $5w+A+8$
+checks the pair and updates the order count. After insertion
+come the countdown and branch. The last two comparisons
+check the count. The immutable prefix and tail never need to
+fit the address space of the linked image.
+
+\head{Reuse.}
+Let $C$ be the capacity of the linked bank and $C'$ that of
+the packet bank. Compare the tagged demands for $U$ and for
+the packet with their capacities. On success acquire the
+linked image, follow its lists into the packet, then check
+the actual packet capacity once more. This costs
+$\beta(C)+2+2(\beta(C')+2)$ for the three guards.
+The graph and order survive in the packet while the first
+bank is recycled. Thus the sufficient first capacity remains
+$\max(U,H)$ for the eight views of total length $H$.
+
+\head{Signed result.}
+In the bound of Section 556 at weight offset zero replace
+the expansion price $P$ by
+\[
+ 4B^2+5B+B(B+1)+4+T_w+T_p+
+ (\beta(C)+2)+2(\beta(C')+2)+6 .
+\]
+Retain the stamp, linked reader and order check. The six
+extra units account for branches. Stability gives precisely
+the packet required there. Hence on the promised images
+the same weighted pins and exterior preservation follow.
+The target \code{StoredAcquire.run\_spec} assumes valid
+encodings, the rank promise and enough space. Rejection
+can leave a partial directory. The result supplies no
+universal fee for arbitrary damaged files.
+\endgroup
+
+\page{Preparing the rank-48 coefficients}
+\begingroup\normalsize
+\head{Three tables.}
+Take an odd prime $q\le2^b$. Each of the left, right and
+output tables has $48\cdot16=768$ entries. Use the three
+fixed integers of the rank-48 identity. Read a digit of
+width $3,2,5$, respectively, subtract the bias $2,1,8$,
+respectively, and call the answer $z$. The tables together
+occupy 7,680 bits. For every possible digit of width $d$,
+$|z|<2^d$. We can therefore use the same loop even for
+an entry whose value in the field is zero.
+
+\head{Signed reduction.}
+Start an accumulator at zero. Process the $d$ magnitude
+bits from high to low. Double the accumulator and add
+either zero or the signed unit, each time reducing by a
+conditional subtraction of $q$. The signed unit is $1$ or
+$q-1$. Before reduction a sum is at most $2q-2$, so the
+addition and subtraction with carry use $b+1$ columns each.
+Induction on the processed prefix gives its signed residue.
+The charge is $4d(b+1)$ even if the word vanishes.
+
+\head{Output scale.}
+For a canonical residue $x$ compute
+\[
+ y=\big(x+(x\bmod 2)q\big)/2 .
+\]
+The numerator is even and less than $2q$. Retain the high
+bit during addition. The result is an integer in $[0,q)$
+with $2y=x$ in the field. Four iterations therefore give the
+canonical residue of $z/16$ without computing a reciprocal.
+The three charges per occurrence are
+$12(b+1),8(b+1),24(b+1)$ full-adder columns.
+These counts concern normalization from a selected digit.
+The indexing, table read and routing to a consumer require
+their own account. Oddness follows from the screen
+$16\ne0$ in the prime field.
+\endgroup
+
+\page{Generating the mixture tokens}
+\begingroup\normalsize
+\head{Numerals.}
+Let $v$ be a normalized coefficient. For each of $b$ levels
+emit the prefix
+\[
+ 1,\ \mathrm{up},\ 1,\ \mathrm{add},\ \mathrm{up}.
+\]
+Emit zero once. For each bit of $v$, from high to low,
+emit a multiplication and, if the bit is one, append
+$\mathrm{up},1,\mathrm{add}$. Indeed the outside level
+multiplies the numeral for $\lfloor v/2\rfloor$ by two and
+adds the low bit. Induction gives the exact Section 554
+sequence, including leading zeros. A word and a counter of
+$\beta(b)$ bits suffice for this part of the generator.
+
+\head{Mixtures.}
+Start the sum with zero. Visit the terms in reverse list
+order as required by the nested sum. Move up, issue the
+numeral, move up, copy the operand, multiply and add.
+On input use the sixteen block positions at a fixed branch
+and side. On output split the two coordinates into their
+outer and inner parts, fix the outer pair and run through
+the 48 branches at the inner pair. This transposition gives
+the specified output coefficients. Induction on the term
+list now gives the same tokens and typed operands as the
+formula expansion.
+
+\head{Paying for repeated coefficients.}
+A numeral uses at least $4b+1$ gates. The copy costs two,
+the product and sum another two. Thus
+$24(b+1)\le6(4b+5)$. Add this inequality over each row,
+over tables, and over sequential and branching compositions.
+All other passes add zero to this particular counter. The
+network of cost $P.k$ pays at most $6P.k$ columns. Together
+with Section 555 this gives $6J$ once, or at most $6L$ for
+regeneration at all $p!$ calls. This argument does not
+cover the production of the other tables, including pivot
+coefficients. Token lists in the source specify the order.
+Bounding every live producer is a further step.
+\endgroup
+
+\page{Computing the caller's scratch extent}
+\begingroup\normalsize
+\head{Two counts.}
+Fix $n>0$ and the doubled program $P$ of Section 555.
+Use $S=(2+p)n$, $f=p!$ and let
+\[
+ D=2S+P.k+1,\quad t=|P.\mathrm{code}|+1,\quad
+ s_0=2D+3\cdot2^p,\qquad s_{j+1}=(j+1)s_j+2 .
+\]
+The private file has $D$ entries. Its initializer reserves
+the two rows of the binder and the formula allowance
+$\mathrm{grow}(p,2)=3\cdot2^p-1$. Adding slot zero gives
+$s_0$. This counts all reserved slots, even ones never read.
+Addition sums the two slot counts, the empty accumulator
+has one slot, and negation adds one. A node with $j+1$
+roles has one free child and $j$ merger children. Induction
+gives exactly $s_p$ scratch slots for the caller. Its full
+register file has $S+s_p$ entries.
+
+\head{Width of the calculation.}
+Let $L$ bound both scratch and instruction count, as in
+Section 533. Put $B=\beta(L)$. By Section 555,
+$p\le D\le L$. Given $s_0$, loop once over $i=1,\ldots,p$.
+Multiply the current count by $i$ and add one with carry
+in one. Each product and each result is at most $s_p$ by
+monotonicity. The charge for these operations is
+$p(2B^2+B)$. Forming the initial size is separate.
+
+\head{Independent length check.}
+With $I_p,E,M_*$ as in Section 553, the number of gates
+before the global stop is
+\[
+ f(D+t+1)+n\big(f(p+2)+2M_*\big)+E+3I_p .
+\]
+Each initialized entry costs at least one gate. Per old
+vertex and leaf the two endpoint copies add two, and the
+$p$ middle atoms with $m$ mergers add $p+2m$ above the
+$p-m$ baseline entries. Each child edge accounts for an
+addition. Each internal node also zeros and negates an
+accumulator. This written count and the slot recurrence
+serve different purposes.
+\endgroup
+
+\page{Translating a saved local instruction}
+\begingroup\normalsize
+\head{One interval.}
+Use $D,t$ from Section 564 and write $c(x)=\lceil\log_2 x\rceil$
+for $x>0$. Local and caller addresses have widths
+$a=c(D)$ and $w=c(S+s_p)$. Consider a call at scratch
+offset $\sigma$. Local number $j<D$ becomes
+\[
+ \delta+j,\qquad \delta=S+\sigma+1 .
+\]
+Indeed the binder sends the entire file to scratch positions
+$1$ through $D$, in order. The frame then adds $\sigma$.
+The position $\sigma$ itself holds the return. This argument
+includes the writable copies of all input sites. Translating
+only the local scratch addresses would leave some writes
+in the caller's input.
+
+\head{Carries.}
+Frame containment gives $\sigma+D<s_p$. Thus
+$\delta+j<S+s_p\le 2^w$. Compute the origin by one
+$w$-column addition of $S$ and $\sigma$ with carry in one.
+Zero-extend the local numbers, then add the origin separately
+to each. All high carries vanish. The argument also applies
+to an isolated one-entry local file with zero address bits.
+
+\head{Tags.}
+A source record contains three tag bits, a destination and
+two operands. Tags zero, one and two specify the literals
+$0,1,-1$ with the destination repeated. Tags three and
+four specify addition and multiplication. Translate all
+three fields, even when some coincide. On tag five stop
+without writing. On a saved simple program the result
+word for each gate therefore agrees bit for bit with first
+renaming its three occurrences and then encoding. A literal
+retains its single logical label fee in the destination
+writer. This is conservative when translation has already
+provided that label. The simulation is for a saved image.
+It needs no decoding convention for damaged records.
+\endgroup
+
+\page{Reading a callee once per collision leaf}
+\begingroup\normalsize
+\head{Read price.}
+Let $J=\lfloor L/f\rfloor$, $a_*=c(2S+J)$,
+$w_*=c(S+L)$ and $B=\beta((J+1)(3+3a_*))$.
+For a count $t$ and field width $z$, put $H=\beta(t)$.
+The local source reader and the additional scan rate are
+\[
+ \begin{aligned}
+ U(B,t,z)&=H+z(B+2)+2BH+B+zB+(H+z+1)+3,\\
+ R(B,t,a,w)&=U(B,t,3+3a)+H+3w+5 .
+ \end{aligned}
+\]
+The local writer supplies $t$ as its exclusive cursor.
+Start at zero, and reserve a cursor increment, three additions
+and dispatch even on the stop. With $i$ words consumed,
+$t-i$ is the remaining fuel, including the terminator.
+The destination is the ordinary writer after exactly $i$
+renamed gates until the stop is read. The next record
+preserves this assertion by Section 565. Thus the additional
+fee of one scan is $w+tR(B,t,a,w)$.
+
+\head{Composition.}
+Emit the leaf's initializer, run this scan, then copy the
+answer by a one and a product. The scan preserves its source.
+A sum first runs its left child, then its right child one
+position higher and finally adds. Negation appends the
+literal and product at the current frame. The empty sum
+emits zero. Induction on the accumulator list and then the
+number of roles gives exactly the Section 551 writer state
+after one global stop. The extra meter is additive, with
+one scan per leaf and none for the other operations.
+
+Since $D+t+1\le J$, we have $1\le t\le J$ and $ft\le L$.
+Monotonicity bounds all additional reads and displacements by
+\[
+ T=L\big(R(B,J,a_*,w_*)+w_*\big).
+\]
+The factor for origins uses $f\le ft$. This estimate carries
+no further factorial multiplying $L$.
+\endgroup
+
+\page{Retiring the local image before playback}
+\begingroup\normalsize
+\head{Storage.}
+The signed source and the playback frames have separate
+spans. Place the local image at the start of the future
+frame span. By Section 555, $S\le J$ and $2J\le L$ for
+$p\ge3$. Hence $2S+J\le S+L$ and $a_*\le w_*$. With
+$b\ge1$ residue bits,
+\[
+ (J+1)(3+3a_*)\le (L+1)(2+3w_*+2b).
+\]
+This reserves even the unused suffix of the local writer.
+All its reads finish before the first playback write.
+The local image therefore requires no increase in the
+eight lengths. There is no need to clear the frame span
+between these uses. Staging replaces every record which
+the sweeps may inspect.
+
+\head{Delivery for a supplied ordered host.}
+Assume a nonempty loopless host with the stated rank
+bound, $p\ge3$, bounded packed signed weights, the screened
+primes, and sufficient source, file, frame, reconstruction
+and output space. Denote the ordinary capacity writer price
+by $W(n,p,L)=\code{StoredSink.price}(n,p,L)$.
+The new supplier's allowance per prime is
+\[
+ \begin{aligned}
+ &W(n,p,L)+W(2n,p,J)+5J(2\beta(J)+7)+6J\\
+ &\hspace{20mm}{}+T+p(2\beta(L)^2+\beta(L)).
+ \end{aligned}
+\]
+The two writers charge separate streams. Sections 555 and
+563 cover wiring and normalization once. Sections 564 and
+566 give the remaining two terms. The returned last scratch
+index is $s_p-1$. The source has the same contents and end
+as the ordinary writer. Its numbered sweeps thus give the
+same residues at every point. Applying the signed recovery
+bound with this supplier gives \code{StoredTransit.signed}.
+This argument starts from an ordered host. It omits the
+work of generating that host's compiler data and the rest
+of the controller. It is separate from the file reader in
+Section 561.
+\endgroup
+
+\page{Moving words between physical spans}
+\begingroup\normalsize
+\head{Absolute addresses.}
+Use the plan of Section 550 at an arbitrary base, with the
+eight lengths of Section 529. Write $A=\beta(C)$ for the
+address width at slab capacity $C$. Number the spans from
+zero and put
+\[
+ D_i(z)=(i+1)(\beta(8)+2)+(z+1)(2A+1).
+\]
+For a block of $m$ words of width $z$ in span $i$ require
+$mz$ at most the span length. The local seek for $j<m$
+gives offset $jz$. Because $(j+1)z\le mz$, this request
+is legal, including at width zero. The absolute port pays
+$D_i(z)$ on top of the computation of the local offset.
+
+\head{A direct copy.}
+Read the saved local program from span six and start the
+caller cursor at any position $j$ with $j+t-1\le L+1$ in
+span four. Read a record, apply Section 565 and write it
+unless it is the stop. Advance both cursors on a write.
+After $i$ writes the two positions are $i$ and $j+i$.
+The only changed view is span four, and its contents are
+exactly the result of draining the first $i$ renamed gates
+into the previous state. A read uses the original local
+image because the spans are disjoint. A write edits just
+the field at $j+i$. At $i=t-1$ the terminal read gives
+the final state with no extra caller record. The absolute
+execution preserves the exterior of the whole plan and costs
+\[
+ tD_6(3+3a)+(t-1)D_4(3+3w).
+\]
+This is the target of \code{StoredTransit.pipe\_spec}.
+For $f$ copies the first term totals at most
+$L D_6(3+3a_*)$. The outgoing writes are among the source
+writes counted on the next page. Count them only once.
+The local writer itself needs another $t$ writes into span
+six if placed through this port.
+\endgroup
+
+\page{Absolute playback and weighted queries}
+\begingroup\normalsize
+\head{Opening charge.}
+Let the signed caller have $m$ source records including its
+stop and $N$ numbered registers, $w=c(N)$. Set
+\[
+ X=D_4(3+3w),\qquad Y=D_5(b),\qquad
+ Z=D_6(2+3w+2b).
+\]
+The additional absolute transfer price is at most
+\[
+ m(2X+Z)+2NY+m(2Z+3Y)+(m+1)(Z+6Y).
+\]
+Each source record is written and read once, then staged
+once. Both seeds write the entire register file. The
+forward loop reads a record, reads at most two operands,
+saves a frame and replaces a destination. Fetch the old
+values before writing, even for a repeated address. Stop
+returns the actual position. Reset the registers, keeping
+the frames. Each reverse step reads a frame, reads and
+clears the destination adjoint and adds at most two
+contributions by separate reads and writes. In particular,
+a repeated operand receives both contributions. The reverse
+allowance includes one extra iteration.
+
+\head{Simulation.}
+Use Section 550 after each command. The same words select
+the same branches in the local and absolute executions.
+Induction first on the two fuel bounds and then composition
+with the two seeds and staging give the same final adjoints.
+For a uniform bound take $m=L+1$, $N=S+L$, $w=c(S+L)$
+throughout the display. Each weighted point uses one further
+$Y$ and leaves the slab unchanged. Weight access and
+multiplication are charged separately.
+
+For the metered compiler take the directory and work views
+from spans zero through three. Its validity and the collision
+stream identity supply the input to this simulation, with
+the empty-host bypass when needed. The target
+\code{StoredTranslate.selected\_spec} gives the signed pin
+residue at every site. The compiler still operates on local
+views. This result starts the absolute execution with issued
+code and ends before outer reconstruction.
+\endgroup
+
+\page{Testing acquisition and mixture generation}
+\begingroup\normalsize
+\head{Reader.}
+In \code{check\_cut\_bank\_acquire.py} enumerate all files
+through lengths three and thirteen at $n=0,1$ respectively
+for $p=3,M=1$. On two vertices exhaust the two-record
+tails at fixed weights and all possible words for one
+weight for $1\le M\le16$. On seven larger files flip each
+bit separately, truncate by up to one pair and try each
+bank one bit short. Compare with parsing by integer slices.
+Of 19,122 trials, 2,002 pass. The failures split into
+12,322 framing, 3,464 weight, 1,146 pair, 80 order length,
+94 permutation and 14 capacity failures. The accepted
+charges through the handoff to the order check sum to
+79,332,795. Three 153-bit files feed a separate pair
+program of length 232. All 75 derivatives and pins agree
+with enumeration, with totals $-4,4,0$.
+
+\head{Digits.}
+In \code{check\_cut\_bank\_coeff.py} try every raw digit
+at two widths for each odd modulus from three through 127
+and four larger moduli through $2^{61}-1$. The 5,896
+normalizations agree with integer reduction using the
+inverse of sixteen on output. Read the complete fixed
+tables at ten primes and two widths for each, checking
+46,080 entries with 10,678,272 adder columns.
+
+\head{Grids.}
+For the eight programs of Section 558 replace the grid
+producer with the digit generator. All 943,478 instructions
+agree with the formula reference. The 124 grid tables
+account for 896,896 gates. On the doubled example alone,
+120 grid tables issue 2,471,692 gates. The three families
+each supply 58,368 digits, reading 583,680 bits in total.
+At $b=2$ the charge is
+$58{,}368(12+8+24)3=7{,}704{,}576$ columns for one
+image. The comparison still uses the Python join order
+of Section 558.
+\endgroup
+
+\page{A packed replay on the doubled host}
+\begingroup\normalsize
+\head{Bounds.}
+In \code{check\_cut\_bank\_transit.py} first compare 72
+scans, including 36 empty bodies, eight zero-width cases
+and 4,028 moved gates. Then use the five-vertex host of
+Section 558 at $p=q=3$. The independent program gives
+$t=2{,}487{,}982$ and $D=2{,}488{,}030$.
+The Section 564 counts here are
+\[
+ \begin{array}{lr}
+ \text{signed instructions}&29{,}856{,}343\\
+ \text{signed scratch slots}&29{,}856{,}524\\
+ \text{difference}&181 .
+ \end{array}
+\]
+The length used in Section 558 suffices for its length
+comparison. To bound both quantities take the larger
+number for $L$. This gives $J=4{,}976{,}087$. The local
+capacity of 358,278,336 bits fits in the 2,418,378,525
+bits reserved for staging.
+
+\head{Transfer.}
+Write 69-bit local records and emit 78-bit caller records
+without byte alignment. Test preservation of the unused
+bits. Propagate carries simultaneously in the three widened
+fields and check that none crosses a field boundary.
+Every moved record agrees with direct renaming of the
+generator labels. Six scans read 14,927,892 records,
+including six local stops. The additional charge of
+84,551,580,438 fits $T=177{,}138{,}756{,}892$.
+
+\head{Retirement.}
+The 29,856,344 caller records include a single stop.
+Stage 81-bit records over the same bytes as the local
+program, then decode for the host evaluator. On the first,
+a fresh random and a zero-row input, enumeration gives
+totals $-10,388,0$. Playback agrees modulo three on these
+totals and all 75 derivatives and weighted pins. This test
+uses separate host storage for the generator, comparison
+and final evaluator. The next two tests exercise the
+absolute playback ports on smaller programs.
+\endgroup
+
+\page{Checking the absolute playback ports}
+\begingroup\normalsize
+\head{Aliasing.}
+In \code{check\_cut\_bank\_translate.py} use one to three
+registers. Take empty programs and every one-gate program
+on the three literals and both binary operations, trying
+each possible output. Include random short sequences on
+three registers. Compare the forward answer and every
+reverse derivative with a forward tangent calculation.
+The 276 executions include six with no address bits. They
+make 8,096 transfers for 770 queries. Check the frame bits
+before the reverse loop and the dirty suffixes afterwards.
+
+\head{A full file.}
+Use $n=5,p=3$ and the successor lists
+\[
+ [2,3,4,2],\quad [],\quad [1,1],\quad [1],\quad [1].
+\]
+Use descending order. Both the original and doubled
+orders have maximum rational sibling rank one. The test
+callee uses explicit pair enumeration and a private file
+of 64 registers, with destructive writes. The scratch
+recurrence gives $152,154,310,932$. Thus both seeds write
+all 957 registers, including ones the caller never reads.
+Take $L=3{,}007$ from this particular caller. With
+$b=10$ the eight reserved lengths in order are
+\[
+ (131273,1200,100,28,117312,30320,174464,4525).
+\]
+Install at offset eleven with thirteen bits left at the end.
+
+\head{Recovery.}
+Over 18 odd primes issue 54,126 gates. Check the output
+and 450 derivatives and weighted residues by enumeration.
+Update the biased reconstruction for every pin in span
+seven. The modulus product exceeds twice the radius
+$10^5$. Subtracting the bias gives all 25 signed pins.
+The total from enumeration is $-4$. Including the output
+probe, point reads and reconstruction transfers, the
+704,797 accesses move 18,791,449 bits for 786,386,898
+units. The installation costs 27,554,045 separately.
+The modular arithmetic in this check uses host integers.
+\endgroup
+
+\page{Joining the reader, cache and sweeps}
+\begingroup\normalsize
+\head{One slab.}
+In \code{check\_cut\_bank\_pipeline.py} take the same lists
+but interleave order $4,1,0,3,2$ with the eight occurrences.
+The order now gives maximum rank two in both graphs.
+The 75 weight bits precede 78 pair bits. Infer $e=8$,
+read the linked cells into the packet, then install over
+the same slab from base zero. Spans two and three now have
+160 and 72 bits. Capacity is 459,339 including thirteen
+exterior bits. The input handoff costs 46,802 and installation
+27,560,285. The acquired order determines the extra vertex
+used by the pair compiler.
+
+\head{From records to pins.}
+At each prime place 392 local words in the first 8,232 bits
+of span six. This test uses a temporary interval
+$[8250,21153)$ there to pass a whole moved body to the
+writer. Reuse it at each call. Compare the resulting words
+of span four with independent recursive placement.
+Staging overwrites both temporary regions. Across 108 calls,
+42,336 cache reads give 42,228 moved gates. All 54,144
+caller words including stops agree. The 450 derivatives
+and weighted residues agree with enumeration, and all
+25 pins reconstruct exactly. Cache, buffer and playback
+including reconstruction access cost respectively
+44,452,800, 115,535,808 and 786,386,898 units. These are
+absolute transfers. The local read model counts some of
+the same work. Rereading the weights costs another 22,950.
+
+\head{Limits.}
+The example supplies capacities in advance. Packets,
+compiler data, collision workspace and comparison storage
+remain external. The ordered-host supplier, the absolute
+copy and the selected playback have separate simulations.
+A full bit bound still needs a single implementation with
+sizing and allocation, all live compiler structures, list
+and index operations, remaining coefficient and operand
+sources, and control and traffic through reconstruction.
+The new Lean sources are unverified. Unrestricted bit time
+remains open.
+\endgroup
+
 \end{document}
