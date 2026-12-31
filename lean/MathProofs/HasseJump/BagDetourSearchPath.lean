@@ -106,6 +106,7 @@ private theorem fetch_map (f : Fin n → Option (List (Fin n))) (v : Fin n) :
     rw [List.length_map,List.length_finRange]
     exact v.isLt
   rw [fetch,List.getD_eq_getElem _ _ hv,List.getElem_map,List.getElem_finRange]
+  rfl
 
 theorem seen (r : Route G t v l) (free : Clear X l) (size : l.length ≤ k) :
     fetch (layers G t X k) v ≠ none := by
