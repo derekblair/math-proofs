@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 92 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 93 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 92 · PARTIAL.** [Section 15](#tranche-92) of the [209-page paper](paper.pdf#page=201) counts separators before listing them. The sharper bound for both optima now includes graphs with long induced cycles under a local load bound on a cycle basis with a bounded number of exceptions. The unrestricted sharper bound remains open. The [seven Lean drafts](../../lean/docs/hasse-jump.md#tranche-92) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-92-checks).
+**Tranche 93 · PARTIAL.** [Section 16](#tranche-93) of the [217-page paper](paper.pdf#page=208) gives the sharper bound for both optima when large blocks have small interfaces. This includes the parallel arms that obstructed earlier enumeration methods. The unrestricted sharper bound remains open. The [eight Lean drafts](../../lean/docs/hasse-jump.md#tranche-93) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-93-checks).
+
+**Historical checkpoint, tranche 92 · PARTIAL.** [Section 15](#tranche-92) of the [209-page paper](paper.pdf#page=201) counts separators before listing them. The sharper bound for both optima now includes graphs with long induced cycles under a local load bound on a cycle basis with a bounded number of exceptions. The unrestricted sharper bound remains open. The [seven Lean drafts](../../lean/docs/hasse-jump.md#tranche-92) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-92-checks).
 
 **Historical checkpoint, tranche 91 · PARTIAL.** The then 202-page paper gave the [sharper time bound for both minima](#tranche-91) when induced cycle lengths are polynomial in the width after the stated reductions. The unrestricted bound remains open. The [29 new Lean drafts](../../lean/docs/hasse-jump.md#tranche-91) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-91-checks).
 
@@ -39,7 +41,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-92) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-93) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -76,8 +78,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 92) | `addc529627956eb9b0645fefbcdcc30c375a020b576e2464bd18120d7080d45c` |
-| [paper.pdf](paper.pdf) (tranche 92) | `4ff1dd0c2a8997b20e3446c776f354c2294092206a05e362a6b57b8bf7855aa2` |
+| [paper.tex](paper.tex) (tranche 93) | `260f88af8b5db00bffb5f8ff5ec5cd4e36327b1a6e450695ca65234e2280c1c0` |
+| [paper.pdf](paper.pdf) (tranche 93) | `c848aa5027833120e66facb8ce88b273bfceeffbb533d0244b7acf8641cd2c29` |
 
 ## Citation
 
@@ -86,7 +88,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 30 December 2026, tranche 92, math-proofs PR \#196},
+  note = {Preprint, 30 December 2026, tranche 93, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -786,3 +788,21 @@ The algorithm needs neither the basis nor $e$. One successful guide supplies an 
 **Where the difference matters.** The sharper bound holds at fixed Euler genus when the maximum degree and all but a bounded number of face lengths are polynomial in $w+2$. An elongated toroidal grid needs a long winding cycle in every basis, yet one exception suffices. The independent [contact packing test](paper.pdf#page=203) also handles chains of enlarged cycles where no fixed number of exceptions suffices. [Lemma 15.5](paper.pdf#page=205) gives a polynomial search for cycles of controlled load if an explicit cutoff is wanted. The [parallel arms](paper.pdf#page=207) still force too many small separators for unrestricted explicit enumeration.
 
 **Verification.** The [module map](../../lean/docs/hasse-jump.md#tranche-92) distinguishes the rank, search and recovery drafts from the written construction of the trace identities, the guide count, basis exchanges and time bounds. The [eight replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-92-replays) include independent exhaustive comparisons. See the [verification record](../../VERIFY-196.md#tranche-92-checks).
+
+## Tranche 93
+
+**The layout bound.** Partition the vertices of the cover graph into blocks of size at most $p$ at the leaves of a binary tree. Each tree edge cuts the graph in two. Require that at most $t$ vertices, chosen on either side, meet all edges across that cut. The covering set may change from cut to cut. Edges inside blocks are unrestricted. For $K=k+1$, [Theorem 16.1](paper.pdf#page=208) decides width at most $k$ and produces a decomposition on success in time
+
+$$
+2^{O(K(t+1)^2+\min\{p,K\log(p+2)\})}(n+1)^{O(1)}.
+$$
+
+For a minimum-width tape of $2n+1$ records and a minimum-jump list, set $k=w$ and add $O((w+1)\log(w+2))$ to the exponent. This includes unsuccessful budgets. It gives the sharper simultaneous bound for $t=O(\sqrt{\log(w+2)})$ and $p=(w+2)^{O(1)}$. The exponent outside the polynomial factor is subquadratic in $w$ whenever $t=o(\sqrt w)$ and $\log(p+2)=o(w)$. The order matrix suffices. The algorithm tries the parameter choices in parallel and needs no layout.
+
+**Two ways to use a block.** [Section 16.1](paper.pdf#page=208) selects just the prefix separators belonging to a hereditary family containing the bags of one optimal decomposition. Test the family on the original graph. One can choose an optimal decomposition with well-linked bags. Any such bag of size greater than $3t$ has at most $t$ vertices outside one block. This permits counting the selected separators directly with an extra counter in the table of §15.
+
+For the time bound above, [§16.2](paper.pdf#page=210) constructs a guide with ordinary bags of size at most $5t+1$ and at most $p$ private vertices per additional leaf. [Section 16.3](paper.pdf#page=211) tests a proposed profile at such a leaf. One test guesses which private vertices occur on the retained tree and completes the attachment sets of hidden components to cliques. The other infers directions for missing vertices from their components after deleting one proposed bag. It allows several possible attachment sites when a component has no boundary vertex. The two tests give the two terms inside the minimum.
+
+**Limits.** Both earlier parallel-arm families fit the sharper regime. [Lemma 16.6](paper.pdf#page=215) shows why filtering for well-linked separators alone is insufficient. With a biclique at each end there can be too many such cuts even in the sharper regime. On unrestricted height-two examples their number can reach $2^{\Omega(k^2)}$ for $n=2^{O(k)}$. This concerns explicit enumeration. The unrestricted sharper time bound remains open.
+
+**Verification.** The [proof map](../../lean/docs/hasse-jump.md#tranche-93) gives the hypotheses of the drafts. The construction of the linked decomposition, the efficient guide, the full leaf tests and the time analysis remain written arguments. See the [seven replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-93-replays) and the [verification record](../../VERIFY-196.md#tranche-93-checks).

@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 92 · PARTIAL · Lean UNVERIFIED.** [Seven drafts](#tranche-92) connect binary tests on contacts and counted prefix lists to both optima. The [paper](../../preprints/hasse-jump-treewidth/README.md#tranche-92) derives the tests from a cycle basis with exceptions. The [static and finite checks](../../VERIFY-196.md#tranche-92-checks) leave the last complete Lean audit at tranche 87.
+**Tranche 93 · PARTIAL · Lean UNVERIFIED.** [Eight drafts](#tranche-93) address hereditary selection, binary layouts, weighted checks, recovery and local directions on a tree. The [written bound](../../preprints/hasse-jump-treewidth/README.md#tranche-93) uses two tests for large leaves. The [checks](../../VERIFY-196.md#tranche-93-checks) leave the last complete Lean audit at tranche 87.
+
+**Historical checkpoint, tranche 92 · PARTIAL · Lean UNVERIFIED.** [Seven drafts](#tranche-92) connect binary tests on contacts and counted prefix lists to both optima. The [paper](../../preprints/hasse-jump-treewidth/README.md#tranche-92) derives the tests from a cycle basis with exceptions. The [static and finite checks](../../VERIFY-196.md#tranche-92-checks) leave the last complete Lean audit at tranche 87.
 
 **Historical checkpoint, tranche 91 · PARTIAL · Lean UNVERIFIED.** The [29 drafts](#tranche-91) now include bag generation, coverage and width decisions without supplied bags. The [faster version](../../preprints/hasse-jump-treewidth/README.md#tranche-91) still requires the metric argument and full cost proof. See the [checks](../../VERIFY-196.md#tranche-91-checks). The last full kernel replay remains tranche 87.
 
@@ -2178,3 +2180,24 @@ The following modules use `HasseJump.Frontier.Detour.Patch` except for the recov
 | [BagPatchCensus](../MathProofs/HasseJump/BagPatchCensus.lean) | `two_sides` and `weight_bounds` give positive multiplicity. `Certified.enough` excludes omissions and `certified_iff` identifies the list with the wide family. `census_joint` transfers to recovery. |
 
 **Still on paper.** The fast guide recurrence and unranking do not occur in the definition of `reference`, which uses the older wide search. Neither the graph construction of `Trace` nor the balanced order, cycle exchanges or the full machine time bound has a Lean proof. The numerical tape table still has a cost proof relative to a supplied directory. See the [checks](../../VERIFY-196.md#tranche-92-checks).
+
+## Tranche 93
+
+**UNVERIFIED.** The [audit source](../HasseJumpAudit.lean) adds 46 pairs of `#check` and `#print axioms` requests, including 30 theorems, two further examples and one IO block. No new request has run. See [§16](../../preprints/hasse-jump-treewidth/paper.pdf#page=208) for the written results and [the checks](../../VERIFY-196.md#tranche-93-checks) for the memory limit and replay evidence.
+
+**What the recovery statements assume.** In `HasseJump.Frontier.Exact.Corridor`, `Compatible` asks for the existence of a decomposition whose bags pass the predicate. The algorithm receives no such tree. For `selected_iff`, feasibility must imply compatibility at that budget. For `selected_joint`, compatibility and coverage of the prefix lists are needed only at the optimum. Soundness excludes earlier false positives. The joint statements require a complete order without repetitions and a correct independent reviewer. They give all three review bits and a tape length of $2n+1$.
+
+Most modules use `HasseJump.Frontier.Detour.Select`. The decision and recovery modules use `Corridor`, and the directions module uses `HasseJump.Frontier.Profile.Arrow`.
+
+| Module | Scope of the draft |
+|---|---|
+| [BagSelectPrefix](../MathProofs/HasseJump/BagSelectPrefix.lean) | `Supplies` requires only small minimal separators in one hereditary family. `selected_rows` carries the predicate through insertion and the two-separator rule. `selected_bank` includes the subsets of each qualifying candidate. |
+| [BagSelectBags](../MathProofs/HasseJump/BagSelectBags.lean) | `within_bag` uses subtree intersection in the original tree, treating the empty clique separately. `maximal_kept` preserves membership on expanding a clique in the stabilized relation to a maximal candidate. |
+| [BagSelectDecision](../MathProofs/HasseJump/BagSelectDecision.lean) | `selected_cover` rebuilds a covered decomposition. `selected_iff` and `selected_joint` pass to width decision and recovery. |
+| [BagSelectLayout](../MathProofs/HasseJump/BagSelectLayout.lean) | `Linked` is the weaker cut inequality used for descent. `linked_down` gives heredity. `Layout.near` puts all but $b$ members of a set of size greater than $3b$ in one leaf. The induction permits overlapping children whose union is the parent. |
+| [BagSelectLists](../MathProofs/HasseJump/BagSelectLists.lean) | `offers` allows surplus sets, even outside a prefix. For $m$ blocks of size at most $p$, `offers_card` gives $(n+1)^{3b}+m(p+1)^k(n+1)^b$. `Layout.supplies` gives coverage for every order. |
+| [BagSelectCensus](../MathProofs/HasseJump/BagSelectCensus.lean) | `counted_iff` tests equality to the filtered wide search by individual checks and equality of weighted sums. `Layout.counted` specializes to `nearBit`. |
+| [BagSelectRecovery](../MathProofs/HasseJump/BagSelectRecovery.lean) | `layout_length` bounds the directory. `layout_iff` and `layout_joint` use the explicit lists. `counted_joint` takes certified lists. All three correctness statements assume the requisite decomposition with linked bags. |
+| [BagProfileArrow](../MathProofs/HasseJump/BagProfileArrow.lean) | Given tree distance laws, `Local.fixed`, `closer`, `convex` and `uniform` control the nonempty set of fixed points of a direction map on a finite nonempty tree. `Local.meet` obtains a common fixed point when the maps never point across an edge in opposite directions. |
+
+**Remaining steps.** The parameter $b$ denotes $t$ in the paper. The argument minimizing the numbers of large bags to obtain linked bags remains on paper. The fast count uses disjoint blocks and counts outsiders at forget steps. The draft uses a filtered wide search as a reference. The direction laws cover local consistency only. Guide construction, the complete leaf procedures with witness recovery and the end-to-end time bound still lack Lean proofs.

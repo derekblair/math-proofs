@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 92 · PARTIAL.** [Eight new replays](#tranche-92-replays) exercise separator counts, recovery of both optima, multi-terminal search, cycle bases and the rank bound in [Section 15](../../../preprints/hasse-jump-treewidth/README.md#tranche-92). The [drafts](../../../lean/docs/hasse-jump.md#tranche-92) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-92-checks).
+**Tranche 93 · PARTIAL.** [Seven replays](#tranche-93-replays) test selected cuts, guide construction and two ways to process a large leaf in [Section 16](../../../preprints/hasse-jump-treewidth/README.md#tranche-93). The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-93) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-93-checks).
+
+**Historical checkpoint, tranche 92 · PARTIAL.** [Eight new replays](#tranche-92-replays) exercise separator counts, recovery of both optima, multi-terminal search, cycle bases and the rank bound in [Section 15](../../../preprints/hasse-jump-treewidth/README.md#tranche-92). The [drafts](../../../lean/docs/hasse-jump.md#tranche-92) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-92-checks).
 
 **Historical checkpoint, tranche 91 · PARTIAL.** The [eight replays](#tranche-91-replays) test short paths, exact width, jump recovery and limits on enumeration. The [written proof](../../../preprints/hasse-jump-treewidth/README.md#tranche-91) obtains the sharper simultaneous bound on a restricted class. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-91) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-91-checks).
 
@@ -1442,3 +1444,28 @@ done
 **Diagnostic cases.** The adaptive test checked 73,715 prefixes on orders, 212,784 triples, 7,221 rejected budgets and 67,062 records. In the small multi-terminal tests there were 14,730 surplus sets and 120 missed cuts. After filtering, the count detected every incomplete list. In 919 trials it certified completeness despite a failed packing hypothesis. Omitting the exterior on a three-rail prefix left three components where the full construction needed two. The exchange algorithm exceeded the optimum peak incidence in 258 small trials, consistent with its approximation guarantee.
 
 These comparisons test finite executions only. The [proof map](../../../lean/docs/hasse-jump.md#tranche-92) and [verification record](../../../VERIFY-196.md#tranche-92-checks) give the scope of the drafts and reproduction evidence.
+
+## Tranche 93 replays
+
+Run from this directory with Python assertions enabled.
+
+```bash
+set -e
+for test in select regions pockets bulk compass leafjoin crossing; do
+  python3 -B "jump_width_$test"_replay.py
+done
+```
+
+| Replay | Comparison | Coverage |
+|---|---|---|
+| [Hereditary selection](jump_width_select_replay.py) | Select by separations of the full graph, recover a tape and compare to elimination. On orders compare jumps and the tie tag with all extensions. | 1,100 labelled graphs through five vertices and 5,232 shuffled orders through six. The latter cover 73,715 prefixes with budgets, 7,221 rejected budgets and 67,062 tape records. |
+| [Restriction to regions](jump_width_regions_replay.py) | Extend the [count and unranking table](jump_width_census_replay.py) with an outsider count. Compare with explicit triples and test descent on independently found binary layouts. | 5,405 restricted queries, 14,284 triples and nine forced joins. On 2,608 layouts, 12,732 prefix queries and 44,670 linked sets tested. |
+| [Guide with large leaves](jump_width_pockets_replay.py) | Compare the mark and deletion procedure with exhaustive search for a bounded torso with small remaining components. | 16,284 comparisons. All 8,602 promised cases succeeded. Another 2,843 succeeded outside this sufficient condition and 4,839 failed. Four larger promised controls also passed. |
+| [Retained private vertices](jump_width_bulk_replay.py) | Guess which names meet the retained tree, complete the contact cliques and compare with sequential introduction and forgetting up to profile dominance. | 119 leaf trials and 11,932 proposed targets. Of 8,333 accepted targets, 2,287 required comparison beyond exact equality. |
+| [Directions](jump_width_compass_replay.py) | Infer directions from components and compare each target with the private subset test. Exercise repeated positions, neutral components, conflicting directions and attachment failure. | 87,227 targets on labelled graphs through four vertices and 4,211 on seeded cases through eight. There were 80,709 acceptances and 10,729 rejections. |
+| [Two leaves](jump_width_leafjoin_replay.py) | Generate leaf tables and test their final join against elimination for fixed splits of a graph. | 2,144 graphs and 8,480 budget decisions. In 132 failures the two leaves were individually feasible. |
+| [Crossing covers](jump_width_crossing_replay.py) | Compare guide construction directly with binary layouts. Check the two-biclique examples of [Lemma 16.6](../../../preprints/hasse-jump-treewidth/paper.pdf#page=215). | 2,863 layouts, including 81 outside the torso condition. Four graphs of widths 12, 14, 18 and 24 through 1,260 vertices, 672 prescribed cuts and 18,480 pairs of terminal subsets on the two smaller examples. |
+
+**Where the restrictions matter.** On the small orders, the hereditary filter skipped no genuine cuts. For $K_{2,r}$ with $4\le r\le7$ at two budgets it skipped two cuts and omitted four candidates while retaining valid tapes. In ten parallel paths of eight edges the final count at budget ten fell from 564,951,128 ordered triples to 630. This measures the two weighted counts at that budget, without listing the larger family.
+
+**Scope.** For more than four vertices the direction test samples at most twelve initial shapes per trial. The six-vertex join tests prescribe a boundary root at the final join. They do not test arbitrary compositions of guides. The [proof map](../../../lean/docs/hasse-jump.md#tranche-93) and [verification record](../../../VERIFY-196.md#tranche-93-checks) distinguish these comparisons from kernel verification.
