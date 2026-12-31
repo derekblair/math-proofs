@@ -39,9 +39,9 @@ theorem walk_entry (I : Input) (f : PairedWatch A) (a : A) :
     (Replay.pulse pairedCode f)^[r.1.1] (a, some (cfg (some pairedSite.beginAt) s)) =
       (r.1.2, some (cfg none t)) := by
   obtain ⟨n, le, front, tail⟩ := first_suffix I
-  obtain ⟨ticks, stop, stacks, steps⟩ := Replay.metered_steps tail f a
+  obtain ⟨ticks, halted, stackFile, steps⟩ := Replay.metered_steps tail f a
   change (walkEntry I f a).1.1 = pairedTicks I - n at ticks
-  refine ⟨⟨n, front, by rw [ticks, Nat.sub_add_cancel le]⟩, stop, stacks, ?_⟩
+  refine ⟨⟨n, front, by rw [ticks, Nat.sub_add_cancel le]⟩, halted, stackFile, ?_⟩
   rw [ticks]
   exact steps
 
@@ -51,10 +51,10 @@ theorem walk_antichain (I : Input) (h : (Exec.core I).length = 0)
     r.1.1 = entryToHalt I.n ∧ r.2.1 = none ∧
       Replay.store r.2.2 = slots [] [] [] (encodeCount I.n.factorial) := by
   have tr := literal_entry_trace I h
-  have cut : firstCut I = ⟨0,0,0⟩ := by rw [firstCut, zero_indices I h] <;> rfl
+  have cut : firstCut I = ⟨0,0,0⟩ := by rw [firstCut, zero_indices I h]; rfl
   rw [← callCells_eq I ⟨0,0,0⟩, ← cut] at tr
-  obtain ⟨ticks, stop, stacks, _⟩ := Replay.metered_steps tr f a
-  exact ⟨ticks, stop, stacks⟩
+  obtain ⟨ticks, halted, stackFile, _⟩ := Replay.metered_steps tr f a
+  exact ⟨ticks, halted, stackFile⟩
 
 /-- This is a statement about the unbounded loop. The proof reduces
 only the scalar time, never the loop on the left. -/

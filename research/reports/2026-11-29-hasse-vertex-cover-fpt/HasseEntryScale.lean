@@ -75,7 +75,14 @@ theorem entry_scale_trace (site : Site P pairedInterpolation) (I : Input)
       (wire.embed (before I d)
         (scaled (context I d.index) (limit I) (bit I d.index) (Reader.scale 0)))
       (entryFrontTicks I.n) := by
-  exact entry_width_trace site I h d _ 0 (fun _ => ⟨_, .refl⟩)
+  have w := entry_width_trace site I h d
+    (scaled (context I d.index) (limit I) (bit I d.index) (Reader.scale 0)) 0 (fun _ => ⟨_, .refl⟩)
+  obtain ⟨l, tr⟩ := w
+  have tr' : Trace P (some site.beginAt) (before I d) (some l)
+      (wire.embed (before I d) (scaled (context I d.index) (limit I) (bit I d.index) (Reader.scale 0)))
+      (entryFrontTicks I.n + 0) := tr
+  rw [Nat.add_zero] at tr'
+  exact ⟨l, tr'⟩
 
 /-- A stack contains the largest candidate's bit first. -/
 def maskPoints : List Bool → List ℕ
@@ -116,6 +123,6 @@ theorem entry_scale (site : Site P pairedInterpolation) (I : Input)
     unfold bit limit
     simpa only [vertex_card] using kept
   · change unary (limit I) = _
-    rw [limit, h] <;> rfl
+    rw [limit, h]; rfl
 
 end HasseCounting.Stack.SampleSweep.Segment

@@ -9,6 +9,7 @@ namespace HasseCounting.Stack.Minor.Residue
 open Grid Odometer
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 5000
+set_option exponentiation.threshold 400
 
 def base : ℕ := 2^328
 
@@ -120,6 +121,6 @@ theorem recover_codes {t : ℕ} (ht : t ≤ 60555271) (w : List ℕ) :
     (codes w).map (recover t) = roundValues (pt (acceptZ 2) powerZ t) 10 6 w := by
   have eq : codes w = roundValues (table base) 10 6 w := by
     simp only [codes, evaluate_eq, roundValues]
-  rw [eq, read_table, read_exact ht] <;> rfl
+  rw [eq, read_table, read_exact ht]; rfl
 
 end HasseCounting.Stack.Minor.Residue

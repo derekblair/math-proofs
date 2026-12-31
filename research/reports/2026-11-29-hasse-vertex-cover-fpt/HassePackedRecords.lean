@@ -31,13 +31,13 @@ theorem packed_table (I : Input) (h : (Exec.core I).length = 0) (j W : ℕ)
         Int.mul_ediv_cancel _ nz]
     have tail := ih (fun x hx => ok x (List.mem_cons_of_mem _ hx))
     rw [packedTable, Packed.expand_append, Packed.expand_append, Packed.expand_word,
-      Packed.expand_word, Int.toNat_of_nonneg pos, eq, tail] <;> rfl
+      Packed.expand_word, Int.toNat_of_nonneg pos, eq, tail]; rfl
 
 def allPoints (n : ℕ) := (List.range (n+49)).map (· + 1)
 
 theorem all_points (I : Input) (h : (Exec.core I).length = 0) :
     allPoints I.n = Reader.retained I := by
-  rw [← Reader.tableNodes_eq, h, Reader.zero_nodes] <;> rfl
+  rw [← Reader.tableNodes_eq, h, Reader.zero_nodes]; rfl
 
 /-- Include the parked subtotal, tuple, census and the entire caller.
 The table is in increasing order, the sign bits included. -/
@@ -64,9 +64,9 @@ theorem packed_records (I : Input) (h : (Exec.core I).length = 0) :
   cases x with
   | work y =>
     cases y with
-    | reg z =>
-      cases z <;> simp only [Packed.expand_block, Packed.expand_word, Packed.expand_plain,
-        tab] <;> rfl
+    | reg r =>
+      cases r <;> simp only [Packed.unpack, Packed.expand_block, Packed.expand_word,
+        Packed.expand_plain, tab] <;> rfl
     | _ => exact Packed.expand_plain _
   | _ => exact Packed.expand_plain _
 
