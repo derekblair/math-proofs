@@ -8042,6 +8042,108 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredEdge.capacity
 #print axioms DyadicRank.StoredEdge.run_spec
 #print axioms DyadicRank.StoredEdge.run_short
+#print axioms DyadicRank.StoredAcquire.Fits.count
+#print axioms DyadicRank.StoredAcquire.frame_short
+#print axioms DyadicRank.StoredAcquire.frame_spec
+#print axioms DyadicRank.StoredAcquire.frame_ok
+#print axioms DyadicRank.StoredAcquire.good_spec
+#print axioms DyadicRank.StoredAcquire.good_field
+#print axioms DyadicRank.StoredAcquire.good_sound
+#print axioms DyadicRank.StoredAcquire.validate_spec
+#print axioms DyadicRank.StoredAcquire.weights_ok
+#print axioms DyadicRank.StoredAcquire.weights_sound
+#print axioms DyadicRank.StoredAcquire.stop_succ
+#print axioms DyadicRank.StoredAcquire.grows
+#print axioms DyadicRank.StoredAcquire.gate_spec
+#print axioms DyadicRank.StoredAcquire.gate_ok
+#print axioms DyadicRank.StoredAcquire.finish_spec
+#print axioms DyadicRank.StoredAcquire.scan_spec
+#print axioms DyadicRank.StoredAcquire.exact_stop
+#print axioms DyadicRank.StoredAcquire.acquire_spec
+#print axioms DyadicRank.StoredAcquire.fits_eq
+#print axioms DyadicRank.StoredAcquire.fits_sound
+#print axioms DyadicRank.StoredAcquire.dispatch_spec
+#print axioms DyadicRank.StoredAcquire.run_spec
+#print axioms DyadicRank.StoredCoeff.odd_spec
+#print axioms DyadicRank.StoredCoeff.halve_spec
+#print axioms DyadicRank.StoredCoeff.scaled_spec
+#print axioms DyadicRank.StoredCoeff.lhs_spec
+#print axioms DyadicRank.StoredCoeff.rhs_spec
+#print axioms DyadicRank.StoredCoeff.out_spec
+#print axioms DyadicRank.StoredCoeff.digits_spec
+#print axioms DyadicRank.StoredCoeff.terms_spec
+#print axioms DyadicRank.StoredCoeff.row_spec
+#print axioms DyadicRank.StoredCoeff.before_spec
+#print axioms DyadicRank.StoredCoeff.after_spec
+#print axioms DyadicRank.StoredCoeff.gates_append
+#print axioms DyadicRank.StoredCoeff.gates_tokens
+#print axioms DyadicRank.StoredCoeff.gates_stream
+#print axioms DyadicRank.StoredCoeff.rows_spec
+#print axioms DyadicRank.StoredCoeff.supply_spec
+#print axioms DyadicRank.StoredCoeff.field_eq
+#print axioms DyadicRank.StoredCoeff.repeat_le
+#print axioms DyadicRank.StoredCoeff.selected_spec
+#print axioms DyadicRank.StoredTransit.dest_val
+#print axioms DyadicRank.StoredTransit.offset_eq
+#print axioms DyadicRank.StoredTransit.stop
+#print axioms DyadicRank.StoredTransit.convert_eq
+#print axioms DyadicRank.StoredTransit.put_eq
+#print axioms DyadicRank.StoredTransit.scan_eq
+#print axioms DyadicRank.StoredTransit.replay_eq
+#print axioms DyadicRank.StoredTransit.fill_append
+#print axioms DyadicRank.StoredTransit.close_eq
+#print axioms DyadicRank.StoredTransit.same
+#print axioms DyadicRank.StoredTransit.acc_slots
+#print axioms DyadicRank.StoredTransit.build_slots
+#print axioms DyadicRank.StoredTransit.scratch
+#print axioms DyadicRank.StoredTransit.measure_eq
+#print axioms DyadicRank.StoredTransit.half
+#print axioms DyadicRank.StoredTransit.reuse
+#print axioms DyadicRank.StoredTransit.size_eq
+#print axioms DyadicRank.StoredTransit.fee_le
+#print axioms DyadicRank.StoredTransit.wiring_le
+#print axioms DyadicRank.StoredTransit.good
+#print axioms DyadicRank.StoredTransit.signed
+#print axioms DyadicRank.StoredTranslate.chain_run
+#print axioms DyadicRank.StoredTranslate.Block.offset_eq
+#print axioms DyadicRank.StoredTranslate.Block.within
+#print axioms DyadicRank.StoredTranslate.Block.get_run
+#print axioms DyadicRank.StoredTranslate.Block.put_run
+#print axioms DyadicRank.StoredTranslate.write_run
+#print axioms DyadicRank.StoredTranslate.writer_run
+#print axioms DyadicRank.StoredTranslate.frame_edit
+#print axioms DyadicRank.StoredTranslate.scan_run
+#print axioms DyadicRank.StoredTranslate.stage_run
+#print axioms DyadicRank.StoredTranslate.load_run
+#print axioms DyadicRank.StoredTranslate.load_spec
+#print axioms DyadicRank.StoredTranslate.seed_run
+#print axioms DyadicRank.StoredTranslate.init_run
+#print axioms DyadicRank.StoredTranslate.reset_run
+#print axioms DyadicRank.StoredTranslate.point_run
+#print axioms DyadicRank.StoredTranslate.point_spec
+#print axioms DyadicRank.StoredTranslate.Runs.done
+#print axioms DyadicRank.StoredTranslate.Runs.thenDo
+#print axioms DyadicRank.StoredTranslate.Runs.more
+#print axioms DyadicRank.StoredTranslate.Machine.reg_at
+#print axioms DyadicRank.StoredTranslate.Machine.tape_at
+#print axioms DyadicRank.StoredTranslate.Machine.update_tape
+#print axioms DyadicRank.StoredTranslate.Machine.read_run
+#print axioms DyadicRank.StoredTranslate.Machine.put_run
+#print axioms DyadicRank.StoredTranslate.Machine.peek_run
+#print axioms DyadicRank.StoredTranslate.Machine.save_run
+#print axioms DyadicRank.StoredTranslate.Machine.issue_run
+#print axioms DyadicRank.StoredTranslate.Machine.fetch_run
+#print axioms DyadicRank.StoredTranslate.Machine.frame_run
+#print axioms DyadicRank.StoredTranslate.Machine.rise_run
+#print axioms DyadicRank.StoredTranslate.Machine.inc_run
+#print axioms DyadicRank.StoredTranslate.Machine.propagate_run
+#print axioms DyadicRank.StoredTranslate.Machine.pop_run
+#print axioms DyadicRank.StoredTranslate.Machine.lower_run
+#print axioms DyadicRank.StoredTranslate.play_run
+#print axioms DyadicRank.StoredTranslate.allowance_le
+#print axioms DyadicRank.StoredTranslate.run_local
+#print axioms DyadicRank.StoredTranslate.run_spec
+#print axioms DyadicRank.StoredTranslate.pins_spec
 
 open Lean
 
@@ -8064,7 +8166,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2053 && checked > 0 do
+  unless modules == 2097 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

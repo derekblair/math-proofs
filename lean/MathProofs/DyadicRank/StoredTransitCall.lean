@@ -28,7 +28,7 @@ theorem fill_append (g : Aux b → Formula I) (xs : List (Aux b)) (ys : Code (Fi
   induction xs with
   | nil => rfl
   | cons i xs ih =>
-    rw [fill,fill,StoredSynth.emitTo_eq,StoredSynth.emitTo_eq,ih,List.append_assoc]
+    simp only [fill,StoredSynth.emitTo_eq,ih,List.append_assoc]
 
 set_option maxHeartbeats 1200000 in
 def call (z : Cache P) (h : ℕ) (g : Site m p → Formula (Site n p)) :
@@ -49,7 +49,7 @@ def call (z : Cache P) (h : ℕ) (g : Site m p → Formula (Site n p)) :
       change Frame k d at a
       change (_,_) = (drain A (move (route a)
         (fill d (initRow P.k g) xs (move e P.code ++ copyOut i j))) s,_)
-      rw [start.sound,replay_eq,tail.sound,fill_append (initRow P.k g) xs
+      rewrite [start.sound,replay_eq,tail.sound,fill_append (initRow P.k g) xs
         (move e P.code ++ copyOut i j),StoredOffset.split,
         StoredOffset.split,drain_append,drain_append,Driver.move_comp,Nat.one_mul]
       rfl }

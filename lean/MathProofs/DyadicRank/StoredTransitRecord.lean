@@ -36,8 +36,13 @@ theorem convert_eq (n : ℕ) (a : Frame k (space m p u h)) (i : Reg m p u)
       some (encode (dest n a i) (moveGate (dest n a) g),ports g) := by
   cases g with
   | const z =>
-    by_cases hz : z = 0 <;> by_cases hu : z = 1 <;>
-      simp only [encode,convert,fields,split_concat,offset_eq,moveGate,ports,literal,hz,hu] <;> rfl
+    have hl : (literal z).val < 3 := by
+      unfold literal
+      split
+      · decide
+      · split <;> decide
+    have hs : (literal z).val ≠ 5 := by omega
+    simp only [encode,convert,fields,split_concat,offset_eq,moveGate,ports,if_neg hs,if_pos hl]
   | add x y => simp only [encode,convert,fields,split_concat,offset_eq,moveGate,ports]; rfl
   | mul x y => simp only [encode,convert,fields,split_concat,offset_eq,moveGate,ports]; rfl
 

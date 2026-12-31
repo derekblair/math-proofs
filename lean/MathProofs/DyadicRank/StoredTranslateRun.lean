@@ -22,6 +22,30 @@ def allowance (A e b r B : ℕ) (P : StoredJet.Program n p)
     (hl : P.code.length ≤ L) (hk : P.k+1 ≤ L) :=
   price A n p P.k b (P.code.length+1) + cost A e b r B P hl hk
 
+/-- Per-opening price at m records, N registers and a address bits. -/
+def transfers (A b m N a : ℕ) :=
+  let S := StoredReserve.accessFee A 8 4 (StoredSource.width a)
+  let R := StoredReserve.accessFee A 8 5 b
+  let T := StoredReserve.accessFee A 8 6 (StoredBatch.Packed.stride b a)
+  m*(2*S+T) + (N*R + (m*(2*T+3*R) + (N*R + (m+1)*(T+6*R))))
+
+def uniform (A n p b L : ℕ) :=
+  transfers A b (L+1) (StoredRam.registers n p L) (StoredRam.address n p L)
+
+set_option maxHeartbeats 1200000 in
+theorem allowance_le (A e b r B : ℕ) (P : StoredJet.Program n p)
+    (hl : P.code.length ≤ L) (hk : P.k+1 ≤ L) :
+    allowance A e b r B P hl hk ≤ uniform A n p b L := by
+  have ha := StoredSink.width_le n p hk
+  have hn : Fintype.card (Reg n p P.k) ≤ StoredRam.registers n p L := by
+    rw [StoredNumber.card,StoredRam.registers]
+    exact Nat.add_le_add_left hk _
+  change transfers A b (P.code.length+1) (Fintype.card (Reg n p P.k))
+    (StoredNumber.width n p P.k) ≤ uniform A n p b L
+  dsimp only [uniform,transfers,StoredReserve.accessFee,StoredHit.port,StoredSource.width,
+    StoredBatch.Packed.stride]
+  gcongr
+
 set_option maxHeartbeats 3000000 in
 theorem run_local (A e b r B q : ℕ) (P : StoredJet.Program n p)
     (hl : P.code.length ≤ L) (hk : P.k+1 ≤ L) (hp : Tape.Ram.SimpleCode P.code)
