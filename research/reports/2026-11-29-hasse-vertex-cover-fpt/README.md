@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **104,454,941,444,128,031** distinct positions on empty input.
-The **72,946** [remaining gaps](#individual-coverage-in-tranche-101)
-include 112 later sample interiors and 17 gaps in the final division.
+Native checks cover **112,118,696,798,954,875** distinct positions on empty input.
+The **72,944** [remaining gaps](#individual-coverage-in-tranche-102)
+include 110 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3610,6 +3610,31 @@ The [reverse check](check_probe_history.py) matched both stops of all
 30 restarts. Continue from [restart 35](../../../VERIFY-187.md#reproducing-restart-35)
 at **job 35, probe 47**. Use the probe-only stream for division and
 `--point-checkpoint` for the separate serial continuation.
+
+### Individual coverage in tranche 102
+
+The [first moveWord](../../../VERIFY-187.md#both-legs-of-the-first-moveword)
+finished both transfers and their empty tests. The [serial runner](check_point_move.py)
+carried the returned heights through 2,120 transfer slices, moving
+2,329,680,994,297,496 zeros from `z` through `tmp` to `a`. This
+extends the observed prefix by **4,518,624,500,239,666** positions.
+The next gap begins with word 199 and spans
+$[29412253309150451,36401296292042942)$.
+
+[Probe 47](../../../VERIFY-187.md#probe-47-and-restart-36) completed the
+four interiors of sample 11. [Probe 49](../../../VERIFY-187.md#serial-probe-49-and-restart-37)
+passed the live tapes down all 56 slices of the subtraction in
+sample 12. The two probes add **3,145,130,854,587,178** positions.
+The [live caller](check_live_dispatch.py) checked all 2,123 point
+rows and 2,408 division returns against its instructions and tapes.
+The entry states and shared control leave continuous replay open.
+
+Continue from [restart 37](../../../VERIFY-187.md#reproducing-restart-37)
+at **job 37, probe 50**. The restart contains division coverage
+alone. To count the zero words and point move once, pass
+`--historical --completed-move` to the [union](check_zero_union.py).
+The combined coverage is **112,118,696,798,954,875** positions
+with **72,944 gaps** through first halt.
 
 ## Near-optimal jump score histograms
 

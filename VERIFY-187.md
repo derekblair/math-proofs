@@ -24,8 +24,9 @@ proves one subtotal of 6,150,368,727 set bits. The [direct scalar count](#direct
 matched all **37,278,589,560,845** positive tail bits numerically.
 The [low 128 bits](#recovering-the-low-128-bits-and-their-sum) contribute
 33,825,839,405,707 ones. Numerical bounds fix all but the last 13
-digits for both machines at three through six labels. The full Lean reduction and 896-module audit remain
-open. **Fresh Lean UNVERIFIED.** For one edge on
+digits for both machines at three through six labels. The full
+Lean reduction and 896-module audit remain open. **Fresh Lean
+UNVERIFIED.** For one edge on
 three labels, the [first sufficient power of two](#three-label-threshold)
 is $2^{2472}$ for both machines.
 
@@ -35,7 +36,7 @@ return code 0, 207 axiom dependency lines, zero errors and zero
 `sorryAx`. This receipt precedes tranches 89 through 102. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
-and [rebuilt twice](#tranche-101-manuscript) on nibbles. Earlier status
+and [rebuilt twice](#tranche-102-manuscript) on nibbles. Earlier status
 statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -637,6 +638,24 @@ serial run, pass the complete saved lines with `--after-prefix`
 and a distinct new log path. Keep the saved rows and append the
 new log in order before checking the whole probe.
 
+For a fresh continuation, let `inc37` name that verified stream
+and use an empty private `$work`. The caller can recover all
+earlier state by grouped execution. These commands describe the
+next job and carry no additional coverage in tranche 102.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=8 OMP_WAIT_POLICY=PASSIVE
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp \
+  -o "$work/serial_div" check_div_gap.c
+nice -n 8 python3 -Bu check_live_dispatch.py --run-probe 50 --jobs 1 \
+  --exe "$work/serial_div" --log "$work/probe50.log" --save "$work/live50.rows"
+sed -n 's/^ProbeReturn 50 /Division 50 /p' "$work/live50.rows" | cmp - "$work/probe50.log"
+python3 -B check_probe_resume.py "$inc37" "$work/probe50.log" \
+  --first 37 --end 38 --save "$work/inc38"
+```
+
 ### Both legs of the first moveWord
 
 After the [first 64 transfers](#serial-point-transfers-and-probe-46)
@@ -824,7 +843,10 @@ again matched all three fingerprints of the 488-module audit. The
 static scan reproduced all 65 certificate sources. Shell syntax
 passed. The time-bound checker verified 94 size bindings and fields
 and 50 polynomial differences with 11,316 nonzero coefficients.
-No Lean file changed. Fresh Lean remains **UNVERIFIED**.
+All 28 SHA-256 values in this tranche matched the generated drivers,
+native logs, restart streams, accounting reports, numerical output
+and manuscript files. No Lean file changed. Fresh Lean remains
+**UNVERIFIED**.
 
 Repeat the [tranche 101 focused checks](#tranche-101-focused-checks)
 with the current sources, the two OpenMP checkers and the low-word
@@ -837,6 +859,25 @@ export HASSE_DIV_EXE="$work/serial_div" HASSE_RESTORE_EXE="$work/check_zero_rest
 export HASSE_LOW128_LIB="$work/tops.so"
 python3 -B -m unittest -v test_edge_low128 test_point_move test_live_returns
 ```
+
+### Tranche 102 manuscript
+
+The formal scope on page four gives the new physical coverage and
+the numerical bounds for both machines. It distinguishes the scalar
+count from the subtotal checked in Lean. Two cached builds of the
+final [source](preprints/hasse-vertex-cover-fpt/paper.tex) in separate
+private directories produced identical [PDFs](preprints/hasse-vertex-cover-fpt/paper.pdf)
+and identical text from `pdftotext -layout`. Both used
+`SOURCE_DATE_EPOCH=1797292800` and
+`tectonic --only-cached --untrusted --keep-logs paper.tex`.
+The logs had no warnings, errors or box diagnostics. The PDF has
+four US Letter pages, 58,202 bytes and 14 embedded fonts. The
+last page was inspected visually.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `9a9c70137559dedfcadb339db96d95feffc9b96e7d7b65af234c77a2e603c4be` |
+| `paper.pdf` | `2da51a86a3c92fe1d48fdb036a722735b0737868c2cca7341db022920d8c0bdd` |
 
 ## Tranche 101 on nibbles
 

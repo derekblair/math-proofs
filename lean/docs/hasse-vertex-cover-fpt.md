@@ -35,13 +35,15 @@ connects entry, width, samples, reconstruction and readout.
 
 Physical replay is a separate experiment. The [live interpreter](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
 can run a selected probe from the caller's actual tapes and use its
-native returns inside a grouped run. Parallel slices still use
-calculated offsets and shared control. For the [first point loop](../../VERIFY-187.md#serial-point-transfers-and-probe-46)
-64 serial cuts carry forward the returned heights from a grouped
-entry. A continuous physical run remains open. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-101)
-counts only observed positions and lists the remaining gaps. The
-[reverse check](../../VERIFY-187.md#reproducing-restart-35)
-reconstructs both stopping points of all 30 published restarts.
+native returns inside a grouped run. [Probe 47](../../VERIFY-187.md#probe-47-and-restart-36)
+used calculated slice entries. [Probe 49](../../VERIFY-187.md#serial-probe-49-and-restart-37)
+carried the returned tapes forward through all 56 slices. The
+[first point move](../../VERIFY-187.md#both-legs-of-the-first-moveword)
+also carried the returned heights through both transfers and both
+empty tests. Entry was grouped and control shared. A continuous
+physical run remains open. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-102)
+counts only observed positions. The [reverse check](../../VERIFY-187.md#reproducing-restart-37)
+reconstructs both stopping points of all 32 published restarts.
 
 ## One edge
 
