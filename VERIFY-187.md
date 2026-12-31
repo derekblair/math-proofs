@@ -11,11 +11,11 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 104](#tranche-104-on-nibbles) dispatched [probes 58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74 and 75](#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-and-75)
+[Tranche 104](#tranche-104-on-nibbles) dispatched [probes 58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82 and 83](#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-and-83)
 serially from the live caller, each slice starting at the preceding
-return. The **22,598,336,230,694,404** new positions bring coverage to
-**144,152,425,593,412,080** positions with **72,924 gaps**, including
-90 later sample interiors and 17 final division gaps. The [combined audit](#tranche-97-verification-totals)
+return. The **32,033,728,794,462,838** new positions bring coverage to
+**153,587,818,157,180,514** positions with **72,918 gaps**, including
+84 later sample interiors and 17 final division gaps. The [combined audit](#tranche-97-verification-totals)
 covers 488 modules with only the standard axioms. Its source and
 driver fingerprints [still match](#matching-the-earlier-audit-to-current-sources).
 The [degree-six computation](#the-last-degree-six-job)
@@ -35,9 +35,13 @@ host, with 2,682 named axiom reports on 265 modules including both
 all-input machine theorems, and chained 332 modules before two latent
 compile errors in `HasseSiteFrame` and `HassePackedStep` stopped it;
 both [fixes](#the-default-order-queue-and-the-first-stage-driver) are
-verified by standalone builds, and a fourth queue was still chaining
-the default order from the third checkpoint. The full Lean reduction
-and 896-module audit remain open. **Later
+verified by standalone builds; a fourth queue chained the first two in
+its receipts and stopped at a third, `HasseStepOverlay`, also fixed and
+verified. A [pre-scan](#the-pre-scan-after-step-335) of the remaining
+default order found two genuine proof errors, in `HasseSiteProjection`
+and `HasseStepRestore`, that block at least 218 modules of the
+independent scope until repaired. The full Lean reduction and
+896-module audit remain open. **Later
 Lean stages UNVERIFIED.** For one edge on
 three labels, the [first sufficient power of two](#three-label-threshold)
 is $2^{2472}$ for both machines.
@@ -444,9 +448,9 @@ queue stopped at a module the 12 GiB lane cannot hold.** The clean
 checkout and fetched draft agreed at `fc9a0a4b604025d02421d8179ec7db48721905c9`.
 Both hosted builds were queued, none failed. The [queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
 again found the cgroup limit of 12,884,901,888 bytes, half of the
-`-M24576` cap, with a 9 GiB `memory.high` below it. [Probes 58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74 and 75](#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-and-75)
-added **22,598,336,230,694,404** positions, bringing physical coverage
-to **144,152,425,593,412,080** positions with **72,924 gaps**. The
+`-M24576` cap, with a 9 GiB `memory.high` below it. [Probes 58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82 and 83](#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-and-83)
+added **32,033,728,794,462,838** positions, bringing physical coverage
+to **153,587,818,157,180,514** positions with **72,918 gaps**. The
 [counts-first queue](#fresh-lean-under-the-12-gib-cgroup-in-tranche-104)
 chained **351 module receipts** at this head with only the standard
 axioms in every local report, then spent 14 minutes on
@@ -465,8 +469,12 @@ fixed module with the standalone object digest and 67 more, and stopped
 at `HassePackedStep`, whose four linter warnings are errors under
 `-DwarningAsError=true`. Both [fixes](#the-default-order-queue-and-the-first-stage-driver)
 are verified by standalone builds, and a [fourth queue](#the-default-order-queue-and-the-first-stage-driver)
-was still chaining the default order from the third checkpoint when
-this record closed. `HasseEdgeDrainBounds` has no
+from the third checkpoint chained both fixed modules with the standalone
+object digests before a third linter failure, in `HasseStepOverlay`,
+stopped it; that fix is verified too. A [pre-scan](#the-pre-scan-after-step-335)
+of the remaining default order then found two genuine proof errors,
+in `HasseSiteProjection` and `HasseStepRestore`, that block at least 218
+modules of the independent scope. `HasseEdgeDrainBounds` has no
 receipt in any earlier audit either; the [488-module receipt](#tranche-97-verification-totals)
 excludes it. The 17 prerequisites after it, the `PrerequisiteAudit`
 stage, the 64 certificate groups and the `ExactAudit` and
@@ -605,25 +613,72 @@ After the second fix a fourth private queue started the default order
 again from the third checkpoint, head `6700762f5445487efc79bb10196c9fa58efa4868`,
 with recorded inputs
 `3d5ea94dff4a9c191bad1a59b711ea73b9f01abb4e30b143029351c10079638a`.
-It was still running when this record closed. By then it had chained
-153 modules in 2,610 seconds of compiler time, at most 6.52 GiB of
-resident memory and 162 local axiom reports, all standard; the last
-receipt, for `HasseEmptyOperands`, has SHA-256
-`b2777a36e5849a7501159d75ce7b332675f566bfe14d6b0464006fe20f9b689b`.
-Under a host whose swap another lane had filled, its modules took three
-to seven times their earlier durations. It is expected to pass both
-fixed modules at steps 319 and 334 with the standalone object digests
-and to stop at `HasseEdgeDrainBounds`, the 300th module after
-`HassePackedStep`, which a watcher stops as soon as it starts. Modules
-after step 334 have not been compiled at this head. This tranche's
-commits advance the head; each queue's receipts bind the head and the
-hashed inputs it started from, and the two fixed files are the only
-hashed inputs that changed. None of the four private directories can be
-resumed after the next commit.
+It chained 334 modules in 5,492 seconds of compiler time, at most
+6.66 GiB of resident memory and 254 local axiom reports, all standard,
+under a host whose swap another lane had filled for part of the run.
+It ran the `PrefixAudit265` driver a third time with byte-identical
+source and output, in a receipt with SHA-256
+`9d42e44839f16bb8c1fe8c87ad5e4104bf4e1bf02415c14e97528df2646ecf11`.
+It compiled the fixed `HasseSiteFrame` in 8.34 seconds in a receipt
+with SHA-256 `deac5d42b2110778b33f1619816ca03db1b49a0d183394f25db5a47db3e00476`
+and the fixed `HassePackedStep` in 8.54 seconds in a receipt with
+SHA-256 `926c2f8cee1c8174adad76ebbf17497cd034e151c1e00db9ee2a77036141b12a`,
+both with empty logs and the standalone object digests. Its last
+receipt, for `HasseStepActions`, has SHA-256
+`6f858db85a01627c12106bc1293e1be3efb226f7507f8cb22db185c11a3a7b25`.
+Its 336th step, `HasseStepOverlay`, failed in 8.3 seconds on one
+`unnecessarySeqFocus` warning, in a log with SHA-256
+`ef64c5ad8766a6e28067548bf89195c5965cf059c6091e09159f7b3eee02af5a`.
+The tranche replaced that `<;>` by `;` and changed nothing else; the
+source had SHA-256
+`afc927e246502fd108fca5cdfe9b9792275c86a1b1712c6f6740bcf22f316885`
+before and `a8597f7b49781e3f907e690800416c901645d46c73f002b5c047fd50cb54c11c`
+after. A standalone run with the same compiler and flags compiled it
+in 3.75 seconds with 6.45 GiB, return code zero and an empty log; the
+object has SHA-256 `341f0af5007ff4793a265dc97b768860072aa6e15d463db68c063247f1613c4f`.
+None of the three fixed modules carries a local axiom report, so their
+theorems await a stage driver. None had been compiled by any earlier
+audit.
 
-### Probes 58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74 and 75
+### The pre-scan after step 335
 
-Jobs 43 through 56 dispatched fourteen later probes from the live caller
+Three queues had each spent about an hour rebuilding the same prefix to
+reach the next latent failure. A [diagnostic pass](#the-pre-scan-after-step-335)
+therefore compiled the remaining default order once, module by module,
+with the queue's compiler, flags and objects and without receipts. It
+records a module with only linter failures after recompiling it with the
+four linters off so that its importers can proceed; it records a module
+with any other error and skips everything that imports it. It is not a
+verification and earns no receipts. When this record closed it had
+reached 189 of the 488 modules after the fourth queue's stop: 148
+compiled under the strict flags, 9 failed only on the linters and 11
+failed on real errors; 21 were skipped as importers of an error. The
+scan continues in the private directory and writes `results.json`.
+
+`HasseSiteProjection` and `HasseStepRestore` are genuine proof errors in
+modules that no audit had compiled, not linter complaints. The scan
+found ten more by then: `HasseMultiplyActions`, `HasseUnaryRoute`,
+`HasseTileQueries`, `HasseTileSlice`, `HasseAffineSeek`, `HasseWordReplay`,
+`HasseViewDrive`, `HasseViewTags`, `HasseAffineControl` and
+`HasseProductionGrowth` each fail with a type mismatch, an unsolved
+goal, a failed rewrite or a missing instance. Together the twelve
+errors and everything that imports them block 218 of the 830 modules
+of the independent scope, 308 with the closure of `HasseEdgeDrainBounds`;
+`HasseSiteProjection` alone reaches 186 modules and `HasseStepRestore`
+119. These are repairs for later tranches, not mechanical fixes, and
+they block the 896-module audit independently of memory. The nine
+linter-only modules are `HassePackedPower`, `HasseFrozenTape`,
+`HasseAffineLimit`, `HasseTagPattern`, `HasseTileIndex`, `HasseGuidedRow`,
+`HasseTileSelect`, `HasseTileFrequency` and `HasseViewIndex`.
+
+This tranche's commits advance the head; each queue's receipts bind the
+head and the hashed inputs it started from, and the three fixed files
+are the only hashed inputs that changed. None of the four private
+directories can be resumed after the next commit.
+
+### Probes 58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82 and 83
+
+Jobs 43 through 62 dispatched twenty later probes from the live caller
 with one worker, each from the live tapes at its entry and each native
 slice from the preceding return. Tranche 103 named probe 58 the
 comparison in sample 14; its phase is the first rewind, and probe 59 is
@@ -634,9 +689,9 @@ and the action word, kept the two buried ones and issued the next
 request from that state. The [native scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
 binary is byte-identical to the tranche 102 and 103 `serial_div`. The
 first two runs consumed the 2,744 returns logged through probe 57; the
-last twelve also consumed this tranche's earlier logs. Every run returned
+last eighteen also consumed this tranche's earlier logs. Every run returned
 zero, and its 9,800 rows matched the [tranche 102 caller](#probe-47-and-restart-36)
-byte for byte. A separate grouped run consumed all 3,528 logged returns
+byte for byte. A separate grouped run consumed all 3,864 logged returns
 together and produced the same rows and sample lines.
 
 | Probe | Sample and phase | Positions | Interval | Page, vector and bit pairs |
@@ -655,12 +710,18 @@ together and produced the same rows and sample lines.
 | 73 | 18, subtraction | 990,145,178,720,173 | $[398010325914004437071110002660673,398010325914004438061255181380846)$ | 120,867,331,368; 560; 10,157 |
 | 74 | 18, first rewind | 1,572,565,427,294,546 | $[403437739449195406661180554530689,403437739449195408233745981825235)$ | 191,963,553,096; 1,288; 2,386 |
 | 75 | 18, comparison | 2,154,985,675,868,919 | $[408865152984386376251251106400705,408865152984386378406236782269624)$ | 263,059,774,880; 168; 8,951 |
+| 77 | 19, second rewind | 990,145,178,720,303 | $[419719980054768315431392210140737,419719980054768316421537388861040)$ | 120,867,331,368; 560; 10,287 |
+| 78 | 19, subtraction | 1,572,565,427,294,676 | $[425147393589959285021462762010753,425147393589959286594028189305429)$ | 191,963,553,096; 1,288; 2,516 |
+| 79 | 19, first rewind | 2,154,985,675,868,904 | $[430574807125150254611533313880769,430574807125150256766518989749818)$ | 263,059,774,880; 168; 9,081 |
+| 81 | 20, subtraction | 990,145,178,720,429 | $[441429634195532193791674417620801,441429634195532194781819596341230)$ | 120,867,331,368; 560; 10,413 |
+| 82 | 20, first rewind | 1,572,565,427,294,802 | $[446857047730723163381744969490817,446857047730723164954310396785619)$ | 191,963,553,096; 1,288; 2,642 |
+| 83 | 20, comparison | 2,154,985,675,868,917 | $[452284461265914132971815521360833,452284461265914135126801197230008)$ | 263,059,774,880; 168; 9,207 |
 
-Each probe used 56 serial slices. The fourteen probes close the two later
-interiors of sample 14 and the three each of samples 15 through 18. The grouped
+Each probe used 56 serial slices. The twenty probes close the two later
+interiors of sample 14 and the three each of samples 15 through 20. The grouped
 execution outside the probes earns no further credit. The six runs
-before this tranche took 11 to 73 minutes; these fourteen took 26, 29, 13, 24, 28, 13,
-18, 23, 11, 16, 26, 14, 17 and 20 minutes under a host load of 10 to 21 threads.
+before this tranche took 11 to 73 minutes; these twenty took 26, 29, 13, 24, 28, 13,
+18, 23, 11, 16, 26, 14, 17, 20, 11, 17, 22, 9, 14 and 18 minutes under a host load of 10 to 21 threads.
 
 | Record | SHA-256 |
 | --- | --- |
@@ -678,33 +739,39 @@ before this tranche took 11 to 73 minutes; these fourteen took 26, 29, 13, 24, 2
 | Native probe 73 | `1eb4ab02cb09157fe052c7dc7dc84f8467e839a244a8e36028bdfe38de5d15cf` |
 | Native probe 74 | `7095afce0f5e80a13e9f2f81f7dcde873b07e5dc41a81e6af0ab5de05cd2f55e` |
 | Native probe 75 | `4f82c3146741cc87d4a7ef47bc0861851b61e3d2fef85c9c4816262c6c3bfc00` |
-| Live caller returns, fourteen runs and the grouped run | `f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2` |
+| Native probe 77 | `38b5a3863e0e0c67a72ef04e9fd57db9a290fc87c66d69ce1804a720b5bdcaa5` |
+| Native probe 78 | `3fc94f627bf0a7515850006c85c4e696a28ec836c6877c1f7198b82a71e87c0c` |
+| Native probe 79 | `ba37efd0d73a024c8de8dbd0c8e13ff0b1ccd7f9f0d272916571072c3f7d83b0` |
+| Native probe 81 | `cb68fbffa076607e789bf86816f712c41d124c1863bb8f14b9f4bb66de2379da` |
+| Native probe 82 | `0a7cb31a2414b1fdcfc3d0d04bc40c6f25c8b2b3c4f41420b7cec7a0517817bc` |
+| Native probe 83 | `d6c0852bbc70ce88e315172872bb30f384cdb855b9630be0b32bfb7598d44284` |
+| Live caller returns, twenty runs and the grouped run | `f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2` |
 
-### Reproducing restart 57
+### Reproducing restart 63
 
-The direct update from 43, a stepwise update through 54 and a rebuild
+The direct update from 43, a stepwise update through 60 and a rebuild
 from the tranche 90 ordered stream agreed byte for byte. The
-71,726,597-byte restart contains 9,988 interiors with 46,775 ordered
+71,725,939-byte restart contains 9,982 interiors with 46,769 ordered
 runs. The [history check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
-matched both stops of all 52 published restarts and both original
-orders, and reproduced the fourteen new log digests by prediction alone
+matched both stops of all 58 published restarts and both original
+orders, and reproduced the twenty new log digests by prediction alone
 after they were published here.
 
 | Record | SHA-256 |
 | --- | --- |
-| Probe-only, two terms, 120,389,693,734,673,626 positions, 6,730 gaps | `22867360086f302b915163fd5551645e888f294573a8beb6dc97943c0407415a` |
-| Probe-only, first halt, 125,515,115,077,985,578 positions, 72,925 gaps | `25dc708ca4363226adbe7f11e0f9f606628a23cfd512d6e341a0bbc400240c25` |
-| Combined, two terms, 139,027,004,250,100,128 positions, 6,729 gaps | `77b3b43a15ec3c6b94764908202f369cf9e0dd10e993c751e736c21216a8d473` |
-| Combined, first halt, 144,152,425,593,412,080 positions, 72,924 gaps | `a66f8584a036dad2af9bc86664ac608832b9044b9dbdd822f861d1a69daa0a05` |
+| Probe-only, two terms, 129,825,086,298,442,060 positions, 6,724 gaps | `168993bda5ddab3197caeae5865143fa7a8a1c8532902d13b603f541b5fb6144` |
+| Probe-only, first halt, 134,950,507,641,754,012 positions, 72,919 gaps | `4bc5e0da41cf1446dea4c5097dda32396f67e9a87e38e327a23b86a26ca723dc` |
+| Combined, two terms, 148,462,396,813,868,562 positions, 6,723 gaps | `7a21695b650311e699f99ace1574fb543b121a7461d07376d03df220d61db20b` |
+| Combined, first halt, 153,587,818,157,180,514 positions, 72,918 gaps | `6b019fdddf67f9ff971b44549944014963ce8f688be32dcc77ae75fdc0deb6bc` |
 
 The [union](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
 counts the zero words and the complete point move once by digest.
 Its first gap is unchanged at word 199 of `copyWord one b tmp aux` and
-spans $[29412253309150451,36401296292042942)$. Of 923 sample gaps,
-588 are padding, 245 lie between windows and 90 are later probe
+spans $[29412253309150451,36401296292042942)$. Of 917 sample gaps,
+588 are padding, 245 lie between windows and 84 are later probe
 interiors. The final division still has 12 padding gaps and five
 between windows. Through halt
-**54,806,021,878,359,603,122,547,055,992,425,805** positions remain
+**54,806,021,878,359,603,113,111,663,428,657,371** positions remain
 unchecked.
 
 Let `t102` be the tranche 102 output directory, `t103` the tranche 103
@@ -728,7 +795,7 @@ python3 -B check_clock_queue_host.py "$work/queue" \
   --compiler "$HOME/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean" \
   --packages "$base"/math-proofs/worktrees/math-verify-140/lean/.lake/packages --counts-first &
 cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/serial_div" check_div_gap.c
-for p in 58 59 61 62 63 65 66 67 69 70 71 73 74 75; do
+for p in 58 59 61 62 63 65 66 67 69 70 71 73 74 75 77 78 79 81 82 83; do
   nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
     --point "$t102/point2.log" --run-probe "$p" --exe "$work/serial_div" --jobs 1 \
     --log "$work/probe$p.log" --save "$work/live$p.rows" > "$work/live$p.log"
@@ -737,22 +804,22 @@ for p in 58 59 61 62 63 65 66 67 69 70 71 73 74 75; do
   later+=("$work/probe$p.log")
 done
 nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" \
-  --native "${later[@]}" --point "$t102/point2.log" --save "$work/mixed57.rows" > "$work/mixed57.log"
-cmp "$work/live58.rows" "$work/mixed57.rows"
-tail -n+3 "$work/mixed57.log" | cmp - <(tail -n+4 "$work/live58.log")
-logs=("$work"/probe{58,59,61,62,63,65,66,67,69,70,71,73,74,75}.log)
-python3 -B check_probe_resume.py "$t103/inc43" "${logs[@]}" --first 43 --end 57 --save "$work/direct57"
-python3 -B check_probe_checkpoint.py "$ordered90" --first 43 --end 57 \
-  --logs "${logs[@]}" --save "$work/rebuilt57"
-cmp "$work/direct57" "$work/rebuilt57"
-python3 -B check_probe_history.py "$work/direct57" --checkpoint 57
-python3 -B check_zero_union.py "$work/direct57" --checkpoint 57 --historical --completed-move
+  --native "${later[@]}" --point "$t102/point2.log" --save "$work/mixed63.rows" > "$work/mixed63.log"
+cmp "$work/live58.rows" "$work/mixed63.rows"
+tail -n+3 "$work/mixed63.log" | cmp - <(tail -n+4 "$work/live58.log")
+logs=("$work"/probe{58,59,61,62,63,65,66,67,69,70,71,73,74,75,77,78,79,81,82,83}.log)
+python3 -B check_probe_resume.py "$t103/inc43" "${logs[@]}" --first 43 --end 63 --save "$work/direct63"
+python3 -B check_probe_checkpoint.py "$ordered90" --first 43 --end 63 \
+  --logs "${logs[@]}" --save "$work/rebuilt63"
+cmp "$work/direct63" "$work/rebuilt63"
+python3 -B check_probe_history.py "$work/direct63" --checkpoint 63
+python3 -B check_zero_union.py "$work/direct63" --checkpoint 63 --historical --completed-move
 ```
 
-Continue from the probe-only `direct57` at **job 57, probe 77**, the
-second rewind in sample 19. Select `--run-probe 77 --jobs 1` with fresh
-output names, then `--first 57 --end 58` for the receipt. The digests of
-restarts 44 through 57 are in `BASES` of [check_probe_resume.py](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py).
+Continue from the probe-only `direct63` at **job 63, probe 85**, the
+subtraction in sample 21. Select `--run-probe 85 --jobs 1` with fresh
+output names, then `--first 63 --end 64` for the receipt. The digests of
+restarts 44 through 63 are in `BASES` of [check_probe_resume.py](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py).
 
 ### Tranche 104 focused checks
 
@@ -765,7 +832,8 @@ passed. The static check resolved 8,815 named declarations across 896
 modules and screened the report sources, three standalone drivers and
 all 11 generated drivers. All eleven [counts-first driver hashes](#checking-the-bit-total-before-unrelated-imports)
 and all three [488-module fingerprints](#matching-the-earlier-audit-to-current-sources)
-matched tranche 103. `check_probe_resume.py` gained the fourteen restart entries. Two Lean
+matched tranche 103. `check_probe_resume.py` gained the twenty restart entries. Three Lean
+sources changed: the line break and five linter fixes above. Two Lean
 sources changed: the two line breaks and four linter fixes above.
 
 ```bash
@@ -797,8 +865,8 @@ before the box changed.
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.tex` | `5ffd350eded70cd88ca37bd31fafdb64ac7501fb84618839da8222fb82814680` |
-| `paper.pdf` | `b4d18644fd8ad33e4711004ea727aea3488da023e03adada7c291b8af038907d` |
+| `paper.tex` | `275a636b70091120bfe967bd9b1146634d9861d9a87073457a2612e614c77c97` |
+| `paper.pdf` | `efedc731a13e8e1436042d15f169dd9f4b54f89564933c15f5084eeabbf3e043` |
 
 ## Tranche 103 on nibbles
 

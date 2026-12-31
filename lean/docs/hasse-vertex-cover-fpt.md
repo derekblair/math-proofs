@@ -41,12 +41,12 @@ carried the returned tapes forward through all 56 slices. The
 [first point move](../../VERIFY-187.md#both-legs-of-the-first-moveword)
 also carried the returned heights through both transfers and both
 empty tests. [Probes 50 through 57](../../VERIFY-187.md#probes-50-51-53-54-55-and-57)
-and [58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74 and 75](../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-and-75)
+and [58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82 and 83](../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-and-83)
 each passed the live tapes down all 56 slices. Entry was grouped and
 control shared. A continuous physical run remains open. The
 [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-104)
-counts only observed positions. The [reverse check](../../VERIFY-187.md#reproducing-restart-57)
-reconstructs both stopping points of all 52 published restarts.
+counts only observed positions. The [reverse check](../../VERIFY-187.md#reproducing-restart-63)
+reconstructs both stopping points of all 58 published restarts.
 
 ## One edge
 
@@ -97,10 +97,13 @@ the 12 GiB lane holds and was stopped; it is in no earlier receipt. A
 [default-order queue](../../VERIFY-187.md#the-default-order-queue-and-the-first-stage-driver)
 then ran the `PrefixAudit265` stage driver, the first on that host, with
 2,682 named axiom reports on 265 modules including both all-input
-machine theorems and only the standard axioms; a second run repeated
-the driver and chained 332 modules before two latent compile errors in
-`HasseSiteFrame` and `HassePackedStep`, both fixed and verified by
-standalone builds.
+machine theorems and only the standard axioms; two further runs repeated
+the driver and stopped at three latent compile failures, in
+`HasseSiteFrame`, `HassePackedStep` and `HasseStepOverlay`, all fixed
+and verified by standalone builds. A [pre-scan](../../VERIFY-187.md#the-pre-scan-after-step-335)
+of the remaining default order then found genuine proof errors, in
+`HasseSiteProjection` and `HasseStepRestore` among others, that block
+the audit until repaired.
 
 The [alternative order](../../VERIFY-187.md#checking-the-bit-total-before-unrelated-imports)
 uses `--counts-first`. It starts with the 369 prerequisites of the

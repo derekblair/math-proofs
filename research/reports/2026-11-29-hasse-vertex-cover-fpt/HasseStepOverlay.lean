@@ -77,6 +77,6 @@ theorem step_over (P : Program K L) (r : Frame K L) :
   | none => rfl
   | some i =>
     change _ = some (Turing.TM2.stepAux (compile (P i)) v (overlay s xs))
-    rw [compile_exact, issue_over] <;> rfl
+    rw [compile_exact, issue_over]; rfl
 
 end HasseCounting.Stack.Replay.Restore
