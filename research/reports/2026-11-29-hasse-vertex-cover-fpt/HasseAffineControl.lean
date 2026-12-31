@@ -59,7 +59,7 @@ def basic : (p : Flow K) → MatchPC p.Lbl
   | .seq p q => join (basic p) (basic q)
   | .test _ p q => join (known Unit) (join (basic p) (basic q))
   | .loop _ p => join (known Unit) (basic p)
-  | .call _ _ _ => skip
+  | @Flow.call _ _S _E _ _ _ _ _ => skip
 
 end Replay.Batch.MatchPC
 

@@ -17,8 +17,8 @@ theorem reissue_eq (P : Program K L) (l : L) (v : File K) (z : ℕ) :
   have code : (expose P l v).code = stamp (P l) (memory v 0) := (expose_step P l v).2.2.symm
   rw [reissue,checked_path,code]
   by_cases hit : z = stamp (P l) (memory v 0)
-  · rw [ite_eq_left hit,ite_eq_left hit,(literal_effect (P l) v).2] <;> rfl
-  · rw [ite_eq_right hit,ite_eq_right hit] <;> rfl
+  · rw [ite_eq_left hit,ite_eq_left hit,(literal_effect (P l) v).2]; rfl
+  · rw [ite_eq_right hit,ite_eq_right hit]; rfl
 
 def supply (P : Program K L) : List ℕ → State K L Tally → Option (State K L Tally)
   | [], s => some s
@@ -45,7 +45,7 @@ theorem OnLog.supply (h : OnLog P es t s) (ok : Batch.supply P zs s = some u) :
     | none => rw [Batch.supply] at ok; cases ok
     | some l =>
       rw [Batch.supply,reissue_eq] at ok
-      by_cases hit : z = (expose P l v).code
+      by_cases hit : z = (Batch.expose P l v).code
       · rw [ite_eq_left hit] at ok
         obtain ⟨next,cut⟩ := h.expose
         obtain ⟨last,time,words⟩ := @ih _ next ok

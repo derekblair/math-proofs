@@ -41,12 +41,12 @@ theorem driveViews_spec (eq : MatchPC L) (depth : ℕ) (pc : Option L) (v : File
         driveViews P eq depth see a pc v h = ⟨none,w,xs.foldl see a⟩) ∧
       (∀ (B : Type) (see : B → Tile → B) (a : B),
         drive P eq depth see a pc v h = ⟨none,w,(xs.map TileView.tile).foldl see a⟩) := by
-  cases pc with
-  | none =>
+  match pc, h with
+  | none, h =>
     refine ⟨[],v,by simp,rfl,?_,?_⟩
-    · intros; rw [driveViews] <;> rfl
-    · intros; rw [drive] <;> rfl
-  | some j =>
+    · intros; rw [driveViews]; rfl
+    · intros; rw [drive]; rfl
+  | some j, h =>
     let y := advance P eq depth j v
     let x := nextView P eq depth j v
     have next : Finishes P y.1 y.2.1 := h.after (advance_ok P eq depth j v).1

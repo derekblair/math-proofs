@@ -7,6 +7,7 @@ namespace HasseCounting.Stack.SampleSweep.Segment
 open HasseVertexCoverFPT
 set_option maxRecDepth 6000
 set_option maxHeartbeats 4000000
+set_option exponentiation.threshold 1300
 
 def leadingTicks (h n : ℕ) := 36 * Reader.scale h ^ 3 * (n+1)^5
 
@@ -64,7 +65,14 @@ private theorem scale_bound {h k : ℕ} (hh : h ≤ 2*k) :
     Reader.scale h ≤ Reader.scale (2*k) := by
   unfold Reader.scale Reader.countFactor bitFactor entryFactor gridFactor
     CoMoMParameterDegree.degreeBound types
-  gcongr <;> omega
+  gcongr; omega
+
+/-- The error grows with the cube of the width scale. -/
+private theorem sweepError_mono {u u' c : ℕ} (h : u ≤ u') : sweepError u c ≤ sweepError u' c := by
+  have a : (36*u+8)*(1+c)^2 ≤ (36*u'+8)*(1+c)^2 := Nat.mul_le_mul_right _ (by omega)
+  have b : (88*u+26)*(1+c) ≤ (88*u'+26)*(1+c) := Nat.mul_le_mul_right _ (by omega)
+  unfold sweepError
+  omega
 
 theorem sweepTicks_bounds (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     leadingTicks (Exec.core I).length I.n ≤ sweepTicks (Exec.core I).length I.n ∧
@@ -80,9 +88,8 @@ theorem sweepTicks_bounds (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     unfold h
     rw [(Exec.core_perm I).length_eq, Finset.length_toList]
     exact chosen_le hk
-  have err : sweepError (Reader.scale h ^ 3) (Reader.countFactor k) ≤ sweepFactorBound k := by
-    unfold sweepFactorBound sweepError
-    gcongr
+  have err : sweepError (Reader.scale h ^ 3) (Reader.countFactor k) ≤ sweepFactorBound k :=
+    sweepError_mono (Nat.pow_le_pow_left hs 3)
   have W : Reader.pairWidth (Exec.core I).length I.n =
       8 * Reader.scale (Exec.core I).length ^ 3 * (I.n+1)^3 := by
     rw [Reader.pairWidth, mul_pow, ← mul_assoc]

@@ -36,13 +36,13 @@ theorem OnLog.travel (h : OnLog P es t s) (eq : MatchPC L) (depth budget : ℕ) 
         exact ⟨h,show a.steps = min (a.steps + (n+1)) es.length by omega⟩
       | some l =>
         let r := stride P eq depth l v n
-        have next : OnLog P es t (deposit a r.result) :=
+        have next : OnLog P es t (Batch.deposit a r.result) :=
           h.deposit (r := r.result) r.path
-        obtain ⟨ok,time⟩ := ih _ r.decreases (s := deposit a r.result) next
+        obtain ⟨ok,time⟩ := ih _ r.decreases (s := Batch.deposit a r.result) next
         rw [Batch.travel]
         refine ⟨ok,?_⟩
         change (Batch.travel P eq depth (n+1-r.result.2.2.ticks)
-          (deposit a r.result)).acc.steps = min (a.steps+(n+1)) es.length
+          (Batch.deposit a r.result)).acc.steps = min (a.steps+(n+1)) es.length
         rw [time,deposit_time,Nat.add_assoc,Nat.add_sub_of_le r.fits]
 
 /-- The entire unconsumed path, with overlong requests clipped at halt. -/

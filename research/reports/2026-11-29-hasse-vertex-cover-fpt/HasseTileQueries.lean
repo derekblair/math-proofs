@@ -59,8 +59,8 @@ private theorem literal (xs : List ℕ) (q : Queries) :
         change scan (z :: xs) 1 gs (z :: rev) = scan xs 0 gs (z :: rev)
         exact shift z xs 0 gs _
       | succ g =>
-        have skip : scan (z :: xs) 0 (g+1 :: gs) rev = scan (z :: xs) 1 (g :: gs) rev := by
-          simp only [scan,gather,Nat.zero_add,Nat.one_add]
+        have skip : scan (z :: xs) 0 ((g+1) :: gs) rev = scan (z :: xs) 1 (g :: gs) rev := by
+          simp only [scan,gather,Nat.zero_add,Nat.add_comm 1 g]
         exact skip.trans (shift z xs 0 (g :: gs) _)
 
 theorem visit_eq (q : Queries) (t : Tile) :
@@ -80,8 +80,8 @@ theorem single_eq (xs : List ℕ) (j : ℕ) :
   change (scan xs 0 [j] []).rev.head? = _
   rw [scan,gather,Nat.zero_add]
   by_cases h : j < xs.length
-  · rw [ite_eq_left h,List.getElem?_eq_getElem h] <;> rfl
-  · rw [ite_eq_right h,List.getElem?_eq_none (not_lt.mp h)] <;> rfl
+  · rw [ite_eq_left h,List.getElem?_eq_getElem h]; rfl
+  · rw [ite_eq_right h,List.getElem?_eq_none (not_lt.mp h)]; rfl
 
 /-- Requesting every position through the end leaves all later
 requests unanswered, even when the last word is a failed read. -/

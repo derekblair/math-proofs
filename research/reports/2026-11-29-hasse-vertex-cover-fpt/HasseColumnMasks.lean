@@ -38,8 +38,9 @@ private theorem frequency (b d v : Bool) (y z r : List Bool)
     have er : r = [] := by simpa using hr
     subst z
     subst r
-    change ones 0 = 0
-    simp [ones,encodeCount]
+    have empty : intersection b d v [] [] [] = 0 := by simp [intersection,plane,value]
+    rw [empty]
+    simp [ones,encodeCount,forward]
   | cons a y ih =>
     cases z with
     | nil => simp at hz
@@ -51,7 +52,8 @@ private theorem frequency (b d v : Bool) (y z r : List Bool)
         rw [split_bits _ 1,intersection,Nat.and_mod_two_pow,Nat.and_mod_two_pow,
           low,low,low,matching,Nat.and_div_two_pow,Nat.and_div_two_pow,high,high,high]
         unfold intersection at tail
-        rw [tail,forward,List.filter_cons,beq_iff_eq]
+        rw [tail,forward]
+        simp only [List.filter_cons,beq_iff_eq]
         by_cases same : cell a c e = cell b d v
         · rw [ite_eq_left same,ite_eq_left same,one_bit,List.length_cons,Nat.add_comm]
         · have zero : ones 0 = 0 := by simp [ones,encodeCount]

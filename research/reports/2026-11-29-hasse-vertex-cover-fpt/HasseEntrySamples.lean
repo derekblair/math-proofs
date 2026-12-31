@@ -5,7 +5,7 @@ import HasseRecovery
 Keep the factorial division at each sample and the unreduced signed
 cross products in the final division. No constant term is supplied. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
-open HasseVertexCoverFPT Lagrange
+open HasseVertexCoverFPT _root_.HasseCounting.Stack.Lagrange
 set_option maxRecDepth 5000
 set_option maxHeartbeats 1600000
 
@@ -66,7 +66,7 @@ theorem entry_pair (I : Input) (h : (Exec.core I).length = 0) (j : ℕ)
     unfold lagrange
     refine Finset.sum_congr rfl ?_
     intro i hi
-    rw [show a i = (Reader.value I j i).num from two_record I h j i (Finset.mem_range.mp hi)] <;> rfl
+    rw [show a i = (Reader.value I j i).num from two_record I h j i (Finset.mem_range.mp hi)]
   obtain ⟨ratio, nz⟩ := lagAcc_value (Reader.sample I) a (one_ne_zero : (1 : ℤ) ≠ 0)
     k (fun _ hi => lagDen_ne_zero inj hi) k le_rfl
   obtain ⟨dvd, result⟩ := restore nz (ratio.trans value)

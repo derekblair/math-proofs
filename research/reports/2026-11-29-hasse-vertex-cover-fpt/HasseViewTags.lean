@@ -47,7 +47,7 @@ private theorem visits_labels (xs : List (TileView K L)) (P : Program K L) :
     (visits xs).map (fun b => some b.label) =
       (xs.flatMap fun x => x.edges P).map (fun e => e.1.l) := by
   simp only [visits,TileView.edges,rowEdges,BandView.edges,List.map_flatMap,
-    List.map_map,Function.comp_def] <;> rfl
+    List.map_map,Function.comp_def]; rfl
 
 private theorem align (P : Program K L) (f : PathTag K L)
     (bs : List (BandView K L)) (es : List (Edge K L))
@@ -65,6 +65,7 @@ private theorem align (P : Program K L) (f : PathTag K L)
     | cons e es =>
       obtain ⟨label,rest⟩ := List.cons.inj labels
       obtain ⟨code,tail⟩ := List.cons.inj words
+      dsimp only at label code
       have same : edgeStamp P e = stamp (P b.label) e.1.stk := by
         rw [edgeStamp,← label]
       rw [List.map_cons,List.map_cons,ih es rest tail,code,same,word_path,edgeTag,← label]

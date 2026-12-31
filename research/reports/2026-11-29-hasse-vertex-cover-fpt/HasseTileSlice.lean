@@ -36,12 +36,10 @@ theorem parts (t : Tile) (j : ℕ) (hit : j < t.ticks) :
   constructor
   · rw [eq,List.take_append_of_le_length late,splitRow,List.take_append,
       List.take_of_length_le early,Tile.length]
-    simp only [takePart,List.flatMap_cons,List.flatMap_nil,List.append_nil,single,front_eq]
-    <;> rfl
+    simp only [takePart,List.flatMap_cons,List.flatMap_nil,List.append_nil,single,front_eq]; rfl
   · rw [eq,List.drop_append_of_le_length late,splitRow,List.drop_append,
       List.drop_eq_nil_of_le early,List.nil_append,Tile.length]
-    simp only [dropPart,List.flatMap_cons,List.flatMap_nil,List.append_nil,single,back_eq]
-    <;> rfl
+    simp only [dropPart,List.flatMap_cons,List.flatMap_nil,List.append_nil,single,back_eq]; rfl
 
 def keep : List Tile → ℕ → List Tile
   | [],_ => []
@@ -59,9 +57,9 @@ theorem keep_eq (ts : List Tile) (j : ℕ) :
     rw [keep,List.flatMap_cons]
     by_cases h : j < t.ticks
     · have le : j ≤ t.expand.length := by rw [Tile.length]; exact h.le
-      rw [if_pos h,(parts t j h).1,List.take_append_of_le_length le]
+      rw [ite_eq_left h,(parts t j h).1,List.take_append_of_le_length le]
     · have le : t.expand.length ≤ j := by rw [Tile.length]; exact not_lt.mp h
-      rw [if_neg h,List.flatMap_cons,ih,List.take_append,List.take_of_length_le le,Tile.length]
+      rw [ite_eq_right h,List.flatMap_cons,ih,List.take_append,List.take_of_length_le le,Tile.length]
 
 theorem skip_eq (ts : List Tile) (j : ℕ) :
     (skip ts j).flatMap Tile.expand = (ts.flatMap Tile.expand).drop j := by
@@ -71,9 +69,9 @@ theorem skip_eq (ts : List Tile) (j : ℕ) :
     rw [skip,List.flatMap_cons]
     by_cases h : j < t.ticks
     · have le : j ≤ t.expand.length := by rw [Tile.length]; exact h.le
-      rw [if_pos h,List.flatMap_append,(parts t j h).2,List.drop_append_of_le_length le]
+      rw [ite_eq_left h,List.flatMap_append,(parts t j h).2,List.drop_append_of_le_length le]
     · have le : t.expand.length ≤ j := by rw [Tile.length]; exact not_lt.mp h
-      rw [if_neg h,ih,List.drop_append,List.drop_eq_nil_of_le le,List.nil_append,Tile.length]
+      rw [ite_eq_right h,ih,List.drop_append,List.drop_eq_nil_of_le le,List.nil_append,Tile.length]
 
 def crop (ts : List Tile) (a b : ℕ) := keep (skip ts a) (b-a)
 
