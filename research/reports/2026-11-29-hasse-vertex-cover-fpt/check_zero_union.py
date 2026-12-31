@@ -6,7 +6,8 @@ Check both digests of the unchanged restart and hash the resulting
 ordered gaps at each stop, without overwriting the probe stream.
 Use --historical with no log arguments to assume both published
 runs in full. Supply --point LOG to extend the next gap with a serial
-point-transfer prefix. Historical inputs count only for accounting.
+point-transfer prefix, or --completed-move for the published two legs.
+Historical inputs count only for accounting.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -14,7 +15,8 @@ from pathlib import Path
 
 from check_outside_order import indexed_match
 from check_paired_index import paired_index
-from check_point_move import START as POINT, receipts as point_receipts, with_checkpoint
+from check_point_move import (START as POINT, completed_move,
+                              receipts as point_receipts, with_checkpoint)
 from check_probe_resume import BASES
 from check_zero_finish import ORIGIN, boundary, line, receipts, route, slices
 from check_zero_pairs import (LEFT, PAST, RIGHT, START, W, WORDS, entry,
@@ -179,10 +181,18 @@ if __name__ == "__main__":
                         help="assume both complete historical logs and check only the accounting")
     parser.add_argument("--point-checkpoint", action="store_true",
                         help="include the published point prefix before any --point suffix")
+    parser.add_argument("--completed-move", action="store_true",
+                        help="assume both legs of the published moveWord by digest")
     args = parser.parse_args()
+    if args.completed_move and (args.point or args.point_checkpoint):
+        parser.error("--completed-move already includes the point test and both transfers")
     point = 0
-    if args.point or args.point_checkpoint:
-        rows = args.point.read_bytes().splitlines(keepends=True) if args.point else []
+    if args.point or args.point_checkpoint or args.completed_move:
+        if args.completed_move:
+            print("Assuming the complete published point move")
+            rows = completed_move()
+        else:
+            rows = args.point.read_bytes().splitlines(keepends=True) if args.point else []
         if args.point_checkpoint:
             print("Assuming the published point prefix")
             rows = with_checkpoint(rows)

@@ -11,11 +11,12 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 101](#tranche-101-on-nibbles) extended the gap-free prefix
-and [closed probe 46](#serial-point-transfers-and-probe-46), adding
-**1,713,302,915,648,837** positions. Physical coverage now totals
-**104,454,941,444,128,031** positions with **72,946 gaps**, including
-112 later sample interiors and 17 final division gaps. The [combined audit](#tranche-97-verification-totals)
+[Tranche 102](#tranche-102-on-nibbles) completed [both legs of the
+first moveWord](#both-legs-of-the-first-moveword) and closed probes
+[47](#probe-47-and-restart-36) and [49](#serial-probe-49-and-restart-37).
+The **7,663,755,354,826,844** new positions bring coverage to
+**112,118,696,798,954,875** positions with **72,944 gaps**, including
+110 later sample interiors and 17 final division gaps. The [combined audit](#tranche-97-verification-totals)
 covers 488 modules with only the standard axioms. Its source and
 driver fingerprints [still match](#matching-the-earlier-audit-to-current-sources).
 The [degree-six computation](#the-last-degree-six-job)
@@ -31,7 +32,7 @@ is $2^{2472}$ for both machines.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 101. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
+`sorryAx`. This receipt precedes tranches 89 through 102. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
 still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
 and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
 and [rebuilt twice](#tranche-101-manuscript) on nibbles. Earlier status
@@ -542,7 +543,8 @@ new version also supports serial requests with threaded page reads.
 set -euo pipefail
 ulimit -c 0
 export TMPDIR="$work"
-cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o "$work/check_div_gap" check_div_gap.c
+git show 2cd8ecb3dae6:research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c > "$work/check_div_gap.c"
+(cd "$work" && cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -o check_div_gap check_div_gap.c)
 nice -n 8 python3 -Bu check_live_dispatch.py --run-probe 47 \
   --exe "$work/check_div_gap" --jobs 14 --point "$prev/point.log" \
   --log "$work/probe47.log" --save "$work/live47.rows" > "$work/live47.log"
@@ -594,19 +596,21 @@ slices and 224 final slices by prediction alone.
 
 Continue from [restart 36](#probe-47-and-restart-36). Use the
 [tranche 101 inputs](#reproducing-restart-35) in `prior`, through
-probe 45. Let `t101` denote the directory called `$prev` in the
-probe 47 commands. With no prior native logs, omit the initial
-and later log arguments and let the caller compute those returns
-in groups. This does not count them again.
+probe 45. Here `$prev` still denotes the output directory of tranche
+101 as in the probe 47 commands. If the earlier division logs are
+unavailable, set `input=(--native "$work/probe47.log")` instead.
+The caller handles the missing returns in groups without counting
+them again.
 
 ```bash
 set -euo pipefail
 ulimit -c 0
 export TMPDIR="$work" OMP_NUM_THREADS=8 OMP_WAIT_POLICY=PASSIVE
+t101="$prev"
+input=("${prior[@]}" "$t101/probe46.log" "$work/probe47.log")
 cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp \
   -o "$work/serial_div" check_div_gap.c
-nice -n 8 python3 -Bu check_live_dispatch.py "${prior[@]}" \
-  "$t101/probe46.log" "$work/probe47.log" --point "$t101/point.log" \
+nice -n 8 python3 -Bu check_live_dispatch.py "${input[@]}" --point "$t101/point.log" \
   --run-probe 49 --exe "$work/serial_div" --jobs 1 --log "$work/probe49.log" \
   --save "$work/live49.rows" > "$work/live49.log"
 cmp "$work/live47.rows" "$work/live49.rows"
@@ -632,6 +636,88 @@ use `--first 37 --end 38` for the receipt. To resume an interrupted
 serial run, pass the complete saved lines with `--after-prefix`
 and a distinct new log path. Keep the saved rows and append the
 new log in order before checking the whole probe.
+
+### Both legs of the first moveWord
+
+After the [first 64 transfers](#serial-point-transfers-and-probe-46)
+the [point runner](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_point_move.py)
+checked the saved prefix and used its last three returned heights.
+Word 33 continued moving zeros from `z` to `tmp`. After 995 more
+slices of $2^{41}$ and a tail of 915,366,667,928, word 5 tested
+the empty source. The next process started at 27,082,572,314,852,954
+with all $W=2{,}329{,}680{,}994{,}297{,}496$ zeros on `tmp`. It
+moved them to `a` in 1,060 slices and tested `tmp` empty. Both
+runs exited zero, taking 1,550.096 and 580.576 seconds respectively.
+
+Each full leg read 284,384,886,999 pages of 8,192 bits, six more
+vectors of 256 bits and 152 remaining source bits. These figures
+include the $2^{34}$ pages of tranche 101. Each reuse of the
+immutable page required fresh reads. Only the page reads within
+one request ran in parallel. The [native loop](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_restore.c)
+joined all threads before updating heights and returning. The
+two empty tests ran as single interpreter steps. The serial cuts
+still share control and the entry came from grouped execution.
+
+| Record | SHA-256 |
+| --- | --- |
+| New first-leg suffix, 997 rows | `913f7590a14a5a63757270e2929c99843100a6fccaa13d6444feb664759a515c` |
+| Through first empty test, 1,062 rows | `325f002c56210cb9d265915401db270336428484890f446446d5e47c86e3753f` |
+| Second leg, 1,061 rows | `45441283d9ce9e56e4e654406c444a6b10ab04f0a512b0c2916aab9b5314451f` |
+| Both new runs, 2,058 rows | `207eb4a6a70c91b2539c5066b4ad2aa7b44bcf8b24c236c4d617f8a9e7799801` |
+| Complete point test and move, 2,123 rows | `13cb8cf29ebfbafde39e99e4fdaa7ca9b43116a62df76ae3110182121f1c21d9` |
+| Combined, two terms, 106,993,275,455,642,923 positions, 6,749 gaps | `a082138ce2e2d3273667c68bddd4428e352c28978e5cf292d33f1f9d62c6d1db` |
+| Combined, first halt, 112,118,696,798,954,875 positions, 72,944 gaps | `725d679514110048e970bdb546fafa498cd4c34ccdd8fbdb52805cedaf1ac8e0` |
+
+The [union](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+counts the preceding zero words once by digest. Its first gap
+now starts at word 199 of `copyWord one b tmp aux` and spans
+$[29412253309150451,36401296292042942)$. The new point positions
+number **4,518,624,500,239,666**. Probes 47 and 49 remove two
+other gaps. Together they add **7,663,755,354,826,844** distinct
+positions, leaving **54,806,021,878,359,603,154,580,784,786,883,010**
+unchecked through halt. Of 943 sample gaps, 588 are padding, 245
+are between windows and 110 are later probe interiors. Final
+division still has 12 padding gaps and five between windows.
+
+The [live caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+used all 2,123 point rows and 2,408 division returns from 64 probes.
+All 49 call quadruples, all 9,800 return rows and the grouped first
+halt matched the probe 49 run. The combined gap reports agreed
+with the same reports using only the new suffix and the published
+prefix. A separate digest check reproduced the complete point log
+byte for byte. Recovered rows serve only for accounting.
+
+### Reproducing the point move
+
+Use the inputs from [restart 37](#reproducing-restart-37) in the
+report directory. To check the accounting without the point logs,
+only the last command is needed. It assumes the completed native
+runs by their published digests.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_WAIT_POLICY=PASSIVE
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp \
+  -o "$work/check_zero_restore" check_zero_restore.c
+OMP_NUM_THREADS=8 nice -n 8 python3 -Bu check_point_move.py "$work/check_zero_restore" \
+  --after-prefix "$t101/point.log" --stop 27082572314852954 > "$work/move1.log"
+cat "$t101/point.log" "$work/move1.log" > "$work/point1.log"
+OMP_NUM_THREADS=14 nice -n 8 python3 -Bu check_point_move.py "$work/check_zero_restore" \
+  --after-prefix "$work/point1.log" --stop 29412253309150451 > "$work/move2.log"
+cat "$work/move1.log" "$work/move2.log" > "$work/moves.log"
+cat "$t101/point.log" "$work/moves.log" > "$work/point2.log"
+sha256sum "$work"/{move1,point1,move2,moves,point2}.log
+python3 -B check_live_dispatch.py "${input[@]}" "$work/probe49.log" \
+  --point "$work/point2.log" --save "$work/mixed.rows" > "$work/mixed.log"
+cmp "$work/mixed.rows" "$work/live49.rows"
+cmp <(tail -n+3 "$work/mixed.log") <(tail -n+4 "$work/live49.log")
+union=(python3 -B check_zero_union.py "$work/inc37" --checkpoint 37 --historical)
+"${union[@]}" --point "$work/point2.log" > "$work/union37.log"
+"${union[@]}" --point-checkpoint --point "$work/moves.log" > "$work/suffix37.log"
+tail -n+2 "$work/suffix37.log" | cmp - "$work/union37.log"
+python3 -B check_zero_union.py "$work/inc37" --checkpoint 37 --historical --completed-move
+```
 
 ### Recovering the low 128 bits and their sum
 
@@ -721,6 +807,35 @@ assert (lo, hi) == (189133110470472, 190648527150721)
 check_clocks(json.loads((HERE/'clock-predictions.json').read_text())['one_edge'],
              bases, lo, hi, unfixed=(13,13,13,13))
 PY
+```
+
+### Tranche 102 focused checks
+
+All **174 distinct tests passed without skips**. These comprise 76
+phase and receipt tests, 33 queue and driver tests, 31 numerical
+tests, eight live return tests, 11 zero-word tests, ten point tests
+and five history tests. They include corrupted returns, interrupted
+serial handoffs, invalid restarts, page block boundaries and carries
+across the 64-bit and 128-bit boundaries. Three of the same tests
+also passed with the C checkers compiled without OpenMP.
+
+The [source comparison](#matching-the-earlier-audit-to-current-sources)
+again matched all three fingerprints of the 488-module audit. The
+static scan reproduced all 65 certificate sources. Shell syntax
+passed. The time-bound checker verified 94 size bindings and fields
+and 50 polynomial differences with 11,316 nonzero coefficients.
+No Lean file changed. Fresh Lean remains **UNVERIFIED**.
+
+Repeat the [tranche 101 focused checks](#tranche-101-focused-checks)
+with the current sources, the two OpenMP checkers and the low-word
+library above. Include the new numerical tests.
+
+```bash
+ulimit -c 0
+export OMP_NUM_THREADS=3 OMP_WAIT_POLICY=PASSIVE
+export HASSE_DIV_EXE="$work/serial_div" HASSE_RESTORE_EXE="$work/check_zero_restore"
+export HASSE_LOW128_LIB="$work/tops.so"
+python3 -B -m unittest -v test_edge_low128 test_point_move test_live_returns
 ```
 
 ## Tranche 101 on nibbles

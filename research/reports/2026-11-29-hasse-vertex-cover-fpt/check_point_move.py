@@ -106,6 +106,21 @@ def with_checkpoint(lines):
     return chain(prefix.splitlines(keepends=True), lines)
 
 
+def completed_move():
+    """Reconstruct both legs for accounting after their original logs are gone."""
+    rows = list(with_checkpoint([]))
+    pos = 1+2**47
+    for limit in (W+1, 2*W+2):
+        while pos < limit:
+            stop = min(pos+2**41, limit)
+            rows.append(record(pos, stop, 33, heights(W, stop)).encode("ascii"))
+            pos = stop
+        rows.append(record(pos, pos+1, 5, heights(W, pos+1)).encode("ascii"))
+        pos += 1
+    assert sha256(b"".join(rows)).hexdigest() == "13cb8cf29ebfbafde39e99e4fdaa7ca9b43116a62df76ae3110182121f1c21d9"
+    return rows
+
+
 def request(width, i, state, n, fault=-1):
     assert 0 <= i <= 1 and 0 < n <= min(MAX_SLICE, state[i])
     test = instructions()[-1][i]

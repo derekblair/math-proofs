@@ -10,7 +10,7 @@ from unittest import TestCase, main, skipUnless
 from unittest.mock import patch
 
 from check_paired_index import Index
-from check_point_move import (START, W, advance, execute, heights, instructions,
+from check_point_move import (START, W, advance, completed_move, execute, heights, instructions,
                               receipts, record, request, with_checkpoint, word_at)
 from check_step_witness import Witness
 from check_zero_union import LEFT, RIGHT, outside, reconcile, trim_point
@@ -142,6 +142,15 @@ class GapTests(TestCase):
         with patch("check_point_move.record", return_value="changed"):
             with self.assertRaises(AssertionError):
                 with_checkpoint([])
+
+    def test_completed_move(self):
+        rows = completed_move()
+        self.assertEqual(len(rows), 2123)
+        self.assertEqual(receipts(rows, W), (2*W+3, (568769773998,12,304)))
+        self.assertEqual(rows[-1], record(2*W+2, 2*W+3, 5, (0,0,W)).encode())
+        with patch("check_point_move.with_checkpoint", return_value=[]):
+            with self.assertRaises(AssertionError):
+                completed_move()
 
     def test_receipts(self):
         w = 12
