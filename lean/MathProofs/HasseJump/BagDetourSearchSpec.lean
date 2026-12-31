@@ -79,7 +79,7 @@ theorem Finds.target_iff (h : Finds path L find) (cut : Separates path S) :
   · intro t
     refine h.witnesses_iff.mpr fun x hx => ?_
     have sub : S.erase x ⊂ S := by
-      refine ssubset_iff_subset_ne.mpr ⟨erase_subset _ _,fun eq => ?_⟩
+      refine Finset.ssubset_iff_subset_ne.mpr ⟨erase_subset _ _,fun eq => ?_⟩
       have mx : x ∈ S.erase x := eq.symm ▸ hx
       exact (mem_erase.mp mx).1 rfl
     obtain ⟨P,e,_⟩ := t.hit _ sub
