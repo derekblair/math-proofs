@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 90 · PARTIAL.** The [five replays](#tranche-90-replays) cover general width decisions, direct tape extraction and separate optimality checks. Section 13 of the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives the proofs. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-90) are **UNVERIFIED**. See the [evidence](../../../VERIFY-196.md#tranche-90-checks).
+**Tranche 91 · PARTIAL.** The [eight replays](#tranche-91-replays) test short paths, exact width, jump recovery and limits on enumeration. The [written proof](../../../preprints/hasse-jump-treewidth/README.md#tranche-91) obtains the sharper simultaneous bound on a restricted class. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-91) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-91-checks).
+
+**Historical checkpoint, tranche 90 · PARTIAL.** The [five replays](#tranche-90-replays) cover general width decisions, direct tape extraction and separate optimality checks. Section 13 of the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives the proofs. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-90) are **UNVERIFIED**. See the [evidence](../../../VERIFY-196.md#tranche-90-checks).
 
 **Historical checkpoint, tranche 89 · PARTIAL.** The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives a general width decision algorithm and a reduction for unrestricted minimum-palette discovery. The [finite checks](#tranche-89-replays) exercise the clocked simulation, forest restoration, two consecutive gadget copies and block recovery. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-89) are **UNVERIFIED**. See the [verification record](../../../VERIFY-196.md#tranche-89-checks).
 
@@ -1384,3 +1386,31 @@ There are 8,633 reviews with a passing suboptimal list and an optimal tape, and 
 [Direct extraction](jump_width_witness_replay.py) keeps one family of actual bags per row. It forms pairs only within returned bags, then checks the emitted tape against the original graph and an independent width minimum. All simple graphs through four vertices plus three larger cases give 79 trials and 693 records. The 408 naturally numbered orders through five vertices give 4,350 records and a second check against literal extensions. In 38 graph trials and 234 order trials the co-occurrence graph has fewer edges than a maximal graph at that width. No further decision queries follow the first acceptance in this route.
 
 The tests are finite. The time bounds and preservation of witnesses at arbitrary tree transitions are written arguments.
+
+## Tranche 91 replays
+
+[Section 14](../../../preprints/hasse-jump-treewidth/README.md#tranche-91) studies the length limit $2h-1$ on internal path vertices. Run the following from this directory with assertions enabled. The scripts use the standard library and existing local replays.
+
+```bash
+set -e
+for test in holes detour inherit corridor stable core comb align; do
+  python3 -B "jump_width_$test"_replay.py
+done
+```
+
+| Replay | Comparison | Checked cases |
+|---|---|---|
+| [Longest induced cycle](jump_width_holes_replay.py) | Guide partitions and degrees against literal induced subsets | 33,868 labelled graphs through six and 22 overlapping-path controls |
+| [Small separators](jump_width_detour_replay.py) | Filter candidates after each insertion and compare both families with direct subsets | 6,505 graph and budget pairs, 32,110 prefixes, 36 additional strip prefixes |
+| [One successor](jump_width_inherit_replay.py) | Keep surplus rows and check the unfiltered search against independent width decisions | 6,505 trials through five with 1,967 rejections, plus nine strip trials |
+| [Both minima](jump_width_corridor_replay.py) | Measure $h$ on the first successful guide, search budgets, check tape width, then compare jumps and the tie-breaking tag with all extensions | 1,100 graphs through five, 120 seeded larger graphs, three cycles and 5,232 shuffled orders through six |
+| [Splitting at cliques](jump_width_stable_replay.py) | Follow every strict split from one optimum elimination fill and from the complete relation. Check pivot availability, maximal cliques and rebuilt tapes | 45,058 graph and relation pairs, 765,808 strict splits, 168,724 pivot tests and 1,341 tapes |
+| [Removing low degrees](jump_width_core_replay.py) | Record filled pairs, recover core bags, reverse eliminations and check a tape on the original graph | 1,100 graphs through five, eight shuffled subdivisions up to 551 vertices and six doubled-path examples |
+| [Reachable rows](jump_width_comb_replay.py) | Prescribe a unary guide on isolated vertices, derive individual rows with the original mark and forget transitions and compare against bitwise order | All patterns for $m=1,2$ and four per larger size $m=3,4$, giving 266 rows and 65,572 ordered comparisons |
+| [Local witnesses](jump_width_align_replay.py) | Compare the seven-move table against explicit sum paths, check actual unions, cuts, repetitions and replacement | 9,000 triples, 7,734 reconstructions, 18,360 expanded marks and 17,288 mark replacements |
+
+**Why the variants matter.** The filtered generator tries both successors and discards failed candidates. The unfiltered generator chooses one successor and tests size alone. Of 518 incompatible directories at optimum, 323 became incompatible only after including surplus rows. Pivots nevertheless produced valid tapes. The shuffled-order run checked 67,062 records and charged 7,221 failed budgets. In the split experiment 205 graphs admitted multiple stable outcomes. All 4,031 maximal cliques at stable outcomes were candidates. Ten tapes from wider starting bounds exceeded the optimum, which explains the budget search.
+
+**Negative controls.** Substituting $h=3$ in the parallel-path tests missed 997 separators. On the 16-cycle, opposite terminals gave zero cuts at limit five and 49 each at seven and 31. The six doubled-path examples of Lemma 14.6 had minimum degree at least three and measured $h=2\ell$. The tests deleted each of 4,593 proposed cuts and restored each member separately. The largest family had 4,096 cuts on 80 vertices. The comb replay checks particular derivations without enumerating its entire table or pruning by dominance.
+
+These finite checks do not verify Lean or prove an asymptotic claim. See the [module map](../../../lean/docs/hasse-jump.md#tranche-91) and [checks](../../../VERIFY-196.md#tranche-91-checks).

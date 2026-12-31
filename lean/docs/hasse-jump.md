@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 90 · PARTIAL · Lean UNVERIFIED.** The [new map](#tranche-90) connects load reduction and join proofs to extraction from numerical bags and a third verdict bit. The [full algorithm](../../preprints/hasse-jump-treewidth/README.md#tranche-90) has a written proof and two executable recovery routes. See the [checks](../../VERIFY-196.md#tranche-90-checks). The last full kernel replay ends at tranche 87.
+**Tranche 91 · PARTIAL · Lean UNVERIFIED.** The [29 drafts](#tranche-91) now include bag generation, coverage and width decisions without supplied bags. The [faster version](../../preprints/hasse-jump-treewidth/README.md#tranche-91) still requires the metric argument and full cost proof. See the [checks](../../VERIFY-196.md#tranche-91-checks). The last full kernel replay remains tranche 87.
+
+**Historical checkpoint, tranche 90 · PARTIAL · Lean UNVERIFIED.** The [new map](#tranche-90) connects load reduction and join proofs to extraction from numerical bags and a third verdict bit. The [full algorithm](../../preprints/hasse-jump-treewidth/README.md#tranche-90) has a written proof and two executable recovery routes. See the [checks](../../VERIFY-196.md#tranche-90-checks). The last full kernel replay ends at tranche 87.
 
 **Historical checkpoint, tranche 89 · PARTIAL · Lean UNVERIFIED.** The [new map](#tranche-89) separates a clocked simulation and local palette lemmas from the [written algorithms and reduction](../../preprints/hasse-jump-treewidth/README.md#tranche-89). The [last full kernel replay](../../VERIFY-196.md#tranche-87-checks) predates both tranches 88 and 89. Earlier entries describe their own checkpoints.
 
@@ -2089,3 +2091,66 @@ These modules use `HasseJump.Frontier.Exact.Incidence.Coded`, with subnamespaces
 | [BagProfileReviewCost](../MathProofs/HasseJump/BagProfileReviewCost.lean) | `Review.pts_prepare`, `pts_finish` and `useReply_time` compose with the earlier review. `check_time` assumes a machine run with a polynomial bound in `b q.1 + csize q` for monotone `b`. The result is polynomial in `Q (universeIndex w) + (b (5*(w+1)) + csize x)` for the actual width `w`. |
 
 The [direct replay](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_width_witness_replay.py) uses the extracted tape for the list as well. The Lean report reuses `jumpResult` separately. Producing a realizing family by the full guide and profile computation, maintaining all tree transitions and proving the FPT time bound remain written only. See the [two recovery routes](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-90-replays).
+
+## Tranche 91
+
+**PARTIAL, all 29 new modules UNVERIFIED.** [Section 14](../../preprints/hasse-jump-treewidth/README.md#tranche-91) gives the written algorithm. The [audit](../HasseJumpAudit.lean) queues 264 new names, three examples and two IO blocks. See the [verification record](../../VERIFY-196.md#tranche-91-checks) for the static checks and the [eight finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-91-replays).
+
+### Entry points for width decisions
+
+In `HasseJump.Frontier.Exact.Corridor`, `trial P k h` searches with a limit of $2h-1$ internal path vertices and checks a short tape. `joint P h` searches increasing budgets, uses the successful width table for the tape and reuses `jumpResult` for the list. The joint Python replay uses the recovered tape for both tasks.
+
+| Module | Draft statement and dependencies |
+|---|---|
+| [BagDetourExact](../MathProofs/HasseJump/BagDetourExact.lean) | `supported` removes the input decomposition premise. `wide_trial`, `wide_width` and `wide_joint` use $h=n+1$ and the last uses the exhaustive reviewer. `exact_trial`, `measured_width` and `exact_joint` accept the tighter geometric premise. |
+| [BagDetourDecision](../MathProofs/HasseJump/BagDetourDecision.lean) | `graph_iff` reads the covers. `directory_length` and `directory_size` bound the coded boundary list. `trial_sound` holds for any cutoff. `firstWidth_eq` and `joint_checked` need coverage only at the optimum. `pts_trial` assumes a cost for generating the directory. |
+| [BagDetourPanel](../MathProofs/HasseJump/BagDetourPanel.lean) | `Covers` requires subsets of bags in one hidden decomposition. `Frame.key_mem` locates a job by two boundaries and two indices. `split` keeps both children indexed. |
+| [BagDetourTable](../MathProofs/HasseJump/BagDetourTable.lean) | `present` proves existence in the iterated bank. `sound` uses `shortBit` even on incompatible rows. `complete` uses `Covers`. `checked` takes an optimal budget and a correct independent reviewer. |
+| [BagDetourCost](../MathProofs/HasseJump/BagDetourCost.lean) | `table_length` and `table_size` bound the bank. `pts_table`, `pts_run` and `pts_accepts` are relative to a supplied directory. |
+
+### Why the directory covers one decomposition
+
+These modules implement the second argument of §14.3. All names below use `HasseJump.Frontier.Detour` except `Corridor.rebuild`. The proof may minimize over relations. The search does no such minimization.
+
+| Module | Draft role |
+|---|---|
+| [BagDetourEnvelope](../MathProofs/HasseJump/BagDetourEnvelope.lean) | `Envelope` requires a symmetric extension, bounded cliques and a pivot in every connected region touching a clique. `Stable` respects separations at every such clique. |
+| [BagDetourSplit](../MathProofs/HasseJump/BagDetourSplit.lean) | `half_connected` and `half_touches` preserve access to a pivot on a closed side. `Envelope.divide_ok` deletes crossing pairs. |
+| [BagDetourStable](../MathProofs/HasseJump/BagDetourStable.lean) | `envelope_of_bags` starts at co-occurrence. `Envelope.stabilize` minimizes the pair count. `stable_exists` combines the two. |
+| [BagDetourMaximal](../MathProofs/HasseJump/BagDetourMaximal.lean) | `Stable.pair` gives links by colouring components after removing the other clique members. `Envelope.extend` rules out a full component at a maximal clique. |
+| [BagDetourRebuild](../MathProofs/HasseJump/BagDetourRebuild.lean) | `Corridor.rebuild` constructs a tree of cliques using pivots, then transfers those bags to its prefix forest. |
+
+### Prefixes and path search
+
+These modules also use `HasseJump.Frontier.Detour`. A prefix keeps the original names and isolates the other vertices.
+
+| Module | Draft role |
+|---|---|
+| [BagDetourSearch](../MathProofs/HasseJump/BagDetourSearch.lean) | `search` branches on undeleted interior names. `Target`, `complete`, `card_search` and `visits_le` separate coverage, output size and total visits. |
+| [BagDetourSearchSpec](../MathProofs/HasseJump/BagDetourSearchSpec.lean) | `Finds` specifies the path finder. `witnesses_iff` and `target_iff` relate single restorations to the branch invariant. `kept` filters outputs. |
+| [BagDetourSearchPath](../MathProofs/HasseJump/BagDetourSearchPath.lean) | `layers` grows routes to a fixed terminal. `seen` and `shortest` characterize the table. `Route.trim` removes repeated names. |
+| [BagDetourSearchPathCuts](../MathProofs/HasseJump/BagDetourSearchPathCuts.lean) | `finds_residual` and `disconnected_iff` separate a length failure from disconnection. `mem_separators`, `minimal_separators` and `card_separators` treat one pair. |
+| [BagDetourCenter](../MathProofs/HasseJump/BagDetourCenter.lean) | `region_bag` finds a common bag for pairwise intersecting connected regions in a forest of bags. |
+| [BagDetourCenterSide](../MathProofs/HasseJump/BagDetourCenterSide.lean) | `Side.center` thickens contact sets and derives one terminal near every contact set from local metric bounds and a small-diameter decomposition. |
+| [BagDetourCenterPaths](../MathProofs/HasseJump/BagDetourCenterPaths.lean) | `via` combines the two sides through a restored vertex. `witnesses` and `retained` transfer the short paths to the search. |
+| [BagDetourLink](../MathProofs/HasseJump/BagDetourLink.lean) | `linkBit_iff` tests links through a prescribed interior. `Link.insert_cases` and `Link.exit` split links at added vertices and first exits. |
+| [BagDetourCuts](../MathProofs/HasseJump/BagDetourCuts.lean) | `card_cuts` sums over terminal pairs. `minimal_of_mem_cuts` gives soundness. `mem_cuts` uses `FullSides` for nonempty cuts. |
+| [BagDetourWide](../MathProofs/HasseJump/BagDetourWide.lean) | `mem_cuts_wide` uses a simple path when $n\le 2h-1$. |
+| [BagDetourCandidate](../MathProofs/HasseJump/BagDetourCandidate.lean) | `Candidate.minimal` gives a separator on a component shore. `shrink` minimizes a prescribed cut for a separated pair. |
+| [BagDetourPrefix](../MathProofs/HasseJump/BagDetourPrefix.lean) | `Candidate.inside` and `Candidate.outside` justify the unique inherited row or generation from one or two small separators. |
+| [BagDetourDirectory](../MathProofs/HasseJump/BagDetourDirectory.lean) | `build_mem` covers small candidates. `build_card` bounds additive growth. `boundaries_mem` and `boundaries_card` pass to subsets. |
+
+### Witnesses on paths of a profile tree
+
+These are local results for §13 in `HasseJump.Frontier.Profile`.
+
+| Module | Draft role |
+|---|---|
+| [BagProfileMarkCut](../MathProofs/HasseJump/BagProfileMarkCut.lean) | `Mark.Cut.replace` transports one cut through a load comparison. `Mark.Cut.lift` cuts the underlying list. |
+| [BagProfileMark](../MathProofs/HasseJump/BagProfileMark.lean) | `Mark.options_length` bounds two cuts. `realize`, `pull`, `feasible_iff` and `reduce_iff` treat repeated marks and both endpoint flags. |
+| [BagProfileBlock](../MathProofs/HasseJump/BagProfileBlock.lean) | `Block.Grid` records real positions. `grid_of_path` and `lift_sums` restore labels after comparison of loads. |
+| [BagProfileBlockJoin](../MathProofs/HasseJump/BagProfileBlockJoin.lean) | `Block.realize` takes unions with a common mask, preserves containment and connected occurrences and bounds loads. |
+| [BagProfileBlockCell](../MathProofs/HasseJump/BagProfileBlockCell.lean) | `Block.Fits.cases` gives seven moves. `cell` skips emission on a target-only step. |
+| [BagProfileBlockTable](../MathProofs/HasseJump/BagProfileBlockTable.lean) | `Block.keys_length` bounds the suffix grid. `solve_iff` decides feasibility. `reconstruct` recovers an actual union path. |
+
+**Remaining proof obligations.** For the faster cutoff the local distance hypotheses still need to be derived from induced cycles. The guide computation of the longest induced cycle, the complete cost of directory generation, the reductions of Corollary 14.5 and the global profile tree transitions remain written only. The wide decision statement has an input-dependent base and supplies no sharper uniform FPT bound. No theorem in this tranche has been kernel checked.

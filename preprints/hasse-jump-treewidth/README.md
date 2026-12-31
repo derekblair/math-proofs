@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 90 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 91 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 90 · PARTIAL.** The [195-page paper](paper.pdf) gives an [explicit exact width search](#tranche-90) and recovers both minima without trying extra edges. A third verdict bit checks width optimality. The [ten new Lean drafts](../../lean/docs/hasse-jump.md#tranche-90) are **UNVERIFIED**. See the [checks and limits](../../VERIFY-196.md#tranche-90-checks). Earlier entries describe their respective checkpoints.
+**Tranche 91 · PARTIAL.** The [202-page paper](paper.pdf) gives the [sharper time bound for both minima](#tranche-91) when induced cycle lengths are polynomial in the width after the stated reductions. The unrestricted bound remains open. The [29 new Lean drafts](../../lean/docs/hasse-jump.md#tranche-91) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-91-checks).
+
+**Historical checkpoint, tranche 90 · PARTIAL.** The then 195-page paper gave an [explicit exact width search](#tranche-90) and recovered both minima without trying extra edges. A third verdict bit checks width optimality. The [ten new Lean drafts](../../lean/docs/hasse-jump.md#tranche-90) are **UNVERIFIED**. See the [checks and limits](../../VERIFY-196.md#tranche-90-checks). Earlier entries describe their respective checkpoints.
 
 **Historical checkpoint, tranche 89 · PARTIAL.** The then 190-page paper gave a [general FPT algorithm for both minima and a fixed-palette hardness reduction](#tranche-89). It also handles arbitrary trees on a bounded core. The [ten Lean drafts](../../lean/docs/hasse-jump.md#tranche-89) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-89-checks). Earlier entries refer to their own checkpoints and section numbers.
 
@@ -35,7 +37,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-90) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-91) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -72,8 +74,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 90) | `7c8ce1b3bfb5fefb3e539660e493833e32512d0d66a943faf325d376409f00b1` |
-| [paper.pdf](paper.pdf) (tranche 90) | `2d8cd1cb40057578732721ccbb6b3cd9e289cce410f1c2e93ebb046cf1518c36` |
+| [paper.tex](paper.tex) (tranche 91) | `67ef3f111711455075957c686a53adcfdd2377ea9bfee4d4f03b11d187da9995` |
+| [paper.pdf](paper.pdf) (tranche 91) | `cabefab0b37fd6164f4d02d71b061f8c4b4c97fb5fa11598057b88dc8c032876` |
 
 ## Citation
 
@@ -82,7 +84,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 30 December 2026, tranche 90, math-proofs PR \#196},
+  note = {Preprint, 30 December 2026, tranche 91, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -760,3 +762,13 @@ Section 13 (pages 188–193) gives a second way to solve the general decision pr
 **Checking a claim.** Theorem 13.4 retains both earlier verdict bits. The third requires validity and least width, independently of whether the list is optimal. The review recomputes the first passing guess and bounds its one height-two query by $5(w+1)$ even on a false report. The [five replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-90-replays) cover both recovery routes and the separate checks.
 
 **Scope.** The [drafts](../../lean/docs/hasse-jump.md#tranche-90) include the reduced-word algorithm, join replacement, extraction from supplied bags and the cost of reviewing a message given a decision bound. The tree table and its FPT cost have no full Lean formalization. The sharper simultaneous bound $2^{O((w+1)\log(w+2))}(n+1)^{O(1)}$ remains open here.
+
+## Tranche 91
+
+**When the two minima fit the sharper time bound.** Section 14 (pages 193–201) uses $h$, the longest induced cycle length with a floor of three. Theorem 14.1 constructs a minimum-width tape and a minimum-jump list in $2^{O((w+1)\log(w+h+2))}(n+1)^{O(1)}$ time, including rejected budgets. The order matrix suffices. A [table on the guide](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_width_holes_replay.py) measures $h$ using selected degrees and connected components. The exponent reduces to $O((w+1)\log(w+2))$ for $h$ polynomial in $w+2$. Corollary 14.5 permits first removing vertices of degree at most two with fill and splitting at clique separators. This includes arbitrary subdivisions of graphs in the short-cycle class.
+
+**Why short paths suffice.** For two full components of a minimal separator, Lemma 14.3 finds a single terminal in each component such that restoring any one separator vertex gives a path of at most $2h$ edges between those terminals. At every proper subset of the desired cut, branch on the interior of one shortest surviving path. This lists all separators of size at most $k$ using at most $n^2(2h-1)^k$ distinct outputs per prefix. The proof uses the [potential maximal clique method](https://arxiv.org/pdf/2610.19850#page=15). Each old bag generates just one successor. Add candidates from one or two separators and allow extra rows. A [component table](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_width_corridor_replay.py) selects compatible pivots and writes the tape. Pooling all pairs from all rows could make the width too large.
+
+**Limits.** Lemma 14.6 gives $2^{\Omega(k^2)}$ small separators on connected height-two examples even after the reductions, with $n=2^{O(k)}$. Lemma 14.7 exhibits a Boolean lattice of dimension $m^3$ in a reachable profile table on a prescribed guide for $k+1=5m$. Both results concern explicit enumeration. Selective generation remains possible. For arbitrary graphs the quadratic exponent via the external algorithm in §11.19 is still the best bound given here.
+
+**Verification.** The [Lean drafts](../../lean/docs/hasse-jump.md#tranche-91) state exact width decisions without input bags for a wide length limit and give a version with local geometric assumptions for shorter paths. They are **UNVERIFIED**. The metric derivation, measurement of $h$ and full cost proof remain on paper. See the [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-91-replays) and [verification record](../../VERIFY-196.md#tranche-91-checks).
