@@ -2024,6 +2024,7 @@ import MathProofs.DyadicRank.StoredUniformHeap
 import MathProofs.DyadicRank.StoredOperandBank
 import MathProofs.DyadicRank.StoredOperandTable
 import MathProofs.DyadicRank.StoredBitBatches
+import MathProofs.DyadicRank.StoredBitLevels
 import MathProofs.DyadicRank.StoredBitFrames
 import MathProofs.DyadicRank.StoredBitKeys
 import MathProofs.DyadicRank.StoredBitPrefix

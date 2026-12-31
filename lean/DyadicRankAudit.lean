@@ -8255,6 +8255,15 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.split_steps
 #print axioms DyadicRank.StoredBit.batches_le
 #print axioms DyadicRank.StoredBit.levels_le
+#print axioms DyadicRank.StoredBit.squares_le
+#print axioms DyadicRank.StoredBit.split_words
+#print axioms DyadicRank.StoredBit.members
+#print axioms DyadicRank.StoredBit.words_le
+#print axioms DyadicRank.StoredBit.levelSteps_eq
+#print axioms DyadicRank.StoredBit.grid_le
+#print axioms DyadicRank.StoredBit.steps_levels
+#print axioms DyadicRank.StoredBit.words_levels
+#print axioms DyadicRank.StoredBit.words_square
 #print axioms DyadicRank.StoredBit.frames_le
 #print axioms DyadicRank.StoredBit.root_frames
 #print axioms DyadicRank.StoredBit.half_le
@@ -8317,7 +8326,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2145 && checked > 0 do
+  unless modules == 2146 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

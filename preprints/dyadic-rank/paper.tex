@@ -27239,12 +27239,17 @@ identify the second components of \code{Bits.plus}, \code{Bits.times},
 \code{Bits.divide} and \code{Bits.reciprocal} with these counts.
 
 \head{Bounds at $\lambda$.}
-Put $\code{add}=2(w+1)\,[5(1+A)+(w+1)]+2(w+1)(1+A)$,
-$\code{mul}=4w(w+1)\,[5(1+A)+(w+1)]+7w(w+1)(1+A)$, and $\code{div}$ with
-$w(w+1)$ in place of $4w(w+1)$. Inversion squares and multiplies once per
-bit of the exponent at the residue width,
-$\code{inverse}=2b\cdot\code{mul}(b)+b\cdot 7b(b+1)(1+A)$; the exponent
-register and the selected operand are the second term. For
+Write $c$ for one column, $c=5(1+A)+(w+1)$. Then
+$$
+ \begin{aligned}
+ \code{add}&=2(w+1)\,c+2(w+1)(1+A),\\
+ \code{mul}&=4w(w+1)\,c+7w(w+1)(1+A),\\
+ \code{div}&=w(w+1)\,c+7w(w+1)(1+A).
+ \end{aligned}
+$$
+Inversion squares and multiplies once per bit of the exponent at the
+residue width, $\code{inverse}=2b\cdot\code{mul}(b)+7b^2(b+1)(1+A)$; the
+exponent register and the selected operand are the second term. For
 $w\le W\le\lambda^2$, $A\le\lambda$, $1\le\lambda$ and $b\le\lambda$,
 $$
  \code{add}\le56\lambda^4,\quad
@@ -27265,7 +27270,8 @@ charged here.
 \begingroup\normalsize
 \head{Reverse order.}
 For a record list $rs$ with $|rs|$ records, of which $m$ are products,
-\code{StoredBit.reverseAccesses\_eq} gives $1+9|rs|+2m$ word accesses.
+the target \code{reverseAccesses\_eq} of \code{StoredBit} gives
+$1+9|rs|+2m$ word accesses.
 Each record reads its own adjoint and the four preceding words and
 writes both parents once, even on coincident parents: nine accesses.
 A product also reads both parent values. The seed writes once. The
@@ -27290,8 +27296,21 @@ candidates summing to at most $n$ and hits to at most $e$. The
 disjointness of the source intervals is a property of the split tree,
 not of the list; it enters as the two sum hypotheses. The target
 \code{levels\_le} repeats a per-level bound $c$ over $L$ levels as
-$Lc$. The joins of Section 586 between these pieces and the loops of
-Sections 582–583 are not formalized.
+$Lc$.
+
+\head{All levels.}
+\code{StoredBitLevels} groups the batches by tree depth $i<L_1$ and
+merge depth $j<L_2$ through a function $f$. In \code{squares\_le},
+$a\le2r$ gives $\sum a^2\le2r\sum a$. With the account
+$2m+2a^2+4a$ of each batch, \code{words\_le} gives at most
+$2e+(4r+4)n$ heap words per pair of depths, and \code{steps\_le} the
+step bound above. The target \code{grid\_le} sums any per-depth bound
+$c$ over the grid as $L_1L_2c$. Hence \code{words\_levels} and
+\code{steps\_levels} bound the whole tree by $L_1L_2$ times the two
+per-depth bounds, and \code{words\_square} is the Section 582 account
+$H^2[2e+(4r+4)n]$ at $L_1=L_2=H$. The grouping and its disjointness
+remain hypotheses. The joins of Section 586 between these pieces and the
+loops of Sections 582--583 are not formalized.
 \endgroup
 
 \page{Keys, merge passes, frames and the prefix}
@@ -27384,12 +27403,12 @@ for a machine whose four operations each run once per step, with
 $c_2=600$.
 
 \head{Status.}
-Sections 590–595 give the word-step and bit-step pieces of Section 586
-as eleven source modules with 47 theorem statements. None has been
+Sections 590--595 give the word-step and bit-step pieces of Section 586
+as twelve source modules with 56 theorem statements. None has been
 kernel-checked on nibbles at the time of writing; see the verification
 record for the state of the serial build. Still open in Lean: the
 construction of a valid trace from the interleaved file, the refinement
-of every loop of Sections 581–585 to the stated step counts, the choice
+of every loop of Sections 581--585 to the stated step counts, the choice
 of widths from $n,e,M$ and $p$, the sum over the screened primes, and
 the enumeration of at most $p!$ partitions. The bit bound of Section 580
 therefore remains a written result. The checks below test the constants, the
