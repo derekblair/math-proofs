@@ -148,6 +148,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphLaunch \
         URMPostorderTrialBranches \
         URMPostorderGraphDictionary \
+        URMPostorderGraphQuery \
         URMPostorderGraphSimple \
         URMPostorderGraphLabels \
         URMPostorderGraphSupport \

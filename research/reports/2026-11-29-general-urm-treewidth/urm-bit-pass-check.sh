@@ -45,6 +45,7 @@ modules=(
     URMPostorderGraphLaunch
     URMPostorderTrialBranches
     URMPostorderGraphDictionary
+    URMPostorderGraphQuery
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -68,6 +69,7 @@ roots=(
     URMPostorderGraphReslot
     URMPostorderTrialClose
     URMPostorderGraphSerial
+    URMPostorderGraphQuery
 )
 
 check_lean() {
@@ -138,6 +140,7 @@ import URMPostorderTrialClose
 import URMPostorderGraphSerial
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
+import URMPostorderGraphQuery
 open Lean
 run_cmd do
   let env ← getEnv
@@ -156,7 +159,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 66 do throwError "unexpected module count"
+  unless nmods == 67 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -173,6 +176,7 @@ import URMPostorderGraphReslot
 import URMPostorderTrialClose
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
+import URMPostorderGraphQuery
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -438,6 +442,44 @@ def reuseTest : IO Unit := do
           calls := calls+words.length
   IO.println s!"PASS {tests} double passes, {calls} reusable two-operand calls"
 
+-- Form every directed query from two dictionary names, run the probe
+-- and restore both registers. Unequal registers stall in the formation.
+open URMBitRun.Graph.Query in
+def queryTest : IO Unit := do
+  let mut tested := 0
+  let mut stalled := 0
+  for p in [:4] do
+    for n in [:5] do
+      let es : List (Graph.Row p 2) := (List.range n).map fun i =>
+        ((BitVec.ofNat p (i+1),BitVec.ofNat p (3*i)),i%2 == 0,i%2 == 1,BitVec.ofNat 3 i)
+      let tape := Graph.Probe.tape (Graph.columns es)
+      for x in [:2^p] do
+        for y in [:2^p] do
+          let X := BitVec.ofNat p x
+          let Y := BitVec.ofNat p y
+          let hit := es.any fun e => e.1.1.toNat == x && e.1.2.toNat == y
+          let mut s := start n X Y tape
+          for _ in [:time n p] do
+            expect (cells s ≤ space n p) "query peak"
+            let some t := step s | throw (IO.userError "query halted")
+            s := t
+          expect (s == finish n X Y tape hit && (step s).isNone &&
+            s.probe.seen == Graph.Probe.adj p n (Graph.columns es) x y) "query answer or restoration"
+          tested := tested+1
+  -- The shorter register empties first and the formation stalls there.
+  for p in [:4] do
+    for k in [:p] do
+      let x := BitVec.ofNat p 5
+      let mut s : URMBitRun.Graph.Query.State := ⟨Mode.form,Graph.Dict.entry x,(Graph.Dict.entry x).drop (k+1),
+        Graph.Probe.start 0 [] []⟩
+      for _ in [:p-k-1] do
+        let some t := step s | throw (IO.userError "formation stopped early")
+        s := t
+      expect (s.left.length == k+1 && s.right == [] && (step s).isNone &&
+        (step ⟨Mode.form,s.right,s.left,Graph.Probe.start 0 [] []⟩).isNone) "unequal registers"
+      stalled := stalled+2
+  IO.println s!"PASS {tested} formed directed queries with register restoration, {stalled} stalled unequal registers"
+
 def probeTests : IO Unit := do
   let mut tested := 0
   for p in [:4] do
@@ -591,6 +633,7 @@ def main : IO Unit := do
   keyedTests
   serialTest
   actionTests
+  queryTest
   probeTests
   networkTests
   shapeTests
@@ -627,6 +670,7 @@ LEAN
 cat > "$out/Columns.lean" <<'LEAN'
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
+import URMPostorderGraphQuery
 import URMPostorderGraphRun
 import URMPostorderGraphReslot
 import URMPostorderTrialClose
@@ -729,7 +773,26 @@ def physical {p w t : Nat} (es : List (Row p w)) (tail : Packet.Bits)
   unless u == Clocks.handoff es tail d () do throw (IO.userError "serial handoff")
   let pending := String.ofList (u.2.2.2.2.pending.map fun z =>
     match z with | none => 'n' | some b => if b then '1' else '0')
-  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\"]"
+  -- Every ordered pair among the first three dictionary names is asked
+  -- through the physical query pass. Both registers are restored.
+  let ns := (Build.labels Graph.names es).take 3
+  let mut qsteps := 0
+  let mut qbits := ""
+  for x in ns do
+    for y in ns do
+      let X := BitVec.ofNat p x
+      let Y := BitVec.ofNat p y
+      let hit := es.any fun e => e.1.1.toNat == x && e.1.2.toNat == y
+      let mut z := Query.start es.length X Y (Graph.Probe.tape (Graph.columns es))
+      for _ in [:Query.time es.length p] do
+        unless Query.cells z ≤ Query.space es.length p do throw (IO.userError "query peak")
+        let some v := Query.step z | throw (IO.userError "query halt")
+        z := v
+      unless z == Query.finish es.length X Y (Graph.Probe.tape (Graph.columns es)) hit &&
+          (Query.step z).isNone do throw (IO.userError "query answer or restoration")
+      qsteps := qsteps + Query.time es.length p
+      qbits := qbits ++ (if hit then "1" else "0")
+  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\",{qsteps},\"{qbits}\"]"
 
 def main (args : List String) : IO Unit := do
   let [file] := args | throw (IO.userError "expected binary lines")
