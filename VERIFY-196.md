@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 90 · PARTIAL · Lean UNVERIFIED.** The [written results](#tranche-90) give an explicit graph width algorithm, direct recovery of both optima from one successful trial and a separate width optimality check. The [checks](#tranche-90-checks) cover 1,304 source files, five new finite replays, 16 regressions and two identical builds of the [195-page paper](preprints/hasse-jump-treewidth/paper.pdf). The last full Lean audit remains [tranche 87](#tranche-87-checks).
+**Tranche 91 · PARTIAL · Lean UNVERIFIED.** The [written argument](#tranche-91) reaches the sharper simultaneous bound for graphs with polynomially bounded induced cycle lengths after reductions. It also exhibits limits on both enumeration methods. The [checks](#tranche-91-checks) cover 1,333 sources statically, eight paired replays, 21 regressions and two byte-identical builds of the [202-page paper](preprints/hasse-jump-treewidth/paper.pdf). The [last full Lean audit](#tranche-87-checks) remains tranche 87.
+
+**Historical checkpoint, tranche 90 · PARTIAL · Lean UNVERIFIED.** The [written results](#tranche-90) give an explicit graph width algorithm, direct recovery of both optima from one successful trial and a separate width optimality check. The [checks](#tranche-90-checks) cover 1,304 source files, five new finite replays, 16 regressions and two identical builds of the [195-page paper](preprints/hasse-jump-treewidth/paper.pdf). The last full Lean audit remains [tranche 87](#tranche-87-checks).
 
 **Historical checkpoint, tranche 89 · PARTIAL · Lean UNVERIFIED.** The [written results](#tranche-89) give general FPT recovery of both optima using exact treewidth, reduce attached forests and show a 151 versus 152 gap for palette discovery at height two. The [checks](#tranche-89-checks) cover static sources, repeated finite replays, regressions and two identical builds of the then 190-page paper. The last full Lean audit remains [tranche 87](#tranche-87-checks). Earlier records refer to their own checkpoints.
 
@@ -4686,3 +4688,61 @@ Sixteen earlier replays passed. Their `jump_*_replay.py` stems are `schedule_sea
 | `final-a/paper.log` | `4cbe443e503c33d3064534febc1e91a26558135d7393afbba9c0c46e1242a765` |
 | `final-b/paper.log` | `4cbe443e503c33d3064534febc1e91a26558135d7393afbba9c0c46e1242a765` |
 | `final-a/fonts.log` | `20715f06cde3ad706c277a66d9a3be5f7404965a5162d9b71f0364621dc0c221` |
+
+## Tranche 91
+
+**PARTIAL.** [Section 14](preprints/hasse-jump-treewidth/README.md#tranche-91) proves a bound of $2^{O((w+1)\log(w+h+2))}(n+1)^{O(1)}$ for both minima. Here $h$ is the maximum of three and the longest induced cycle length. A guide suffices to compute it. Single restorations at a minimal separator share a pair of terminals with paths of at most $2h$ edges. Searching all terminal pairs, retaining one successor per old bag and adding bags from small separators covers an optimum. A table can recover a short tape even when the directory contains mutually incompatible choices. The theorem charges rejections and recovery.
+
+The sharper target follows when $h$ is polynomial in $w+2$, including after degree-two fill and clique splits. Arbitrary subdivisions of graphs in this class are covered. For unrestricted cover graphs we still have the quadratic exponent of §11.19 via the external theorem. Lemma 14.6 gives $2^{\Omega(k^2)}$ small separators on examples of size $2^{O(k)}$ surviving the reductions. Lemma 14.7 realizes $2^{m^3}$ rows on one prescribed guide at $k+1=5m$. Neither example proves a lower bound against arbitrary width algorithms.
+
+The [29 draft modules](lean/docs/hasse-jump.md#tranche-91) include a second coverage argument. Minimize an extension with a pivot for each connected region touching a clique. Splitting at a clique preserves that property. At a minimum every maximal clique is a candidate and one can rebuild a width certificate from their subsets. The [entry points](lean/MathProofs/HasseJump/BagDetourExact.lean) are `Corridor.wide_trial`, `wide_width` and `wide_joint` with allowance $h=n+1$. They take no bag or metric premise. The last uses an exhaustive reviewer and the existing `jumpResult`. `exact_trial` and `exact_joint` permit shorter searches given the geometric hypotheses. The wide allowance has an input-dependent base. The polynomial bank bound takes a supplied directory.
+
+**Still open.** The sharper simultaneous bound on arbitrary inputs and full Lean verification of an FPT decision algorithm remain open. The draft does not derive `Geometry` from the cycle bound, implement the guide cycle table or prove the machine cost of directory generation. The other profile drafts address path operations. They leave the entire tree transition proof and its cost unfinished.
+
+### Tranche 91 checks
+
+**Lean UNVERIFIED.** Nibbles reported a hard cgroup limit of 12,884,901,888 bytes (12 GiB), 32,386,544 KiB physical and 22,699,688 KiB available. The required `-M24576` exceeds the lane limit and half physical memory. With reserve it requires 28 GiB available. The host rule requires deferral. No lower cap was used. No Lean or Lake invocation, build log, elaboration result, axiom result or kernel replay exists for this tranche. Tranches 88–91 remain outside the tranche 87 audit.
+
+**Branch.** Started clean at fetched PR head `0934eee5154bc47acdc7c9468e9b4ae798559e1f`. Checkpoints on `research/hasse-jump-treewidth` were `890222dad9` (comb), `2ab97368f4` (cycles and path drafts), `8fd234f60c` (joint search), `2924e08159` (short paths and tape table), `7d3805dedb` (prefix coverage), `d10ff3d132` (degree reductions), `12753ae179` (decision bridge), `cc143898d0` (coverage without supplied bags) and `d61edb84ae` (audit requests). The source and paper checkpoint is `babf171984f668873d246406e46d861c32dc6c8c`. The catalogue and proof map are at `2b4e5f7f40027d34ff58ff54d7146542acdde285`. GitHub reported draft PR #196 open and mergeable, with two queued build jobs at the initial and source checkpoints and one queued build at the documentation checkpoint. No CI pass is claimed.
+
+**Static checks.** The offline [audit preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) and [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) each passed twice with matching logs. All 43 shared sources matched PR #194 pinned at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The source graph contains 1,333 distinct files including roots. All 29 new modules occur once in dependency order. There are 264 additional paired `#check` and `#print axioms` requests, including 169 public theorem declarations, plus three examples and two IO blocks. The static scan found no forbidden proof markers. The full audit would inspect 1,219 HasseJump, 43 HasseTreedepth and nine URMTreewidth imports and allow only `propext`, `Classical.choice` and `Quot.sound`. The following counts describe the audit sources.
+
+| Audit source | Library imports | Axiom requests | Examples | IO blocks |
+|---|---:|---:|---:|---:|
+| HasseJumpAudit | 1,271 | 7,972 | 399 | 117 |
+| HasseJumpSolutionAudit | 312 | 1,010 | 53 | 14 |
+| JumpStarAudit | 276 | 442 | 36 | 10 |
+
+**Finite checks.** The [eight new replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-91-replays) passed twice with assertions enabled and identical paired outputs. The cycle length matched literal selection on 33,868 labelled graphs. Filtered and unfiltered prefix searches covered 6,505 graph and budget pairs each. In 323 cases extra rows alone destroyed compatibility with one optimum. The combined run checked both optima and the tie tag on 5,232 shuffled orders through six vertices, with 7,221 failed budgets and 67,062 tape records. The split experiment covered 765,808 strict splits and 1,341 stable tapes. Ten tapes exceeded optimum when starting wider. Subdivision checks reached 551 vertices. The obstruction tests checked 4,593 terminal cuts. The two profile tests included 65,572 ordered row comparisons and 9,000 triples of words.
+
+All 21 earlier regression scripts passed. Their `jump_*_replay.py` stems were `schedule_search`, `automatic`, `solution`, `decomposition`, `bag_exact`, `bag_signals`, `bag_table`, `width_tape`, `width_completion`, `width_incidence`, `width_fill`, `width_machine`, `clock`, `growth`, `growth_twins`, `atoms`, `width_guide`, `width_loads`, `width_profiles`, `joint` and `width_witness`.
+
+**Paper.** Two fresh cached offline Tectonic 0.17.0 builds produced byte-identical [202-page PDFs](preprints/hasse-jump-treewidth/paper.pdf) and matching TeX logs, font reports and extracted text. The tracked files match both builds. Neither log shows box warnings, missing characters or unresolved references. All 25 fonts are embedded. Visual checks covered pages 1–2 and 193–202. The [rebuild notes](preprints/hasse-jump-treewidth/README.md#rebuilding-the-paper) include both source and PDF hashes.
+
+**Evidence on nibbles.** `/home/derekblair/projects/math/math-formalize91-196.5ccPny1R` holds the logs. The manifest includes 31 Lean files, eight Python scripts and the two paper files at the source checkpoint. The table lists one output per matching replay pair.
+
+| File | SHA-256 |
+|---|---|
+| `memory.log` | `e6fc0d6eacf947875b99b94350bd4a9f9969406b73cc166b44a8636ad80ae1a3` |
+| `initial.json` | `553c33d66fb65f159aafcb287e5a75accded7ef8042949bf5bbecdbdafa690f5` |
+| `source-head.json` | `9e9483f021dd1e3c6cf8a76e9b8689f2753c43baeeb46658dfa3ebc5c9c055b2` |
+| `docs-head.json` | `1207fd4ff0401ef044d851e996c4cdc644c6891bc8e47013aae6970542362f6b` |
+| `preflight.log` | `62f0795b5d8fa364d12a00ac7338a3c3c2c700aec26f25862f543747c27b24c9` |
+| `plan.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `sources.sha256` | `dfb66ff0f30f8326cda23ff3900f212ed5ea4c92725a41ad6b2b2f7440969630` |
+| `public.txt` | `9184379f73844e21ce85f908c10e1441b04f7a0e98151251adfa766f9ff6769f` |
+| `check-final.log` | `52d1593385fb849a0b11df6089c74a321ec47427974f2374b9ff515172c7b4c9` |
+| `regressions.log` | `4ef35c827fdde73586cf2d0e5825f328815751cf53745d173a2f1ef291108116` |
+| `holes-1.log` | `ab531bfc11f5872fb470de3f16ed3f5220cfb9779d62bc9457b08aeed94efa2f` |
+| `detour-1.log` | `710888fd205285c0c83a0609c402d14c6ea7c015f9436000cf2e8ca8d37991a6` |
+| `corridor-1.log` | `c95d7d23fdd53ad86536545936a9141f8e1ce77b4257903efc074b17f63ce4ad` |
+| `inherit-1.log` | `5f83b012edeed7e0b20c75ebb87691cb8516c07b6e2f22f04a0e3bdb0d5eb8e5` |
+| `stable-1.log` | `5713959fa241de9cabe79edf8d3cb7401aa4dec0fb6a90bed5a9a0fb48f3f0be` |
+| `core-1.log` | `1bdd8e49a67152d0fbd6b901f5c7c1f34ce728b4a0c64cd3a5eb56d42519aecc` |
+| `comb-1.log` | `ec0edcca6672a5f035e7e69854cb7600293bde7a0ccec78291584e04665fdfac` |
+| `align-1.log` | `7e3eb53273eaf482f10699f43071a4b8dbd229431c18886aea7c8aa3f3a636c4` |
+| `release-a/build.log` | `0bb64167f15f85a4b3d1a91b5935b8206db66ccf2e2999e39400e12c771446b5` |
+| `release-b/build.log` | `2625b69e41779947d70bb0ad30db5ca8631bacadf72878993984124ba40499fd` |
+| `release-a/paper.log` | `303a93ab7dc02a91e099906d170d993ebb654f24c35de0785b611f4323d062c0` |
+| `release-b/paper.log` | `303a93ab7dc02a91e099906d170d993ebb654f24c35de0785b611f4323d062c0` |
+| `release-a/fonts.log` | `7c2dd58032ba1b643add81cb1eb506af73c1b500682348243079e4303453baea` |
