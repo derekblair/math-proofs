@@ -26,6 +26,7 @@ theorem corner_ray (f : ((Fin m × Fin m) ⊕ Fin n) ≃ Fin p.code.N)
   have step (i : Fin n) : r (i.val+1) = f (.inr i) := by
     unfold r
     rw [dif_pos (show 0 < i.val+1 ∧ i.val+1 ≤ n from ⟨Nat.succ_pos _,i.isLt⟩)]
+    exact congrArg f (congrArg Sum.inr (Fin.ext (by simp)))
   have inj (i) (hi : i ≤ n) (j) (hj : j ≤ n) (e : r i = r j) : i = j := by
     cases i with
     | zero =>
@@ -69,8 +70,12 @@ theorem corner_ray (f : ((Fin m × Fin m) ⊕ Fin n) ≃ Fin p.code.N)
       exact ⟨rfl,rfl,rfl⟩
     | succ j =>
       rw [step ⟨j,by omega⟩] at e
-      obtain rfl := f.injective e
-      exact .inr rfl
+      have hz := f.injective e
+      cases z with
+      | inl b => simp at hz
+      | inr k =>
+        rw [Sum.inr.inj hz]
+        exact Or.inr rfl
   rw [step ⟨i+1,lt⟩] at e
   obtain rfl := f.injective e
   exact .inl rfl

@@ -36,7 +36,7 @@ theorem extend_correct {d : Hard K → Bool}
 
 theorem extend_time {d : Hard K → Bool} {t : Hard K → ℕ} {f : ℕ → ℕ} {e : ℕ}
     (run : M.Runs d t) (lim : ∀ q, t q ≤ f q.val.val.1 * (csize q+1)^e) :
-    ∃ (b : ℕ → ℕ) u, M.Runs (extend K d) u ∧
+    ∃ b : ℕ → ℕ, ∃ u, M.Runs (extend K d) u ∧
       PolyIn u (fun q => b q.val.1 + csize q) := by
   obtain ⟨g,_,low,hl⟩ := local_time (M := M) K
   obtain ⟨_,test,ht⟩ := (pts_ready (M := M) K).1
