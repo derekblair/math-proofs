@@ -2722,9 +2722,16 @@ class ReceiptTests(TestCase):
                                       (rows, 4, []), (rows, 3, [(1, 4)])]:
             with self.assertRaises(AssertionError):
                 compare_stop(9, xs, table, count, pending)
-        for end, logs in [(7, []), (8, ["stale"]), (9, [])]:
+        with patch("check_probe_checkpoint.rebuild") as build_order:
+            for end, logs in [(7, []), (8, ["stale"]), (9, [])]:
+                with self.assertRaises(AssertionError):
+                    recover(None, 8, end, logs)
+            build_order.assert_not_called()
+            def pipe():
+                build_order.assert_called_once_with("stream")
+                yield "stale"
             with self.assertRaises(AssertionError):
-                recover(None, 8, end, logs)
+                recover("stream", 8, 8, pipe(), streaming=True)
 
     def test_probe_inverse(self):
         from check_probe_resume import direct, W

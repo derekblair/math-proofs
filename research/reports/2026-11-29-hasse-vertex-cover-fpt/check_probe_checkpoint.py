@@ -42,17 +42,19 @@ def compare_stop(limit, windows, rows, expected, targets):
     return digest.hexdigest()
 
 
-def recover(path, first, end, lines, save=None, *, save_base=None):
+def recover(path, first, end, lines, save=None, *, save_base=None, streaming=False):
     if not __debug__:
         raise RuntimeError("enable assertions")
     assert first in BASES and first <= end <= len(LATER)
-    # Reconstruct the old order while a fresh native stream is still running.
-    prior, rows = rebuild(path)
+    # Only overlap reconstruction with a FIFO producer. Reject bad saved
+    # logs before the expensive traversal in every ordinary restart.
+    prepared = rebuild(path) if streaming else None
     records = list(lines)
     if first == end:
         assert not records
     else:
         batch(records, end, first=first)
+    prior, rows = prepared if streaming else rebuild(path)
     initial = [address(p)[:2] for p in range(0, 196, 4)]
     targets = [address(p)[:2] for p in LATER]
     final = {(r.left, r.right) for r in map(probe, range(4))}
@@ -106,4 +108,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     recover(args.stream, args.first, args.end,
             (line for path in args.logs for line in path.read_text().splitlines()), args.save,
-            save_base=args.save_base)
+            save_base=args.save_base, streaming=any(path.is_fifo() for path in args.logs))
