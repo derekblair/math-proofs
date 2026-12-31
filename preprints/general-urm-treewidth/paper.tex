@@ -3019,12 +3019,41 @@ The theorem counts transitions of the supplied setup and service.
 Interpreting this as a bit bound requires elementary steps and a
 faithful size measure. Keyed insertion alone is a list computation.
 
+\paragraph{Producing the reverse script from a preorder file.}
+\label{sec:serial}
+The planner ends earlier now. Starting from the incident dictionary,
+it must leave the restored reader and columns, the preorder file of
+the numbered tree on the script stack, no slot marks and a client
+representing empty tables. The file has a unary header of $b$ marks
+and then one node per command of the postorder script, each carrying
+its command word low bit first and a terminator. Its body therefore
+has exactly $C$ symbols. A park stack converts preorder into reverse
+postorder. A leaf emits its frame at once. A unary command parks its
+frame, reversing the word on the way. A join parks a three-symbol
+mark whose top symbol is the terminator. When a subtree completes,
+the cascade moves parked frames to the output, reversing each again,
+until it meets a join still waiting for its left child and turns that
+mark into the join frame. The unary header fills the slot count.
+A leaf costs four transitions, a unary command $2\lvert c\rvert+4$
+and a join eight, so the pass takes at most
+\[
+ (t+2)+6\bigl((t+2)+D(2(t+1)+u+6)\bigr)
+\]
+steps. Every symbol popped from the file has been pushed to the
+park or the output, so reserve two bits per symbol of the file and
+one per slot mark: at most $2((t+2)+C)+6$ bits. \texttt{Serial.produce}
+and \texttt{Clocks.produce} reach the cleanup handoff in the serial
+mode of the setup with at most $3N+s+2C+2b+X+30$ bits, counting the
+restored packet stacks, the columns and the client. No planner step
+is taken. The other bounds of this section are unchanged, and $E(N)$
+now also covers the serial time and storage.
+
 \paragraph{Preparing the physical trial clocks.}
 \label{sec:clocks}
-The planner now starts with the incident dictionary. It must leave
-the restored reader and columns, $b$ unary marks, a reversed command
-tape and a client representing empty tables. The next passes require
-no supplied timing information. Turn the suffix onto a saved stack.
+The serial pass leaves the restored reader and columns, $b$ unary
+marks, a reversed command tape and a client representing empty
+tables. The next passes require no supplied timing information.
+Turn the suffix onto a saved stack.
 Move the $p$ marks to a spare stack, then discard them. Each move
 or discard spends one stride mark. Spending $u$ more leaves three
 stride marks. Including the count and five columns this takes
@@ -3060,7 +3089,8 @@ with $X$ bits of remaining client data. As $b\le 8N+5$, substituting
 this upper bound, $m,u\le N$ and $g\le b+1$ gives a cubic allowance
 apart from $s,X$. Denote the common polynomial of
 \texttt{Clocks.polynomial} by $E(N)$. With $U_*,M_*$ for the planner
-alone and $R=E(N)+s$, \texttt{Index.execute} gives
+alone, now ending at the preorder file, and $R=E(N)+s$,
+\texttt{Index.execute} gives
 \[
 \begin{split}
  &6N^2+8N+U_*+R+4+D(5\cdot2^a-2)+D2^aT,\\

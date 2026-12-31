@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 128-page PDF gives the terminal comparison on pages 14–17,
+The 129-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -40,13 +40,16 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–46](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–47](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet.
-Given a reverse script and unary slot count, [cleanup and both clocks](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean)
+The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
+turns a preorder file of the numbered tree into the reverse script
+and the unary slot count in polynomial time and space. Given those,
+[cleanup and both clocks](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean)
 have a polynomial bound. The [conditional machine theorem](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRun.lean)
-still requires a physical planner between those passes and an event
-service implementing the keyed updates.
+still requires a physical planner from the dictionary to that preorder
+file and an event service implementing the keyed updates.
 
 At the list level the computed tree has width $w\le4(t+1)$.
 For loopless inputs with distinct unordered edge keys, Lean verifies
@@ -62,7 +65,9 @@ rules to the Mathlib histogram solver remains open.
 An [independent audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-column-audit.py)
 replays the scripts with name annotations and checks their erasure
 against the emitted commands. It also checks the incident list,
-clock lengths and transition counts for the separate physical passes.
+clock lengths and transition counts for the separate physical passes,
+and derives the reverse script tape and the serial transition count
+from the replayed instructions.
 The switch tests use synthetic tables. A [second audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-group-audit.py)
 uses the Lean shapes in Python signed tables and compares the resulting
 histograms with direct enumeration.

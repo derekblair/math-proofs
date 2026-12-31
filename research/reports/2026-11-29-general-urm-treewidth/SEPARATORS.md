@@ -124,8 +124,10 @@ The [group audit](urm-group-audit.py)
 checks the serialized bag trees and tests signed histograms using
 the Python tables. The Mathlib solver still needs a formal translation
 of the new occurrence semantics. The physical planner still has to
-supply query words, run the search, group the records and generate
-a reverse script with its unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
+supply query words, run the search, group the records, assign slots
+and write the preorder file of the numbered tree, clearing its own
+data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
+into the reverse script and the unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
 start there.
 
 ## Reference implementation and written bound

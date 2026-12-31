@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 65-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 66-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -201,14 +201,14 @@ of the trial count $Q$.
 
 ## Direct bit algorithm from graph input
 
-Pages 38–46 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
+Pages 38–47 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give a written bit algorithm for the signed optimum and size histogram.
 It uses the numbered recurrence and avoids materializing the branch
 library. The [separator construction](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md)
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [65-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [66-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -314,7 +314,7 @@ passes and a local close at every instruction. The latter two tests
 start from supplied plans and synthetic completed tables respectively.
 The independent audit checks the three transition counts separately.
 
-### Building both clocks from the planner output
+### Producing the reverse script and both clocks from the planner output
 
 Write $g=\lfloor\log_2(b+1)\rfloor$ and $W=121b+22+g(42b+12)$.
 The packet has $N$ bits before the suffix. Let $X$ count the client
@@ -322,12 +322,15 @@ data left by the planner in addition to the setup controller.
 
 | Module and result | Scope |
 |---|---|
+| [Serial.preorder, body_length](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean) | The preorder file of a numbered tree has a unary header of $b=t+1$ marks, then each node's command word low bit first with a terminator. Its body has exactly $C$ symbols, one frame per command of the postorder script. |
+| [Serial.read_tree, produce, span](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean) | A park stack turns preorder into reverse postorder. A leaf goes straight to the output, a unary command parks its frame and a join parks a three-symbol mark. When a subtree completes, parked entries move to the output until a join still waiting for its left child is found. The output is the reversed script tape and the header fills the slot count. A leaf costs 4 steps, a unary command $2\lvert c\rvert+4$ and a join 8. In all at most $(t+2)+6((t+2)+D(2(t+1)+w+6))$ steps and $2((t+2)+C)+6$ bits at every prefix. |
+| [Clocks.produce](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean) | From the planner's preorder file on the script stack, the serial mode of the setup reaches the cleanup handoff in at most `Serial.time` steps. Storage is at most $3N+s+2C+2b+X+30$ bits, including the restored packet stacks, the columns and the client. No planner step is taken. |
 | [Tape.recover, bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTape.lean) | A script has $C\le D(2b+u+6)$ two-bit symbols, including one end per command. Reading immediately after serialization gives the emitted command list. |
 | [Release.drain, budget](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRelease.lean) | Clear the old reader and columns, retaining the suffix in reverse order, in at most $2N+s$ steps. |
 | [Count.script](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCount.lean) | Turn the reversed script in $C$ steps, placing one mark on the node clock for each end. |
 | [Width.expand](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWidth.lean), [Width.generate](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphHalve.lean) | From unary $b$, sweeps and successive halvings write $a=2J+H=118b+17+g(37b+5)$ ones in at most $W$ steps. |
 | [Clocks.install](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean) | These passes together use at most $2N+s+C+W+2$ steps and $3N+s+2C+D+b+W+X+22$ bits. |
-| [Clocks.launch, polynomial](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLaunch.lean) | With the generated tree, the two bounds are at most $R$ and $R+X$, where $R=\mathrm{envelope}(N)+s$ uses a fixed cubic in $N$. |
+| [Clocks.launch, polynomial](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLaunch.lean) | The planner ends at the preorder file. The serial pass, cleanup, count and clock passes then use at most $2N+s+2C+W+\mathrm{Serial.time}+4$ steps and the larger of the two storage bounds. With the generated tree, both are at most $R$ and $R+X$, where $R=\mathrm{envelope}(N)+s$ uses a fixed cubic in $N$. |
 
 ### A job with two physical operand tables
 
@@ -449,11 +452,13 @@ the operation competing two payloads. It proves no graph histogram
 for these arbitrary functions.
 
 [Index.execute](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRun.lean)
-charges both the dictionary and clock passes. Here $U,M$ cover only
-the planner from the populated dictionary to the restored reader
-and columns, reverse script, unary $b$ and initial client. Both trial
-clocks are still empty at that handoff. With $R,X$ as above, the
-time and peak bounds become
+charges the dictionary, serial, cleanup, count and clock passes.
+Here $U,M$ cover only the planner from the populated dictionary to
+the preorder file of the numbered tree on the script stack, with
+the dictionary and the planner's own data cleared, the packet stacks
+and columns restored, no slot marks and the initial client. Both
+trial clocks are still empty at that handoff. With $R,X$ as above,
+the time and peak bounds become
 
 $$
 6N^2+8N+U+R+4+D(5\cdot2^a-2)+D2^aT,\qquad
@@ -464,8 +469,9 @@ The service must still implement the scheduled keyed events,
 preserve the client invariant and meet the local bounds.
 
 **Remaining formal work.** Produce query words, run separator search,
-group the records, assign slots and emit the reverse script at bit cost.
-Derive the row layout and integrate classification, branch execution,
+group the records, assign slots and write the preorder file of the
+numbered tree at bit cost, clearing the dictionary and the planner's
+own data. Derive the row layout and integrate classification, branch execution,
 forest tests, canonicalization, signed arithmetic, insertion and the
 physical close into the service. Generate the final reply. Relate the
 simple-graph predicates, reconstructed tree and keyed updates to
