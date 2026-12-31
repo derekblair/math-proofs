@@ -36,11 +36,13 @@ theorem edge_total {t : ℕ} (ht : t ≤ 60555271) (f : ℤ → ℕ) :
   let price (w : List ℕ) := ((codes w).map fun x => f (recover t x)).sum
   have mask (w : List ℕ) :
       ((roundValues (Grid.pt (Grid.acceptZ 2) Grid.powerZ t) 10 6 w).map f).sum = price w := by
-    rw [← recover_codes ht w, List.map_map] <;> rfl
-  simp only [edgeVisits, visitsSum, mask]
-  change (∑ j ∈ Finset.range (2^16), price (unrank 2 16 (2^16-1-j))) = _
-  rw [Finset.sum_range_reflect (fun j => price (unrank 2 16 j)) (2^16), Fixed.mask_sum,
-    show (1024:ℕ) = 4*256 by decide, four]
+    rw [← recover_codes ht w, List.map_map]; rfl
+  -- Rewriting, not simplifying: simp and change on the sum over the literal
+  -- range 2^16 make the elaborator unfold the range.
+  rw [edgeVisits, visitsSum, Finset.sum_congr rfl (fun j _ => mask (unrank 2 (10+6) (2^(10+6)-1-j)))]
+  obtain ⟨N, sizeN⟩ : ∃ N, (2:ℕ)^(10+6) = N := ⟨_, rfl⟩
+  rw [sizeN, Finset.sum_range_reflect (fun j => price (unrank 2 (10+6) j)) N, ← sizeN,
+    Fixed.mask_sum, show (1024:ℕ) = 4*256 by decide, four]
   simp only [total, batch, batchCodes, flat_sum, sum_range_list, price]
 
 private theorem interchange (xs : List ℤ) (g : ℕ → ℤ → ℕ) (k : ℕ) :

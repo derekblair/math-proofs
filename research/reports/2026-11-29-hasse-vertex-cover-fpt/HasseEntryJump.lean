@@ -30,7 +30,7 @@ theorem clear_scale (site : Site P pairedInterpolation) (I : Input)
   cases x with
   | work y =>
     cases y with
-    | reg z => cases z <;> rfl
+    | reg r => cases r <;> rfl
     | _ => rfl
   | _ => rfl
 
@@ -94,7 +94,7 @@ theorem entry_jump (site : Site P pairedInterpolation) (I : Input)
   rw [mask, grid, base, length_unary, length_unary, wide, quotient, signs, len, total]
   refine ⟨rfl, ?_, ?_⟩
   · rw [Replay.store_write, Replay.store_write, clear_scale site I h d, word_eq,
-      drainCells_eq] <;> rfl
+      drainCells_eq]; rfl
   · obtain ⟨_, _, _, back⟩ := record_drain I d valid
     have enough := back.bound
     rw [len, suffixTicks, reconstructionTicks, h, Reader.zero_node_count] at enough

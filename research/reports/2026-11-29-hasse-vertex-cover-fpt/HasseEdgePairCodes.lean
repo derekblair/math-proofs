@@ -7,6 +7,7 @@ bound on the whole interval before using the valuation sum. -/
 namespace HasseCounting.Stack.Minor.Dyadic
 open Residue
 set_option maxHeartbeats 1800000
+set_option exponentiation.threshold 400
 
 def digit (x : ℤ) := (x + 2^327) % (base : ℤ) - 2^327
 def carry (x : ℤ) := (x - digit x) / (base : ℤ)
@@ -67,7 +68,7 @@ theorem code_pair (x : ℤ) (ok : valid x = true) :
   obtain ⟨code, size⟩ := ok
   rw [price, price, fast_eq, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   have full : (∑ _i ∈ Finset.range 60555267, (322:ℕ)) = 19498795974 := by
-    rw [Finset.sum_const, Finset.card_range, smul_eq_mul] <;> rfl
+    rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
   refine Eq.trans (Finset.sum_congr rfl ?_) full
   intro i hi
   have bound := Finset.mem_range.mp hi

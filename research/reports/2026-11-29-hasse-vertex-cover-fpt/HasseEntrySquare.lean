@@ -27,16 +27,16 @@ theorem entry_square (I : Input) (h : (Exec.core I).length = 0)
     (squareTicks 66283 I.n i)
     (fun w => width_rows w (context I d.index) (limit I) (bit I d.index) 66283 i le)
   have full := literal_entry_trace I h
-  have cut : d = ⟨0,0,0⟩ := by rw [show d = firstCut I from rfl, firstCut, zero_indices I h] <;> rfl
+  have cut : d = ⟨0,0,0⟩ := by rw [show d = firstCut I from rfl, firstCut, zero_indices I h]; rfl
   rw [← cut] at full
   obtain ⟨bound, _⟩ := entry_drop_prefix front full
   rw [← callCells_eq I d] at full
   have meter := Replay.scan_meter front f a 0 (callCells I d) (callCells_eq I d)
   have ticks := congrArg (fun z => z.1.1) meter
   simp only [Nat.zero_add] at ticks
-  obtain ⟨pc, stacks, _⟩ := Replay.scan_steps front (Replay.meter f) (0, a)
+  obtain ⟨pc, stackFile, _⟩ := Replay.scan_steps front (Replay.meter f) (0, a)
     (callCells I d) (callCells_eq I d)
   have live := congrArg Option.isSome pc
-  exact ⟨ticks, live, stacks, Replay.walk_pause full bound (Replay.meter f) (0, a)⟩
+  exact ⟨ticks, live, stackFile, Replay.walk_pause full bound (Replay.meter f) (0, a)⟩
 
 end HasseCounting.Stack.SampleSweep.Segment

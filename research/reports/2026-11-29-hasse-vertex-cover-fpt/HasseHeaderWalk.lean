@@ -46,8 +46,8 @@ theorem walk_header
       Replay.store r.2.2 = slots [] [] [] (encodeCount (count I)) := by
   have run := tr
   rw [← Replay.initial_eq (K := Private)] at run
-  obtain ⟨ticks, stop, stacks, _⟩ := Replay.metered_steps run f a
-  exact ⟨ticks, stop, stacks⟩
+  obtain ⟨ticks, halted, stackFile, _⟩ := Replay.metered_steps run f a
+  exact ⟨ticks, halted, stackFile⟩
 
 theorem walk_paired (I : Input) (f : PairedWatch A) (a : A) :
     let r := walkPaired I f a
