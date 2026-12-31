@@ -27,9 +27,9 @@ def play (e b r B q : ℕ) (P : StoredJet.Program n p)
   let x := player e b r B P hl hk
   let m := P.code.length+1
   let N := Fintype.card (Reg n p P.k)
-  chain (seed x.regs (fun j => narrow b (u (back j).1)) N) fun _ =>
+  chain (seed x.regs (fun j : Addr n p P.k => narrow b (u (back j).1)) N) fun _ =>
   chain (x.rise q m (narrow (bits m) 0)) fun i =>
-  chain (seed x.regs (fun j => narrow b (hot j).1) N) fun _ =>
+  chain (seed x.regs (fun j : Addr n p P.k => narrow b (hot j).1) N) fun _ =>
     x.lower q (m+1) i
 
 def cost (A e b r B : ℕ) (P : StoredJet.Program n p)

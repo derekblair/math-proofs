@@ -5,13 +5,18 @@ pair fixture, not the rank-48 compiler. Only spans 4 through 7 participate.
 The local offsets, arithmetic and separate oracles use Python integers.
 """
 from collections import Counter
+from functools import lru_cache
 from itertools import product
 from random import Random
+from unittest.mock import patch
+
+import check_cut_bank_reserve as reserve
 
 from check_cut_bank_reserve import absolute, install
 from check_cut_link import compile_caller
 from check_cut_odd import screen
-from check_cut_padding import padded
+from check_cut_padding import independent, padded
+from check_cut_pivot import cuts, depth, rank
 from check_cut_quotient import reference
 from check_cut_records import STOP, decode, dirty, encode, frame_image, tangent
 from check_cut_source import encode as pack
@@ -52,16 +57,22 @@ class Slab:
         self.charge = 0
 
 
-def play(slab, code, b, q, values, output, queries):
+def play(slab, code, b, q, values, output, queries, source_words=None):
     """No local-bank views drive the execution. Only the audits use slices."""
     size = len(values)
     a, length = (size-1).bit_length(), len(code)
     m, s, w = length+1, 3+3*a, 2+3*a+2*b
     orig = bytes(slab.data)
     widths = {4: s, 5: b, 6: w}
-    for i, op in enumerate(code):
-        slab.word(4, i, s, pack(a, op))
-    slab.word(4, length, s, 5 << (3*a))
+    # An optional packed producer supplies every record including its stop.
+    if source_words is None:
+        for i, op in enumerate(code):
+            slab.word(4, i, s, pack(a, op))
+        slab.word(4, length, s, 5 << (3*a))
+    else:
+        for i, word in zip(range(m), source_words, strict=True):
+            assert word == (pack(a, code[i]) if i < length else 5 << (3*a))
+            slab.word(4, i, s, word)
     for i in range(m):
         z = slab.word(4, i, s)
         z, right = divmod(z, 1 << a)
@@ -155,12 +166,22 @@ def signed(rng, stats):
     rows = [[1]*n, [-1]*n, [0, 1, -2, 1, 1], [1, 0, 0, 2, 1], [1, 1, 2, -1, 1]]
     aux = Counter()
     total, grad, pins = reference(raw, rows, aux)
-    ext, anchor = padded(raw, [4, 3, 2, 1, 0], p, aux)
+    order = list(reversed(range(n)))
+    ext, anchor = padded(raw, order, p, aux)
+    for graph, seq in ((raw, order), (ext, order+[n+i for i in order])):
+        assert max(rank([graph[x] for x in xs], ys)
+                   for xs, ys in cuts(seq, depth(len(graph)))) == r
     t = compile_caller(ext, anchor, p, aux)
     code = [(('add' if op == 1 else 'mul'), j, j, x) if op else ('const', j, x, None)
             for op, j, x in zip(t.ops, t.dst, t.src, strict=True)]
-    s, size, L = n*(2+p), max(t.dst)+1, len(code)
-    assert size-s <= L and aux['calls'] == 6
+    # The private fixture exercises the last register of its next full file.
+    private = 1 << (max(independent(ext, p).dst)+1).bit_length()
+    scratch = 2*private + 3*2**p
+    for j in range(1, p+1):
+        scratch = j*scratch + 2
+    s, L = n*(2+p), len(code)
+    size = s+scratch
+    assert private == 64 and max(t.dst) < size and scratch <= L and aux['calls'] == 6
     radius = (2*n)**(p+2)
     qs, b, _ = screen((2*radius).bit_length())
     a, wide = (s+L-1).bit_length(), b*len(qs)+1
@@ -197,5 +218,8 @@ if __name__ == '__main__':
     rng = Random(182559)
     for test in (small, signed):
         counts = Counter()
-        test(rng, counts)
+        # Memoize the pure ripple adder across repeated absolute addresses.
+        # Every call still returns and incurs its original model charge.
+        with patch.object(reserve, 'adc', lru_cache(maxsize=524288)(reserve.adc)):
+            test(rng, counts)
         print(test.__name__, *(f'{k}={counts[k]}' for k in sorted(counts)), flush=True)

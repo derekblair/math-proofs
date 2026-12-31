@@ -49,7 +49,7 @@ theorem write_run (s : Block ws t (StoredSource.width (width n p k))) (A D : ℕ
     let f' := Function.update f s.slot (MomentPacked.edit 0 (⟨i.val,h⟩ : Fin t) v (f s.slot))
     obtain ⟨hb,he,_⟩ := step hd i h v (f s.slot)
     have ht : u.2.1.val + ps.length < t := by dsimp only [u]; rw [he]; omega
-    have hz := ih u.2.1 ht f' (c+(pack j g).2+u.2.2)
+    have hz := ih (i := u.2.1) (f := f') (c := c+(pack j g).2+u.2.2) ht
     rw [write,dif_pos h,chain_run,Block.put_run,StoredSink.emit_cons]
     change ( (localRun A (write s ps u.2.1) f').1,
       (localRun A (write s ps u.2.1) f').2.1,
@@ -59,8 +59,10 @@ theorem write_run (s : Block ws t (StoredSource.width (width n p k))) (A D : ℕ
         (((j,g)::ps).length+1)*s.rate A)
     rw [hz]
     have hu : u.1 = MomentPacked.edit 0 (⟨i.val,h⟩ : Fin t) v (f s.slot) := hb
-    simp only [f',Function.update_self,Function.update_idem,hu,List.length_cons,
-      Nat.succ_mul,Nat.add_comm]
+    refine Prod.ext rfl (Prod.ext ?_ ?_)
+    · simp only [f',Function.update_self,Function.update_idem,hu]
+    · rw [List.length_cons]
+      ring
 
 def source (n e p b r L B : ℕ) :
     Fin (StoredArena.lengths n e p b r L B).length := ⟨4,by change 4 < 8; decide⟩
@@ -77,7 +79,8 @@ theorem writer_run (A e b r B : ℕ) (P : StoredJet.Program n p)
       ((),Function.update f s.slot (StoredSink.prepare L P (f s.slot)).bank,
         (P.code.length+1)*s.rate A) := by
   have he : (narrow (bits (L+1)) 0).val = 0 := Arena.narrow_ok _ _ (by positivity)
-  exact write_run _ A (bits (capacity n p L))
-    ((StoredSink.fits n p hk).trans_lt (lt_two_pow _)) P.code _ (by rw [he]; omega) f 0
+  exact write_run (writer e b r B P hk) A (bits (capacity n p L))
+    ((StoredSink.fits n p hk).trans_lt (lt_two_pow _)) P.code
+    (narrow (bits (L+1)) 0) (by rw [he]; omega) f 0
 
 end DyadicRank.StoredTranslate

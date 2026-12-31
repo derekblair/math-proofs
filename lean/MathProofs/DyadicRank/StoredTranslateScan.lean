@@ -71,7 +71,8 @@ theorem scan_run (src : Block ws m (width (addrBits I)))
     have hx : Saved 0 m (f' src.slot) e.1.val ps := by
       rw [he]
       simpa only [f',Function.update_of_ne hd] using hs.2
-    have hz := ih e.1 f' t (by rw [he]; omega) hx (fun v hv => hp v (List.mem_cons_of_mem _ hv))
+    have hz := ih (i := e.1) (f := f') (c := t) (by rw [he]; omega) hx
+      (fun v hv => hp v (List.mem_cons_of_mem _ hv))
     have hr : MomentPacked.edit 0 (⟨i.val,hi⟩ : Fin m) (encode (instruction neg j g))
         (f dst.slot) = r.1 := (frame_edit hb i hi _ _).symm
     have hw : f' dst.slot = r.1 := by simp only [f',Function.update_self]
