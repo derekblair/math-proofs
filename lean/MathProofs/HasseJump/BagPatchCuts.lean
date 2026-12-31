@@ -27,7 +27,7 @@ theorem options_card (n r : ℕ) : (options n r).card ≤ (n+1)^r := by
       (fun v => (options n r).image (insert v)) ((n+1)^r)
       (fun _ _ => card_image_le.trans ih)
     rw [card_univ,Fintype.card_fin] at le
-    exact (Nat.add_le_add ih le).trans_eq (by ring)
+    exact (Nat.add_le_add ih le).trans_eq (by rw [pow_succ]; ring)
 
 variable {G : Fin n → Fin n → Bool} {U S : Area n} {k r d : ℕ}
 

@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 91)}
+\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 92)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -73,7 +73,11 @@ It recovers both witnesses from one successful width search.
 A different search gives both optima in
 $2^{O((w+1)\log(w+h+2))}\operatorname{poly}(n)$ time, where $h$
 bounds induced cycle length. The algorithm measures this length
-on a guide and can first undo subdivisions.
+on a guide and can first undo subdivisions. Counting small
+separators before listing them gives the sharper simultaneous
+bound also when, apart from a bounded number of exceptions, the
+cycles of a binary basis through any vertex cover polynomially
+many edges in $w+2$. No basis is required as input.
 
 We also study deletion to small forests, signed weights and
 expressions for the cover graph. Counts of feasible bump sets can
@@ -142,7 +146,8 @@ and~\ref{sec:fixed-palette} give written results. The full
 reduction for the palette gap has no Lean verification. The profile
 algorithm and certificate review in Section~\ref{sec:profiles} have
 finite tests and uncompiled drafts for parts of the proofs.
-The same status applies to Section~\ref{sec:detour}.
+The same status applies to Sections~\ref{sec:detour}
+and~\ref{sec:patch}.
 Section~\ref{sec:open}
 summarizes the remaining questions.
 
@@ -14785,6 +14790,542 @@ bounds. This illustrates the need to search for the first
 passing budget. Separate tests cover subdivisions, the two
 enumeration examples and the path witness operations.
 
+\section{Counting separators before listing them (tranche 92)}
+\label{sec:patch}
+
+A long induced cycle need not make width search expensive. For
+example, a rectangular grid can have an induced perimeter much longer
+than its width. The small squares still control where a separator
+can meet the grid. We first give a way to charge the search to the
+actual number of small separators. We then bound that number using
+the cycle space, allowing some of its dimensions to escape the
+length bound altogether.
+
+Use the binary cycle space $Z$ of the simple graph $G$, with edge
+sets added by symmetric difference. Its members are the subgraphs
+of even degree everywhere. Indeed, one can repeatedly remove a
+simple cycle from any nonempty such subgraph. Write $b=\dim Z$.
+For $0\le e\le b$, take $b-e$ independent simple cycles $\mathcal C$.
+Define
+\[
+ D(\mathcal C)=\max_{v\in V(G)}
+    \left|\bigcup_{C\in\mathcal C:\ v\in V(C)} E(C)\right|,
+ \qquad D_e=\min_{\mathcal C}D(\mathcal C),
+\]
+with maximum zero for an empty graph. Thus $e$ additional cycles
+may be used to complete a basis, with no charge for any of their
+edges. The load counts distinct edges.
+
+\begin{theorem}\label{thm:patch}
+One deterministic algorithm decides $\tw(G)\le k$ and on success
+returns a decomposition of width at most $k$, in time
+\[
+  2^{O((k+1)\log(k+D_e+2))}(n+1)^{O(e+1)}
+  \qquad (0\le e\le b).
+\]
+On a numbered order the algorithm returns a minimum-width tape
+of $2n+1$ records and a minimum-jump extension within this bound
+for its cover graph with $k$ replaced by $w=\tw(G)$. These bounds
+hold simultaneously, without a basis, $e$ or a load bound as input.
+In particular the sharper simultaneous bound holds when $e$ is
+bounded and $D_e$ is polynomial in $w+2$.
+\end{theorem}
+
+Here and below, budgets larger than $n$ may be truncated. We
+separate the algorithm, which uses counts, from the arguments
+bounding the counts. This also allows quite different orders of
+vertex insertion to compete before we list a single separator.
+
+\subsection{A count with controlled multiplicity}\label{sec:patch-count}
+
+Use the guide trial of Section~\ref{sec:automatic}. A failure
+certifies $\tw(G)>k$. Otherwise put $p=5(k+1)+1$, an upper bound
+on the bag size. Intersecting every guide bag with a prescribed
+vertex set $U$ gives a guide for $G[U]$. In this subsection all
+components and neighbourhoods are taken in $G[U]$. For a set $S$
+let $f(S)$ count the full components after deleting it. Put
+\[
+  c_k(U)=\sum_{S\subseteq U,\ |S|\le k} f(S)(f(S)-1),
+  \qquad q_k(U)=|\{S\subseteq U: |S|\le k,\ f(S)\ge 2\}|.
+\]
+We have $2q_k(U)\le c_k(U)\le n^2 q_k(U)$. Moreover a deduplicated
+list of genuine minimal separators of size at most $k$ is complete
+exactly when its sum of these weights is $c_k(U)$. Each weight
+is positive on the desired family and can be found by a graph
+traversal. The restriction to genuine, distinct outputs matters.
+
+\begin{lemma}\label{lem:patch-count}
+The guide suffices to compute $c_k(U)$ in
+$2^{O(p\log(p+1))}(n+1)^{O(1)}$ time, irrespective of its value.
+Afterwards one can recover the ordered triples counted by it
+in the same time per triple.
+\end{lemma}
+\begin{proof}
+Colour each vertex with one of $S,A,B,O$. Require that $A,B$
+are nonempty and connected, that every neighbour outside each
+is in $S$, and that each vertex of $S$ sees both colours $A,B$.
+The remaining vertices are in $O$. These are precisely the choices
+of $S$ and an ordered pair of distinct full components. No ordering
+of other components enters. The empty separator is allowed.
+
+Use the guide operations from Section~\ref{sec:profiles} with empty
+leaves and empty final bag. Count colourings of the processed
+vertices. Store the bag colours, two bits per bag vertex of $S$
+for neighbours already seen in $A,B$, and the number of forgotten
+vertices of $S$. Discard entries whose total in $S$ exceeds $k$.
+For each of $A,B$ store a partition of its bag vertices by
+connectivity through vertices of that colour in the processed
+part. Each component must meet the bag. The only exception is
+a finished colour, a single component with no current occurrence.
+Distinguish this from an unused colour.
+
+\begin{itemize}
+\item Start with one empty colouring. At introduction try each
+colour, excluding a finished one. Check the edge restrictions
+against the old bag. These are all the previously processed
+neighbours. Merge the new singleton with the blocks it touches
+of its colour and update the neighbour bits at either endpoint.
+\item At a forget, a vertex of $S$ needs both bits and increases
+the forgotten count. Erase a departing side vertex from its block,
+preserving all connections recorded by that block. If this deletes
+a whole block, it must have been the only one of that colour.
+Mark the colour finished. No edge to a future vertex can be lost.
+\item At a join match the complete bag colouring. Take the
+equivalence closure of the two partitions for each side. A finished
+colour can meet only an unused one, resulting in a finished colour.
+Take the union of neighbour bits and add the forgotten counts.
+\end{itemize}
+
+Sum over choices and multiply at a join. The two processed parts
+meet exactly at the fixed bag. Their extensions outside it are
+independent and restrictions to the children are unique.
+Thus induction counts each colouring once, including when a bag
+edge was present on both sides of a join. At the root require
+both sides finished and sum over the forgotten count.
+
+There are at most $(k+1)4^p4^p(p+1)^{2p}4$ states, using named
+representatives for blocks. Even a quadratic scan fits. All
+counts use $O(n+1)$ bits by the colouring interpretation. Keep
+the summands in a fixed order. To recover a colouring of a given
+zero-based rank select its summand by subtracting preceding sizes.
+Split a product rank by quotient and remainder with the right
+count, skipping zero summands. Follow the chosen predecessors,
+recording colours at forgets. The descent visits each guide node
+once. This proves the stated bound, without a determinization
+step for projecting away the side colours.
+\end{proof}
+
+For a fixed insertion order $\pi$ let $Q$ be the largest $q_k(U)$
+on its prefixes. Compute the counts first, then unrank, drop the
+two sides and deduplicate. Use the one-successor rule of
+Lemma~\ref{lem:detour-prefix} and the component table of
+Section~\ref{sec:detour}. The directory has at most
+$1+2^{k+1}(1+n(Q+Q^2))$ entries. A decision, including
+rejection, and the construction on success cost
+\begin{equation}\label{eq:patch-adaptive}
+  2^{O((k+1)\log(k+2))}(n+Q+1)^{O(1)} .
+\end{equation}
+For polynomially many proposed orders take one minimizing the
+maximum $c_k(U)$. Its $Q$ is at most $n^2$ times the least $Q$
+in the list, for $n\ge1$. In particular this procedure does not
+pay to list the separators in a losing order.
+
+For the cost models, use the two-stage simulation of the same
+kind as Section~\ref{sec:clock}. First compute the counts in
+binary with a clock polynomial in $(k+2)^{k+1}+n+1$. Returning
+the selected maximum $c$ as bits suffices. Read those bits by
+doubling and adding, with values bounded by $c$. The second
+clock is polynomial in $(k+2)^{k+1}+n+c+1$. Lists, rank
+arithmetic and the tape construction above all have this bound.
+This avoids assuming the output-sensitive time allowance is
+supplied to the machine in advance.
+
+\subsection{Several terminals on each side}\label{sec:patch-nets}
+
+Fix a minimal separator $S$ in a prefix. In a full component $A$
+call its vertices adjacent to $S$ the contacts. Distances on this
+side are taken inside $G[A]$. Suppose that for some pair of full
+components $A,B$ each set of contacts at pairwise distances
+strictly greater than $d$ on its own side has size at most $r$.
+The pair can depend on $S$.
+
+\begin{lemma}\label{lem:patch-nets}
+If this holds for every minimal separator of size at most $k$
+in $G[U]$, then
+\[
+           q_k(U)\le (n+1)^{2r}(2d+1)^k .
+\]
+\end{lemma}
+\begin{proof}
+On each side take a maximal such packing. Every contact is within
+$d$ of a chosen centre. Thus after restoring any $x\in S$, some
+pair of opposite centres has a path with at most $2d+1$ internal
+vertices. Use one neighbour on either side of $x$ and the paths
+to their centres. The pair can change with $x$.
+
+Try two sets of at most $r$ centres. Padding sorted lists with
+a blank gives at most $(n+1)^{2r}$ choices. For each choice,
+start with no deletions. Look for the first opposite pair with
+a surviving path within the limit. If found, branch only on the
+internal vertices of one such path, stopping at $k$ deletions.
+If none is found, emit the current set. This allows surplus sets.
+It is safe to ignore trials with intersecting or adjacent centre
+sets. For the intended centres, at each proper subset of $S$
+some restoration path remains, and \emph{every} opposite path
+must hit the missing part of $S$. At $S$ none survives. Empty
+centre sets cover the empty cut. Each tree has at most $(2d+1)^k$
+outputs and $(k+1)(2d+1)^k$ visits. This proves the claim.
+\end{proof}
+
+One may retain surplus sets for generating the directory, since
+the tape check gives unconditional soundness. To certify completeness
+by the count, first filter the emitted sets by size and the full
+component test. For example, at $d=0$ one centre per side with distinct centres misses
+every minimal two-vertex cut on a cycle of length at least six.
+Two per side recover them all, by taking the ends of each side.
+
+\paragraph{A separate sufficient test.}
+For fixed $r\ge1$ one can even test a hereditary variant on the
+guide. For every two nonempty connected, disjoint, anticomplete
+sets $A,B$, take as contacts in $A$ the vertices adjacent to a
+common outside neighbour of the two sets. This includes all
+relevant contacts of full sides in every induced prefix. Guess
+$r+1$ distinct names in $A$ to witness a violation. Enforce
+connectivity and anticompleteness with the two partitions above,
+using colours $A,B,O$. Require the marks in $A$. Remember which
+bag vertices of $O$ have seen $B$. On forgetting one that has,
+credit all its marked neighbours using the original graph and
+the guessed names. Require all marks credited at the end. Both
+sets of flags combine by union.
+
+On $A$ use $r$ integer coordinates between zero and $d+1$,
+each changing by at most one across an edge of $G[A]$. Coordinate
+$i$ is zero at mark $i$ and $d+1$ at every other mark. Each pair
+of marks is distinguished by a coordinate, so its distance exceeds
+$d$. Conversely truncated distances to the first $r$ marks work.
+Store the vectors on the bag, checking incident edges at introduction
+and equality at joins. The time is
+$(n+1)^{O(r+1)}2^{O(p\log(p+1))}(d+2)^{O(pr)}$.
+This test is optional. A failed test does not reject a width budget.
+
+\subsection{Localizing the cycle space}\label{sec:patch-space}
+
+Return to $G$ itself. Write $Y=N_G(U)$ for the exterior of a
+prefix, $W=S\cup Y$, and let $F$ be the union of the edges of
+members of $\mathcal C$ that touch $W$. Then
+$|F|\le D(\mathcal C)|W|$. Keep all the vertices of each side
+when restricting to $F$, including isolated ones.
+
+\begin{lemma}\label{lem:patch-space}
+For every minimal separator $S$ of $G[U]$ and every full
+component $A$ of $G[U]-S$ the contacts lie in at
+most $e+1$ components of $(A,F\cap E(G[A]))$. More precisely one
+can replace $e$ by the dimension of the image of $Z$ on the cut
+$\delta_G(A)$ modulo the image of $\operatorname{span}\mathcal C$
+there.
+\end{lemma}
+\begin{proof}
+There is nothing to prove without contacts. Fix a second full
+component $B$ and roots in $A$ and $B$. For every contact $u$
+choose a path from the first root to $u$ inside $A$, then an
+edge $ux$ to $S$, an edge from $x$ into $B$ and a path to its
+root there. Its trace on $\delta_G(A)$ is the unit vector at
+$ux$. Different contacts may use the same $x$.
+
+Over the binary field, the sum of any two root paths is even.
+Thus their traces differ by an element of the image of $Z$.
+Modulo the image of the chosen cycles, the span of all the
+traces has dimension at most one plus the stated quotient
+dimension, the extra vector coming from one reference path.
+The quotient dimension is at most $e$ by projection.
+
+For each component $K$ of the restriction to $A$, test parity
+on the edges of $\delta_G(A)$ with endpoint in $K$. This kills
+every chosen cycle. Indeed, a cycle using such an edge touches
+$W$, since \emph{all} edges leaving $A$ end in $S$ or $Y$.
+Its edges internal to $A$ belong to $F$, so none joins $K$ to
+$A\setminus K$. The test on that cycle therefore counts all
+crossings of $K$, an even number. Other cycles in $\mathcal C$
+give zero directly. The tests descend to the quotient by the
+chosen traces. One contact per occupied component now gives an
+identity matrix on evaluation, proving the claim.
+\end{proof}
+
+Equivalently, put the contact traces in columns of $H$, chosen
+cycle traces in $M$ and parity tests in rows of $T$. Then
+$H=ML+RJ$ with at most $e+1$ columns of $R$, and $TM=0$.
+Thus $TH=(TR)J$. Even a different collection of tests works if
+each sees its own contact and vanishes on contacts farther than
+$d$. A distant packing gives an identity submatrix, so has
+size at most $e+1$. In particular the component tests work with
+$d=|F|$. This version permits a different set of cycle rows at
+each cut, even many missing dimensions globally if the local
+quotients are small.
+
+\begin{proof}[Proof of Theorem~\ref{thm:patch}]
+Use a guide and recursively put a balanced bag last. In a current
+region assign each vertex to one guide node containing it. A
+weighted centroid has at most half the mass in each component
+of the tree after its deletion. To find one, move towards a
+component of more than half the mass while one exists. No edge
+can be traversed backwards. Remove the centroid bag restricted
+to the region. Each remaining graph component has all occurrences
+in one tree component, hence at most half the vertices. Recurse
+on those graph components in sequence, then insert the removed
+names. One may also find the bag by testing the guide bags directly.
+Each prefix has exterior contained in the still pending separators
+on a single recursion path. For $n\ge1$ this gives
+\[
+          |Y|\le p(1+\lfloor\log_2 n\rfloor).
+\]
+The empty input is immediate. By Lemma~\ref{lem:patch-space} use
+$r=e+1$ and $d=D_e(k+p(1+\lfloor\log_2 n\rfloor))$ in
+Lemma~\ref{lem:patch-nets}. The count algorithm needs neither value.
+Substitute in~\eqref{eq:patch-adaptive}. Factors $(1+\log n)^{O(k)}$
+are absorbed since $x^k\le k!\exp(x)$ for $x\ge0$. This proves
+the decision bound even on a failed budget with a returned guide.
+
+For simultaneous recovery take the first successful guide guess
+$g\le w$. Use this one guide and order for budgets $g$ through
+the first success. The counts only increase with the budget,
+so the same estimate holds at $w$, including earlier failures.
+Use the tape and tagged jump recovery of
+Theorem~\ref{thm:profile-tape}. The same algorithm also satisfies
+Theorem~\ref{thm:detour}'s bound since its cut count estimate
+holds for every order. In particular it need not measure the
+longest induced cycle. To retain the quadratic exponent as well, at each
+trial budget $i$ compare its maximum count in binary with
+$2^{(i+1)^2}$, represented by a one and $(i+1)^2$ zeros.
+Decode only the smaller integer. If the count is larger use
+the external decomposition algorithm of Theorem~\ref{thm:clock}
+at $i$, otherwise unrank as above. Either second stage fits
+a clock polynomial in the decoded value plus $(i+2)^{i+1}+n+1$.
+The initial binary count stage fits both bounds. For a fixed
+fold over budgets keep the successful budget and output frozen
+after success, using no larger clock in the remaining steps.
+\end{proof}
+
+\subsection{Finding a basis with controlled load}\label{sec:patch-exchange}
+
+The preceding algorithm works even if we have no efficient way
+of computing $D_e$ exactly. There is also a way to obtain an
+explicit path limit from the graph. For the shortest-cycle and
+orthogonality techniques used here see
+\href{https://doi.org/10.1137/0216026}{Horton} and the account of
+de Pina's method in
+\href{https://people.mpi-inf.mpg.de/~mehlhorn/ftp/SurveyCycleBases.pdf#page=43}{Kavitha
+et al.} Our objective here is the largest load at a vertex.
+
+\begin{lemma}\label{lem:patch-exchange}
+Given $e$, one can find $b-e$ independent simple cycles in
+polynomial time with load at most
+\[
+             D_e(2D_e+2+\log_2(n+1)).
+\]
+\end{lemma}
+\begin{proof}
+Write $s=b-e$. Return the empty family if $s=0$. Try every
+length cap $c$ from three to $n$. For each cap first obtain $s$
+independent cycles of length at most $c$ or skip the cap if
+impossible. One way is to form breadth first trees from each
+root and take the fundamental cycles at nontree edges. The
+cycles of length at most $c$ in this family span all cycles of
+length at most $c$. Indeed root a tree at a vertex of any such
+cycle of length $\ell$. For each edge take its sum with the
+two tree paths to its ends. The result is zero or a fundamental
+cycle of length at most $\ell$, since the two complementary
+paths from the root along the cycle to the ends, avoiding the
+edge, have total length $\ell-1$. Taking all these sums cancels
+the tree paths. Gaussian elimination now suffices, also giving
+$b$ at cap $n$.
+
+For a feasible cap let $a_v$ count the current rows through $v$
+and put $\Phi=\sum_v 2^{a_v}$. Look for a single exchange
+reducing $\Phi$ by at least $\Phi/s$. Remove a row temporarily,
+leaving counts $a'_v$. The best replacement outside the span of
+the remaining rows minimizes
+$\sum_{v\in V(C)}2^{a'_v}$ among cycles of length at most $c$.
+Compute a basis of the orthogonal complement in the full edge
+space. A replacement must be odd against at least one basis
+vector. For each such test and each starting vertex, tabulate
+minimum weights of walks by length up to $c$, endpoint and
+accumulated edge parity against the test. Charge each departure
+vertex. Keep the cheapest odd closed walk over all lengths and
+starts. It must be simple, for splitting at a repeat gives a
+strictly cheaper odd closed piece with an allowed start. This
+proves the exchange test. All numbers have polynomial bit length.
+Starting at most $n2^s$ and staying positive, the potential allows
+only $O(s(s+\log(n+1)))$ successful steps by geometric decay.
+
+Let $a$ be the minimum possible largest incidence count for this
+cap. Match the current rows to an optimal family so that each
+matched exchange preserves independence. To see this, extend the
+current rows to a basis of $Z$. The coordinates of the optimal
+rows have an invertible $s$-column minor. A nonzero determinant
+term assigns distinct columns to those rows. A current column
+assigned in this way can be replaced by the corresponding row.
+A row assigned an extension column lies outside the entire
+current span, so can replace any still unmatched current row.
+
+Summing potential decreases for these $s$ individual exchanges,
+all measured at the same family at termination, gives
+\[
+ \Phi >
+ \sum_{\text{matched pairs}}\text{decrease}
+ \ \ge\ \tfrac12\sum_v a_v2^{a_v}-a\Phi
+ \ \ge\ \bigl(\tfrac12\log_2(\Phi/n)-a\bigr)\Phi .
+\]
+Indeed removal saves half the current weight on that row and
+insertion costs at most the original weights on the incoming row.
+For the last inequality apply convexity of $x\log_2 x$ to the
+$n$ weights. Thus $\max_v a_v\le\log_2\Phi<2a+2+\log_2 n$.
+
+Take the output with least actual load over feasible caps. In
+a family attaining $D_e$ each cycle has length at most $D_e$.
+The cycles through any one vertex are independent on at most
+$D_e$ edge coordinates, so there are at most $D_e$ such cycles.
+For the cap equal to the maximum length in that family we thus
+have $c,a\le D_e$. Multiplying the incidence bound by $c$ proves
+the lemma.
+\end{proof}
+
+This gives a second algorithm for fixed $e$ by using the resulting
+load in the terminal search, without the count table. The extra
+logarithmic factor is absorbed as before. For $e>b$ simply
+use $b$. No approximation to minimum treewidth is used as a
+final answer.
+
+\subsection{Examples and limits}\label{sec:patch-examples}
+
+\paragraph{Faces and exceptions.}
+Suppose a connected graph with at least one edge has a cellular
+embedding in a closed connected surface of Euler genus $g$.
+If the maximum degree is $\Delta$ and all but at most one face boundary have
+length at most $c$, then $D_g\le c\Delta$. Indeed, the binary
+face boundaries have rank $f-1$ for $f$ faces. A sum vanishes
+exactly when no dual edge crosses the chosen set of faces.
+The dual is connected, as one can pass between face interiors
+avoiding vertices and crossing edges one at a time. An edge
+used twice by one face causes no problem. Euler's relation
+$n-|E|+f=2-g$ leaves $g$ dimensions since
+$b=|E|-n+1$ by a spanning tree basis. Omit the one allowed long face, or any face if all are short.
+The remaining rows are independent by the same dual argument.
+Split these even boundary vectors into simple cycles and take $f-1$ independent cycles
+from the pieces. At most $\Delta$ faces meet any vertex, giving
+the load bound. This proof needs no embedding algorithm.
+For bounded $g$ the sharper bound follows whenever $c\Delta$
+is polynomial in $w+2$. More generally if $a\ge1$ faces may
+be long, omit them. The remaining $f-a$ independent boundaries
+give $D_{g+a-1}\le c\Delta$.
+
+For instance let $G$ be the Cartesian product of $C_{2m}$ and $C_{2^m}$, $m\ge3$.
+The torus gives $D_2\le16$. In fact one exception suffices
+with $D_1\le16+2m$. Add a single short winding cycle to the
+square faces. It is independent of them by parity on the seam
+of the short circumference. Conversely some cycle of any whole
+basis has odd parity on the long seam. Parity is constant over
+all parallel seams by the cut of one layer, so $D_0\ge2^m$.
+The long coordinate cycle is induced. Consecutive layers together
+with the first layer give width at most $6m-1$. Width is at
+least $2m-1$ by the connected crosses of a $2m$ by $2m$ subgrid.
+Each row union column meets every other such cross, so a bag
+hits them all. Fewer than $2m$ vertices would miss both a row
+and a column. No clique separates the torus. After deleting
+a vertex or an adjacent pair, every layer remains connected
+and each consecutive pair retains an edge. Minimum degree is
+four. The bipartition makes these height-two cover graphs.
+
+\paragraph{Why the exterior matters.}
+In the Cartesian product of $C_4$ and $P_t$, with $t\ge3$ layers, square faces
+and one end square generate with bounded load. Insert the two
+opposite rails and a single intermediate vertex at each end
+first. This prefix is an induced cycle of length $2t+2$.
+Deleting the two intermediate vertices gives two full rails.
+For any opposite terminals the two restoration lengths sum to
+$2t+2$. Ignoring $Y$ in the load estimate would give a constant
+bound. Here $|Y|=2t-2$, whereas inserting in layer order keeps
+the exterior at most four.
+
+\paragraph{Many independent long cycles.}
+The packing argument can also apply when no fixed number of
+exceptions suffices. Take $m\ge3$ disjoint cycles of length
+$\ell=2^m$, connect them in a chain by single bridges and
+replace each vertex by an independent layer of $m$ twins.
+Join consecutive layers completely along each original edge.
+This bipartite graph has minimum degree at least $2m$ and no
+clique separator since each layer survives a clique deletion.
+Its width is at most $3m-1$ by lifting width-two bags of the
+chain. A binary cycle projects by edge parity between layers
+to an even subgraph of the chain, and these projections span
+all $m$ cycle coordinates by choosing one representative per
+layer. Any nonzero projection costs at least $\ell$ edges.
+Thus $D_e\ge\ell$ whenever $e<m$.
+
+Nevertheless the hereditary test above holds with $r=4,d=2$.
+Project the two anticomplete connected sets to connected vertex
+sets of the original chain. If the projections overlap, each
+set must be confined to that one layer, hence a singleton.
+Otherwise there are at most two outside vertices adjacent to
+both projected sets. Three would give three internally disjoint
+paths of length two between the contracted sets, impossible in
+a cactus. Indeed each edge of a cactus lies on at most one
+simple cycle, a property preserved by contraction since each
+cycle through a contracted vertex lifts to a cycle using all
+its uncontracted edges. Similarly one outside vertex can have
+at most two neighbours in a connected projected set. Three
+would give three edges into a tree spanning the set, with one
+of these edges on two cycles. A common neighbour in the enlarged
+graph cannot project into either set by anticompleteness.
+Thus the contacts on a side occupy at most four layers. Two
+vertices in the same layer of a nonsingleton connected set
+share an internal neighbour. Lemma~\ref{lem:patch-nets} now
+gives the sharper bound independently of $m$ and $\ell$ in
+the polynomial degree.
+
+\paragraph{What still prevents a general bound.}
+Lemma~\ref{lem:detour-limit} already forces the final prefix
+to have $Q\ge2^{\Omega(k^2)}$ at optimum, whatever the order.
+There is also a version resisting splits at a clique plus one
+vertex. In that construction use independent triples for both
+terminal layers and all internal layers, $\lfloor k/3\rfloor$
+arms and $k\ge8$. Identify one internal triple with three
+vertices on the same side of $K_{k,k}$. Removing a clique
+and one extra vertex leaves every layer populated and the
+biclique connected to a surviving layer vertex. The same bags
+as before have at most nine vertices outside the biclique
+decomposition. The width is exactly $k$. One layer on each
+arm still gives $(\ell-1)^{\lfloor k/3\rfloor}$ choices for
+a minimal separator of size at most $k$. The count table can
+detect a large output before enumeration, but this supplies
+no width rejection. Selective generation or another width test
+would be needed to infer the unrestricted sharper bound this way.
+
+\subsection{Verification scope}
+
+The uncompiled \lean{Detour.Patch} drafts cover the multi-terminal
+finder, maximal packings, prefix coverage on a chosen order,
+the matrix factorization given its trace identities and the
+weighted test against a reference sum using the wide search.
+The \lean{Corridor} drafts use these hypotheses to recover both
+minima. They use a separate jump computation. Their unconditional
+fallback allows $n$ centres per side and an exhaustive reviewer.
+The guide count recurrence, its unranking, the construction of
+the trace identities from a graph, the basis algorithm and the
+complete running time are written arguments. No part of this
+section has fresh Lean verification.
+
+The count replay compared all ordered triples in 11,982 cases
+including forced joins. The simultaneous replay checked 5,232
+shuffled orders through six vertices, 73,715 prefixes over the
+budgets and 67,062 tape records. At radius zero two centres per
+side recovered all 104 minimal two-vertex cuts on the 16-cycle.
+The exceptional-cycle replay found 1,842 tight component counts
+in small instances, and attained $e+1$ on strips with up to
+three exceptions. The exchange tests checked 6,984 weighted
+minima against exhaustive enumeration. The final incidence
+peak exceeded optimum in 258 small trials. The lemma gives
+a bound on that peak, without claiming optimality.
+
 \section{Scope of verification and open problems}\label{sec:open}
 
 The following distinctions matter when applying the results.
@@ -14804,6 +15345,10 @@ pair trials when bags are available and adds an independent
 width-optimality bit. Theorem~\ref{thm:detour} attains the sharper
 bound when induced cycle lengths are polynomial in $w+2$, even
 if this holds only after the reductions of Corollary~\ref{cor:detour-core}.
+Theorem~\ref{thm:patch} gives the same sharper bound with a
+polynomial local cycle load and boundedly many exceptions.
+Section~\ref{sec:patch-examples} also gives examples where the
+contact test suffices beyond both cycle bounds.
 The unrestricted sharper bound and formalization of the entire
 decision procedure and its cost remain open here.
 
