@@ -424,6 +424,90 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 102 on nibbles
+
+**PARTIAL. Fresh Lean UNVERIFIED.** The clean checkout and fetched
+draft agreed at `2cd8ecb3dae6f29d2df3e879518688960d52a837`. Both
+hosted builds were queued. The serial guard found a cgroup limit
+of 12,884,901,888 bytes. This is half the required `-M24576` cap.
+The host also reported only 32,386,544 KiB of physical RAM. No
+Lean command ran. The existing receipts stand at their original
+scope. This tranche has no new compiler, axiom or kernel receipt.
+
+### Checking the bit total before unrelated imports
+
+In the default order 830 modules precede the 64 certificate groups.
+With `--counts-first` the [queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+starts with the 369 prerequisites of those groups. It checks the
+[joined positive sum](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePositiveTotal.lean)
+at module **434**, bringing it forward by 461 modules. The next
+60 modules complete the import closure of the [exact clocks](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeExact.lean).
+The 402 remaining modules still enter the final audit. No reduction
+is skipped. The 10,107 jobs still have 161,712 slice entries with
+multiplicity.
+
+The [driver generator](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+orders the sources by membership in these nested sets, preserving
+the prior order within each. Each set includes every import of every
+member. The exact stage uses the eight typed examples from the
+full driver's exact count section. The final driver has the original
+body and a new completion marker binding the ordered inputs.
+
+| Driver | Modules | Named requests | Public proofs | SHA-256 of generated source |
+| --- | ---: | ---: | ---: | --- |
+| `PrerequisiteAudit` | 369 | 3,158 | 2,808 | `c298db92e1409bdd313583f3750aeacfad8668b3bdde9e0cd61b60bc63c63b61` |
+| `CountAudit1` | 370 | 3,159 | 2,809 | `bb6686a7e1bde1ec29c56825fb7cee2b4455c34043fc56d284cf1ec69df54f62` |
+| `CountAudit2` | 371 | 3,160 | 2,810 | `485e861a90c5470c2a360a0e3923dc3b378f809aa6c3be1c6a1ed7496a27af59` |
+| `CountAudit4` | 373 | 3,162 | 2,812 | `62f047d3e86fe6165de7c6b5060a0b3f4ec9cb4926948ba913dc1389a4a728a6` |
+| `CountAudit8` | 377 | 3,166 | 2,816 | `3a2195fef521aae91663e36f7b8d877b95954f910f86896e8052afa2adb37e7b` |
+| `CountAudit16` | 385 | 3,174 | 2,824 | `ce1d5df7fdc5a26c075f0cdadc7b9e2bd528044e951f57cef8e5882716554682` |
+| `CountAudit32` | 401 | 3,190 | 2,840 | `74a95576eb630842bb0f15222d21f4260b9beddb4251187ca155f95e21c27d15` |
+| `CountAudit64` | 433 | 3,222 | 2,872 | `e8644ce868c2da70c5d2f55f83045e1567c4f3ae11d26be901ec883b5c4b60c2` |
+| `CountAuditpositive` | 434 | 3,223 | 2,873 | `68d4dcd8005968aee2425f83729b0de825e534b3e3d8faa375a05733df77381c` |
+| `ExactAudit` | 494 | 3,435 | 3,074 | `50591cf7f1ec4ec52fa79b7d44516d990883ef348ffde248e9408742e99c92f6` |
+| `CompleteAudit` | 896 | 4,695 | 4,331 | `8836ace59b68f453902a66a623364481da06f27da3871754355f44f631bf3044` |
+
+The static check resolved 8,815 named declarations across 896
+modules. It screened the report sources, three standalone drivers
+and all 11 generated drivers for placeholders and native decision
+calls. All ten default driver hashes matched the [earlier list](#matching-source-declarations-to-modules).
+The [restart test](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_clock_milestones.py)
+added a prefix at 265, using synthetic logs and objects for 908
+commands. After interruption at `HasseEdgeExact` the queue resumed
+at that module, followed by its driver, 402 remaining modules and
+the final driver. A second restart ran nothing.
+
+To check the sources from the report directory, use the following.
+
+```bash
+python3 -B check-machine.py
+python3 -B - <<'PY'
+from check_clock_queue import audit_stages, DRIVER
+from hashlib import sha256
+from pathlib import Path
+_, graph, _ = DRIVER['plan']()
+for first in (True, False):
+    for name, audit in audit_stages(True, counts_first=first):
+        code = DRIVER['cleaned'](Path(name+'.lean'), audit.source)
+        assert DRIVER['dependency_closure'](graph, DRIVER['imports'](code)) == {p.stem for p in audit.files}
+        print(first, name, len(audit.files), len(audit.names), audit.minimum,
+              sha256(audit.source.encode()).hexdigest(), audit.subtotal)
+PY
+```
+
+On a host meeting the memory requirements, use the existing pinned
+compiler, prebuilt packages and a new private queue directory.
+
+```bash
+python3 -B check_clock_queue.py "$work/queue" --compiler "$compiler" \
+  --packages "$packages" --counts-first --milestones --prefix 265
+```
+
+Use the same arguments with `--resume` for a restart. In this order
+any optional prefixes must end before 369. The command
+`python3 -B check_clock_lean.py --counts-first --stage exact --driver`
+emits the exact stage alone.
+
 ## Tranche 101 on nibbles
 
 **PARTIAL. Fresh Lean UNVERIFIED.** GitHub and the clean checkout
