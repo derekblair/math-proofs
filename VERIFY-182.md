@@ -2289,8 +2289,11 @@ At the time of this commit the first pass has compiled 309 modules of the 2,145-
 
 Lean and test sources at `fc8c44b90c3a2ebeac71bfe76f7379bb4bd4c351`. Family tree `093d1fa475f9f970cd96a02d733e3af6022224d1`. No axiom report or kernel replay has been produced on nibbles for this revision yet. All modules since [tranche 105](#tranche-105-on-bakkie) remain **UNVERIFIED** until the serial build, the audit and the replay complete; the record will be updated with their logs and hashes.
 
-**Paper.** Revision `10725c813e` adds Sections 590–596 and `fc8c44b90c` leaves the TeX unchanged. Two fresh offline Tectonic 0.17.0 renders at `SOURCE_DATE_EPOCH=1797292800` are byte-identical to the committed 599-page, 1,699,643-byte PDF, with no box warnings or missing characters; all 24 fonts are embedded. Pages 594–599 were rendered and inspected. `qpdf` is not installed on nibbles; `pdfinfo` and `pdffonts` were used. - [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `c12fbc20501afff7fd626c7e35e592438b6c4ab98bf26d0a7ce10bad7b333bbd`
+**Paper.** Revision `10725c813e` adds Sections 590–596 and `fc8c44b90c` leaves the TeX unchanged. Two fresh offline Tectonic 0.17.0 renders at `SOURCE_DATE_EPOCH=1797292800` are byte-identical to the committed 599-page, 1,699,643-byte PDF, with no box warnings or missing characters; all 24 fonts are embedded. Pages 594–599 were rendered and inspected. `qpdf` is not installed on nibbles; `pdfinfo` and `pdffonts` were used.
+
+- [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `c12fbc20501afff7fd626c7e35e592438b6c4ab98bf26d0a7ce10bad7b333bbd`
 - [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `eddd64bd153891cdc0804bbf984c69a106f50f47a4aa674a332a2ca2a7a017f1`
+
 
 ## Tranche 109 on nibbles
 
