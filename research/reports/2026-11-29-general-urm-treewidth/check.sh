@@ -143,6 +143,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphHalve \
         URMPostorderGraphTape \
         URMPostorderGraphRelease \
+        URMPostorderGraphSerial \
         URMPostorderGraphClocks \
         URMPostorderGraphLaunch \
         URMPostorderTrialBranches \

@@ -10,6 +10,159 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Nibbles math-formalize87-197
+
+**PARTIAL, 30 December 2026.** The [serial pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
+turns the preorder file of the numbered tree into the reverse script
+and the unary slot count. [Clocks.produce](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean)
+charges it inside the setup. The planner hypothesis of
+[Index.execute](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRun.lean)
+now ends at that preorder file instead of the reverse script. The
+[full bit bound](preprints/general-urm-treewidth/paper.pdf#page=38)
+for matching remains a written result. Matching-solver equivalence
+was not approached: nibbles has no Mathlib checkout, so the
+Mathlib-importing driver could not be run or extended with proof
+work here. Its three edited modules are checked in the Init build.
+
+The clean linked checkout matched the fetched draft head
+`73c37d6d549e3efed911edefaba842391f4327cb`. Both GitHub checks were
+queued there and remained queued at the pushed checkpoint
+`32a1ae508d`. The following evidence is local to nibbles.
+
+### What the new proofs cover
+
+* `52a8873e4f` adds [Serial](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean).
+  The preorder file has a unary header of $b=t+1$ marks, then each
+  node of the numbered tree with the command word that the postorder
+  script emits for it, low bit first, and a terminator. Its body has
+  exactly $C$ symbols. A park stack turns preorder into reverse
+  postorder. A leaf emits its frame at once, a unary command parks
+  its frame and a join parks a three-symbol mark. When a subtree
+  completes, parked entries move to the output until a join still
+  waiting for its left child is found. The output is the reversed
+  script tape and the header fills the slot count. A leaf costs 4
+  steps, a unary command $2|c|+4$ and a join 8, so the pass takes
+  $(t+2)+6((t+2)+D(2(t+1)+w+6))$ steps and $2((t+2)+C)+6$ bits at
+  every prefix. The proof is a continuation-passing induction on the
+  tree: reading one tree ends exactly where its emitted commands
+  meet the parked continuation.
+* `04ccd84ee4` adds the serial mode to the setup and lifts the pass
+  to the cleanup handoff in at most `Serial.time` steps and
+  $3N+s+2C+2b+X+30$ bits, counting the restored packet stacks, the
+  columns and the client. [Clocks.launch](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLaunch.lean)
+  and [Index.execute](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRun.lean)
+  now take a planner that ends at `Clocks.serial`. Their time and
+  peak bounds keep the form $6N^2+8N+U+R+4+\cdots$ and
+  $2+\max\{6N+s+27+Z,M,R+X,D+a+2+P\}$; the fixed cubic
+  $R=E(N)+s$ now also covers the serial time and storage.
+* `8daf09f0ec` extends the [replay driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+  with the module, a deep and wide tree test, and the serial pass on
+  every packet fixture. The [independent audit](research/reports/2026-11-29-general-urm-treewidth/urm-column-audit.py)
+  derives the serial step count and the reverse script tape from the
+  replayed instructions and compares both with the Lean run.
+  `32a1ae508d` updates the proof map, READMEs, separator report,
+  paper and PDF.
+
+**Remaining work.** Produce query words, run separator search, group
+the records, assign slots and write the preorder file at bit cost,
+clearing the dictionary and the planner's own data. Derive the row
+layout and integrate classification, branch execution, forest and
+canonical tests, signed arithmetic, insertion and the physical close
+in one bounded service. Generate the final reply. Connect the local
+validity predicates, tree and keyed rules to the Mathlib matching
+solver. The earlier exhaustive driver retains its factorial search
+cost.
+
+### Fresh build and checks
+
+Run from the repository root with `out` set to a new absolute private
+directory name. The driver creates it.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+toolchain="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$toolchain" "$out"
+python3 -B "$d/urm-group-audit.py" "$out/groups.jsonl"
+python3 -B "$d/urm-separator-audit.py"
+python3 -B "$d/urm-packet-histogram-audit.py"
+python3 -B "$d/urm-signed-count-replay.py"
+python3 -B "$d/urm-signed-join-tiny.py"
+python3 -B "$d/urm-repair-log.py" --self-test
+~~~
+
+All invocations used installed Lean 4.35.0 with
+`-M24576 -j1 --trust=0`. A first driver run failed on
+`URMPostorderGraphRun`, whose planner hypothesis still named the
+handoff state. After the fix the driver ran again from an empty
+output directory and exited zero in 13 min 04.94 s. GNU time
+reported 1,558,000 KiB maximum RSS. The 12 GiB cgroup recorded no
+OOM events. The machine was shared with two other Lean lanes.
+
+* All 66 modules built on `Init`. All source hashes matched after replay.
+  There were no warnings or errors and no `sorry`, `sorryAx`,
+  `admit`, `native_decide`, `axiom` or `unsafe` tokens in these
+  sources. All 308 distinct `#print axioms` results matched. The
+  new module contributes 18 queries and 292 declarations; the four
+  changed modules contribute 505.
+* Kernel replay passed over 5,230 declarations, skipping 57 generated
+  unsafe or partial declarations. `Lean.collectAxioms` checked all
+  5,230 including those 57. Only `propext`, `Classical.choice` and
+  `Quot.sound` appeared. Counts agree module by module.
+* Static inventory checked 1,529 modules scheduled once and 2,152
+  ordered local imports in the Mathlib driver list, and 66 modules
+  with 88 ordered local imports in the Init driver. Parsed 118 Python
+  files and ran `bash -n` on both shell drivers. Synthetic parser
+  tests covered 6,006 queries with eight accepted and 110 rejected
+  examples. These checks do not certify the Mathlib build, which was
+  not run. All added local links resolved. The diff from the starting
+  head passed `git diff --check`.
+
+| Replay | Local result |
+|---|---|
+| Serial pass on packets | 1,041 packets. The reverse script tape and step count matched the Python oracle on every packet, 522,243 serial steps in all. The earlier six fields were unchanged from the previous tranche on every packet. |
+| Corrupted receipts | 8,328 single-field corruptions rejected: seven numeric fields on every packet and one tape symbol on every packet. |
+| Separate physical passes | 1,148,775 dictionary steps, 233,017 script symbols, 1,057,556 cleanup and clock steps, 647,482 trial bits, 1,277,716 close steps, as before. |
+| [Independent histogram check](research/reports/2026-11-29-general-urm-treewidth/urm-group-audit.py) | All 1,029 serialized groupings matched the previous stream byte for byte. Python signed tables agreed with direct enumeration, including 17 infeasible cases, 379 ties and 4,133 joins. |
+| Other Lean tests | 5 serial passes on a 60-node spine, a 255-node join tree, a 40-level mixed tree and two small trees (6,670 steps). 425 probes, 20 probe-backed searches, 54 keyed jobs, 4,100 cuts, 320 splits, 96 separators, 256 tagged subsets, 147 address splits, 8,064 masked classifications, 1,323 lookups, 81 double passes with 2,646 calls, 10,536 packet cases, 55 clocks, 50 restoration clients, 476 grids and 54 synthetic job sequences. |
+| Python regressions | All 32,768 six-vertex graphs, 512 nine-vertex checks, 32 sparse graphs and three malformed inputs. 394 signed packets including 245 infeasible and 78 ties. 137 histograms with 113 unrank queries, 32 weighted histograms with 62 weighted unrank queries and 120 joins with 3,913 merges. |
+
+### Paper and local evidence
+
+Two [cached Tectonic builds](preprints/general-urm-treewidth/README.md#rebuild)
+with `SOURCE_DATE_EPOCH=1798632000` gave byte-identical 129-page
+PDFs, one page longer than before. The TeX log had no overfull or
+underfull boxes and no undefined references. A strict parse checked
+the cross-reference stream, 163 objects and 163 streams of declared
+length, and every page stream inflated. Inspected rendered pages 44
+and 45, which carry the new paragraph. Pages 38–41 give the written
+algorithm and pages 41–47 detail the scope of the machine proofs.
+
+Private evidence on nibbles is in
+`/home/derekblair/projects/math/math-formalize87-197.Ct0bkmIT5C`.
+The following SHA-256 digests use paths there except for the last
+two repository paths.
+
+~~~text
+d3ea2eac4b1560cc61e6e29748be2105b9ca158b0207cc155c0e6da161ee262c  run2/out/sources.sha256
+16dd33aa743836cd6916d7b4b17716e62063cb8a905c4ba8e699dad5beea3cd9  run2/out/checked.log
+67670b4e1f56d289bcedbfa05233987fec3cd128256d11a62a031e47aaae6027  run2/out/Replay.log
+3dc2822df83b07749f03a14fb0d5cb38a68444236ee6128335f691f150790952  run2/out/Audit.log
+b019a62b47a9c166c3e6390ec270f8549ad0db8455034aea39d51947943763ec  run2/out/Test.log
+87c7e032e0b0f3c55b380382bf1b2af510dce922574f52ac18711d55bae71429  run2/out/columns.jsonl
+42614f92f31ca9bb95ee67b737a7b146308956973f3c8b110c55862d433b7769  run2/out/groups.jsonl
+ba41ac5d730061ca46540999d3f35ce710be9e5b1ca2822c4bfa9cad9680016b  run2/out/column-audit.log
+67ece761dba20edcdcd6aa4af143131d81387c069b16e69b66d11f60f95eab73  run2/group.log
+56c73d0e9c1c30566ebc8c14b8edde8486b7ce94c071446235b2a5a2abc321a7  audit/audit.log
+075c1310d79d3c80199079f1ce77d34487553ebb9c7795b0a48fe8a81af57629  audit/negative.log
+e15c36d1d8db8b45f1d1197d35357efeb3b2eca1ccfab0cee19988b6dc786df2  audit/compare.log
+32006d9e30f46c4ce174b8363d20784cff2128bf2cfbfb4c666afa02ebd1cd8e  audit/static.log
+d85e523959ea35c3a68db95fecf604f9fbcc14a411c1efbca7ec09ef2b589405  audit/parser.log
+2d3b40d9cc75cde277037de327357ded498b9b99c32c4650bfdbb50f2098f2cd  run2/run.log
+67d2f22c2e6c3bd7181a65377d4609dd13a99b161bfa5515dade0ce825b8a539  run2/run.resources
+d96cfcaf0e915e9ab516d34f9351a43b4710b03841ac8182a597415fa552d888  preprints/general-urm-treewidth/paper.tex
+d9b9b8177cd4d49fc2e789e731944ea87705048267107a7e338223457c1fddd3  preprints/general-urm-treewidth/paper.pdf
+~~~
+
 ## Nibbles math-formalize86-197
 
 **PARTIAL, 30 December 2026.** The [conditional run](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRun.lean)
