@@ -133,6 +133,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphNumber \
         URMPostorderGraphPlan \
         URMPostorderGraphScript \
+        URMPostorderGraphCollect \
+        URMPostorderGraphMachine \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
