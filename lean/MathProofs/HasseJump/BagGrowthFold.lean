@@ -56,6 +56,8 @@ theorem check_time (ok : Answers d) (mono : Monotone b)
     refine (((PolyIn.const 3).mul source).add (PolyIn.const 6)).mono fun q => ?_
     obtain ⟨same,le,cap,_⟩ := scan_spec ok q
     exact cursor_size q _ same le cap
-  exact ⟨_,M.comp search post,hs.add (PolyIn.comp (f := scan ok) hp size)⟩
+  refine ⟨_, ?_, hs.add (PolyIn.comp (f := scan ok) hp size)⟩
+  show M.Runs (fun q => finish (scan ok q)) _
+  exact M.comp search post
 
 end HasseJump.Frontier.Exact.Incidence.Coded.Growth

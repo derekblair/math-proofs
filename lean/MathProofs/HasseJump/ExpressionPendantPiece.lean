@@ -80,11 +80,11 @@ theorem extend (piece : Piece true G D S y c b u) (old : y ∈ S) (fresh : x ∉
   · intro w m z n
     rcases mem_insert.mp m with rfl|mw <;> rcases mem_insert.mp n with rfl|mz
     · cases e : f <;> simp [t,appendRoot,e,edge,color,nx,rect,Ne.symm ca,loop]
-    · have ne : z ≠ x := fun eq => fresh (eq ▸ mz)
+    · have ne : z ≠ w := fun eq => fresh (eq ▸ mz)
       rw [(contact z mz).1]
       cases e : f <;> simp [t,appendRoot,e,edge,color,nx,prev z mz,verts,ne,
         rect,Ne.symm ca,col z mz]
-    · have ne : w ≠ x := fun eq => fresh (eq ▸ mw)
+    · have ne : w ≠ z := fun eq => fresh (eq ▸ mw)
       rw [(contact w mw).2]
       cases e : f <;> simp [t,appendRoot,e,edge,color,nx,prev w mw,verts,ne,
         rect,Ne.symm ca,col w mw]

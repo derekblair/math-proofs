@@ -22,13 +22,13 @@ open Probe.Table (build build_time build_spec build_le)
 variable (d : Bool) (e l : ℕ)
 
 def augmented (p : Poset) :=
-  guide p (enhanced d e natural (automatic l) p) ++ directory p (cap d p)
+  guide p (enhanced d e natural (Cores.Traces.automatic l) p) ++ directory p (cap d p)
 
 def candidate := build d (augmented d e l)
 
 theorem candidate_time (M : CostModel) :
     Fast M d (fun _ => True) (candidate d e l) := by
-  have gen := enhanced_time d e natural (automatic l) (natural_time d M)
+  have gen := enhanced_time d e natural (Cores.Traces.automatic l) (natural_time d M)
     ((fast_input M d (fun _ => True)).post (pts_automatic l))
   have read : PTS M orderOf := PTS.snd.snd'.comp Exterior.pts_leaves
   exact build_time (D := augmented d e l)
@@ -36,10 +36,10 @@ theorem candidate_time (M : CostModel) :
 
 theorem candidate_spec (p : Poset) :
     width d p ≤ (candidate d e l p).1 ∧
-    (candidate d e l p).1 ≤ (enhanced d e natural (automatic l) p).1 ∧
+    (candidate d e l p).1 ≤ (enhanced d e natural (Cores.Traces.automatic l) p).1 ∧
     LocalSupports.PresentsAt d p (candidate d e l p) (candidate d e l p).1 := by
   obtain ⟨lo,_,_,t,pres,_,eq,_⟩ := build_spec d (augmented d e l) p
-  obtain ⟨u,g,ok⟩ := guide_ok (enhanced_spec d e natural (automatic l) p).2.2
+  obtain ⟨u,g,ok⟩ := guide_ok (enhanced_spec d e natural (Cores.Traces.automatic l) p).2.2
   refine ⟨lo,build_le (D := augmented d e l) ?_,t,pres,eq⟩
   exact ⟨u,g.mono (fun _ a => List.mem_append_left _ a),ok⟩
 
@@ -54,10 +54,10 @@ variable (j a : ℕ)
 
 def Mixed (p : Poset) :=
   ∀ i < p.code.N, let q := part p i
-    (screen d e natural (automatic l) q).1 = false →
-    (screen d e natural (automatic l) (quotient q)).1 = false →
+    (screen d e natural (Cores.Traces.automatic l) q).1 = false →
+    (screen d e natural (Cores.Traces.automatic l) (quotient q)).1 = false →
       Promise d (quotient q) ∨ Light d j a (quotient q) ∨
-      (enhanced d e natural (automatic l) (quotient q)).1 ≤ width d p
+      (enhanced d e natural (Cores.Traces.automatic l) (quotient q)).1 ≤ width d p
 
 theorem mixed_exact (M : CostModel) :
     Tapes M d (Mixed d e l j a) id ∧ Orders M d (Mixed d e l j a) id := by
