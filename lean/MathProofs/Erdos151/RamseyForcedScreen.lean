@@ -61,7 +61,7 @@ private theorem extra_apart {tests : List (ℕ × ℕ)}
         List.mem_filter.mpr ⟨k,by simp [v]⟩
       have pos := List.length_pos_iff.mpr (List.ne_nil_of_mem present)
       have keep : (z.1 &&& a == 0) = true := by simp [u]
-      rw [List.filter_cons,if_pos keep,List.length_cons] at bound
+      rw [List.filter_cons,ite_eq_left keep,List.length_cons] at bound
       omega
     apply ih
     intro z m
@@ -129,7 +129,7 @@ theorem extra_absent_for {cap : ℕ} (check : extraCheckFor d cap g r = true)
         omega
       omega
     have keep : (w.1 &&& r == 0) = true := by simp [miss]
-    rw [List.filter_cons,if_pos keep,List.length_cons] at bound
+    rw [List.filter_cons,ite_eq_left keep,List.length_cons] at bound
     omega
   unfold extraCheckFor at check
   obtain ⟨nz,safe⟩ := Bool.and_eq_true_iff.mp check

@@ -43,16 +43,16 @@ theorem common_bit_at {k a b i : ℕ} {ts : List (ℕ × ℕ)}
       have head (x : ℕ) (w : (signatureAt k x (t :: ts)).testBit 0 = true) :
           t.2 = k ∧ t.1 &&& x = 0 := by
         by_contra no
-        rw [signatureAt,if_neg no,Nat.testBit_or,Nat.testBit_shiftLeft] at w
+        rw [signatureAt,ite_eq_right no,Nat.testBit_or,Nat.testBit_shiftLeft] at w
         simp at w
       exact ⟨(head a u).1,(head a u).2,(head b v).2⟩
     | succ i =>
       have tail (x : ℕ) (w : (signatureAt k x (t :: ts)).testBit (i+1) = true) :
           (signatureAt k x ts).testBit i = true := by
         by_cases hit : t.2 = k ∧ t.1 &&& x = 0
-        · rw [signatureAt,if_pos hit,Nat.testBit_or,Nat.testBit_shiftLeft,one] at w
+        · rw [signatureAt,ite_eq_left hit,Nat.testBit_or,Nat.testBit_shiftLeft,one] at w
           simpa using w
-        rw [signatureAt,if_neg hit,Nat.testBit_or,Nat.testBit_shiftLeft] at w
+        rw [signatureAt,ite_eq_right hit,Nat.testBit_or,Nat.testBit_shiftLeft] at w
         simpa using w
       obtain ⟨z,m,p⟩ := ih (tail a u) (tail b v)
       exact ⟨z,List.mem_cons_of_mem _ m,p⟩

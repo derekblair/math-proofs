@@ -74,7 +74,7 @@ theorem free23 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
 /-- If the cost permits retaining one or two core neighbors, the
 smaller residual is still active. -/
 theorem descend (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (u : x ∈ R) (e : F.Adj x y) (room : 2 ≤ m) (gap : m + 5 ≤ R.card)
+    (u : x ∈ R) (e : F.Adj x y) (room : 2 ≤ m) (_gap : m + 5 ≤ R.card)
     (lo : 5 ≤ (neighborsIn G R x).card)
     (hi : m + (neighborsIn G R x).card ≤ R.card + 1)
     (tight : m + 6 ≤ R.card ∨ m + (neighborsIn G R x).card ≤ R.card)

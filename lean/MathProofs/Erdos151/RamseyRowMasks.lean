@@ -130,7 +130,7 @@ theorem walk_complete {maxOnly : Bool} (r : Layout G Q g f)
       have small : insert (f i) J ⊆ J :=
         (maximal on).2 ⟨insert_subset (r.point i t) h.sub,ind⟩ (subset_insert _ _)
       exact no (.inl (small (mem_insert_self _ _)))
-    rw [walk,if_pos allBits]
+    rw [walk,ite_eq_left allBits]
     exact ⟨(a,s),List.mem_singleton.mpr rfl,h.bits,h.size⟩
   | succ k ih =>
     have t : k < g.length := by omega
@@ -146,7 +146,7 @@ theorem walk_complete {maxOnly : Bool} (r : Layout G Q g f)
         · rw [eq]
           exact mem_insert_self _ _
         exact mem_insert_of_mem (agree i (by omega) u v))
-      rw [walk,if_neg free]
+      rw [walk,ite_eq_right free]
       exact ⟨z,List.mem_append.mpr (.inr w),p⟩
     obtain ⟨z,w,p⟩ := ih (by omega) h.skip sub (by
       intro i l u v

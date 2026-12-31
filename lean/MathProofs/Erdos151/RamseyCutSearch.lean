@@ -163,7 +163,7 @@ theorem chooseRows_complete (p : V → Pick) (num : W.card = d)
     refine ⟨x :: ws,List.nodup_cons.mpr ⟨fresh,nd⟩,by simp [allW,m],?_⟩
     rw [chooseRows,List.mem_flatMap]
     refine ⟨p x,mem x m,?_⟩
-    rw [if_pos (And.intro lower (show t ≤ (p x).size + d*k by omega))]
+    rw [ite_eq_left (And.intro lower (show t ≤ (p x).size + d*k by omega))]
     exact List.mem_map.mpr ⟨_,ok,rfl⟩
 
 end

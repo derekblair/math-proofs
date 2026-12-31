@@ -79,7 +79,7 @@ theorem within_of_exact {pool : List Pick} (m : xs ∈ chooseRows k d b pool) (l
       obtain ⟨ys,j,rfl⟩ := List.mem_map.mp u
       rw [within,List.mem_flatMap]
       refine ⟨x,i,?_⟩
-      rw [if_pos (bounds.1.trans le)]
+      rw [ite_eq_left (bounds.1.trans le)]
       exact List.mem_map.mpr ⟨ys,ih j (Nat.sub_le_sub_right le _),rfl⟩
     exact (List.not_mem_nil u).elim
 
