@@ -593,6 +593,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
   **[PARTIAL, tranche 91, Lean unverified]** Section 14 of the [202-page paper](preprints/hasse-jump-treewidth/README.md#tranche-91) returns both minima in $2^{O((w+1)\log(w+h+2))}(n+1)^{O(1)}$ time for longest induced cycle length $h$ with a floor of three. The bound extends through degree-two fill and clique splits. The [decision draft](lean/MathProofs/HasseJump/BagDetourExact.lean) uses a wide limit or a geometric premise. See the [module map](lean/docs/hasse-jump.md#tranche-91), [eight replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-91-replays) and [checks](VERIFY-196.md#tranche-91-checks). The unrestricted sharper bound remains open.
 
+  **[PARTIAL, tranche 92, Lean unverified]** [Section 15](preprints/hasse-jump-treewidth/paper.pdf#page=201) counts small separators before listing them and gives both optima in $2^{O((w+1)\log(w+D_e+2))}(n+1)^{O(e+1)}$ time. Here $D_e$ bounds the edges covered at any vertex by the remaining cycles of a binary basis after $e$ exceptions. No basis is required as input. The [examples](preprints/hasse-jump-treewidth/README.md#tranche-92) include arbitrarily long induced cycles. The unrestricted sharper bound remains open. See the [drafts](lean/docs/hasse-jump.md#tranche-92), [eight replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-92-replays) and [checks](VERIFY-196.md#tranche-92-checks).
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

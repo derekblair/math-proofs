@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 91 · PARTIAL · Lean UNVERIFIED.** The [29 drafts](#tranche-91) now include bag generation, coverage and width decisions without supplied bags. The [faster version](../../preprints/hasse-jump-treewidth/README.md#tranche-91) still requires the metric argument and full cost proof. See the [checks](../../VERIFY-196.md#tranche-91-checks). The last full kernel replay remains tranche 87.
+**Tranche 92 · PARTIAL · Lean UNVERIFIED.** [Seven drafts](#tranche-92) connect binary tests on contacts and counted prefix lists to both optima. The [paper](../../preprints/hasse-jump-treewidth/README.md#tranche-92) derives the tests from a cycle basis with exceptions. The [static and finite checks](../../VERIFY-196.md#tranche-92-checks) leave the last complete Lean audit at tranche 87.
+
+**Historical checkpoint, tranche 91 · PARTIAL · Lean UNVERIFIED.** The [29 drafts](#tranche-91) now include bag generation, coverage and width decisions without supplied bags. The [faster version](../../preprints/hasse-jump-treewidth/README.md#tranche-91) still requires the metric argument and full cost proof. See the [checks](../../VERIFY-196.md#tranche-91-checks). The last full kernel replay remains tranche 87.
 
 **Historical checkpoint, tranche 90 · PARTIAL · Lean UNVERIFIED.** The [new map](#tranche-90) connects load reduction and join proofs to extraction from numerical bags and a third verdict bit. The [full algorithm](../../preprints/hasse-jump-treewidth/README.md#tranche-90) has a written proof and two executable recovery routes. See the [checks](../../VERIFY-196.md#tranche-90-checks). The last full kernel replay ends at tranche 87.
 
@@ -2154,3 +2156,25 @@ These are local results for §13 in `HasseJump.Frontier.Profile`.
 | [BagProfileBlockTable](../MathProofs/HasseJump/BagProfileBlockTable.lean) | `Block.keys_length` bounds the suffix grid. `solve_iff` decides feasibility. `reconstruct` recovers an actual union path. |
 
 **Remaining proof obligations.** For the faster cutoff the local distance hypotheses still need to be derived from induced cycles. The guide computation of the longest induced cycle, the complete cost of directory generation, the reductions of Corollary 14.5 and the global profile tree transitions remain written only. The wide decision statement has an input-dependent base and supplies no sharper uniform FPT bound. No theorem in this tranche has been kernel checked.
+
+## Tranche 92
+
+**UNVERIFIED.** The [full audit source](../HasseJumpAudit.lean) requests 72 pairs of `#check` and `#print axioms`, two examples and an IO test on a four-cycle. None of these new requests has run. The [paper](../../preprints/hasse-jump-treewidth/paper.pdf#page=201) and [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-92-replays) have separate status.
+
+### Reading the decision statements
+
+In `HasseJump.Frontier.Exact.Corridor`, `panel_iff` uses arbitrary supplied separator lists along one vertex order. `patch_iff` generates the lists from a radius and a centre budget under a packing hypothesis. `rank_joint` uses binary tests at the optimum. `census_joint` instead requires lists with correct weighted totals and individually valid members. Both return the three review bits and the $2n+1$ record count, assuming a correct independent reviewer. `fallback_joint` takes only the order, sets the centre budget to $n$, takes radius zero and uses exhaustive review. This fallback does not give a fixed-parameter time bound.
+
+The following modules use `HasseJump.Frontier.Detour.Patch` except for the recovery statements above. In code `r` is the number of centres per side, `e` counts exceptional coordinates and `d` is the radius in each side. In the paper $r=e+1$ suffices under the cycle hypothesis.
+
+| Module | What the draft establishes |
+|---|---|
+| [BagPatchPath](../MathProofs/HasseJump/BagPatchPath.lean) | `finds` scans pairs until one bounded path is found. `leaves_complete` permits a different pair for each restoration. `probe_visits` includes the final probes. |
+| [BagPatchNet](../MathProofs/HasseJump/BagPatchNet.lean) | `Packed.cover` takes maximal distant contacts. `last_contact` extracts the final edge of a link. `Net.restores` concatenates the routes and trims them to at most $2d+1$ interior vertices. |
+| [BagPatchCuts](../MathProofs/HasseJump/BagPatchCuts.lean) | `options` generates sets of at most $r$ vertices. `proposal_mem` needs a pair of full sides for each small separator. `proposals_card` bounds even the unfiltered list by $(n+1)^{2r}(2d+1)^k$. |
+| [BagPatchPrefix](../MathProofs/HasseJump/BagPatchPrefix.lean) | `Along` follows the insertion order from right to left. `includes` compares arbitrary proposals with the old wide generator. `bank_mem` and `bank_card` transfer coverage and size to a directory. |
+| [BagPatchRank](../MathProofs/HasseJump/BagPatchRank.lean) | `Trace.factor` cancels chosen cycle columns given the two matrix identities. `Trace.tests` supplies binary tests, `Tests.packed` restricts their product to an identity matrix and `RankBound.packing` covers both sides. |
+| [BagPatchDecision](../MathProofs/HasseJump/BagPatchDecision.lean) | `panel_covers` uses one supported decomposition. `scan_eq` and `recover_checked` need coverage at the optimum alone. The generated variant and the wide fallback reuse `jumpResult`. |
+| [BagPatchCensus](../MathProofs/HasseJump/BagPatchCensus.lean) | `two_sides` and `weight_bounds` give positive multiplicity. `Certified.enough` excludes omissions and `certified_iff` identifies the list with the wide family. `census_joint` transfers to recovery. |
+
+**Still on paper.** The fast guide recurrence and unranking do not occur in the definition of `reference`, which uses the older wide search. Neither the graph construction of `Trace` nor the balanced order, cycle exchanges or the full machine time bound has a Lean proof. The numerical tape table still has a cost proof relative to a supplied directory. See the [checks](../../VERIFY-196.md#tranche-92-checks).

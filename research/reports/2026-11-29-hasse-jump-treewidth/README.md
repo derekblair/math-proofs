@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 91 · PARTIAL.** The [eight replays](#tranche-91-replays) test short paths, exact width, jump recovery and limits on enumeration. The [written proof](../../../preprints/hasse-jump-treewidth/README.md#tranche-91) obtains the sharper simultaneous bound on a restricted class. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-91) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-91-checks).
+**Tranche 92 · PARTIAL.** [Eight new replays](#tranche-92-replays) exercise separator counts, recovery of both optima, multi-terminal search, cycle bases and the rank bound in [Section 15](../../../preprints/hasse-jump-treewidth/README.md#tranche-92). The [drafts](../../../lean/docs/hasse-jump.md#tranche-92) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-92-checks).
+
+**Historical checkpoint, tranche 91 · PARTIAL.** The [eight replays](#tranche-91-replays) test short paths, exact width, jump recovery and limits on enumeration. The [written proof](../../../preprints/hasse-jump-treewidth/README.md#tranche-91) obtains the sharper simultaneous bound on a restricted class. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-91) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-91-checks).
 
 **Historical checkpoint, tranche 90 · PARTIAL.** The [five replays](#tranche-90-replays) cover general width decisions, direct tape extraction and separate optimality checks. Section 13 of the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) gives the proofs. The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-90) are **UNVERIFIED**. See the [evidence](../../../VERIFY-196.md#tranche-90-checks).
 
@@ -1414,3 +1416,29 @@ done
 **Negative controls.** Substituting $h=3$ in the parallel-path tests missed 997 separators. On the 16-cycle, opposite terminals gave zero cuts at limit five and 49 each at seven and 31. The six doubled-path examples of Lemma 14.6 had minimum degree at least three and measured $h=2\ell$. The tests deleted each of 4,593 proposed cuts and restored each member separately. The largest family had 4,096 cuts on 80 vertices. The comb replay checks particular derivations without enumerating its entire table or pruning by dominance.
 
 These finite checks do not verify Lean or prove an asymptotic claim. See the [module map](../../../lean/docs/hasse-jump.md#tranche-91) and [checks](../../../VERIFY-196.md#tranche-91-checks).
+
+## Tranche 92 replays
+
+The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf#page=201) gives two ways of generating small separators. The count method unpacks each triple of one separator and two ordered full sides. The terminal search can emit surplus sets and uses the count to detect missing separators after filtering. Run from this directory with assertions enabled.
+
+```bash
+set -e
+for test in census adaptive terminals packing basis exceptions trace exchange; do
+  python3 -B "jump_width_$test"_replay.py
+done
+```
+
+| Replay | Independent comparison | Cases |
+|---|---|---|
+| [Count and unrank](jump_width_census_replay.py) | Guide counts and individual ranks against explicit triples, including finished colours at joins | 11,910 small queries and 72 forced joins, 34,522 triples |
+| [Both optima](jump_width_adaptive_replay.py) | Balance guide bags, count and unrank, keep one heir, recover a tape, compare with elimination and extension optima and tie tag | 1,100 labelled graphs through five and 5,232 shuffled orders through six, four interleaved paths and cycles, one failed initial guide on a clique |
+| [Several terminals](jump_width_terminals_replay.py) | Branch on the first short pair, check the packing implication by subset scans and the completeness test by guide totals | 19,515 prefix trials and six cycle trials. At radius zero two centres per side recover 9, 35 and 104 cuts where one disjoint pair gives none |
+| [Distant contacts](jump_width_packing_replay.py) | Compare truncated potentials with actual distances inside connected, anticomplete sets | 4,788 comparisons including 914 violations, 32,318 trials of named contacts |
+| [Cycle support](jump_width_basis_replay.py) | Keep only basis rows through the separator or prefix exterior and reconnect prescribed incidences | 33,868 graphs, 66,635 graph and prefix pairs, 209,772 prescribed quadruples. Three cylinders through 1,028 vertices |
+| [Exceptions](jump_width_exceptions_replay.py) | Test parity after discarding any nonempty subset of basis rows and restricting to one side | 67,386 oriented side cases and 2,450 tuples. Six strips with one to three exceptions all attained $e+1$ occupied components |
+| [Local rank](jump_width_trace_replay.py) | Project to crossing edges and factor the actual parity evaluations through a quotient basis and one reference column | 87,946 factorizations and 97,230 unit traces. Local dimension saved coordinates in 43,767 cases |
+| [Basis exchange](jump_width_exchange_replay.py) | Compare odd closed walks with literal simple cycles, then compare peak incidences with exhaustive minima | 7,263 feasible and 212 infeasible settings through five, 6,984 weighted minima, four larger clique controls |
+
+**Diagnostic cases.** The adaptive test checked 73,715 prefixes on orders, 212,784 triples, 7,221 rejected budgets and 67,062 records. In the small multi-terminal tests there were 14,730 surplus sets and 120 missed cuts. After filtering, the count detected every incomplete list. In 919 trials it certified completeness despite a failed packing hypothesis. Omitting the exterior on a three-rail prefix left three components where the full construction needed two. The exchange algorithm exceeded the optimum peak incidence in 258 small trials, consistent with its approximation guarantee.
+
+These comparisons test finite executions only. The [proof map](../../../lean/docs/hasse-jump.md#tranche-92) and [verification record](../../../VERIFY-196.md#tranche-92-checks) give the scope of the drafts and reproduction evidence.

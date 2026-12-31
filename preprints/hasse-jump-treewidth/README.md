@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 91 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 92 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 91 · PARTIAL.** The [202-page paper](paper.pdf) gives the [sharper time bound for both minima](#tranche-91) when induced cycle lengths are polynomial in the width after the stated reductions. The unrestricted bound remains open. The [29 new Lean drafts](../../lean/docs/hasse-jump.md#tranche-91) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-91-checks).
+**Tranche 92 · PARTIAL.** [Section 15](#tranche-92) of the [209-page paper](paper.pdf#page=201) counts separators before listing them. The sharper bound for both optima now includes graphs with long induced cycles under a local load bound on a cycle basis with a bounded number of exceptions. The unrestricted sharper bound remains open. The [seven Lean drafts](../../lean/docs/hasse-jump.md#tranche-92) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-92-checks).
+
+**Historical checkpoint, tranche 91 · PARTIAL.** The then 202-page paper gave the [sharper time bound for both minima](#tranche-91) when induced cycle lengths are polynomial in the width after the stated reductions. The unrestricted bound remains open. The [29 new Lean drafts](../../lean/docs/hasse-jump.md#tranche-91) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-91-checks).
 
 **Historical checkpoint, tranche 90 · PARTIAL.** The then 195-page paper gave an [explicit exact width search](#tranche-90) and recovered both minima without trying extra edges. A third verdict bit checks width optimality. The [ten new Lean drafts](../../lean/docs/hasse-jump.md#tranche-90) are **UNVERIFIED**. See the [checks and limits](../../VERIFY-196.md#tranche-90-checks). Earlier entries describe their respective checkpoints.
 
@@ -37,7 +39,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-91) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-92) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -74,8 +76,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 91) | `67ef3f111711455075957c686a53adcfdd2377ea9bfee4d4f03b11d187da9995` |
-| [paper.pdf](paper.pdf) (tranche 91) | `cabefab0b37fd6164f4d02d71b061f8c4b4c97fb5fa11598057b88dc8c032876` |
+| [paper.tex](paper.tex) (tranche 92) | `addc529627956eb9b0645fefbcdcc30c375a020b576e2464bd18120d7080d45c` |
+| [paper.pdf](paper.pdf) (tranche 92) | `4ff1dd0c2a8997b20e3446c776f354c2294092206a05e362a6b57b8bf7855aa2` |
 
 ## Citation
 
@@ -84,7 +86,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 30 December 2026, tranche 91, math-proofs PR \#196},
+  note = {Preprint, 30 December 2026, tranche 92, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -772,3 +774,15 @@ Section 13 (pages 188–193) gives a second way to solve the general decision pr
 **Limits.** Lemma 14.6 gives $2^{\Omega(k^2)}$ small separators on connected height-two examples even after the reductions, with $n=2^{O(k)}$. Lemma 14.7 exhibits a Boolean lattice of dimension $m^3$ in a reachable profile table on a prescribed guide for $k+1=5m$. Both results concern explicit enumeration. Selective generation remains possible. For arbitrary graphs the quadratic exponent via the external algorithm in §11.19 is still the best bound given here.
 
 **Verification.** The [Lean drafts](../../lean/docs/hasse-jump.md#tranche-91) state exact width decisions without input bags for a wide length limit and give a version with local geometric assumptions for shorter paths. They are **UNVERIFIED**. The metric derivation, measurement of $h$ and full cost proof remain on paper. See the [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-91-replays) and [verification record](../../VERIFY-196.md#tranche-91-checks).
+
+## Tranche 92
+
+**Counting before enumeration.** In [§15.1](paper.pdf#page=201) a vertex set $S$ separating two full components receives weight $f(S)(f(S)-1)$, where $f$ counts its full components. A table on a guide counts ordered choices of the two sides using binary integers. It can unrank the triples, certify the completeness of a distinct list of genuine small separators and choose between vertex orders before materializing the lists. If $Q$ is the largest number of minimal separators of size at most $k$ in a prefix, the decision time is $2^{O((k+1)\log(k+2))}(n+Q+1)^{O(1)}$, including rejection.
+
+**Both optima.** Let $D_e$ be the least possible maximum, over vertices $v$, of the number of distinct edges covered by basis cycles through $v$ after exempting $e$ cycles of a binary cycle basis. [Theorem 15.1](paper.pdf#page=201) gives time
+$$2^{O((w+1)\log(w+D_e+2))}(n+1)^{O(e+1)}.$$
+The algorithm needs neither the basis nor $e$. One successful guide supplies an insertion order with $O((w+1)\log(n+1))$ outside neighbours at each prefix. For a small minimal separator, retain the basis cycles meeting it or those outside neighbours, excluding the exempt cycles. The contacts on each full side occupy at most $e+1$ components of the retained edges on that side. The actual rank loss on the crossing edges suffices in place of $e$. Guessing sets of centres and branching on one short path bounds the number of separators. Earlier bounds remain available on the same inputs.
+
+**Where the difference matters.** The sharper bound holds at fixed Euler genus when the maximum degree and all but a bounded number of face lengths are polynomial in $w+2$. An elongated toroidal grid needs a long winding cycle in every basis, yet one exception suffices. The independent [contact packing test](paper.pdf#page=203) also handles chains of enlarged cycles where no fixed number of exceptions suffices. [Lemma 15.5](paper.pdf#page=205) gives a polynomial search for cycles of controlled load if an explicit cutoff is wanted. The [parallel arms](paper.pdf#page=207) still force too many small separators for unrestricted explicit enumeration.
+
+**Verification.** The [module map](../../lean/docs/hasse-jump.md#tranche-92) distinguishes the rank, search and recovery drafts from the written construction of the trace identities, the guide count, basis exchanges and time bounds. The [eight replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-92-replays) include independent exhaustive comparisons. See the [verification record](../../VERIFY-196.md#tranche-92-checks).
