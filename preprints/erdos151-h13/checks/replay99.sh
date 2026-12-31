@@ -90,4 +90,18 @@ reverse_18() {
 }
 reverse_18 both
 reverse_18 combined --combined
+
+# Complete the remaining 18/34 inputs in their filtered order.
+mkdir tail
+for ((i=0; i<156000; i+=2000)); do
+    ./priority99 18 34 --remaining "$i" "$((i+2000))" <1834.cores >"tail/$i.g" 2>"tail/$i.log"
+done
+python3 -IB "$checks/tail99.py" . >all18.g 2>all18.log
+./score96 18 34 <all18.g >all18.score
+reverse_18 all18 --full
+python3 -IB "$checks/tail99.py" . --reverse >all18.verified
+./spokes94 --colour --68 <all18.g >all18.out 2>all18.cnt
+./spokes94 --colour --free68 <all18.g >all18.free 2>all18.progress
+./spokes94 --trace68 <all18.g >all18.plain 2>all18.trace
+python3 -IB "$checks/miss99.py" . >all18.nines 2>all18.miss
 python3 -IB "$checks/check99.py" .

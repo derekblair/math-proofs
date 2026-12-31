@@ -10,6 +10,7 @@ from full94 import digest, ledger
 from peel98 import graph
 from positive97 import numbering, verify
 from seven66 import avoiding, maximal, pack
+from tail99 import reverse as recover
 
 
 def passes(tables, accepted):
@@ -72,6 +73,12 @@ def run(d):
         '67.free': 'ab6ecc9df399936daa995aa2b034009b1034aef95ad7e7996f7a3edccb8537a2',
         '67.progress': '933cee5fa09f981a31feb594dddf131ccde62fc3798df003eb3d57e50cef1d83',
         '67.reverse': 'ba1fc60cbac13a5ffabb64bc40077a090d8f5743efc995380ba2ffe822314830',
+        'all18.trace': '31ee545b49cfead7a0fca2cf995ba92d15d69bb0ada4c33e0563fcaf702ec9dc',
+        'all18.nines': 'e09994dd6414a8784647fdd78b401593c25122cd6354aa6a6113530ecbb7bf43',
+        'all18.g': '438ca7a66b879329d9c75154ae55d678cc4d87e4766ba896f3bea418c9f7c4b8',
+        'all18.cnt': '7b0818a95f76b2960f2f59e01ef90071a2bfc6cad88389396174426f3464ad64',
+        'all18.progress': '769daf8227caaaa999387be41bd3c07dcbf18458ccd1eb8afe0c73080217591a',
+        'all18.reverse': 'de23c719a1f6c2d84fd1f563755952765112de08cc72df8b10e97fd94a7bbe1c',
         '1939.progress': '6dc24b25a0d962c80243c78ca233dce38b1582cf458e023f6293e03d796bbd80',
         '1939-pre.g': '33786e32e234106af5de434f2e7bf5b326901fb45993902e66cf7d0973f60f0d',
         '1834-pre.g': 'fc48285ce5e86fa053266f99ff65a2f18068182f99857fd6f0386436508287c7',
@@ -129,8 +136,21 @@ def run(d):
     assert (d/'combined.score').read_text().splitlines()[1:3] == [
         'degree mask 64 tables 9', 'degree mask 96 tables 116795']
     assert (d/'1939.score').read_text().splitlines()[1] == 'degree mask 32 tables 1097404'
-    print('covered 18/34 inputs 4573 of 160573, lists', 39514+35189-19111+142478-4,
+    print('first selection of 18/34 inputs 4573 of 160573, lists', 39514+35189-19111+142478-4,
           'tables 116804')
+
+    assert (d/'all18.log').read_text().splitlines() == [
+        'remaining 156000 row tests 10778275 assigned 1220776 range outputs 1124752',
+        'complete inputs 160573 assigned 1418842 tables 279649 overlap 961907']
+    assert (d/'all18.score').read_text().splitlines() == [
+        'order edges tables minimum unique-root 18 34 279649 80 0',
+        'degree mask 64 tables 47', 'degree mask 96 tables 279602',
+        'minimum low 5 surplus 0 26']
+    recover(d)
+    assert (d/'all18.nines').read_bytes() == Path(__file__).with_name('nines99.txt').read_bytes()
+    assert not (d/'all18.plain').read_bytes()
+    progress(d, 'all18', (279649, 15, 124, 0))
+    progress(d, 'all18', (279649, 55, 70408, 0, 146771620, 64))
 
 
 if __name__ == '__main__':

@@ -1,6 +1,8 @@
 // Check the 25/67 images for restorations at 129, 130 and 131 edges.
 // With --68 the same 54-entry threshold covers 130 through 132.
 // --free and --free68 test enlarged rows alone, with no entry threshold.
+// --trace68 also writes the indices and leaf counts of nonempty
+// pair searches to stderr, for an independent reconstruction.
 // Indices of independent sevens precede the shorter maximal rows.
 #ifdef NDEBUG
 #error This check requires assertions
@@ -274,11 +276,12 @@ int main(int argc, char** argv) {
     if (coloured) { --argc; ++argv; }
     const std::string mode = argc == 2 ? argv[1] : "";
     const bool unrestricted = mode == "--free" || mode == "--free68";
-    if (argc > 2 || (argc == 2 && mode != "--68" && !unrestricted)) {
-        std::cerr << "usage: spokes94 [--colour] [--68 | --free | --free68]\n";
+    const bool trace = mode == "--trace68";
+    if (argc > 2 || (argc == 2 && mode != "--68" && !unrestricted && !trace)) {
+        std::cerr << "usage: spokes94 [--colour] [--68 | --trace68 | --free | --free68]\n";
         return 2;
     }
-    const int edges = mode == "--68" || mode == "--free68" ? 68 : 67;
+    const int edges = trace || mode == "--68" || mode == "--free68" ? 68 : 67;
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     unsigned total = 0, candidates = 0, accepted = 0, repeats = 0;
@@ -292,6 +295,7 @@ int main(int argc, char** argv) {
             batch.push_back(g);
         }
         std::vector<std::vector<std::array<Mask,8>>> out(batch.size());
+        std::vector<unsigned long long> hits(trace ? batch.size() : 0);
         #pragma omp parallel for schedule(dynamic,16) reduction(+:lists,candidates,repeats,masks)
         for (unsigned i=0; i<batch.size(); ++i) {
             Search check(batch[i],unrestricted);
@@ -299,9 +303,12 @@ int main(int argc, char** argv) {
             masks += check.n;
             repeats += check.repeat;
             candidates += check.lists>0;
+            if (trace) hits[i] = check.lists;
             lists += check.lists;
             out[i] = std::move(check.accepted);
         }
+        if (trace) for (unsigned i=0; i<batch.size(); ++i)
+            if (hits[i]) std::cerr << "candidate " << total+i << ' ' << hits[i] << '\n';
         for (unsigned i=0; i<batch.size(); ++i)
             for (auto rows : out[i]) {
                 ++accepted;
