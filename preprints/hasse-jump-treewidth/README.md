@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 93 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 94 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 93 · PARTIAL.** [Section 16](#tranche-93) of the [217-page paper](paper.pdf#page=208) gives the sharper bound for both optima when large blocks have small interfaces. This includes the parallel arms that obstructed earlier enumeration methods. The unrestricted sharper bound remains open. The [eight Lean drafts](../../lean/docs/hasse-jump.md#tranche-93) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-93-checks).
+**Tranche 94 · PARTIAL, Lean verified.** The whole library, the three audit roots and the drafts of [tranches 88](../../lean/docs/hasse-jump.md#tranche-88)–[93](../../lean/docs/hasse-jump.md#tranche-93) compiled afresh on nibbles with `-M24576` inside the lane's 12 GiB limit. The first compile of 29 drafts failed; the repairs are listed in the [proof map](../../lean/docs/hasse-jump.md#tranche-94-repairs). The new [module](#tranche-94) proves that the selected cuts of [Section 16.1](paper.pdf#page=210) split into the small cuts and one disjoint part per block. The full audit swept 28,149 declarations with only the three standard axioms. The unrestricted sharper bound remains open. See the [checks](../../VERIFY-196.md#tranche-94-checks).
+
+**Historical checkpoint, tranche 93 · PARTIAL.** [Section 16](#tranche-93) of the [217-page paper](paper.pdf#page=208) gives the sharper bound for both optima when large blocks have small interfaces. This includes the parallel arms that obstructed earlier enumeration methods. The unrestricted sharper bound remains open. The eight Lean drafts were **UNVERIFIED** at this checkpoint and compiled in tranche 94. See the [checks](../../VERIFY-196.md#tranche-93-checks).
 
 **Historical checkpoint, tranche 92 · PARTIAL.** [Section 15](#tranche-92) of the [209-page paper](paper.pdf#page=201) counts separators before listing them. The sharper bound for both optima now includes graphs with long induced cycles under a local load bound on a cycle basis with a bounded number of exceptions. The unrestricted sharper bound remains open. The [seven Lean drafts](../../lean/docs/hasse-jump.md#tranche-92) are **UNVERIFIED**. See the [checks](../../VERIFY-196.md#tranche-92-checks).
 
@@ -41,7 +43,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-93) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-94) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -78,8 +80,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 93) | `260f88af8b5db00bffb5f8ff5ec5cd4e36327b1a6e450695ca65234e2280c1c0` |
-| [paper.pdf](paper.pdf) (tranche 93) | `c848aa5027833120e66facb8ce88b273bfceeffbb533d0244b7acf8641cd2c29` |
+| [paper.tex](paper.tex) (tranche 94) | `060e3627b2daedc28d272fd95fed70667c3d6b0ded424138311608e6e29c1118` |
+| [paper.pdf](paper.pdf) (tranche 94) | `4b305466ed746582b687e85e75be5c3c728d4297167f53d5d45c62a9b275f6ba` |
 
 ## Citation
 
@@ -88,7 +90,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 30 December 2026, tranche 93, math-proofs PR \#196},
+  note = {Preprint, 31 December 2026, tranche 94, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -806,3 +808,11 @@ For the time bound above, [§16.2](paper.pdf#page=210) constructs a guide with o
 **Limits.** Both earlier parallel-arm families fit the sharper regime. [Lemma 16.6](paper.pdf#page=215) shows why filtering for well-linked separators alone is insufficient. With a biclique at each end there can be too many such cuts even in the sharper regime. On unrestricted height-two examples their number can reach $2^{\Omega(k^2)}$ for $n=2^{O(k)}$. This concerns explicit enumeration. The unrestricted sharper time bound remains open.
 
 **Verification.** The [proof map](../../lean/docs/hasse-jump.md#tranche-93) gives the hypotheses of the drafts. The construction of the linked decomposition, the efficient guide, the full leaf tests and the time analysis remain written arguments. See the [seven replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-93-replays) and the [verification record](../../VERIFY-196.md#tranche-93-checks).
+
+## Tranche 94
+
+**Verification.** The [full library](../../lean/docs/hasse-jump.md#tranche-94) was compiled afresh on nibbles with Lean 4.35.0 at `-M24576` inside the lane's 12 GiB limit. The 87 drafts of tranches 88–93 needed 29 repairs: ambiguous names, two binders in an existential, projections to reduce, equations for empty cases and two well-founded recursions whose earlier case analyses did not type check. The statements are unchanged apart from two renamed declarations and two binder changes. The three audit roots compiled, and every axiom report of the full audit is one of `propext`, `Classical.choice` and `Quot.sound`. The build ran at the default trust level; no kernel replay was run, and the integration runs for the pull request have stayed queued.
+
+**The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
+
+**Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.

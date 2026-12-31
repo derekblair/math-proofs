@@ -2201,3 +2201,39 @@ Most modules use `HasseJump.Frontier.Detour.Select`. The decision and recovery m
 | [BagProfileArrow](../MathProofs/HasseJump/BagProfileArrow.lean) | Given tree distance laws, `Local.fixed`, `closer`, `convex` and `uniform` control the nonempty set of fixed points of a direction map on a finite nonempty tree. `Local.meet` obtains a common fixed point when the maps never point across an edge in opposite directions. |
 
 **Remaining steps.** The parameter $b$ denotes $t$ in the paper. The argument minimizing the numbers of large bags to obtain linked bags remains on paper. The fast count uses disjoint blocks and counts outsiders at forget steps. The draft uses a filtered wide search as a reference. The direction laws cover local consistency only. Guide construction, the complete leaf procedures with witness recovery and the end-to-end time bound still lack Lean proofs.
+
+## Tranche 94
+
+**Lean verified on nibbles.** The fresh build compiled the 87 drafts of [tranches 88](#tranche-88)–[93](#tranche-93), the new module below, the umbrella and the three audit roots with Lean 4.35.0 at `-M24576` inside the lane's 12 GiB limit. The 29 repaired drafts are listed under [Repairs](#tranche-94-repairs). See the [checks](../../VERIFY-196.md#tranche-94-checks) for the build log, the axiom sweep and the limits of the evidence. No kernel replay was run. The unrestricted sharper bound remains open.
+
+### The selected cuts as a disjoint union
+
+Section 16.1 counts the selected cuts of size above `3b` separately per block. The module uses `HasseJump.Frontier.Detour.Select`.
+
+| Module | Scope |
+|---|---|
+| [BagSelectDisjoint](../MathProofs/HasseJump/BagSelectDisjoint.lean) | `Apart` requires pairwise disjoint blocks. `Near.unique` shows that a cut of size above `3b` with at most `b` names outside one block has no second such block. `near_iff_split` divides the selected cuts into `Small` cuts and cuts `Charged` to a block. `filter_near`, `sum_filter_near`, `card_filter_near` and `total_split` give the selected family, its weighted sum, its count bound and the census weights of any prefix as the small cuts plus one disjoint part per block. Weights and candidate families are arbitrary. |
+
+The [replay](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-94-replays) checks the identity for every family of disjoint blocks through six names and on all labelled graphs through five vertices with layouts from recursive bisection.
+
+### Repairs to the earlier drafts
+
+The first fresh compile of each module below failed. The repairs keep the statements, apart from the two renamed declarations.
+
+| Modules | Change |
+|---|---|
+| BagDetourSearch, BagDetourSearchSpec | `Finset.ssubset_iff_subset_ne` names the Finset form. |
+| BagDetourSearchPath | The indexed fetch closes by the identity on values. |
+| BagGrowthFold, BagGrowthProjection, BagProfileReviewCost | The composed functions are named or unfolded before `M.comp`. The budget bound factors through the product of the two factors. |
+| BagGrowthTail, BagGrowthQueries | The existentials use two binders. |
+| BagPatchPath, BagPatchNet | The probe is reduced before the case analysis. The empty pool member uses the filter and powerset lemmas. |
+| BagProfileAlign | `Below.trans` is proved by equations on the three lengths. A right step of the second comparison becomes a right step of the result with the same first comparison. The earlier cases for this step did not type check. |
+| BagProfileJoin | `SumPath.replaceLeft` is proved the same way. After a left step the second word keeps its head and the comparison takes a left step. |
+| BagProfileBounds, BagProfileReview, BagProfileSums | The adjacent values are named, the projections are reduced, and the empty enumeration uses the equation lemmas. |
+| BagProfileExtract, BagProfileMarkCut, BagProfileMark, BagProfileBlockCell, BagProfileBlockTable | The completion tree is unfolded by rewrite with the block folded, the classical decision procedures are in scope, the key product uses the `×ˢ` notation, and the empty case analysis is parenthesized. `Copies.below` is renamed `Copies.toBelow`; structural recursion reserves the first name. |
+| BagDetourRebuild | The classical decision procedures of the completion modules are in scope. |
+| BagSelectDecision, BagSelectLayout | `Detour.Patch.bank` is qualified against the table bank of the enclosing namespace. The descent closes at the full region. |
+| ExpressionPendantPiece, ExpressionPendantMixed, ExpressionPendantSuffix | Names after substitution, the qualified hint generator and the left subtraction lemma. |
+| ExpressionPendantRay, ExpressionPendantGrid, ExpressionPendantKernel | `Ray.strip` takes the length hypothesis once. Path positions compare by value. The constructor sets have fresh names and `Shortens.preserves` is renamed `shortens_preserves`. |
+
+**Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.

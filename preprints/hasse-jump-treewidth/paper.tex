@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 30 December 2026 \quad (math-proofs PR \#196, tranche 93)}
+\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 94)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -150,9 +150,21 @@ and~\ref{sec:fixed-palette} give written results. The full
 reduction for the palette gap has no Lean verification. The profile
 algorithm and certificate review in Section~\ref{sec:profiles} have
 finite tests and uncompiled drafts for parts of the proofs.
-The same status applies to
+The same written status applies to
 Sections~\ref{sec:detour}--\ref{sec:layout}.
-Section~\ref{sec:open}
+
+For tranche 94 the whole library, including the drafts of
+Sections~\ref{sec:growth}, \ref{sec:pendant}, \ref{sec:clock},
+\ref{sec:profiles}, \ref{sec:detour}, \ref{sec:patch}
+and~\ref{sec:layout} and the new module of Section~\ref{sec:select},
+was compiled afresh on nibbles with Lean 4.35.0 at \texttt{-M24576}
+inside the lane's 12 GiB limit, together with the three audit roots.
+The first compile of 29 of those drafts failed; the repairs keep the
+statements apart from two renamed declarations, two binder changes
+and one corrected transitivity proof. All axiom reports of the full audit matched their
+source queries, and only \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound} occurred. The build ran at the default trust level
+and no kernel replay was run. Section~\ref{sec:open}
 summarizes the remaining questions.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
@@ -15951,8 +15963,8 @@ sufficient conditions, without a lower bound on width decision.
 
 \subsection{Verification scope}
 
-These are written arguments. The uncompiled \lean{Detour.Select}
-drafts use the existence of a compatible decomposition. They
+These are written arguments. The \lean{Detour.Select} drafts,
+compiled in tranche 94, use the existence of a compatible decomposition. They
 address hereditary coverage, the descent in a binary layout,
 explicit lists and weighted certification against a filtered
 wide search. The \lean{Corridor} recovery draft still assumes

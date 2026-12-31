@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 93 · PARTIAL · Lean UNVERIFIED.** The [written result](#tranche-93) gives the sharper simultaneous bound for graphs with large leaf blocks and small crossing covers, including both earlier parallel-arm examples. The unrestricted sharper bound remains open. The [checks](#tranche-93-checks) cover 1,348 sources statically, seven paired replays, 37 regressions and two byte-identical builds of the [217-page paper](preprints/hasse-jump-treewidth/paper.pdf#page=208). The [last full Lean audit](#tranche-87-checks) remains tranche 87.
+**Tranche 94 · PARTIAL · Lean verified on nibbles.** The fresh build compiled the whole library, the three audit roots and the 87 drafts of tranches 88–93 with `-M24576` inside the lane's 12 GiB limit, after 29 repairs. The [new module](#tranche-94) proves the disjoint-union identity behind the two counts of [Section 16.1](preprints/hasse-jump-treewidth/paper.pdf#page=210). The unrestricted sharper bound remains open. The [checks](#tranche-94-checks) cover 1,349 compiled modules, 8,103 paired requests of the full audit, one new replay, 45 regressions and two byte-identical builds of the [217-page paper](preprints/hasse-jump-treewidth/paper.pdf). No kernel replay was run.
+
+**Historical checkpoint, tranche 93 · PARTIAL · Lean UNVERIFIED.** The [written result](#tranche-93) gives the sharper simultaneous bound for graphs with large leaf blocks and small crossing covers, including both earlier parallel-arm examples. The unrestricted sharper bound remains open. The [checks](#tranche-93-checks) cover 1,348 sources statically, seven paired replays, 37 regressions and two byte-identical builds of the [217-page paper](preprints/hasse-jump-treewidth/paper.pdf#page=208). The [last full Lean audit](#tranche-87-checks) remains tranche 87.
 
 **Historical checkpoint, tranche 92 · PARTIAL · Lean UNVERIFIED.** The [written result](#tranche-92) obtains the sharper simultaneous bound under a cycle basis load condition with bounded exceptions, including examples with arbitrarily long induced cycles. The unrestricted sharper bound remains open. The [checks](#tranche-92-checks) cover 1,340 sources statically, eight paired replays, 29 regressions and two byte-identical builds of the [209-page paper](preprints/hasse-jump-treewidth/paper.pdf#page=201). The [last complete Lean audit](#tranche-87-checks) remains tranche 87.
 
@@ -4908,3 +4910,75 @@ The private subset test agreed with sequential processing up to dominance on 11,
 | `release-b/paper.log` | `2e4201860213db3cf08ee230f23440321dd94f6184d616799bde9947c8c85ee4` |
 | `release-a/fonts.log` | `bf4b722c18b18f7164f0f9e4c7f27f9635670b92202d1ae01a37db82c2c88b87` |
 | `release-a/paper.txt` | `8694bebfdc1c0056304b228d06182d9155406ef8f3a45ea109cc131eefa2ba8e` |
+
+## Tranche 94
+
+**PARTIAL, Lean verified.** Fresh Lean ran on nibbles. Every module of the library, the three audit roots and the drafts of Tranches 88–93 compiled with Lean 4.35.0 at `-M24576` inside the lane's 12 GiB limit. The first compile of 29 drafts failed; the repairs keep the statements apart from two renamed declarations, two binder changes and one corrected transitivity proof. The full audit swept 28,149 declarations in 1,287 project modules, including 19,918 theorems, and every axiom report is one of `propext`, `Classical.choice` and `Quot.sound`. The build ran at the default trust level and no kernel replay was run, so the imported objects were not rechecked by the kernel.
+
+**The two counts as a disjoint union.** [Section 16.1](preprints/hasse-jump-treewidth/paper.pdf#page=210) counts the selected cuts of size above $3t$ separately per block. For pairwise disjoint blocks this is an identity for arbitrary weights and candidate families. Charge a cut of that size to a block if it keeps at most $t$ names outside the block. At most one block is charged, since the cut then has at most $t$ names inside any other block and at most $t$ names outside both. The selected cuts are therefore the small cuts together with the disjoint union, over the blocks, of the charged cuts. The weighted sum over the selected cuts is the sum over the small cuts plus one sum per block. This holds in particular for the census weights of Section 15.1 on every prefix, and the number of selected cuts is at most the number of small cuts plus the numbers of charged cuts. The [new module](lean/docs/hasse-jump.md#tranche-94) proves these statements.
+
+**Open.** The unrestricted sharper bound for both optima remains open; by the reduction of Section 11.19 it would improve exact treewidth decision on unrestricted graphs. The linked decomposition, the guide construction, the complete leaf procedures, the fast computation of either count and the end-to-end time bounds of Sections 13–16 remain written arguments.
+
+**Drafts.** The new [module](lean/docs/hasse-jump.md#the-selected-cuts-as-a-disjoint-union) is `Detour.Select.BagSelectDisjoint`. The [29 repairs](lean/docs/hasse-jump.md#repairs-to-the-earlier-drafts) to the drafts of Tranches 88–93 are listed in the proof map. `Below.trans` and `SumPath.replaceLeft` are now proved by well-founded recursion on the three list lengths through private auxiliary definitions; the earlier case analyses for a right step of the second comparison did not type check. `Copies.below` and `Shortens.preserves` are renamed, `Ray.strip` takes its length hypothesis once, and `Shortens` takes the order implicitly.
+
+### Tranche 94 checks
+
+**Lean, fresh build.** The nibbles lane had a hard memory limit of 12,884,901,888 bytes (12 GiB) with `memory.oom.group` set, 32,386,544 KiB physical and 23,815,640 KiB available at the start. The required `-M24576` exceeds the cgroup limit. Every invocation used `-M24576` with one elaboration thread; no lower cap was used. So that an over-limit module could not take the whole lane down, the compiler processes ran in a user scope with the same 12 GiB `MemoryMax` as the lane and no swap limit, while the agent stayed in the lane scope. No module exceeded the limit: the largest peak resident set of one `lean` process was 6.51 GiB and the mean over the 1,349 modules was 3.03 GiB. No process was killed by the limit. The external objects of Mathlib at `56a005855ea17e0b0958f73ec801ae140b0a1679` and its eight dependencies were read from the existing build of another worktree, whose `lake-manifest.json` is identical to this tree's; nothing was copied, installed or built for them. The 30 `HasseStarForest` modules of companion #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8` were extracted from local Git objects; its 43 `HasseTreedepth` sources are byte-identical to this tree's. The [driver](/home/derekblair/projects/math/math-formalize94-196.bLpapW4g/build_lean.py) compiled each module once, in dependency order, resuming after each repair.
+
+The 1,349 compiled modules are the 1,287 project modules of the full audit, the umbrella counted among them, the three audit roots, 28 further joint proof modules and the 30 companion modules. The first 112 modules compiled with `-DwarningAsError=true`; one older module failed on a linter warning, so the remaining modules compiled without warnings as errors. The logs hold 912 linter and deprecation warnings in 274 modules, no error, and no `sorry`, `sorryAx`, `admit`, `native_decide` or `ofReduceBool`. The sum of the per-module compile times was 10,050 seconds; the wall time from the first module to the last audit was 3 hours 52 minutes, including the repairs. Every module of Tranches 1–94 is inside this build at the default trust level; the last kernel replay is the one of [Tranche 87](#tranche-87-checks).
+
+**Strict audits.** [HasseJumpAudit](lean/HasseJumpAudit.lean) compiled in 253 seconds with a peak of 4.77 GiB. All 8,103 `#print axioms` requests produced their report: 7,462 list a subset of `propext`, `Classical.choice` and `Quot.sound`, and 641 declarations depend on no axiom. The 7,083 `#check` requests, 404 examples and 120 executable checks ran, including the new example and the census identity on eight names. The closing sweep reports `modules=1287 declarations=28149 theorems=19918 axioms=#[propext, Classical.choice, Quot.sound]`. [HasseJumpSolutionAudit](lean/HasseJumpSolutionAudit.lean) and [JumpStarAudit](research/reports/2026-11-29-hasse-jump-treewidth/JumpStarAudit.lean) compiled with all 1,010 and 442 reports in order.
+
+**Repairs.** The first compile failed in 29 of the 87 drafts of Tranches 88–93 and in two executable checks of the audit source. The [proof map](lean/docs/hasse-jump.md#repairs-to-the-earlier-drafts) lists each change. The repairs are syntactic apart from the two well-founded recursions, the budget bound of `BagGrowthProjection`, which now factors through the product of the two factors, and the descent of `BagSelectLayout`, which closes at the full region.
+
+**Static checks.** The [audit preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) and [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) passed offline with PR #194 pinned at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The plan is identical to the record of Tranche 92. Across 1,349 distinct sources including audit roots the delimiters balanced, the import graph was acyclic and the marker scan was clear. The full audit pairs 8,103 `#check` and `#print axioms` requests, 404 examples and 120 executable checks.
+
+**Finite checks.** The [new replay](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-94-replays) passed twice with assertions enabled and identical output. It checked the identity for every family of pairwise disjoint blocks on up to six names (1,155 families at three budgets), with all candidate sets and three random subfamilies under random weights, a double counting control with two overlapping blocks, and the weighted census of 65,153 minimal separators on the 1,100 labelled graphs through five vertices, where 357 cuts are charged to a block. All 45 regression scripts passed: the 37 of [Tranche 93 checks](#tranche-93-checks), its [seven replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-93-replays) and the new one.
+
+**Paper.** Two fresh offline builds with Tectonic 0.17.0 and cached resources gave byte-identical [217-page PDFs](preprints/hasse-jump-treewidth/paper.pdf), TeX logs, extracted text and font reports. All 25 fonts are embedded. The logs showed no warnings, unresolved references, missing characters or box diagnostics. Pages 1, 210 and 217 were inspected visually.
+
+| Paper file | SHA-256 |
+|---|---|
+| [paper.tex](preprints/hasse-jump-treewidth/paper.tex) | `060e3627b2daedc28d272fd95fed70667c3d6b0ded424138311608e6e29c1118` |
+| [paper.pdf](preprints/hasse-jump-treewidth/paper.pdf) | `4b305466ed746582b687e85e75be5c3c728d4297167f53d5d45c62a9b275f6ba` |
+
+**Branch.** The fetched head and clean worktree matched `6737caaf10ad2d3065c25735ef256f80fa55dd7c`; no newer commit was on the PR branch. The following checkpoints were pushed to `research/hasse-jump-treewidth` before this record. [PR #196](https://github.com/derekblair/math-proofs/pull/196) remained an open draft. The two integration runs of each push have stayed queued; no CI pass is claimed.
+
+| Commit | Change |
+|---|---|
+| `56a4bde1c5` | Disjoint-union draft and replay |
+| `d7a59f95e2` | Strict subset lemma in the detour search |
+| `54ff561ac2` | Strict subset lemma in the search specification |
+| `ba0560aa70` | Indexed fetch in the shortest-path table |
+| `08590faf91` | Fold, piece and mixed drafts |
+| `b19ed91870` | Path probe, projection and suffix drafts |
+| `9d58bc3adf` | Strip, tail and net drafts |
+| `e74aecd3a0` | Grid and queries drafts |
+| `a5e2e79482` | Transitivity of the load comparison |
+| `9c4b9d34b2` | Sum replacement, mark cut and kernel |
+| `468e19a117` | Sums, extract and review cost |
+| `40e28c3692` | Mark, block cell and rebuild |
+| `0a8445d780` | Block table and select decision |
+| `9e76ffc982` | Descent at the full region |
+| `cd06ac3233` | Module in the umbrella and the audit |
+| `08fb8db407e4d2b0a5e37c8b6c0f4a1c2c9f0b7d3` | Executable checks in the full audit |
+
+**Evidence on nibbles.** `/home/derekblair/projects/math/math-formalize94-196.bLpapW4g` holds the driver, the module records, the 1,349 logs and objects, the companion sources, the replay and regression logs and both release directories. Paired replays use one digest each.
+
+| File | SHA-256 |
+|---|---|
+| `build.jsonl` | `3c5543f900c093b01ae5368763f16910b03b57b864c5cada9558a3f0300ebd3d` |
+| `memory.log` | `0108737f6b9952a6a2b5529af531f886d175cc9d270222d228bccb14ef1a2231` |
+| `build_lean.py` | `47492d9d1ebcef79b227c02bbd2060d60ecd4f03cbe8af76828eb9972c329a7f` |
+| `preflight-1.log` | `a3a88d0f3708d9b31d159182f6f9e1d633e0692f6879875768b828807e5b2083` |
+| `plan-1.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `disjoint-1.log` | `60487cbda8af5d13d485e03fceed28f7415b9dbdc77106542b3ada595dc71845` |
+| `regressions-1.log` | `5b96a6de9b1b17f6ed85b4151640d9cf99f6a0d1727b01c1182fa0bccee8c355` |
+| `release-a/build.log` | `2b5e3d236b52f69ddb0157540d4cd18fdda50e317cf1abfa173afd10035f1fea` |
+| `release-b/build.log` | `5c6c106cc1c7a1a6845bc17112ab52c4631a725267d177dcc9a9f536d823aab7` |
+| `release-a/paper.log` | `39bdb6c9d6b484d21b3a9f61875edde3909f195dc9b88b092329a9532d870486` |
+| `release-a/fonts.log` | `7cb1531ff8d60edd6e3593350c507180aa6fdf3609d4e7370f97f03169097bd7` |
+| `release-a/paper.txt` | `6d724cafabe1180885e373f1ec61e3cab628fadf37e554123f94f21b7d3d608d` |
+| `logs/HasseJumpAudit.log` | `081eb838bbbeb2c46a65236324d550f9fd3ed617af36e8b228c63ac3404fe83e` |
+| `logs/HasseJumpSolutionAudit.log` | `10adab627efcada9cc30f1872a25400d1f24a0f3453f71e93709e98d1cfdc800` |
+| `logs/JumpStarAudit.log` | `569b260b1d857966793ca1554237da2570a3a838898bc86a9604e92b226af860` |

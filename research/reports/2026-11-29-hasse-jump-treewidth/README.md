@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 93 · PARTIAL.** [Seven replays](#tranche-93-replays) test selected cuts, guide construction and two ways to process a large leaf in [Section 16](../../../preprints/hasse-jump-treewidth/README.md#tranche-93). The [Lean drafts](../../../lean/docs/hasse-jump.md#tranche-93) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-93-checks).
+**Tranche 94 · PARTIAL, Lean verified.** The [selected cuts as a disjoint union](#tranche-94-replays) are checked for every family of disjoint blocks through six names and on all labelled graphs through five vertices. The same identity is a [Lean module](../../../lean/docs/hasse-jump.md#tranche-94), and the whole library compiled afresh on nibbles. The unrestricted sharper bound remains open. See the [checks](../../../VERIFY-196.md#tranche-94-checks).
+
+**Historical checkpoint, tranche 93 · PARTIAL.** [Seven replays](#tranche-93-replays) test selected cuts, guide construction and two ways to process a large leaf in [Section 16](../../../preprints/hasse-jump-treewidth/README.md#tranche-93). The Lean drafts were **UNVERIFIED** at this checkpoint and compiled in tranche 94. See the [checks](../../../VERIFY-196.md#tranche-93-checks).
 
 **Historical checkpoint, tranche 92 · PARTIAL.** [Eight new replays](#tranche-92-replays) exercise separator counts, recovery of both optima, multi-terminal search, cycle bases and the rank bound in [Section 15](../../../preprints/hasse-jump-treewidth/README.md#tranche-92). The [drafts](../../../lean/docs/hasse-jump.md#tranche-92) are **UNVERIFIED**. See the [checks](../../../VERIFY-196.md#tranche-92-checks).
 
