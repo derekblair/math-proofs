@@ -24,7 +24,7 @@ theorem mem_shore : a ∈ shore G U B v ↔ a ∈ B ∧ Link G (U \ B) v a := by
 
 theorem Candidate.proper (c : Candidate G U B) (out : v ∈ U \ B) :
     shore G U B v ⊂ B := by
-  refine ⟨filter_subset _ _,fun sub => c.shy v out ?_⟩
+  refine ⟨fun _ h => (mem_shore.mp h).1,fun sub => c.shy v out ?_⟩
   exact fun _ h => (mem_shore.mp (sub h)).2
 
 /-- No first entry into B outside the shore is possible. The other
@@ -33,7 +33,7 @@ theorem Candidate.minimal (c : Candidate G U B) (out : v ∈ U \ B) :
     Minimal G U (shore G U B v) := by
   let D := shore G U B v
   have sub : D ⊆ B := (c.proper out).1
-  obtain ⟨z,mz,nz⟩ := exists_of_ssubset (c.proper out)
+  obtain ⟨z,mz,nz⟩ := Finset.exists_of_ssubset (c.proper out)
   have small : U \ B ⊆ U \ D := by
     intro x hx
     exact mem_sdiff.mpr ⟨(mem_sdiff.mp hx).1,fun m => (mem_sdiff.mp hx).2 (sub m)⟩

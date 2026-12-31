@@ -18,9 +18,11 @@ def heir (G : Fin n → Fin n → Bool) (U : Area n) (v : Fin n) (B : Area n) :=
   if ∀ x ∈ B, linkBit G (U \ B) v x = true then insert v B else B
 
 theorem heir_add (hit : ∀ x ∈ B, Link G (U \ B) v x) : heir G U v B = insert v B := by
+  unfold heir
   exact if_pos fun x hx => linkBit_iff.mpr (hit x hx)
 
 theorem heir_keep (miss : ¬ ∀ x ∈ B, Link G (U \ B) v x) : heir G U v B = B := by
+  unfold heir
   exact if_neg fun hit => miss fun x hx => linkBit_iff.mp (hit x hx)
 
 /-- If v belongs to the new bag then all old links survive. Only
@@ -50,6 +52,7 @@ theorem Candidate.inside (fresh : v ∉ U)
   by_cases shy : ∀ x ∈ U \ A, ¬ ∀ y ∈ A, Link G (U \ A) x y
   · refine .inl ⟨⟨sub,?_,shy⟩,(heir_add hit).trans (insert_erase mv)⟩
     intro x hx y hy ne
+    change Link G (U \ A) x y
     rw [← eq]
     exact c.pair x (mem_of_mem_erase hx) y (mem_of_mem_erase hy) ne
   push Not at shy
@@ -79,7 +82,8 @@ new shore still links to both x and y without v. -/
 theorem Candidate.outside (sym : ∀ x y, G x y = G y x)
     (c : Candidate G (insert v U) B) (out : v ∉ B) :
     (Candidate G U B ∧ heir G U v B = B) ∨
-      ∃ S ⊂ B, ∃ T ⊂ B, Minimal G (insert v U) S ∧ Minimal G U T ∧ S ∪ T = B := by
+      ∃ S : Area n, S ⊂ B ∧ ∃ T : Area n, T ⊂ B ∧
+        Minimal G (insert v U) S ∧ Minimal G U T ∧ S ∪ T = B := by
   classical
   have sub : B ⊆ U := by
     intro x hx

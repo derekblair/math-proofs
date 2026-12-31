@@ -52,7 +52,9 @@ theorem build_small {vs : List (Fin n)} (m : B ∈ build G k h vs) : B.card ≤ 
   | nil =>
     rw [build,mem_singleton] at m
     simp [m]
-  | cons v vs => exact (mem_filter.mp m).2
+  | cons v vs =>
+    rw [build,grow] at m
+    exact (mem_filter.mp m).2
 
 def Geometry (G : Fin n → Fin n → Bool) (k h : ℕ) :=
   ∀ U S, Minimal G U S → S.card ≤ k → FullSides G U S h
@@ -67,7 +69,8 @@ theorem build_mem (sym : ∀ x y, G x y = G y x) (ready : Geometry G k h ∨ n �
   induction vs generalizing B with
   | nil =>
     have sub : B ⊆ ∅ := by simpa only [List.toFinset_nil] using c.sub
-    exact mem_singleton.mpr (Subset.antisymm sub (empty_subset _))
+    rw [build,mem_singleton]
+    exact Subset.antisymm sub (empty_subset _)
   | cons v vs ih =>
     obtain ⟨fresh,tail⟩ := List.nodup_cons.mp nd
     rw [List.toFinset_cons] at c
@@ -77,11 +80,11 @@ theorem build_mem (sym : ∀ x y, G x y = G y x) (ready : Geometry G k h ∨ n �
     · have small : (B.erase v).card ≤ k := by have := card_erase_add_one mv; omega
       rcases c.inside (fun m => fresh (List.mem_toFinset.mp m)) mv with ⟨prev,eq⟩ | m
       · exact mem_union_left _ (mem_union_left _
-          (mem_image.mpr ⟨_,ih tail prev (small.trans (Nat.le_succ _)),eq⟩))
+          (mem_image.mpr ⟨B.erase v,ih (B := B.erase v) tail prev (small.trans (Nat.le_succ _)),eq⟩))
       exact mem_union_left _ (mem_union_right _
         (mem_image.mpr ⟨B.erase v,cut _ _ m small,insert_erase mv⟩))
     rcases c.outside sym mv with ⟨prev,eq⟩ | ⟨S,ss,T,tt,s,t,eq⟩
-    · exact mem_union_left _ (mem_union_left _ (mem_image.mpr ⟨B,ih tail prev sz,eq⟩))
+    · exact mem_union_left _ (mem_union_left _ (mem_image.mpr ⟨B,ih (B := B) tail prev sz,eq⟩))
     have ls := card_lt_card ss
     have lt := card_lt_card tt
     exact mem_union_right _ (mem_biUnion.mpr ⟨S,cut _ _ s (by omega),
