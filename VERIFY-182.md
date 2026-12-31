@@ -1,5 +1,7 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
+**PARTIAL · [Tranche 111 on nibbles](#tranche-111-on-nibbles).** The resumable serial driver resumed the tranche 110 checkpoint at `d248a18b334b` and compiled the next 121 family sources of the serial order cleanly with the required flags, without repair, in the memory windows that other lanes left. The first 430 modules of the serial order and the five tranche 110 additions now have clean build logs. The other 1,710 family sources, the seven remaining additions, the umbrella and the audit are **UNVERIFIED**, and nothing built on nibbles has an axiom report or kernel replay.
+
 **PARTIAL · [Tranche 110 on nibbles](#tranche-110-on-nibbles).** Sections 590–596 of the [599-page paper](preprints/dyadic-rank/paper.pdf) split the passage from word steps to bit steps into twelve source modules with 68 theorem statements and add two finite checks; 15 reruns reproduced their digests. A fresh serial build under the lane's 12 GiB limit compiled the first 309 modules of the serial order and five of the twelve additions cleanly with the required flags, after repairs. Three repaired additions await a memory window, four additions wait on unbuilt sources, and the other 1836 family sources, the umbrella and the audit are **UNVERIFIED**. Nothing built here has an axiom report or kernel replay. The bit bound for the original host remains a written result and the physical integration of the doubled compiler remains open.
 
 **PARTIAL · [Tranche 109 on nibbles](#tranche-109-on-nibbles).** Sections 574–589 of the [593-page paper](preprints/dyadic-rank/paper.pdf) add sizing, projection operands, physical signed recovery and a written bit bound for two-edge paths on the original host. [Six new checks and nine reruns](#tranche-109-checks) passed. On seven graphs the joined computation matched all 3,491 modular adjoints and 163 signed pins. The 34 new Lean modules are **UNVERIFIED**. The [last kernel replay](#tranche-105-on-bakkie) predates tranches 106–109. Full verification of the bit bound and physical integration of the doubled compiler remain open.
@@ -2262,6 +2264,49 @@ charge=831940476 columns=263055 empty=15499 images=275852 misses=105567 pivots=1
 The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949c973d730f2d3bf7af5d4379e84b39fd1ba55e96`. The two [Section 492 checks](#tranche-101-checks) also ran again. Their output hashes in order were `5626ab01bc54a4f603f330bccbaea9f61421e1ddd22ebf875cdfe76d84dd88ea` and `f56cb914f1e13c094572770e96adced4332fbf3f80f1b0da0135ec9511e60fe7`.
 
 **Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
+
+## Tranche 111 on nibbles
+
+**PARTIAL · resumed serial build on nibbles: the first 430 family modules of the serial order and five additions compile.** Started on 2026-12-31 at clean fetched draft head `d248a18b334b`; both incoming build checks were queued and none had failed. No Lean source or test changed in this tranche; the paper only states the compile results. The [driver](preprints/dyadic-rank/build_serial.py) gained a concurrency gate and a memory watchdog in `571a711acd`, resumed the tranche 110 checkpoint and compiled the next 121 modules of the serial order cleanly in two memory windows before other lanes took the memory again.
+
+### Resumed serial build on nibbles
+
+**Checkpoint.** The tranche 110 scratch record was copied: the 314 compiled modules with their per-file logs and state, the documented serial order and the sources. The family, umbrella, audit, lakefile, manifest and toolchain sources are byte-identical to `d248a18b334b` (`diff -rq` clean), and the Merkle traces of the 314 recorded modules match their sources, so the driver rebuilt nothing. The three repaired additions whose records show a failure are retried when their turn comes in the order.
+
+**Gates.** The lane cgroup reports `memory.max = 12884901888`, `memory.high = 9663676416` and `memory.oom.group = 1`, as in tranche 110. Every invocation used `lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true` with `LEAN_NUM_THREADS=1`; the cap was kept above the cgroup limit as required and each compile was left to the cgroup. Before each launch the driver waited while `MemAvailable` was below 16 GiB or while more than one Lean process of another lane ran on the host, so that a launch never made three concurrent Lean processes. A watchdog would have killed the lane's own Lean process at 10.5 GiB of anonymous memory, below the group kill of the lane; it never fired. The disk floor was 80 GiB, below the example's 100 GiB: nibbles had 92.5–97.3 GB free throughout and the whole output directory with its logs occupies about 177 MB.
+
+**Result.** In two windows, about 09:21–09:27Z (53 modules) and 10:03–10:17Z (68 modules), the driver compiled `SegmentAdjoints` through `DestinationLoad`, positions 310–430 of the serial order, with no failure and no repair. The compiler time was 514.6 s. The slowest module was `PackedRecovery` at 14.55 s, the largest resident set was `ScratchDrain` at 3,448,616 kB, and the lane's anonymous memory peaked at 429,676 kB (`ProgramWriter`). Each per-file log records the command, exit code, elapsed time and resident set; the compiled sources match the archive of the commit. The driver then waited at `DestinationRecovery` from 10:17Z. Other lanes held two to six concurrent Lean processes in 221 of 233 one-minute samples taken from 09:10Z to 13:03Z, with `MemAvailable` between 2.7 GB and 24.2 GB. The private nibbles record is under `~/projects/math/scratch/math-formalize111-182-B5bM9g`.
+
+| Range | Result |
+|---|---|
+| `SegmentAdjoints` … `DestinationLoad`, positions 310–430 of the serial order | compiled, 121 modules, 514.6 s of compiler time, no failure |
+| `StoredBitBatches`, `StoredBitFrames`, `StoredBitKeys`, `StoredBitSort`, `StoredBitWords` | compiled in tranche 110; traces match, not rebuilt |
+| `StoredBitLevels`, `StoredBitPrefix`, `StoredBitTotal` | repaired in tranche 110; not reached in this pass; awaiting their turn in a memory window |
+| `StoredBitRecords`, `StoredBitGrid`, `StoredBitRate`, `StoredBitReserve` | not attempted: import unbuilt sources |
+| `DestinationRecovery` and the other 1,710 family sources, the umbrella and the audit | not attempted: no memory window after 10:17Z |
+
+```text
+86faa11bba4b842dbb59a8333cd34bc3ace335df1116292053886ebe2dcf335f  state.json
+038bb2491e30401131f38c2bbe7b95fcad1ee98b3c94606881649edc73688e0a  logs/build.log
+2182ef712065a4e93cd716de5a160fba0834d4d7781c9ad206759e721e71731b  samples.jsonl
+```
+
+### Verification boundary for tranche 111
+
+Lean and test sources at `9e079e7668d4d6ea96a13ed4475a737977a0c6b3`, unchanged in this tranche. Family tree `9acec22b7f06b5914c9811281ae43e9f6f33d4ea`, umbrella blob `b7a1cad5f459122f854f2e974f5072f7b284ec1f`, audit blob `47e880028fb769d031da7eb3824e4ea47830df12`. The build covers the first 430 modules of the serial order and five additions; these have clean build logs under the required flags but no audit or replay. The remaining 1,710 family sources and seven additions have no passing build. No axiom report or kernel replay has been produced on nibbles for this revision. Everything since [tranche 105](#tranche-105-on-bakkie) remains **UNVERIFIED** in the sense of the record.
+
+| Static check | Evidence |
+|---|---|
+| [Aggregate](lean/MathProofs/DyadicRank.lean) and [serial order](#reproduction-and-evidence) | Re-run at `d248a18b334b`: all 2,145 family sources occur once in the serial order and all 3,257 internal import edges point to earlier modules. The 2,037 direct imports reach the entire family. |
+| [Audit source](lean/DyadicRankAudit.lean) | 7,098 explicit queries, 7,064 distinct. Expected module count 2,146 with the umbrella. |
+| Raw scan | Balanced comments and delimiters in 2,148 files including the umbrella, audit and research copy. No whole-word hits for `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp`. |
+
+The static checks establish neither elaboration nor dependencies on axioms. The next capable worker should resume the same driver on a free host: it rebuilds only what changed, then compiles the umbrella and the audit and replays the family.
+
+**Paper.** Revision `8c70f8e23f` updates the Status of Section 595 and the Scope of Section 596. Two fresh offline Tectonic 0.17.0 renders at `SOURCE_DATE_EPOCH=1797292800` are byte-identical to the committed 599-page, 1,700,396-byte PDF, with no box warnings or missing characters; all 24 fonts are embedded. Pages 598–599 were rendered and inspected. `qpdf` is not installed on nibbles; `pdfinfo` and `pdffonts` were used. The render used private scratch with about 94 GB free, below the example's 100 GiB disk check.
+
+- [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `4aefdba196577bd0f3ebb47015c93755839c326c1ef2226d015289b63ade5f3c`
+- [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `1fe93b17ff271eb9ea5f24d951dfeccddc880b32e4721150d3d38a95e1cedce4`
 
 ## Tranche 110 on nibbles
 
@@ -4719,7 +4764,7 @@ In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vert
 
 ## Reproduction and evidence
 
-The [tranche 109 record](#tranche-109-on-nibbles) gives the current scope. The [tranche 105 record](#tranche-105-on-bakkie) gives the last completed family audit. The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
+The [tranche 111 record](#tranche-111-on-nibbles) gives the current scope. The [tranche 105 record](#tranche-105-on-bakkie) gives the last completed family audit. The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
 
 Tranche 33 verified the Lean sources through `ab23a45fc1d0fced05f773aae7801873a4d0f43e` on nibbles on 2026-12-22. Master `0129199622` was already included. PanelFeed, PanelArchive, PanelSolve, PanelInject and PanelProduct compiled with `--trust=0 -DElab.async=false -DwarningAsError=true` using existing dependency objects and passed direct kernel replay. The first aggregate replay covered 165 names before adding PanelProduct. Nine direct replays including PanelProduct completed the exact 174-name source set. The final import-only aggregate and audit compiled under the same flags. The audit counted 7,469 declarations, 4,703 theorems and 1,206 explicit axiom reports. Only propext, Classical.choice and Quot.sound occurred. All 177 Lean files changed against master passed the sorry/admit/native_decide scan. Builds used the shared lock and a 102 GB decimal stop threshold.
 

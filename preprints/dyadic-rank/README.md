@@ -2,6 +2,8 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
+**PARTIAL · [Tranche 111](../../VERIFY-182.md#tranche-111-on-nibbles).** The [599-page paper](paper.pdf) reaches Section 596; the Status of Section 595 and the Scope of Section 596 state the resumed serial build. On nibbles the first 430 modules of the serial order and five of the twelve tranche 110 additions have clean build logs with the required flags; the other 1,710 family sources, seven additions, the umbrella and the audit are unbuilt, and nothing built here has an axiom report or kernel replay. The [last kernel replay](../../VERIFY-182.md#tranche-105-on-bakkie) covered tranche 105. Unrestricted bit time remains open.
+
 **PARTIAL · [Tranche 110](../../VERIFY-182.md#tranche-110-on-nibbles).** The [599-page paper](paper.pdf) reaches Section 596. [Two new checks and 15 reruns](../../VERIFY-182.md#tranche-110-checks) passed. A fresh serial build on nibbles compiled the first 309 modules of the serial order and five of the twelve additions cleanly with the required flags, after repairs. Three repaired additions and the four on the doubled route have no passing build yet, the other 1,824 family sources are unbuilt, and nothing built here has an axiom report or kernel replay. The [last kernel replay](../../VERIFY-182.md#tranche-105-on-bakkie) covered tranche 105. Unrestricted bit time remains open.
 
 **Sections 590–596 split the passage from word steps to bit steps.** The [machine model](../../lean/MathProofs/DyadicRank/StoredBitWords.lean) charges ripple addition, schoolbook multiplication, restoring division and powering per adder column, shift and selection at the column counts of Section 14, and bounds them by 56λ⁴, 124λ⁶, 52λ⁶ and 276λ⁷ at word width at most λ², address width at most λ and residue width at most λ. The [assembly](../../lean/MathProofs/DyadicRank/StoredBitTotal.lean) multiplies the step and bit bounds. The [reverse sweep](../../lean/MathProofs/DyadicRank/StoredBitRecords.lean) costs 1 + 9a + 2m accesses. One merge level of batches has Σa³ ≤ 4r²n, steps at most n + 2re + 4r²n and words at most 2e + (4r + 4)n; the [grid of depths](../../lean/MathProofs/DyadicRank/StoredBitLevels.lean) multiplies these by the number of depth pairs. Keys stay below n², merge passes below β(m), frames below ⌈log₂|X|⌉, and the [prefix](../../lean/MathProofs/DyadicRank/StoredBitPrefix.lean) fits 2 + 3n + 3e words. The [tile allowance](../../lean/MathProofs/DyadicRank/StoredBitGrid.lean) is below 4·64·10002, so the [reserve](../../lean/MathProofs/DyadicRank/StoredBitReserve.lean) fits p!·Q·10⁷(p + 1)H^(p + 2) inside its brackets. The trace construction, the loop refinements and the choice of widths remain open.
@@ -487,8 +489,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 596) | `cba32f3b0bde9e60d073e574c7d09bd77ff13eedc485beb7821e1fd24a70e354` |
-| [paper.pdf](paper.pdf) (Section 596) | `b7bc420fd8652f5caacc3779f7f736ee82c1c6dafc10f4cdd90b869fc947e58b` |
+| [paper.tex](paper.tex) (Section 596) | `@@HASH_TEX@@` |
+| [paper.pdf](paper.pdf) (Section 596) | `@@HASH_PDF@@` |
 
 ## Citation
 
