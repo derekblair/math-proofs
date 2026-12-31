@@ -18791,6 +18791,628 @@ open HasseJump.Frontier.Exact.Incidence.Coded.Review in
   unless finish (false,(true,false),false,true) == ((true,false),true) do
     throw (IO.userError "optimal width only")
 
+-- Tranche 91
+-- BagDetourSearch
+#check HasseJump.Frontier.Detour.Area
+#print axioms HasseJump.Frontier.Detour.Area
+#check HasseJump.Frontier.Detour.Finder
+#print axioms HasseJump.Frontier.Detour.Finder
+#check HasseJump.Frontier.Detour.search
+#print axioms HasseJump.Frontier.Detour.search
+#check HasseJump.Frontier.Detour.visits
+#print axioms HasseJump.Frontier.Detour.visits
+#check HasseJump.Frontier.Detour.Target
+#print axioms HasseJump.Frontier.Detour.Target
+#check HasseJump.Frontier.Detour.Bounded
+#print axioms HasseJump.Frontier.Detour.Bounded
+#check HasseJump.Frontier.Detour.sound
+#print axioms HasseJump.Frontier.Detour.sound
+#check HasseJump.Frontier.Detour.Target.extend
+#print axioms HasseJump.Frontier.Detour.Target.extend
+#check HasseJump.Frontier.Detour.complete
+#print axioms HasseJump.Frontier.Detour.complete
+#check HasseJump.Frontier.Detour.card_search
+#print axioms HasseJump.Frontier.Detour.card_search
+#check HasseJump.Frontier.Detour.visits_le
+#print axioms HasseJump.Frontier.Detour.visits_le
+
+-- BagDetourSearchSpec
+#check HasseJump.Frontier.Detour.Avoids
+#print axioms HasseJump.Frontier.Detour.Avoids
+#check HasseJump.Frontier.Detour.Separates
+#print axioms HasseJump.Frontier.Detour.Separates
+#check HasseJump.Frontier.Detour.Witnesses
+#print axioms HasseJump.Frontier.Detour.Witnesses
+#check HasseJump.Frontier.Detour.Finds
+#print axioms HasseJump.Frontier.Detour.Finds
+#check HasseJump.Frontier.Detour.Finds.bounded
+#print axioms HasseJump.Frontier.Detour.Finds.bounded
+#check HasseJump.Frontier.Detour.Finds.stop
+#print axioms HasseJump.Frontier.Detour.Finds.stop
+#check HasseJump.Frontier.Detour.Witnesses.visible
+#print axioms HasseJump.Frontier.Detour.Witnesses.visible
+#check HasseJump.Frontier.Detour.Witnesses.minimal
+#print axioms HasseJump.Frontier.Detour.Witnesses.minimal
+#check HasseJump.Frontier.Detour.Finds.witnesses_iff
+#print axioms HasseJump.Frontier.Detour.Finds.witnesses_iff
+#check HasseJump.Frontier.Detour.Finds.target_iff
+#print axioms HasseJump.Frontier.Detour.Finds.target_iff
+#check HasseJump.Frontier.Detour.kept
+#print axioms HasseJump.Frontier.Detour.kept
+#check HasseJump.Frontier.Detour.mem_kept
+#print axioms HasseJump.Frontier.Detour.mem_kept
+#check HasseJump.Frontier.Detour.card_kept
+#print axioms HasseJump.Frontier.Detour.card_kept
+
+-- BagDetourSearchPath
+#check HasseJump.Frontier.Detour.Route
+#print axioms HasseJump.Frontier.Detour.Route
+#check HasseJump.Frontier.Detour.paths
+#print axioms HasseJump.Frontier.Detour.paths
+#check HasseJump.Frontier.Detour.Clear
+#print axioms HasseJump.Frontier.Detour.Clear
+#check HasseJump.Frontier.Detour.Optimal
+#print axioms HasseJump.Frontier.Detour.Optimal
+#check HasseJump.Frontier.Detour.Optimal.no_start
+#print axioms HasseJump.Frontier.Detour.Optimal.no_start
+#check HasseJump.Frontier.Detour.Optimal.simple
+#print axioms HasseJump.Frontier.Detour.Optimal.simple
+#check HasseJump.Frontier.Detour.Table
+#print axioms HasseJump.Frontier.Detour.Table
+#check HasseJump.Frontier.Detour.fetch
+#print axioms HasseJump.Frontier.Detour.fetch
+#check HasseJump.Frontier.Detour.successors
+#print axioms HasseJump.Frontier.Detour.successors
+#check HasseJump.Frontier.Detour.advance
+#print axioms HasseJump.Frontier.Detour.advance
+#check HasseJump.Frontier.Detour.layers
+#print axioms HasseJump.Frontier.Detour.layers
+#check HasseJump.Frontier.Detour.mem_successors
+#print axioms HasseJump.Frontier.Detour.mem_successors
+#check HasseJump.Frontier.Detour.seen
+#print axioms HasseJump.Frontier.Detour.seen
+#check HasseJump.Frontier.Detour.shortest
+#print axioms HasseJump.Frontier.Detour.shortest
+#check HasseJump.Frontier.Detour.Route.trim
+#print axioms HasseJump.Frontier.Detour.Route.trim
+
+-- BagDetourSearchPathCuts
+#check HasseJump.Frontier.Detour.residual
+#print axioms HasseJump.Frontier.Detour.residual
+#check HasseJump.Frontier.Detour.finds_residual
+#print axioms HasseJump.Frontier.Detour.finds_residual
+#check HasseJump.Frontier.Detour.disconnected
+#print axioms HasseJump.Frontier.Detour.disconnected
+#check HasseJump.Frontier.Detour.disconnected_iff
+#print axioms HasseJump.Frontier.Detour.disconnected_iff
+#check HasseJump.Frontier.Detour.separators
+#print axioms HasseJump.Frontier.Detour.separators
+#check HasseJump.Frontier.Detour.mem_separators
+#print axioms HasseJump.Frontier.Detour.mem_separators
+#check HasseJump.Frontier.Detour.card_separators
+#print axioms HasseJump.Frontier.Detour.card_separators
+#check HasseJump.Frontier.Detour.minimal_separators
+#print axioms HasseJump.Frontier.Detour.minimal_separators
+#check HasseJump.Frontier.Detour.proper_separators
+#print axioms HasseJump.Frontier.Detour.proper_separators
+
+-- BagDetourCenter
+#check HasseJump.Frontier.Detour.region_top
+#print axioms HasseJump.Frontier.Detour.region_top
+#check HasseJump.Frontier.Detour.region_cut
+#print axioms HasseJump.Frontier.Detour.region_cut
+#check HasseJump.Frontier.Detour.region_bag
+#print axioms HasseJump.Frontier.Detour.region_bag
+
+-- BagDetourCenterSide
+#check HasseJump.Frontier.Detour.Short
+#print axioms HasseJump.Frontier.Detour.Short
+#check HasseJump.Frontier.Detour.Short.start
+#print axioms HasseJump.Frontier.Detour.Short.start
+#check HasseJump.Frontier.Detour.Short.mono
+#print axioms HasseJump.Frontier.Detour.Short.mono
+#check HasseJump.Frontier.Detour.Short.trans
+#print axioms HasseJump.Frontier.Detour.Short.trans
+#check HasseJump.Frontier.Detour.Short.flip
+#print axioms HasseJump.Frontier.Detour.Short.flip
+#check HasseJump.Frontier.Detour.Short.split
+#print axioms HasseJump.Frontier.Detour.Short.split
+#check HasseJump.Frontier.Detour.confined
+#print axioms HasseJump.Frontier.Detour.confined
+#check HasseJump.Frontier.Detour.contacts
+#print axioms HasseJump.Frontier.Detour.contacts
+#check HasseJump.Frontier.Detour.thick
+#print axioms HasseJump.Frontier.Detour.thick
+#check HasseJump.Frontier.Detour.mem_thick
+#print axioms HasseJump.Frontier.Detour.mem_thick
+#check HasseJump.Frontier.Detour.thick_connected
+#print axioms HasseJump.Frontier.Detour.thick_connected
+#check HasseJump.Frontier.Detour.thick_meet
+#print axioms HasseJump.Frontier.Detour.thick_meet
+#check HasseJump.Frontier.Detour.Side
+#print axioms HasseJump.Frontier.Detour.Side
+#check HasseJump.Frontier.Detour.Side.center
+#print axioms HasseJump.Frontier.Detour.Side.center
+
+-- BagDetourCenterPaths
+#check HasseJump.Frontier.Detour.Short.to_contact
+#print axioms HasseJump.Frontier.Detour.Short.to_contact
+#check HasseJump.Frontier.Detour.Short.from_contact
+#print axioms HasseJump.Frontier.Detour.Short.from_contact
+#check HasseJump.Frontier.Detour.Route.via
+#print axioms HasseJump.Frontier.Detour.Route.via
+#check HasseJump.Frontier.Detour.Side.witnesses
+#print axioms HasseJump.Frontier.Detour.Side.witnesses
+#check HasseJump.Frontier.Detour.Side.retained
+#print axioms HasseJump.Frontier.Detour.Side.retained
+
+-- BagDetourLink
+#check HasseJump.Frontier.Detour.Link
+#print axioms HasseJump.Frontier.Detour.Link
+#check HasseJump.Frontier.Detour.Link.edge
+#print axioms HasseJump.Frontier.Detour.Link.edge
+#check HasseJump.Frontier.Detour.Link.mono
+#print axioms HasseJump.Frontier.Detour.Link.mono
+#check HasseJump.Frontier.Detour.Link.prepend
+#print axioms HasseJump.Frontier.Detour.Link.prepend
+#check HasseJump.Frontier.Detour.Link.trans
+#print axioms HasseJump.Frontier.Detour.Link.trans
+#check HasseJump.Frontier.Detour.Link.flip
+#print axioms HasseJump.Frontier.Detour.Link.flip
+#check HasseJump.Frontier.Detour.link_iff
+#print axioms HasseJump.Frontier.Detour.link_iff
+#check HasseJump.Frontier.Detour.linkBit
+#print axioms HasseJump.Frontier.Detour.linkBit
+#check HasseJump.Frontier.Detour.linkBit_iff
+#print axioms HasseJump.Frontier.Detour.linkBit_iff
+#check HasseJump.Frontier.Detour.Link.insert_cases
+#print axioms HasseJump.Frontier.Detour.Link.insert_cases
+#check HasseJump.Frontier.Detour.Link.split
+#print axioms HasseJump.Frontier.Detour.Link.split
+#check HasseJump.Frontier.Detour.Link.exit
+#print axioms HasseJump.Frontier.Detour.Link.exit
+
+-- BagDetourCuts
+#check HasseJump.Frontier.Detour.Minimal
+#print axioms HasseJump.Frontier.Detour.Minimal
+#check HasseJump.Frontier.Detour.induced
+#print axioms HasseJump.Frontier.Detour.induced
+#check HasseJump.Frontier.Detour.sideOf
+#print axioms HasseJump.Frontier.Detour.sideOf
+#check HasseJump.Frontier.Detour.FullSides
+#print axioms HasseJump.Frontier.Detour.FullSides
+#check HasseJump.Frontier.Detour.cuts
+#print axioms HasseJump.Frontier.Detour.cuts
+#check HasseJump.Frontier.Detour.card_cuts
+#print axioms HasseJump.Frontier.Detour.card_cuts
+#check HasseJump.Frontier.Detour.induced_iff
+#print axioms HasseJump.Frontier.Detour.induced_iff
+#check HasseJump.Frontier.Detour.induced_sym
+#print axioms HasseJump.Frontier.Detour.induced_sym
+#check HasseJump.Frontier.Detour.mem_sideOf
+#print axioms HasseJump.Frontier.Detour.mem_sideOf
+#check HasseJump.Frontier.Detour.prefix_separates
+#print axioms HasseJump.Frontier.Detour.prefix_separates
+#check HasseJump.Frontier.Detour.side_pair
+#print axioms HasseJump.Frontier.Detour.side_pair
+#check HasseJump.Frontier.Detour.mem_cuts
+#print axioms HasseJump.Frontier.Detour.mem_cuts
+#check HasseJump.Frontier.Detour.minimal_of_mem_cuts
+#print axioms HasseJump.Frontier.Detour.minimal_of_mem_cuts
+
+-- BagDetourCandidate
+#check HasseJump.Frontier.Detour.Candidate
+#print axioms HasseJump.Frontier.Detour.Candidate
+#check HasseJump.Frontier.Detour.shore
+#print axioms HasseJump.Frontier.Detour.shore
+#check HasseJump.Frontier.Detour.mem_shore
+#print axioms HasseJump.Frontier.Detour.mem_shore
+#check HasseJump.Frontier.Detour.Candidate.proper
+#print axioms HasseJump.Frontier.Detour.Candidate.proper
+#check HasseJump.Frontier.Detour.Candidate.minimal
+#print axioms HasseJump.Frontier.Detour.Candidate.minimal
+#check HasseJump.Frontier.Detour.shrink
+#print axioms HasseJump.Frontier.Detour.shrink
+
+-- BagDetourPanel
+#check HasseJump.Frontier.Exact.Corridor.Directory
+#print axioms HasseJump.Frontier.Exact.Corridor.Directory
+#check HasseJump.Frontier.Exact.Corridor.Covers
+#print axioms HasseJump.Frontier.Exact.Corridor.Covers
+#check HasseJump.Frontier.Exact.Corridor.listed
+#print axioms HasseJump.Frontier.Exact.Corridor.listed
+#check HasseJump.Frontier.Exact.Corridor.Frame
+#print axioms HasseJump.Frontier.Exact.Corridor.Frame
+#check HasseJump.Frontier.Exact.Corridor.root
+#print axioms HasseJump.Frontier.Exact.Corridor.root
+#check HasseJump.Frontier.Exact.Corridor.Frame.key_mem
+#print axioms HasseJump.Frontier.Exact.Corridor.Frame.key_mem
+#check HasseJump.Frontier.Exact.Corridor.split
+#print axioms HasseJump.Frontier.Exact.Corridor.split
+
+-- BagDetourTable
+#check HasseJump.Frontier.Exact.Corridor.table
+#print axioms HasseJump.Frontier.Exact.Corridor.table
+#check HasseJump.Frontier.Exact.Corridor.run
+#print axioms HasseJump.Frontier.Exact.Corridor.run
+#check HasseJump.Frontier.Exact.Corridor.accepts
+#print axioms HasseJump.Frontier.Exact.Corridor.accepts
+#check HasseJump.Frontier.Exact.Corridor.present
+#print axioms HasseJump.Frontier.Exact.Corridor.present
+#check HasseJump.Frontier.Exact.Corridor.sound
+#print axioms HasseJump.Frontier.Exact.Corridor.sound
+#check HasseJump.Frontier.Exact.Corridor.complete
+#print axioms HasseJump.Frontier.Exact.Corridor.complete
+#check HasseJump.Frontier.Exact.Corridor.decision
+#print axioms HasseJump.Frontier.Exact.Corridor.decision
+#check HasseJump.Frontier.Exact.Corridor.report
+#print axioms HasseJump.Frontier.Exact.Corridor.report
+#check HasseJump.Frontier.Exact.Corridor.checked
+#print axioms HasseJump.Frontier.Exact.Corridor.checked
+
+-- BagDetourCost
+#check HasseJump.Frontier.Exact.Corridor.table_length
+#print axioms HasseJump.Frontier.Exact.Corridor.table_length
+#check HasseJump.Frontier.Exact.Corridor.table_size
+#print axioms HasseJump.Frontier.Exact.Corridor.table_size
+#check HasseJump.Frontier.Exact.Corridor.pts_table
+#print axioms HasseJump.Frontier.Exact.Corridor.pts_table
+#check HasseJump.Frontier.Exact.Corridor.pts_run
+#print axioms HasseJump.Frontier.Exact.Corridor.pts_run
+#check HasseJump.Frontier.Exact.Corridor.pts_accepts
+#print axioms HasseJump.Frontier.Exact.Corridor.pts_accepts
+
+-- BagDetourPrefix
+#check HasseJump.Frontier.Detour.heir
+#print axioms HasseJump.Frontier.Detour.heir
+#check HasseJump.Frontier.Detour.heir_add
+#print axioms HasseJump.Frontier.Detour.heir_add
+#check HasseJump.Frontier.Detour.heir_keep
+#print axioms HasseJump.Frontier.Detour.heir_keep
+#check HasseJump.Frontier.Detour.Candidate.inside
+#print axioms HasseJump.Frontier.Detour.Candidate.inside
+#check HasseJump.Frontier.Detour.Candidate.outside
+#print axioms HasseJump.Frontier.Detour.Candidate.outside
+
+-- BagDetourWide
+#check HasseJump.Frontier.Detour.mem_cuts_wide
+#print axioms HasseJump.Frontier.Detour.mem_cuts_wide
+
+-- BagDetourDirectory
+#check HasseJump.Frontier.Detour.grow
+#print axioms HasseJump.Frontier.Detour.grow
+#check HasseJump.Frontier.Detour.build
+#print axioms HasseJump.Frontier.Detour.build
+#check HasseJump.Frontier.Detour.quota
+#print axioms HasseJump.Frontier.Detour.quota
+#check HasseJump.Frontier.Detour.grow_card
+#print axioms HasseJump.Frontier.Detour.grow_card
+#check HasseJump.Frontier.Detour.build_card
+#print axioms HasseJump.Frontier.Detour.build_card
+#check HasseJump.Frontier.Detour.build_small
+#print axioms HasseJump.Frontier.Detour.build_small
+#check HasseJump.Frontier.Detour.Geometry
+#print axioms HasseJump.Frontier.Detour.Geometry
+#check HasseJump.Frontier.Detour.build_mem
+#print axioms HasseJump.Frontier.Detour.build_mem
+#check HasseJump.Frontier.Detour.boundaries
+#print axioms HasseJump.Frontier.Detour.boundaries
+#check HasseJump.Frontier.Detour.boundaries_card
+#print axioms HasseJump.Frontier.Detour.boundaries_card
+#check HasseJump.Frontier.Detour.boundaries_mem
+#print axioms HasseJump.Frontier.Detour.boundaries_mem
+
+-- BagDetourDecision
+#check HasseJump.Frontier.Exact.Corridor.graph
+#print axioms HasseJump.Frontier.Exact.Corridor.graph
+#check HasseJump.Frontier.Exact.Corridor.graph_iff
+#print axioms HasseJump.Frontier.Exact.Corridor.graph_iff
+#check HasseJump.Frontier.Exact.Corridor.graph_sym
+#print axioms HasseJump.Frontier.Exact.Corridor.graph_sym
+#check HasseJump.Frontier.Exact.Corridor.directory
+#print axioms HasseJump.Frontier.Exact.Corridor.directory
+#check HasseJump.Frontier.Exact.Corridor.rowLimit
+#print axioms HasseJump.Frontier.Exact.Corridor.rowLimit
+#check HasseJump.Frontier.Exact.Corridor.directory_length
+#print axioms HasseJump.Frontier.Exact.Corridor.directory_length
+#check HasseJump.Frontier.Exact.Corridor.directory_size
+#print axioms HasseJump.Frontier.Exact.Corridor.directory_size
+#check HasseJump.Frontier.Exact.Corridor.Supported
+#print axioms HasseJump.Frontier.Exact.Corridor.Supported
+#check HasseJump.Frontier.Exact.Corridor.supported_of_candidate
+#print axioms HasseJump.Frontier.Exact.Corridor.supported_of_candidate
+#check HasseJump.Frontier.Exact.Corridor.directory_covers
+#print axioms HasseJump.Frontier.Exact.Corridor.directory_covers
+#check HasseJump.Frontier.Exact.Corridor.trial
+#print axioms HasseJump.Frontier.Exact.Corridor.trial
+#check HasseJump.Frontier.Exact.Corridor.trial_sound
+#print axioms HasseJump.Frontier.Exact.Corridor.trial_sound
+#check HasseJump.Frontier.Exact.Corridor.trial_complete
+#print axioms HasseJump.Frontier.Exact.Corridor.trial_complete
+#check HasseJump.Frontier.Exact.Corridor.trial_iff
+#print axioms HasseJump.Frontier.Exact.Corridor.trial_iff
+#check HasseJump.Frontier.Exact.Corridor.pts_trial
+#print axioms HasseJump.Frontier.Exact.Corridor.pts_trial
+#check HasseJump.Frontier.Exact.Corridor.firstWidth
+#print axioms HasseJump.Frontier.Exact.Corridor.firstWidth
+#check HasseJump.Frontier.Exact.Corridor.firstWidth_eq
+#print axioms HasseJump.Frontier.Exact.Corridor.firstWidth_eq
+#check HasseJump.Frontier.Exact.Corridor.joint
+#print axioms HasseJump.Frontier.Exact.Corridor.joint
+#check HasseJump.Frontier.Exact.Corridor.joint_checked
+#print axioms HasseJump.Frontier.Exact.Corridor.joint_checked
+#check HasseJump.Frontier.Exact.Corridor.wide_checked
+#print axioms HasseJump.Frontier.Exact.Corridor.wide_checked
+
+-- BagDetourEnvelope
+#check HasseJump.Frontier.Detour.Envelope
+#print axioms HasseJump.Frontier.Detour.Envelope
+#check HasseJump.Frontier.Detour.Rigid
+#print axioms HasseJump.Frontier.Detour.Rigid
+#check HasseJump.Frontier.Detour.Stable
+#print axioms HasseJump.Frontier.Detour.Stable
+
+-- BagDetourSplit
+#check HasseJump.Frontier.Detour.divide
+#print axioms HasseJump.Frontier.Detour.divide
+#check HasseJump.Frontier.Detour.half
+#print axioms HasseJump.Frontier.Detour.half
+#check HasseJump.Frontier.Detour.half_step
+#print axioms HasseJump.Frontier.Detour.half_step
+#check HasseJump.Frontier.Detour.half_connected
+#print axioms HasseJump.Frontier.Detour.half_connected
+#check HasseJump.Frontier.Detour.half_touches
+#print axioms HasseJump.Frontier.Detour.half_touches
+#check HasseJump.Frontier.Detour.Envelope.divide_ok
+#print axioms HasseJump.Frontier.Detour.Envelope.divide_ok
+
+-- BagDetourStable
+#check HasseJump.Frontier.Detour.envelope_of_bags
+#print axioms HasseJump.Frontier.Detour.envelope_of_bags
+#check HasseJump.Frontier.Detour.Envelope.stabilize
+#print axioms HasseJump.Frontier.Detour.Envelope.stabilize
+#check HasseJump.Frontier.Detour.stable_exists
+#print axioms HasseJump.Frontier.Detour.stable_exists
+
+-- BagDetourMaximal
+#check HasseJump.Frontier.Detour.Stable.pair
+#print axioms HasseJump.Frontier.Detour.Stable.pair
+#check HasseJump.Frontier.Detour.Envelope.connected_side
+#print axioms HasseJump.Frontier.Detour.Envelope.connected_side
+#check HasseJump.Frontier.Detour.Envelope.extend
+#print axioms HasseJump.Frontier.Detour.Envelope.extend
+
+-- BagDetourRebuild
+#check HasseJump.Frontier.Exact.Corridor.rebuild
+#print axioms HasseJump.Frontier.Exact.Corridor.rebuild
+
+-- BagDetourExact
+#check HasseJump.Frontier.Exact.Corridor.supported
+#print axioms HasseJump.Frontier.Exact.Corridor.supported
+#check HasseJump.Frontier.Exact.Corridor.exact_trial
+#print axioms HasseJump.Frontier.Exact.Corridor.exact_trial
+#check HasseJump.Frontier.Exact.Corridor.wide_trial
+#print axioms HasseJump.Frontier.Exact.Corridor.wide_trial
+#check HasseJump.Frontier.Exact.Corridor.measured_width
+#print axioms HasseJump.Frontier.Exact.Corridor.measured_width
+#check HasseJump.Frontier.Exact.Corridor.wide_width
+#print axioms HasseJump.Frontier.Exact.Corridor.wide_width
+#check HasseJump.Frontier.Exact.Corridor.exact_joint
+#print axioms HasseJump.Frontier.Exact.Corridor.exact_joint
+#check HasseJump.Frontier.Exact.Corridor.wide_joint
+#print axioms HasseJump.Frontier.Exact.Corridor.wide_joint
+
+-- BagProfileMarkCut
+#check HasseJump.Frontier.Profile.Mark.Copies
+#print axioms HasseJump.Frontier.Profile.Mark.Copies
+#check HasseJump.Frontier.Profile.Mark.Cut
+#print axioms HasseJump.Frontier.Profile.Mark.Cut
+#check HasseJump.Frontier.Profile.Mark.cuts
+#print axioms HasseJump.Frontier.Profile.Mark.cuts
+#check HasseJump.Frontier.Profile.Mark.Copies.refl
+#print axioms HasseJump.Frontier.Profile.Mark.Copies.refl
+#check HasseJump.Frontier.Profile.Mark.Copies.below
+#print axioms HasseJump.Frontier.Profile.Mark.Copies.below
+#check HasseJump.Frontier.Profile.Mark.Cut.extend
+#print axioms HasseJump.Frontier.Profile.Mark.Cut.extend
+#check HasseJump.Frontier.Profile.Mark.Cut.bounds
+#print axioms HasseJump.Frontier.Profile.Mark.Cut.bounds
+#check HasseJump.Frontier.Profile.Mark.Cut.split
+#print axioms HasseJump.Frontier.Profile.Mark.Cut.split
+#check HasseJump.Frontier.Profile.Mark.mem_cuts
+#print axioms HasseJump.Frontier.Profile.Mark.mem_cuts
+#check HasseJump.Frontier.Profile.Mark.cuts_length
+#print axioms HasseJump.Frontier.Profile.Mark.cuts_length
+#check HasseJump.Frontier.Profile.Mark.Cut.replace
+#print axioms HasseJump.Frontier.Profile.Mark.Cut.replace
+#check HasseJump.Frontier.Profile.Mark.Cut.lift
+#print axioms HasseJump.Frontier.Profile.Mark.Cut.lift
+
+-- BagProfileBlock
+#check HasseJump.Frontier.Profile.Mark.Copies.mem_iff
+#print axioms HasseJump.Frontier.Profile.Mark.Copies.mem_iff
+#check HasseJump.Frontier.Profile.Mark.Copies.map
+#print axioms HasseJump.Frontier.Profile.Mark.Copies.map
+#check HasseJump.Frontier.Profile.Block.initial
+#print axioms HasseJump.Frontier.Profile.Block.initial
+#check HasseJump.Frontier.Profile.Block.interval
+#print axioms HasseJump.Frontier.Profile.Block.interval
+#check HasseJump.Frontier.Profile.Mark.Copies.initial
+#print axioms HasseJump.Frontier.Profile.Mark.Copies.initial
+#check HasseJump.Frontier.Profile.Mark.Copies.interval
+#print axioms HasseJump.Frontier.Profile.Mark.Copies.interval
+#check HasseJump.Frontier.Profile.Block.Grid
+#print axioms HasseJump.Frontier.Profile.Block.Grid
+#check HasseJump.Frontier.Profile.Block.Grid.mem
+#print axioms HasseJump.Frontier.Profile.Block.Grid.mem
+#check HasseJump.Frontier.Profile.Block.Grid.left
+#print axioms HasseJump.Frontier.Profile.Block.Grid.left
+#check HasseJump.Frontier.Profile.Block.Grid.right
+#print axioms HasseJump.Frontier.Profile.Block.Grid.right
+#check HasseJump.Frontier.Profile.Block.loads
+#print axioms HasseJump.Frontier.Profile.Block.loads
+#check HasseJump.Frontier.Profile.Block.grid_of_path
+#print axioms HasseJump.Frontier.Profile.Block.grid_of_path
+#check HasseJump.Frontier.Profile.Block.lift_sums
+#print axioms HasseJump.Frontier.Profile.Block.lift_sums
+
+-- BagProfileBlockCell
+#check HasseJump.Frontier.Profile.Block.Fits
+#print axioms HasseJump.Frontier.Profile.Block.Fits
+#check HasseJump.Frontier.Profile.Block.Fits.cases
+#print axioms HasseJump.Frontier.Profile.Block.Fits.cases
+#check HasseJump.Frontier.Profile.Block.Valid
+#print axioms HasseJump.Frontier.Profile.Block.Valid
+#check HasseJump.Frontier.Profile.Block.pick
+#print axioms HasseJump.Frontier.Profile.Block.pick
+#check HasseJump.Frontier.Profile.Block.Choice
+#print axioms HasseJump.Frontier.Profile.Block.Choice
+#check HasseJump.Frontier.Profile.Block.Choice.pick
+#print axioms HasseJump.Frontier.Profile.Block.Choice.pick
+#check HasseJump.Frontier.Profile.Block.Choice.map
+#print axioms HasseJump.Frontier.Profile.Block.Choice.map
+#check HasseJump.Frontier.Profile.Block.Spec
+#print axioms HasseJump.Frontier.Profile.Block.Spec
+#check HasseJump.Frontier.Profile.Block.Reader
+#print axioms HasseJump.Frontier.Profile.Block.Reader
+#check HasseJump.Frontier.Profile.Block.cell
+#print axioms HasseJump.Frontier.Profile.Block.cell
+#check HasseJump.Frontier.Profile.Block.cell_cons
+#print axioms HasseJump.Frontier.Profile.Block.cell_cons
+
+-- BagProfileBlockJoin
+#check HasseJump.Frontier.Profile.Block.Shared
+#print axioms HasseJump.Frontier.Profile.Block.Shared
+#check HasseJump.Frontier.Profile.Block.Connected
+#print axioms HasseJump.Frontier.Profile.Block.Connected
+#check HasseJump.Frontier.Profile.Block.Contains
+#print axioms HasseJump.Frontier.Profile.Block.Contains
+#check HasseJump.Frontier.Profile.Block.bags
+#print axioms HasseJump.Frontier.Profile.Block.bags
+#check HasseJump.Frontier.Profile.Block.load
+#print axioms HasseJump.Frontier.Profile.Block.load
+#check HasseJump.Frontier.Profile.Block.Grid.contains
+#print axioms HasseJump.Frontier.Profile.Block.Grid.contains
+#check HasseJump.Frontier.Profile.Block.Contains.pair
+#print axioms HasseJump.Frontier.Profile.Block.Contains.pair
+#check HasseJump.Frontier.Profile.Block.Grid.connected
+#print axioms HasseJump.Frontier.Profile.Block.Grid.connected
+#check HasseJump.Frontier.Profile.Block.Grid.mask
+#print axioms HasseJump.Frontier.Profile.Block.Grid.mask
+#check HasseJump.Frontier.Profile.Block.Grid.loads_eq
+#print axioms HasseJump.Frontier.Profile.Block.Grid.loads_eq
+#check HasseJump.Frontier.Profile.Block.Witness
+#print axioms HasseJump.Frontier.Profile.Block.Witness
+#check HasseJump.Frontier.Profile.Block.realize
+#print axioms HasseJump.Frontier.Profile.Block.realize
+
+-- BagProfileBlockTable
+#check HasseJump.Frontier.Profile.Block.suffixes
+#print axioms HasseJump.Frontier.Profile.Block.suffixes
+#check HasseJump.Frontier.Profile.Block.suffixes_length
+#print axioms HasseJump.Frontier.Profile.Block.suffixes_length
+#check HasseJump.Frontier.Profile.Block.suffixes_self
+#print axioms HasseJump.Frontier.Profile.Block.suffixes_self
+#check HasseJump.Frontier.Profile.Block.suffixes_tail
+#print axioms HasseJump.Frontier.Profile.Block.suffixes_tail
+#check HasseJump.Frontier.Profile.Block.Key
+#print axioms HasseJump.Frontier.Profile.Block.Key
+#check HasseJump.Frontier.Profile.Block.Table
+#print axioms HasseJump.Frontier.Profile.Block.Table
+#check HasseJump.Frontier.Profile.Block.keys
+#print axioms HasseJump.Frontier.Profile.Block.keys
+#check HasseJump.Frontier.Profile.Block.keys_length
+#print axioms HasseJump.Frontier.Profile.Block.keys_length
+#check HasseJump.Frontier.Profile.Block.seek
+#print axioms HasseJump.Frontier.Profile.Block.seek
+#check HasseJump.Frontier.Profile.Block.read
+#print axioms HasseJump.Frontier.Profile.Block.read
+#check HasseJump.Frontier.Profile.Block.sweep
+#print axioms HasseJump.Frontier.Profile.Block.sweep
+#check HasseJump.Frontier.Profile.Block.tabulate
+#print axioms HasseJump.Frontier.Profile.Block.tabulate
+#check HasseJump.Frontier.Profile.Block.sweep_read
+#print axioms HasseJump.Frontier.Profile.Block.sweep_read
+#check HasseJump.Frontier.Profile.Block.tabulate_spec
+#print axioms HasseJump.Frontier.Profile.Block.tabulate_spec
+#check HasseJump.Frontier.Profile.Block.solve
+#print axioms HasseJump.Frontier.Profile.Block.solve
+#check HasseJump.Frontier.Profile.Block.solve_spec
+#print axioms HasseJump.Frontier.Profile.Block.solve_spec
+#check HasseJump.Frontier.Profile.Block.solve_iff
+#print axioms HasseJump.Frontier.Profile.Block.solve_iff
+#check HasseJump.Frontier.Profile.Block.reconstruct
+#print axioms HasseJump.Frontier.Profile.Block.reconstruct
+
+-- BagProfileMark
+#check HasseJump.Frontier.Profile.Mark.pairs
+#print axioms HasseJump.Frontier.Profile.Mark.pairs
+#check HasseJump.Frontier.Profile.Mark.Fits
+#print axioms HasseJump.Frontier.Profile.Mark.Fits
+#check HasseJump.Frontier.Profile.Mark.options
+#print axioms HasseJump.Frontier.Profile.Mark.options
+#check HasseJump.Frontier.Profile.Mark.mem_pairs
+#print axioms HasseJump.Frontier.Profile.Mark.mem_pairs
+#check HasseJump.Frontier.Profile.Mark.mem_options
+#print axioms HasseJump.Frontier.Profile.Mark.mem_options
+#check HasseJump.Frontier.Profile.Mark.expand
+#print axioms HasseJump.Frontier.Profile.Mark.expand
+#check HasseJump.Frontier.Profile.Mark.options_length
+#print axioms HasseJump.Frontier.Profile.Mark.options_length
+#check HasseJump.Frontier.Profile.Mark.contact
+#print axioms HasseJump.Frontier.Profile.Mark.contact
+#check HasseJump.Frontier.Profile.Mark.Fits.replace
+#print axioms HasseJump.Frontier.Profile.Mark.Fits.replace
+#check HasseJump.Frontier.Profile.Mark.options_replace
+#print axioms HasseJump.Frontier.Profile.Mark.options_replace
+#check HasseJump.Frontier.Profile.Mark.realize
+#print axioms HasseJump.Frontier.Profile.Mark.realize
+#check HasseJump.Frontier.Profile.Mark.pull
+#print axioms HasseJump.Frontier.Profile.Mark.pull
+#check HasseJump.Frontier.Profile.Mark.Feasible
+#print axioms HasseJump.Frontier.Profile.Mark.Feasible
+#check HasseJump.Frontier.Profile.Mark.feasible_iff
+#print axioms HasseJump.Frontier.Profile.Mark.feasible_iff
+#check HasseJump.Frontier.Profile.Mark.Feasible.replace
+#print axioms HasseJump.Frontier.Profile.Mark.Feasible.replace
+#check HasseJump.Frontier.Profile.Mark.reduce_iff
+#print axioms HasseJump.Frontier.Profile.Mark.reduce_iff
+
+open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact.Corridor in
+example (P : Poset) (k : ℕ) :
+    trial P k (P.code.N+1) = true ↔ treewidth (HasseAdj P.code.rel) ≤ k :=
+  wide_trial P k
+
+open HasseJump HasseTreedepth Param HasseJump.Frontier.Exact.Corridor in
+example (P : Poset) : firstWidth P (P.code.N+1) = treewidth (HasseAdj P.code.rel) :=
+  wide_width P
+
+open HasseJump.Frontier.Detour in
+example {n : ℕ} (G : Fin n → Fin n → Bool) (U : Area n) (k h : ℕ) :
+    (cuts G U k h).card ≤ n^2 * (max 1 (2*h-1))^k :=
+  card_cuts G U k h
+
+open HasseJump.Frontier.Profile in
+#eval show IO Unit from do
+  unless (Mark.options 2 [1]).length == 4 do throw (IO.userError "split both ends")
+  unless (Mark.options 1 [1]).isEmpty do throw (IO.userError "no spare place")
+  unless Block.solve id id [1,0,1] [0,1,0] [1] == some [(1,0),(0,1),(1,0)] do
+    throw (IO.userError "reconstruct a path below a singleton")
+  unless (Block.solve id id [1] [1] [1]).isNone do throw (IO.userError "sum too large")
+
+open HasseJump.Frontier.Detour in
+#eval show IO Unit from do
+  let G : Fin 3 → Fin 3 → Bool := fun x y =>
+    decide (x.val+1 = y.val ∨ y.val+1 = x.val)
+  unless linkBit G {1} 0 2 do throw (IO.userError "link via middle")
+  when linkBit G ∅ 0 2 do throw (IO.userError "no direct edge")
+  let middle : Area 3 := {1}
+  unless decide (cuts G Finset.univ 1 3 = {middle}) do throw (IO.userError "unique cut")
+  unless decide (cuts G Finset.univ 0 3 = ∅) do throw (IO.userError "cut over budget")
+  let W := boundaries G 1 3
+  unless decide (({0,1} : Area 3) ∈ W ∧ ({1,2} : Area 3) ∈ W) do
+    throw (IO.userError "prefix inheritance")
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -18813,5 +19435,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1242 || decls == 0 then throwError "Expected 1242 project modules, found {mods}"
+  if mods != 1271 || decls == 0 then throwError "Expected 1271 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
