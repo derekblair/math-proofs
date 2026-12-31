@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–47](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–48](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -50,7 +50,13 @@ exactly $2p+m(3p+4)+6$ steps, so the production of query words is
 now charged. The [cursor](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCursor.lean)
 moves the top name of a dictionary-format tape onto another in
 $2p+2$ steps, which loads a register from the dictionary and stores
-it back.
+it back. The [sweep](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSweep.lean)
+enumerates two dictionary-format tapes pair by pair with a clock that
+is never consumed and name counts carried by the name in flight: for
+$d$ and $d'$ names and $m$ records it asks every ordered pair in
+exactly $d(d'(8p+m(3p+4)+12)+6p+8)+2$ steps, keeps the start plus one
+bit per pair as the peak, and restores both dictionaries, so the
+enumeration of the dictionaries is now charged.
 The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
 turns a preorder file of the numbered tree into the reverse script
 and the unary slot count in polynomial time and space. Given those,

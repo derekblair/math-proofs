@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [68-module check](urm-bit-pass-check.sh) starts with
+The separate [69-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -756,6 +756,24 @@ The [cursor](URMPostorderGraphCursor.lean) moves the top name of a
 dictionary-format tape onto another in exactly $2p+2$ steps with the
 start as the peak; it loads a register from the dictionary and stores
 it back, and a source shorter than the clock stalls.
+The [sweep](URMPostorderGraphSweep.lean) enumerates two
+dictionary-format tapes pair by pair. The left dictionary is consumed
+once, each name being loaded into the left register and parked; for
+every left name the right dictionary is consumed onto a parked tape,
+each name being taken into the right register, asked by the query pass
+and parked, and the right names are then returned before the next row;
+finally the left dictionary is recalled. A clock of $p$ marks is never
+consumed: popped symbols park a mark and pushed symbols return it.
+Name counts are unary marks carried by the name in flight, so
+zero-bit names are enumerated too. Every move conserves storage and
+takes $2p+2$ steps. The sweep takes exactly
+$d(d'(8p+m(3p+4)+12)+6p+8)+2$ steps and at most
+$m+2mp+5+p+(d+d')(2p+1)+4+dd'$ bits at every prefix, the halt being
+the peak, and its answer stack is the reversed row-major table of the
+directed occurrence predicate. A source shorter than its count stalls
+in the move. The search's own traversal of the enumerated pairs, the
+grouping, slot assignment and the planner's traversal remain
+uncharged.
 The [serial pass](URMPostorderGraphSerial.lean) turns the preorder
 file of that tree into the reverse script. A leaf costs four steps,
 a unary command twice its word length plus four and a join eight;
@@ -765,11 +783,11 @@ clear the reader, turn the reverse script and build both clocks from
 the unary slot count and script alone. [Clocks.produce](URMPostorderGraphClocks.lean)
 charges the serial pass at $3N+s+2C+2b+X+30$ bits with no planner step.
 
-[Pages 41–47](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+[Pages 41–48](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
 give the bounds. The [machine theorem](URMPostorderGraphRun.lean)
 still needs a physical planner from the dictionary to the preorder
-file of the numbered tree, including enumerating the dictionary into
-registers and name tapes, the separator search, grouping, slot
+file of the numbered tree, including the search's traversal of the
+enumerated pairs, the rest of the separator search, grouping, slot
 assignment and the dictionary cleanup, and an event service. The [edge alternatives](URMPostorderTrialBranches.lean)
 preserve skip and select order given the finished branch results.
 The separate [table switch](URMPostorderTrialClose.lean) starts after
@@ -786,6 +804,12 @@ instructions and compares both with the Lean run on every packet. It
 prices every ordered pair among the first three dictionary names
 through the physical query pass and compares the answer bits. It
 prices taking those names onto a register stack and giving them back.
+It prices the whole sweep on those names from the record count and
+name width alone and compares the row-major answer bits. The
+[corruption check](urm-column-corrupt.py) feeds the audit altered
+receipts: one extra query, move or sweep step, a flipped, dropped or
+swapped query or sweep answer, and a receipt cut back to the earlier
+fields; every one is rejected.
 
 The [driver](urm-bit-pass-check.sh) writes Lean trees and groupings
 to `groups.jsonl` in its output directory. Pass that file to

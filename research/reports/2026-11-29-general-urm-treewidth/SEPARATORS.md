@@ -128,10 +128,16 @@ produces a query word from two names in dictionary format, answers it
 on the columns and restores both registers at bit cost, and the
 [cursor](URMPostorderGraphCursor.lean) moves one name between
 dictionary-format tapes in $2p+2$ steps, which loads a register from
-the dictionary and stores it back. The physical planner still has to
-enumerate the dictionary into registers as the search requires, run
-the search, group the records, assign slots and write the preorder
-file of the numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
+the dictionary and stores it back. The [sweep](URMPostorderGraphSweep.lean)
+enumerates two dictionary-format tapes pair by pair with a clock of
+$p$ marks that is never consumed and name counts carried by the name
+in flight: it asks the directed query for every ordered pair of $d$
+and $d'$ names in exactly $d(d'(8p+m(3p+4)+12)+6p+8)+2$ steps, keeps
+the start plus one bit per pair as the peak, and restores both
+dictionaries. The physical planner still has to traverse those
+enumerated pairs as the search requires, run the rest of the search,
+group the records, assign slots and write the preorder file of the
+numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
 into the reverse script and the unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
 start there.
 

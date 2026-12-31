@@ -47,6 +47,7 @@ modules=(
     URMPostorderGraphDictionary
     URMPostorderGraphQuery
     URMPostorderGraphCursor
+    URMPostorderGraphSweep
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -72,6 +73,7 @@ roots=(
     URMPostorderGraphSerial
     URMPostorderGraphQuery
     URMPostorderGraphCursor
+    URMPostorderGraphSweep
 )
 
 check_lean() {
@@ -144,6 +146,7 @@ import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
 import URMPostorderGraphCursor
+import URMPostorderGraphSweep
 open Lean
 run_cmd do
   let env ← getEnv
@@ -162,7 +165,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 68 do throwError "unexpected module count"
+  unless nmods == 69 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -181,6 +184,7 @@ import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
 import URMPostorderGraphCursor
+import URMPostorderGraphSweep
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -501,6 +505,48 @@ def cursorTest : IO Unit := do
       stalled := stalled+1
   IO.println s!"PASS {moved} name moves between dictionary tapes with restoration, {stalled} stalled short sources"
 
+-- Enumerate two dictionaries with the physical sweep: every ordered pair
+-- is asked once, the answers arrive row-major on the bit stack and both
+-- dictionaries return to their start. Zero-bit names are enumerated by
+-- their count marks alone. A short source stalls.
+open URMBitRun.Graph.Sweep in
+def sweepTest : IO Unit := do
+  let mut tested := 0
+  let mut pairs := 0
+  let mut stalled := 0
+  for p in [:4] do
+    for n in [:5] do
+      let es : List (Graph.Row p 2) := (List.range n).map fun i =>
+        ((BitVec.ofNat p (i+1),BitVec.ofNat p (3*i)),i%2 == 0,i%2 == 1,BitVec.ofNat 3 i)
+      let ts := Graph.Probe.tape (Graph.columns es)
+      let xs : List (BitVec p) := (List.range (p+1)).map fun i => BitVec.ofNat p (i*2+1)
+      let ys : List (BitVec p) := (List.range (p+2)).map fun i => BitVec.ofNat p (i+2)
+      let want : List Bool := xs.flatMap fun x => ys.map fun y =>
+        es.any fun e => e.1.1.toNat == x.toNat && e.1.2.toNat == y.toNat
+      expect (Graph.Sweep.table es xs ys == want) "sweep table against the records"
+      let mut s := Graph.Sweep.start es.length xs ys ts
+      for _ in [:Graph.Sweep.time xs.length ys.length p es.length] do
+        expect (Graph.Sweep.cells s ≤ Graph.Sweep.space es.length p xs.length ys.length) "sweep peak"
+        let some t := Graph.Sweep.step s | throw (IO.userError "sweep halted")
+        s := t
+      expect (s == Graph.Sweep.finish es.length xs ys ts (Graph.Sweep.table es xs ys).reverse && (Graph.Sweep.step s).isNone &&
+        s.out == want.reverse) "sweep answers or restoration"
+      tested := tested+1
+      pairs := pairs+xs.length*ys.length
+  -- A left dictionary shorter than its count stalls in the first move.
+  for p in [:4] do
+    for k in [:p] do
+      let x := BitVec.ofNat p 5
+      let short : Graph.Sweep.Tape := (Graph.Dict.entry x).drop (p-k)
+      let mut s : Graph.Sweep.State := ⟨.pop .load, p, 0, 2, 0, 0, 0, 0, short, [], [], [], [], [], [],
+        ⟨.done, 0, 0, [], [], [], [], true, false⟩, []⟩
+      for _ in [:k] do
+        let some t := Graph.Sweep.step s | throw (IO.userError "sweep stopped early")
+        s := t
+      expect (s.a == [] && (Graph.Sweep.step s).isNone) "short dictionary stall"
+      stalled := stalled+1
+  IO.println s!"PASS {tested} sweeps with {pairs} ordered pairs, row-major answers and restoration, {stalled} stalled short dictionaries"
+
 -- Form every directed query from two dictionary names, run the probe
 -- and restore both registers. Unequal registers stall in the formation.
 open URMBitRun.Graph.Query in
@@ -693,6 +739,7 @@ def main : IO Unit := do
   serialTest
   actionTests
   cursorTest
+  sweepTest
   queryTest
   probeTests
   networkTests
@@ -732,6 +779,7 @@ import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
 import URMPostorderGraphCursor
+import URMPostorderGraphSweep
 import URMPostorderGraphRun
 import URMPostorderGraphReslot
 import URMPostorderTrialClose
@@ -892,7 +940,25 @@ def physical {p w t : Nat} (es : List (Row p w)) (tail : Packet.Bits)
       throw (IO.userError "cursor give")
     csteps := csteps + Cursor.time p
   unless ds == Build.labels Graph.names es && b == [] do throw (IO.userError "cursor restoration")
-  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\",{qsteps},\"{qbits}\",{csteps}]"
+  -- Every ordered pair among the first three dictionary names is enumerated
+  -- by the physical sweep: each row loads its left name once, the right
+  -- names are taken, asked and parked, then returned; the left dictionary
+  -- is recalled at the end. The answers arrive row-major.
+  let ns := (Build.labels Graph.names es).take 3
+  let xs : List (BitVec p) := ns.map (BitVec.ofNat p)
+  let sw := Sweep.table es xs xs
+  let mut z := Sweep.start es.length xs xs (Graph.Probe.tape (Graph.columns es))
+  let mut ssteps := 0
+  for _ in [:Sweep.time ns.length ns.length p es.length] do
+    unless Sweep.cells z ≤ Sweep.space es.length p ns.length ns.length do
+      throw (IO.userError "sweep peak")
+    let some v := Sweep.step z | throw (IO.userError "sweep halt")
+    z := v
+    ssteps := ssteps+1
+  unless z == Sweep.finish es.length xs xs (Graph.Probe.tape (Graph.columns es)) sw.reverse &&
+      (Sweep.step z).isNone do throw (IO.userError "sweep answers or restoration")
+  let sbits := String.ofList (sw.map fun b => if b then '1' else '0')
+  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\",{qsteps},\"{qbits}\",{csteps},{ssteps},\"{sbits}\"]"
 
 def main (args : List String) : IO Unit := do
   let [file] := args | throw (IO.userError "expected binary lines")

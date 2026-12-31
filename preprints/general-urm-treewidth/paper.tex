@@ -2920,9 +2920,51 @@ clock halts after moving the symbols it has. Taking the names of a
 dictionary onto a register stack one by one and giving them back in
 reverse order restores the dictionary. Between two moves the controller
 resets the clock and exchanges the tape roles; this rearming is not a
-transition of this pass. Enumerating the dictionary into registers as
-the search requires, the search itself and the planner's traversal
-remain uncharged.
+transition of this pass. Enumerating both dictionaries is charged on
+page~\pageref{sec:sweep}; the search itself and the planner's
+traversal remain uncharged.
+
+\paragraph{Enumerating both dictionaries.}
+\label{sec:sweep}
+The search asks every ordered pair of names. The sweep enumerates two
+dictionary-format tapes. The left dictionary is consumed once: each
+name is loaded into the left register and parked on an exhausted tape.
+For every left name the right dictionary is consumed onto a parked
+tape, each name being taken into the right register, asked by the query
+pass and parked; the right names are then returned one by one, so the
+right dictionary is restored before the next row begins. Finally the
+left dictionary is recalled name by name. The answers leave on a bit
+stack in row-major order, the latest on top. The unary clock of $p$
+marks is never consumed: each popped symbol parks one mark on a spent
+stack and each pushed symbol returns it. Name counts are unary marks
+as well, and the mark of a name in flight is carried from the source
+count to the target count, so five count stacks hold $d+d'$ marks
+throughout and zero-bit names are enumerated by their marks alone.
+Every cursor move conserves storage and takes exactly $2p+2$
+transitions. A pair therefore costs
+\[
+ 2(2p+2)+2p+m(3p+4)+3+3=6p+m(3p+4)+10,
+\]
+a row with its two exits costs
+\[
+ d'\bigl(8p+m(3p+4)+12\bigr)+4p+6,
+\]
+and the whole sweep, with one recall per left name and the two final
+exits, takes exactly
+\[
+ d\bigl(d'\bigl(8p+m(3p+4)+12\bigr)+6p+8\bigr)+2
+\]
+transitions. \texttt{Sweep.sweep} proves the exact run for $d$ and
+$d'$ names and at most $m+2mp+5+p+(d+d')(2p+1)+4+dd'$ bits at every
+prefix: the probe at rest, the clock, the name counts, both
+dictionaries, four mode bits and one bit per ordered pair. The peak is
+the halt. \texttt{Sweep.table\_eq} identifies the answer stack with
+the reversed row-major table and \texttt{Sweep.answer\_eq} identifies
+each answer with the adapter of the checked search. A source shorter
+than its count stalls in the move and unequal registers stall in the
+formation. The sweep hands the search a materialized adjacency table;
+the search's own traversal of that table, the grouping, slot assignment
+and the planner's traversal remain uncharged.
 
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
@@ -3242,9 +3284,10 @@ and two bits per remaining script symbol including the current
 command. The local theorem \texttt{Close.transfer} combines these
 bounds independently of the row values.
 
-The open bit costs include the rest of separator search, slot and
-script construction, deriving row layouts, branch generation, forest
-and canonical tests, arithmetic, insertion and the reply. The local
+The open bit costs include the search's traversal of the enumerated
+pairs, the rest of separator search, slot and script construction,
+deriving row layouts, branch generation, forest and canonical tests,
+arithmetic, insertion and the reply. The local
 handoff still needs integration with the event service. Identifying
 the keyed rules with the matching solver is also open. The overall
 bit theorem remains a written result.
@@ -9315,9 +9358,10 @@ from graph records through the reply. The search and grouping
 are checked on page~\pageref{sec:checkedgroup}, with operand service
 on page~\pageref{sec:checkedtrial}. The clocks are constructed on
 page~\pageref{sec:clocks}, the query word is formed on
-page~\pageref{sec:query}, and one name moves between tapes on
-page~\pageref{sec:cursor}. The intervening planner and the remaining
-local operations still require bit bounds.
+page~\pageref{sec:query}, one name moves between tapes on
+page~\pageref{sec:cursor}, and both dictionaries are enumerated pair
+by pair on page~\pageref{sec:sweep}. The intervening planner and the
+remaining local operations still require bit bounds.
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
 register programs, direct assembly, serialization,

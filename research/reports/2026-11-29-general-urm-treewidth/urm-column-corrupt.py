@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Reject corrupted packet receipts.
+
+Argument: the columns.jsonl written by urm-bit-pass-check.sh. Every
+corruption must be rejected by urm-column-audit.check: one extra sweep step,
+a flipped sweep answer, a dropped sweep answer, a swapped sweep answer, one
+extra query step, a flipped query answer, one move added and one move
+removed, and on every packet a receipt truncated to the eleven earlier
+fields.
+"""
+import copy
+import json
+from pathlib import Path
+from runpy import run_path
+import sys
+
+
+audit = run_path(str(Path(__file__).with_name("urm-column-audit.py")))
+
+
+def main():
+    [output] = sys.argv[1:]
+    rejected = 0
+    packets = 0
+    with open(output) as source:
+        for i, (case, line) in enumerate(zip(audit["cases"](), source, strict=True), 1):
+            record = json.loads(line)
+            receipt = record[-1]
+            named = bool(receipt[12])
+            corruptions = []
+            if named:
+                for field, change in ((11, lambda v: v + 1), (8, lambda v: v + 1),
+                                      (10, lambda v: v + 1), (10, lambda v: v - 1)):
+                    bad = copy.deepcopy(record)
+                    bad[-1][field] = change(bad[-1][field])
+                    corruptions.append(bad)
+                for field in (9, 12):
+                    bits = receipt[field]
+                    for j in (0, len(bits) // 2, len(bits) - 1):
+                        for kind in ("flip", "drop", "swap"):
+                            bad = copy.deepcopy(record)
+                            if kind == "flip":
+                                bad[-1][field] = bits[:j] + ("1" if bits[j] == "0" else "0") + bits[j+1:]
+                            elif kind == "drop":
+                                bad[-1][field] = bits[:j] + bits[j+1:]
+                            else:
+                                k = (j + 1) % len(bits)
+                                lo, hi = min(j, k), max(j, k)
+                                bad[-1][field] = (bits[:lo] + bits[hi] + bits[lo+1:hi] + bits[lo]
+                                                  + bits[hi+1:]) if hi > lo else bits
+                            if bad[-1][field] != bits:
+                                corruptions.append(bad)
+            bad = copy.deepcopy(record)
+            bad[-1] = receipt[:11]
+            corruptions.append(bad)
+            for bad in corruptions:
+                try:
+                    audit["check"](case, json.dumps(bad))
+                except (ValueError, TypeError):
+                    rejected += 1
+                else:
+                    raise ValueError(f"fixture {i}: corruption accepted: {bad[-1][8:]}")
+            packets += 1
+    print(f"PASS {rejected} corrupted receipts rejected on {packets} packets")
+
+
+if __name__ == "__main__":
+    main()

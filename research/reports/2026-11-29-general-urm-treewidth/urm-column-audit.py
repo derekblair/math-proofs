@@ -219,7 +219,16 @@ def physical(case, width, script):
     # steps per bit plus two mode changes; each of the first three names
     # is taken onto a register stack and given back.
     moves = 2 * len(order) * (2*p + 2)
-    return [list(reversed(names)), index, symbols, ticks, bits, switches, serial, pending, queries, qbits, moves]
+    # The sweep enumerates both dictionaries: each pair takes the right name
+    # (2p+2), asks it (2p+m(3p+4)+3) and parks it (2p+2); each row loads and
+    # parks its left name, exits the row, returns the right names and exits
+    # the return; each left name is recalled at the end and two final exits
+    # park the probe. The answers are the directed occurrences, row-major.
+    d = len(order)
+    sweeps = d * (d * (8*p + m*(3*p+4) + 12) + 6*p + 8) + 2
+    sbits = "".join("1" if (a, b) in directed else "0" for a in order for b in order)
+    return [list(reversed(names)), index, symbols, ticks, bits, switches, serial, pending, queries, qbits, moves,
+            sweeps, sbits]
 
 
 def check(case, line):
@@ -252,10 +261,10 @@ def check(case, line):
     if not (0 <= trials <= k*n*3**(3*k+1)) or (trials == 0) != (n <= 4):
         raise ValueError(f"unexpected trial count {trials}")
     joins = replay(script, width, tree, rows)
-    if len(receipt) != 11:
-        raise ValueError("expected eleven receipt fields")
+    if len(receipt) != 13:
+        raise ValueError("expected thirteen receipt fields")
     if receipt != physical(case, width, script):
-        raise ValueError("distinct labels, script, setup, switch, query or cursor charge mismatch")
+        raise ValueError("distinct labels, script, setup, switch, query, cursor or sweep charge mismatch")
     return k, len(script), joins, receipt
 
 
@@ -267,7 +276,7 @@ def main():
     [output] = sys.argv[1:]
     guesses = Counter()
     totals = Counter()
-    instructions = joins = asked = answered = 0
+    instructions = joins = asked = answered = swept = hits = 0
     with open(output) as source:
         for i, (case, line) in enumerate(zip(cases(), source, strict=True), 1):
             try:
@@ -276,8 +285,11 @@ def main():
                                        receipt[1:7], strict=True)))
                 totals["queries"] += receipt[8]
                 totals["moves"] += receipt[10]
+                totals["sweeps"] += receipt[11]
                 asked += len(receipt[9])
                 answered += receipt[9].count("1")
+                swept += len(receipt[12])
+                hits += receipt[12].count("1")
                 guesses[k] += 1
                 instructions += steps
                 joins += forks
@@ -287,6 +299,7 @@ def main():
     print("PASS serial reverse scripts", guesses.total(), "packets")
     print(f"PASS {asked} physical directed queries on the first three dictionary names, {answered} hits")
     print("PASS name moves between dictionary tapes and register stacks on every packet")
+    print(f"PASS {swept} enumerated pairs with {hits} hits through the physical sweep on every packet")
     print("PASS Lean packet columns, typed records, suffixes and groupings",
           guesses.total(), dict(guesses))
     print(f"PASS {guesses.total()} numbered scripts, {instructions} instructions, {joins} joins")
