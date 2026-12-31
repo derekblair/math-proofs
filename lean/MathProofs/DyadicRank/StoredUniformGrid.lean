@@ -22,7 +22,7 @@ theorem tile_fit {d : ℕ} (hd : 0 < d) (S e : ℕ) :
     omega
   unfold tileWords gridCost
   rw [hc, one_mul]
-  apply le_trans _ (Nat.le_add_right _ _)
+  refine le_trans ?_ (Nat.le_add_right _ _)
   apply Nat.mul_le_mul_left
   refine (tile_words _).trans ?_
   omega
