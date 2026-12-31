@@ -19721,6 +19721,63 @@ open HasseJump.Frontier.Detour.Select in
   unless decide (S ∈ offers L 1 4 Finset.univ) do throw (IO.userError "missing proposal")
   if decide (T ∈ offers L 1 4 Finset.univ) then throw (IO.userError "unwanted proposal")
 
+-- Tranche 94
+
+-- BagSelectDisjoint
+#check HasseJump.Frontier.Detour.Select.Apart
+#print axioms HasseJump.Frontier.Detour.Select.Apart
+#check HasseJump.Frontier.Detour.Select.Small
+#print axioms HasseJump.Frontier.Detour.Select.Small
+#check HasseJump.Frontier.Detour.Select.Charged
+#print axioms HasseJump.Frontier.Detour.Select.Charged
+#check HasseJump.Frontier.Detour.Select.Near.unique
+#print axioms HasseJump.Frontier.Detour.Select.Near.unique
+#check HasseJump.Frontier.Detour.Select.near_iff_split
+#print axioms HasseJump.Frontier.Detour.Select.near_iff_split
+#check HasseJump.Frontier.Detour.Select.smalls
+#print axioms HasseJump.Frontier.Detour.Select.smalls
+#check HasseJump.Frontier.Detour.Select.charged
+#print axioms HasseJump.Frontier.Detour.Select.charged
+#check HasseJump.Frontier.Detour.Select.charged_apart
+#print axioms HasseJump.Frontier.Detour.Select.charged_apart
+#check HasseJump.Frontier.Detour.Select.smalls_apart
+#print axioms HasseJump.Frontier.Detour.Select.smalls_apart
+#check HasseJump.Frontier.Detour.Select.filter_near
+#print axioms HasseJump.Frontier.Detour.Select.filter_near
+#check HasseJump.Frontier.Detour.Select.sum_filter_near
+#print axioms HasseJump.Frontier.Detour.Select.sum_filter_near
+#check HasseJump.Frontier.Detour.Select.card_filter_near
+#print axioms HasseJump.Frontier.Detour.Select.card_filter_near
+#check HasseJump.Frontier.Detour.Select.total_split
+#print axioms HasseJump.Frontier.Detour.Select.total_split
+
+open HasseJump.Frontier.Detour.Select in
+example : Near ({0,1,2,3},{4,5,6,7} : Finset (Finset (Fin 8))) 1 {0,1,2,3,4} ∧
+    ∀ C ∈ ({0,1,2,3},{4,5,6,7} : Finset (Finset (Fin 8))),
+      Charged 1 C {0,1,2,3,4} → C = {0,1,2,3} := by
+  have apart : Apart ({0,1,2,3},{4,5,6,7} : Finset (Finset (Fin 8))) := by
+    intro C mC C' mC' ne
+    rcases mem_insert.mp mC with rfl | rfl <;> rcases mem_insert.mp mC' with rfl | rfl
+    · exact absurd rfl ne
+    · exact Finset.disjoint_left.mpr (by decide)
+    · exact Finset.disjoint_left.mpr (by decide)
+    · exact absurd rfl ne
+  exact ⟨Or.inr ⟨{0,1,2,3},by decide,by decide⟩,fun C _ h =>
+    Near.unique apart (by decide) (by decide) (by decide) h.2 (by decide)⟩
+
+open HasseJump.Frontier.Detour.Select in
+open HasseJump.Frontier.Detour.Patch in
+#eval show IO Unit from do
+  let L : Finset (Finset (Fin 8)) := {{0,1,2,3},{4,5,6,7}}
+  let F := options 8 4
+  let w : Finset (Fin 8) → ℕ := fun S => S.card * S.card
+  let total := ∑ S ∈ F.filter (fun S => decide (Near L 1 S)), w S
+  let split := (∑ S ∈ smalls F 1, w S) + ∑ C ∈ L, ∑ S ∈ charged F 1 C, w S
+  unless total == split do throw (IO.userError "selected census")
+  unless F.filter (fun S => decide (Near L 1 S)) == smalls F 1 ∪ L.biUnion (charged F 1) do
+    throw (IO.userError "selected family")
+  IO.println s!"selected census {total} = {split}"
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -19743,5 +19800,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1286 || decls == 0 then throwError "Expected 1286 project modules, found {mods}"
+  if mods != 1287 || decls == 0 then throwError "Expected 1287 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

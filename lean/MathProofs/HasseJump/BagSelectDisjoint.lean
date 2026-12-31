@@ -12,9 +12,12 @@ is separate, and the blocks are only required to be pairwise disjoint.
 -/
 
 namespace HasseJump.Frontier.Detour.Select
-open Finset
+open Finset Patch
 
 variable {n b : ℕ} {L : Finset (Area n)} {S C C' : Area n}
+
+instance (L : Finset (Area n)) (b : ℕ) (S : Area n) : Decidable (Near L b S) := by
+  unfold Near; infer_instance
 
 /-- Blocks with no common name. -/
 def Apart (L : Finset (Area n)) : Prop :=
@@ -26,6 +29,12 @@ def Small (b : ℕ) (S : Area n) : Prop := S.card ≤ 3*b
 /-- A larger cut charged to the block keeping all but at most `b` names. -/
 def Charged (b : ℕ) (C : Area n) (S : Area n) : Prop :=
   3*b < S.card ∧ (S \ C).card ≤ b
+
+instance (b : ℕ) (S : Area n) : Decidable (Small b S) := by
+  unfold Small; infer_instance
+
+instance (b : ℕ) (C S : Area n) : Decidable (Charged b C S) := by
+  unfold Charged; infer_instance
 
 theorem Near.unique (apart : Apart L) (big : 3*b < S.card)
     (m : C ∈ L) (m' : C' ∈ L) (low : (S \ C).card ≤ b) (low' : (S \ C').card ≤ b) :
@@ -45,12 +54,14 @@ theorem Near.unique (apart : Apart L) (big : 3*b < S.card)
     ext x
     by_cases hs : x ∈ S <;> by_cases hc : x ∈ C <;> by_cases hc' : x ∈ C' <;>
       simp [hs, hc, hc']
-  rw [split]
-  have h1 := card_union_le ((S ∩ C) ∪ (S ∩ C')) (S \ (C ∪ C'))
-  have h2 := card_union_le (S ∩ C) (S ∩ C')
-  have c1 := card_le_card sub1
-  have c2 := card_le_card sub2
-  have c3 := card_le_card sub3
+  have count : S.card ≤ 3*b := by
+    rw [split]
+    have h1 := card_union_le ((S ∩ C) ∪ (S ∩ C')) (S \ (C ∪ C'))
+    have h2 := card_union_le (S ∩ C) (S ∩ C')
+    have c1 := card_le_card sub1
+    have c2 := card_le_card sub2
+    have c3 := card_le_card sub3
+    omega
   omega
 
 theorem near_iff_split (S : Area n) :
@@ -89,7 +100,7 @@ theorem smalls_apart (F : Finset (Area n)) (C : Area n) :
   apply Finset.disjoint_iff_ne.mpr
   intro S hS T hT same
   rw [same] at hS
-  simp only [smalls, charged, mem_filter, decide_eq_true_eq] at hS hT
+  simp only [smalls, charged, mem_filter, decide_eq_true_eq, Small, Charged] at hS hT
   obtain ⟨big, low⟩ := hT.2
   omega
 
@@ -111,37 +122,43 @@ theorem sum_filter_near (apart : Apart L) (F : Finset (Area n)) (w : Area n → 
     ∑ S ∈ F.filter (fun S => decide (Near L b S)), w S =
       (∑ S ∈ smalls F b, w S) + ∑ C ∈ L, ∑ S ∈ charged F b C, w S := by
   have disj : Disjoint (smalls F b) (L.biUnion (charged F b)) := by
-    rw [Finset.disjoint_biUnion_left]
+    rw [Finset.disjoint_biUnion_right]
     intro C hC
     exact smalls_apart F C
   have pair : (↑L : Set (Area n)).PairwiseDisjoint (charged F b) :=
-    Set.pairwiseDisjoint_iff.mpr fun C hC C' hC' ne => charged_apart apart F hC hC' ne
+    fun C hC C' hC' ne => charged_apart apart F hC hC' ne
   rw [filter_near F, Finset.sum_union disj, Finset.sum_biUnion pair]
 
 theorem card_filter_near (F : Finset (Area n)) :
     (F.filter (fun S => decide (Near L b S))).card ≤
       (smalls F b).card + ∑ C ∈ L, (charged F b C).card := by
-  rw [filter_near F, Finset.card_union_le, Finset.card_biUnion_le]
+  rw [filter_near F]
+  exact (Finset.card_union_le _ _).trans (Nat.add_le_add le_rfl Finset.card_biUnion_le)
 
 /-- The census weights, summed over the retained cuts of a prefix. -/
 theorem total_split (apart : Apart L) (G : Fin n → Fin n → Bool) (k : ℕ) (U : Area n) :
     total G U (retained G k (nearBit L b) U) =
       total G U (retained G k (fun S => decide (Small b S)) U) +
         ∑ C ∈ L, total G U (retained G k (fun S => decide (Charged b C S)) U) := by
+  have key := filter_near (L := L) (b := b) (cuts G U k (n+1))
+  have pieces : retained G k (fun S => decide (Small b S)) U = smalls (cuts G U k (n+1)) b ∧
+      ∀ C, retained G k (fun S => decide (Charged b C S)) U = charged (cuts G U k (n+1)) b C := by
+    refine ⟨?_,fun C => ?_⟩ <;>
+      simp only [retained,decide_eq_true_eq,smalls,charged]
   have split : retained G k (nearBit L b) U =
       retained G k (fun S => decide (Small b S)) U ∪
         L.biUnion fun C => retained G k (fun S => decide (Charged b C S)) U := by
-    simp only [retained, nearBit, Bool.decide_eq_true, smalls, charged]
-    exact filter_near (L := L) (b := b) (cuts G U k (n+1))
+    simp only [retained,near_iff,decide_eq_true_eq,pieces.1,pieces.2]
+    exact key
   have disj : Disjoint (smalls (cuts G U k (n+1)) b)
       (L.biUnion (charged (cuts G U k (n+1)) b)) := by
-    rw [Finset.disjoint_biUnion_left]
+    rw [Finset.disjoint_biUnion_right]
     intro C hC
     exact smalls_apart _ C
   have pair : (↑L : Set (Area n)).PairwiseDisjoint (charged (cuts G U k (n+1)) b) :=
-    Set.pairwiseDisjoint_iff.mpr fun C hC C' hC' ne => charged_apart apart _ hC hC' ne
+    fun C hC C' hC' ne => charged_apart apart _ hC hC' ne
   rw [split]
-  simp only [retained, nearBit, Bool.decide_eq_true, smalls, charged, total]
-  rw [Finset.sum_union disj, Finset.sum_biUnion pair]
+  simp only [pieces.1,pieces.2,total]
+  rw [Finset.sum_union disj,Finset.sum_biUnion pair]
 
 end HasseJump.Frontier.Detour.Select
