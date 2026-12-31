@@ -123,6 +123,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderBagBuild URMPostorderBagSearch URMPostorderTrialLookup \
         URMPostorderOrdinary URMPostorderGrouping URMPostorderFlowWork \
         URMPostorderTrialReuse URMPostorderGraphColumns \
+        URMPostorderGraphReader \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
