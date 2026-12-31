@@ -26490,4 +26490,730 @@ The new Lean sources are unverified. Unrestricted bit time
 remains open.
 \endgroup
 
+\page{Computing the two ceilings in the space bound}
+\begingroup\normalsize
+Sections 574--579 continue the doubled construction. Sections
+580--586 give a separate written bit bound for a computation
+on the original host. Both concern the signed two-edge profile
+with $p\ge3$. The new Lean sources are unverified.
+
+\head{Integer tests.}
+Write $\beta(x)=\lceil\log_2(x+1)\rceil$. Two ceilings enter
+the instruction allowance $L$ of Section 533. With rank cap
+$r\ge1$, residue width $b$ and $k=\lfloor p/2\rfloor$, they are
+\[
+ \lceil r^{p-k/5}\rceil,\qquad
+ \left\lceil4\cdot4^{14/5}(10000(b+1)+2)\right\rceil.
+\]
+For each, compute the least integer $i$ with $X\le i^5$.
+Raising the positive real expression inside the ceiling
+to the fifth power gives $X=v^m2^s$ with respective triples
+\[
+ (r,5p-k,0),\qquad (4(10000(b+1)+2),5,28).
+\]
+Monotonicity on nonnegative reals proves the comparison,
+including perfect fifth powers.
+
+\head{Loop.}
+Take $D=1+m\beta(v)+s$ and $A=5D$. Form $v^m$ by $m$
+word products of width $D$, then shift by $s$. Thus
+$0<X<2^D$. Start at $z=0,j=D$ with
+\[
+ z<i\le z+2^j,\qquad (z+2^j)^5\le2^A .
+\]
+While $j>0$, try $y=z+2^{j-1}$. Its fifth power fits
+strictly below $2^A$. Replace $z$ by $y$ exactly when
+$y^5<X$, then decrement $j$. Both inequalities persist.
+At zero return $z+1$. The columns charged by
+\code{StoredCapacity.radical} are
+\[
+ 2mD^2+D(2A+10A^2)+A .
+\]
+Each trial includes one addition, five products and the
+comparison. Charge the final increment separately. The
+shifts here select wires. This meter excludes finding the
+widths and controlling the loop.
+\endgroup
+
+\page{Sizing the banks from the file length}
+\begingroup\normalsize
+\head{Input.}
+Use the promised file of Section 559. Supply $n,p,r,M$ and
+the file with its bit length $D$. Write $S=(2+p)n$,
+$B=(nM)^{2+p}$, $t=\beta(2B)$, $K=bt+1$ and
+$w=\beta(M)+1$. Take $a=\max(1,2\beta(n))$.
+Frame at width $\beta(2+p+n+w+a+D+Sw)$ to recover
+$e=(D-Sw)/a-n$. Validate the weights. Form $Q=er+
+(n+1)\lceil r^{p-\lfloor p/2\rfloor/5}\rceil$ and
+$L=QC$ with the multiplier of Section 533, using Section 574.
+
+\head{A bound for each span.}
+Let $d=\lceil\log_2(2n)\rceil$ with value zero at zero.
+Let $J$ be the directory address width on $2n,e+2n$,
+$u$ the linked width of Section 547, $v$ the pointer
+width for the transform and $z=\lceil\log_2(S+L)\rceil$.
+Write $\ell=d(5(3d+4)+2(d+2)+6)$. In order, upper bounds
+for the eight spans of Section 529 divided by $Q$ are
+\[
+ \begin{array}{llll}
+ 1+\ell(2J+1),&8J,&4b,&2v,\\
+ (C+1)(3+3z),&(2+p+C)b,&(C+1)(2+3z+2b),&(p+2)K .
+ \end{array}
+\]
+Indeed $Q\ge n+1,e,r^2$ and $4n+e\le5Q$. Let $F$ be
+the sum of the eight displayed entries. Reserve the larger
+of the input footprint and the actual span sum, the packet
+of Section 518 and a separate $S(\beta(B)+1)$-bit reply.
+Their total $T$ satisfies
+\[
+ \begin{aligned}
+ T/Q\le{}&\max(1+u+2(2u+1),F)\\
+ &+\max(1+d(2J+1),12\beta(2n))+(2+p)(\beta(B)+1).
+ \end{aligned}
+\]
+The three zero fills cost at most $T(3\beta(T)+3)+
+3(\beta(T)+1)$. Add the two searches and $bt$ initial
+prime bits to the Section 561 charge. This removes the
+supplied bank sizes in \code{StoredCapacity.run}. Remaining
+scalar sizing and physical allocation costs are separate.
+\endgroup
+
+\page{Reading operands from a retained strip}
+\begingroup\normalsize
+\head{One slot per vertex.}
+Here $n$ denotes the working order size. For a directed
+panel $X$ to $Y$, write each selected column into its own
+$nb$-bit array by original vertex number. Its partner has a
+second such array. Write only $X$ in the first array and
+only $Y$ in the second. Use
+\[
+ C_b=\code{StoredBatch.Packed.port}(\beta(nb),n,b)
+\]
+per write or read. Given the covered packet supply and work
+banks of Section 505, replace the relay by this scatter.
+For $f$ selected terms, $(|X|+|Y|)f$ words are written.
+This count is already a summand of the cut fee, so increase
+the rate per cut unit by $C_b$. The two directed lists of
+one split may be live together. A depth-first traversal at
+depth bound $d$ can use $4dnrb$ bits for these values.
+
+\head{Which root to query.}
+Keep the source root of the panel with the first array
+and that of the opposite panel with the second. Keep the
+original roots on descent. The relevant middle vertices
+may be outside the current interval. Use the presence bit
+of Section 508 even at an empty row. Only on a hit read
+the field word. Thus no dirty value outside the shore is
+observed. A direct operand uses a zero numeral on a miss.
+A projection skips a miss and emits a term on every hit,
+including coefficient zero.
+
+\head{Two lists.}
+Prepare the ordered distinct outgoing and incoming rows.
+In each orientation of mass $m$ store the rows in reverse
+order within each row, appending a null word. Put
+$w=\beta(n)$ and choose $H$ with $(m+n)w<2^H$. Store
+the $n$ starting positions in another $nH$ bits.
+An empty row points at its terminator. The installation
+charge per orientation is
+\[
+ (m+n)\big(w(H+2)+wH+H\big)+nC_H.
+\]
+The inputs to this charge are the prepared lists. The
+ordering work and the storage of roots are separate.
+\endgroup
+
+\page{From row addresses to formula operands}
+\begingroup\normalsize
+\head{One scan.}
+Let $A$ be the directory address width and $d$ the tree
+depth bound. At vertex $x$ open the reversed row by the
+head table. Start a projection with literal zero. At each
+hit $j$ issue a move up, the $b$-bit numeral of its
+coefficient, a move up, the site for role $i$ at $j$,
+a product and a sum. After a prefix of the reversed row
+the tokens describe the right fold on the reverse of that
+prefix filtered to the original shore. Appending a hit
+places it at the front of the fold. The null word ends
+the scan after at most $n+1$ probes of the row file.
+Thus the outgoing and incoming runs give precisely the
+two projections of Section 466.
+
+\head{Price.}
+Write $w=\beta(n)$ and put
+\[
+ U=w(H+2)+wH+H+w+1+(d+3)\code{StoredTrie.node}(A)
+      +1+C_b+C_H .
+\]
+For a row of length $a$ pay $(a+1)U$, allowing a head
+read at every step. A direct lookup fits one such unit.
+Use the requested role, side and coordinate to choose a
+direct operand, a projection, or zero for a padded entry
+or the unused shore. Given the corresponding descriptors,
+a request at $x$ therefore fits
+$(1+\deg^+(x)+\deg^-(x))U$. Concatenate in table order,
+with one move up per output. The target
+\code{StoredOperand.table\_spec} identifies this sequence
+with the field table stream of Section 542. The consumer
+handles termination.
+
+\head{Across all splits.}
+Each orientation requests two sides times $p$ roles times
+the padded width at every vertex of the interval.
+Section 483's full-list reserve and at most $2dnr$ scatter
+writes give the joint upper bound
+\[
+ Q\big[4dC_b+8dp(d+2)U\big].
+\]
+On doubling use the new widths, $d+1$ and $4Q$. This
+prices operand access given the descriptors. Descriptor
+construction, table enumeration, digit emission and token
+consumption need their own charges. List concatenation
+describes a stream, without a cost guarantee for evaluating
+the Lean lists.
+\endgroup
+
+\page{Folding physical queries into the CRT column}
+\begingroup\normalsize
+\head{In-place invariant.}
+Use $S=(p+2)n$ wide words of $K=bt+1$ bits in span seven.
+Process the odd prime list of Section 401 from the end.
+Initially every word is zero and the common modulus is one.
+Immediately before a prime $q$, the word for signed answer
+$z$ is the canonical residue of $z+B$ modulo the product
+$m$ of processed primes. Starting playback must preserve
+the column. The pin query must continue to work under any
+changes to that span alone. For every site read its wide
+word $x$, query its weighted residue $y$ and write
+\[
+ x+m\big((y+B-x)m^{-1}\bmod q\big).
+\]
+The multiplier in parentheses belongs to $[0,q)$, so the
+new word lies in $[0,mq)$ and agrees at all old primes
+and the new one. After the last site, replace $m$ by $mq$. The inverse and bias residue are shared.
+
+\head{Why the playback suffices.}
+The Section 569 program writes only spans four to six.
+All input adjoints remain in span five. A point uses just
+that span and the separately packed weight, so the next
+point is unchanged by the preceding replacements. No
+vector of returned residues is stored. The program
+\code{StoredFinish.scan} returns the common product.
+
+\head{Closing the file.}
+With $h=\beta(B)$ put $w=h+1\le K$. The final product
+exceeds $2B$, so the wide entries are $z+B$ exactly.
+Replace each by the low $w$ bits after adding $2^h-B$.
+The result is $z+2^h$ in $[0,2^w)$. Scan from index
+zero upwards. After $j$ writes the new prefix ends at
+$jw\le jK$, where the unread suffix begins at $jK$.
+Read the next wide word completely before overwriting
+its own bits. This includes $w=K$. A query at index $i$
+now reads the $w$ bits at offset $iw$ and subtracts
+$2^h$. There is no need for a disjoint answer bank.
+\endgroup
+
+\page{Charging the physical suffix}
+\begingroup\normalsize
+\head{Absolute access.}
+Use the previous section's notation. For physical address
+width $A$ write
+\[
+ D_i(v)=6(i+1)+(2A+1)(v+1),\quad
+ Y=D_5(b),\quad V=D_7(K),\quad W=D_7(w).
+\]
+Let $U$ denote the uniform opening allowance of Section
+569. Install the eight spans once in sufficient dirty
+storage. After installation the further access allowance is
+\[
+ t\big[U+S(V+Y+V)\big]+S(V+W).
+\]
+Every subsequent signed read costs $W$ and leaves the
+slab unchanged. The compaction releases $S(K-w)$ bits
+of live space. Exterior bits survive the whole execution.
+
+\head{Local arithmetic.}
+Write $P=4(b+1)b$ and put
+\[
+ \begin{aligned}
+ F&=8(b+1)K+2bP+2K(b+1),\\
+ G&=4(b+1)K+4(b+1)+2P+2Kb+K .
+ \end{aligned}
+\]
+The two shared reductions, inverse and modulus update
+cost $F$. Per site pay $P$ to scale the adjoint and
+$G$ to reduce the old word, subtract, form the digit and
+add the wide product. Inverting the low $h$ bias bits
+costs $h$ once. Including the last biased additions gives
+$t(F+S(P+G))+h+Sw$ columns. These are separate from
+the absolute transfers.
+
+\head{Interface.}
+The target \code{StoredFinish.selected\_spec} takes the
+encoded graph, order, packed weights, directory and
+compiler work space with the promises of Section 556.
+It uses the metered supplier to justify each issued
+program. It runs the odd screen, absolute playback,
+replacement and readback with the access bound above.
+The supplier still uses logical storage apart from the
+playback slab. Screening, compilation, conversion of
+weights, local offsets, arithmetic and control are outside
+this access bound. The sizing result of Section 575
+uses the older separate answer bank.
+\endgroup
+
+\page{A uniform computation on the original host}
+\begingroup\normalsize
+\head{Written bound.}
+Fix $p\ge3$. Take a loopless directed list graph on $n$
+vertices with $e$ raw entries, a supplied permutation and
+integer weights of magnitude at most $M\ge1$. Both
+orientations at each dyadic split have rational rank at most
+$r\ge1$. Write
+\[
+ \begin{aligned}
+ k&=\lfloor p/2\rfloor,\qquad T(a)=\lceil a^{p-k/5}\rceil,\\
+ Q&=er+(n+1)T(r),\qquad
+ \lambda=2+\beta(n+e+1)+\beta(M).
+ \end{aligned}
+\]
+On a random-access bit machine charging the address and
+the data, the signed labeled sum and every weighted pin for
+$p$ two-edge paths with all roles distinct can be computed in
+$O_p(Q\lambda^{p+10})$ bit operations. Sections 581--586
+give the argument. It uses fresh value cells with adjoints
+on the original graph. It needs neither the rank as an
+input nor a supplied tape. This is a written result for
+this model and pattern. A kernel-checked implementation
+bound remains open.
+
+\head{Removing coincidences.}
+Enumerate partitions $\pi$ of the $p$ middle roles by
+placing the next role into an existing block or a new last
+block. Weight a partition by
+\[
+ \mu(\pi)=\prod_{C\in\pi}(-1)^{|C|-1}(|C|-1)! .
+\]
+One block uses the pointwise product of its input rows.
+Allow these block images to coincide. For any fixed
+assignment, compatible partitions split each equality
+class independently. The sum of their multipliers is
+the sum of permutation signs within each class, by
+grouping cycles by support. A transposition pairs opposite
+signs in every nonsingleton class. Thus precisely the
+injective middles survive, in every characteristic.
+Looplessness already excludes both endpoints from the
+middle images. Require distinct endpoints by summing
+only across sibling rectangles. Each partition supports
+at least one permutation, so at most $p!$ calls suffice.
+\endgroup
+
+\page{Interleaving addresses and reverse records}
+\begingroup\normalsize
+\head{Numbering.}
+Use a cursor for the next free word and a link to the
+last operation, initially null. Append arrays of words,
+including arrays of addresses, by advancing the cursor.
+An input or constant occupies a value and a zero adjoint.
+An operation appends six words in order
+\[
+ (\text{previous link},x,y,c,v,0).
+\]
+Here $x,y$ are addresses of earlier values. For $0\le c<q$
+take $v=v_x+cv_y$ in the field. Tag $c=q$ means
+$v=v_xv_y$. Set the new link to the address of $v$.
+This costs two reads and six writes after the operands
+are known. No record is needed for copying an address.
+
+\head{Reverse order.}
+Seed the final adjoint with one. At link $j$ read its
+adjoint $g$ and the four preceding words. Add
+$(g,cg)$ to the parent adjoints for a linear record,
+$(v_yg,v_xg)$ for a product. Perform two successive
+read-modify-writes even when $x=y$. Continue at the
+saved link. For $a$ operations including $m$ products
+the backward loop and seed use $1+9a+2m$ word accesses.
+Pointers skipped by a link require no search.
+
+\head{Invariant.}
+Take any tangent $d$ of the input weights. Extend by zero
+on all constants, including constants created later.
+Propagate forward by $d_j=d_x+cd_y$ or
+$d_j=d_xv_y+v_xd_y$. Pair the current adjoints with these
+tangents over all leaves and the remaining operations.
+Dropping the newest operation removes $d_jg$, precisely
+the sum restored by the two increments. Its own adjoint
+can stay in place. Induction leaves the output tangent
+as the pairing on leaves. Marking one input by its value
+therefore gives its weighted pin since every monomial
+uses that role once. A zero weight needs no special
+case. For the signed result, take one linear record per
+partition with coefficient $\mu(\pi)\bmod q$ and the
+previous sum as its first parent. The targets \code{StoredUniform.sweep\_spec}
+and \code{pin} take the fresh-record and tangent invariants
+as hypotheses.
+\endgroup
+
+\page{Building the row and pivot tables}
+\begingroup\normalsize
+\head{One persistent prefix.}
+Read the pairs of Section 559. Append the permutation,
+its inverse and the $e$ directed keys. Rewrite each edge
+as $nx+y$ in permutation positions and merge-sort by
+doubling the run length with one auxiliary buffer. Skip
+adjacent repetitions. Store just the targets and $n+1$
+row boundaries. Including null, at most $2+3n+3e$
+words suffice. Binary search answers membership.
+Weight addresses use the forward permutation so pins
+remain indexed by original identifiers.
+
+\head{One batch.}
+At a directed split $X$ to $Y$, run Section 409 on the
+rows of $X$ in interval order. A batch has $a\le2r$
+candidate identifiers. Scan their outgoing lists, appending
+$j a+i$ for every target $j\in Y$ of candidate $i$,
+numbered from zero. Sort these keys by the same two-buffer
+merge. Equal quotients by $a$ give one active column
+with exactly its support as remainders. If $a=0$ there
+are no keys. Both key formats are below $n^2$.
+For $m$ hits the candidate array, keys and spare buffer,
+transform, one sampled column, selected identifiers and
+normalized transcript take at most
+\[
+ a+2m+a^2+a+a+a(a+1)=2m+2a^2+4a
+\]
+words. Normalize into the transcript before changing any
+matrix row. The column scan of Section 408 now gives
+original spanning rows. Every field rank is bounded by
+the rational rank by lifting a nonzero minor.
+
+\head{Whole tree.}
+Put $h=\lceil\log_2 n\rceil$ with zero at zero, $H=h+2$.
+At an inner merge level the pools are disjoint subsets
+of the source intervals. Include a final root scan.
+Across both directions and one outer level, their sizes
+sum to at most $n$ per inner level and hits to at most
+$e$. Thus $H^2[2e+(4r+4)n]$ words cover all batches.
+Replay the final transcript on every source row by
+Section 409. With $f\le r$ selected rows, materialize
+both thin factors in $f(|X|+|Y|)$ words, at most
+$2hnr$ across the tree.
+\endgroup
+
+\page{Generating both sides by outgoing scans}
+\begingroup\normalsize
+\head{Address rule.}
+For a partition, form the merged weights on the $n$
+positions using $pn$ product records and at most $pn$
+pointers. At a split with lower position $l$, size $S$
+and $a$ inherited pairs per block, factor $A[X,Y]=UV^T$
+with $f$ columns. Put $R=a+2f$. Reserve $2SpR$
+pointers initialized to the zero cell. Position $x$, block
+$i$, coordinate $j$ and side $\epsilon$ use the offset
+\[
+ 2\big(((x-l)p+i)R+j\big)+\epsilon.
+\]
+Copy the first $a$ pairs from the parent using its own
+lower position and stride. At the root $a=0$.
+
+\head{Two groups of $f$.}
+For each real block with merged row $z$ and each column
+write pointers to the constants $U(x)$ on $X$ and $V(w)$
+on $Y$. Arrange the next $f$ pairs as $(U,C)$ and the
+last $f$ as $(D,V)$, with
+\[
+ C(y)=\sum_{w\in Y:\ w\to y} V(w)z(w),\qquad
+ D(x)=\sum_{w\in X:\ x\to w} U(w)z(w).
+\]
+For $w\in Y$ multiply once and scatter by scanning
+its outgoing row, retaining targets in the interval.
+For $x\in X$ gather by scanning its outgoing row, retaining
+targets in $X$. Each update writes the address of a fresh
+result. These loops price all misses as visits.
+
+\head{Descent.}
+By Section 392 the two groups account for middles in
+$Y$ and $X$ respectively on the cross rectangle. On
+$X$ squared only the first group becomes external.
+Descend into $X$ keeping the first $a+f$ pairs. Swap
+shores and refactor for the other child. Hence $R\le Hr$.
+If $R=0$, skip the cross term since there is at least one
+block, and descend with no pairs. Otherwise give each
+unused role the two unit vectors at coordinate zero,
+with zeros elsewhere. Their dot is one. These dummy
+rows are local to the contraction.
+\endgroup
+
+\page{Space and indices inside the contraction}
+\begingroup\normalsize
+\head{Rectangles.}
+For $R>0$ use $D=R^k,E=R^{p-k}$. If $S<D$ the direct
+loop uses $6|X||Y|(2+p(2R+1))$ words. Otherwise
+form both moments of Section 467. Extract the $k$ or
+$p-k$ digits of each feature index by repeated division by
+$R$, including the case $R=1$. Always take the specified
+number of steps. Include the endpoint weight once in
+the first group. Features, moment accumulators and final
+dot product use at most $S(D+E)(6p+1)+14DE$ words
+outside the tiles.
+
+\head{One tile.}
+Use Section 472 with side $4^m$, $m=\lceil\log_4 D\rceil$.
+For the inner lane and output column use the block start
+plus lane number. Keep zero pointers beyond the block
+or array end. For a square of side $4u$ the $(i,j)$
+position in block $(a,b)$ is at
+$(au+i)4u+bu+j$. For each of the 48 branches, form
+both mixed inputs, recurse once and immediately accumulate
+its scaled contribution into each output block. Use the
+two fixed input tables and the transposed output table
+with the four halvings of Section 562.
+
+\head{Exact account.}
+Let $g_m$ count records and $v_m$ pointer cells internal
+to a square. At side one use one product and one pointer.
+At the next level add $2304\,16^m$ linear records and
+$112\,16^m$ pointers to 48 copies of the previous cost.
+There are 96 mixed arrays and 16 output blocks. Thus
+\[
+ g_m+72\cdot16^m=73\cdot48^m,\qquad
+ 2v_m+7\cdot16^m=9\cdot48^m .
+\]
+Two padded inputs and one additional record per padded
+output suffice for tile accumulation. Including them,
+$6g_m+v_m+8\cdot16^m\le443\cdot48^m$.
+Even a zero tensor term is evaluated. Every index is
+obtained from the indicated loops and saved bases.
+\endgroup
+
+\page{A bound for the entire append-only suffix}
+\begingroup\normalsize
+\head{One rectangle.}
+The short branch uses $SR\le DR\le T(R)$. In the long
+branch $D\le S,E$ and $E\le T(R)$. At most
+$8SE/D^2$ tiles cover both shores. Since
+$48^m\le(4D)^{14/5}$, their cost is at most
+$8\cdot443\cdot64\,S T(R)$. Alternatively the Section
+399 grid allowance at width parameter zero dominates
+the tile count times $443\cdot48^m$ on each shore.
+This is a numerical comparison only. With
+\[
+ F=30(p+1)+2\code{StoredFast.gridRate}(0)
+\]
+both body bounds fit $S T(R)F$ by Section 584.
+Hence the sum fits $2hnH^pT(r)F$ using Section 400
+and summing the two orientations by level.
+
+\head{All other words per partition.}
+An upper bound, keeping even dead arrays, is
+\[
+ \begin{aligned}
+ Z={}&H^2[2e+(4r+4)n]+2hnr+4hnpHr\\
+    &+hp(10nr+18er)+n(24+7p)+6 .
+ \end{aligned}
+\]
+The first two terms are Section 582 and the third pays
+for the two coordinate arrays per split. For both directions
+at one level, per role and column, allow $4n$ constant
+words, $6n$ words for the shared products, and $12e+6e$
+words to gather and scatter. At most four scalar joins
+per internal node, the merged weights and one final
+scaled sum give the remaining terms.
+
+\head{Reset at the prime boundary.}
+Use two words per site, four for zero and one, and
+2,304 normalized digits. Including all partitions, with
+$S_0=(p+2)n$, the suffix fits
+\[
+ 2308+2S_0+p!\left[Z+2hnH^pT(r)F\right].
+\]
+Since $Q\ge n+1,e,nr,er,nT(r)$ and
+$\code{StoredFast.gridRate}(0)\le4\cdot64\cdot10002$,
+$10^7(p+1)QH^{p+2}$ suffices inside the brackets.
+The same reserve works with the actual maximum modular
+rank at this prime, raised to at least one.
+\endgroup
+
+\page{From word loops to bit operations}
+\begingroup\normalsize
+\head{Enumeration time.}
+Count a word operation, access, test or counter update
+as a step for now. Per batch of Section 582, allow the
+length of the scanned rows, $O(\lambda m)$ for sorting,
+and $O(1+am+a^3)$ for the column loop, treating an
+inverse as one operation for the moment. Each active
+column has a hit. There are at most $a$ successful
+updates. At each pair of tree levels $\sum a^3\le4r^2n$.
+All support scans together cost $O(H^2(n+e))$, including
+unsuccessful inspections. Replay and the binary factor
+need $O(hnr^2\lambda)$ steps by binary search. Thus all
+pivots and factors fit $O(Q\lambda^3)$ steps per partition.
+
+\head{The remaining loops.}
+The scans in Section 583 cost $O_p(hr(n+e))$ including
+misses. All other array fills, product loops and reverse
+visits have bounded work per allocated word for fixed $p$.
+The nested traversals need $O_p(H)$ frames, with a
+constant number of bases, bounds, loop indices and return
+tags per frame. Push and pop at every call. This includes
+the square recursion since $R\le H\max(1,n)$ using actual
+ranks. The cursor can grow without a capacity test against
+$r$. Choose address precision from Section 585 using
+$\max(1,n)$ for $r$. Initialize only touched words.
+The heap, keys and bit addresses have $O_p(\lambda)$
+address bits, including the graph prefix.
+
+\head{Bit simulation.}
+Section 401 gives $O_p(\lambda)$ primes below
+$O_p(\lambda^2)$. Direct marking even by nested loops
+takes $O_p(\lambda^4)$ steps once. Use $O_p(\lambda^2)$
+bits per word including wide CRT products. Charge one
+plus the address length per bit transfer. On $W$-bit
+words, ripple addition, schoolbook multiplication and
+restoring division each take at most $O(W^2)$ bit visits,
+including carries and shifts. Even paying $O(W)$ at
+each visit for addressing and loop indices gives
+$O_p(\lambda^6)$ bit time. Powering for inversion uses
+$O(\lambda)$ such operations. Section 578 needs $O_p(n+1)$
+word steps per prime, counting an inversion as one step.
+Including setup, control and all rounds gives
+$O_p(Q\lambda^{p+3})$ steps at $O_p(\lambda^7)$ bit time
+each. Sum one role's pins for the total. At order zero
+return zero and the empty table.
+\endgroup
+
+\page{Checking sizes and guarded operands}
+\begingroup\normalsize
+\head{Sizing.}
+In \code{check\_cut\_bank\_capacity.py}, 96 ripple
+searches use 472 trial digits and 4,080,996 columns.
+They include ten perfect powers. Another 305 searches
+straddle fifth powers. On 1,060 layouts, 48 at order
+zero, test 8,480 spans, the capacity of the full plan and
+rejection one bit short of its sum. The two searches per
+layout take 265,119 trial digits together.
+
+Use the dimensions of Section 573. They give
+$e=8$, frame width eight, $Q=58$ and grid multiplier
+21,341,678. The Section 533 bound gives
+\[
+ \begin{array}{lr}
+ L &1{,}134{,}498{,}872{,}464{,}822{,}392\\
+ \text{slab bits}&448{,}127{,}054{,}623{,}604{,}982{,}705\\
+ \text{packet and reply bits}&260+450 .
+ \end{array}
+\]
+The total takes 69 address bits. Section 573 sized a
+different, small pair program by its actual length.
+In 1,029 layouts even the slab exceeds the largest
+64-bit integer. These tests check integer endpoints only.
+
+\head{Projections.}
+In \code{check\_cut\_bank\_operands.py} use 30 hosts
+of orders zero to nine. Across 300 directed cuts,
+compare 507,744 tokens, including 734 inherited references
+and two rank drops. Of 30,535 probes, 14,685 miss and
+6,318 hit a zero. The access charge of 230,357,108 fits
+3,145,270,303. The reversed arrays cost 103,168 to set up.
+
+On the doubled example of Section 571 use the guarded
+producer at all 30 coordinate tables. The 1,302 probes
+give 627 hits. All 14,511 table tags and 9,498 table
+instructions agree with formula emission. All 2,487,981
+callee instructions and the stage boundaries agree.
+The comparison shares the other generator stages and
+uses the Python join order of Section 558.
+\endgroup
+
+\page{Testing the components on separate data}
+\begingroup\normalsize
+\head{Packing after the last prime.}
+In \code{check\_cut\_bank\_finish.py} run 101 interval
+cases. Include empty sets of sites, equal widths and
+different orders of the same moduli. There are 29,610
+wide updates and 7,058 final signed reads. Of the
+replacements, 6,804 overlap their own old word. Check
+the exterior and the released suffix. The live prefixes
+shrink by 42,727 bits altogether. The meters report
+93,396,734 absolute access units and 118,820,023 columns.
+Separately play a ten-input product on seven primes
+without collecting an adjoint vector. All ten pins
+return $-48$, using 254,710 further access units and
+432,956 columns.
+
+\head{Pivots.}
+In \code{check\_cut\_uniform\_pivot.py} rebuild supports
+from interleaved pairs with repeated arcs. Compare each
+selected count with independent dense elimination and
+multiply the factors entry by entry. Use primes 3, 5
+and 17. The 1,302 directed cases include 213 of rank
+zero. On both orientations of the four by four block
+of ones minus the identity, the rank drops from four
+to three at the first prime. All 31,986 entries agree.
+The batches inspect 144,240 row entries including misses
+and retain 59,604 hits.
+
+\head{Squares.}
+In \code{check\_cut\_uniform\_square.py} contract shapes
+$(D,z,E)$ given by
+\[
+ (1,0,3),\ (1,2,1),\ (2,3,5),\ (4,4,4),\ (5,3,2)
+\]
+at 3 and 17. The final shape requires two recursive
+levels despite its short inner dimension. Mark a weighted
+sum of outputs and compare the two input derivatives
+with explicit sums. All 80 outputs and 156 partials
+agree. The 20 tiles use 332,452 records and 21,188
+internal pointers. Ten tiles have a short inner or
+output block. The check charges every mixture term.
+\endgroup
+
+\page{From an interleaved file to every signed pin}
+\begingroup\normalsize
+\head{Joined test.}
+In \code{check\_cut\_uniform.py} make each prime pass
+use the packed support, factor routine and linked
+heap of Sections 581--584. Use the current heap
+addresses for all mixtures, projection operands and
+reverse reads. Copy input adjoints to span five,
+update span seven as in Section 578 and read every
+signed answer after compaction. Compare the primal
+and each unscaled derivative at every prime, then
+all pins over the integers, with enumeration of
+injections. Here $e$ counts raw entries, $t$ counts
+primes and the peak is in heap words including the
+graph prefix.
+\[
+\begin{array}{rrr|r|r|r|r}
+ n&p&e&\text{total}&t&\text{records}&\text{peak}\\ \hline
+ 0&3&0&0&0&0&2\\
+ 1&3&0&0&7&140&2453\\
+ 4&4&4&0&20&138140&53076\\
+ 5&3&8&-4&18&5150160&1746577\\
+ 5&3&20&102&18&5150700&1747670\\
+ 6&4&10&-48&23&232254&75083\\
+ 8&4&48&-8064&26&1875142&499844
+\end{array}
+\]
+The last host joins vertices distinct modulo four.
+Its maximum modular sibling rank is three at three and
+four at the other primes. Over 112 rounds the runs
+exercise 10,125 direct and 810 moment bodies, with
+1,215 zero-width skips. All 3,491 modular adjoints and
+163 signed pins agree. There are 145,789,391 heap reads
+and 109,237,173 writes.
+
+\head{Status.}
+These runs use 64-bit heap cells, host arithmetic and
+control, a separate sieve, input and output spans,
+and independent observation storage. The counts exclude
+Python allocation overhead. The general bit bound is
+a written argument for the machine of Section 586.
+Lean still needs a verified construction of this trace
+from the file and a proof that the full running time
+obeys the bound. The doubled compiler has its own
+remaining storage and control obligations. No new Lean
+source in these sections has been kernel-checked here.
+\endgroup
+
 \end{document}
