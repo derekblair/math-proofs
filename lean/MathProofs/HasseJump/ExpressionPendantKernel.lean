@@ -33,7 +33,11 @@ theorem Ray.room (q : Ray p n) (long : 4 ≤ n) (stem : ∀ i : Fin 5, q.r i.val
   by_contra! few
   obtain ⟨t,eq,h⟩ := possible
   let c := fun j : Fin k => (⟨j.val,by omega⟩ : Fin 2)
-  have inj : Function.Injective c := fun _ _ e => Fin.ext (congrArg Fin.val e)
+  have inj : Function.Injective c := by
+    intro a b e
+    have h := congrArg Fin.val e
+    simp only [c] at h
+    exact Fin.ext h
   let v := fun i : Fin 5 => q.r i.val
   have inside (i) : v i ∈ t.verts := by rw [eq]; exact stem i
   have read (i j) : t.edge d (v i) (v j) ↔ target d p (v i) (v j) := by
@@ -75,20 +79,20 @@ theorem Ray.shorten (q : Ray p n) (long : 4 ≤ n)
   exact ⟨fun a => a.elim And.left (fun m => rest m),fun m =>
     (Classical.em (x ∈ q.more)).elim Or.inr (fun b => Or.inl ⟨m,b⟩)⟩
 
-inductive Shortens (p : Poset) : Finset (Fin p.code.N) → Finset (Fin p.code.N) → Prop
-  | done (A) : Shortens p A A
-  | step {A B : Finset (Fin p.code.N)} {n : ℕ} (q : Ray p n) (long : 4 ≤ n)
-      (stem : ∀ i : Fin 5, q.r i.val ∈ A) (rest : q.more ⊆ A)
-      (later : Shortens p (A \ q.more) B) : Shortens p A B
+inductive Shortens : Finset (Fin p.code.N) → Finset (Fin p.code.N) → Prop
+  | done (X) : Shortens X X
+  | step {X Y : Finset (Fin p.code.N)} {m : ℕ} (q : Ray p m) (long : 4 ≤ m)
+      (stem : ∀ i : Fin 5, q.r i.val ∈ X) (rest : q.more ⊆ X)
+      (later : Shortens (X \ q.more) Y) : Shortens X Y
 
-theorem Shortens.preserves (steps : Shortens p A B) :
+theorem shortens_preserves (steps : Shortens A B) :
     On p d k A ↔ On p d k B := by
   induction steps with
   | done => rfl
   | step q long stem rest _ ih => exact (q.shorten (d := d) long stem rest).trans ih
 
-theorem kernel_iff (steps : Shortens p univ B) :
+theorem kernel_iff (steps : Shortens univ B) :
     On p d k B ↔ width d p ≤ k :=
-  (steps.preserves (k := k) (d := d)).symm.trans (on_full p d k)
+  (shortens_preserves (k := k) (d := d) steps).symm.trans (on_full p d k)
 
 end HasseJump.Clique.Search.Pendant

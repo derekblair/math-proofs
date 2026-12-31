@@ -18362,8 +18362,8 @@ end LocalSupportAudit
 #print axioms HasseJump.Clique.Search.Pendant.Ray.shorten
 #check HasseJump.Clique.Search.Pendant.Shortens
 #print axioms HasseJump.Clique.Search.Pendant.Shortens
-#check HasseJump.Clique.Search.Pendant.Shortens.preserves
-#print axioms HasseJump.Clique.Search.Pendant.Shortens.preserves
+#check HasseJump.Clique.Search.Pendant.shortens_preserves
+#print axioms HasseJump.Clique.Search.Pendant.shortens_preserves
 #check HasseJump.Clique.Search.Pendant.kernel_iff
 #print axioms HasseJump.Clique.Search.Pendant.kernel_iff
 
@@ -19211,8 +19211,8 @@ open HasseJump.Frontier.Exact.Incidence.Coded.Review in
 #print axioms HasseJump.Frontier.Profile.Mark.cuts
 #check HasseJump.Frontier.Profile.Mark.Copies.refl
 #print axioms HasseJump.Frontier.Profile.Mark.Copies.refl
-#check HasseJump.Frontier.Profile.Mark.Copies.below
-#print axioms HasseJump.Frontier.Profile.Mark.Copies.below
+#check HasseJump.Frontier.Profile.Mark.Copies.toBelow
+#print axioms HasseJump.Frontier.Profile.Mark.Copies.toBelow
 #check HasseJump.Frontier.Profile.Mark.Cut.extend
 #print axioms HasseJump.Frontier.Profile.Mark.Cut.extend
 #check HasseJump.Frontier.Profile.Mark.Cut.bounds

@@ -36,40 +36,44 @@ private theorem pause {x y z : ℕ} {t : List ℕ}
 
 /-- Replace one summand by a smaller word while retaining a smaller
 output word. When the shared index advances alone we pause the output. -/
-theorem replaceLeft {a b c s : List ℕ} (h : Below a c) (g : SumPath c b s) :
-    ∃ t, SumPath a b t ∧ Below t s := by
-  cases h with
-  | nil => cases g; exact ⟨[],.nil,.nil⟩
-  | step e f =>
-    cases g with
-    | step v =>
-      obtain ⟨_,p,r⟩ := replaceLeft f v
-      exact ⟨_,.step p,.step (Nat.add_le_add_right e _) r⟩
-    | left v =>
-      obtain ⟨_,p,r⟩ := replaceLeft f v
-      exact ⟨_,.left p,.step (Nat.add_le_add_right e _) r⟩
-    | right v =>
-      obtain ⟨_,p,r⟩ := replaceLeft (.step e f) v
-      exact ⟨_,.right p,.step (Nat.add_le_add_right e _) r⟩
-  | left e f =>
-    cases b with
-    | nil => cases g
-    | cons y ys =>
-      obtain ⟨_,p,r⟩ := replaceLeft f g
-      exact ⟨_,.left p,.left (Nat.add_le_add_right e _) r⟩
-  | right e f =>
-    cases g with
-    | step v =>
-      obtain ⟨_,p,r⟩ := replaceLeft f v
-      exact ⟨_,.right p,.step (Nat.add_le_add_right e _) r⟩
-    | left v =>
-      obtain ⟨_,p,r⟩ := replaceLeft f v
-      exact ⟨_,p,pause p r e⟩
-    | right v =>
-      obtain ⟨_,p,r⟩ := replaceLeft (.right e f) v
-      exact ⟨_,.right p,.step (Nat.add_le_add_right e _) r⟩
-termination_by a.length + c.length + b.length
+private def replaceAux : (a c b s : List ℕ) → Below a c → SumPath c b s →
+    ∃ t, SumPath a b t ∧ Below t s
+  | [], [], [], [], .nil, .nil => ⟨[],.nil,.nil⟩
+  | [], _ :: _, _, _, h, _ => nomatch h
+  | _ :: _, [], _, _, h, _ => nomatch h
+  | x :: xs, y :: ys, [], _, _, g => nomatch g
+  | x :: xs, y :: ys, y' :: ys', .(y + y') :: s, .step e f, .step v =>
+      let ⟨_,p,r⟩ := replaceAux _ _ _ _ f v
+      ⟨_,.step p,.step (Nat.add_le_add_right e _) r⟩
+  | x :: xs, y :: ys, y' :: ys', .(y + y') :: s, .step e f, .left v =>
+      let ⟨_,p,r⟩ := replaceAux _ _ _ _ f v
+      ⟨_,.left p,.step (Nat.add_le_add_right e _) r⟩
+  | x :: xs, y :: ys, y' :: ys', .(y + y') :: s, .step e f, .right v =>
+      let ⟨_,p,r⟩ := replaceAux _ _ _ _ (.step e f) v
+      ⟨_,.right p,.step (Nat.add_le_add_right e _) r⟩
+  | x :: xs, y :: ys, y' :: ys', .(y + y') :: s, .left e f, .step v =>
+      let ⟨_,p,r⟩ := replaceAux _ _ _ _ f (.step v)
+      ⟨_,.left p,.left (Nat.add_le_add_right e _) r⟩
+  | x :: xs, y :: ys, y' :: ys', .(y + y') :: s, .left e f, .left v =>
+      let ⟨_,p,r⟩ := replaceAux _ _ _ _ f (.left v)
+      ⟨_,.left p,.left (Nat.add_le_add_right e _) r⟩
+  | x :: xs, y :: ys, y' :: ys', .(y + y') :: s, .left e f, .right v =>
+      let ⟨_,p,r⟩ := replaceAux _ _ _ _ f (.right v)
+      ⟨_,.left p,.left (Nat.add_le_add_right e _) r⟩
+  | x :: xs, y :: ys, y' :: ys', .(y + y') :: s, .right e f, .step v =>
+      let ⟨_,p,r⟩ := replaceAux _ _ _ _ f v
+      ⟨_,.right p,.step (Nat.add_le_add_right e _) r⟩
+  | x :: xs, y :: ys, y' :: ys', .(y + y') :: s, .right e f, .left v =>
+      let ⟨_,p,r⟩ := replaceAux _ _ _ _ f v
+      ⟨_,p,pause p r e⟩
+  | x :: xs, y :: ys, y' :: ys', .(y + y') :: s, .right e f, .right v =>
+      let ⟨_,p,r⟩ := replaceAux _ _ _ _ (.right e f) v
+      ⟨_,.right p,.step (Nat.add_le_add_right e _) r⟩
+termination_by a c b _ _ _ => a.length + c.length + b.length
 decreasing_by all_goals simp only [List.length_cons] <;> omega
+
+theorem replaceLeft {a b c s : List ℕ} (h : Below a c) (g : SumPath c b s) :
+    ∃ t, SumPath a b t ∧ Below t s := replaceAux a c b s h g
 
 theorem replaceBoth (h : Below a c) (i : Below b d) (g : SumPath c d s) :
     ∃ t, SumPath a b t ∧ Below t s := by

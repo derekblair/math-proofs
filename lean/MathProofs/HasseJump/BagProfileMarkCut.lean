@@ -35,7 +35,7 @@ theorem Copies.refl {α : Type} (a : List α) : Copies a a := by
   | nil => exact .nil
   | cons _ _ ih => exact .step ih
 
-theorem Copies.below (h : Copies a b) : Below a b := by
+theorem Copies.toBelow (h : Copies a b) : Below a b := by
   induction h with
   | nil => exact .nil
   | step _ ih => exact .step le_rfl ih
