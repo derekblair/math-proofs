@@ -100,7 +100,8 @@ def exhaustive (q : Question) := decide (Atoms.least q.2.val q.1 ≤ q.1)
 
 theorem exhaustive_ok : Correct exhaustive := by
   intro k _ Q
-  rw [exhaustive,decide_eq_true_eq,← Growth.actual_iff,Growth.actual,Atoms.least_eq]
+  show decide (Atoms.least Q.val k ≤ k) = true ↔ TreewidthLE (HasseAdj Q.val.code.rel) k
+  rw [decide_eq_true_eq,← Growth.actual_iff,Growth.actual,Atoms.least_eq]
   omega
 
 theorem exhaustive_joint :

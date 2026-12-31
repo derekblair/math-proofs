@@ -32,26 +32,28 @@ theorem append (h : Below a b) (g : Below c d) : Below (a ++ c) (b ++ d) := by
   | right le _ ih => exact .right le ih
 
 /-- Synchronize the repetitions of the middle word. -/
-theorem trans {a b c : List ℕ} (h : Below a b) (g : Below b c) : Below a c := by
-  cases h with
-  | nil => cases g; exact .nil
-  | step e f =>
-    cases g with
-    | step u v => exact .step (e.trans u) (trans f v)
-    | left u v => exact .left (e.trans u) (trans f v)
-    | right u v => exact .right (e.trans u) (trans (.step e f) v)
-  | left e f =>
-    cases g with
-    | step u v => exact .left (e.trans u) (trans f (.step u v))
-    | left u v => exact .left (e.trans u) (trans f (.left u v))
-    | right u v => exact .left (e.trans u) (trans f (.right u v))
-  | right e f =>
-    cases g with
-    | step u v => exact .right (e.trans u) (trans f v)
-    | left _ v => exact trans f v
-    | right u v => exact .right (e.trans u) (trans (.right e f) v)
-termination_by a.length + b.length + c.length
+private def transAux : (a b c : List ℕ) → Below a b → Below b c → Below a c
+  | [], [], [], .nil, .nil => .nil
+  | [], [], _ :: _, .nil, g => nomatch g
+  | [], _ :: _, _, h, _ => nomatch h
+  | _ :: _, [], _, h, _ => nomatch h
+  | _ :: _, _ :: _, [], _, g => nomatch g
+  | x :: xs, y :: ys, z :: zs, .step e f, .step u v => .step (e.trans u) (transAux _ _ _ f v)
+  | x :: xs, y :: ys, z :: zs, .step e f, .left u v => .left (e.trans u) (transAux _ _ _ f v)
+  | x :: xs, y :: ys, z :: zs, .step e f, .right u v =>
+      .right (e.trans u) (transAux _ _ _ (.step e f) v)
+  | x :: xs, y :: ys, z :: zs, .left e f, .step u v => .left (e.trans u) (transAux _ _ _ f (.step u v))
+  | x :: xs, y :: ys, z :: zs, .left e f, .left u v => .left (e.trans u) (transAux _ _ _ f (.left u v))
+  | x :: xs, y :: ys, z :: zs, .left e f, .right u v => .step (e.trans u) (transAux _ _ _ f v)
+  | x :: xs, y :: ys, z :: zs, .right e f, .step u v => .right (e.trans u) (transAux _ _ _ f v)
+  | x :: xs, y :: ys, z :: zs, .right e f, .left u v => transAux _ _ _ f v
+  | x :: xs, y :: ys, z :: zs, .right e f, .right u v =>
+      .right (e.trans u) (transAux _ _ _ (.right e f) v)
+termination_by a b c _ _ => a.length + b.length + c.length
 decreasing_by all_goals simp only [List.length_cons] <;> omega
+
+theorem trans {a b c : List ℕ} (h : Below a b) (g : Below b c) : Below a c :=
+  transAux a b c h g
 
 theorem shift (h : Below a b) (i : ℕ) :
     Below (a.map (· + i)) (b.map (· + i)) := by

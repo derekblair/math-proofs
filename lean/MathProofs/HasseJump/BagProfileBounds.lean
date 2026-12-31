@@ -111,7 +111,7 @@ theorem length_le (h : Reduced f n) (bound : ∀ i < n, f i ≤ K) :
   have limits (i) (hi : i < n) : f m ≤ f i ∧ f i ≤ f p :=
     ⟨bot i (mem_range.mpr hi),top i (mem_range.mpr hi)⟩
   have gap : f m < f p := by
-    have one := h.adjacent 0 (by omega)
+    have one : f 0 ≠ f 1 := h.adjacent 0 (by omega)
     have a := limits 0 (by omega)
     have b := limits 1 (by omega)
     omega
