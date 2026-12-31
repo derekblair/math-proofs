@@ -4,6 +4,13 @@ Default: only hash each source in memory. --module STEM returns one
 module on stdout. --write requires a new absolute scratch directory.
 No Lean runs here. In particular a successful hash pass does not
 establish that the filtered completions agree with the certificates.
+
+--color emits the cut pages with the list-backed colour-bounded
+certificate of RamseyColor103: per table the signatures as an explicit
+list, one kernel decision equating them with `spokeSignatures 7 g`, one
+deciding `Color103.listCheck` on the list, and the certificate of
+`Settled`. With --page N only cut page N is generated, since computing
+the signatures of all 613,285 tables in Python takes days.
 """
 import argparse
 from collections import Counter
@@ -19,6 +26,7 @@ from cut74 import blocks, combine
 from full94 import digest
 from raw100 import generate as raw
 from positive97 import NS as POS
+from color102 import rows as list_rows, signature_at
 
 NS = POS.removesuffix('.Positive97') + '.PackedCuts.Local.Last.Map100'
 LAYOUTS = {32502: 0, 179356: 1, 177475: 2, 101906: 3, 144119: 4}
@@ -97,8 +105,26 @@ def numbered (i : ℕ) : Good Mid := by
   exact List.mem_map.mpr ⟨i % 172534, List.mem_range.mpr (Nat.mod_lt _ (by decide)), rfl⟩""")
 
 
-def cut(emit, path, guards):
+def color_page(i, g):
+    """The three declarations of table i in the colour-bounded form."""
+    ts = list_rows(g)
+    xs = [signature_at(7, z[0], ts) for z in ts]
+    assert all(x != 0 for x in xs)
+    graph = '[' + ','.join(map(str, g)) + ']'
+    text = '[' + ','.join(map(str, xs)) + ']'
+    return (f'def sig{i} : List ℕ := {text}\n\n'
+            f'theorem sigs{i} : spokeSignatures 7 {graph} = sig{i} := by\n'
+            '  decide +kernel\n\n'
+            f'theorem check{i} : Color103.listCheck 8 sig{i} = true := by\n'
+            '  decide +kernel\n\n'
+            f'def cut{i} : Good Settled :=\n'
+            f'  ⟨{graph}, .inl (Color103.spokeCheck_of_lists sigs{i} check{i})⟩')
+
+
+def cut(emit, path, guards, color=False, page=None):
     assert digest(path) == '7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727'
+    lo, hi = (0, 613285) if page is None else (24*page, 24*page+24)
+    imports = ['RamseyGuard100'] if not color else ['RamseyGuard100', 'RamseyColor103']
     special = {}
     for line in guards.read_text().splitlines():
         i, kind, *tail = line.split()
@@ -117,25 +143,35 @@ def cut(emit, path, guards):
     deps, body = [], []
     with path.open() as f:
         for i, line in enumerate(f):
+            if i < lo:
+                continue
+            if i >= hi:
+                break
             g = '[' + ','.join(line.split()) + ']'
             if i in LAYOUTS:
                 g = f'Positive97.graph{LAYOUTS[i]}'
                 proof = f'Positive97.Guard100.positive (g := {g}) (by decide)'
                 del special[i]
+                body.append(f'def cut{i} : Good Settled :=\n  ⟨{g}, {proof}⟩')
             elif i in special:
                 masks, tests = special.pop(i)
                 proof = (f'.inr (.inl (excluded (g := {g}) {masks} {tests} '
                          '(by decide +kernel) (by decide +kernel) (by decide +kernel)))')
+                body.append(f'def cut{i} : Good Settled :=\n  ⟨{g}, {proof}⟩')
+            elif color:
+                body.append(color_page(i, list(map(int, line.split()))))
             else:
-                proof = '.inl (by decide +kernel)'
-            body.append(f'def cut{i} : Good Settled :=\n  ⟨{g}, {proof}⟩')
+                body.append(f'def cut{i} : Good Settled :=\n  ⟨{g}, .inl (by decide +kernel)⟩')
             if len(body) == 24 or i == 613284:
-                dep = f'RamseyOut100P{len(deps)}'
-                emit(dep, module(['RamseyGuard100'], '\n\n'.join(body)))
+                dep = f'RamseyOut100P{len(deps) + (page or 0)}'
+                emit(dep, module(imports, '\n\n'.join(body)))
                 deps.append(dep)
                 body.clear()
-    assert i == 613284 and not special and not body
-    return fold(emit, 'RamseyOut100', deps, '')
+    if page is None:
+        assert i == 613284 and not special and not body
+        return fold(emit, 'RamseyOut100', deps, '')
+    assert i == hi and not special_in(special, lo, hi) and not body
+    return deps
 
 
 def bands(values):
@@ -278,9 +314,16 @@ def split(window, keys, steps):
 """ + '\n'.join('  · exact '+step for step in steps)
 
 
-def generate(emit, data, prior):
+def special_in(special, lo, hi):
+    return sorted(i for i in special if lo <= i < hi)
+
+
+def generate(emit, data, prior, color=False, page=None):
     assert digest(data/'19.codes') == '9c202aed5166f185c8563974a1bb64085b1002e365625b0b3edd629d020de401'
     assert digest(data/'25.codes') == '69bd6a23ca6086604623dd45b812db847e1c2c07fdadbcb94d32f7fb450677e0'
+    if page is not None:
+        assert color and 0 <= page < (613285+23)//24
+        return cut(emit, prior/'67.g', Path(__file__).with_name('guards100.txt'), True, page)
     raw(emit)
     mid = middle_tables(emit, prior/'1940.cores')
     roots = stage(emit, 19, data/'19.codes', [mid, 'RamseySeed100Bridge'])
@@ -290,7 +333,7 @@ def generate(emit, data, prior):
 
 theorem covered19_40 {{V : Type}} [Fintype V] : Known V 6 19 40 family19_40 :=
   Seed100.of_images images"""))
-    out = cut(emit, prior/'67.g', Path(__file__).with_name('guards100.txt'))
+    out = cut(emit, prior/'67.g', Path(__file__).with_name('guards100.txt'), color)
     deps = ['RamseyMiddle100', out, 'RamseyRaw100', 'RamseyPackTwenty',
             'RamseyPackNineteen', 'RamseyPackFirst', 'RamseyBudgetCatalogue']
     roots = stage(emit, 25, data/'25.codes', deps)
@@ -318,6 +361,9 @@ def main():
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument('--module', help='print one module by stem')
     outputs.add_argument('--write', type=Path, help='new absolute output directory outside checkout')
+    parser.add_argument('--color', action='store_true',
+                        help='cut pages use the list-backed colour-bounded certificate (RamseyColor103)')
+    parser.add_argument('--page', type=int, help='with --color, generate cut page N only')
     args = parser.parse_args()
     if args.write:
         if not args.write.is_absolute() or args.write.resolve().is_relative_to(FAMILY.parents[2]):
@@ -347,7 +393,7 @@ def main():
         if name == args.module:
             sys.stdout.write(code)
 
-    generate(emit, args.data, args.prior)
+    generate(emit, args.data, args.prior, args.color, args.page)
     assert args.module is None or args.module in seen
     print('modules', len(seen), 'bytes', size, 'sha256(stem+LF+source)', checksum.hexdigest(),
           file=sys.stderr)
