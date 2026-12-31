@@ -2,6 +2,8 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
+**PARTIAL · [Tranche 112](../../VERIFY-182.md#tranche-112-on-nibbles).** The [599-page paper](paper.pdf) reaches Section 596; the Status of Section 595 and the Scope of Section 596 state the resumed serial build. On nibbles the first 733 modules of the serial order and five of the twelve tranche 110 additions have clean build logs with the required flags; the other 1407 family sources, seven additions, the umbrella and the audit are unbuilt, and nothing built here has an axiom report or kernel replay. The [last kernel replay](../../VERIFY-182.md#tranche-105-on-bakkie) covered tranche 105. Unrestricted bit time remains open.
+
 **PARTIAL · [Tranche 111](../../VERIFY-182.md#tranche-111-on-nibbles).** The [599-page paper](paper.pdf) reaches Section 596; the Status of Section 595 and the Scope of Section 596 state the resumed serial build. On nibbles the first 430 modules of the serial order and five of the twelve tranche 110 additions have clean build logs with the required flags; the other 1,710 family sources, seven additions, the umbrella and the audit are unbuilt, and nothing built here has an axiom report or kernel replay. The [last kernel replay](../../VERIFY-182.md#tranche-105-on-bakkie) covered tranche 105. Unrestricted bit time remains open.
 
 **PARTIAL · [Tranche 110](../../VERIFY-182.md#tranche-110-on-nibbles).** The [599-page paper](paper.pdf) reaches Section 596. [Two new checks and 15 reruns](../../VERIFY-182.md#tranche-110-checks) passed. A fresh serial build on nibbles compiled the first 309 modules of the serial order and five of the twelve additions cleanly with the required flags, after repairs. Three repaired additions and the four on the doubled route have no passing build yet, the other 1,824 family sources are unbuilt, and nothing built here has an axiom report or kernel replay. The [last kernel replay](../../VERIFY-182.md#tranche-105-on-bakkie) covered tranche 105. Unrestricted bit time remains open.
@@ -489,8 +491,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 596) | `@@HASH_TEX@@` |
-| [paper.pdf](paper.pdf) (Section 596) | `@@HASH_PDF@@` |
+| [paper.tex](paper.tex) (Section 596) | `0aa34f4f468a1f071d1406aad52013ee3ebeaf097824e1f387dce6049bbcba04` |
+| [paper.pdf](paper.pdf) (Section 596) | `783f92f93d520b66d29995a396976906d85e85779ae64192e82330c1b0cbd3aa` |
 
 ## Citation
 
