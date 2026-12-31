@@ -34,7 +34,7 @@ theorem excluded {g : Graph} (banned : Graph) (tests : List (ℕ × ℕ))
 
 /-- A table can also be rejected directly by the pair test on the
 maximal rows. This saves computing all independent subsets. -/
-def Settled (g : Graph) : Prop :=
+abbrev Settled (g : Graph) : Prop :=
   spokeCheck 7 8 g = true ∨ Free99.Excluded g ∨ Covered g
 
 theorem positive {g : Graph} (mem : g ∈ catalogue.map Prod.fst) : Settled g := by

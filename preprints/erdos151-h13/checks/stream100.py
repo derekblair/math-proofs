@@ -292,7 +292,7 @@ theorem covered19_40 {{V : Type}} [Fintype V] : Known V 6 19 40 family19_40 :=
   Seed100.of_images images"""))
     out = cut(emit, prior/'67.g', Path(__file__).with_name('guards100.txt'))
     deps = ['RamseyMiddle100', out, 'RamseyRaw100', 'RamseyPackTwenty',
-            'RamseyPackNineteen', 'RamseyBudgetCatalogue']
+            'RamseyPackNineteen', 'RamseyPackFirst', 'RamseyBudgetCatalogue']
     roots = stage(emit, 25, data/'25.codes', deps)
     steps = []
     for q, c in OUTER:

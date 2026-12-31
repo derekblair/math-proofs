@@ -54,6 +54,7 @@ theorem finish (ok : Interval P k n a e d c g 0 0) : Goal P k n a e d c g := by
   intro xs i h
   apply ok xs i (Nat.zero_le _) (.inl rfl)
   unfold keep
+  unfold Rank99.rank at h
   exact decide_eq_true h
 
 /-- Join bounded groups of input tables without iterating over the
