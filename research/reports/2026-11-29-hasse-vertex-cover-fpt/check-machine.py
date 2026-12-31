@@ -639,7 +639,7 @@ def plan():
         code = source(path)
         graph[name] = imports(code)
         inventory[name] = list(declarations(code))
-        local.update(public_requests(code, inventory[name]))
+        local.update(n for n in local_requests(path).values() if not n.startswith("_private."))
     audit = source(AUDIT)
     checks = [source(driver) for driver in (CHECKS, HALT)]
     seen = dependency_closure(graph, imports(audit))
@@ -675,36 +675,44 @@ def axiom_rows(output):
         output)
 
 
-def public_requests(code, entries):
-    """Resolve local public requests to the same names as the combined audit."""
-    for req in re.findall(r"^\s*#print axioms (\S+)", code, re.M):
-        matches = [n for n, _ in entries if n == req or n.endswith("."+req)]
-        if len(matches) == 1:
-            yield matches[0]
-        elif matches or not re.search(r"^private (?:theorem|lemma) "+re.escape(req)+r"\s", code, re.M):
-            raise ValueError(f"unresolved or ambiguous local request {req}")
+def local_requests(path):
+    """Map each local request to one source declaration, including private proofs."""
+    code = source(path)
+    requests = re.findall(r"^\s*#print axioms (\S+)", code, re.M)
+    if not requests:
+        return {}
+    names = source_owners([path])
+    prefix = f"_private.{path.stem}.0."
+    resolved = {}
+    for req in requests:
+        matches = [name for name in names if name.removeprefix(prefix) == req
+                   or name.removeprefix(prefix).endswith("." + req)]
+        if len(matches) != 1:
+            raise ValueError(f"{path.stem}: unresolved or ambiguous local request {req}")
+        if matches[0] in resolved.values():
+            raise ValueError(f"{path.stem}: duplicate requests for {matches[0]}")
+        resolved[req] = matches[0]
+    return resolved
 
 
 def check_module_log(path, output):
-    """Match exactly the local requests, including short names of private proofs."""
-    module = path.stem
-    requests = re.findall(r"^\s*#print axioms (\S+)", source(path), re.M)
+    """Return canonical names, allowing the request and Lean's qualified spellings."""
+    requests = local_requests(path)
     rows = axiom_rows(output)
-    if len(requests) != len(set(requests)):
-        raise ValueError(f"{module}: duplicate requests")
-    # A short request inside a namespace can be printed fully qualified.
-    # Require an unambiguous match, and still check the exact full names
-    # and dependencies with the same parser as the combined driver.
-    full = []
-    for req in requests:
-        matches = [name for name, _ in rows if name == req or name.endswith("." + req)]
+    full, canonical = [], []
+    for req, name in requests.items():
+        matches = [(n, deps) for n, deps in rows if n == req or n.endswith("." + req)]
         if len(matches) != 1:
-            raise ValueError(f"{module}: expected one report for {req}, got {matches}")
-        full.append(matches[0])
+            raise ValueError(f"{path.stem}: expected one report for {req}, got {matches}")
+        printed, deps = matches[0]
+        if printed not in (req, name, name.removeprefix(f"_private.{path.stem}.0.")):
+            raise ValueError(f"{path.stem}: wrong local owner for {name}")
+        full.append(printed)
+        canonical.append((name, deps))
     if len(full) != len(set(full)):
-        raise ValueError(f"{module}: multiple requests matched the same report")
+        raise ValueError(f"{path.stem}: multiple requests matched the same report")
     check_named_axioms(output, full)
-    return rows
+    return canonical
 
 
 def check_scoped_logs(work, modules):

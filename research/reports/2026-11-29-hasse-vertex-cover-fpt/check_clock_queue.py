@@ -123,13 +123,14 @@ class Continuity:
     def local(self, path, output):
         rows = DRIVER["check_module_log"](path, output)
         if rows:
-            code = DRIVER["source"](path)
-            entries = list(DRIVER["declarations"](code))
-            for name in DRIVER["public_requests"](code, entries):
-                matches = [deps for n, deps in rows if n == name or name.endswith("."+n)]
-                if len(matches) != 1:
-                    raise ValueError(f"wrong local owner for {name}")
-                self.dependencies[name] = {a.strip() for a in matches[0].split(",") if a.strip()}
+            # Seed the same comparison used between successive audits.
+            # Private proofs have Owned rows but no public driver requests.
+            names = DRIVER["source_owners"]([path])
+            for name, raw in rows:
+                deps = frozenset(a.strip() for a in raw.split(",") if a.strip())
+                self.owned[name] = (*names[name], deps)
+                if not name.startswith("_private."):
+                    self.dependencies[name] = deps
         return len(rows)
 
     def check(self, audit, output):

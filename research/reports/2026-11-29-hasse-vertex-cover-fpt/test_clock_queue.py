@@ -122,8 +122,35 @@ class QueueTests(TestCase):
         history = queue.Continuity()
         self.assertEqual(history.local(path, log), 2)
         self.assertEqual(history.dependencies, {"N.v": {"propext"}})
-        with self.assertRaisesRegex(ValueError, "wrong local owner"):
-            history.local(path, log.replace("N.v", "Other.v"))
+        self.assertEqual(history.owned["_private.A.0.N.t"], ("A", True, set()))
+        for wrong in (log.replace("N.v", "Other.v"), log.replace("_private.A", "_private.B"),
+                      log.replace("_private.A.0.N", "Other")):
+            with self.assertRaisesRegex(ValueError, "wrong local owner"):
+                history.local(path, wrong)
+        for short in ("t", "N.t"):
+            self.assertEqual(history.local(path, log.replace("_private.A.0.N.t", short)), 2)
+
+    def test_private_dependency_drift(self):
+        path = self.work.parent / "A.lean"
+        path.write_text("theorem x : True := trivial\nprivate theorem t : True := trivial\n"
+                        "#print axioms t\n")
+        history = queue.Continuity()
+        history.local(path, "'t' does not depend on any axioms\n")
+        log = ("Owned A true [propext] x\nOwned A true [] _private.A.0.t\n"
+               "1 modules, 2 stored entries, 2 declarations, 2 theorem entries\n"
+               "Replay scope 2 eligible, 0 recursive companions\nAxiom union [propext]\n"
+               "'x' depends on axioms: [propext]\nearly\n")
+        with redirect_stdout(StringIO()):
+            with self.assertRaisesRegex(ValueError, "changed source declaration dependencies"):
+                history.check(self.stages[0][1], log.replace("[]", "[propext]"))
+            history.check(self.stages[0][1], log)
+
+    def test_ambiguous_or_repeated_requests(self):
+        path = self.work.parent / "A.lean"
+        for extra in ("def Q.t := 2", "#print axioms N.t", "#print axioms t", "#print axioms z"):
+            path.write_text(f"def N.t := 1\n#print axioms t\n{extra}\n")
+            with self.assertRaises(ValueError):
+                queue.DRIVER["local_requests"](path)
 
     def test_companion_drift(self):
         def extra(*args):

@@ -581,11 +581,11 @@ class ReceiptTests(TestCase):
             root = Path(tmp)
             count = 0
             for name in modules:
-                src = driver["source"](driver["REPORT"] / f"{name}.lean")
+                requests = driver["local_requests"](driver["REPORT"] / f"{name}.lean")
                 rows = []
-                for proof in re.findall(r"^#print axioms (\S+)", src, re.M):
+                for proof, full in requests.items():
                     # Exercise both report forms. The ratio is synthetic.
-                    full = proof if "." in proof else "Example." + proof
+                    full = proof if count % 2 else full
                     answer = ("does not depend on any axioms" if count < 2
                               else "depends on axioms: [propext, Quot.sound]")
                     rows.append(f"'{full}' {answer}\n")
@@ -602,7 +602,7 @@ class ReceiptTests(TestCase):
             data = first.read_text()
             for invalid in (data.split("\n", 1)[1], data + data,
                             data.replace("propext", "sorryAx"),
-                            data.replace("Example.", "Unrelated"),
+                            re.sub(r"^'", "'Unrelated.", data, count=1),
                             data + "'Unexpected' does not depend on any axioms\n"):
                 first.write_text(invalid)
                 with self.assertRaises(ValueError):
