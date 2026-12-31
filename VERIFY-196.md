@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 91 · PARTIAL · Lean UNVERIFIED.** The [written argument](#tranche-91) reaches the sharper simultaneous bound for graphs with polynomially bounded induced cycle lengths after reductions. It also exhibits limits on both enumeration methods. The [checks](#tranche-91-checks) cover 1,333 sources statically, eight paired replays, 21 regressions and two byte-identical builds of the [202-page paper](preprints/hasse-jump-treewidth/paper.pdf). The [last full Lean audit](#tranche-87-checks) remains tranche 87.
+**Tranche 92 · PARTIAL · Lean UNVERIFIED.** The [written result](#tranche-92) obtains the sharper simultaneous bound under a cycle basis load condition with bounded exceptions, including examples with arbitrarily long induced cycles. The unrestricted sharper bound remains open. The [checks](#tranche-92-checks) cover 1,340 sources statically, eight paired replays, 29 regressions and two byte-identical builds of the [209-page paper](preprints/hasse-jump-treewidth/paper.pdf#page=201). The [last complete Lean audit](#tranche-87-checks) remains tranche 87.
+
+**Historical checkpoint, tranche 91 · PARTIAL · Lean UNVERIFIED.** The [written argument](#tranche-91) reaches the sharper simultaneous bound for graphs with polynomially bounded induced cycle lengths after reductions. It also exhibits limits on both enumeration methods. The [checks](#tranche-91-checks) cover 1,333 sources statically, eight paired replays, 21 regressions and two byte-identical builds of the [202-page paper](preprints/hasse-jump-treewidth/paper.pdf). The [last full Lean audit](#tranche-87-checks) remains tranche 87.
 
 **Historical checkpoint, tranche 90 · PARTIAL · Lean UNVERIFIED.** The [written results](#tranche-90) give an explicit graph width algorithm, direct recovery of both optima from one successful trial and a separate width optimality check. The [checks](#tranche-90-checks) cover 1,304 source files, five new finite replays, 16 regressions and two identical builds of the [195-page paper](preprints/hasse-jump-treewidth/paper.pdf). The last full Lean audit remains [tranche 87](#tranche-87-checks).
 
@@ -4746,3 +4748,76 @@ All 21 earlier regression scripts passed. Their `jump_*_replay.py` stems were `s
 | `release-a/paper.log` | `303a93ab7dc02a91e099906d170d993ebb654f24c35de0785b611f4323d062c0` |
 | `release-b/paper.log` | `303a93ab7dc02a91e099906d170d993ebb654f24c35de0785b611f4323d062c0` |
 | `release-a/fonts.log` | `7c2dd58032ba1b643add81cb1eb506af73c1b500682348243079e4303453baea` |
+
+## Tranche 92
+
+**PARTIAL.** [Theorem 15.1](preprints/hasse-jump-treewidth/paper.pdf#page=201) gives exact width decision at budget $k$. With $w$ the treewidth of the cover graph it recovers a minimum-width tape of $2n+1$ records and a minimum-jump extension in
+
+$$
+2^{O((w+1)\log(w+D_e+2))}(n+1)^{O(e+1)}.
+$$
+
+Here $D_e$ minimizes, over binary cycle bases with $e$ cycles exempted, the maximum over vertices of the number of distinct edges covered by the remaining cycles through that vertex. The algorithm needs neither a basis nor these parameters. For bounded $e$ and $D_e$ polynomial in $w+2$ this gives the sharper simultaneous bound. Examples include elongated toroidal grids. See the [paper overview](preprints/hasse-jump-treewidth/README.md#tranche-92).
+
+**Written argument.** Count each small minimal separator $S$ with weight $f(S)(f(S)-1)$ for its $f(S)$ full components. A guide table counts ordered triples before enumeration. This permits comparing insertion orders, unranking triples and testing completeness of a distinct list of genuine cuts. For a balanced order keep the chosen cycles meeting the separator or the exterior of the prefix. Crossing parities put the contacts on each full side in at most $e+1$ components of the retained edges on that side. Multiple terminals then bound the output size. The rank lost locally can replace the global exception count. Lemma 15.5 separately constructs a family of controlled load in polynomial time.
+
+**Open.** The final prefix alone can have $2^{\Omega(k^2)}$ small minimal separators even when clique-plus-one splits are unavailable. This obstructs explicit enumeration, leaving other width algorithms possible. Neither the unrestricted sharper bound nor a full Lean proof of the simultaneous algorithm is claimed.
+
+**Drafts.** The [seven new modules](lean/docs/hasse-jump.md#tranche-92) connect short-path probes, packings, prefix coverage and binary tests to exact recovery. `rank_joint` assumes the required tests, and `census_joint` assumes valid lists with totals matching the wide reference search. `fallback_joint` allows $n$ centres per side and exhaustive review. The fast count and unranking, the derivation of the trace identities from graphs, the balanced order, the basis algorithm and the end-to-end time analysis remain written arguments.
+
+### Tranche 92 checks
+
+**Lean UNVERIFIED.** Nibbles reported a hard cgroup limit of 12,884,901,888 bytes (12 GiB), 32,386,544 KiB physical and 23,251,496 KiB available. The required `-M24576` exceeds the cgroup limit and half physical memory. Available memory also fell short of the 28 GiB reserve requirement. No Lean or Lake invocation ran, and no lower cap was used. There is no fresh build, elaboration or axiom output. Tranches 88–92 remain outside the [last full audit](#tranche-87-checks). A fresh build and a review of the resulting axiom reports against `propext`, `Classical.choice` and `Quot.sound` remain due.
+
+**Branch.** Started clean at fetched PR head `f8a1338e2b7fc9496ed92ca74acce9a2983990fc`. Pushed `99fe929aa1` (guide count), `b7107f7238` (terminal search), `66c6ef02fa` (prefix coverage and exceptions), `4b61c08ecd` (joint recovery and audit), `a7cfeabb731dc60afac1903a3834ecc8f2aef603` (source and paper) and `cb0fdc5d3d` (documentation) to `research/hasse-jump-treewidth` before this record. [PR #196](https://github.com/derekblair/math-proofs/pull/196) remained an open draft. The initial, source and later documentation snapshots each showed two queued builds. No CI pass is claimed.
+
+**Static checks.** The [audit preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) and [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) each gave identical results twice. All 43 shared sources matched companion #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The 1,340 distinct sources including roots had balanced delimiters, acyclic imports and no forbidden markers. The new files also passed a direct scan for `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` and `axiom`. All seven imports occur once in dependency order. The [audit source](lean/HasseJumpAudit.lean) pairs 72 new `#check` and `#print axioms` requests including 39 theorems, plus two examples and one IO block. These are counts of source requests only.
+
+| Audit source | Library imports | Axiom requests | Examples | IO blocks |
+|---|---:|---:|---:|---:|
+| HasseJumpAudit | 1,278 | 8,044 | 401 | 118 |
+| HasseJumpSolutionAudit | 312 | 1,010 | 53 | 14 |
+| JumpStarAudit | 276 | 442 | 36 | 10 |
+
+**Finite checks.** The [eight new replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-92-replays) each passed twice with assertions enabled and identical output. Counting and unranking matched 34,522 triples across 11,982 queries. The adaptive tests covered 1,100 labelled graphs through five vertices and 5,232 shuffled orders through six. On the orders both optima and the tie tag agreed, with 73,715 prefix and budget pairs, 7,221 rejected budgets and 67,062 tape records. In 19,515 small terminal trials the count detected every incomplete filtered list and certified 919 despite the packing hypothesis failing. Two centres per side at radius zero recovered all 104 two-vertex cuts on the 16-cycle.
+
+The packing replay made 4,788 comparisons. The cycle replay checked 209,772 prescribed quadruples. Of 67,386 exceptional side cases, 1,842 attained the component bound. The rank replay compared 87,946 factorizations and 97,230 unit traces, saving coordinates in 43,767 cases. The exchange replay checked 6,984 weighted minima. Its final incidence peak exceeded optimum in 258 small cases, consistent with the approximation guarantee. All 29 previous regression scripts passed, comprising the 21 listed under [tranche 91 checks](#tranche-91-checks) and its [eight new replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-91-replays).
+
+**Paper.** Two fresh cached offline Tectonic 0.17.0 builds produced byte-identical [209-page PDFs](preprints/hasse-jump-treewidth/paper.pdf) and identical TeX logs, extracted text and font reports. All 25 fonts were embedded. The final logs had no warnings, unresolved references, missing characters or box diagnostics. Pages 1–2 and 201–209 were inspected visually. An earlier preview lacked a cached symbol font, so the final text spells out the Cartesian product. No installation was needed.
+
+| Paper file | SHA-256 |
+|---|---|
+| [paper.tex](preprints/hasse-jump-treewidth/paper.tex) | `addc529627956eb9b0645fefbcdcc30c375a020b576e2464bd18120d7080d45c` |
+| [paper.pdf](preprints/hasse-jump-treewidth/paper.pdf) | `4ff1dd0c2a8997b20e3446c776f354c2294092206a05e362a6b57b8bf7855aa2` |
+
+**Evidence on nibbles.** `/home/derekblair/projects/math/math-formalize92-196.pVP0a519` holds the logs. All 19 manifest entries match the source checkpoint, covering nine Lean files, eight replay scripts and both paper files. For identical paired runs one digest suffices.
+
+| File | SHA-256 |
+|---|---|
+| `memory.log` | `a6181d1a31878175912c905beee6451de2d650de807ec2cf178e7c0795c67829` |
+| `initial.json` | `6bb4ffd4f1ddab2fd8101d31ffad177470f373ab17b95d1c18259d780b3d0107` |
+| `first-head.json` | `55da3c99afa17e74b9f385e6da5b620a4526c444cb7b7298c1e6a47a649ccee2` |
+| `drafts-head.json` | `8af523caf58ebdeb0262148e19033048250ed84585ad95397bba9bb71729780f` |
+| `source-head.json` | `b2d639eda3f3ebe027f118ce9b76bc6ab5a89a34b12dfdf18b03f17c7f2da836` |
+| `docs-head.json` | `032d50c307507e569fa42cc7a2df8b48fff340913044509041fc7c79375fdc04` |
+| `docs-late.json` | `acc7744624d8752e63ab3c95e6e8ea8b94905bfe37ef36d8b9cd7e940fe24607` |
+| `preflight-1.log` | `c110e7e5822fa5627454cc795861f0fa66e53b385be3b2f356b1380d2332ff0d` |
+| `plan-1.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `sources.sha256` | `02fe519d1d4f544edb66f82660f73d5bdc3fe703c309a893ade20fc92dbc302e` |
+| `public.txt` | `4e46275e8416d943f1bb19e9b4ebeb070029d4a68aa1667f0ecde53be0159707` |
+| `check-final.log` | `8f39ce35b3b2db07f91c4f4251888cedb5719318404bdcc9696fb13434cdc6b7` |
+| `regressions.log` | `75e9089284ab8310737cd686935118b0091b44d127073b302ae40017cf9a5842` |
+| `census-1.log` | `e1e9dbcf2d6c8bb494966abb774c64208b727a44c9645ae25c858dcc3f23a6b3` |
+| `adaptive-1.log` | `964259ead4b7e32b49cdf6b6ba491582b4c79ecab0b0ac220fa7cc610b880b2d` |
+| `terminals-1.log` | `3c3cb945ce930c570cf96f5b8ef16b52fdb34d92a5d2c6ba9ef3806ac6df1028` |
+| `packing-1.log` | `2bcdc113738f41750eff8161760e24daf918cb6714c38c02588e9b9b98db8406` |
+| `basis-1.log` | `ea78b70551cf3ba0499d83bbd73bd0b93591d745ce5138b7a3ed407ccd8c6b00` |
+| `exceptions-1.log` | `1aa35e88ecdcfce91f5a6e184fa3cdfa1a1c9ecc119e95d31020c2c83bbcda06` |
+| `trace-1.log` | `97a9c8d0e4a6e69a218f9edace441d0fc9478710c09d7232b6c5d26030de65f9` |
+| `exchange-1.log` | `aa66c4ff8bdaf3caa8096389d99231bddd28752a3af6de9b4f4172cb0ff7694c` |
+| `release-a/build.log` | `f727e5fbb639c4a232070f3be1d0e63ef1437a162d6fb844ef4ccc81cba8152c` |
+| `release-b/build.log` | `f9cb6dd9ae76479cf081eeef470122705c24fbc49cae35ce60ad737151b2c0a5` |
+| `release-a/paper.log` | `4d35c407f644e160c2beabe07de8ea2827b5bbb7b71c781f5af766688103c7dd` |
+| `release-b/paper.log` | `4d35c407f644e160c2beabe07de8ea2827b5bbb7b71c781f5af766688103c7dd` |
+| `release-a/fonts.log` | `5a082cb5f657a47adb7bbcd0787a5a65f6a62dd0bb3609e065c900dcd8870944` |
+| `release-a/paper.txt` | `79423cf8da9fb81aad54c89e53246a3e0b9a982c16f52990b6fab0ed4606d11e` |
