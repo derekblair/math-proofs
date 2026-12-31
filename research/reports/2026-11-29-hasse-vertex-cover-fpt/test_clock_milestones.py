@@ -9,7 +9,7 @@ from unittest import TestCase, main
 from unittest.mock import patch
 
 import check_clock_queue as queue
-from check_clock_lean import DRIVER, count_stages
+from check_clock_lean import DRIVER, count_stages, prefix_stages
 
 
 class MilestoneTests(TestCase):
@@ -17,6 +17,8 @@ class MilestoneTests(TestCase):
     def setUpClass(cls):
         with redirect_stderr(StringIO()):
             cls.stages = queue.audit_stages(True)
+        with redirect_stdout(StringIO()):
+            cls.plan = DRIVER["plan"]()
         cls.early = cls.stages[0][1]
         cls.full = cls.stages[-1][1]
 
@@ -48,9 +50,36 @@ class MilestoneTests(TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected certificate queue"):
             list(count_stages(self.full, self.early, [1]))
 
+    def test_early_prefixes(self):
+        for counts in ([0], [830], [265,265], [618,265], [True], [831]):
+            with self.assertRaisesRegex(ValueError, "increase strictly"):
+                list(prefix_stages(self.early, counts))
+        with redirect_stderr(StringIO()):
+            stages = queue.audit_stages(False, [265, 618, 724])
+        self.assertEqual([name for name, _ in stages],
+                         ["PrefixAudit265", "PrefixAudit618", "PrefixAudit724",
+                          "IndependentAudit", "CompleteAudit"])
+        _, graph, _ = self.plan
+        previous = set()
+        for (_, audit), n, requests in zip(stages[:3], (265,618,724), (2682,4002,4306), strict=True):
+            self.assertEqual(audit.files, self.early.files[:n])
+            roots = re.findall(r"^import (\w+)$", audit.source, re.M)
+            self.assertEqual(DRIVER["dependency_closure"](graph, roots), {p.stem for p in audit.files})
+            self.assertEqual(len(audit.names), requests)
+            self.assertLess(previous, set(audit.names))
+            self.assertEqual(re.findall(r"^#print axioms (\S+)", audit.source, re.M), audit.names)
+            self.assertNotIn("example :", audit.source)
+            self.assertIn(f"theorems ≥ {audit.minimum}", audit.source)
+            previous = set(audit.names)
+        with patch.dict(DRIVER, imports=lambda _: ["Future"]):
+            with self.assertRaisesRegex(ValueError, "invalid prefix"):
+                list(prefix_stages(self.early, [265]))
+
     def test_full_restart(self):
         # Text placeholders exercise every receipt, never the actual compiler.
-        names = dict(self.stages)
+        stages = [(f"PrefixAudit{len(a.files)}", a) for a in prefix_stages(self.early, [265,618,724])]
+        stages += self.stages
+        names = dict(stages)
         calls = []
         owners = DRIVER["source_owners"](self.full.files)
         sources = {str(p.relative_to(queue.LEAN.parent)): queue.digest(p) for p in self.full.files}
@@ -86,15 +115,15 @@ class MilestoneTests(TestCase):
         with TemporaryDirectory() as tmp, patch.object(queue, "run", produce), redirect_stdout(StringIO()):
             work = Path(tmp) / "fixture"
             with self.assertRaises(InterruptedError):
-                queue.queue(work, self.stages, state, {}, None)
+                queue.queue(work, stages, state, {}, None)
             self.assertTrue((work / "done/CountAuditpositive/receipt.json").is_file())
             self.assertFalse((work / "done/HasseEdgeExact").exists())
             before = len(calls)
-            chain = queue.queue(work, self.stages, state, {}, None, resume=True)
+            chain = queue.queue(work, stages, state, {}, None, resume=True)
             self.assertEqual(calls[before:], ["HasseEdgeExact", "CompleteAudit"])
-            self.assertEqual(len(calls), len(self.full.files)+len(self.stages)+1)
+            self.assertEqual(len(calls), len(self.full.files)+len(stages)+1)
             calls.clear()
-            self.assertEqual(queue.queue(work, self.stages, state, {}, None, resume=True), chain)
+            self.assertEqual(queue.queue(work, stages, state, {}, None, resume=True), chain)
             self.assertFalse(calls)
 
 

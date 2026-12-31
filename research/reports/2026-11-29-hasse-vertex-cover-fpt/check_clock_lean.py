@@ -3,7 +3,9 @@
 Use the same module names with --order, --driver and --check LOG. Build
 the listed imports from source and compile the driver separately. The
 independent stage is a prefix of the complete order, so one build can
-check both stages without compiling any report module twice. LOG
+check both stages without compiling any report module twice. --prefix N
+checks just the first N modules before the independent stage, with all
+their public requests. It does not include later typed examples. LOG
 must contain the driver's Lean output alone. --groups N includes the
 first N groups in build order. --stage positive also checks the sum
 before the final clock module. This script never runs Lean.
@@ -136,6 +138,27 @@ def render(roots, files, names, minimum, stage, extra="", subtotal=""):
     return Scope(files, names, minimum, source+f'#eval IO.println "{marker}"\n', marker, subtotal)
 
 
+def prefix_stages(early, counts):
+    """Recover the exact roots of each requested initial segment, including isolated files."""
+    previous = 0
+    for n in counts:
+        if type(n) is not int or not previous < n < len(early.files):
+            raise ValueError("prefix sizes must increase strictly before the independent audit")
+        files = early.files[:n]
+        owners, imported = set(), set()
+        for path in files:
+            deps = DRIVER["imports"](DRIVER["source"](path))
+            if path.stem in owners or not owners.issuperset(deps):
+                raise ValueError(f"invalid prefix at {path.stem}")
+            owners.add(path.stem)
+            imported.update(deps)
+        names, minimum = targets(early.files, early.names, owners)
+        if not minimum:
+            raise ValueError("prefix has no public proofs")
+        yield render(sorted(owners-imported), files, names, minimum, None)
+        previous = n
+
+
 def count_stages(early, complete, counts):
     """Check each selected group at its exact type, even before the final join.
 
@@ -197,6 +220,7 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     stage = parser.add_mutually_exclusive_group()
     stage.add_argument("--stage", choices=("independent", "positive", "complete"))
+    stage.add_argument("--prefix", type=int, metavar="N", help="audit a build prefix before long counts")
     stage.add_argument("--groups", type=int, metavar="N", help="include the first N certificate groups")
     parser.add_argument("roots", nargs="*", metavar="MODULE", help="e.g. HasseEdgeSlices")
     action = parser.add_mutually_exclusive_group(required=True)
@@ -205,7 +229,11 @@ if __name__ == "__main__":
     action.add_argument("--check", type=Path, metavar="LOG", help="check the Lean audit output")
     args = parser.parse_args()
     try:
-        if args.groups is not None or args.stage == "positive":
+        if args.prefix is not None:
+            if args.roots:
+                parser.error("choose either a build prefix or explicit roots")
+            audit, = prefix_stages(scope([], stage="independent"), [args.prefix])
+        elif args.groups is not None or args.stage == "positive":
             if args.roots:
                 parser.error("choose either a stage or explicit roots")
             audit, = count_stages(scope([], stage="independent"), scope([], stage="complete"),
