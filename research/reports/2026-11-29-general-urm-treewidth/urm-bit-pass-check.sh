@@ -19,10 +19,12 @@ modules=(
     URMPostorderBagBuild URMPostorderBagSearch URMPostorderOrdinary URMPostorderGrouping
     URMPostorderTrialFields URMPostorderTrialDispatch URMPostorderTrialEdge
     URMPostorderTrialLookup URMPostorderTrialReuse
+    URMPostorderGraphColumns
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
     URMPostorderTrialEdge URMPostorderTrialReuse
+    URMPostorderGraphColumns
 )
 
 check_lean() {
@@ -84,6 +86,7 @@ import URMPostorderComponents
 import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
+import URMPostorderGraphColumns
 open Lean
 run_cmd do
   let env ← getEnv
@@ -102,7 +105,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 30 do throwError "unexpected module count"
+  unless nmods == 31 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -111,6 +114,7 @@ import URMPostorderComponents
 import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
+import URMPostorderGraphColumns
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
