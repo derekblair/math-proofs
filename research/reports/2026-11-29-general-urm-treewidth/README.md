@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [66-module check](urm-bit-pass-check.sh) starts with
+The separate [67-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -748,6 +748,10 @@ the incident list in search order. On simple packets the [root proof](URMPostord
 checks unordered edge coverage, payload retrieval and disjoint joins.
 [Recomputing every slot](URMPostorderGraphReslot.lean) by restoring
 the least vacancy on descent gives the same numbered tree.
+The [query pass](URMPostorderGraphQuery.lean) produces the directed
+query word from two names held in dictionary format, runs the probe
+and restores both registers in exactly $2p+m(3p+4)+6$ steps and at
+most $m+6p+2mp+7$ bits; its answer is the adapter of the search.
 The [serial pass](URMPostorderGraphSerial.lean) turns the preorder
 file of that tree into the reverse script. A leaf costs four steps,
 a unary command twice its word length plus four and a join eight;
@@ -760,8 +764,9 @@ charges the serial pass at $3N+s+2C+2b+X+30$ bits with no planner step.
 [Pages 41–47](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
 give the bounds. The [machine theorem](URMPostorderGraphRun.lean)
 still needs a physical planner from the dictionary to the preorder
-file of the numbered tree, including the separator search, grouping,
-slot assignment and the dictionary cleanup, and an event service. The [edge alternatives](URMPostorderTrialBranches.lean)
+file of the numbered tree, including loading names into the query
+registers, the separator search, grouping, slot assignment and the
+dictionary cleanup, and an event service. The [edge alternatives](URMPostorderTrialBranches.lean)
 preserve skip and select order given the finished branch results.
 The separate [table switch](URMPostorderTrialClose.lean) starts after
 accumulation. Both must be integrated into the service. The
@@ -773,7 +778,9 @@ orientations, masks and suffixes on 1,041 packets. It measures widths,
 replays 35,758 instructions and independently prices the dictionary,
 clock passes and local closes with synthetic completed tables. It
 derives the serial pass cost and reverse script tape from the replayed
-instructions and compares both with the Lean run on every packet.
+instructions and compares both with the Lean run on every packet. It
+prices every ordered pair among the first three dictionary names
+through the physical query pass and compares the answer bits.
 
 The [driver](urm-bit-pass-check.sh) writes Lean trees and groupings
 to `groups.jsonl` in its output directory. Pass that file to

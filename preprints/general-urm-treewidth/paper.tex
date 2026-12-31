@@ -2834,8 +2834,9 @@ The forward passes cost $m(2p+3)$, the final passes $mp+m+3$.
 The answer is the directed occurrence predicate. The separator
 algorithm still handles both orientations. The adapter returns false
 for out-of-range names. Substituting this query for list membership
-gives exactly the same grouping, including the trial count. This
-does not charge the production of query words or the search itself.
+gives exactly the same grouping, including the trial count. The
+production of the query word from two names is charged on
+page~\pageref{sec:query}; the search itself is not.
 
 \emph{Constructing the incident list.}
 The search keeps the last occurrence of each name in the sequence
@@ -2865,6 +2866,36 @@ steps and $6N+s+29+Z$ bits with $Z$ user bits beyond the fixed
 control. The five columns, suffix and counts are restored. Substituting
 the resulting list and the directed query preserves the search tree
 and guess. This does not yet price the traversal of the search.
+
+\paragraph{Forming a query word from dictionary names.}
+\label{sec:query}
+The dictionary stores each name as the pair probe reads it: every bit
+doubled and the low bit on top. A query register holds a name in the
+same format. Pop the left and right registers in lockstep and push the
+pair of first components onto the query. After $p$ steps the high bit
+of each name is on top, which is the order of the endpoint columns, and
+the query is the word \texttt{Probe.key} of the directed test. One more
+transition notices that both registers are empty. The probe then runs
+unchanged inside the ask mode; when it halts, its query is the restored
+word and its scratch stack is empty. Pop that word in lockstep, pushing
+each component twice onto its register. After $p$ steps both registers
+hold their names again and the query is spent; one more transition halts.
+The pass therefore takes exactly
+\[
+ 2p+3+m(3p+4)+3
+\]
+transitions and, at every prefix, at most the probe's own $m+2(p+mp)+5$
+bits plus the two registers and two mode bits, that is $m+6p+2mp+7$ bits.
+Formation moves two register bits into one query symbol per step and
+restoration moves them back, so the registers are full at the start
+and at the halt while the complete query is live in between; the
+allowance covers every prefix. Registers of unequal length stall in
+the formation mode and move nothing.
+\texttt{Query.directed} proves the bound for names $x,y<2^p$ on a packet
+with $m$ records, and \texttt{Query.adj\_eq} identifies the answer with
+the adapter \texttt{Probe.adj} that the checked search uses on natural
+names. Loading names from the dictionary into the registers, the
+search itself and the planner's traversal remain uncharged.
 
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
@@ -9256,7 +9287,8 @@ algorithm on page~\pageref{sec:directbits} has a written bound
 from graph records through the reply. The search and grouping
 are checked on page~\pageref{sec:checkedgroup}, with operand service
 on page~\pageref{sec:checkedtrial}. The clocks are constructed on
-page~\pageref{sec:clocks}. The intervening planner and the remaining
+page~\pageref{sec:clocks}, and the query word is formed on
+page~\pageref{sec:query}. The intervening planner and the remaining
 local operations still require bit bounds.
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,

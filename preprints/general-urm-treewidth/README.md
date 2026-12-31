@@ -42,7 +42,12 @@ remains a **written proof**.
 
 [Pages 41–47](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
-is built in at most $6N^2+8N+3$ steps from the raw packet.
+is built in at most $6N^2+8N+3$ steps from the raw packet. The
+[query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
+forms the directed query word from two names in dictionary format,
+answers it on the endpoint columns and restores both registers in
+exactly $2p+m(3p+4)+6$ steps, so the production of query words is
+now charged.
 The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
 turns a preorder file of the numbered tree into the reverse script
 and the unary slot count in polynomial time and space. Given those,

@@ -123,10 +123,12 @@ The driver checks that erasing the names gives the emitted commands.
 The [group audit](urm-group-audit.py)
 checks the serialized bag trees and tests signed histograms using
 the Python tables. The Mathlib solver still needs a formal translation
-of the new occurrence semantics. The physical planner still has to
-supply query words, run the search, group the records, assign slots
-and write the preorder file of the numbered tree, clearing its own
-data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
+of the new occurrence semantics. The [query pass](URMPostorderGraphQuery.lean)
+produces a query word from two names in dictionary format, answers it
+on the columns and restores both registers at bit cost. The physical
+planner still has to load names into those registers, run the search,
+group the records, assign slots and write the preorder file of the
+numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
 into the reverse script and the unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
 start there.
 
