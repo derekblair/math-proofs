@@ -6,11 +6,13 @@ grouped Python check, with no credit for individual observations.
 With --initial or --native, advance selected probes from logged returns.
 The logs must contain whole probes in order. Check each transfer on the
 live tapes and carry the returned state into the next instruction.
+With --point, split the first move on its logged cuts before later calls.
 With --run-probe, dispatch one later probe from its live entry. The
 parallel slices share control and use calculated offsets within the
 scan. Only the native log is eligible for additional coverage.
 """
 from argparse import ArgumentParser
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +27,7 @@ from check_paired_full import Paired, reconstruction
 from check_paired_samples import sweep
 from check_paired_tape import tape
 from check_probe_slices import address, cuts
+import check_point_move as point_move
 from check_width import primitive
 
 
@@ -202,14 +205,53 @@ class Live(Paired):
         self.calls.append((before, start, end, self.clock()))
 
 
-def replay(native=None, launch=None):
+class PointLive(Live):
+    """Check the point and moveWord receipts on the caller's own tapes."""
+
+    def __init__(self, initial, hist, native, launch, rows, *, width=W):
+        super().__init__(initial, hist, native, launch)
+        self.width = width
+        self.stop, _ = point_move.receipts(rows, width)
+        self.pending = deque(tuple(map(int, row.split()[1:])) for row in rows)
+
+    def issue(self, tree, n=1):
+        if not self.pending or self.clock() < point_move.START:
+            return super().issue(tree, n)
+        point, moves = point_move.instructions()[-2:]
+        while n and self.pending:
+            left, right, word, *returned = self.pending.popleft()
+            assert left == self.clock() and 0 < right-left <= n
+            pos = left-point_move.START
+            if pos == 0:
+                assert tree == point and self.s["point"] == [(1, 49)] and not self.s["save"]
+            else:
+                assert tree == moves[int(pos > self.width+1)]
+            for k, height in zip(point_move.KEYS, point_move.heights(self.width, pos), strict=True):
+                assert self.s[k] == ([(0, height)] if height else [])
+            count = self.hist[word]
+            branch = super().issue(tree, right-left)
+            assert branch is (word != 5) and self.hist[word]-count == right-left
+            assert self.clock() == right
+            for k, height in zip(point_move.KEYS, returned, strict=True):
+                assert self.s[k] == ([(0, height)] if height else [])
+            assert self.s["point"] == [(1, 48)] and self.s["save"] == [(1, 1)]
+            n -= right-left
+        # A partial last move leaves the rest of the same loop to the
+        # grouped interpreter with the tapes at the logged boundary.
+        return super().issue(tree, n) if n else branch
+
+
+def replay(native=None, launch=None, point=None):
     if not __debug__:
         raise RuntimeError("enable assertions")
     hist, initial, finish = front()
     if launch:
         assert 0 <= launch.probe < 196 and launch.probe % 4 and launch.probe not in (native or {})
-    machine = Live(initial, hist, native, launch)
+    machine = (Live(initial, hist, native, launch) if point is None
+               else PointLive(initial, hist, native, launch, point))
     sweep(machine)
+    if point is not None:
+        assert not machine.pending
     assert len(machine.calls) == 49 and len(machine.records) == 9800
     machine.sampling = False
     machine.run(reconstruction())
@@ -221,6 +263,7 @@ def replay(native=None, launch=None):
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--save", type=Path, help="new file for live return records")
+    parser.add_argument("--point", type=Path, help="serial log from check_point_move.py")
     parser.add_argument("--initial", type=Path, nargs="+", help="logs of complete first probes")
     parser.add_argument("--native", type=Path, nargs="+", help="logs of complete later probes")
     parser.add_argument("--run-probe", type=int, help="execute one later global probe from the live caller")
@@ -245,7 +288,10 @@ if __name__ == "__main__":
         launch = NativeProbe(p, args.exe, args.jobs, args.log)
     elif args.exe or args.log or args.jobs != 1:
         parser.error("--exe, --log and --jobs require --run-probe")
-    m = replay(native, launch)
+    point = args.point.read_bytes().splitlines(keepends=True) if args.point else None
+    m = replay(native, launch, point)
+    if point:
+        print("Checked", len(point), "point rows through", point_move.START+m.stop, "exclusive")
     if launch:
         print("Executed probe", launch.probe, "in 56 native slices from the live caller")
     if native:

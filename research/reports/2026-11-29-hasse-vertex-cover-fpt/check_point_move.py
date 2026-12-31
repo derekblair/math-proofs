@@ -7,6 +7,8 @@ into the next transfer. Each uniform page reuse reads fresh source bits.
 """
 from argparse import ArgumentParser
 from functools import lru_cache
+from hashlib import sha256
+from itertools import chain
 from pathlib import Path
 import subprocess
 
@@ -92,6 +94,18 @@ def receipts(lines, width):
     return pos, (pages, vectors, bits)
 
 
+def with_checkpoint(lines):
+    """Assume the published run by digest. Do not emit predictions as observations."""
+    rows = [record(0, 1, 39, (W,0,0))]
+    for j in range(64):
+        a = 1+j*2**41
+        b = a+2**41
+        rows.append(record(a, b, 33, heights(W, b)))
+    prefix = "".join(rows).encode("ascii")
+    assert sha256(prefix).hexdigest() == "b6666e18aea33102a08933aed1113f67ee02e6e3b977d3a16aacac56852a53f6"
+    return chain(prefix.splitlines(keepends=True), lines)
+
+
 def request(width, i, state, n, fault=-1):
     assert 0 <= i <= 1 and 0 < n <= min(MAX_SLICE, state[i])
     test = instructions()[-1][i]
@@ -121,15 +135,15 @@ def advance(exe, width, pos, state, stop, size):
         pos += done
 
 
-def execute(exe, stop, size, prefix):
+def execute(exe, stop, size, prefix, *, checkpoint=False):
     assert START < stop <= START+2*W+3
     state = enter()
-    if prefix is None:
+    if prefix is None and not checkpoint:
         pos = 1
         print(record(0, pos, 39, state), end="", flush=True)
     else:
-        with prefix.open("rb") as f:
-            pos, _ = receipts(f, W)
+        rows = prefix.read_bytes().splitlines(keepends=True) if prefix else []
+        pos, _ = receipts(with_checkpoint(rows) if checkpoint else rows, W)
         state = heights(W, pos)
     for row in advance(exe, W, pos, state, stop-START, size):
         print(row, end="", flush=True)
@@ -143,5 +157,7 @@ if __name__ == "__main__":
     parser.add_argument("--stop", type=int, required=True, help="exclusive absolute clock")
     parser.add_argument("--slice-size", type=int, default=2**41)
     parser.add_argument("--after-prefix", type=Path)
+    parser.add_argument("--point-checkpoint", action="store_true",
+                        help="start after the published run, interpreting --after-prefix as a suffix")
     args = parser.parse_args()
-    execute(args.exe.resolve(), args.stop, args.slice_size, args.after_prefix)
+    execute(args.exe.resolve(), args.stop, args.slice_size, args.after_prefix, checkpoint=args.point_checkpoint)

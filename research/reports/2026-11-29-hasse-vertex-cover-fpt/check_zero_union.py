@@ -14,7 +14,7 @@ from pathlib import Path
 
 from check_outside_order import indexed_match
 from check_paired_index import paired_index
-from check_point_move import START as POINT, receipts as point_receipts
+from check_point_move import START as POINT, receipts as point_receipts, with_checkpoint
 from check_probe_resume import BASES
 from check_zero_finish import ORIGIN, boundary, line, receipts, route, slices
 from check_zero_pairs import (LEFT, PAST, RIGHT, START, W, WORDS, entry,
@@ -177,11 +177,16 @@ if __name__ == "__main__":
     parser.add_argument("--point", type=Path, help="serial prefix from the point test")
     parser.add_argument("--historical", action="store_true",
                         help="assume both complete historical logs and check only the accounting")
+    parser.add_argument("--point-checkpoint", action="store_true",
+                        help="include the published point prefix before any --point suffix")
     args = parser.parse_args()
     point = 0
-    if args.point:
-        with args.point.open("rb") as f:
-            point, units = point_receipts(f, W)
+    if args.point or args.point_checkpoint:
+        rows = args.point.read_bytes().splitlines(keepends=True) if args.point else []
+        if args.point_checkpoint:
+            print("Assuming the published point prefix")
+            rows = with_checkpoint(rows)
+        point, units = point_receipts(rows, W)
         print("Point positions", point, "pages, vectors, bits", *units)
     if args.historical:
         if args.pair_log or args.finish_log or args.stop is not None:

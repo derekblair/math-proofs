@@ -1,4 +1,5 @@
 """Checks for the two zero transfers starting at the first gap after zeroWord."""
+from collections import Counter
 from contextlib import redirect_stdout
 from io import StringIO
 import os
@@ -10,7 +11,7 @@ from unittest.mock import patch
 
 from check_paired_index import Index
 from check_point_move import (START, W, advance, execute, heights, instructions,
-                              receipts, record, request, word_at)
+                              receipts, record, request, with_checkpoint, word_at)
 from check_step_witness import Witness
 from check_zero_union import LEFT, RIGHT, outside, reconcile, trim_point
 
@@ -84,6 +85,49 @@ class NativeTests(TestCase):
 
 
 class GapTests(TestCase):
+    def test_live_caller(self):
+        from check_live_dispatch import PointLive
+        w = 27
+        state = {"point": [(1,49)], "z": [(0,w)]}
+        point, moves = instructions()[-2:]
+        cuts = (0, 1, 4, 19, 28, 29, 36, 56, 57)
+        rows = [record(a, b, word_at(w, a), heights(w, b)).encode()
+                for a, b in zip(cuts, cuts[1:])]
+
+        def caller(prefix):
+            return PointLive(state, Counter({9: START}), None, None, prefix, width=w)
+
+        for n in range(1,len(rows)+1):
+            m = caller(rows[:n])
+            self.assertTrue(m.issue(point))
+            for move in moves:
+                m.loop(move, (".nop",))
+            self.assertFalse(m.pending)
+            self.assertEqual(m.clock(), START+2*w+3)
+            self.assertEqual(m.s["a"], [(0,w)])
+            self.assertEqual(m.hist[33], 2*w)
+        for bad in ([(1,w)], [(0,w-1),(1,1)]):
+            m = caller(rows)
+            m.s["z"] = bad
+            with self.assertRaises(AssertionError):
+                m.issue(point)
+        m = caller(rows)
+        m.issue(point)
+        with self.assertRaises(AssertionError):
+            m.issue(moves[1], w)
+
+    def test_checkpoint(self):
+        cut = 1+2**47
+        stop = cut+8193
+        suffix = [record(cut, stop, 33, heights(W, stop)).encode()]
+        self.assertEqual(receipts(with_checkpoint([]), W), (cut, (2**34,0,0)))
+        self.assertEqual(receipts(with_checkpoint(suffix), W), (stop, (2**34+1,0,1)))
+        with self.assertRaises(AssertionError):
+            receipts(with_checkpoint(suffix*2), W)
+        with patch("check_point_move.record", return_value="changed"):
+            with self.assertRaises(AssertionError):
+                with_checkpoint([])
+
     def test_receipts(self):
         w = 12
         cuts = (0, 1, 13, 14, 26, 27)

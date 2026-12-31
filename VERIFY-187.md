@@ -422,6 +422,251 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 101 on nibbles
+
+**PARTIAL. Fresh Lean UNVERIFIED.** GitHub and the clean checkout
+agreed at `09e85b6cbc17a509b771c7d185422181c0ca64a2`. Both hosted
+checks were queued. The [queue guard](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+reported a 12,884,901,888-byte cgroup limit. This is half the
+required `-M24576` cap. Physical RAM was also below twice that cap.
+No Lean command ran, even for the version query. There is no new
+compilation, axiom output or kernel replay. No Lean file changed.
+
+### Matching the earlier audit to current sources
+
+We reconstructed the [tranche 97 driver](#tranche-97-verification-totals)
+using its original 31 roots and audit template with the current report
+sources. All three published fingerprints matched, for the sorted
+module names, the driver body with its ordered source inputs, and the
+generated file. This ties the earlier receipt to these 488 modules.
+It does not recheck the archived compiler output.
+
+All 3,292 named requests in that driver survive. The current plan
+adds 317 requests on the same modules. The other 408 modules have
+1,086 named requests, including 1,081 public proofs. Of those modules
+342 can run before the 64 certificate groups, the positive sum and
+the exact clocks. The source scan covered 8,815 named declarations.
+It found no `sorry`, `admit` or `native_decide` outside comments or
+strings in 896 modules, three standalone drivers and 13 generated
+drivers. The generator reproduced all 65 certificate files.
+
+The [queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py) now accepts earlier
+audits at specified module counts. Each uses the roots of the actual
+build prefix, including isolated modules, with every public proof in
+scope. No module is compiled twice. The first 618 modules form the
+shortest prefix containing all 488 from the old receipt. The next
+two intervals each add 106 modules. The first three drivers check
+declarations only. The existing ten drivers retain their typed
+examples and [tranche 100 digests](#matching-source-declarations-to-modules).
+
+| Build prefix | Modules outside the 488 | New public proofs outside the 488 | All named requests | All public proofs |
+| ---: | ---: | ---: | ---: | ---: |
+| 265 | 0 | 0 | 2,682 | 2,383 |
+| 618 | 130 | 388 | 4,002 | 3,638 |
+| 724 | 236 | 692 | 4,306 | 3,942 |
+| 830 | 342 | 1,009 | 4,623 | 4,259 |
+| 896 | 408 | 1,081 | 4,695 | 4,331 |
+
+The [log checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py) resolves all
+259 local `#print axioms` requests in 63 modules to unique source
+names. The two private reports in `HasseFixedCoreCount` now enter
+the same dependency comparison as the public reports. A different
+owner with the same short name fails. Log checks also reject named
+diagnostics such as `error(lean.unknownIdentifier):` and
+`warning(lean.deprecated):`. The dependency allowlist remains
+`propext`, `Classical.choice` and `Quot.sound`.
+
+To reproduce these source checks, run the following from the report
+directory in a checkout containing the recorded revision.
+
+```bash
+python3 -B - <<'PY'
+from check_clock_queue import DRIVER as d, audit_stages
+from hashlib import sha256
+from pathlib import Path
+import re, subprocess
+
+record = (d['LEAN'].parent/'VERIFY-187.md').read_text()
+archive = record.split('### Tranche 97 verification totals\n',1)[1].split('## Tranche 96 ',1)[0]
+roots = archive.split('roots=(\n',1)[1].split(')',1)[0].split()
+old = subprocess.check_output(['git','show','dab65a08b3:lean/HasseCoverAudit.lean'], text=True)
+paths, graph, _ = d['plan']()
+owners = d['dependency_closure'](graph, roots)
+files = [f for f in paths if f.stem in owners]
+source = d['source_owners'](files)
+names = [n for n in re.findall(r'^#print axioms (\S+)',old,re.M) if n in source]
+assert (len(roots),len(owners),len(names)) == (31,488,3292)
+floor = sum(p for n,(_,p) in source.items() if not n.startswith('_private.'))
+head, _, body = d['audit_sections'](old)
+body = body.replace('theorems ≥ 1626',f'theorems ≥ {floor}')
+modules = ',\n    '.join(chr(96)+m for m in sorted(owners))
+text = '\n'.join([*('import '+r for r in roots), head+modules+body,
+                  *('#print axioms '+n for n in names)])+'\n'
+stamp = sha256(text.encode())
+for f in files:
+    stamp.update(f.stem.encode()+b'\0'+sha256(f.read_bytes()).digest())
+driver = text+f'#eval IO.println "Clock audit complete {stamp.hexdigest()}"\n'
+for digest in [sha256(('\n'.join(sorted(owners))+'\n').encode()), stamp, sha256(driver.encode())]:
+    assert digest.hexdigest() in archive
+    print('Matched', digest.hexdigest())
+assert files[-1] == paths[617]
+for name, scope in audit_stages(True,[265,618,724]):
+    d['cleaned'](Path(name+'.lean'),scope.source)
+    covered = {p.stem for p in scope.files}
+    new = [f for f in scope.files if f.stem not in owners]
+    entries = d['source_owners'](new)
+    print(name,len(covered),len(covered-owners),len(entries),
+          sum(p for n,(_,p) in entries.items() if not n.startswith('_private.')),
+          len(scope.names),scope.minimum,sha256(scope.source.encode()).hexdigest())
+assert set(names) <= set(scope.names)
+print('Other requests on original 488',len((set(scope.names)-set(names)) & source.keys()))
+PY
+```
+
+On a host meeting the memory requirements, add
+`--prefix 265 --prefix 618 --prefix 724` to the [serial command](#coverage-of-the-declaration-audit)
+with `--milestones`. Keep the same options with `--resume`.
+For a single source listing use `python3 -B check_clock_lean.py
+--prefix 618 --driver`. Here the restart test used synthetic
+logs and objects for all 909 commands. Interruption at
+`HasseEdgeExact` left only that module and the final driver to
+repeat. A second restart invoked nothing.
+
+### Bounding the remaining bits by curvature
+
+The [orbit computation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_orbits.c)
+uses $B=2^{15}$. For $0\le r<B$ the low 15 bits of $p(r+Bj)$ are
+constant and the next 15 advance by $p'(r)$ modulo $B$. This follows
+by expanding modulo $B^2$. On each orbit the code slides a window
+of 1,848 terms, removing one popcount and adding the next. Reversing
+a window replaces a stride $v>B/2$ by $B-v$. The stride $B/2$ just
+alternates. Two tables used successively cover the other strides.
+This counts $[0,60555264)$, after which direct evaluation removes
+the prefix before each job and adds the last five arguments.
+
+Write $\{x\}=x-\lfloor x\rfloor$. The [remaining bounds](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_curvature.py)
+use the identity
+$$
+\sum_{j>w}\{z/2^j\}=\operatorname{popcount}(\lfloor z/2^w\rfloor)+\{z/2^w\},
+\qquad w=30.
+$$
+Each bit contributes a geometric series. On each interval $[a,a+n)$,
+terms above the varying bits follow exactly from the common high
+quotient and the sum of $p$ by forward differences. For a varying
+modulus $m=2^j$, set $x_i=p(a+i)/m$, $d_i=\Delta x_i$, $e_i=\Delta d_i$.
+The initial forward differences through the degree are nonnegative,
+with the first three positive. Thus $d_i,e_i$ are positive and
+nondecreasing.
+
+Both $\sum_{i<n}\{x_i\}$ and $\sum_{i<n}\{-x_i\}$ are at least
+$$
+n/2-1/(8d_0)-(x_n-x_0)/2.
+$$
+Indeed the left endpoint of an increasing unit sawtooth on each
+interval of length $d_i$ contributes at least its integral average
+minus $d_i/2$. For the negative sign use right endpoints and prepend
+$x_{-1}=x_0-d_0$, omitting the last interval. In either case the
+lengths increase weakly and sum to at most $x_n-x_0$. On any interval
+the integral of the centered sawtooth is at least $-1/8$, by its
+periodic quadratic primitive. Summation by parts against the
+decreasing inverse lengths gives the stated loss $1/(8d_0)$.
+
+For even $4\le K\le n$, let
+$g(v)=\min_y K^{-1}\sum_{j<K}\{y+jv\}$ and $D(v)=1/2-g(v)$.
+The minimum puts one term at zero. For each choice of that term the
+sum is affine between consecutive Farey fractions of order $K-1$,
+with limiting endpoint values at least the actual values. Therefore
+$g$ dominates the chords of its endpoint minima. Trapezoids for $D$
+give an upper bound $\mu$ on its mean, rounded up to millionths.
+The deficit is periodic, even by reversal, and nonnegative by averaging
+over $y$. It is $(K-1)/2$-Lipschitz since a change of stride by $h$
+can be accompanied by a translation making every increment nonnegative
+with mean $(K-1)|h|/2$.
+
+For $L=n-K+1$, both fractional sums are also at least
+$$
+L(1/2-\mu)-\mu/e_0-\frac{K^2-1}{12}(d_n-d_0).
+$$
+Use all $L$ windows, in which each term appears at most $K$ times.
+Majorize each window of $x$ by its secant and each window of $-x$
+by its tangent through indices $r=K/2-1$ and $r+1$. Raising a value
+by $u\ge0$ increases its fractional part by at most $u$. The error
+at index $j$ is a nonnegative combination of the second differences.
+Its coefficient sum, obtained on unit curvature, is $j(K-1-j)/2$
+or $(j-r)(j-r-1)/2$, respectively. Averaging in $j$ gives
+$(K-1)(K-2)/12$ or $(K^2-4)/24$, the latter no larger. Summing each
+translated second difference over starts costs at most $d_n-d_0$.
+
+The absolute slopes $v_i$ of these lines have nondecreasing increments
+at least $e_0$ and total change at most $d_n-d_0$, including the next
+window for the final increment. Replacing $D(v_i)$ by its integral
+average up to $v_{i+1}$ costs at most $(K-1)(v_{i+1}-v_i)/4$ by
+Lipschitz continuity. This combines with the line errors to give
+$(K^2-1)/12$. The integral of $D-\mu$ on any interval is at most
+$\mu$ by periodicity and nonnegativity of $D$. Summation by parts
+as above bounds the sum of averages by $L\mu+\mu/e_0$.
+The two signs give two-sided bounds since $\{x\}+\{-x\}\le1$.
+The code takes the best lower bound at each modulus. For the integral
+estimate it floors the two penalties inside the numerator over two
+and subtracts one. For a window it floors the reward and subtracts
+the floors of two penalties and two extra units. In each case the
+extra loss covers both rounding errors. Subtracting the final
+$\{z/2^w\}$ terms loses strictly less than $n$ in the lower bound,
+so an integer lower bound $A$ on the fractional sums gives
+$A-n+1$ on the higher bits.
+
+| Weighted quantity | Lower | Upper |
+| --- | ---: | ---: |
+| Low 15 bits | 4,299,742,801,496 | 4,299,742,801,496 |
+| Next 15 bits | 4,585,322,233,815 | 4,585,322,233,815 |
+| Low 30 bits | 8,885,065,035,311 | 8,885,065,035,311 |
+| Positive tails $Q$ | 19,448,841,429,688 | 55,156,878,225,793 |
+| Common inspections $S$ | 172,033,803,185,619 | 207,741,839,981,724 |
+
+The independent interval for $Q$ is 37.1% narrower than the
+[low-24-bit interval](#counting-the-low-24-bits). Only after computing
+all the bounds did the script compare each proposed job total with
+its interval. All 9,970 distinct jobs matched, representing 10,107
+occurrences. The ordered rows had SHA-256
+`c496da41b6126d3ded340aca5b646cc8604305614cb7cfc23040ed604871e47f`.
+Two runs agreed on that digest. The six new tests include short exact counts,
+tied phases, Farey trapezoids and comparisons with independent orbit
+prefixes. The five clock-bound tests also passed.
+
+The fixed charge is 152,584,961,755,931. The new lower endpoint
+clears the paired three-label threshold for another digit by
+10,098,585,635 steps. The adaptive threshold is 11 steps lower.
+For each machine the endpoints now agree in **731 of 745** leading
+digits for three labels. For four to six labels the common lengths
+remain 1,030 of 1,044, 1,030 of 1,045 and 1,030 of 1,046 respectively.
+This is a numerical bound, without a full Lean reduction.
+
+From the report directory use a private scratch directory `$work`.
+The orbit table takes 512 MiB and the native code requires POPCNT.
+
+```bash
+set -euo pipefail
+export HASSE_ORBIT_LIB="$work/orbits.so"
+cc -std=c11 -O3 -mpopcnt -Wall -Wextra -Werror -fPIC -shared \
+  -o "$HASSE_ORBIT_LIB" check_edge_orbits.c
+python3 -B -m unittest -v test_edge_bounds test_edge_curvature
+nice -n 10 python3 -Bu check_edge_curvature.py "$HASSE_ORBIT_LIB" | tee "$work/curvature.log"
+nice -n 10 python3 -B - "$work/curvature.log" <<'PY'
+from check_edge_bounds import N, batches, baselines, check_clocks, visits, HERE
+import json,sys
+pairs, valuations, _, _, charges, _ = map(sum, zip(*batches(), strict=True))
+totals = list(map(sum, zip(*visits(), strict=True)))
+fixed = totals[9]+pairs*322*N-valuations+charges
+assert fixed == 152584961755931
+bases = baselines(totals)
+lo, hi = [fixed+int(x) for x in next(line for line in open(sys.argv[1])
+                                     if line.startswith("Positive bounds ")).split()[2:]]
+print('Inspection bounds', lo, hi)
+check_clocks(json.loads((HERE/'clock-predictions.json').read_text())['one_edge'], bases, lo, hi,
+             unfixed=(14,14,15,16))
+PY
+```
+
 ## Tranche 100 on nibbles
 
 **PARTIAL. New Lean UNVERIFIED.** The clean checkout and the fetched
