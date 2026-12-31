@@ -51,4 +51,5 @@ python3 -IB "$checks/contact100.py"
 python3 -IB "$checks/endpoint100.py"
 python3 -IB "$checks/endpoint95cuts.py" "$PWD/replay74" >24.txt
 python3 -IB "$checks/triples100.py" 24.txt
+python3 -IB "$checks/linked100.py"
 sha256sum 14.g 19.codes 25.codes pairs.out guards.txt 24.txt

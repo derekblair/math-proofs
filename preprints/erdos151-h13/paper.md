@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–863 give an external classification at 130 edges and restrict the graphs at 131. Earlier verification notes describe the checks available at those stages. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Earlier verification notes describe the checks available at those stages. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
 
 ### 1   From a free set to a transversal
 
@@ -9475,6 +9475,219 @@ The cap on weights is now redundant. An eight leaves 67 + u edges. Each such ver
 At a vertex with i marks we have d + i ≤ 9. There are no fives, so every excess mark beyond two needs a six. In §651 this gives s + 2t + p ≤ 70. Of the 22 profiles it removes (3,24,41), (4,23,40) and (4,24,40). The last two already failed externally. With §§744–747 and 774–777 sixteen remain.
 
 The census through 130 bypasses the short-layer obstruction. The stronger standalone contact test still needs proof. The new enumerations are external and the new Lean sources have no fresh build or axiom audit. The four formal tests of §169 and general Erdős #151 remain open. Section 843 uses none of these enumerations.
+
+---
+# The inputs of the copy test
+
+## Numbering the smaller cuts independently of later tests
+
+### 864   A shorter route to the 1,588 tables
+
+In the 14-vertex step of §756 use slope two. For a vertex of degree d whose deletion with its neighbors leaves c edges, the average of 2c + 2d² − 2d is 12 · 46 / 14. This follows by summing the degrees of neighbors in both orders. Hence some vertex satisfies
+
+> 2c + 2d² < 2d + 40.
+
+We may take all completions in this window. No comparison with the other vertices of a completed graph is needed here. For the three additional small families at 6/4, 10/13 and 11/17, the same numbering method needs 807 maps in all. A slash separates order from edge count.
+
+| Vertices | Edge counts | Inputs and lists, in the same order |
+| 11 | 15, 16, 17 | 1, 6, 19 inputs and 709, 2,186, 1,704 lists |
+| 10 | 10 to 13 | 1, 2, 10, 32 inputs and 3,125, 5,796, 10,526, 8,321 lists |
+| 9 | 7 | 1 input and 13,550 lists |
+
+These 45,917 lists give the very same 1,588 tables in the same order as the earlier slope-eight enumeration with 69,467 lists before filtering. This supplies the exceptional input of the nine branches at 19/40.
+
+### 865   Keeping the original numberings
+
+Three families entering the last step already occur in the proofs at 26/74, 25/65 and 25/66. Keep the smaller tables and the maps to them. Drop the subsequent tests on those tables. A map into a short list is still a map into the full family when each member of the short list comes with its full index.
+
+| Vertices | Edges | Inputs, maps and resulting tables |
+| 20 | 46 | 303 inputs, 247,403 maps, 10,119 tables |
+| 19 | 39 | 304 inputs, 278,466 maps, 10,447 tables |
+| 18 | 32 | 22 inputs, 19,093 maps, 382 tables |
+
+The external replay decodes all 544,962 maps after this change. The other new input at 19/40 is the subject of the next step.
+
+---
+# Reading the numberings backwards
+
+## Recovering every tied minimum
+
+### 866   From a target to a list
+
+For order n and e edges use slope a equal to five at 19/40 and six at 25/67. On each target take every vertex minimizing 2c + 2d² − ad. For each, match its remaining graph with a numbered input. Use every numbering of this graph giving the chosen representative and undo one such numbering of the input. This gives maps into the original input positions. Order the deleted neighbors by row size and then mask, breaking identical rows by vertex index.
+
+Each target position now refers to an old position, an occurrence of a row or the deleted center. Keep one permutation per distinct row list at a given input. When a target is one of the five layouts in §846 first put it in the numbering of the proved layout. Compute the permutation after this change.
+
+### 867   A check on the packed integers
+
+Split the lists in numerical lexicographic order of their masks, keeping equal first and second masks together. Insert a record even for an input with no lists. The low ten bits index a local list of targets. Read one five-bit position for each target vertex from the rest of the integer.
+
+A separate program reads the resulting numerals, checks the permutations and recovers the lists from the targets. It checks triangle freedom, the independence bound, all old edges and nonedges, the center, the ordering of the rows, interval membership and strict increase across each input. For each position of degree x and neighbor degree sum y check
+
+> 2c + 2d² + ax + 2y ≤ 2e + 2x² + ad.
+
+| Vertices | Inputs | Intervals, recovered lists and targets |
+| 19 | 1,896 | 12,217 intervals, 964,629 lists, 172,534 targets |
+| 25 | 194,420 | 210,119 intervals, 1,781,901 lists, 613,285 targets |
+
+Each recovered list therefore belongs to the forward search. Distinctness and equality with the independent forward counts in each of the nineteen branches give external coverage, conditional on that enumeration. In the proposed Lean proof each interval instead recomputes its own filtered lists.
+
+---
+# Reserving one of eight rows
+
+## Short witnesses for all 613,280 negative tables
+
+### 868   When a row meets every seven
+
+Use maximal rows on the remaining 25 vertices. Tag each with the independent sevens it misses. Two rows cannot miss the same seven. Thus only rows with empty tags can repeat. Across the tables of §867 there are 370,518,502 maximal rows and 364,924,205 independent sevens.
+
+Suppose an empty-tag row R occurs. Reserve one occurrence. Enlarge the set of tests for the seven partners by all independent sixes missed by R. Two partners missing such a six would give nine independent vertices with the reserved neighbor. Keep R itself among the candidates when testing partners.
+
+There are 1,906 tables with one such R and 728 with two. On all 3,362 trials every new tag is nonempty and no seven are pairwise disjoint. Each trial used the original pool. Hence all these rows can be removed together.
+
+### 869   One six per table
+
+On the nonempty original tags test for eight pairwise disjoint tags. Exactly 454 tables pass, of which 449 had a reserved row. The partition is as follows.
+
+| Tables | Reserved | Result |
+| 610,646 | No | No compatible eight |
+| 2,185 | Yes | None after reservation |
+| 449 | Yes | A specified six rules out every remaining list |
+| 5 | No | The five layouts of §846 |
+
+On the 449 tables there are 5,932 lists in all, at most 124 on a table. For each table a single independent six is missed by at least three rows in every list. The six can depend on the table. The five layouts give nine candidate lists, one rejected and eight with the forced spanning maps.
+
+Enlarging a row only decreases misses. The negative checks thus apply to the original rows at any budget. The positive cases use the support argument of §§834–837. Together with §867 this gives another external check of the copy implication for a degree-eight deletion leaving 67 edges.
+
+---
+# Seven independent centers
+
+## A bound that persists under every triangle-free extension
+
+### 870   Two relaxations at once
+
+An independent dominating set consists of pairwise nonadjacent centers whose closed neighborhoods cover the vertex set. In a triangle-free spanning extension of the reference each center set is independent in the reference. From each center allow coverage of itself and any vertex with which it has no common neighbor in the reference. This allows all thirteen possible additions simultaneously, even incompatible ones.
+
+Enumerate independent sets of the reference in increasing vertex order. At each size record the largest number covered by this relaxed rule.
+
+| Size | Sets | Largest coverage |
+| 0 | 1 | 0 |
+| 1 | 34 | 10 |
+| 2 | 432 | 18 |
+| 3 | 2,710 | 25 |
+| 4 | 9,335 | 30 |
+| 5 | 18,408 | 31 |
+| 6 | 20,638 | 33 |
+| 7 | 12,192 | 34 |
+
+Ten sevens are independent even with all additions and dominate using only the reference edges. One is {0, 2, 9, 11, 20, 23, 25} in the numbering of §859. Thus the independent domination number is exactly seven throughout.
+
+### 871   Consequence for the short test
+
+For the lower bound alone choose the highest uncovered index and try every center allowed to cover it, blocking reference neighbors of previous centers. A dominating set extending those choices must offer a next center. At depths zero through six this gives 1, 9, 54, 266, 1,004, 3,143 and 8,833 calls, each with a vertex still uncovered.
+
+In the separate pocket test the five independent centers dominate. The distinguished center covers its neighborhood, and every remaining noncenter has one or two contacts. Thus no spanning copy is possible. The 67-edge implication raises the required lower limit from 129 to 130 edges, and the census through 130 raises it to 131. The standalone contact hypothesis has no upper limit. This argument alone leaves its tail open.
+
+---
+# Four profiles at forty incidences
+
+## Comparing the row gains with the edges below degree eight
+
+### 872   The gains with at most three blanks
+
+Take a remaining long layer at 131 edges with no copy and s = 40. By §863 the possibilities for (t,p), the numbers of blanks and private vertices, are (2,24), (3,22), (3,23) and (3,24). In the restoration of §192 the four retained marks leave precisely t blanks. Every vertex meeting a deleted mark has disappeared.
+
+At 25/65 all 1,069,478 independent quadruples on the 396 tables leave at least four blanks. At 25/66, when a six is deleted first, the second deletion has degree seven. Section 721 leaves only two tables before using the 43-entry budget. On them all 5,280 quadruples leave at least five blanks. Thus the floor at order 25 is 66, rising to 67 with a six. At t = 2 use 67 throughout by §729, since all private groups are full and repeated doubles are impossible by §35.
+
+Sum the gains over 9n − 160 for the fifteen pairs as in §662. At orders 22, 23, 24 take 4, 2, 0, raising the last to 2 at t = 2 by §730. At 26 take 2, 0 or −1 as the shorter row has length 6, 7 or 8 by §§662 and 719. At 27 and 28 take 1. Enumerating the labels by §183 gives the following bounds on the total F.
+
+| (t,p) | Inventories | Minimum F |
+| (2,24) | 188 | 29 |
+| (3,22) | 857 | 21 |
+| (3,23) | 736 | 20 |
+| (3,24) | 737 | 19 |
+
+### 873   An upper bound
+
+Keep T, m and b from §862 and let k be the internal degree sum on the sixes. Counting neighbor loss on T and outside T gives
+
+> m + k ≤ 22 − 4b,    m ≥ 10 − b,    k ≥ b,    m − k ≥ 10 − 2b.
+
+For b = 0, 1, 2 respectively, m is at most 22, 16, 12. Maximizing over even m gives m/2 + k at most 11, 11, 9.
+
+---
+# Accounting for every spare unit
+
+## The gain from a private or double label
+
+### 874   A weighted comparison
+
+Write D for blanks and Z for vertices with at least two marks. On Z give a label of size i weight q = i − 1. Let H sum the products on edges within Z and let J count edges within D less the weight of contacts from D to Z. Write a and r for the spare units of §651 on private vertices and doubles. There are 4 − t spare units. The number c of triples is 2t + p − 28. We have b ≥ c + r, allowing two units on a single private vertex or blank.
+
+For a pair with union U the restoration has 171 − 9|U| + M edges plus the spare units on U. A private spare occurs five times and a double spare nine times. Using §193 and adding back the losses in the sum of id yields
+
+> H + J ≥ F + 296 − 8p − Σ over Z of i(9 − i) − 4a − 7r.
+
+For c = 0 use H ≤ m/2. Otherwise add k − r to this bound, and one more if c = 2. Each triple contributes its incident edges again, and each six that is a double has at least one neighbor in T. A pair of triples can supply the final extra unit.
+
+### 875   Comparing the bounds
+
+Always J ≤ 1 at two blanks and J ≤ 2 at three. When every spare lies on doubles, T = Z and each blank sees Z, so J ≤ −1. The same holds with three blanks and the spare on a private vertex. Each blank then needs two units of neighbor loss and the single exceptional private vertex supplies at most one.
+
+At two blanks, for r = 0, 1, 2 use a ≤ 2 − r. The lower bounds on H + J are 13, 10, 7, against upper bounds 12, 9, 5. At three blanks each cell gives the lower and upper bounds according to where the spare lies.
+
+| Private | Blank | Private vertex and double, respectively |
+| 22 | 15 > 13 | 11 > 10 and 8 > 7 |
+| 23 | 16 > 13 | 12 > 10 and 9 > 7 |
+| 24 | 17 > 12 | 13 > 9 and a double would force b ≥ 3 |
+
+This excludes all four entries externally.
+
+---
+# Two triples with three blanks
+
+## The equality forced by six row sums
+
+### 876   The row constraints
+
+Take (t,p,s) = (3,23,41). There are no spares. Now T = Z consists of two triples and six doubles. All 126,543 independent quadruples at 24/56 and 8,279,517 at 24/57 in §730 leave at least four blanks. Use gain 2 at order 24 and the other gains of §872. Write f for the gain of a pair and F(a) for the sum on the five pairs through a. We need M ≥ 10 + f, hence H + J ≥ F − 23. Every blank needs two units of neighbor weight, giving J ≤ −4.
+
+Write l for the sum of q on neighbors in Z. On 3,591 inventories enumerate triangle-free graphs on Z without isolates, allowing only disjoint labels on edges. Requiring Σ over Z of l ≤ 14 and H ≥ F − 19 leaves 175,339 cases. The excess of l over two outside Z totals E = 14 − Σ over Z of l.
+
+For row a write n(a) for its length, g(a) for its private size and Z(a) for its part in Z. The excess e(a) on its private group satisfies, by counting neighbor labels as in §194,
+
+> 50 + F(a) ≤ 8n(a) + 2g(a) + e(a) + Σ over Z(a) of (l − q) − 3.
+
+Each blank meets the row. The six nonnegative lower bounds on e(a) must sum to at most E. Thirty cases pass. Nonadjacent disjoint labels without a common neighbor in Z require one outside Z. Their weights must therefore sum to at most 2 + E. Seven cases pass, all with E = 0.
+
+### 877   Matching at equality
+
+Now every blank and private vertex sees exactly two units. Try blank contacts and blank edges as in §§193–195, using actual blank contacts in place of three in the row sum. Requiring each incident surplus between zero and the total leaves 422 assignments. Each private group must receive exactly 2g(a) units from Z. Matching the six rows with this equality rejects every assignment. The supplement gives the details.
+
+---
+# A common neighbor for two marks
+
+## The two remaining profiles with three blanks
+
+### 878   Adding the inequalities for short rows
+
+Keep s = 41, t = 3 and take p = 21 or 22. Again there are no spares. There are b = p − 21 triples. For a positive vertex x let B(x) be the total weight of positive labels disjoint from its label. Then 1 ≤ l(x) ≤ B(x), since every vertex in T has a neighbor there and T = Z. With the notation and gains of §876 put
+
+> A(a) = 53 + F(a) − 8n(a) + Σ over Z(a) of q − 2g(a).
+
+This is a lower bound on e(a) plus the sum of l on Z(a). Also the sum of all six e(a) plus the sum of l on Z is at most 22 − 4b by §873. Take any subset U of the marks with six entries. Write r(x) for the number of these selected marks on x.
+
+Sum the bounds for a in U and subtract one copy of each positive load. The cost of all those copies and all the private excesses is at most 22 − 4b. For each x missed by U subtract one. For each x hit r times with r positive add (r − 1)B(x). The result must be at least the sum of A(a) over U.
+
+### 879   Testing all subsets
+
+Apply §183 and discard restored orders above 28. Require B(x) ≥ 1 for every x, and apply §878 to every subset of the rows of length six. There must be such a row since the lengths total 41. In every surviving inventory there are at most two and any two share a positive vertex.
+
+| Private | At start | After the order test, then one six or two linked sixes |
+| 21 | 2,450 | 2,450 give 245 and 324 |
+| 22 | 3,483 | 3,482 give 324 and 174 |
+
+The 1,067 surviving inventories concern only these two profiles. Neither profile is excluded. Eleven profiles remain at 131 after the external checks. The new Lean sources and generated copy proof have no build or axiom audit. Formal copy coverage, all four tests of §169 and general Erdős #151 remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

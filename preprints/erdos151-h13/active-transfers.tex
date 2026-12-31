@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--863}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--879}
 \author{Math Proofs project}
 \date{30 December 2026}
 
@@ -163,6 +163,9 @@ the remaining two branches at $130$ and the linked sixes at $132$.
 Sections 842--843 return to the order-free proof.
 Sections 844--863 give an external copy test without an edge floor,
 classify the graphs at $130$ edges and restrict those at $131$.
+Sections 864--879 check the copy implication again, determine
+independent domination on extensions and exclude five more
+profiles externally at $131$.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -12423,5 +12426,360 @@ sources have no fresh build or axiom audit. The four formal
 tests of Section 169 and general Erd\H{o}s \#151 remain open.
 The order-free proof in Section 843 is independent of these
 enumerations.
+
+\section*{The smaller inputs (Sections 864--865)}
+
+For a rooted graph with $n$ vertices and $e$ edges write $d$ for
+the root degree and $c$ for the number of edges after deleting
+its closed neighborhood. In a triangle-free graph
+$c=e-\sum_{x\sim v}d(x)$. The sum of these neighbor sums is
+$\sum_x d(x)^2$. Consequently the mean of $2c+2d^2-ad$ is
+$2e(n-a)/n$. At $14/23$ take $a=2$. Since $12\cdot46<14\cdot40$,
+at least one root satisfies $2c+2d^2<2d+40$.
+Use the floors of Section 654 and the cap four on the remaining
+graph. The complete list of possibilities for its order and size,
+with the numbers of inputs and restored lists, is
+\[
+\begin{array}{c|rrrrrrrr}
+ &11/15&11/16&11/17&10/10&10/11&10/12&10/13&9/7\\ \hline
+ \text{inputs}&1&6&19&1&2&10&32&1\\
+ \text{lists}&709&2186&1704&3125&5796&10526&8321&13550
+\end{array}
+\]
+Keep every list without imposing minimality. The three auxiliary
+families at $6/4,10/13,11/17$ require $4,522,281$ maps respectively.
+The $45{,}917$ restored lists give precisely the $1{,}588$ tables
+in the earlier $14/23$ numbering. Compare the ordered masks
+directly. This gives all nine input families at $19/40$.
+
+For the families at $20/46,19/39,18/32$ retain the target masks
+from the smaller steps at $26/74,25/65,25/66$. The proof of a
+smaller cover only needs membership of the target in its family.
+Pair each target with that membership and project to its masks
+for the numbering check. The interval counts after this change
+are $2281,2407,212$. There are $247{,}403$, $278{,}466$ and
+$19{,}093$ maps, checked by an external decoder. This operation
+does not require the ensuing larger-order exclusions.
+
+\section*{Two minimum stages (Sections 866--867)}
+
+At $19/40$ take $a=5$ and at $25/67$ take $a=6$.
+In each restored graph test every position of degree $x$ and
+neighbor degree sum $y$ against
+\[
+ 2c+2d^2+ax+2y\le 2e+2x^2+ad.
+\]
+This compares the chosen root with that position. Equality is
+permitted everywhere. In reverse, visit every minimizing vertex
+of every proposed image. Transport the remaining graph back to
+the input by composing each numbering attaining its representative
+with the inverse of a fixed such numbering of the input.
+For the five positive layouts use the target numbering of
+Section 846 before computing these maps.
+
+List the $q=n-d-1$ old vertices first, then the $d$ row occurrences
+in increasing order of cardinality and mask, then the center.
+Identical masks have separate positions. With the target numbering
+fixed, let $s_j$ be the position of its vertex $j$, starting at zero.
+A local list of at most $1024$ images gives the numeral
+\[
+ b+2^{10}\sum_{j=0}^{n-1}2^{5j}s_j
+\]
+for the image of local index $b$. Use consecutive intervals in
+$2^{21}r_1+r_2$ where $r_1,r_2$ are the first two masks.
+Their concatenation is in lexicographic order on mask lists,
+since the independent-set search visits masks in increasing
+numerical order at each choice.
+
+\begin{center}
+\begin{tabular}{c|rrr|c|rrr}
+input&sources&lists&maps&input&sources&lists&maps\\ \hline
+$13/15$&1&164500&38900&$18/30$&1&1536&1536\\
+$13/16$&4&466715&456&$18/31$&15&89825&14714\\
+$14/20$&1&80656&80656&$18/32$&382&837387&1076\\
+$14/21$&16&540228&484631&$19/37$&11&89452&89452\\
+$14/22$&177&874788&310482&$19/38$&417&844341&769301\\
+$14/23$&1588&842158&1587&$19/39$&10447&2286806&658569\\
+$15/25$&1&18400&18280&$19/40$&172534&2974054&6083\\
+$15/26$&7&69165&29056&$20/44$&15&125648&118842\\
+$15/27$&101&252253&581&$20/45$&479&481400&121235\\
+&&&&$20/46$&10119&763902&1093
+\end{tabular}
+\end{center}
+
+Here lists count all completions before the score test. The maps
+are read back from the emitted source. For each target verify
+triangle freedom, the number of edges and the independence bound.
+For each map check the decoded permutation and reconstruct all
+neighborhoods. Check the old subgraph, the center and its row
+occurrences, their ordering, the interval and every score comparison.
+These conditions imply membership in the forward search, including
+its miss tests by the independence bound. Require strict increase of
+the lists across each input and compare their number with the earlier
+forward minimum count separately on each line. Every comparison
+agrees. At $19/40$ there are $12{,}217$ intervals with at most
+$354$ maps each. At $25/67$ the corresponding numbers are
+$210{,}119$ and $499$. The comparison is external. The generated
+Lean declarations propose checking each interval by recomputing
+the filtered completions.
+
+\section*{An unrestricted row certificate (Sections 868--869)}
+
+On a numbered $25/67$ table take the maximal independent rows.
+Write $A(r)$ for the set of independent sevens disjoint from $r$.
+A pair of occurrences must have disjoint $A$ sets. Suppose an
+occurrence of $R$ with $A(R)=\varnothing$ is reserved. For its
+seven partners use
+\[
+ A_R(r)=A(r)\cup
+ \{S:\ |S|=6,\ S\text{ independent},\ S\cap(R\cup r)=\varnothing\}.
+\]
+Two partners missing the same added test give nine independent
+vertices with the reserved occurrence. Include $R$ itself in this
+test. For each of the $3362$ choices every $A_R$ is nonempty
+and there are no seven disjoint ones. Thus the partners could
+neither repeat nor all be distinct. No reserved row occurs.
+
+One way to enumerate the maximal rows is to pivot on a vertex
+still undominated, including a vertex excluded by previous
+branching. Any extension must select that vertex or a neighbor.
+Try each available such choice, excluding it in subsequent branches.
+For the disjointness test delete all pairs missing a common test,
+including loops. Once there are no loops use the coloring bound
+of Section 845. There are $610{,}646$ direct exclusions, $2185$
+further exclusions after reservation and $449$ tables with
+$5932$ remaining lists in total. On each of these $449$ tables
+one independent six suffices. Requiring three or more misses of
+that six excludes every list on the table. The other five tables
+are exactly those in Section 846. Their nine lists reduce to the
+eight supported lists by Sections 834--837. This proof charges
+zero for every enlarged row.
+
+\section*{Independent domination (Sections 870--871)}
+
+Let $B$ be the reference and let $N_B$ denote its open
+neighborhoods. Give center $v$ the allowed set
+\[
+ D(v)=\{v\}\cup\{w:N_B(v)\cap N_B(w)=\varnothing\}.
+\]
+For every triangle-free spanning extension $A$ one has
+$N_A[v]\subseteq D(v)$. An independent dominating set in $A$
+is independent in $B$ and its $D$ sets cover the vertices.
+Choose an uncovered vertex and branch on the centers that cover
+it, excluding $B$-neighbors of previously chosen centers.
+No previous choice covers this vertex, so each step uses a new center.
+With the largest uncovered index first there are $8833$ nodes
+at depth six and the search never covers all vertices.
+
+The second check enumerates every independent set in $B$ of size
+at most seven. For sizes zero through seven the maximum relaxed
+coverage is $0,10,18,25,30,31,33,34$. There are ten sevens
+independent even under all thirteen possible additions and
+dominating already in $B$. For example take
+$\{0,2,9,11,20,23,25\}$. This proves the claimed equality for every
+such $A$ externally. A pocket's independent five dominates by
+its one- and two-contact conditions. Thus a census through $k$
+edges leaves only the standalone contact test at mass at least
+$2(k+1)$. In particular a census through $130$ leaves the test at
+mass at least $262$. There is no upper bound in that test.
+
+\section*{Forty incidences (Sections 872--875)}
+
+Assume $131$ edges, no spanning copy and a remaining profile of
+Section 863 with $s=40$. Write $D,P,Z$ for blanks, private
+vertices and vertices with at least two marks. Let $t=|D|$ and
+$p=|P|$. No vertex has degree below six. There are
+$c=2t+p-28$ triples. The spare units of Section 651 sum to $4-t$.
+Write $a,r$ for those on private vertices and doubles. Each triple
+is a six and so is each double with a spare. Thus $b\ge c+r$,
+allowing two spares on a single blank or private vertex at $t=2$.
+
+In Section 192 deleting two marks and the union $U$ of their rows
+leaves the other four marks independent, with exactly $t$ blanks.
+The $396$ tables at $25/65$ have $1{,}069{,}478$ independent
+quadruples, each leaving at least four blanks. If a six is deleted
+first, at restored order $25$ the second degree is seven. At
+$25/66$ the seven-row test up to the two exceptions of Section 721
+does not use its final edge budget. Among the $5280$ independent
+quadruples on these two tables the least number of blanks is five.
+Hence use $66$ at order $25$ and $67$ with a six. When $t=2$,
+all six private groups are full and the eight doubles are distinct
+by Section 35. Section 729 gives $67$ in every case there.
+
+Let $f$ be the lower bound on the gain over $9n-160$ at restored
+order $n=38-|U|$. For $n=22,23,24$ use $4,2,0$, with $2$ in
+place of $0$ for two blanks by Section 730. For $n=26$ use $2,0,-1$
+according as the smaller row has length $6,7,8$, by Sections 662
+and 719. At $27,28$ use $1$. Summing over all fifteen pairs gives
+$F$. Enumerating the labels by Section 183 gives
+\[
+\begin{array}{c|rrrr}
+ (t,p)&(2,24)&(3,22)&(3,23)&(3,24)\\ \hline
+ \text{inventories}&188&857&736&737\\
+ \min F&29&21&20&19
+\end{array}
+\]
+For $p=22$ both private partitions are included, with $280$
+and $577$ inventories for $(2,4,4,4,4,4)$ and $(3,3,4,4,4,4)$.
+
+Put $q=i-1$ on $Z$ and let $H$ sum products of weights on
+unordered edges within $Z$. Write $J$ for the number of edges
+on $D$ less the weight of contacts from $D$ to $Z$. A restoration
+has $171-9|U|+M$ edges plus the spare units on $U$.
+Relative to $9n-160$, the required $M$ is at least $11+f$
+less these units. A private spare occurs in five unions and
+a double spare in nine. Reversing the count as in Section 193,
+\[
+ \sum M=H+J+\sum_x i(x)d(x)-131,
+ \qquad
+ H+J\ge F+296-8p-\sum_{Z}i(9-i)-4a-7r.
+\]
+Indeed the reduction of $\sum i d$ restores one or two units per
+private or double spare. The right side is $F-8-4a-7r$ at $t=2$
+and $F+2p-50-4a-7r$ at $t=3$.
+
+Keep $T,m,b$ from Section 862 and let $k$ be the degree sum
+within $T$ on the sixes. The internal sum of neighbor losses
+is $m+k$. The other $24+b$ vertices each need at least two,
+giving
+\[
+ m+k\le22-4b,\quad m\ge10-b,\quad k\ge b,\quad m-k\ge10-2b.
+\]
+For $b=0,1,2$ the maxima of even $m$ are $22,16,12$, and
+$m/2+k$ is bounded by $11,11,9$, respectively. For $c=0$
+use $H\le m/2$. Otherwise add $k-r$ to the bound, since each
+six with a double label has a low neighbor. Add a further unit
+if $c=2$ to allow an edge between triples.
+
+Triangle freedom gives $J\le\lfloor t^2/4\rfloor$. If every spare
+lies on doubles, $T=Z$ and every blank has a neighbor in $Z$.
+At $t=3$ with a single private spare, each blank still meets $Z$.
+Each blank then needs two units of loss and the exceptional private
+vertex supplies at most one. In both cases $J\le-1$.
+At $t=2$, using $a\le2-r$, the three lower bounds for $r=0,1,2$
+are $13,10,7$, exceeding $12,9,5$ respectively.
+For $t=3$ the comparisons according to the spare are
+\[
+\begin{array}{c|ccc}
+p&D&P&\text{double}\\ \hline
+22&15>13&11>10&8>7\\
+23&16>13&12>10&9>7\\
+24&17>12&13>9&b\ge3
+\end{array}
+\]
+This excludes all four profiles externally.
+
+\section*{The saturated profile $(3,23,41)$ (Sections 876--877)}
+
+Here $Z=T$ consists of two triples and six doubles. All degrees
+attain their caps. On the $51$ and $3419$ tables in Section 730
+at $24/56$ and $24/57$ respectively, all $126{,}543$ and
+$8{,}279{,}517$ independent quadruples leave at least four blanks.
+Use gain two at order $24$ and the other three-blank gains above.
+Write $m_{ab}=10+f_{ab}$, since there is one additional incidence.
+Thus $M_{ab}\ge m_{ab}$ and $H+J\ge F-23$.
+
+Let $\ell_x$ be the sum of weights $q$ on neighbors of $x$ in $Z$.
+Every blank needs at least two units, so $J\le-4$. Take the
+$3591$ inventories of Section 183 at private sizes $(3,4,4,4,4,4)$.
+On $Z$ enumerate triangle-free graphs without isolates using
+only edges between disjoint labels. An edge $ij$ costs $q_i+q_j$
+in the sum of the loads on $Z$. Retain
+\[
+ \sum_{z\in Z}\ell_z\le14,\qquad H\ge F-19.
+\]
+This leaves $175{,}339$ pairs of an inventory and a graph.
+By the total neighbor loss at $b=2$,
+\[
+ E=14-\sum_{z\in Z}\ell_z=\sum_{x\notin Z}(\ell_x-2).
+\]
+Write $P_a,Z_a$ for the parts of row $a$, $g_a=|P_a|$,
+$n_a=g_a+|Z_a|$, $F_a=\sum_{b\ne a}f_{ab}$ and
+$e_a=\sum_{x\in P_a}(\ell_x-2)$. Each blank sees this row.
+Summing neighbor label sizes over it gives
+\[
+ 50+F_a\le 8n_a+2g_a+e_a+\sum_{z\in Z_a}(\ell_z-q_z)-3.
+\]
+Require that the six resulting lower bounds on $e_a$, truncated
+at zero, sum to at most $E$. Thirty cases remain. For a nonedge
+between disjoint labels with no common neighbor in $Z$,
+the layer test requires a common neighbor outside $Z$. Hence
+the two weights sum to at most $2+E$. Seven cases remain, all
+with $E=0$.
+
+Consequently every private vertex and blank has load exactly two.
+For $z\in Z$ enumerate the number $h_z$ of blank neighbors from
+zero to three, with $\sum q_z h_z=6$ and $h_z+d_Z(z)\le 8-q_z$.
+For equal triples $x,y$ on marks $A$, require
+\[
+ h_x+h_y\ge3+\sum_{a\in A}g_a-13.
+\]
+Their three private groups and the blanks missed by both have
+independence number at most four, since one could adjoin the two
+triples and the three unused marks. Thus they have order at most
+thirteen. Let $d=0,1,2$ count blank edges and require total surplus
+$R=H+d-6-F+23\ge0$. Try contact counts $c_a$ from $P_a$ to $D$
+satisfying
+\[
+ \sum c_a=24-2d-\sum h_z,\quad
+ c_a\ge3\ \text{if }g_a=4,\qquad
+ c_a+\sum_{z\in Z_a}h_z\ge3.
+\]
+In the row bound put $e_a=0$ and replace the final three by the
+actual contacts $c_a+\sum_{z\in Z_a}h_z$. Require the resulting
+surplus over $50+F_a$ to be in $[0,R]$. Exactly $422$ assignments
+pass.
+
+Finally try the six contact vectors $b_a(z)$ of Section 194.
+They vanish on $Z_a$ and are positive outside $Z_a$ if $z$
+has no neighbor there. In addition to the individual caps and
+the disjointness bound on adjacent $z,w$ require
+\[
+ \sum_z q_z b_a(z)=2g_a,\qquad
+ \sum_a b_a(z)=8-q_z-h_z-d_Z(z).
+\]
+The first equality is essential and follows from $E=0$.
+For each pair combine the private edge lower bound of Section 194
+with the known edges between the positive parts and both directions
+of private-to-positive contacts. Their sum less $m_{ab}$ cannot
+exceed either incident surplus. No assignment admits a match.
+This excludes $(3,23,41)$ and leaves eleven profiles externally.
+
+\clearpage
+\section*{Two six-entry rows (Sections 878--879)}
+
+Keep three blanks and $41$ incidences, with $p=21$ or $22$.
+There are $b=p-21$ triples. Again $T=Z$. For each $x\in Z$ let
+$B_x$ be the total weight of all positive labels disjoint from
+its label. Thus $1\le\ell_x\le B_x$. Use the preceding gains and put
+\[
+ A_a=53+F_a-8n_a+\sum_{x\in Z_a}q_x-2g_a.
+\]
+Then $A_a\le e_a+\sum_{x\in Z_a}\ell_x$ and
+$\sum_a e_a+\sum_{x\in Z}\ell_x\le22-4b$. For any subset $U$ of
+the marks with six entries, let $r_x$ be the number of marks
+in $U$ on $x$. Subtracting one copy of each load gives
+\[
+ \sum_{a\in U} A_a\le22-4b-\#\{x\in Z:r_x=0\}
+                 +\sum_{x:r_x>0}(r_x-1)B_x.
+\]
+On the inventories of Section 183 require all restored orders
+at most $28$, all $B_x\ge1$ and this inequality on every such $U$.
+\[
+\begin{array}{c|rr|rr}
+p&\text{initial}&\text{order test}&\text{one six}&\text{two linked sixes}\\ \hline
+21&2450&2450&245&324\\
+22&3483&3482&324&174
+\end{array}
+\]
+Since the lengths sum to $41$ at least one is six. In every
+surviving inventory at most two are six, and two such rows share
+a positive vertex. Both profiles remain open.
+
+The new copy, contact and endpoint computations are external.
+The generated Lean proof of the copy implication and the new Lean
+sources have no fresh build or axiom audit. Formal copy coverage,
+the four tests of Section 169 and general Erd\H{o}s \#151 remain
+open. Sections 842--843 use none of these new tests.
 
 \end{document}
