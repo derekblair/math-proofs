@@ -15,7 +15,7 @@ private def side (W : List Nat) (m : Mark) (b : Bool) :=
 
 private def without (U D : List Nat) := U.filter fun x => decide (x ∉ D)
 
-private def trial (adj : Nat → Nat → Bool) (U W : List Nat) (k : Nat) (m : Mark) :
+def trial (adj : Nat → Nat → Bool) (U W : List Nat) (k : Nat) (m : Mark) :
     Option (List Nat × (Nat → Bool)) :=
   let Z := deleted U m
   let A := side W m true
