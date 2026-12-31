@@ -9,7 +9,10 @@ theorem four_pow : (4 : ℝ) ^ DyadicRank.MomentGrid.w ≤ 64 := by
   calc (4 : ℝ) ^ DyadicRank.MomentGrid.w ≤ (4 : ℝ) ^ (3 : ℝ) :=
         Real.rpow_le_rpow_of_exponent_le (by norm_num)
           (by unfold DyadicRank.MomentGrid.w; norm_num)
-    _ = 64 := by norm_num
+    _ = 64 := by
+        show ((4 : ℝ) : ℝ) ^ ((3 : ℕ) : ℝ) = 64
+        rw [Real.rpow_natCast]
+        norm_num
 
 theorem gridRate_zero : StoredFast.gridRate 0 ≤ 4 * 64 * 10002 := by
   apply Nat.ceil_le.mpr
