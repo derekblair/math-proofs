@@ -1,7 +1,7 @@
-"""Emit raw packet fixtures or audit their serialized Lean groupings.
+"""Emit raw packet fixtures or audit their Lean groupings and slot scripts.
 
 Run without arguments for binary strings, one per line. Pass the Lean
-JSONL output as the only argument to check typed fields and tree widths.
+JSONL output as the only argument to check fields, widths and postorder.
 Some cases test framing and grouping outside the simple-graph promise.
 """
 from collections import Counter
@@ -72,9 +72,64 @@ def inspect(tree, leaves):
     return left | right, capacity
 
 
+def replay(script, width, tree, rows):
+    """Rebuild the ordered grouping from slot contents, including payloads."""
+    if not isinstance(script, list) or len(script) > (2*len(rows)+1)*(3*(width+1)+2):
+        raise ValueError("invalid or oversized script")
+    # Frames carry the live slot dictionary, all names ever introduced
+    # in this subtree (including forgotten ones), and its reconstructed tree.
+    stack = []
+    joins = 0
+    for cmd in script:
+        if not isinstance(cmd, list) or not all(type(v) is int for v in cmd):
+            raise ValueError("expected an integer instruction")
+        if cmd == [0]:
+            stack.append(({}, set(), None))
+            continue
+        if not stack:
+            raise ValueError("stack underflow")
+        slots, support, piece = stack.pop()
+        match cmd:
+            case [1, x, i]:
+                if not 0 <= i <= width or i in slots or x in support:
+                    raise ValueError("invalid slot or repeated name at introduction")
+                slots[i] = x
+                support.add(x)
+            case [2, x, i]:
+                if slots.get(i) != x:
+                    raise ValueError("forget of a missing or mismatched name")
+                del slots[i]
+            case [3, i, j, req, allow, cost]:
+                if i not in slots or j not in slots or piece is not None:
+                    raise ValueError("edge needs two live endpoints on a leaf")
+                piece = [slots[i], slots[j], req, allow, cost]
+            case [4]:
+                if not stack:
+                    raise ValueError("join lacks a left child")
+                left, seen, child = stack.pop()
+                if slots != left or support & seen != set(slots.values()):
+                    raise ValueError("different slot assignments or unseparated children")
+                if child is None or piece is None:
+                    raise ValueError("empty grouping below join")
+                support.update(seen)
+                piece = [child, piece]
+                joins += 1
+            case _:
+                raise ValueError("unknown instruction or wrong arity")
+        stack.append((slots, support, piece))
+
+    if len(stack) != 1 or stack[0][0]:
+        raise ValueError("expected a single empty root bag")
+    if stack[0][1] != {v for row in rows for v in row[:2]}:
+        raise ValueError("root support differs from incident names")
+    if stack[0][2] != tree:
+        raise ValueError("postorder changed the grouping or its records")
+    return joins
+
+
 def check(case, line):
     p, w, rows, suffix = case
-    a, b, tail, trials, k, width, tree = json.loads(line)
+    a, b, tail, trials, k, width, tree, script = json.loads(line)
     if not all(type(v) is int for v in (a, b, trials, k, width)):
         raise ValueError("expected integer dimensions and counts")
     if (a, b, tail) != (p, w, suffix):
@@ -101,7 +156,7 @@ def check(case, line):
         raise ValueError(f"guess {k}, width {width}, optimum {t}")
     if not (0 <= trials <= k*n*3**(3*k+1)) or (trials == 0) != (n <= 4):
         raise ValueError(f"unexpected trial count {trials}")
-    return k
+    return k, len(script), replay(script, width, tree, rows)
 
 
 def main():
@@ -111,14 +166,19 @@ def main():
         return
     [output] = sys.argv[1:]
     guesses = Counter()
+    instructions = joins = 0
     with open(output) as source:
         for i, (case, line) in enumerate(zip(cases(), source, strict=True), 1):
             try:
-                guesses[check(case, line)] += 1
+                k, steps, forks = check(case, line)
+                guesses[k] += 1
+                instructions += steps
+                joins += forks
             except (ValueError, TypeError) as exc:
                 raise ValueError(f"fixture {i}: {exc}") from exc
     print("PASS Lean packet columns, typed records, suffixes and groupings",
           guesses.total(), dict(guesses))
+    print(f"PASS {guesses.total()} numbered scripts, {instructions} instructions, {joins} joins")
 
 
 if __name__ == "__main__":

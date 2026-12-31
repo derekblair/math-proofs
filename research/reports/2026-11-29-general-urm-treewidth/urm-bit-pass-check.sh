@@ -32,12 +32,15 @@ modules=(
     URMPostorderGraphScript
     URMPostorderGraphCollect
     URMPostorderGraphMachine
+    URMPostorderTrialRow
+    URMPostorderTrialFacts
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
     URMPostorderTrialEdge URMPostorderTrialReuse
     URMPostorderGraphAdjacency
     URMPostorderGraphMachine
+    URMPostorderTrialFacts
 )
 
 check_lean() {
@@ -99,6 +102,7 @@ import URMPostorderComponents
 import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
+import URMPostorderTrialFacts
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 open Lean
@@ -119,7 +123,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 43 do throwError "unexpected module count"
+  unless nmods == 45 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -128,6 +132,7 @@ import URMPostorderComponents
 import URMPostorderGrouping
 import URMPostorderTrialEdge
 import URMPostorderTrialReuse
+import URMPostorderTrialFacts
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 open URMBitRun
@@ -460,6 +465,7 @@ def main : IO Unit := do
   IO.println "PASS 54 packet-to-table synthetic clients, including empty jobs"
 LEAN
 cat > "$out/Columns.lean" <<'LEAN'
+import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 open URMBitRun URMBitRun.Graph URMSeparator
 
@@ -468,6 +474,25 @@ def dump {p w : Nat} : Shape (Row p w) → String
   | .edge ((x,y),a,b,c) =>
     s!"[{x.toNat},{y.toNat},{a.toNat},{b.toNat},{c.toInt}]"
   | .fork l r => "[" ++ dump l ++ "," ++ dump r ++ "]"
+
+def instructions {p w t : Nat} : Script.Code p w t → List (List Int) → List (List Int)
+  | .leaf, tail => [0]::tail
+  | .add x i d, tail => instructions d ([1,x,i.val]::tail)
+  | .drop x i d, tail => instructions d ([2,x,i.val]::tail)
+  | .edge e i j d, tail =>
+    instructions d ([3,i.val,j.val,e.2.1.toNat,e.2.2.1.toNat,e.2.2.2.toInt]::tail)
+  | .join l r, tail => instructions l (instructions r ([4]::tail))
+
+def plain {t : Nat} : Script.Cmd t → List Int
+  | .leaf => [0]
+  | .one (.add i) => [1,i.val]
+  | .one (.drop i) => [2,i.val]
+  | .one (.edge i j a b w) => [3,i.val,j.val,a.toNat,b.toNat,w]
+  | .join => [4]
+
+def eraseNames : List Int → List Int
+  | [op,_,i] => [op,i]
+  | cmd => cmd
 
 def main (args : List String) : IO Unit := do
   let [file] := args | throw (IO.userError "expected binary lines")
@@ -479,7 +504,11 @@ def main (args : List String) : IO Unit := do
       throw (IO.userError "wire or column round trip failed")
     let a := Graph.group s
     let tail := String.ofList (a.tail.map fun b => if b then '1' else '0')
-    IO.println s!"[{a.p},{a.w},\"{tail}\",{a.trials},{a.guess},{a.tree.width names},{dump a.tree}]"
+    let d := Slots.number Graph.names a.tree
+    let script := instructions d []
+    if (Script.emit d []).map plain != script.map eraseNames || d.nodes != script.length then
+      throw (IO.userError "numbered instructions or length")
+    IO.println s!"[{a.p},{a.w},\"{tail}\",{a.trials},{a.guess},{a.tree.width names},{dump a.tree},{script}]"
 LEAN
 cat > "$out/Group.lean" <<'LEAN'
 import URMPostorderGrouping
