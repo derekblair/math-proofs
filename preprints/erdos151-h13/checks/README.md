@@ -2083,6 +2083,31 @@ At 18/34, [leaf99.py](leaf99.py) checks the four intervals containing all 62 inp
 
 [reverse99.cpp](reverse99.cpp) reads batches of cores with order, edge count and size in the header, a zero header and then a sorted table stream. It deletes **all** minimizing roots. [number94.hpp](number94.hpp) now optionally returns every permutation attaining the selected numbering of a core. On a single table count each distinct pair of core and sorted projected rows once. For 25/67 compare all ten branch totals separately. At 19/39 all minimizing roots have degree five. At 18/34 keep the six-root and five-root counts separate. Only the sixes produce lists for the forward 18/34 search. Recovering the same totals tests consistency, while exhaustiveness relies on the forward construction.
 
+### Completing 18/34 and checking the witnesses
+
+Run the 78 consecutive groups of 2,000 with `--remaining` as in [replay99.sh](replay99.sh). [tail99.py](tail99.py) checks both limits of every group, verifies its counts and merges ordered streams including the first selection. Across all 160,573 inputs the result has 1,418,842 assigned lists and 279,649 distinct tables. With `--full` the reverse search recovers each range separately. The check `tail99.py "$scratch" --reverse` compares the counts of the projected lists, excluding tied fives on all 279,602 tables with both types of minimum.
+
+The two budgeted runs use the same tables. With `--trace68` the ordered search also reports every table reaching eight positions. [miss99.py](miss99.py) compares all progress records against the colouring run, regenerates the compatible lists on the fifteen reported tables in decreasing row size and finds an independent nine for each list. In [nines99.txt](nines99.txt) each line gives the zero-based index in `all18.g`, eight decimal row masks and the witness mask. Bits 0 through 24 refer to the cut and bits 25 through 32 to those eight rows in order. Every witness takes six cut vertices and three neighbors. Removing optional incidences preserves the witness. The separate unrestricted search on the whole family gives 70,408 leaves on 55 tables with none passing.
+
+For a completed scratch directory, check the small witness file independently of the compilation and restoration steps.
+
+```sh
+set -o pipefail
+python3 -IB miss99.py "$scratch" | cmp - nines99.txt
+python3 -IB check99.py "$scratch"
+```
+
 ### Single-edge extensions
 
 [models99.py](models99.py) checks the reference and enumerates its thirteen allowable single-edge additions. The output of `python3 -IB models99.py --write` is [RamseyModels99](../../../lean/MathProofs/Erdos151/RamseyModels99.lean). Without that switch the script compares the source bytes. It checks all 34² ordered pairs for every map, counts cut edges by two methods, distinguishes the four models by their counts of 68-edge cuts and reproduces the 60, 30 and 30 rooted controls at minimum scores 72, 74 and 76. Exhaustion of additions to the reference is separate from proving that every eligible graph contains it.
+
+### Consequences at 131 edges
+
+[endpoint99.py](endpoint99.py) checks the cut inequalities on 419 admissible neighbor degree multisets. It sums the capped degree deficits and enumerates all possible values of twice the number of edges within the vertices of degree below eight. The lower bounds on the number of cuts leaving 69 are 12, 18 and 22 for zero, one and two sixes respectively. It also reads the earlier list from [RamseyEndpointLists](../../../lean/MathProofs/Erdos151/RamseyEndpointLists.lean), reproduces the reduction from 22 to 19 entries and subtracts the five previously excluded profiles with four blanks, two of which overlap the reduction. Sixteen remain.
+
+On all 66 disjoint pairs of allowable additions to the reference, there are 4, 6, 7 or 8 cuts at 68. The converse at 131 uses the earlier searches in §§765, 787–788, 798–799, 824–825 and both new high branches, all of which cover 55 entries. These [two checks](endpoint99.py) alone do not prove exhaustiveness. The control counts, arithmetic, maps and inequalities can be replayed without generating the full table streams.
+
+```sh
+python3 -IB models99.py
+python3 -IB endpoint99.py
+```

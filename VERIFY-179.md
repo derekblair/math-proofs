@@ -1,6 +1,6 @@
 # PR #179 · Erdős #151 at H = 13
 
-**Tranche 99 · Full external 25/67 comparison · New Lean UNVERIFIED · PARTIAL.** The 415-module replay checks the K₄-free result at H(n) = 13 without an order restriction, and the extension with two small vertices in each undetermined four-clique. The proof uses two generated block modules. The old interval chains and the whole-project build remain unverified. General Erdős #151 is open.
+**Tranche 99 · External census through 130 edges · New Lean UNVERIFIED · PARTIAL.** The 415-module replay checks the K₄-free result at H(n) = 13 without an order restriction, and the extension with two small vertices in each undetermined four-clique. The proof uses two generated block modules. The old interval chains and the whole-project build remain unverified. General Erdős #151 is open.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-the-order-free-proof) · [Build log](preprints/erdos151-h13/checks/tranche98-lean.log)
 
@@ -10,8 +10,8 @@
 
 ### What ran
 
-* [Replay instructions](preprints/erdos151-h13/checks/README.md#unrestricted-copy-test-and-high-branches) · [External counts and digests](preprints/erdos151-h13/checks/tranche99-external.log) · [Eight new Lean sources and four hypotheses](lean/docs/erdos151-h13.md#from-numbered-cuts-to-the-sparse-test). Private working directory `/home/derekblair/projects/math/formalize99-179.vUuFDKhC/`. Evidence comes from the individual commands now collected in [replay99.sh](preprints/erdos151-h13/checks/replay99.sh). C++17 with assertions and OpenMP, Python 3.12 with assertions, no package installation.
-* The lane's memory limit was 12,884,901,888 bytes. Physical RAM was 32,386,544 KiB with less than 28 GiB available. The required `-M24576` exceeds both the cgroup and the local half-RAM limit. No Lean invocation, build or new axiom audit took place. No lower cap was used. Static whole-word search of all 10,761 local Erdős 151 Lean files found zero occurrences of `sorry`, `sorryAx`, `admit` or `native_decide`. The eight new files also have none of `axiom`, `unsafe`, `implemented_by` or `extern`. The new transfer lemmas require compilation, axiom inspection and actual certificates before any formal coverage claim.
+* [Replay instructions](preprints/erdos151-h13/checks/README.md#unrestricted-copy-test-and-high-branches) · [External counts and digests](preprints/erdos151-h13/checks/tranche99-external.log) · [Nine new Lean sources and four hypotheses](lean/docs/erdos151-h13.md#from-numbered-cuts-to-the-sparse-test). Private working directory `/home/derekblair/projects/math/formalize99-179.vUuFDKhC/`. Evidence comes from the individual commands now collected in [replay99.sh](preprints/erdos151-h13/checks/replay99.sh). C++17 with assertions and OpenMP, Python 3.12 with assertions, no package installation.
+* The lane's memory limit was 12,884,901,888 bytes. Physical RAM was 32,386,544 KiB with less than 28 GiB available. The required `-M24576` exceeds both the cgroup and the local half-RAM limit. No Lean invocation, build or new axiom audit took place. No lower cap was used. Static whole-word search of all 10,762 local Erdős 151 Lean files found zero occurrences of `sorry`, `sorryAx`, `admit` or `native_decide`. The nine new files also have none of `axiom`, `unsafe`, `implemented_by` or `extern`. The new transfer lemmas require compilation, axiom inspection and actual certificates before any formal coverage claim.
 
 ### The full 25/67 comparison
 
@@ -21,11 +21,11 @@ The complete search checks 19,213,570 leaves across 613,285 tables. Exactly eigh
 
 ### Single-edge models and the conditional census
 
-[models99.py](preprints/erdos151-h13/checks/models99.py) validated the reference, all thirteen single-edge additions and the complete permutations to four models. Their counts of 68-edge cuts are 9, 10, 8 and 12. The generated Lean file compares byte for byte. The four-model conclusion needs the spanning-copy hypothesis. [RamseyCensus99](lean/MathProofs/Erdos151/RamseyCensus99.lean) gives the conditional connection to the earlier census, the short-layer test and the sparse test. It also restricts any failures at 131 and 132 to graphs containing critical spanning subgraphs of size at least 131. Fresh Lean remains UNVERIFIED.
+[models99.py](preprints/erdos151-h13/checks/models99.py) validated the reference, all thirteen single-edge additions and the complete permutations to four models. Their counts of 68-edge cuts are 9, 10, 8 and 12. The generated Lean file compares byte for byte. The four-model conclusion in Lean assumes the census. [RamseyCensus99](lean/MathProofs/Erdos151/RamseyCensus99.lean) gives the conditional connection to the earlier census, the short-layer test and the sparse test. It also restricts any failures at 131 and 132 to graphs containing critical spanning subgraphs of size at least 131. Fresh Lean remains UNVERIFIED.
 
 ### The minimum branches at 130
 
-The first 128 inputs on each branch reproduce both original and filtered SHA-256 values from tranche 96. In the table the initial 18/34 segment, all inputs with a leaf and the two other degree patterns overlap. The last row accounts for duplicates across them.
+The first 128 inputs on each branch reproduce both original and filtered SHA-256 values from tranche 96. In the table the initial 18/34 segment, all inputs with a leaf and the two other degree patterns overlap. The selected union accounts for duplicates across those groups. The final row includes every input.
 
 | Input family | Inputs | Assigned lists | Distinct tables | Passing enlarged lists without a budget |
 | --- | ---: | ---: | ---: | ---: |
@@ -34,10 +34,32 @@ The first 128 inputs on each branch reproduce both original and filtered SHA-256
 | 18/34, leaf | 62 | 35,189 | 22,996 | 0 |
 | 18/34, at least three twos or two sixes | 2,498 | 142,478 | 90,516 | 0 |
 | 18/34, selected union | 4,573 | 198,066 | 116,804 | 0 |
+| 18/34, complete | 160,573 | 1,418,842 | 279,649 | 0 |
 
 * At 19/39 the twelve ranges give 2,054,532 images before merging. Reverse deletion at all 2,306,832 minima matches the assigned count. All minima have degree five. The budgeted test gives no actual list on the original sample of 202,503 tables or the other 894,901. The full unrestricted test gives 132,275,837 leaves and no passing list. This completes the **eleventh of twelve** branches externally.
-* At 18/34, `14e73123c5` and `e6cd5a8b7b` check the selection. The unrestricted test visits 45,006 leaves on the first two groups together and 8,832 on the last. Reverse deletion at 612,910 degree-six minima recovers exactly 198,066 lists on the selected inputs. The other 645,969 minima are fives and do not contribute to the assigned count. This leaves 156,000 inputs to test separately.
-* Both [papers](preprints/erdos151-h13/README.md) were rebuilt in `08dd7d1a26` through §855 with local Pycairo and cached Tectonic. The main PDF has 426 pages and the supplement 207. Both passed text extraction. The renderer reported no overflow and the TeX log had no box warnings. Representative pages were visually checked.
+* At 18/34, `14e73123c5` and `e6cd5a8b7b` check the first selection. The unrestricted test visits 45,006 leaves on the first two groups together and 8,832 on the third. Reverse deletion at 612,910 degree-six minima recovers exactly 198,066 lists on the selected inputs. The other 645,969 minima are fives and do not contribute to the assigned count.
+* [The remaining 78 groups](preprints/erdos151-h13/checks/tail99.py) contain 156,000 inputs. The spoke checks leave 10,778,275 lists and the assignment rule leaves 1,220,776. Merging 1,124,752 outputs with the first 116,804 removes 961,907 duplicate occurrences. On the 279,649 distinct tables, 1,334,053 minimizing sixes recover 1,418,842 lists on 60,537 inputs, with exact agreement separately on all 78 groups. The 1,571,736 minimizing fives are ties on 279,602 of the same tables.
+* In `288a7a8f01` the ordered search and the colouring search agree on every cumulative budgeted count. On the fifteen tables reaching eight positions [miss99.py](preprints/erdos151-h13/checks/miss99.py) reconstructs all 124 lists independently. In each one three rows miss an independent six. Regeneration of [nines99.txt](preprints/erdos151-h13/checks/nines99.txt) agrees byte for byte. The separate unrestricted search visits 70,408 leaves on 55 tables and accepts none. This completes the **twelfth branch externally**. The first ten branches use the earlier enumerations cited in §858.
+* Two interrupted attempts stopped with status 143 at offsets 18,000 and 60,000 in the filtered order. Neither produced a table. Both attempts are preserved separately in scratch, and both ranges ran again in full. The lane's OOM counters were zero. The 78 successful range jobs all exited zero, with 42,040.03 seconds of user CPU in total and a largest recorded resident set of 49,404 KiB. The complete merged stream has SHA-256 `438ca7a66b879329d9c75154ae55d678cc4d87e4766ba896f3bea418c9f7c4b8`.
+
+### Consequences and scope
+
+At 130 edges §§858–859 classify the triangle-free graphs on 34 vertices of independence number at most eight into four classes by external enumeration. The same budgeted searches also test all 55-entry restorations at 131. At this size a 68-edge cut forces a copy. The converse holds on all 66 allowed pairs of additions to the reference. The two exceptional graphs in §789 concern 132 edges.
+
+In `d7ee8b9e87` the [conditional endpoint proof](lean/MathProofs/Erdos151/RamseyEndpoint99.lean) uses `Copy67` and the separate 55-entry test. Outside a spanning copy, every eight now leaves at least 69 edges. The [arithmetic replay](preprints/erdos151-h13/checks/endpoint99.py) checks 419 admissible neighbor degree multisets, the parity bound and the 66 controls. It gives zero fives and at most two sixes, with at least 12, 18 or 22 cuts at 69 for zero, one or two sixes. The scalar list drops from 22 to 19. The three removals overlap the five prior external exclusions in two profiles. The additional exclusion is (3,24,41), leaving **sixteen** at 131.
+
+The stronger standalone short test, the sparse test and both endpoint tests remain formal hypotheses. A census proof would bypass the short-layer obstruction without proving the standalone contact test. Full numbering and row certificates, a fresh build of the conditional sources and a new axiom audit remain outstanding. General Erdős #151 remains open.
+
+### Checks and PDFs
+
+The final checks passed `bash -n` on the replay script, regeneration of the models and witnesses, the reverse comparison, `endpoint99.py`, `check99.py` and `git diff --check`. The two original CI runs and the two checks at paper commit `cc25adafe4` were still queued at inspection. No new Lean conclusion follows from these checks.
+
+The intermediate PDFs in `08dd7d1a26` reached §855. The [final papers](preprints/erdos151-h13/README.md) in `cc25adafe4` reach §863. Local Pycairo and cached Tectonic rebuilt both PDFs. Text extraction passed, the renderer reported no overflow, and the TeX log had no box warnings. The classification tables and closing pages were visually checked.
+
+| PDF | Pages | SHA-256 |
+| --- | ---: | --- |
+| [Main](preprints/erdos151-h13/paper.pdf) | 430 | `e4fd05eb0551a0b8ede7ea7aaad657393f0327746743a236b30fe9f9925230a9` |
+| [TeX supplement](preprints/erdos151-h13/active-transfers.pdf) | 210 | `92a56380ae37c6bbeb8ed0e7c06603c710b096507e96d954d347fe9f07e0b369` |
 
 ## Tranche 98 (2026-12-30)
 

@@ -1,14 +1,18 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 426 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-99-2026-12-30)
+[Manuscript, 430 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-99-2026-12-30)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §855.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §863. The TeX supplement has 210 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
 
-## Tranche 99 · External copy test · New Lean UNVERIFIED
+## Tranche 99 · External census through 130 edges · New Lean UNVERIFIED
 
-Sections 844–855 give [the unrestricted replay](checks/README.md#unrestricted-copy-test-and-high-branches). On all 613,285 numbered 25/67 tables, eight enlarged lists pass. They give the five known layouts and force spanning copies without using a 129-edge floor. The [new conditional proofs](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-99) have no fresh Lean build or axiom audit. See the [external log](checks/tranche99-external.log).
+Sections 844–863 give [the unrestricted replay](checks/README.md#unrestricted-copy-test-and-high-branches). On all 613,285 numbered 25/67 tables, eight enlarged lists pass. They give the five known layouts and force spanning copies without using a 129-edge floor. The [new conditional proofs](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-99) have no fresh Lean build or axiom audit. See the [external log](checks/tranche99-external.log).
+
+The external searches now cover all twelve unmarked branches at 130 edges. They exclude all 1,097,404 assigned tables at 19/39 and all 279,649 at 18/34. The [124 witnesses](checks/nines99.txt) certify the individual rejections on the fifteen 18/34 tables reaching the budgeted test. With the earlier branches, §§858–859 give **four isomorphism classes** of triangle-free graphs on 34 vertices with 130 edges and independence number at most eight. They arise by adding one edge to the 129-edge reference.
+
+At 131 edges the same searches cover 55 entries on a 68-edge cut. A graph without a spanning copy must have at least twelve degree-eight deletions leaving 69 edges. [The parity count](checks/endpoint99.py) rules out (3,24,41) in addition to the five earlier external exclusions. Sixteen profiles remain.
 
 ## The price and layout proofs
 
@@ -18,9 +22,9 @@ Sections 834–837 give [all five positive 25/67 layouts](../../lean/MathProofs/
 
 ## Separate tests · PARTIAL
 
-The [four original Lean hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-99), the full copy tests and general Erdős #151 remain open. The verified order-free theorem uses none of these hypotheses.
+The [four original Lean hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-99), formal coverage for the copy tests and general Erdős #151 remain open. The verified order-free theorem uses none of these hypotheses.
 
-Eleven unmarked branches at 130 edges have external coverage. All 1,097,404 assigned 19/39 tables were excluded. At 18/34 the first selection of 4,573 inputs gives 116,804 excluded tables, leaving 156,000 inputs. The marked reduction retains 70 profiles under [Copy67](../../lean/MathProofs/Erdos151/RamseyCopy67Bridge.lean). At 131 there are seventeen after external exclusions. The short and the 129- and 132-edge long tests have external exclusions. The [count in §§840–841](../../lean/MathProofs/Erdos151/RamseyEndpoint98.lean) identifies the required deletion roots under the linked-six hypotheses.
+The census bypasses the short-layer obstruction and excludes the long layers without a copy through 130 edges externally. The stronger standalone short test and the 132-edge endpoint have earlier external exclusions. The [count in §§840–841](../../lean/MathProofs/Erdos151/RamseyEndpoint98.lean) identifies the required deletion roots under the linked-six hypotheses.
 
 Earlier stages follow. The order-free replay above supersedes their verification limits.
 
