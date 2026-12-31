@@ -16,6 +16,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    # Minimum GITHUB_TOKEN scopes for checkout and read-only cache REST queries.
+    permissions:
+      contents: read
+      actions: read
 
     steps:
       - uses: actions/checkout@v5
@@ -31,13 +35,152 @@ jobs:
           test: false
           lint: false
 
-      - name: Restore exact-commit Lean checkpoint
+      # v2 intentionally cold-starts after a workflow edit (github.sha changes
+      # on the PR merge ref). No cache crosses the full SHA/ref/input identity.
+      - name: Nominate exact checkpoint lineage
+        id: lineage
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_HASH: ${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import hashlib
+          import json
+          import os
+          import re
+          import urllib.parse
+          import urllib.request
+          
+          def identity_prefix(os_name, arch, manifest, sha, ref):
+              if not re.fullmatch(r"[A-Za-z0-9_-]+", os_name) or not re.fullmatch(r"[A-Za-z0-9_-]+", arch):
+                  raise ValueError("invalid platform")
+              if not re.fullmatch(r"[a-f0-9]{64}", manifest) or not re.fullmatch(r"[a-f0-9]{40}", sha):
+                  raise ValueError("missing or invalid manifest/source hash")
+              if not ref.startswith("refs/"):
+                  raise ValueError("invalid ref")
+              scope = hashlib.sha256(ref.encode()).hexdigest()
+              return f"checkpoint-lean-v2-{os_name}-{arch}-{manifest}-{sha}-{scope}-"
+          
+          def choose(rows, prefix, ref, run_id, attempt):
+              same, other = [], []
+              key_rx = re.compile(re.escape(prefix) + r"([1-9][0-9]*)-([1-9][0-9]*)")
+              for row in rows:
+                  if not isinstance(row, dict) or row.get("ref") != ref:
+                      continue
+                  key = row.get("key")
+                  if not isinstance(key, str):
+                      continue
+                  match = key_rx.fullmatch(key)
+                  if not match:
+                      continue
+                  run, previous = map(int, match.groups())
+                  if run == run_id:
+                      if previous < attempt:
+                          same.append((previous, key))
+                  elif run < run_id:
+                      created = row.get("created_at")
+                      try:
+                          when = datetime.datetime.fromisoformat(created.replace("Z", "+00:00"))
+                          if when.tzinfo is None:
+                              continue
+                      except (AttributeError, ValueError):
+                          continue
+                      other.append((when, run, previous, key))
+              if same:
+                  previous, key = max(same)
+                  return key, "continuation" if previous == attempt - 1 else "earlier-same-run"
+              if other:
+                  return max(other)[-1], "cross-run-fallback"
+              return "", "cold"
+          
+          def get_json(path, query=None):
+              url = os.environ["GITHUB_API_URL"].rstrip("/") + "/repos/" + os.environ["GITHUB_REPOSITORY"] + path
+              if query:
+                  url += "?" + urllib.parse.urlencode(query)
+              req = urllib.request.Request(url, headers={
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+              })
+              with urllib.request.urlopen(req, timeout=15) as response:
+                  return json.load(response)
+          
+          def read_all_caches(prefix, ref):
+              rows = []
+              for page in range(1, 11):
+                  data = get_json("/actions/caches", {"ref":ref, "key":prefix, "per_page":100, "page":page})
+                  chunk = data.get("actions_caches")
+                  if not isinstance(chunk,list):
+                      raise ValueError("invalid cache listing")
+                  rows.extend(chunk)
+                  if len(chunk)<100:
+                      return rows
+              raise ValueError("bounded cache listing incomplete")
+          
+          def main():
+              try:
+                  ref = os.environ["GITHUB_REF"]
+                  run = int(os.environ["GITHUB_RUN_ID"])
+                  attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
+                  if run < 1 or attempt < 1:
+                      raise ValueError("invalid run or attempt")
+                  prefix = identity_prefix(os.environ["RUNNER_OS"],os.environ["RUNNER_ARCH"],
+                      os.environ["INPUT_HASH"],os.environ["GITHUB_SHA"],ref)
+                  save = prefix + f"{run}-{attempt}"
+              except (KeyError, ValueError) as ex:
+                  # Missing identity cannot safely restore OR save; full Lake still runs cold.
+                  print(f"::warning::Checkpoint identity unavailable ({type(ex).__name__}); cold build, no save")
+                  save, key, mode = "", "", "cold-identity-invalid"
+              else:
+                  try:
+                      key, mode = choose(read_all_caches(prefix,ref),prefix,ref,run,attempt)
+                  except Exception as ex:
+                      # Do not log the exception text: it may embed request details.
+                      print(f"::warning::Cache listing unavailable ({type(ex).__name__}); cold build")
+                      key, mode = "", "cold-list-unavailable"
+              with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+                  out.write(f"save_key={save}\nselected_key={key}\nmode={mode}\n")
+              print(f"Checkpoint lineage: {mode}; nominated key: {key or '(none)'}")
+          
+          if __name__ == "__main__":
+              main()
+          PY
+
+      - name: Verify nominated exact key exists
+        id: lookup
+        if: ${{ steps.lineage.outputs.selected_key != '' }}
+        continue-on-error: true
         uses: actions/cache/restore@v4
         with:
           path: lean/.lake/build
-          key: checkpoint-lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            checkpoint-lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}-
+          key: ${{ steps.lineage.outputs.selected_key }}
+          lookup-only: true
+
+      - name: Restore nominated exact checkpoint
+        id: restore
+        if: ${{ steps.lookup.outcome == 'success' && steps.lookup.outputs.cache-hit == 'true' && steps.lookup.outputs.cache-matched-key == steps.lineage.outputs.selected_key }}
+        uses: actions/cache/restore@v4
+        with:
+          path: lean/.lake/build
+          key: ${{ steps.lineage.outputs.selected_key }}
+
+      - name: Require exact extracted checkpoint
+        if: ${{ steps.restore.outcome == 'success' }}
+        shell: bash
+        env:
+          NOMINATED: ${{ steps.lineage.outputs.selected_key }}
+          MATCHED: ${{ steps.restore.outputs.cache-matched-key }}
+          HIT: ${{ steps.restore.outputs.cache-hit }}
+          MODE: ${{ steps.lineage.outputs.mode }}
+        run: |
+          set -euo pipefail
+          if [[ "$HIT" != true || "$MATCHED" != "$NOMINATED" ]]; then
+            echo "::error::Restore did not verify nominated exact key; refusing potentially mixed build state"
+            exit 1
+          fi
+          echo "Restored exact checkpoint: $MODE ($MATCHED)"
 
       - name: Bounded full Lake build
         id: lake
@@ -51,33 +194,121 @@ jobs:
           printf 'rc=%s\n' "$rc" >> "$GITHUB_OUTPUT"
           echo "Full lake build exit status: $rc"
 
-      - name: Measure checkpoint
+      - name: Measure compressed checkpoint and check free capacity
         id: measure
-        if: ${{ steps.lake.outputs.rc == '0' || steps.lake.outputs.rc == '124' }}
+        if: ${{ (steps.lake.outputs.rc == '0' || steps.lake.outputs.rc == '124') && steps.lineage.outputs.save_key != '' }}
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           if [[ ! -d lean/.lake/build ]]; then
             echo "::warning::Lake build checkpoint directory is missing"
             echo 'checkpoint_ok=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          bytes=$(du -sb lean/.lake/build | cut -f1)
-          echo "Lake checkpoint uncompressed bytes: $bytes"
-          # Conservative guard against the default repository cache budget.
-          # A larger raw checkpoint may compress; investigate before saving it.
-          if (( bytes > 10 * 1024 * 1024 * 1024 )); then
-            echo "::warning::Raw Lean checkpoint exceeds 10 GiB; review cache capacity or shard before retrying"
+          # Bound the entire streaming pipeline; never create a second archive.
+          # Match cache compression closely, with bounded threads. This is a second
+          # compression pass; log its duration separately from the actual save.
+          measure_start=$SECONDS
+          if ! bytes=$(timeout --signal=TERM --kill-after=30s 8m bash -o pipefail -c 'tar --posix -cf - lean/.lake/build | zstd -T2 --long=30 -c | wc -c'); then
+            echo "::warning::Checkpoint compression estimate failed or timed out; no save"
             echo 'checkpoint_ok=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'checkpoint_ok=true' >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          # wc may pad its result; remove surrounding whitespace only.
+          echo "Checkpoint measurement duration: $((SECONDS-measure_start)) seconds"
+          export MEASURED_BYTES="$bytes"
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+          
+          def capacity_report(compressed, usage, limit_gb):
+              # 10 decimal GB is the conservative free ceiling; never raise the quota.
+              if (type(compressed) is not int or compressed <= 0 or
+                  type(usage) is not int or usage < 0 or
+                  type(limit_gb) is not int or limit_gb <= 0):
+                  return False, "invalid-capacity", None, None, None
+              cap = min(limit_gb * 1_000_000_000, 10_000_000_000)
+              # Usage is stale and concurrent writers are possible; not an atomic reservation.
+              # Preserve the existing repository-wide guard rather than intentionally evict
+              # unrelated caches, especially the master dependency cache.
+              reserve = 1_000_000_000 + (compressed + 9) // 10
+              deficit = max(0, usage + compressed + reserve - cap)
+              reason = "admitted" if not deficit else (
+                  "repository-over-capacity" if usage >= cap else "insufficient-headroom")
+              return deficit == 0, reason, cap, reserve, deficit
+          
+          def admissible(compressed, usage, limit_gb):
+              return capacity_report(compressed, usage, limit_gb)[0]
+          
+          def get_json(path):
+              url=os.environ["GITHUB_API_URL"].rstrip("/")+"/repos/"+os.environ["GITHUB_REPOSITORY"]+path
+              req=urllib.request.Request(url,headers={
+                  "Accept":"application/vnd.github+json",
+                  "X-GitHub-Api-Version":"2022-11-28",
+                  "Authorization":"Bearer "+os.environ["GH_TOKEN"],
+              })
+              with urllib.request.urlopen(req,timeout=15) as response:
+                  return json.load(response)
+          
+          def main():
+              try:
+                  raw=os.environ["MEASURED_BYTES"].strip()
+                  if not raw.isascii() or not raw.isdecimal():
+                      raise ValueError("invalid compressed byte count")
+                  compressed=int(raw)
+                  usage=get_json("/actions/cache/usage").get("active_caches_size_in_bytes")
+                  limit=get_json("/actions/cache/storage-limit").get("max_cache_size_gb")
+                  ok, reason, cap, reserve, deficit=capacity_report(compressed, usage, limit)
+                  print(f"Cache admission: measured={compressed}, usage={usage}, configured GB={limit}, accepted={ok}, reason={reason}, cap={cap}, reserve={reserve}, deficit={deficit}")
+                  if not ok:
+                      print(f"::warning::Checkpoint not saved: {reason}; required additional headroom bytes={deficit}")
+              except Exception as ex:
+                  print(f"::warning::Cache capacity unavailable ({type(ex).__name__}); no checkpoint save")
+                  ok, reason=False, "capacity-unavailable"
+              with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+                  out.write(f"checkpoint_reason={reason}\ncheckpoint_ok={str(ok).lower()}\n")
+          
+          if __name__ == "__main__":
+              main()
+          PY
 
       - name: Save exact-commit Lean checkpoint
+        id: save
         if: ${{ (steps.lake.outputs.rc == '0' || steps.lake.outputs.rc == '124') && steps.measure.outputs.checkpoint_ok == 'true' }}
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: lean/.lake/build
-          key: checkpoint-lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ steps.lineage.outputs.save_key }}
+
+      - name: Check exact new cache key after save
+        id: receipt
+        if: ${{ steps.save.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: lean/.lake/build
+          key: ${{ steps.lineage.outputs.save_key }}
+          lookup-only: true
+
+      - name: Report checkpoint save receipt separately from build verdict
+        if: ${{ always() && steps.measure.outputs.checkpoint_ok == 'true' }}
+        shell: bash
+        env:
+          SAVE_KEY: ${{ steps.lineage.outputs.save_key }}
+          SAVE_OUTCOME: ${{ steps.save.outcome }}
+          RECEIPT_OUTCOME: ${{ steps.receipt.outcome }}
+          HIT: ${{ steps.receipt.outputs.cache-hit }}
+          MATCHED: ${{ steps.receipt.outputs.cache-matched-key }}
+        run: |
+          if [[ "$SAVE_OUTCOME" == success && "$RECEIPT_OUTCOME" == success && "$HIT" == true && "$MATCHED" == "$SAVE_KEY" ]]; then
+            echo "Verified exact-key checkpoint save receipt: $SAVE_KEY"
+          else
+            echo "::warning::No positive exact-key checkpoint save receipt; not a resumability verdict"
+          fi
 
       - name: Require successful full Lake build
         if: ${{ always() }}
