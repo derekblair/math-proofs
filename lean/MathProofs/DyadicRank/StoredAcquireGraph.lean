@@ -26,8 +26,7 @@ theorem exact_stop (N : Route.Input n) (p M : ℕ) :
     have hz : n = 0 := by omega
     subst n
     simp [size,Arena.entries,stop]
-  · rw [size,pitch,max_eq_right (by omega)]
-    rfl
+  · rw [size,pitch,max_eq_right (by omega)] <;> rfl
 
 def acquire (B n e : ℕ) (u m : Bank) :=
   let A := width n e

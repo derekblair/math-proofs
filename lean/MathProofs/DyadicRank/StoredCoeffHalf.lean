@@ -44,7 +44,7 @@ theorem halve_spec (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0) (v : ZMod q) (c :
   have hw : 2^(b+1) = 2^b * 2 := pow_succ _ _
   have ha := Bits.adc_spec (b+1) v.val d 0 (by omega) (by omega) (by decide)
   change ((Bits.adc (b+1) v.val d 0).1 / 2,c+(Bits.adc (b+1) v.val d 0).2) = _
-  rw [ha,← hs,ZMod.val_natCast,Nat.mod_eq_of_lt hl]
+  rewrite [ha,← hs,ZMod.val_natCast,Nat.mod_eq_of_lt hl]
   rfl
 
 def scaled (b q : ℕ) (z : ℤ) :=
