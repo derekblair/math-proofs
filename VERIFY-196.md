@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 92 · PARTIAL · Lean UNVERIFIED.** The [written result](#tranche-92) obtains the sharper simultaneous bound under a cycle basis load condition with bounded exceptions, including examples with arbitrarily long induced cycles. The unrestricted sharper bound remains open. The [checks](#tranche-92-checks) cover 1,340 sources statically, eight paired replays, 29 regressions and two byte-identical builds of the [209-page paper](preprints/hasse-jump-treewidth/paper.pdf#page=201). The [last complete Lean audit](#tranche-87-checks) remains tranche 87.
+**Tranche 93 · PARTIAL · Lean UNVERIFIED.** The [written result](#tranche-93) gives the sharper simultaneous bound for graphs with large leaf blocks and small crossing covers, including both earlier parallel-arm examples. The unrestricted sharper bound remains open. The [checks](#tranche-93-checks) cover 1,348 sources statically, seven paired replays, 37 regressions and two byte-identical builds of the [217-page paper](preprints/hasse-jump-treewidth/paper.pdf#page=208). The [last full Lean audit](#tranche-87-checks) remains tranche 87.
+
+**Historical checkpoint, tranche 92 · PARTIAL · Lean UNVERIFIED.** The [written result](#tranche-92) obtains the sharper simultaneous bound under a cycle basis load condition with bounded exceptions, including examples with arbitrarily long induced cycles. The unrestricted sharper bound remains open. The [checks](#tranche-92-checks) cover 1,340 sources statically, eight paired replays, 29 regressions and two byte-identical builds of the [209-page paper](preprints/hasse-jump-treewidth/paper.pdf#page=201). The [last complete Lean audit](#tranche-87-checks) remains tranche 87.
 
 **Historical checkpoint, tranche 91 · PARTIAL · Lean UNVERIFIED.** The [written argument](#tranche-91) reaches the sharper simultaneous bound for graphs with polynomially bounded induced cycle lengths after reductions. It also exhibits limits on both enumeration methods. The [checks](#tranche-91-checks) cover 1,333 sources statically, eight paired replays, 21 regressions and two byte-identical builds of the [202-page paper](preprints/hasse-jump-treewidth/paper.pdf). The [last full Lean audit](#tranche-87-checks) remains tranche 87.
 
@@ -4821,3 +4823,88 @@ The packing replay made 4,788 comparisons. The cycle replay checked 209,772 pres
 | `release-b/paper.log` | `4d35c407f644e160c2beabe07de8ea2827b5bbb7b71c781f5af766688103c7dd` |
 | `release-a/fonts.log` | `5a082cb5f657a47adb7bbcd0787a5a65f6a62dd0bb3609e065c900dcd8870944` |
 | `release-a/paper.txt` | `79423cf8da9fb81aad54c89e53246a3e0b9a982c16f52990b6fab0ed4606d11e` |
+
+## Tranche 93
+
+**PARTIAL.** In [Theorem 16.1](preprints/hasse-jump-treewidth/paper.pdf#page=208) a binary tree partitions the vertices into leaf blocks of size at most $p$. Each tree cut admits a set of at most $t$ vertices meeting every crossing edge. The set may depend on the cut and use vertices from either side. With $K=k+1$, the written decision and construction bound at budget $k$ is
+
+$$
+2^{O(K(t+1)^2+\min\{p,K\log(p+2)\})}(n+1)^{O(1)}.
+$$
+
+For both the minimum-width tape of $2n+1$ records and the minimum-jump extension, substitute the cover graph width $w$ for $k$ and add $O((w+1)\log(w+2))$ to the exponent. All rejected budgets are included. The algorithm takes the order matrix alone and interleaves the choices of parameters and leaf procedure. When $t=O(\sqrt{\log(w+2)})$ and $p$ is polynomial in $w+2$ it achieves the sharper bound for both optima. See the [paper overview](preprints/hasse-jump-treewidth/README.md#tranche-93).
+
+**Written argument.** One approach restricts the prefix separator lists to a hereditary family on the original graph containing all bags of one optimal tree. Minimizing the numbers of large bags gives such a tree with well-linked bags. A linked set of size greater than $3t$ has at most $t$ members outside some block. The weighted count can charge outsiders at forget steps. The time bound above uses a different approach. Find an ordinary guide with bags of size at most $5t+1$ supporting additional leaves with private sets of size at most $p$. At a leaf either guess the private vertices on the retained tree or infer directions from components after deleting each proposed bag. The latter test allows several possible sites for a component with no boundary vertex. Closing under unary steps accounts for repetitions of nonterminal entries.
+
+**Open.** Both earlier examples with parallel arms fit this bound. [Lemma 16.6](preprints/hasse-jump-treewidth/paper.pdf#page=215) rules out listing every well-linked small minimal separator within the sharper bound even on some graphs in the stated class. On unrestricted height-two examples there can be $2^{\Omega(k^2)}$ such cuts with $n=2^{O(k)}$. This leaves the complexity of other width algorithms open. No unrestricted improvement of the quadratic exponent is claimed.
+
+**Drafts.** The [eight modules](lean/docs/hasse-jump.md#tranche-93) cover the hereditary restriction through stabilization, the descent to a leaf, explicit lists, weighted certification, recovery and local laws for directions. `layout_joint` and `counted_joint` require the existence of a decomposition with linked bags at the optimum and a correct reviewer. The `counted_joint` statement also assumes that the list totals match a filtered wide search. The derivation of the linked tree, fast count, guide construction, complete leaf algorithms and machine time bounds remain on paper.
+
+### Tranche 93 checks
+
+**Lean UNVERIFIED.** The nibbles lane had a hard memory limit of 12,884,901,888 bytes (12 GiB), with 32,386,544 KiB physical and 22,049,744 KiB initially available. The required `-M24576` exceeds the cgroup limit and half physical memory. Available memory also fell short of the required 28 GiB. No Lean or Lake invocation ran. No lower cap was used. There is no fresh build, elaboration result or axiom output. Tranches 88–93 remain outside the [last full Lean audit](#tranche-87-checks). A fresh build and a review of all axiom dependencies against `propext`, `Classical.choice` and `Quot.sound` are still due.
+
+**Branch.** The fetched head and clean worktree matched `09ee90bf20964296580def6193af3efa7f6cda1a`. The following checkpoints were pushed to `research/hasse-jump-treewidth` before this record. [PR #196](https://github.com/derekblair/math-proofs/pull/196) remained an open draft. The initial head, the later recheck of that commit, the paper checkpoint and the documentation checkpoint each showed two queued builds. No CI pass is claimed.
+
+| Commit | Change |
+|---|---|
+| `6490387d86` | Hereditary selection on prefixes |
+| `873ec0b900` | Original bag constraint, width and joint recovery |
+| `833f30d931` | Selection, regions, guide and private subset replays |
+| `d5b5ccdf13` | Layout descent, list size, weighted checks and recovery |
+| `ecc88a28ba` | Local direction laws |
+| `8aa60dc8bd` | Direction and two-leaf comparisons |
+| `71349c9a71c7a94f5ff1c7d981986f5d329ab111` | Crossing examples, paper and PDF |
+| `26e24125809d7e3a8d59a219671911161e2e4088` | Proof map, catalogue and READMEs |
+
+**Static checks.** The [audit preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) and [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) each produced identical results twice. All 43 shared sources matched companion #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. Across 1,348 distinct sources including audit roots the delimiters balanced, the import graph was acyclic and the marker scan was clear. A direct scan of the eight drafts found no `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or `axiom`. Each new import occurs once in dependency order. The [audit source](lean/HasseJumpAudit.lean) pairs 46 new `#check` and `#print axioms` requests for 30 theorems, 13 definitions, two structures and one inductive type. It adds two examples and one IO block. These are source counts only.
+
+| Audit source | Library imports | Axiom requests | Examples | IO blocks |
+|---|---:|---:|---:|---:|
+| HasseJumpAudit | 1,286 | 8,090 | 403 | 119 |
+| HasseJumpSolutionAudit | 312 | 1,010 | 53 | 14 |
+| JumpStarAudit | 276 | 442 | 36 | 10 |
+
+**Finite checks.** The [seven new replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-93-replays) each passed twice with assertions enabled and identical output. Selection matched width on 1,100 labelled graphs through five vertices and both optima and the tie tag on 5,232 shuffled orders through six. The latter included 7,221 rejected budgets and 67,062 records. The small orders skipped no genuine cuts. The parallel-pair controls skipped two and omitted four candidates. The regional table matched 14,284 triples in 5,405 queries. On ten parallel paths the final weighted count at budget ten fell from 564,951,128 to 630.
+
+The guide passed all 8,602 cases satisfying an independent torso test out of 16,284 comparisons. Four further promised controls passed. Direct comparison with 2,863 layouts included 81 outside the torso condition. On the two-biclique examples through 1,260 vertices, the replay checked 672 prescribed cuts and, on the smaller examples, witnesses for 18,480 pairs of terminal subsets.
+
+The private subset test agreed with sequential processing up to dominance on 11,932 targets. The direction test agreed with the subset test on 91,438 targets, including 4,211 from seeded trials on five through eight vertices. For those trials the script samples at most twelve initial shapes per graph. Two-leaf joins agreed with elimination on 8,480 budget decisions across 2,144 graphs. Both leaves were independently feasible in 132 rejected joins. The prescribed root in the six-vertex cases is specific to the final join. These checks do not cover arbitrary guide compositions. All 37 previous regression scripts passed, comprising the 29 in [tranche 92 checks](#tranche-92-checks) and its [eight new replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-92-replays).
+
+**Paper.** Two fresh offline builds with Tectonic 0.17.0 and cached resources gave byte-identical [217-page PDFs](preprints/hasse-jump-treewidth/paper.pdf), TeX logs, extracted text and font reports. All 25 fonts were embedded. The logs showed no warnings, unresolved references, missing characters or box diagnostics. Pages 1–2 and 208–217 were inspected visually.
+
+| Paper file | SHA-256 |
+|---|---|
+| [paper.tex](preprints/hasse-jump-treewidth/paper.tex) | `260f88af8b5db00bffb5f8ff5ec5cd4e36327b1a6e450695ca65234e2280c1c0` |
+| [paper.pdf](preprints/hasse-jump-treewidth/paper.pdf) | `c848aa5027833120e66facb8ce88b273bfceeffbb533d0244b7acf8641cd2c29` |
+
+**Evidence on nibbles.** `/home/derekblair/projects/math/math-formalize93-196.KZYeiOSC` holds the logs. All 20 source manifest entries match the paper checkpoint, covering ten Lean files, seven new replay scripts, the extended count script and both paper files. Paired replays and preflights use one digest each. The `arrow` log is the `compass` replay.
+
+| File | SHA-256 |
+|---|---|
+| `memory.log` | `05850d158a350f845695694eefa12150367be5480e63b17c94cb591f296a99c0` |
+| `initial.json` | `70e6164f6eb1cf60f7bf570924c81d4529d2790e545e9ef6f7062dcb1e82903d` |
+| `base-recheck.json` | `b2b8fd655701bdc3c4176b39db0887dea52a593edd8ff70ba4050d646dc284fd` |
+| `first-head.json` | `15c9356d2b5204c878e59cd19579a491cb60b12842ee14f8ff8b2e25376b4075` |
+| `drafts-head.json` | `e4d2714d9f4d5cc78a730432ac4c9e0169ab01df1c5f77aecb25076be39c472d` |
+| `source-late.json` | `2809a4f296edbe41760ec092ff7c9744404a888fad14560177cca9fccde1ad97` |
+| `docs-head.json` | `aae9860dcdab636f6bc3c7692f0325f394913f4ba6f8136b3041cb7595cff7ec` |
+| `preflight-1.log` | `3c552308029561872c092b278e6006a78cb347afb4f4b58719e1f7c14ffbaddc` |
+| `plan-1.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `sources.sha256` | `3438c511ad9a3f29eff0ca9e9e018683d680e20ccebaa8f3d61db5052b20b9d0` |
+| `public.txt` | `26ec9f3ae0253eb836cea1767a2cb6f853bf95eec6c5868c29cd783eeb9bd1ed` |
+| `check-final.log` | `057eb29cc5a4b71ea6c06001de95caf40e9d2536b2e9f5406b0d1a9bba304a9a` |
+| `regressions.log` | `8967195afc4d8eb4bdebebac75b4e09aa4ab020954ae1261848dd23ea8ba6edf` |
+| `select-1.log` | `ce1cbb90f08943a603a2e280a92e401f7b29295f756c396bd545d018d0fea662` |
+| `regions-1.log` | `b98e3225158fed0b74117559b5e26159cc8a246d34b5b9539575b32ffb1ef95b` |
+| `pockets-1.log` | `24ef6d417beb5cae8343c444a98dd9d7ff5b92ebe846cf8f1a726399043b54ab` |
+| `bulk-1.log` | `a343937c99db74c8de89009954694b68e329ff47b2c08a167519a03f79de79f4` |
+| `arrow-1.log` | `24d2fc9ef712f39dd6299782a6bf4467ab10c99bed57e7a7be8d88e9a9196711` |
+| `leafjoin-1.log` | `8adda9dddab014c94f1dee5ff3a15a3de4b1e44e54485348fa376fe847efc63c` |
+| `crossing-1.log` | `107f31bb30bee3881856a67e225330582bc9cdc65cf0ef067dbe722dff40cd66` |
+| `release-a/build.log` | `fcaae9059307abde1f4dbe94c1c54670c1bba02e03321185abb34d699a28d624` |
+| `release-b/build.log` | `fcaae9059307abde1f4dbe94c1c54670c1bba02e03321185abb34d699a28d624` |
+| `release-a/paper.log` | `2e4201860213db3cf08ee230f23440321dd94f6184d616799bde9947c8c85ee4` |
+| `release-b/paper.log` | `2e4201860213db3cf08ee230f23440321dd94f6184d616799bde9947c8c85ee4` |
+| `release-a/fonts.log` | `bf4b722c18b18f7164f0f9e4c7f27f9635670b92202d1ae01a37db82c2c88b87` |
+| `release-a/paper.txt` | `8694bebfdc1c0056304b228d06182d9155406ef8f3a45ea109cc131eefa2ba8e` |
