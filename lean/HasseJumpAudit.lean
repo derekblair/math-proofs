@@ -19405,7 +19405,7 @@ open HasseJump.Frontier.Detour in
   let G : Fin 3 → Fin 3 → Bool := fun x y =>
     decide (x.val+1 = y.val ∨ y.val+1 = x.val)
   unless linkBit G {1} 0 2 do throw (IO.userError "link via middle")
-  when linkBit G ∅ 0 2 do throw (IO.userError "no direct edge")
+  if linkBit G ∅ 0 2 then throw (IO.userError "no direct edge")
   let middle : Area 3 := {1}
   unless decide (cuts G Finset.univ 1 3 = {middle}) do throw (IO.userError "unique cut")
   unless decide (cuts G Finset.univ 0 3 = ∅) do throw (IO.userError "cut over budget")
@@ -19752,18 +19752,18 @@ open HasseJump.Frontier.Detour.Select in
 #print axioms HasseJump.Frontier.Detour.Select.total_split
 
 open HasseJump.Frontier.Detour.Select in
-example : Near ({0,1,2,3},{4,5,6,7} : Finset (Finset (Fin 8))) 1 {0,1,2,3,4} ∧
-    ∀ C ∈ ({0,1,2,3},{4,5,6,7} : Finset (Finset (Fin 8))),
+example : Near ({{0,1,2,3},{4,5,6,7}} : Finset (Finset (Fin 8))) 1 {0,1,2,3,4} ∧
+    ∀ C ∈ ({{0,1,2,3},{4,5,6,7}} : Finset (Finset (Fin 8))),
       Charged 1 C {0,1,2,3,4} → C = {0,1,2,3} := by
-  have apart : Apart ({0,1,2,3},{4,5,6,7} : Finset (Finset (Fin 8))) := by
+  have apart : Apart ({{0,1,2,3},{4,5,6,7}} : Finset (Finset (Fin 8))) := by
     intro C mC C' mC' ne
-    rcases mem_insert.mp mC with rfl | rfl <;> rcases mem_insert.mp mC' with rfl | rfl
-    · exact absurd rfl ne
-    · exact Finset.disjoint_left.mpr (by decide)
-    · exact Finset.disjoint_left.mpr (by decide)
-    · exact absurd rfl ne
-  exact ⟨Or.inr ⟨{0,1,2,3},by decide,by decide⟩,fun C _ h =>
-    Near.unique apart (by decide) (by decide) (by decide) h.2 (by decide)⟩
+    rcases Finset.mem_insert.mp mC with e | e <;> rcases Finset.mem_insert.mp mC' with e' | e'
+    · exact absurd (e.trans e'.symm) ne
+    · rw [e, Finset.mem_singleton.mp e']; exact Finset.disjoint_left.mpr (by decide)
+    · rw [Finset.mem_singleton.mp e, e']; exact Finset.disjoint_left.mpr (by decide)
+    · exact absurd ((Finset.mem_singleton.mp e).trans (Finset.mem_singleton.mp e').symm) ne
+  refine ⟨Or.inr ⟨{0,1,2,3},by decide,by decide⟩,fun C mC h => ?_⟩
+  exact Near.unique apart (C' := {0,1,2,3}) (by decide) mC (by decide) h.2 (by decide)
 
 open HasseJump.Frontier.Detour.Select in
 open HasseJump.Frontier.Detour.Patch in
