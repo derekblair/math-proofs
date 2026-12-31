@@ -19587,6 +19587,18 @@ open HasseJump.Frontier.Detour.Patch in
   unless decide (({0,2} : Finset (Fin 4)) ∈ proposals G 2 1 0 U) do
     throw (IO.userError "opposite contacts")
 
+-- Tranche 93
+
+-- BagSelectPrefix
+#check HasseJump.Frontier.Detour.Select.Hereditary
+#print axioms HasseJump.Frontier.Detour.Select.Hereditary
+#check HasseJump.Frontier.Detour.Select.Supplies
+#print axioms HasseJump.Frontier.Detour.Select.Supplies
+#check HasseJump.Frontier.Detour.Select.selected_rows
+#print axioms HasseJump.Frontier.Detour.Select.selected_rows
+#check HasseJump.Frontier.Detour.Select.selected_bank
+#print axioms HasseJump.Frontier.Detour.Select.selected_bank
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -19609,5 +19621,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1278 || decls == 0 then throwError "Expected 1278 project modules, found {mods}"
+  if mods != 1279 || decls == 0 then throwError "Expected 1279 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
