@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [46-module check](urm-bit-pass-check.sh) starts with
+The separate [65-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -743,18 +743,29 @@ its script has at most $(2m+1)(3(w+1)+2)$ commands. The [postorder proof](URMPos
 checks operand order over any saved stack. [First-hit insertion](URMPostorderGraphCollect.lean)
 bounds table lengths, including after a zero result.
 
-The [edge service](URMPostorderTrialAction.lean) reads two slots in a
-fetched row and retains the classification and close flag.
-[Pages 41–44](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
-give the bounds. The [machine theorem](URMPostorderGraphMachine.lean)
-still needs the remaining setup, event implementations and the link
-from the row functions to the matching solver. The [proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
-distinguishes the list proofs from the physical steps.
+The [physical prefix](URMPostorderGraphIndex.lean) now constructs
+the incident list in search order. On simple packets the [root proof](URMPostorderGraphSimple.lean)
+checks unordered edge coverage, payload retrieval and disjoint joins.
+[Recomputing every slot](URMPostorderGraphReslot.lean) by restoring
+the least vacancy on descent gives the same numbered tree.
+The [clock passes](URMPostorderGraphClocks.lean) clear the reader,
+turn a reverse script and build both clocks from the unary slot count
+and script alone.
 
-The driver also runs [urm-column-audit.py](urm-column-audit.py)
-on 1,041 raw packets. It checks signed fields, orientations, both masks
-and suffixes, independently measures widths and replays the slot stack
-for all 35,758 instructions.
+[Pages 41–46](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+give the bounds. The [machine theorem](URMPostorderGraphRun.lean)
+still needs a physical planner from the dictionary to the reverse
+script and an event service. The [edge alternatives](URMPostorderTrialBranches.lean)
+preserve skip and select order given the finished branch results.
+The separate [table switch](URMPostorderTrialClose.lean) starts after
+accumulation. Both must be integrated into the service. The
+[proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
+identifies the remaining gap to the matching recurrence.
+
+The [packet audit](urm-column-audit.py) checks signed fields,
+orientations, masks and suffixes on 1,041 packets. It measures widths,
+replays 35,758 instructions and independently prices the dictionary,
+clock passes and local closes with synthetic completed tables.
 
 The [driver](urm-bit-pass-check.sh) writes Lean trees and groupings
 to `groups.jsonl` in its output directory. Pass that file to

@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 46-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 65-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -201,14 +201,14 @@ of the trial count $Q$.
 
 ## Direct bit algorithm from graph input
 
-Pages 38–44 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
+Pages 38–46 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give a written bit algorithm for the signed optimum and size histogram.
 It uses the numbered recurrence and avoids materializing the branch
 library. The [separator construction](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md)
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [46-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [65-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -242,6 +242,9 @@ reader calls $u$ its `w` field. In the paper $w$ is the junction width.
 | [Setup.prepare, front](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSetup.lean) | Reuse the actual packet stacks. Through handoff, $7N+3$ steps and $5N+s+10+Z$ bits suffice for an initial client of size $Z$. All parked stacks count. |
 | [Graph.parse_packet, specification](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphInput.lean) | The executable observer freezes at handoff and uses the recovered records in the separator search. The result preserves the suffix, dimensions and every occurrence with its original payload. |
 | [Probe.probe](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphProbe.lean), [directed, substitute](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAdjacency.lean) | On prepared query words the directed incidence test restores the endpoint stacks, query and row count in $m(3p+4)+3$ steps and $m+2(p+mp)+5$ bits. These local figures exclude parked fields. Replacing the list predicate by the adapter preserves the search output. |
+| [Dict.update](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDictionary.lean), [Labels.one](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLabels.lean) | Scan two copies of the name dictionary for membership, prepend on a miss and maintain a unary entry count. Consume the newest row first, right name before left. |
+| [Labels.eq_labels, build, budget](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSupport.lean) | This order gives exactly the last-occurrence order in `Build.labels`, including the zero-bit case. Restore the endpoint columns and counts in at most $6N^2+N$ steps and $3N+1$ local bits. |
+| [Index.recover, search_eq, front](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean) | From raw input through the dictionary, $6N^2+8N+3$ steps and $6N+s+29+Z$ bits suffice. The dictionary and restored columns give the same search as the original records. |
 
 The observer's fuel bounds evaluation of a trace. The transitions do
 not inspect this number. The column interpretation, conversion of
@@ -295,6 +298,8 @@ Slot numbers stay fixed on these intersections.
 | [Script.execute, scheduled](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphScript.lean) | The postorder script uses the right child on top and preserves an arbitrary saved stack. The scheduled event fold leaves just the recursive root table when operands fit. |
 | [Keyed.collect_eq, bound, fits, scheduled](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCollect.lean) | First-hit insertion on packed words agrees with typed insertion. Updating only the payload preserves distinct $J$-bit keys, even after cancellation. The $2^J$ row bound holds for every collected suffix and discharges operand fit. |
 | [Graph.plan_eq, resources, machine](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMachine.lean) | Specialize the conditional packet-to-table theorem to the computed script, typed branch outputs and first-hit collection. No width witness or independent operand-size premise is required. |
+| [Simple.root, lookup_both](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSimple.lean) | On loopless records with distinct unordered keys, verify coverage, distinct endpoints, fresh edges, disjoint join keys and payload lookup in either orientation. The predicates are local to this development. |
+| [Slots.least, lower_wired](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphVacant.lean), [Graph.schedule_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReslot.lean) | Traverse from the empty root ignoring the annotated indices. Reinsert a forgotten name into the least vacant slot on descent. The resulting numbered tree is identical. |
 
 The [packet audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-column-audit.py)
 generates raw wires independently. It replays a script with vertex
@@ -303,6 +308,26 @@ must reproduce `Script.emit` command by command. The audit reconstructs
 the ordered grouping from the slots and checks all joins and payloads. Its 1,041 fixtures include zero widths, sparse labels,
 loops, contradictory masks and duplicate records. These last cases
 exercise the packet and occurrence semantics.
+
+The same packets exercise the physical prefix, the final setup
+passes and a local close at every instruction. The latter two tests
+start from supplied plans and synthetic completed tables respectively.
+The independent audit checks the three transition counts separately.
+
+### Building both clocks from the planner output
+
+Write $g=\lfloor\log_2(b+1)\rfloor$ and $W=121b+22+g(42b+12)$.
+The packet has $N$ bits before the suffix. Let $X$ count the client
+data left by the planner in addition to the setup controller.
+
+| Module and result | Scope |
+|---|---|
+| [Tape.recover, bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTape.lean) | A script has $C\le D(2b+u+6)$ two-bit symbols, including one end per command. Reading immediately after serialization gives the emitted command list. |
+| [Release.drain, budget](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRelease.lean) | Clear the old reader and columns, retaining the suffix in reverse order, in at most $2N+s$ steps. |
+| [Count.script](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCount.lean) | Turn the reversed script in $C$ steps, placing one mark on the node clock for each end. |
+| [Width.expand](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWidth.lean), [Width.generate](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphHalve.lean) | From unary $b$, sweeps and successive halvings write $a=2J+H=118b+17+g(37b+5)$ ones in at most $W$ steps. |
+| [Clocks.install](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean) | These passes together use at most $2N+s+C+W+2$ steps and $3N+s+2C+D+b+W+X+22$ bits. |
+| [Clocks.launch, polynomial](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLaunch.lean) | With the generated tree, the two bounds are at most $R$ and $R+X$, where $R=\mathrm{envelope}(N)+s$ uses a fixed cubic in $N$. |
 
 ### A job with two physical operand tables
 
@@ -360,6 +385,33 @@ Either miss forces vacancy. The action and close bit survive cleanup.
 The service reports what to do. An implementation that actually runs
 the requested scan, inserts and closes needs a larger worker proof.
 
+[Branches.request, raw_eq, bound, combine_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialBranches.lean)
+relate the padded edge proposals to the ordered list of successful
+alternatives. For $H>0$ each left row contributes at most two entries,
+skip before select. Duplicates survive until collection. The pass
+payload and scan results are parameters.
+
+### Closing a node and switching operands
+
+[Cursor.advance](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialCursor.lean) consumes the current command
+and restores the next after inspecting its arity. For frame contents
+of lengths $q,q'$ excluding the ends, this takes at most
+$q+1+2q'+2$ steps, with $q'=0$ at the end.
+[Switch.handoff](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialSwitch.lean) clears the two reset operands,
+parks the completed accumulator and moves the next right operand
+before the left. Missing operands use a singleton empty row, distinct
+from an empty table. Write $L_1,L_2,A$ for the old operand and
+accumulator lengths in framed symbols, $B$ for the waiting stack
+including table ends and $L'_1,L'_2$ for the new operand lengths.
+The switch adds at most $L_1+L_2+A+4+L'_1+L'_2+3$ steps. Its peak is
+bounded by $12+2(L_1+L_2)+3(A+B)$ bits, in addition to four cursor
+bits and two bits per remaining script symbol at entry.
+
+[Close.scheduled, transfer](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderTrialClose.lean) show that the stack
+has enough tables along the emitted script and combine both passes
+at a live command. This local contract begins after accumulation
+and leaves the next operands ready or the root parked.
+
 ### What the conditional theorem requires
 
 For $N$ packet bits, let setup reach the supplied initial client and
@@ -396,12 +448,28 @@ accumulator. The theorem is parametric in the proposal function and
 the operation competing two payloads. It proves no graph histogram
 for these arbitrary functions.
 
-**Remaining formal work.** Implement the rest of separator search,
-slot assignment, script production and clock generation at bit cost.
-Switch operand tapes between jobs. Derive the row layout, execute the
-remaining branches, forest tests and canonicalization, implement
-arithmetic, insertion, close and the final reply. Relate the occurrence
-tree and its keyed rules to [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
+[Index.execute](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRun.lean)
+charges both the dictionary and clock passes. Here $U,M$ cover only
+the planner from the populated dictionary to the restored reader
+and columns, reverse script, unary $b$ and initial client. Both trial
+clocks are still empty at that handoff. With $R,X$ as above, the
+time and peak bounds become
+
+$$
+6N^2+8N+U+R+4+D(5\cdot2^a-2)+D2^aT,\qquad
+2+\max\{6N+s+27+Z,M,R+X,D+a+2+P\}.
+$$
+
+The service must still implement the scheduled keyed events,
+preserve the client invariant and meet the local bounds.
+
+**Remaining formal work.** Produce query words, run separator search,
+group the records, assign slots and emit the reverse script at bit cost.
+Derive the row layout and integrate classification, branch execution,
+forest tests, canonicalization, signed arithmetic, insertion and the
+physical close into the service. Generate the final reply. Relate the
+simple-graph predicates, reconstructed tree and keyed updates to
+[Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
 and the [sharper suffix bounds](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPeak.lean).
 The earlier exhaustive driver retains its factorial search cost.
 The indexing and circuit drafts remain outside both builds.

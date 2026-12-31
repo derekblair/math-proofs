@@ -91,6 +91,17 @@ Reversing both columns back restores the file. The adapter handles
 out-of-range names. [Probe.substitute](URMPostorderGraphAdjacency.lean)
 proves the same search result with this directed query.
 
+[Index.front and search_eq](URMPostorderGraphIndex.lean) start
+from raw input and build the actual incident list. The controller visits
+records newest first, right endpoint before left, and prepends on a
+dictionary miss. This realizes the last-occurrence order in
+`Build.labels`. Both columns and the unary counts are restored.
+A separate count distinguishes one zero-bit name from no names.
+Including framing, the time bound is $6N^2+8N+3$ and the storage
+bound is $6N+s+29+Z$ for suffix length $s$ and $Z$ user bits.
+The semantic view of these tapes gives the same separator search
+with the probe adapter.
+
 [Slots.assign_ok](URMPostorderGraphSlots.lean) preserves assignments
 on the exterior part of a junction. [Slots.build_ok](URMPostorderGraphNumber.lean)
 uses this same assignment for both children. Each child introduces
@@ -99,14 +110,23 @@ and the parent forgets the internal names. The [result](URMPostorderGraphPlan.le
 has empty root bag, one edge operation per record occurrence and at
 most $(2m+1)(3(w+1)+2)$ instructions at the measured width $w$.
 
+[Graph.schedule_eq](URMPostorderGraphReslot.lean) recomputes
+all slot numbers from the live names on descent. The order of drops
+is exactly the order in which the allocator filled the vacant slots.
+[Simple.root](URMPostorderGraphSimple.lean) additionally checks the
+local simple-graph conditions on loopless packets with distinct
+unordered edge keys, including disjoint introduced keys at joins.
+
 The [packet audit](urm-column-audit.py) reconstructs the ordered shape
 from slot instructions annotated with names at additions and drops.
 The driver checks that erasing the names gives the emitted commands.
 The [group audit](urm-group-audit.py)
 checks the serialized bag trees and tests signed histograms using
 the Python tables. The Mathlib solver still needs a formal translation
-of the new occurrence semantics. Beyond the column reader and query
-the bit costs of this list construction remain open.
+of the new occurrence semantics. The physical planner still has to
+supply query words, run the search, group the records and generate
+a reverse script with its unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
+start there.
 
 ## Reference implementation and written bound
 

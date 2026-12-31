@@ -432,11 +432,16 @@ and appending a miss preserves distinctness. Thus each collected suffix
 has at most $2^J$ rows. This discharges operand fit for the trial order.
 It does not give the sharper $S$ bound or the cost of insertion.
 
-[Graph.machine](URMPostorderGraphMachine.lean) gives a **conditional**
-bound and decoded root table. Setup after the [five tapes](URMPostorderGraphSetup.lean)
-must construct the script and clocks. The service must implement the
-scheduled updates. See the [proof map](../../../lean/docs/general-urm-treewidth.md#what-the-conditional-theorem-requires)
-and [pages 41–44](../../../preprints/general-urm-treewidth/paper.pdf#page=41).
+[Index.execute](URMPostorderGraphRun.lean) gives a **conditional**
+bound and decoded root table. The [prefix](URMPostorderGraphIndex.lean)
+populates the incident dictionary from raw input. The remaining planner
+must produce a reversed command tape and unary slot count, restoring
+the packet columns. [Clocks.install](URMPostorderGraphClocks.lean)
+then clears the reader, retains the reversed suffix, turns the script,
+counts its commands and produces $2J+H$ ones. Both clock stacks start
+empty. The service must implement the scheduled updates. See the
+[proof map](../../../lean/docs/general-urm-treewidth.md#what-the-conditional-theorem-requires)
+and [pages 41–46](../../../preprints/general-urm-treewidth/paper.pdf#page=41).
 
 For two prepared tables with $n_i$ rows and $C_i$ two-bit symbols,
 set $V=C_1+C_2$ and $F_i=(2J+3)n_i+2C_i+2$.
@@ -454,8 +459,14 @@ rank. Skip $A$ bits before the first slot and $B$ between slots.
 [Row.bounded](URMPostorderTrialFacts.lean) restores the row and unary
 inputs. For classification with $H>0$ use $P_0=A+B+R+13$ and
 $T_0=3A+3B+5R+16+H+1$. The worker retains the action and close bit.
-Executing that action, switching tables, computing the signed values,
-implementing insertion and close and writing the reply remain open.
+[Branches.combine_eq](URMPostorderTrialBranches.lean) recovers
+the ordinary ordered alternatives with pass and forest scan results
+as parameters. [Close.transfer](URMPostorderTrialClose.lean) derives
+the next arity and switches operand tapes after accumulation. Empty
+tables and single empty rows have different encodings. The remaining
+work includes forest operations, canonicalization, arithmetic,
+insertion, service integration, reply generation and identification
+of the keyed row rules with the matching solver.
 
 ### Full endpoint cells and the solver
 
