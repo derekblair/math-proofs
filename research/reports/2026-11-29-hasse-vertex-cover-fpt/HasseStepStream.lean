@@ -65,14 +65,14 @@ theorem consume_linked (see : Edge K L → E)
       · refine ⟨save e.2, save_current _, ?_⟩
         simp only [accept, direct]
       · have issued := step_over P v
-        rw [start, step] at issued
+        rw [step] at issued
         cases he : stepOver P v with
         | none => rw [he] at issued; cases issued
         | some u =>
           rw [he, Option.map_some] at issued
           have dest := Option.some.inj issued
           refine ⟨u, dest, ?_⟩
-          simp only [accept, erased, he, Option.map_some, start, dest]
+          simp only [accept, erased, he, Option.map_some, ← src, dest]
     obtain ⟨u, dest, issued⟩ := one
     rw [List.map_cons, List.foldl_cons, issued, List.foldl_cons]
     exact ih (c := e.2) (v := u) (a := f a e.1 e.2) tail dest

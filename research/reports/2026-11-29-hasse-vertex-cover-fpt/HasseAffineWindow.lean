@@ -22,7 +22,7 @@ def focusRange (P : Program K L) (eq : MatchPC L) (depth start len : ℕ)
 
 theorem OnLog.direct (h : OnLog P es t s) (see : A → Shot K L → A)
     (f : A → Edge K L → A)
-    (agree : ∀ b l v, see b (expose P l v) = f b (expose P l v).edge)
+    (agree : ∀ b l v, see b (Batch.expose P l v) = f b (Batch.expose P l v).edge)
     (len : ℕ) (b : A) :
     let r := Batch.direct P see len s b
     OnLog P es t r.1 ∧ r.1.acc.steps = min (s.acc.steps+len) es.length ∧
@@ -36,9 +36,9 @@ theorem OnLog.direct (h : OnLog P es t s) (see : A → Shot K L → A)
       have last : a.steps = es.length := h.halt_iff.mp rfl
       refine ⟨h,show a.steps = min (a.steps+(n+1)) es.length by omega,?_⟩
       change b = ((es.drop a.steps).take (n+1)).foldl f b
-      rw [last,List.drop_eq_nil_of_le le_rfl] <;> rfl
+      rw [last,List.drop_eq_nil_of_le le_rfl]; rfl
     | some l =>
-      let x := expose P l v
+      let x := Batch.expose P l v
       obtain ⟨next,cut⟩ := h.expose
       obtain ⟨ok,time,out⟩ := ih (s := x.commit a) (b := see b x) next
       refine ⟨ok,?_,?_⟩
@@ -52,7 +52,7 @@ theorem OnLog.direct (h : OnLog P es t s) (see : A → Shot K L → A)
 
 theorem OnLog.focusRange (h : OnLog P es t s) (eq : MatchPC L) (depth start len : ℕ)
     (see : A → Shot K L → A) (f : A → Edge K L → A)
-    (agree : ∀ b l v, see b (expose P l v) = f b (expose P l v).edge) (b : A) :
+    (agree : ∀ b l v, see b (Batch.expose P l v) = f b (Batch.expose P l v).edge) (b : A) :
     let r := Batch.focusRange P eq depth start len see s b
     OnLog P es t r.1 ∧ r.1.acc.steps = min (s.acc.steps+start+len) es.length ∧
       r.2 = ((es.drop (s.acc.steps+start)).take len).foldl f b := by

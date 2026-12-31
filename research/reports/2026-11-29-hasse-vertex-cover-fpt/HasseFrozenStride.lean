@@ -39,9 +39,10 @@ private theorem capacity_fixed (h : Good True 0 e v) (ds : Path K) :
         cases hit
         exact (runs.1 _ List.mem_cons_self).2 trivial
     · contradiction
-  change (match ds.filterMap pick with
+  have shape0 : capacity v ds = match ds.filterMap pick with
     | [] => Span.one
-    | a :: rest => rest.foldl (fun x y => if y.base < x.base then y else x) a).slope = 0
+    | a :: rest => rest.foldl (fun x y => if y.base < x.base then y else x) a := rfl
+  rw [shape0]
   cases shape : ds.filterMap pick with
   | nil => rfl
   | cons a rest =>

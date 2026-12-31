@@ -32,7 +32,7 @@ theorem copy_valid {X Y T : K} {x y : ℕ} {s : Memory K} (ne : [X,Y,T].Nodup)
     refine move_valid (by assumption) ?_ ?_
     · simp [first, forkRoute, flat, unpack_marks, *]
     · simp [first, forkRoute, flat, unpack_marks, *]
-  refine Route.repack (left.join right) ?_ ?_
+  apply Route.repack (left.join right)
   · change (x+1)+(x+1) = 2*x+2
     omega
   · rw [unpack_marks]
@@ -61,7 +61,7 @@ theorem twice_valid {X Y T : K} {x : ℕ} {s : Memory K} (ne : [X,Y,T].Nodup)
   have vc : (dropRoute Y x b.finish).Valid b.finish := by
     apply drop_valid
     simp [b, a, copyRoute, unpack_marks, *]
-  refine Route.repack (va.join (vb.join vc)) rfl ?_
+  apply Route.repack (va.join (vb.join vc)) rfl
   rw [unpack_marks]
   exact endRun
 
