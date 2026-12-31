@@ -19887,6 +19887,213 @@ open HasseJump.Frontier.Detour in
     throw (IO.userError "residual components")
   IO.println "tranche 95 positions, covered cut and residual components checked"
 
+-- Tranche 96
+
+-- BagGuideTests
+#check HasseJump.Frontier.Detour.Guide.First
+#print axioms HasseJump.Frontier.Detour.Guide.First
+#check HasseJump.Frontier.Detour.Guide.Second
+#print axioms HasseJump.Frontier.Detour.Guide.Second
+#check HasseJump.Frontier.Detour.Guide.first_of_cover
+#print axioms HasseJump.Frontier.Detour.Guide.first_of_cover
+#check HasseJump.Frontier.Detour.Guide.Guards.induced
+#print axioms HasseJump.Frontier.Detour.Guide.Guards.induced
+#check HasseJump.Frontier.Detour.Guide.Thin.induced
+#print axioms HasseJump.Frontier.Detour.Guide.Thin.induced
+#check HasseJump.Frontier.Detour.Guide.Guards.confine
+#print axioms HasseJump.Frontier.Detour.Guide.Guards.confine
+#check HasseJump.Frontier.Detour.Guide.leaf_tests
+#print axioms HasseJump.Frontier.Detour.Guide.leaf_tests
+#check HasseJump.Frontier.Detour.Guide.Realizes.node
+#print axioms HasseJump.Frontier.Detour.Guide.Realizes.node
+#check HasseJump.Frontier.Detour.Guide.Realizes.parent_thin
+#print axioms HasseJump.Frontier.Detour.Guide.Realizes.parent_thin
+#check HasseJump.Frontier.Detour.Guide.Layout.tests
+#print axioms HasseJump.Frontier.Detour.Guide.Layout.tests
+
+-- BagGuideDelete
+#check HasseJump.Frontier.Detour.Guide.Route.prefix
+#print axioms HasseJump.Frontier.Detour.Guide.Route.prefix
+#check HasseJump.Frontier.Detour.Guide.Route.exit
+#print axioms HasseJump.Frontier.Detour.Guide.Route.exit
+#check HasseJump.Frontier.Detour.Guide.Grown
+#print axioms HasseJump.Frontier.Detour.Guide.Grown
+#check HasseJump.Frontier.Detour.Guide.Grown.step
+#print axioms HasseJump.Frontier.Detour.Guide.Grown.step
+#check HasseJump.Frontier.Detour.Guide.Grown.exists
+#print axioms HasseJump.Frontier.Detour.Guide.Grown.exists
+#check HasseJump.Frontier.Detour.Guide.Grown.spread
+#print axioms HasseJump.Frontier.Detour.Guide.Grown.spread
+#check HasseJump.Frontier.Detour.Guide.Grows
+#print axioms HasseJump.Frontier.Detour.Guide.Grows
+#check HasseJump.Frontier.Detour.Guide.deleteFind
+#print axioms HasseJump.Frontier.Detour.Guide.deleteFind
+#check HasseJump.Frontier.Detour.Guide.deleteFind_grows
+#print axioms HasseJump.Frontier.Detour.Guide.deleteFind_grows
+#check HasseJump.Frontier.Detour.Guide.Grows.bounded
+#print axioms HasseJump.Frontier.Detour.Guide.Grows.bounded
+#check HasseJump.Frontier.Detour.Guide.Grows.avoids
+#print axioms HasseJump.Frontier.Detour.Guide.Grows.avoids
+#check HasseJump.Frontier.Detour.Guide.Grows.sound
+#print axioms HasseJump.Frontier.Detour.Guide.Grows.sound
+#check HasseJump.Frontier.Detour.Guide.Grows.complete
+#print axioms HasseJump.Frontier.Detour.Guide.Grows.complete
+#check HasseJump.Frontier.Detour.Guide.Grows.visits
+#print axioms HasseJump.Frontier.Detour.Guide.Grows.visits
+#check HasseJump.Frontier.Detour.Guide.Grows.card_search
+#print axioms HasseJump.Frontier.Detour.Guide.Grows.card_search
+#check HasseJump.Frontier.Detour.Guide.Solution.zero
+#print axioms HasseJump.Frontier.Detour.Guide.Solution.zero
+
+-- BagGuideBudget
+#check HasseJump.Frontier.Detour.Guide.sideOf.link
+#print axioms HasseJump.Frontier.Detour.Guide.sideOf.link
+#check HasseJump.Frontier.Detour.Guide.sideOf.same
+#print axioms HasseJump.Frontier.Detour.Guide.sideOf.same
+#check HasseJump.Frontier.Detour.Guide.sideOf_subset
+#print axioms HasseJump.Frontier.Detour.Guide.sideOf_subset
+#check HasseJump.Frontier.Detour.Guide.Route.induced_ends
+#print axioms HasseJump.Frontier.Detour.Guide.Route.induced_ends
+#check HasseJump.Frontier.Detour.Guide.sideOf_induced_subset
+#print axioms HasseJump.Frontier.Detour.Guide.sideOf_induced_subset
+#check HasseJump.Frontier.Detour.Guide.First.set_budget
+#print axioms HasseJump.Frontier.Detour.Guide.First.set_budget
+#check HasseJump.Frontier.Detour.Guide.First.budget
+#print axioms HasseJump.Frontier.Detour.Guide.First.budget
+#check HasseJump.Frontier.Detour.Guide.bag_size
+#print axioms HasseJump.Frontier.Detour.Guide.bag_size
+#check HasseJump.Frontier.Detour.Guide.First.child
+#print axioms HasseJump.Frontier.Detour.Guide.First.child
+#check HasseJump.Frontier.Detour.Guide.Solution.set_budget
+#print axioms HasseJump.Frontier.Detour.Guide.Solution.set_budget
+#check HasseJump.Frontier.Detour.Guide.Second.budget
+#print axioms HasseJump.Frontier.Detour.Guide.Second.budget
+#check HasseJump.Frontier.Detour.Guide.Second.child
+#print axioms HasseJump.Frontier.Detour.Guide.Second.child
+#check HasseJump.Frontier.Detour.Guide.tests_budget
+#print axioms HasseJump.Frontier.Detour.Guide.tests_budget
+
+-- BagGuideCalls
+#check HasseJump.Frontier.Detour.Guide.Guards.restrict
+#print axioms HasseJump.Frontier.Detour.Guide.Guards.restrict
+#check HasseJump.Frontier.Detour.Guide.Thin.restrict
+#print axioms HasseJump.Frontier.Detour.Guide.Thin.restrict
+#check HasseJump.Frontier.Detour.Guide.Layout.mono
+#print axioms HasseJump.Frontier.Detour.Guide.Layout.mono
+#check HasseJump.Frontier.Detour.Guide.Layout.restrict
+#print axioms HasseJump.Frontier.Detour.Guide.Layout.restrict
+#check HasseJump.Frontier.Detour.Guide.Call
+#print axioms HasseJump.Frontier.Detour.Guide.Call
+#check HasseJump.Frontier.Detour.Guide.Call.count
+#print axioms HasseJump.Frontier.Detour.Guide.Call.count
+#check HasseJump.Frontier.Detour.Guide.Call.children
+#print axioms HasseJump.Frontier.Detour.Guide.Call.children
+#check HasseJump.Frontier.Detour.Guide.child_interior
+#print axioms HasseJump.Frontier.Detour.Guide.child_interior
+#check HasseJump.Frontier.Detour.Guide.sum_card_biUnion
+#print axioms HasseJump.Frontier.Detour.Guide.sum_card_biUnion
+#check HasseJump.Frontier.Detour.Guide.Call.bound
+#print axioms HasseJump.Frontier.Detour.Guide.Call.bound
+#check HasseJump.Frontier.Detour.Guide.Call.children_bound
+#print axioms HasseJump.Frontier.Detour.Guide.Call.children_bound
+
+-- BagGuideSearch
+#check HasseJump.Frontier.Detour.Guide.Route.induced_interior
+#print axioms HasseJump.Frontier.Detour.Guide.Route.induced_interior
+#check HasseJump.Frontier.Detour.Guide.Link.induced_interior
+#print axioms HasseJump.Frontier.Detour.Guide.Link.induced_interior
+#check HasseJump.Frontier.Detour.Guide.sideOf_congr
+#print axioms HasseJump.Frontier.Detour.Guide.sideOf_congr
+#check HasseJump.Frontier.Detour.Guide.Solution.interior
+#print axioms HasseJump.Frontier.Detour.Guide.Solution.interior
+#check HasseJump.Frontier.Detour.Guide.exists_pad
+#print axioms HasseJump.Frontier.Detour.Guide.exists_pad
+#check HasseJump.Frontier.Detour.Guide.induced_induced
+#print axioms HasseJump.Frontier.Detour.Guide.induced_induced
+#check HasseJump.Frontier.Detour.Guide.induced_univ
+#print axioms HasseJump.Frontier.Detour.Guide.induced_univ
+#check HasseJump.Frontier.Detour.Guide.sideOf_apart
+#print axioms HasseJump.Frontier.Detour.Guide.sideOf_apart
+#check HasseJump.Frontier.Detour.Guide.components
+#print axioms HasseJump.Frontier.Detour.Guide.components
+#check HasseJump.Frontier.Detour.Guide.Call.exists_aux
+#print axioms HasseJump.Frontier.Detour.Guide.Call.exists_aux
+#check HasseJump.Frontier.Detour.Guide.Call.exists
+#print axioms HasseJump.Frontier.Detour.Guide.Call.exists
+
+open HasseJump.Frontier.Detour in
+open HasseJump.Frontier.Detour.Guide in
+open HasseJump.Frontier.Detour.Select in
+example : First (fun i j : Fin 4 => i.val + 1 == j.val || j.val + 1 == i.val)
+    ({0,1,2,3} : Finset (Fin 4)) 1 :=
+  first_of_cover (G := fun i j : Fin 4 => i.val + 1 == j.val || j.val + 1 == i.val)
+    (E := ({0,1} : Finset (Fin 4))) (X := {1}) (W := ({0,1,2,3} : Finset (Fin 4))) (by
+      unfold Guards
+      intro u hu v hv e
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv
+      fin_cases u <;> fin_cases v <;> simp_all) (by decide) (by decide) (by decide)
+
+open HasseJump.Frontier.Detour in
+example : HasseJump.Frontier.Detour.Guide.Solution
+    (fun i j : Fin 3 => i.val + 1 == j.val || j.val + 1 == i.val) {1} ({0,2} : Finset (Fin 3)) 1 := by
+  unfold HasseJump.Frontier.Detour.Guide.Solution
+  decide
+
+section Tranche96
+open HasseJump.Frontier.Detour
+open HasseJump.Frontier.Detour.Guide
+open HasseJump.Frontier.Detour.Select
+
+private def path5 : Fin 5 → Fin 5 → Bool := fun i j => i.val + 1 == j.val || j.val + 1 == i.val
+
+private theorem path5_sym : ∀ i j, path5 i j = path5 j i := by
+  intro i j
+  simp [path5, Bool.or_comm]
+
+private def blocks5 : Finset (Finset (Fin 5)) := {{0},{1},{2},{3},{4}}
+
+private theorem blocks5_small : ∀ C ∈ blocks5, C.card ≤ 1 := by
+  intro C hC
+  simp only [blocks5, Finset.mem_insert, Finset.mem_singleton] at hC
+  rcases hC with h | h | h | h | h <;> rw [h] <;> decide
+
+/-- The path on five names with single blocks: every fork has a one-name cover. -/
+private theorem layout5 : Layout path5 1 blocks5 Finset.univ :=
+  Layout.fork (A := {0,1}) (B := {2,3,4}) ⟨{1}, by unfold Guards; decide⟩ ⟨{2}, by unfold Guards; decide⟩
+    (Layout.fork (A := {0}) (B := {1}) ⟨{0}, by unfold Guards; decide⟩ ⟨{1}, by unfold Guards; decide⟩
+      (Layout.leaf (by decide)) (Layout.leaf (by decide)))
+    (Layout.fork (A := {2}) (B := {3,4}) ⟨{2}, by unfold Guards; decide⟩ ⟨{3}, by unfold Guards; decide⟩ (Layout.leaf (by decide))
+      (Layout.fork (A := {3}) (B := {4}) ⟨{3}, by unfold Guards; decide⟩ ⟨{4}, by unfold Guards; decide⟩
+        (Layout.leaf (by decide)) (Layout.leaf (by decide))))
+
+example : Nonempty (Call 1 1 path5 Finset.univ ∅) := Call.exists path5_sym layout5 blocks5_small
+
+example : (Classical.choice (Call.exists path5_sym layout5 blocks5_small)).count ≤ 5 := by
+  have bound := Call.bound (Classical.choice (Call.exists path5_sym layout5 blocks5_small))
+    (Finset.empty_subset _) (by simp)
+  simpa using bound
+
+#eval show IO Unit from do
+  let G : Fin 5 → Fin 5 → Bool := fun i j => i.val + 1 == j.val || j.val + 1 == i.val
+  unless sideOf G Finset.univ {2} 0 == ({0,1} : Finset (Fin 5)) &&
+      sideOf G Finset.univ {2} 4 == ({3,4} : Finset (Fin 5)) do
+    throw (IO.userError "residual components of the path")
+  unless components G Finset.univ {2} ({2} : Finset (Fin 5)) == ({{0,1},{3,4}} : Finset (Finset (Fin 5))) do
+    throw (IO.userError "components off the protected mark")
+  unless components G Finset.univ {2} (∅ : Finset (Fin 5)) == ({{0,1},{3,4}} : Finset (Finset (Fin 5))) do
+    throw (IO.userError "all components")
+  let find : Finder 5 := fun X =>
+    if 1 < (sideOf G Finset.univ X 1).card then some ({if 0 ∈ X then (2 : Fin 5) else 0}) else none
+  unless search find 3 ∅ == ({{0,2}} : Finset (Finset (Fin 5))) do
+    throw (IO.userError "deletion tree candidates")
+  unless visits find 3 ∅ == 3 do
+    throw (IO.userError "deletion tree visits")
+  unless visits find 3 ∅ ≤ (3+1)*(1+1)^3 do
+    throw (IO.userError "deletion tree bound")
+  IO.println "tranche 96 residual components, components and deletion tree checked"
+
+end Tranche96
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -19909,5 +20116,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1290 || decls == 0 then throwError "Expected 1290 project modules, found {mods}"
+  if mods != 1295 || decls == 0 then throwError "Expected 1295 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
