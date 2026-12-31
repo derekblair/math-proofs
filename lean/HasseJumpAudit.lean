@@ -19599,6 +19599,22 @@ open HasseJump.Frontier.Detour.Patch in
 #check HasseJump.Frontier.Detour.Select.selected_bank
 #print axioms HasseJump.Frontier.Detour.Select.selected_bank
 
+-- BagSelectBags
+#check HasseJump.Frontier.Detour.Select.within_bag
+#print axioms HasseJump.Frontier.Detour.Select.within_bag
+#check HasseJump.Frontier.Detour.Select.maximal_kept
+#print axioms HasseJump.Frontier.Detour.Select.maximal_kept
+
+-- BagSelectDecision
+#check HasseJump.Frontier.Exact.Corridor.Compatible
+#print axioms HasseJump.Frontier.Exact.Corridor.Compatible
+#check HasseJump.Frontier.Exact.Corridor.selected_cover
+#print axioms HasseJump.Frontier.Exact.Corridor.selected_cover
+#check HasseJump.Frontier.Exact.Corridor.selected_iff
+#print axioms HasseJump.Frontier.Exact.Corridor.selected_iff
+#check HasseJump.Frontier.Exact.Corridor.selected_joint
+#print axioms HasseJump.Frontier.Exact.Corridor.selected_joint
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -19621,5 +19637,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1279 || decls == 0 then throwError "Expected 1279 project modules, found {mods}"
+  if mods != 1281 || decls == 0 then throwError "Expected 1281 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

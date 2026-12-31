@@ -1152,3 +1152,5 @@ import MathProofs.HasseJump.BagPatchRank
 import MathProofs.HasseJump.BagPatchDecision
 import MathProofs.HasseJump.BagPatchCensus
 import MathProofs.HasseJump.BagSelectPrefix
+import MathProofs.HasseJump.BagSelectBags
+import MathProofs.HasseJump.BagSelectDecision

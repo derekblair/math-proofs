@@ -35,7 +35,7 @@ theorem selected_rows (sym : ∀ x y, G x y = G y x) (down : Hereditary P)
     refine mem_filter.mpr ⟨?_,sz⟩
     by_cases mv : v ∈ B
     · have small : (B.erase v).card ≤ k := by have := card_erase_add_one mv; omega
-      have pass := down (erase_subset v B) keep
+      have pass : P (B.erase v) := down (erase_subset _ _) keep
       rcases c.inside (fun m => fresh (List.mem_toFinset.mp m)) mv with ⟨prev,eq⟩ | m
       · have old := ih ok.2 tail prev (small.trans (Nat.le_succ _)) pass
         exact mem_union_left _ (mem_union_left _ (mem_image.mpr ⟨_,old,eq⟩))
