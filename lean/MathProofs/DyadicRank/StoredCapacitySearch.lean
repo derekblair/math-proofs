@@ -44,7 +44,7 @@ theorem descend_spec (hx : x < 2^A)
       (Nat.pow_le_pow_right hl (by decide : 1 ≤ 5))).trans_lt ht
     have hd : Bits.adc A z (2^j) 0 = (u,A) := by
       unfold u at hu ⊢
-      rw [Bits.adc_spec _ _ _ _ (by omega) (by omega) (by decide),Nat.add_zero]
+      rw [Bits.adc_spec A z (2^j) 0 (by omega) (by omega) (by decide),Nat.add_zero]
     have hc : x ≤ u^5 ↔ k ≤ u := (hcut u).symm
     have hr : descend A x j (if decide (u^5 < x) then u else z) =
         (k,j*digitFee A+A) := by
@@ -82,7 +82,7 @@ theorem radical_spec {v m s : ℕ} (hv : 1 ≤ v)
   have h₀ : 0 < k := by
     by_contra! h
     have hh := (hcut 0).mp h
-    norm_num at hh
+    rw [show (0:ℕ)^5 = 0 by decide] at hh
     omega
   have h₁ : k ≤ 0+2^B := by
     rw [Nat.zero_add]
