@@ -99,6 +99,8 @@ def replay(script, width, tree, rows):
                 if slots.get(i) != x:
                     raise ValueError("forget of a missing or mismatched name")
                 del slots[i]
+                if any(j not in slots for j in range(i)):
+                    raise ValueError("forget did not restore the least vacant slot")
             case [3, i, j, req, allow, cost]:
                 if i not in slots or j not in slots or piece is not None:
                     raise ValueError("edge needs two live endpoints on a leaf")
