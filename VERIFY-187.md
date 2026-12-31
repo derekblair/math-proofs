@@ -552,6 +552,87 @@ python3 -B check_probe_resume.py "$prev/inc35" "$work/probe47.log" \
   --first 35 --end 36 --save "$work/inc36"
 ```
 
+### Serial probe 49 and restart 37
+
+Job 36 checked the subtraction in sample 12. With one dispatch
+worker the [caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+sent the live tapes directly to the first slice. After each
+return it checked the six heights, leading zeros, control and
+action word and kept the two buried ones. It used that state to
+issue the next request. This needs no seek inside the probe.
+
+The [native scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
+distributed immutable reads in blocks of 65,536 page pairs across
+eight OpenMP threads. It joined the threads before reading any
+tail and updating the heights. Across 56 serial returns the scan
+covered 120,867,331,368 page pairs, 560 further vector pairs and
+9,281 remaining bit pairs. The interval
+$[267752401069421166909416757780289,267752401069421167899561936499586)$
+contains **990,145,178,719,297** positions.
+
+The live run took 755.452 seconds and returned zero. It used the
+65 earlier point rows and 2,352 earlier division returns, including
+probe 47. The 9,800 output rows matched those from the probe 47
+run. These two probes added **3,145,130,854,587,178** positions.
+The grouped execution outside the probes earns no further credit.
+
+The direct update from 35, a separate update from 36 and a rebuild
+from the tranche 90 ordered stream agreed byte for byte. The
+71,728,791-byte restart contains 10,008 interiors with 46,795
+ordered runs. The [history check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+matched both stops of all 32 published restarts and both original
+orders. It reproduced the historical digests for 3,640 sample
+slices and 224 final slices by prediction alone.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 49 | `a2d9515e835ac564d91e0c8f64c880de3b00f128c7313a1e81c253fe692111f2` |
+| Probe-only, two terms, 88,355,964,940,216,421 positions, 6,750 gaps | `cdcf4fa36612cc88ec5c44a21c495da9c88462e53161b5f13c93e8c4f8b2c71f` |
+| Probe-only, first halt, 93,481,386,283,528,373 positions, 72,945 gaps | `3ee99239dfa1e3bd96c71e729f090b15be56c760bcc03020a3814e7b6c214804` |
+
+### Reproducing restart 37
+
+Continue from [restart 36](#probe-47-and-restart-36). Use the
+[tranche 101 inputs](#reproducing-restart-35) in `prior`, through
+probe 45. Let `t101` denote the directory called `$prev` in the
+probe 47 commands. With no prior native logs, omit the initial
+and later log arguments and let the caller compute those returns
+in groups. This does not count them again.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=8 OMP_WAIT_POLICY=PASSIVE
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp \
+  -o "$work/serial_div" check_div_gap.c
+nice -n 8 python3 -Bu check_live_dispatch.py "${prior[@]}" \
+  "$t101/probe46.log" "$work/probe47.log" --point "$t101/point.log" \
+  --run-probe 49 --exe "$work/serial_div" --jobs 1 --log "$work/probe49.log" \
+  --save "$work/live49.rows" > "$work/live49.log"
+cmp "$work/live47.rows" "$work/live49.rows"
+sed -n 's/^ProbeReturn 49 /Division 49 /p' "$work/live49.rows" | cmp - "$work/probe49.log"
+logs=("$work/probe47.log" "$work/probe49.log")
+python3 -B check_probe_resume.py "$t101/inc35" "${logs[@]}" \
+  --first 35 --end 37 --save "$work/inc37"
+python3 -B check_probe_resume.py "$work/inc36" "$work/probe49.log" \
+  --first 36 --end 37 --save "$work/step37"
+python3 -B check_probe_checkpoint.py "$ordered90" --first 35 --end 37 \
+  --logs "${logs[@]}" --save "$work/rebuilt37"
+cmp "$work/inc37" "$work/step37"
+cmp "$work/inc37" "$work/rebuilt37"
+python3 -B check_probe_history.py "$work/inc37" --checkpoint 37
+```
+
+To continue without repeating either job, use the probe-only
+`inc37`. Reconstruct it if needed with
+`python3 -B check_probe_checkpoint.py "$ordered90" --first 37 --end 37 --save-base "$work/inc37"`.
+The next job is **37, probe 50**, the first rewind in sample 12.
+Select `--run-probe 50 --jobs 1` with fresh output names, then
+use `--first 37 --end 38` for the receipt. To resume an interrupted
+serial run, pass the complete saved lines with `--after-prefix`
+and a distinct new log path. Keep the saved rows and append the
+new log in order before checking the whole probe.
+
 ### Recovering the low 128 bits and their sum
 
 The [native calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_low128.c)
