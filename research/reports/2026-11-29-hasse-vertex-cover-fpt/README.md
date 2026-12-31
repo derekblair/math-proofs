@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **153,587,818,157,180,514** distinct positions on empty input.
-The **72,918** [remaining gaps](#individual-coverage-in-tranche-104)
-include 84 later sample interiors and 17 gaps in the final division.
+Native checks cover **158,305,514,439,065,283** distinct positions on empty input.
+The **72,915** [remaining gaps](#individual-coverage-in-tranche-104)
+include 81 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3670,12 +3670,12 @@ with **72,938 gaps** through first halt.
 
 ### Individual coverage in tranche 104
 
-[Probes 58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82 and 83](../../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-and-83)
+[Probes 58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82, 83, 85, 86 and 87](../../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-83-85-86-and-87)
 ran serially from the live caller. Each slice started at the preceding
 return. They close the two later interiors of sample 14 and the three
-each of samples 15 through 20. Together they add **32,033,728,794,462,838** positions.
+each of samples 15 through 21. Together they add **36,751,425,076,347,607** positions.
 The [live caller](check_live_dispatch.py) checked all 2,123 point rows
-and 3,864 division returns against its instructions and tapes in one
+and 4,032 division returns against its instructions and tapes in one
 grouped run. The entry states and shared control leave continuous
 replay open.
 
@@ -3694,16 +3694,18 @@ axioms. They stopped in turn at `HasseSiteFrame`, `HassePackedStep` and
 `HasseStepOverlay`, on a line break and five linter warnings; all three
 fixes are verified by standalone builds, the first two also in queue
 receipts. A [pre-scan](../../../VERIFY-187.md#the-pre-scan-after-step-335)
-of the remaining default order found genuine proof errors, starting
-with `HasseSiteProjection` and `HasseStepRestore`, that block the
-896-module audit until repaired. It remains **UNVERIFIED**.
+of the remaining default order reached 248 of 488 modules and found
+fourteen genuine proof errors, starting with `HasseSiteProjection` and
+`HasseStepRestore`, that with their importers block 230 of the 830
+modules of the independent scope. The 896-module audit remains
+**UNVERIFIED** until they are repaired.
 
-Continue from [restart 63](../../../VERIFY-187.md#reproducing-restart-63)
-at **job 63, probe 85**, the subtraction in sample 21. The restart
+Continue from [restart 66](../../../VERIFY-187.md#reproducing-restart-66)
+at **job 66, probe 89**, the comparison in sample 22. The restart
 contains division coverage alone. To count the zero words and point
 move once, pass `--historical --completed-move` to the [union](check_zero_union.py).
-The combined coverage is **153,587,818,157,180,514** positions
-with **72,918 gaps** through first halt.
+The combined coverage is **158,305,514,439,065,283** positions
+with **72,915 gaps** through first halt.
 
 ## Near-optimal jump score histograms
 
