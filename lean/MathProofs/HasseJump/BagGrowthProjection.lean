@@ -30,7 +30,7 @@ theorem pts_question : PTS M fun q : Input => q.val :=
 
 theorem comparison_time {solve : Poset → Solution}
     (pass : Passes solve) (cost : FPTComputable M jumpProblem solve) :
-    ∃ (b : ℕ → ℕ) t, M.Runs (compareWidth solve) t ∧
+    ∃ b : ℕ → ℕ, ∃ t, M.Runs (compareWidth solve) t ∧
       PolyIn t (fun q => b q.val.1 + csize q) := by
   obtain ⟨u,run,f,e,lim⟩ := cost
   let b := fun k => Param.sup f (k+1)
@@ -62,7 +62,9 @@ theorem comparison_time {solve : Poset → Solution}
   obtain ⟨_,read,hr⟩ := post.1
   have size : PolyIn (fun q : Input => csize (q,solve q.val.2.val)) scale :=
     (raw.add small).add (PolyIn.const 1)
-  exact ⟨b,_,M.comp (M.pair copy (M.comp prepare run)) read,
+  exact ⟨b, _, M.comp (f := fun q : Input => (q, solve q.val.2.val))
+      (g := fun z : Input × Solution => decide (z.2.2.2.1 ≤ z.1.val.1))
+      (M.pair copy (M.comp prepare run)) read,
     ((PolyIn.const i).add ((PolyIn.comp (f := id) hp raw).add work)).add
       (PolyIn.comp (f := fun q : Input => (q,solve q.val.2.val)) hr size)⟩
 
@@ -71,10 +73,12 @@ theorem budget_bound {A : Type} [Code A] {p : A → ℕ} {b : ℕ → ℕ} {t : 
     ∃ f : ℕ → ℕ, ∃ e : ℕ, ∀ q, t q ≤ f (p q) * (csize q+1)^e := by
   obtain ⟨C,e,bound⟩ := cost
   refine ⟨fun k => C * (b k+1)^e,e,fun q => ?_⟩
-  rw [mul_assoc,← mul_pow]
-  refine (bound q).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))
-  rw [Nat.add_mul,one_mul,Nat.mul_add,Nat.mul_one]
-  omega
+  have base : b (p q) + csize q + 1 ≤ (b (p q)+1) * (csize q+1) := by
+    simp only [Nat.add_mul,Nat.mul_add,Nat.mul_one]; omega
+  calc t q ≤ C * (b (p q) + csize q + 1)^e := bound q
+    _ ≤ C * ((b (p q)+1) * (csize q+1))^e :=
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left base e)
+    _ = C * (b (p q)+1)^e * (csize q+1)^e := by rw [mul_pow,mul_assoc]
 
 theorem problem_of_time {d : Input → Bool} {b : ℕ → ℕ} {t : Input → ℕ}
     (ok : Answers d) (run : M.Runs d t)

@@ -54,20 +54,20 @@ theorem finds (G : Fin n → Fin n → Bool) (L : ℕ) (ps : PairsOf n) :
     have good := finds_residual G a b L
     constructor
     · intro X P hit
-      rw [probe] at hit
+      simp only [probe] at hit
       cases e : residual G a b L X with
       | none =>
-        rw [e] at hit
+        simp only [e] at hit
         obtain ⟨⟨u,v,m,p⟩,sz,ok⟩ := ih.reports X P hit
         exact ⟨⟨u,v,List.mem_cons_of_mem _ m,p⟩,sz,ok⟩
       | some Q =>
-        rw [e] at hit
+        simp only [e] at hit
         have eq : Q = P := Option.some.inj hit
         subst Q
         obtain ⟨p,sz,ok⟩ := good.reports X P e
         exact ⟨⟨a,b,List.mem_cons_self,p⟩,sz,ok⟩
     rintro X P ⟨u,v,m,p⟩ sz away
-    rw [probe]
+    simp only [probe]
     cases e : residual G a b L X with
     | some Q => exact fun no => by cases no
     | none =>

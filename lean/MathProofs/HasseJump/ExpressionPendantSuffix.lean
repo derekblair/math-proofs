@@ -87,7 +87,7 @@ theorem suffix_directed {a : Fin k} (room : 3 ≤ k) (inj : Function.Injective v
   rw [mem_singleton.mp hx,mem_singleton.mp hy]
   exact iff_of_false id (Cuts.no_loop _ p _)
 termination_by n - i.val
-decreasing_by dsimp [j]; omega
+decreasing_by exact Nat.sub_lt_sub_left (Nat.lt_of_succ_lt last) (Nat.lt_succ_self i.val)
 
 theorem suffix_piece (d : Bool) (room : 3 ≤ k) (inj : Function.Injective v)
     (path : ∀ i j, target false p (v i) (v j) ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val)
