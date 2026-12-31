@@ -5,7 +5,8 @@ ORIGIN and ends at the recorded cut. Either log can be partial.
 Check both digests of the unchanged restart and hash the resulting
 ordered gaps at each stop, without overwriting the probe stream.
 Use --historical with no log arguments to assume both published
-runs in full. This mode only checks accounting.
+runs in full. Supply --point LOG to extend the next gap with a serial
+point-transfer prefix. Historical inputs count only for accounting.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -13,6 +14,7 @@ from pathlib import Path
 
 from check_outside_order import indexed_match
 from check_paired_index import paired_index
+from check_point_move import START as POINT, receipts as point_receipts
 from check_probe_resume import BASES
 from check_zero_finish import ORIGIN, boundary, line, receipts, route, slices
 from check_zero_pairs import (LEFT, PAST, RIGHT, START, W, WORDS, entry,
@@ -55,13 +57,37 @@ def bounds(line):
     return int(a), int(b)
 
 
-def reconcile(lines, expected, pairs, stop, traces):
+def trim_point(line, count, traces):
+    """Strip one observed point test, then the checked prefix of moveWord."""
+    assert 1 <= count <= 2*W+3
+    start, end = bounds(line)
+    assert start == POINT
+    pieces = [(39,0,1), (33,0,W), (5,0,1), (33,0,W), (5,0,1),
+              (199,0,1), (168,0,W-1), (5,0,1), (33,0,W-1), (39,0,1),
+              (5,0,1), (33,0,W-1), (39,0,1), (5,0,1)]
+    assert line == outside(start, end, pieces)
+    suffix = []
+    remaining = count
+    for z, y, n in pieces:
+        take = min(remaining, n)
+        remaining -= take
+        if n > take:
+            suffix.append((z,y,n-take))
+    assert not remaining and suffix
+    for trace in traces:
+        assert indexed_match(trace, start, end, pieces)
+        assert indexed_match(trace, start+count, end, suffix)
+    return outside(start+count, end, suffix)
+
+
+def reconcile(lines, expected, pairs, stop, traces, point=0):
     """The entire interval at the first line can disappear, or split."""
     old, new = sha256(), sha256()
     old_end = new_end = -1
     missing = left = gaps = 0
     first = None
-    added = 2*pairs + stop-ORIGIN
+    assert not point or (pairs == LEFT and stop == RIGHT)
+    added = 2*pairs + stop-ORIGIN + point
     stops = []
     for i, line in enumerate(lines, 1):
         a, b = bounds(line)
@@ -72,6 +98,8 @@ def reconcile(lines, expected, pairs, stop, traces):
         missing += b-a
         old.update(line)
         kept = list(split_first(line, pairs, stop, traces)) if i == 1 else [line]
+        if i == 2 and point:
+            kept = [trim_point(line, point, traces)]
         for row in kept:
             x, y = bounds(row)
             assert new_end < x < y and a <= x and y <= b
@@ -93,7 +121,7 @@ def reconcile(lines, expected, pairs, stop, traces):
     return added, first, stops
 
 
-def audit(stream, pair_log, finish_log, checkpoint, stop):
+def audit(stream, pair_log, finish_log, checkpoint, stop, point=0):
     entry()
     with pair_log.open("rb") as f:
         counts = pair_receipts(f, LEFT, partial=True)
@@ -105,10 +133,10 @@ def audit(stream, pair_log, finish_log, checkpoint, stop):
         print(name, "units, pages, vectors, bits", *units[i])
     literal = sum(units[i][0] for i in (0,2,4,6,7))
     print("Literal positions", literal, "finish positions", cut-ORIGIN)
-    combined(stream, checkpoint, counts[0], cut)
+    combined(stream, checkpoint, counts[0], cut, point)
 
 
-def recover(stream, checkpoint):
+def recover(stream, checkpoint, point=0):
     """Assume the two complete runs identified by the published SHA-256s.
 
     Recompute the digests at their original slice sizes, never producing
@@ -125,13 +153,13 @@ def recover(stream, checkpoint):
     assert left.hexdigest() == "f2c8e1300133b2e28e7625abd07231d69fee1365add95a55267f6b8db81a25d6"
     assert right.hexdigest() == "848daf266e16def871a52139acd71cae1b6a2e38952a9c8794180ffa13b10210"
     print("Assuming the two complete historical logs", left.hexdigest(), right.hexdigest())
-    combined(stream, checkpoint, LEFT, RIGHT)
+    combined(stream, checkpoint, LEFT, RIGHT, point)
 
 
-def combined(stream, checkpoint, pairs, stop):
+def combined(stream, checkpoint, pairs, stop, point=0):
     traces = [paired_index(full) for full in (False, True)]
     with stream.open("rb") as f:
-        added, first, stops = reconcile(f, BASES[checkpoint], pairs, stop, traces)
+        added, first, stops = reconcile(f, BASES[checkpoint], pairs, stop, traces, point)
     print("Added to checkpoint", added, "first remaining gap", *first)
     for terms, (distinct, gaps, digest) in zip((2,49), stops, strict=True):
         print("Terms", terms, "distinct", distinct, "gaps", gaps, "SHA-256", digest)
@@ -146,15 +174,21 @@ if __name__ == "__main__":
     parser.add_argument("finish_log", type=Path, nargs="?")
     parser.add_argument("--checkpoint", type=int, choices=sorted(BASES), required=True)
     parser.add_argument("--stop", type=int)
+    parser.add_argument("--point", type=Path, help="serial prefix from the point test")
     parser.add_argument("--historical", action="store_true",
                         help="assume both complete historical logs and check only the accounting")
     args = parser.parse_args()
+    point = 0
+    if args.point:
+        with args.point.open("rb") as f:
+            point, units = point_receipts(f, W)
+        print("Point positions", point, "pages, vectors, bits", *units)
     if args.historical:
         if args.pair_log or args.finish_log or args.stop is not None:
             parser.error("--historical requires the full gap and takes no logs or --stop")
-        recover(args.stream, args.checkpoint)
+        recover(args.stream, args.checkpoint, point)
     else:
         if not (args.pair_log and args.finish_log):
             parser.error("provide both logs or select --historical")
         audit(args.stream, args.pair_log, args.finish_log, args.checkpoint,
-              RIGHT if args.stop is None else args.stop)
+              RIGHT if args.stop is None else args.stop, point)

@@ -1,5 +1,6 @@
-/* One moveAll loop of zeroWord, on a nonempty unary BASE. PW can
-   share the immutable page just transferred. Read one source bit
+/* One moveAll loop on a uniform source. Default to the zeroWord
+   restore (ones). --zeros selects the first point's moveWord.
+   The destination shares the immutable page. Read one source bit
    afresh per live position, including on every reuse of the page.
    Python handles the empty tests and the change of control. */
 #ifdef NDEBUG
@@ -9,65 +10,74 @@
 #include <immintrin.h>
 #include <inttypes.h>
 #include <stdio.h>
+#include <string.h>
 
-enum { PW, BASE, LANES = 256, VECTORS = 32, PAGE = LANES*VECTORS };
+enum { DST, SRC, LANES = 256, VECTORS = 32, PAGE = LANES*VECTORS };
 static volatile __m256i cells[VECTORS];
 
-static void pages(uint64_t count) {
-    const __m256i ones = _mm256_set1_epi32(-1);
-    __m256i a=ones, b=ones, c=ones, d=ones, e=ones, f=ones, g=ones, h=ones;
+static inline void pages(uint64_t count, int bit) {
+    const __m256i fill = _mm256_set1_epi32(-bit);
+    __m256i a=fill, b=fill, c=fill, d=fill, e=fill, f=fill, g=fill, h=fill;
     for (uint64_t i = 0; i < count; ++i) {
         #pragma GCC unroll 4
         for (int j = 0; j < VECTORS; j += 8) {
-#define POP(acc,k) __asm__ volatile("vpand %1, %0, %0" : "+x"(acc) : "m"(cells[j+k]))
+#define READ(op,acc,k) __asm__ volatile(op " %1, %0, %0" : "+x"(acc) : "m"(cells[j+k]))
+#define POP(acc,k) do { if (bit) READ("vpand",acc,k); else READ("vpor",acc,k); } while (0)
             POP(a,0); POP(b,1); POP(c,2); POP(d,3);
             POP(e,4); POP(f,5); POP(g,6); POP(h,7);
 #undef POP
+#undef READ
         }
     }
-    assert(_mm256_testc_si256(a&b&c&d&e&f&g&h, ones));
+    if (bit) {
+        assert(_mm256_testc_si256(a&b&c&d&e&f&g&h, fill));
+    } else {
+        __m256i any = a|b|c|d|e|f|g|h;
+        assert(_mm256_testz_si256(any, any));
+    }
 }
 
-static void transfer(uint64_t n, int64_t fault) {
-    const __m256i ones = _mm256_set1_epi32(-1);
-    for (int j = 0; j < VECTORS; ++j) cells[j] = ones;
+static void transfer(uint64_t n, int64_t fault, int bit) {
+    const __m256i fill = _mm256_set1_epi32(-bit);
+    for (int j = 0; j < VECTORS; ++j) cells[j] = fill;
     uint64_t before = fault < 0 ? n/PAGE : (uint64_t)fault/PAGE;
-    pages(before);
+    pages(before, bit);
     if (fault >= 0) {
         __m256i flip = _mm256_setzero_si256();
         ((unsigned char *)&flip)[fault%LANES/8] = 1u << (fault%8);
-        cells[fault%PAGE/LANES] = ones ^ flip;
+        cells[fault%PAGE/LANES] = fill ^ flip;
         if (before < n/PAGE) {
-            pages(1);
-            cells[fault%PAGE/LANES] = ones;
-            pages(n/PAGE-before-1);
+            pages(1, bit);
+            cells[fault%PAGE/LANES] = fill;
+            pages(n/PAGE-before-1, bit);
         }
     }
     for (uint64_t i = 0; i < n%PAGE; i += LANES) {
         __m256i bits = cells[i/LANES];
         if (n%PAGE-i >= LANES) {
-            assert(_mm256_testc_si256(bits, ones));
+            assert(bit ? _mm256_testc_si256(bits, fill) : _mm256_testz_si256(bits, bits));
         } else {
             for (uint64_t k = 0; k < n%PAGE-i; ++k)
-                assert(((unsigned char *)&bits)[k/8] & (1u << (k%8)));
+                assert(((((unsigned char *)&bits)[k/8] >> (k%8)) & 1) == bit);
         }
     }
 }
 
-int main(void) {
-    uint64_t width, first, n, pw, base;
+int main(int argc, char **argv) {
+    assert(argc == 1 || (argc == 2 && !strcmp(argv[1], "--zeros")));
+    uint64_t width, first, n, dst_height, src_height;
     int src, dst, bit, next, word;
     int64_t fault;
     assert(scanf("%" SCNu64 "%" SCNu64 "%" SCNu64, &width, &first, &n) == 3);
     assert(width <= (UINT64_C(1)<<60) && first < width && n && n <= width-first);
-    assert(scanf("%" SCNu64 "%" SCNu64, &pw, &base) == 2);
-    assert(pw == first && base == width-first);
+    assert(scanf("%" SCNu64 "%" SCNu64, &dst_height, &src_height) == 2);
+    assert(dst_height == first && src_height == width-first);
     assert(scanf("%d%d%d%d%d", &src, &dst, &bit, &next, &word) == 5);
-    assert(src == BASE && dst == PW && bit == 1 && next == 1);
-    assert(word == (5+2)*5+3+bit);
+    assert(src == SRC && dst == DST && bit == (argc == 1) && next == 1);
+    assert(word == (5+1+bit)*5+3+bit);
     assert(scanf("%" SCNd64, &fault) == 1);
     assert(fault == -1 || (fault >= 0 && (uint64_t)fault < n));
-    transfer(n, fault);
-    printf("%" PRIu64 " %d %" PRIu64 " %" PRIu64 "\n", n, word, pw+n, base-n);
+    transfer(n, fault, bit);
+    printf("%" PRIu64 " %d %" PRIu64 " %" PRIu64 "\n", n, word, dst_height+n, src_height-n);
     return 0;
 }

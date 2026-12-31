@@ -46,12 +46,13 @@ def recover(path, first, end, lines, save=None, *, save_base=None):
     if not __debug__:
         raise RuntimeError("enable assertions")
     assert first in BASES and first <= end <= len(LATER)
+    # Reconstruct the old order while a fresh native stream is still running.
+    prior, rows = rebuild(path)
     records = list(lines)
     if first == end:
         assert not records
     else:
         batch(records, end, first=first)
-    prior, rows = rebuild(path)
     initial = [address(p)[:2] for p in range(0, 196, 4)]
     targets = [address(p)[:2] for p in LATER]
     final = {(r.left, r.right) for r in map(probe, range(4))}
