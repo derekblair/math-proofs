@@ -160,7 +160,7 @@ theorem select (e : Env t) (ok : enough e) :
         rw [List.reverse_reverse,List.length_reverse,List.append_nil] at z
         refine ⟨size x+1+1,by simp only [time,args]; omega,.next rfl ?_⟩
         simpa only [finish,args,arity,switch,stack,List.flatMap_cons,stash,List.append_assoc,
-          List.singleton_append,size,dummy,encode,frame,List.flatMap_nil,List.flatMap_cons,
+          List.singleton_append,size,show dummy = [[]] from rfl,encode,frame,List.flatMap_nil,
           List.reverse_nil,List.map_nil,List.nil_append,List.append_nil] using z
     | join =>
       cases ts with
