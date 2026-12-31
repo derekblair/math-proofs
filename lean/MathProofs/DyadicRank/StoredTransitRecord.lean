@@ -28,7 +28,7 @@ def convert (d : Word c) (v : Word (StoredSource.width b)) :
 
 theorem stop (d : Word c) (b : ℕ) :
     convert d (StoredSource.endWord b) = none := by
-  simp only [convert,StoredSource.endWord,fields,split_concat,ite_true]
+  simp only [convert,StoredSource.endWord,fields,split_concat] <;> rfl
 
 theorem convert_eq (n : ℕ) (a : Frame k (space m p u h)) (i : Reg m p u)
     (g : Gate (Reg m p u)) :

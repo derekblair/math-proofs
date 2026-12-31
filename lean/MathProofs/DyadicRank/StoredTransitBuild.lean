@@ -1,5 +1,6 @@
 import MathProofs.DyadicRank.StoredTransitCompose
 import MathProofs.DyadicRank.StoredChoiceDrive
+import MathProofs.DyadicRank.StoredChoiceScan
 
 /-! The same closed source as the finite choice controller, with
 an exact charge for the repeated reads of the local image. -/
@@ -64,7 +65,7 @@ theorem close_eq (a : Fin n) (z : Cache P) (L : ℕ) (x : Bank) :
 theorem same (a : Fin n) (z : Cache P) (L : ℕ) (x : Bank) :
     (close a z L x).1 =
       StoredChoice.write (StoredPad.reduce a P).k L (StoredChoice.stream a P) x := by
-  rw [close_eq,(StoredChoice.stream_spec a P).2.write_eq]
+  rewrite [close_eq,(StoredChoice.stream_spec a P).2.write_eq]
   rfl
 
 end DyadicRank.StoredTransit

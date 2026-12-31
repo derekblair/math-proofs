@@ -49,7 +49,8 @@ def call (z : Cache P) (h : ℕ) (g : Site m p → Formula (Site n p)) :
       change Frame k d at a
       change (_,_) = (drain A (move (route a)
         (fill d (initRow P.k g) xs (move e P.code ++ copyOut i j))) s,_)
-      rw [start.sound,replay_eq,tail.sound,fill_append,StoredOffset.split,
+      rw [start.sound,replay_eq,tail.sound,fill_append (initRow P.k g) xs
+        (move e P.code ++ copyOut i j),StoredOffset.split,
         StoredOffset.split,drain_append,drain_append,Driver.move_comp,Nat.one_mul]
       rfl }
 
