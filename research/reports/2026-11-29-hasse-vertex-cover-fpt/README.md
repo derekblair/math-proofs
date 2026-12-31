@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **112,118,696,798,954,875** distinct positions on empty input.
-The **72,944** [remaining gaps](#individual-coverage-in-tranche-102)
-include 110 later sample interiors and 17 gaps in the final division.
+Native checks cover **121,554,089,362,717,676** distinct positions on empty input.
+The **72,938** [remaining gaps](#individual-coverage-in-tranche-103)
+include 104 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3635,6 +3635,38 @@ alone. To count the zero words and point move once, pass
 `--historical --completed-move` to the [union](check_zero_union.py).
 The combined coverage is **112,118,696,798,954,875** positions
 with **72,944 gaps** through first halt.
+
+### Individual coverage in tranche 103
+
+[Probes 50, 51, 53, 54, 55 and 57](../../../VERIFY-187.md#probes-50-51-53-54-55-and-57)
+ran serially from the live caller. Each slice started at the preceding
+return. They close the three later interiors of sample 12, the three
+of sample 13 and the subtraction of sample 14.
+Together they add **9,435,392,563,762,801** positions. The
+[live caller](check_live_dispatch.py) checked all 2,123 point rows and
+2,744 division returns against its instructions and tapes in one
+grouped run. The entry states and shared control leave continuous
+replay open.
+
+The [whole positive total](../../../VERIFY-187.md#the-whole-positive-total-in-one-word)
+fits in 256 bits: every job polynomial stays below $2^{218}$. The
+[native counter](check_edge_low256.c) reproduces all **37,278,589,560,845**
+positive tail bits and fixes every digit of all eight one-edge
+predictions. This is a numerical identity with the signed scalar
+count, not a Lean proof.
+
+For the first time on nibbles, the [pinned compiler](../../../VERIFY-187.md#fresh-lean-under-the-12-gib-cgroup)
+ran the counts-first queue at `-M24576` under the 12 GiB cgroup with a
+prebuilt copy of the pinned Mathlib. It rebuilt part of the 369
+prerequisites of the certificate groups before the record closed. No
+stage driver has run, so the 896-module audit remains **UNVERIFIED**.
+
+Continue from [restart 43](../../../VERIFY-187.md#reproducing-restart-43)
+at **job 43, probe 58**, the comparison in sample 14. The restart
+contains division coverage alone. To count the zero words and point
+move once, pass `--historical --completed-move` to the [union](check_zero_union.py).
+The combined coverage is **121,554,089,362,717,676** positions
+with **72,938 gaps** through first halt.
 
 ## Near-optimal jump score histograms
 

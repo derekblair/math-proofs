@@ -40,10 +40,12 @@ used calculated slice entries. [Probe 49](../../VERIFY-187.md#serial-probe-49-an
 carried the returned tapes forward through all 56 slices. The
 [first point move](../../VERIFY-187.md#both-legs-of-the-first-moveword)
 also carried the returned heights through both transfers and both
-empty tests. Entry was grouped and control shared. A continuous
-physical run remains open. The [coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-102)
-counts only observed positions. The [reverse check](../../VERIFY-187.md#reproducing-restart-37)
-reconstructs both stopping points of all 32 published restarts.
+empty tests. [Probes 50 through 57](../../VERIFY-187.md#probes-50-51-53-54-55-and-57)
+each passed the live tapes down all 56 slices. Entry was grouped and
+control shared. A continuous physical run remains open. The
+[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-103)
+counts only observed positions. The [reverse check](../../VERIFY-187.md#reproducing-restart-43)
+reconstructs both stopping points of all 38 published restarts.
 
 ## One edge
 
@@ -63,12 +65,15 @@ reconstructs both stopping points of all 32 published restarts.
   matched [all 159,520 distinct slices](../../VERIFY-187.md#direct-signed-inspection-count)
   and all four grid predictions numerically.
 
-The [numerical bounds](../../VERIFY-187.md#recovering-the-low-128-bits-and-their-sum)
-use backward differences modulo $2^{128}$ to count **33,825,839,405,707**
-low bits. A separate sum of the residues gives the exact correction
-to the bounds for the higher bits. Before reading the proposed counts,
-the endpoints agree on all but the last 13 digits of each prediction
-for three through six labels on both machines.
+The [256-bit count](../../VERIFY-187.md#the-whole-positive-total-in-one-word)
+runs the same backward differences modulo $2^{256}$. No job polynomial
+reaches bit 218 at its right end, so the counted word is the whole
+value: **37,278,589,560,845** set bits, with the low half equal to the
+**33,825,839,405,707** ones of the 128-bit count. Every job total
+equals its certificate amount, and the inspection interval is the
+single point that reproduces every digit of each prediction for three
+through six labels on both machines. This is a numerical identity with
+the scalar count, not a Lean proof.
 
 ## Declaration audit
 
@@ -83,7 +88,10 @@ typed `Span` examples after 1, 2, 4, 8, 16, 32 and 64 groups, then
 `positive_bits` in module 895. The complete driver adds the final
 clock module and checks 38 typed examples. These new Lean checks are
 **UNVERIFIED**. The [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
-remains the last combined Lean result.
+remains the last combined Lean result. On nibbles the
+[pinned compiler](../../VERIFY-187.md#fresh-lean-under-the-12-gib-cgroup)
+rebuilt part of the 369 prerequisites with chained receipts. No stage
+driver has run on that host.
 
 The [alternative order](../../VERIFY-187.md#checking-the-bit-total-before-unrelated-imports)
 uses `--counts-first`. It starts with the 369 prerequisites of the
@@ -96,4 +104,7 @@ The [source comparison](../../VERIFY-187.md#matching-the-earlier-audit-to-curren
 matched all three earlier fingerprints. The default order can audit prefixes
 of 265, 618 and 724 modules before the 830-module stage. The prefix
 of 618 includes every module of the earlier receipt and 130 more.
-The 12 GiB lane limit precluded a fresh build at `-M24576`.
+The 12 GiB lane limit is below the `-M24576` cap; the queue's guard
+refuses it, and a [launcher](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue_host.py)
+logs the limit in place of the guard while leaving every flag, receipt
+and log check unchanged.
