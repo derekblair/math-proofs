@@ -1,0 +1,200 @@
+PR 179 / tranche 102 / nibbles / 2026-12-31
+Lean 4.35.0 --trust=0 -j1 -t0 -M24576 -DwarningAsError=true -DElab.async=false
+Exit 0 for every listed source. Each row: source, elapsed seconds, peak RSS KiB,
+source SHA-256 and the UTC start of the build.
+Private scratch /home/derekblair/projects/math/formalize102-179.Gmd3K6yd, outside the checkout.
+Dependency objects: the read-only build of manifest rev 56a005855ea17e0b0958f73ec801ae140b0a1679
+in ~/projects/math/math-proofs/worktrees/math-verify-140/lean/.lake/packages (toolchain 4.35.0).
+Nothing installed or fetched. No lower memory cap. The lane cgroup memory.max was 12,884,901,888;
+its oom, oom_kill and max counters stayed at zero throughout.
+
+| Group | Fresh builds | Seconds | Peak KiB |
+| --- | ---: | ---: | ---: |
+| Framework closure, first 159 of 189 modules | 159 | 56232.3 | 7068164 |
+| RamseyColor102 | 1 | 2.7 | 2327232 |
+
+Limits of this log. The framework build ran with two workers from 02:36 UTC; a kernel
+micro-benchmark (Lookup.lean, 20,000 list lookups in the kernel) ran beside it from about
+02:50 UTC and was stopped by the coordinator at 18:29 UTC after 7.5 hours with 10.3 GB of
+its pages swapped out. The elapsed times of the framework modules built in that window
+measure the swap pressure, not the work: RamseyPackSmall needed 25,246 s and
+RamseyTightFloors 27,233 s here against 473 s and 1,091 s in tranche 101. The benchmark
+is not evidence and is not committed. RamseyPackFourteen and RamseySupport97 were started
+by the second worker and stopped at 18:31 UTC to return to one build at a time; they have
+no record here. The remaining 30 modules of the list were not built.
+
+## Framework closure, fresh builds in start order
+MathProofs/Erdos151/Graph.lean 1.86 1868936 c4d55ef884079e95e66374eff9aece6ec030783e0e3660f79845b6e9a997596c start=2026-12-31T10:37:25Z
+MathProofs/Erdos151/Colors.lean 3.139 1842844 affaa4d6197d238b9acf06de2d585bbe2d1775bd7c45162195ca7014ffcf54ca start=2026-12-31T10:37:27Z
+MathProofs/Erdos151/Mixed.lean 3.423 1849732 0af57a44f92412e0266eaa69cfeeb39e5a9d6d2da5adc1891be08623499b8687 start=2026-12-31T10:37:27Z
+MathProofs/Erdos151/Reduction.lean 2.28 1880420 b39759c6ebf55fb4b44b5e5da04b270da642205cf2df690f97d24af0281f2f91 start=2026-12-31T10:37:30Z
+MathProofs/Erdos151/Links.lean 3.168 1894096 0993457702cea27d47105b1cbd73ca652c28fb32e36ab2d0796ab147c8b119f9 start=2026-12-31T10:37:33Z
+MathProofs/Erdos151/Core.lean 3.367 1889644 5ba58b28a7cdfcd920bb1ad7ed81b9942528b832947383bd3be67433211757ce start=2026-12-31T10:37:36Z
+MathProofs/Erdos151/Mean.lean 5.798 2311320 3b537b8573156e5290c80e0355360fcfd511e41611f1aab0cb01dd8047bde23a start=2026-12-31T10:37:39Z
+MathProofs/Erdos151/Residual.lean 3.714 1894200 dfd0549287fd8915fa0b046337d3947f092dfb6cf31ebd0b664ff3281c3d9f4a start=2026-12-31T10:37:39Z
+MathProofs/Erdos151/Anchors.lean 3.464 2292004 6c6d420d475f55834b901554cdbd46ceb9b84d1e24c75da6a9dd85cfd3e0d775 start=2026-12-31T10:37:45Z
+MathProofs/Erdos151/Uncolored.lean 2.606 2285272 8fa7b2ec88d75194893f8dba29a791d8bbfe4e5ad870ed156815c6d12c672f05 start=2026-12-31T10:37:49Z
+MathProofs/Erdos151/Later.lean 3.393 2284508 02168f242a2fbf6ee07d25c697f3385f9a8954c22c15c6ead2531dcbce1c509b start=2026-12-31T10:37:51Z
+MathProofs/Erdos151/Small.lean 2.888 2290124 bb5d2dabab1bc06bb0d30eb51be3e015ba82a56cf0239530f3c3f61556c08203 start=2026-12-31T10:37:55Z
+MathProofs/Erdos151/Wheel.lean 4.841 2348932 5b21d82f72e33fa4f992b24cdcd46914f844e1f0c926b8e1b729dda17eeb11a8 start=2026-12-31T10:37:58Z
+MathProofs/Erdos151/WheelCut.lean 3.987 2300376 f0ef46c7b68af2280f5427a69f1c8cd8f0ed03cfeeef1d5e514828dab19c3ee0 start=2026-12-31T10:38:03Z
+MathProofs/Erdos151/WheelMatch.lean 2.973 2299580 984bed5850bf1af5884f50a6620cc8fa358d6af4a7bfa05e83d74ab1eb2453ff start=2026-12-31T10:38:07Z
+MathProofs/Erdos151/WheelPaint.lean 3.466 2297364 b8a5cf85b64bf4fc47305f5afb759a31ec180e295fdf39d482a27e2473559944 start=2026-12-31T10:38:10Z
+MathProofs/Erdos151/Star.lean 5.136 2309504 eaf76895a4729d283271cb328b4dbbba31c6a0f6c0db64a536b32dad5a663a5f start=2026-12-31T10:38:13Z
+MathProofs/Erdos151/Zone.lean 4.502 2300384 84c03fc9951b866c85aa84da5ad4d25109c9a3637ce5f6acc04706eda958c968 start=2026-12-31T10:38:19Z
+MathProofs/Erdos151/Incidence.lean 3.875 2306000 11257f326b70c03deac96321789b7281bab4cbcb00231aeaeb20e8883cefaf28 start=2026-12-31T10:38:23Z
+MathProofs/Erdos151/HighMarks.lean 3.052 2294536 b3ad4378e35633bdb1b9f7d178abe9ddf408d7cf7d1efe04a9a8dacd417303e3 start=2026-12-31T10:38:27Z
+MathProofs/Erdos151/Balance.lean 4.149 2300432 59dea359f7baceed84bcf14176ed28e68c84c13fa03ae1e8b5f9bd99a7cea617 start=2026-12-31T10:38:30Z
+MathProofs/Erdos151/RamseyRoot.lean 4.162 2307336 435448352f6e4ee3d60ee2d1e7208ddaf788f6f6f290c897107c9ef4cd6a12a9 start=2026-12-31T10:38:35Z
+MathProofs/Erdos151/RamseyCount.lean 3.685 2302128 4420558abc4606efc3db44dd2d5197244fb7c49f3180943c68d99a83333fbc49 start=2026-12-31T10:38:39Z
+MathProofs/Erdos151/RamseyLayers.lean 3.754 2300764 e4045c741ec345ba6f005a430f1b0d4079d6a577ec9b785dba64fdc5075226e5 start=2026-12-31T10:38:43Z
+MathProofs/Erdos151/RamseySix.lean 4.053 2305624 50f7ee433d9eb68e016294a8018b945f888617b760bc6c3c8d35617ad0f7673c start=2026-12-31T10:38:46Z
+MathProofs/Erdos151/RamseyEdges.lean 5.735 2319636 ffe88dcc9dee585e617df2d24bd3820d4c54a17cae7c2549facbf48a588be324 start=2026-12-31T10:38:51Z
+MathProofs/Erdos151/Ramsey43.lean 4.546 2286356 49474d3c70d09ebad98803613d3d010cc033514b49dfe0e30d87286fe2a435de start=2026-12-31T10:38:56Z
+MathProofs/Erdos151/Transfer.lean 3.529 2276940 e31bc745d19694a29a09a41cacc053ed97ab7dfa3359a08706053afc5229d541 start=2026-12-31T10:38:56Z
+MathProofs/Erdos151/RamseySearch.lean 4.756 2307860 8a434d1b3f129f288badd130a7d2166fbce6354e1306dac38c264c1273b33970 start=2026-12-31T10:39:00Z
+MathProofs/Erdos151/RamseyDegreeTwo.lean 3.913 2297348 0e5fac4eb9ea5a3a7c0b4a6fcb6d55f984b69fb16ecf90bd1608d0473393b67e start=2026-12-31T10:39:01Z
+MathProofs/Erdos151/ColorSwitch.lean 4.359 2306168 fb061b0010be0fbff5865dea0a36b182f7d15c11f53738420e640194a3391f48 start=2026-12-31T10:39:05Z
+MathProofs/Erdos151/RamseyCases.lean 4.596 2303712 f35e6cab1cf0f9a9bd863f9ace0e96023c964a0752386c9dacf42caea665b6c4 start=2026-12-31T10:39:05Z
+MathProofs/Erdos151/ProtectedCut.lean 3.874 2309176 349d63e76b0be0970cfd877cba0818cb1f1bf8ff2968c70b23b06dcc0dd113df start=2026-12-31T10:39:09Z
+MathProofs/Erdos151/RamseyLabels.lean 3.521 2303392 af7a0e3d417e0b8131fb0d09ae6413a3677988109d0c5f7067217a85add4dc12 start=2026-12-31T10:39:10Z
+MathProofs/Erdos151/RamseyActiveBasic.lean 4.042 2302192 30ad8e793760fbd2cdceeacc76dc3097d8e9e1ef6cf5c1dc7ce22c8baa20fc76 start=2026-12-31T10:39:13Z
+MathProofs/Erdos151/RamseyCertificate.lean 3.768 2301804 18d71bf464a4f1ce43bb1673098f88a1fce2942b6ec181cf7313b179e5b745e4 start=2026-12-31T10:39:13Z
+MathProofs/Erdos151/Ramsey34.lean 40.342 3340272 522d7cce241e83e89dca955c348fb517a0d6423380fce059c15dbcc540da1972 start=2026-12-31T10:39:17Z
+MathProofs/Erdos151/RamseyActiveSmall.lean 3.618 2301440 922cd7d9c33e7536cfdde85c26c5640628bc6f47fa5a30af7f8f376541d78434 start=2026-12-31T10:39:17Z
+MathProofs/Erdos151/RamseyQuiet.lean 4.343 2286464 29877f9b33a77e519a22354b9180bc4f66ba492c7f3e127f91b43dbab2cc58f5 start=2026-12-31T10:39:21Z
+MathProofs/Erdos151/RamseyActivePair.lean 4.387 2289372 d6ed66689602df9cf196e615b0c4c5931900c379ca9b12ec369d5e52b1e443a2 start=2026-12-31T10:39:26Z
+MathProofs/Erdos151/RamseyQuietCuts.lean 4.274 2286272 2a72fcc89e95f1fab3eb6e822d3f5f707a7616c20e1fdab836319352ed8f5db3 start=2026-12-31T10:39:30Z
+MathProofs/Erdos151/RamseyQuiet63.lean 3.539 2273936 9d7db46145a8476a0ea987033a5c3c81a18df8bd99036c270a134e3d0759717c start=2026-12-31T10:39:34Z
+MathProofs/Erdos151/Ramsey33.lean 7.904 2553016 84f7b2646c805f41280adb957eb411979426419b0c044e1a3ebd83cea19e5dee start=2026-12-31T10:39:57Z
+MathProofs/Erdos151/RamseyCopyScores96.lean 43.569 4758372 01d7ec7093e63d3a8ff925d9d6a8fd2c28ed7e73a3f896f67caca2a55610e2e9 start=2026-12-31T10:39:57Z
+MathProofs/Erdos151/Ramsey32.lean 67.435 5567572 41e455196a2ab8d2a4a31f5f3b1aa127138b400d401d2c1bdf03476633e3a9cd start=2026-12-31T10:40:05Z
+MathProofs/Erdos151/RamseyCover.lean 9.21 2651868 f2ae3fa086d5eec85bc833bf9467e7b3c8efb0c59533b82b3d52d2f80864d7fc start=2026-12-31T10:41:13Z
+MathProofs/Erdos151/RamseyCritical.lean 3.033 2303216 146cb9a31b667fb8c86718352680c0d459892fb75ddc7daf3f4bd52aed3e44f4 start=2026-12-31T10:41:22Z
+MathProofs/Erdos151/RamseyRemaining.lean 2.882 2297644 e6f0b2c7622846c7c3191e125756bff2d104b08254a274517a15ad805cb251d9 start=2026-12-31T10:41:26Z
+MathProofs/Erdos151/RamseyAdditions.lean 26.644 3674584 80552301b543842c4ed16eb501736766ae57ee411375198d09722a04fcba1c66 start=2026-12-31T10:41:29Z
+MathProofs/Erdos151/RamseyPriority.lean 5.17 2320260 ba45ce5f46a83aa03926c2c78859881cfed901104a2848cf0f18f9f5013a030d start=2026-12-31T10:41:29Z
+MathProofs/Erdos151/RamseyModels99.lean 24.273 3428584 1f2fcfd84eb57559636c5315afe88ff81d8a8cb346dba375f3165dc577ba0661 start=2026-12-31T10:41:34Z
+MathProofs/Erdos151/RamseyDensity.lean 3.506 2309224 865f4969485b4278725fc92b82907d4bd451285912e1eb19c02e61f9a9960fa8 start=2026-12-31T10:41:55Z
+MathProofs/Erdos151/RamseyPartialBasis.lean 112.432 4738468 dea007da0a3bd802bac03c6548f0812fd6486671d3d142a0a562525d93de48f9 start=2026-12-31T10:41:58Z
+MathProofs/Erdos151/RamseyFrozen.lean 4.622 2317388 7f7029a974dbecda92fdc8dcc292db32fd1f57c8b4da1d3589a734f869ecc757 start=2026-12-31T10:41:59Z
+MathProofs/Erdos151/RamseyBlankPair.lean 2.911 2303156 eff48506d2c2043f43239971e450e397b9785fbd19a1ad000724b123e6e5948e start=2026-12-31T10:42:04Z
+MathProofs/Erdos151/RamseyPrivate.lean 4.144 2324516 12129f4cc2f34ecd39273b586cc9287999829fded62e16e6e29e653a6597dc69 start=2026-12-31T10:42:07Z
+MathProofs/Erdos151/RamseyRebuild.lean 3.873 2313024 d63adbd6ebe14220d99762d5a0481303307e1cc2b9fcf2a8d14d322e37665ad5 start=2026-12-31T10:42:11Z
+MathProofs/Erdos151/RamseyShift.lean 3.205 2307512 123ecb687418c1d6c1dfa9c009acb9b2798d6c3149f0fe10a5af3a1ca7e6c49d start=2026-12-31T10:42:15Z
+MathProofs/Erdos151/RamseyProfile.lean 4.619 2301016 8e74d3e1d6fc7fd2ffa263a0344d34ae038e2862b0196a051fa37923b06717d0 start=2026-12-31T10:42:18Z
+MathProofs/Erdos151/RamseyLinks.lean 4.036 2297880 64f6a6b62be845b97695cf021207d0ae1800ad90c991720c0180248cf4f195fb start=2026-12-31T10:42:23Z
+MathProofs/Erdos151/RamseyPairs.lean 5.412 2310216 2e1b0a41603f1383e020672d63b774861906e4d9499b26e5e2f9a32f9c0a2c65 start=2026-12-31T10:42:27Z
+MathProofs/Erdos151/RamseyDouble.lean 4.534 2294508 7542e35905c7df7f8b64753de84f163fb767f0e003595e2b2c359781ddfad742 start=2026-12-31T10:42:33Z
+MathProofs/Erdos151/RamseyBlanks.lean 6.38 2324696 38ef828e1bc91834539082f8796d0ee0930327cbc58c13b31782516f48860a49 start=2026-12-31T10:42:38Z
+MathProofs/Erdos151/RamseyLong.lean 2.96 2303684 cab148ce2681d67930a22344aa70b37167dfdd682e5bd48d39d59f40e9d024e5 start=2026-12-31T10:43:51Z
+MathProofs/Erdos151/RamseyCapacity.lean 3.525 2315228 1287c4ff2710dad4a1b663cb3c5b824eef9ec6e4c6e76c3e55a4d2a3c2d67b64 start=2026-12-31T10:43:54Z
+MathProofs/Erdos151/RamseyShort.lean 3.929 2312248 8367b43015169b8e84c9fb097fa45a523082a5d168033629b4a61df390957723 start=2026-12-31T10:43:54Z
+MathProofs/Erdos151/RamseyBranch.lean 4.257 2328900 1f733f7dc0c9b8812320f265ddc6bef0ed95454cc8afaa245960869061a4da64 start=2026-12-31T10:43:57Z
+MathProofs/Erdos151/RamseyOpenings.lean 8.351 2560188 d8b6856de2509033dadcba0ed4581b96199f3bb4572cd9cc13266b4de87c905e start=2026-12-31T10:44:02Z
+MathProofs/Erdos151/RamseyTwoExtra.lean 6.756 2413592 fd62c116da923357ea3bc5665409ecec6238b28fd7a0063fcf115ba22a7e85fd start=2026-12-31T10:44:02Z
+MathProofs/Erdos151/RamseyThreeExtra.lean 21.413 2446568 55b157f121eb284c63117a20de6cc2459b6dddf877b6abe09007c69727bab0a6 start=2026-12-31T10:44:08Z
+MathProofs/Erdos151/RamseyHeavy.lean 10.952 2554572 4cf5ede2d5b3eebd387ac33bb385e9ba5a73c660611d17a2edaebc2db3cd2e0f start=2026-12-31T10:44:10Z
+MathProofs/Erdos151/RamseyDeep.lean 21.746 3055464 c0d0190f0b83b2811e23fb457a967531b98f5776ebdc764a17bf7dbbd72a1733 start=2026-12-31T10:44:21Z
+MathProofs/Erdos151/RamseyPackets.lean 2.621 2303864 18510b0bd5e093db0dc2e96ea0b20a4e8ef972be0a6ee36dbe7d2e956a34f180 start=2026-12-31T10:44:30Z
+MathProofs/Erdos151/RamseyOrbit.lean 6.168 2561908 8f5413b6ec937a304c757ae4922911323ef8c7d13f889fb51ee9c8fec28ae248 start=2026-12-31T10:44:33Z
+MathProofs/Erdos151/RamseyPacketFirst.lean 249.368 3339564 155d310cc6e13f8ba17fea02a27307375c0ab0a39241f0a21c5cba0522cef9ee start=2026-12-31T10:44:39Z
+MathProofs/Erdos151/RamseyPacketNext.lean 316.176 3506000 08546c5f37638fbfad9f0de0b8187ab47dd9ffcbc679d30dac402c15632a5624 start=2026-12-31T10:44:43Z
+MathProofs/Erdos151/RamseyPacketFinal.lean 283.271 3351740 b90ec5074b51bfced8bb36314291c06a28be8db851bef2203f30f632af6227e0 start=2026-12-31T10:48:48Z
+MathProofs/Erdos151/RamseyCatalog.lean 25.138 3918044 9b7a997fcc16dc961b01f0189fc9c9daa2d2b2b7d391f0b984ebe4e72e121d45 start=2026-12-31T10:49:59Z
+MathProofs/Erdos151/RamseyLast.lean 3.647 2333776 a7152d421754ff6ab5c686cafd0e73d1e3996c16c179ed479045b1af2d6758d5 start=2026-12-31T10:53:32Z
+MathProofs/Erdos151/RamseyOutside.lean 3.356 2312216 6daadf9cacd0ce1be8d050cb0e5814516b895d43363166e2bf5ac161c097073c start=2026-12-31T10:53:36Z
+MathProofs/Erdos151/RamseyShortDual.lean 3.682 2319400 7f655074e90a655697b0a3e031ac5ba561529ec5dee7aca4a2e74e0ed7bd8573 start=2026-12-31T10:53:39Z
+MathProofs/Erdos151/RamseyNames.lean 4.893 2330516 8c1af138b5ac1b4d5a73eae6234c8aa4a09d22726cd17e97e511fe4cc8647509 start=2026-12-31T10:53:43Z
+MathProofs/Erdos151/RamseyOmissions.lean 4.084 2323184 d4e8ca5e4ac81f6f0c9146cb582e8606e7cbedff60457a37633b33ea2ffaf6fb start=2026-12-31T10:53:48Z
+MathProofs/Erdos151/RamseyFour.lean 4.213 2344172 6efc4389cc599ede26954aab8153fe43eda7bf7f87369c7d5c7806320fac23b7 start=2026-12-31T10:53:52Z
+MathProofs/Erdos151/RamseyInventory.lean 4.01 2322244 f320cf4e40322910ac93db767c2a38dd774d4528c3d8c127043f614bf1882161 start=2026-12-31T10:53:56Z
+MathProofs/Erdos151/RamseyContact.lean 3.914 2316076 a5dd3de60aec2af7938db9ce423ba67489baa488cd9d87480d1725767175651a start=2026-12-31T10:54:01Z
+MathProofs/Erdos151/RamseyDescent.lean 4.372 2320504 d4230535691cfca484b506702d61d07cfe1b2cf80a368aae26f00a6046b424c2 start=2026-12-31T10:54:01Z
+MathProofs/Erdos151/RamseyMinimum.lean 3.585 2315092 21c9fd987e5f7096fd3851eff8844990dffb8e74a55ebbc582afbc4b7fbc81c8 start=2026-12-31T10:54:05Z
+MathProofs/Erdos151/RamseyReserve.lean 5.451 2323540 25f7162865cc0bd7fa325d565e1c905b89b3cea9727ecfa8b5be723cc969c566 start=2026-12-31T10:54:05Z
+MathProofs/Erdos151/RamseyTwenty.lean 4.185 2331952 e099adfeca18a5471fca041e8e514fd336c7aa906d41f513322f13c1de0cca65 start=2026-12-31T10:54:09Z
+MathProofs/Erdos151/RamseyTightDescent.lean 4.089 2326588 b725b9ed163998258975761da28888209f5c742fe1df3da2e67c1996f4d2eb33 start=2026-12-31T10:54:10Z
+MathProofs/Erdos151/RamseyHits.lean 4.048 2318172 d900d3c930e86540d2e3b7bff9e661f010b6a22de061663dc82e608c869c2b37 start=2026-12-31T10:54:13Z
+MathProofs/Erdos151/RamseyMatching.lean 4.393 2327528 3822f5c147c98bd48627a3833db4908b3bb27b252015df98989d2420984986d9 start=2026-12-31T10:54:14Z
+MathProofs/Erdos151/RamseyFiveCost.lean 4.526 2326764 64ca96b71ffb9b8fbdb2f3c03252b1d9afee8d1257261773ce1c06f87370d8d3 start=2026-12-31T10:54:17Z
+MathProofs/Erdos151/RamseyTopPairs.lean 3.658 2322536 08f7cc0a6347508a877a79e65d2ae522cebfcd0e886f6475c8da02fd8d561865 start=2026-12-31T10:54:19Z
+MathProofs/Erdos151/RamseyThreeGroups.lean 3.112 2317224 c3315194859bcb414d67657728edea9d7677d2b691a4edb118655f98c82be72a start=2026-12-31T10:54:23Z
+MathProofs/Erdos151/RamseySquare.lean 2.886 2316344 c2ff483f9e4b7f45f346da827f6976cfb1ee113886f309b2eda2df775f71706b start=2026-12-31T10:54:26Z
+MathProofs/Erdos151/RamseyRim.lean 3.164 2317092 569abfbd62582de1f5be06f93935e2b7c6d137f4ff9de26231c061730fce4c58 start=2026-12-31T10:54:29Z
+MathProofs/Erdos151/RamseyForce.lean 3.897 2326968 f23192507446fbe9edc27faea7071275ba654b90d7134ef8eb59487557197b40 start=2026-12-31T10:54:32Z
+MathProofs/Erdos151/RamseyMiddle.lean 3.564 2325320 8aa46433c44a5a8fb0cf863f016d130279770ceb63a226c13e556033c1d82d43 start=2026-12-31T10:54:36Z
+MathProofs/Erdos151/RamseyMarked.lean 4.148 2326080 e81fa839fb06789df43f0f3d5e54ed06f984cdc713314948f032524336abee56 start=2026-12-31T10:54:40Z
+MathProofs/Erdos151/RamseyBridge.lean 3.535 2325508 232c43bf4f0ed30fb49efa597dfd34cbc427134a54f776bc3b104d5334d8b7fa start=2026-12-31T10:54:44Z
+MathProofs/Erdos151/RamseyExit.lean 3.613 2320564 30853e3c02457eeb18d2df4e994104248ea83530f647ae802c4d51e5215208f1 start=2026-12-31T10:54:47Z
+MathProofs/Erdos151/RamseyFortyThreeEdges.lean 3.289 2325040 28cf077430329954e8834719eea6b876b78790a7fe4238c651ed766dd7394ec5 start=2026-12-31T10:54:51Z
+MathProofs/Erdos151/RamseyRegular119.lean 3.515 2327128 4091f7020e60ef9fbcbf3e3266a203cd9672680c1defc415893e3de370d87529 start=2026-12-31T10:54:55Z
+MathProofs/Erdos151/RamseyContactTests.lean 3.26 2317572 d4023b98c060f79b533528f65d45acc778f910ed7083a1cfa5757741b326a74c start=2026-12-31T10:54:58Z
+MathProofs/Erdos151/RamseySecondCut.lean 4.612 2332364 b22c052eb15411137740cce832ddcf50c820d620133a81d8e7b09e7d16baf9bb start=2026-12-31T10:54:58Z
+MathProofs/Erdos151/RamseySilent.lean 3.633 2320988 1cf751d8bf23c7ca9404b6d6deaed02ba98bfb98a10388a5b6ab1335dc2fe4c9 start=2026-12-31T10:55:02Z
+MathProofs/Erdos151/RamseyOpposite.lean 4.612 2328884 91bdc5b91030bc835313a7ad8519d27d9336c8d866cb42cd45508893f20d9b42 start=2026-12-31T10:55:03Z
+MathProofs/Erdos151/RamseyFifty.lean 5.785 2346308 106540769f3e7257367e746790d2442b032697424fb022fabe856d77c5a11951 start=2026-12-31T10:55:05Z
+MathProofs/Erdos151/RamseyPartner.lean 3.408 2322908 cde4fb35121e14a788649877d73c91428346d69ee285d240364d85c9c6ac52f7 start=2026-12-31T10:55:08Z
+MathProofs/Erdos151/RamseySevenCost.lean 3.677 2320392 351a89ac32366f019101f78ade7bb1a3c96fc60824c1833b3d8a61787a830833 start=2026-12-31T10:55:11Z
+MathProofs/Erdos151/RamseySixCost.lean 4.572 2330348 574bc3e4c664417a2c4907577a75ded2eacb45d567fde5a4a57da336d3f2e4b3 start=2026-12-31T10:55:11Z
+MathProofs/Erdos151/RamseyOriented.lean 4.494 2331600 15da2ad42348b4c77089a6ab37bbb98679d84135f273405ac9c2b46b04754e25 start=2026-12-31T10:55:15Z
+MathProofs/Erdos151/RamseyFivePairs.lean 4.444 2327908 de5a285f0d615ebb79c0d924620b45200eac0ddfcd08838cf315118ed4d4ec51 start=2026-12-31T10:55:16Z
+MathProofs/Erdos151/RamseySixRows.lean 4.238 2333108 976cc1f35351aad825bcc01d22d8e795b6389efd8848ca56cd049862733cd3db start=2026-12-31T10:55:20Z
+MathProofs/Erdos151/RamseyBoundary.lean 3.139 2324692 15938541f0726b073c3736a527ebab0464e7ebc181437fa8eaba1c6b834356af start=2026-12-31T10:55:24Z
+MathProofs/Erdos151/RamseyOffBudget.lean 5.243 2343504 573004c4d4df1c602d48f387d45787bc23758876b222db66a41b0bcde674c889 start=2026-12-31T10:55:27Z
+MathProofs/Erdos151/RamseyTwinRows.lean 3.542 2329992 a6eebcd754930723e0995e593a4e19b444bc39309f74b1a5e722002dfe79b533 start=2026-12-31T10:55:33Z
+MathProofs/Erdos151/RamseyFullPartners.lean 3.353 2331552 236067adbfb4fce11577dd10eceefae6bfb99ba44354d8c305405d1f12008be0 start=2026-12-31T10:55:36Z
+MathProofs/Erdos151/RamseyFiveTwins.lean 3.886 2326588 c170ef78cb2dbcaf917a3fcd2cdebe2e0f89a4a99c05669e6152f775a7d49549 start=2026-12-31T10:55:40Z
+MathProofs/Erdos151/RamseyTwoSmall.lean 3.442 2330616 a43affaffabdc28c0252422a2df05e03618e79c1b7a53a858bfd85ed1624498a start=2026-12-31T10:55:44Z
+MathProofs/Erdos151/RamseySharedPair.lean 3.514 2331252 d602513696faa471bbd1288cc242ace5de1a09ce808c36d62859ac0a3fbe259f start=2026-12-31T10:55:47Z
+MathProofs/Erdos151/RamseyFiveSilent.lean 3.791 2333688 5c4250ad73ed10f8f804f6a6dc252fb3afdc9d18ba02fd478bcf1998f6e29109 start=2026-12-31T10:55:51Z
+MathProofs/Erdos151/RamseyFiveEnd.lean 4.167 2335964 4c919c565df7d0b8322a26151133ed30b1ce6fb86d94c63d278ebed9e308db13 start=2026-12-31T10:55:55Z
+MathProofs/Erdos151/RamseyPartnerTests.lean 4.221 2338028 9850238d22a28596bf55b3ca863e1008a7e1e66caf899d2ad6279f4839e41da3 start=2026-12-31T10:55:59Z
+MathProofs/Erdos151/RamseyFloorLift.lean 4.189 2336120 dc997d2589dd71acd1872ef00f55e5fe76eabd99ff2befe9a49de3aa4e997f56 start=2026-12-31T10:56:03Z
+MathProofs/Erdos151/RamseyDualCuts.lean 4.773 2341956 2d0799b24e7f2fd9873c34d0824f447802784b96aecd2b2c6209fc20b6f56222 start=2026-12-31T10:56:08Z
+MathProofs/Erdos151/RamseyActiveFloors.lean 3.581 2331276 cbe5a22d937782b9eb0ddaed92648ebd4883d28f6eaa269d3dd9320463c1b434 start=2026-12-31T10:56:13Z
+MathProofs/Erdos151/RamseyFloorWitness.lean 3.494 2331084 e23bdd49f556646a971e31432869bbb47d6aa619a5696fe279e5d2d266ab5e9e start=2026-12-31T10:56:13Z
+MathProofs/Erdos151/RamseyFloorCascade.lean 3.142 2315712 4d83e27cdfce653dabf9501d6bf6ecb9977ea732dc2e17dfc31524340a22852a start=2026-12-31T10:56:16Z
+MathProofs/Erdos151/RamseyTwoFloors.lean 2.774 2305332 efd8d5010a2d1708c05f40a273dfb6a1d6b152b09e22aef773bc4f076afccbb0 start=2026-12-31T10:56:16Z
+MathProofs/Erdos151/RamseyQuietWindows.lean 3.42 2339196 14468cae936fc5f583a0a39919c8cbc377dd2649407d946d1a2e3c8ec3d9024c start=2026-12-31T10:56:19Z
+MathProofs/Erdos151/RamseyMaximalRows.lean 3.869 2343508 c8dbd88bf9e9836cc9d74c58cfbcc5e19a7ab56cea778732f13a72b681e7f981 start=2026-12-31T10:56:23Z
+MathProofs/Erdos151/RamseyRowMasks.lean 3.093 2345160 3450f7bea926a797f154bfb4176d933e6c91a974cf4b7a534bf8087cec343b03 start=2026-12-31T10:56:27Z
+MathProofs/Erdos151/RamseyRowCheck.lean 3.263 2344784 a0121446305aa1c5aa73271cc664809954af76b10fde98cdfe6d39f17ba0a66a start=2026-12-31T10:56:30Z
+MathProofs/Erdos151/RamseyCutSearch.lean 3.695 2346268 9542200920f429b50448e6f42beb0222e6a86d20572f16cbfe6f702e5f74d474 start=2026-12-31T10:56:33Z
+MathProofs/Erdos151/RamseyCutComplete.lean 3.257 2339984 a2466ebaeab59002d6409b0c99b78f7fb87a6a905e3c482e402528c123731408 start=2026-12-31T10:56:37Z
+MathProofs/Erdos151/RamseyCutNumbering.lean 3.759 2284864 ed90c67fb5939d069fcfa1756865c4d1a7b558124472ad2666c1a269cae9a8bb start=2026-12-31T10:56:40Z
+MathProofs/Erdos151/RamseySpokeBound.lean 3.19 2275884 f269a8326cb114211877172b1985d947cef8a9e0011db89e9c14354144b73985 start=2026-12-31T10:56:40Z
+MathProofs/Erdos151/RamseySlots99.lean 3.037 2335632 3c877678adb5841f33fc86f668fd12f7b7b75689083325605f77f1d35ab72cb8 start=2026-12-31T10:56:44Z
+MathProofs/Erdos151/RamseyTightOrders.lean 8.869 2646096 4f03c770d04216884beea31f56853a7880df5ce808f5e4a5dc9f97e63c2c59c7 start=2026-12-31T10:56:44Z
+MathProofs/Erdos151/RamseyCutCatalogue.lean 2.936 2331852 0d62f2696d76c434702699bdcd6e8b31342575bfbdaa4898e51700b83b30c6ab start=2026-12-31T10:56:47Z
+MathProofs/Erdos151/RamseyPositive97.lean 3.657 2337764 58a518805b9d9de00acba3babde6ed43f43658238e5ea48517962341fde1c746 start=2026-12-31T10:56:50Z
+MathProofs/Erdos151/RamseyTightChain.lean 2.924 2336112 75535633357b84103262b7692a1509b3b62c92b325a3dd88540b9e3ad823a19d start=2026-12-31T10:56:53Z
+MathProofs/Erdos151/RamseyCutFamily.lean 2.991 2343056 63bf765264fb9d52bf8e0b780f34da7a0a8e99b7cc709900573f2db516463e2e start=2026-12-31T10:56:56Z
+MathProofs/Erdos151/RamseyTightFloors.lean 27233.188 5498724 6d69b07ccc0c04c26b915fcc5172d5925f39d0d43bee97a4c1394c71c258b8e2 start=2026-12-31T10:56:56Z
+MathProofs/Erdos151/RamseyPackedCuts.lean 3.795 2341264 94d13d82fdc39af92cbce85179cd9bef0b7e943a89e8b3ec13cc13a6299e573b start=2026-12-31T10:56:59Z
+MathProofs/Erdos151/RamseyBudgetRows.lean 3.763 2339328 e460e9cea1249390d119aed594d4d307f29849617b001c40acadeae4fcbe2127 start=2026-12-31T10:57:03Z
+MathProofs/Erdos151/RamseyCutSmall.lean 26.481 2942752 0579c1575ab5e54b3e2f50ac34e5b4c14a63c02c2f4e4a5045c75e41067ec16c start=2026-12-31T10:57:07Z
+MathProofs/Erdos151/RamseyLocalNumbering.lean 4.497 2315052 b459afd3b1238fd56fa534ddcfacc80f0f0d9369add60219e06b1ff7c166b5ae start=2026-12-31T10:57:33Z
+MathProofs/Erdos151/RamseyForceRows.lean 3.671 2316376 5eb6ec582b2b56dc801558eb3af68aa37e467d26781dd7d8fea2b4c007b212dd start=2026-12-31T10:57:38Z
+MathProofs/Erdos151/RamseyWeighted97.lean 4.433 2325836 4e095911589f30ea78648e585d6afe13c64bb067e33f4bfef276b08ca93456dc start=2026-12-31T10:57:42Z
+MathProofs/Erdos151/RamseyCutFive.lean 1871.304 4799236 879fcb952b79057cd4a7892a6f0355827881343da4daffbeff9c0e3cf802980d start=2026-12-31T10:57:46Z
+MathProofs/Erdos151/RamseyTwoMasks.lean 29.619 2263772 44f109fa70f072df1087655cc72d73636ff91683be84b11574a5f25c3b8993ff start=2026-12-31T11:28:58Z
+MathProofs/Erdos151/RamseyForcePoint.lean 8.343 2284512 bc4a0a2cf19e56cfc70092404734f59dc645ee90626bae7b4d0e3dba8ea7f3e4 start=2026-12-31T11:29:28Z
+MathProofs/Erdos151/RamseyForcedScreen.lean 8.441 2280416 1eac625a82b6642f06801e7fbc382976cf0c4c3c7ec392687f4445dd8b4bb67f start=2026-12-31T11:29:36Z
+MathProofs/Erdos151/RamseyPackSmall.lean 25246.24 7068164 ebc14a1e3bf259c69de10f5d193a54d836928c14ee42478b3e0737bec18b9b93 start=2026-12-31T11:29:45Z
+MathProofs/Erdos151/RamseySpanning97.lean 10.471 2275400 389c2b74a7b7610e182904c6bfb270412db12573a172105c0282eb5170e096b8 start=2026-12-31T18:30:31Z
+
+## Colour-bounded search
+MathProofs/Erdos151/RamseyColor102.lean 2.675 2327232 221cbb61546080b742f4793df2ec1bbc1db8835a06c5fcd6848795085aed7823 start=2026-12-31T18:56:55Z
+
+## Axiom audit (Audit102Color)
+'Erdos151.ActiveCuts.RowMasks.Color102.spokeCheck_of_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.noClique_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.excludes_of_noPack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.scan_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.grow_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.sort_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.Colors.append_classes' depends on axioms: [propext, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.testBit_disjointMask' depends on axioms: [propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyColor102 103 constants #[propext, Classical.choice, Quot.sound]
+AUDITED 1 modules 103 constants
