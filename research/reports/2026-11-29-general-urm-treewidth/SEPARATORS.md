@@ -601,8 +601,9 @@ S(d)+S(l)+S(r)+n(2p+3)+kp+5,\qquad
 L(d)+L(l)+L(r)+4n+p+2np+5.
 $$
 
-These are local costs. The [two list sweeps](URMPostorderGraphFringeWalk.lean)
-still have to be implemented with the pending stack and input routing.
+These local costs assume counted files. The [pending jobs](#pending-jobs-and-signed-tables)
+implement both [list sweeps](URMPostorderGraphFringeWalk.lean) and leave
+the internal tape routing open.
 
 For the trial service let $Q'=76b+16+\lfloor\log_2(b+1)\rfloor(27b+10)$.
 The new charges use $J,H,a,B,C,F,V$ from the preceding section.
@@ -633,6 +634,98 @@ payloads. Their internal costs are excluded. [Decision.run](URMPostorderGraphDec
 uses $V=0$ and the root delimiter for ordinary feasibility. Its cost
 stops at the saved root. The [proof map](../../../lean/docs/general-urm-treewidth.md#the-controller-and-the-matching-tests)
 separates this result from unique restriction and optimization.
+
+## Pending jobs and signed tables
+
+### Two traversals with deferred edits
+
+[Pending.pass](URMPostorderGraphPending.lean) takes the trimmed
+preorder file and the release state. The first stack stores the
+parent names and file. Over all leaves and junctions it measures
+the maximum number of distinct names needed, with at least one
+slot provided even for an empty file. On the second stack store
+the directory of names and reversed unary slots with each file.
+At a fork allocate once. Write the drops and pair marker and push
+both jobs with the new directory and their own endpoint lists.
+Each job writes its additions when popped. In particular the right
+child's additions follow all of the left subtree's fields.
+
+In this section put $B=1+\max(0,m-1)+m(m+1)/2$ for $m$ records.
+Summing file lengths plus one per pending job costs at most $B$.
+Splitting spends the fork symbol on the extra job. There are
+$2\,\mathrm{pieces}(q)+3\le4m+5$ transitions, each a whole job
+or phase change. This replaces the two unit calls in the earlier
+writer through [Pending.produces](URMPostorderGraphPendingCost.lean).
+
+For $p$-bit names let
+
+$$
+\begin{aligned}
+ A &= 2mp+B(3p+5)+4, & U &= 4A+2,\\
+ E(q,t)&=q(2t+3)+2, & O(q,t)&=q(6t+10)+2t+7,\\
+ P &= 2B+2+2A+O(U,U)+3E(U,U).
+\end{aligned}
+$$
+
+[Pending.Fuel.total](URMPostorderGraphPendingFuel.lean) bounds the sum
+of the supplied limits for splitting, reading endpoints, allocating
+slots and editing fields by $(4m+5)P$. The bill plus the increase
+in credit for deferred edits is at most $P$ per step. A parent pays
+for both children's edits and its own. The credit starts at zero
+and never goes negative.
+
+With $C$ the size of the starting release state including the suffix,
+the [storage bound](URMPostorderGraphPendingSpace.lean) for the
+descriptor at job boundaries is
+
+$$
+ C+2B+2+(4m+5)\bigl(2B+U+4U(p+1)+32+6P\bigr).
+$$
+
+[Growth bounds](URMPostorderGraphPendingGrowth.lean) account for
+both copies of the directory, optional lists, unary words and
+the accumulated output. Growth per step is bounded by the fixed
+overhead plus six times the bill. Inside a job the cost of copying
+files, routing the counted tapes, looking up names and forming
+requests and edit flags remains open, as does temporary storage.
+
+### A signed score using sets of rivals
+
+For simple files the [signed algebra](URMPostorderGraphStrategy.lean)
+tests both masks on the candidate only. For $b$ slots a candidate
+has $b$ load bits and a subset of $L=2^{b+1}$ rival entries. Each
+entry records $b$ loads and agreement on all records processed.
+Comparisons on dropped slots have already succeeded. Each change
+filters a fixed catalogue by membership. For one candidate branch,
+the lists supplied to this filter have lengths at most $L$ at a
+drop, $2L$ at an edge and $L^2$ at a join. At the empty root the
+absence of a disagreeing rival is exactly the acceptance test.
+[Profiles.equivalent](URMPostorderGraphOptimal.lean) identifies
+the maximum with the record reference, including absence.
+
+Put $S=2^{b+L}$ and let $D\le(2m+1)(3b+2)$ count nodes of the
+numbered tree. [Profiles.costs](URMPostorderGraphExtent.lean)
+bounds the [list evaluator](URMPostorderGraphWork.lean) that
+visits each child once. It makes $Q\le DS^2$ requests, counting
+the empty tuple at a leaf, then $a\le2Q$ offers. There are at most
+$2a$ score additions and $aS$ key comparisons. Competitions plus
+the sum of the collected lengths equal $a$. At one node with $n$
+offers and $k$ final rows, [first-hit insertion](URMPostorderGraphTariff.lean)
+uses $k(k-1)/2$ comparisons on misses and between $n-k$ and
+$(n-k)k$ on hits. These counts do not bound the simultaneous
+storage or the elementary cost of normalizing a proposal.
+
+[Bitmap.packet](URMPostorderGraphSignedPlan.lean) uses $j=b+L$
+key bits, one proposal bit and enough low bits for every signed
+sum. The scheduled version visits $D2^{2j+1}$ events.
+[SignedPacket.run](URMPostorderGraphSignedPacket.lean) gives the
+physical controller family for $j\le J$. At nine slots $j=1033$
+already exceeds $J=822$. With a supplied unary clock for the $s-1$
+bits below the sign, [Duel.pass](URMPostorderGraphDuel.lean)
+implements competition on two padded $R$-bit words in $2R+2$
+steps and $3+(s-1)+2R$ bits. Its transitions still need to be
+linked into the service. The doubly exponential number of rival
+sets leaves the sharper forest bound below a separate problem.
 
 ## Reference implementation and written bound
 

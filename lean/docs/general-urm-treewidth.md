@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 179-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 199-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -208,7 +208,7 @@ library. The [separator construction](../../research/reports/2026-11-29-general-
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [179-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [199-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -590,8 +590,8 @@ The following passes instantiate the service and the writer. The
 original bounds count two list traversals, gate initialization and the final
 update of each offer as single transitions each. They count storage
 at the boundaries of these calls. The later [controller](#the-controller-and-the-matching-tests)
-accounts for gate setup and insertion. The recursive traversal and
-the local proposal and competition rules still need internal costs.
+accounts for gate setup and insertion. The [pending jobs and signed rules](#pending-jobs-and-signed-optimization)
+below refine the traversal and supply a separate comparison pass.
 
 ### From the packet to a fixed-width answer
 
@@ -663,14 +663,45 @@ single transitions and their internal storage is excluded.
 | [Rival.certificate](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRival.lean) | At each drop compare two choices' slot counts. On a simple graph, unique restriction of a matching means every choice passing these comparisons agrees on every record. The competitor may violate either mask. This characterization still quantifies over all competitors. |
 | [Reference.infeasible and optimum](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReference.lean) | Enumerate both choices by subfiles of the input. The numbered tree yields exactly the feasible signed scores for the record criterion, ignoring multiplicity. Taking their maximum detects infeasibility and preserves negative optima. This reference uses $2^m$ subfiles for $m$ records. |
 
-**Remaining formal work.** Implement the recursive descriptor traversal,
-including the pending stack, measured width, routing the four name
-files, inherited requests and per-child slot maps. Supply bounded
-signed matching formats and prove the ordered proposal, competition
-and readout laws on this tree. Give elementary costs for the local
-rules, including classification, forest and canonical tests, signed
-arithmetic and handling their input and output stacks. Connect these
-rules to [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean) and the
-[sharper suffix bounds](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPeak.lean).
-The earlier exhaustive driver retains its factorial search cost.
+### Pending jobs and signed optimization
+
+[Pages 64–66](../../preprints/general-urm-treewidth/paper.pdf#page=64)
+give the traversal and a signed alternative to the exhaustive
+reference. The latter uses $b$ slots and a catalogue of $L=2^{b+1}$
+possible pairs of a rival load vector and an agreement bit.
+Its key count $2^{b+L}$ is larger than the forest bound above.
+The traversal also works on repeated records. The signed
+interpretation assumes a loopless packet with distinct unordered
+edge keys.
+
+| Lean result | Guarantee |
+|---|---|
+| [Pending.pass and budget](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPending.lean) | Two explicit depth-first scans of the trimmed file take at most $4m+5$ job transitions for $m$ records. The first measures the slot count. The second delays each child's additions until its turn. |
+| [Pending.produces](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingCost.lean) | The descriptor supplies the same tags, slots and unary count to the writer. The storage measure includes both copies of a fork directory and all waiting child files. |
+| [Pending.Fuel.total](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingFuel.lean) | Charge the limits supplied to splitting, endpoint reads, slot allocation and edit passes. Credit for both children's edits travels with the waiting jobs. |
+| [Growth.book and single](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingGrowth.lean) and [Growth.storage](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingSpace.lean) | Bound the sizes of the directories and fields retained after each job, then bound the maximum over all job boundaries in packet dimensions. See the [formulas](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#pending-jobs-and-signed-tables). |
+| [Profiles.normal_iff](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphProfiles.lean) | Filtering the catalogue for membership keeps exactly the proposed entries with zero-one loads. Only the slots need subset enumeration to build this catalogue. |
+| [Profiles.sound and complete](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWitnesses.lean) | Each retained entry has an actual rival witness. Each rival passing all earlier comparisons with bounded current loads occurs for a live candidate. Its agreement bit covers every record in the subtree. |
+| [Winners.subset and dominates](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWinners.lean) | The right fold keeps actual proposals with distinct keys. Every input has a survivor at the same key with at least its signed score. |
+| [Profiles.realized](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphStrategy.lean) and [Profiles.equivalent](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOptimal.lean) | Every retained score has a candidate. A candidate can be replaced by a better representative without changing later decisions. At the root the initial key excludes exactly those with a different equal-degree rival. The result equals the exhaustive optional maximum. |
+| [Tariff.bounds](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTariff.lean) and [Work.correct](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWork.lean) | Count first-hit tests and competitions. Erasing the counts from one evaluation per child gives the same ordered tables. |
+| [Profiles.costs and localSizes](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphExtent.lean) | Bound requests, offers, score additions and key tests on the computed tree. Bound rival lists before normalization by $L$, $2L$ and $L^2$ at drops, edges and joins. |
+| [Bitmap.recover and signed](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBitmap.lean) | Recover a valid key from its $b+L$ bits. With $u+1$ input bits use $s=\lfloor\log_2 m\rfloor+u+2$ signed score bits, taking the logarithm as zero for the empty file. |
+| [Bitmap.collected](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPacked.lean) and [Bitmap.tables](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphExactRows.lean) | All raw proposals fit, including losing scores. The packed algebra preserves the order and contents of every collected table. |
+| [Bitmap.laws and answer](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedRows.lean) | Translate the accepting key to zero. Use any larger fields and at least one proposal bit. Read the sign from the low $s$ bits, independently of padding. |
+| [Bitmap.packet](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPlan.lean) | Recover the suffix and the signed optimum at every width, using either present operand tuples or the complete padded event schedule. The plan supplies the field lengths. |
+| [SignedPacket.run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPacket.lean) | The controller family parameterized by the sign-bearing and padded lengths returns the correct reply when the key fits. This holds for one through eight slots and fails for nine. The cost model charges one transition per local call. |
+| [Duel.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDuel.lean) | With a supplied unary clock, compete on two canonical padded $R$-bit words in $2R+2$ transitions using at most $3+(s-1)+2R$ bits. This is a separate implementation of the comparison. |
+
+**Remaining formal work.** Route the pending files and counted name
+tapes, form inherited requests and edit flags, and count the temporary
+space within jobs. Link the competition pass, including its clock,
+and implement proposal generation and signed addition with elementary
+costs. The rival sets give a score only. To recover the sharper
+bound, prove the ordering and encoding laws for the smaller forest
+keys, charge classification and canonicalization, and connect the
+result to [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean), the
+[histogram](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderHistogram.lean) and the
+[simultaneous storage bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPeak.lean).
+The earlier exact-width driver retains its factorial search cost.
 The indexing and circuit drafts remain outside both builds.
