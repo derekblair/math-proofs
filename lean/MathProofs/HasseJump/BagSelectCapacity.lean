@@ -52,7 +52,7 @@ theorem alphabet_card (A : Area n) : (alphabet A).card ≤ limit n A.card := by
         ((A.card+1)^A.card*4))))))) := by gcongr
     _ = _ := by ring
 
-theorem Counts.card (cs : Counts G V A U C p s) (pack : Packed s)
+theorem Counts.card (cs : Counts G V A U C p s) (pack : Mass.Packed s)
     (sym : ∀ x y, G x y = G y x) : s.card ≤ limit n A.card := by
   refine (card_le_card_of_injOn Prod.fst ?_ pack.2).trans (alphabet_card A)
   intro r m

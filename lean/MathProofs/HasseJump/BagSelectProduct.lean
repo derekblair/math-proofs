@@ -39,7 +39,7 @@ theorem Counts.attach (cs : Counts G V A U C p s) (ct : Counts H W B U C p t)
 theorem Counts.mass (cs : Counts G V A U C p s) :
     (∑ r ∈ s, r.2) = 8^V.card := by
   have eq := cs (fun _ => 1)
-  simpa only [eval,mul_one,sum_const,nsmul_eq_mul,cube,card_product,card_powerset,
+  simpa only [eval,mul_one,sum_const,nsmul_eq_mul,Nat.cast_id,cube,card_product,card_powerset,
     ← mul_pow,show 2*(2*2) = (8 : ℕ) from rfl] using eq
 
 theorem Counts.weight (cs : Counts G V A U C p s) {r : State n × ℕ} (m : r ∈ s) :

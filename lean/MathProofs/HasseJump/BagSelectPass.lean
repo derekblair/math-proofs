@@ -31,7 +31,8 @@ theorem accept_iff :
     accept k (summary G univ A U C p z) = true ↔
       Legal G univ U p z ∧ z.1.card ≤ k ∧ Touch G z.2.1 z.1 ∧ Touch G z.2.2 z.1 ∧
         Whole G z.2.1 ∧ Whole G z.2.2 := by
-  simp only [accept,summary,tally,inter_univ,Bool.and_eq_true,decide_eq_true_eq,
+  simp only [accept,Bool.and_eq_true,decide_eq_true_eq]
+  simp only [summary,tally,inter_univ,decide_eq_true_eq,
     hits_iff,wholeBit_iff]
   tauto
 
@@ -44,7 +45,7 @@ theorem pass_eq (links : t.Linked) (all : t.names = univ) (cov : t.Covers G)
   have same : accept k (summary G univ t.bag U C p x) = ready G U k p x := by
     apply Bool.eq_iff_iff.mpr
     rw [ready,accept_iff,accept_iff]
-  rw [Bool.and_eq_true,same]
+  simp only [same,Bool.and_eq_true]
   simp only [summary,tally,inter_univ]
 
 theorem ready_near_iff (sym : ∀ x y, G x y = G y x) :

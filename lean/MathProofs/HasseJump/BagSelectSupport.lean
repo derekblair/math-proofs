@@ -40,15 +40,15 @@ open Finset Mass Guide
 variable {n : ℕ} {G : Graph n} {V A U C : Area n} {p : Query n} {t : GuideTree n}
     {s : Mass.Table (State n)}
 
-theorem start_packed : Packed (start G A U C p) :=
+theorem start_packed : Mass.Packed (start G A U C p) :=
   collect_packed _ (fun _ _ => by exact Nat.zero_lt_one)
 
-theorem sweep_packed : Packed (sweep G U C p t) := by
+theorem sweep_packed : Mass.Packed (sweep G U C p t) := by
   induction t with
   | tip => exact start_packed
   | fork A l r il ir => exact (start_packed.combine il _ _).combine ir _ _
 
-theorem Counts.support (cs : Counts G V A U C p s) (pack : Packed s)
+theorem Counts.support (cs : Counts G V A U C p s) (pack : Mass.Packed s)
     {r : State n × ℕ} (m : r ∈ s) : ∃ z ∈ cube V, summary G V A U C p z = r.1 := by
   let f : State n → ℕ := fun x => if x = r.1 then 1 else 0
   have lo : 0 < eval s f := by

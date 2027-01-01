@@ -63,6 +63,7 @@ theorem count_weight :
 
 theorem count_bits :
     count G t L b k U p ≤ 4 ^ U.card := by
+  classical
   rw [count_eq sym links all cov apart]
   refine (card_filter_le _ _).trans ?_
   rw [triples_weight sym]

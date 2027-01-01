@@ -17227,7 +17227,8 @@ and $S\cup Y$. Even conflicting bits are permitted.
 
 \begin{lemma}\label{lem:trace-count}
 The number of selected ordered triples $(S,X,Y)$ satisfying
-the bits can be computed without listing cuts, offers or triples.
+the bits can be computed without a precomputed list of cuts,
+offers or successful triples.
 Put
 \[
  D(n,a)=2\cdot 8^a ((n+1)2^a)^4 \big(4(a+1)^a\big)^2.
@@ -17297,7 +17298,8 @@ are never counted as alternatives. Thus at every subtree the
 weighted sum against \emph{any} test of the key equals the sum
 on the full cube (\lean{sweep\_counts}). In particular the sum
 of weights is $8^v$ on $v$ names. Every stored key has positive
-weight and occurs once. At the root require the separator budget,
+weight and occurs once. At the root require the validity bit,
+the separator budget,
 both connectivity tests and equality of both contact counts to
 $|S|$. The sides are now distinct full components. Run one pass
 for $|S|\le3b$, ignoring the outside count, then one per block
@@ -17446,7 +17448,10 @@ that input. For an active position $p_i$ require its mask to be
 $B\cap S_i$. Read the ordered list of its active successor
 positions, omitting the others. Require this to be the list
 of children of $p_i$, or the singleton $(p_i)$ when $p_i$ is
-nonterminal. The latter alternative repeats a position. Thus a
+nonterminal. The latter alternative repeats a position with
+just one active successor for this input. A finite subtree cannot
+equal one of its strict descendants, so the two alternatives are
+disjoint. Thus a
 complete match reads each position a positive number of times,
 with only the last copy carrying its children.
 

@@ -35,9 +35,17 @@ theorem covered_iff (G : Graph n) (t : GuideTree n) (x y : Fin n) :
   | tip => simp [covered,clip,GuideTree.bags,and_comm]
   | fork A l r il ir =>
     rw [covered,edgeOr,edgeOr,Bool.or_eq_true,Bool.or_eq_true,il,ir]
-    simp only [GuideTree.bags,exists_mem_insert,exists_mem_union,
+    simp only [GuideTree.bags,exists_mem_insert,mem_union,or_and_right,exists_or,
       clip,Bool.and_eq_true,decide_eq_true_eq]
-    tauto
+    constructor
+    · rintro ((⟨h,e⟩ | ⟨e,h⟩) | ⟨e,h⟩)
+      · exact ⟨e,Or.inl h⟩
+      · exact ⟨e,Or.inr (Or.inl h)⟩
+      · exact ⟨e,Or.inr (Or.inr h)⟩
+    · rintro ⟨e,h | h | h⟩
+      · exact Or.inl (Or.inl ⟨h,e⟩)
+      · exact Or.inl (Or.inr ⟨e,h⟩)
+      · exact Or.inr ⟨e,h⟩
 
 theorem covered_eq (all : t.names = univ) (cov : t.Covers G) : covered G t = G := by
   funext x y

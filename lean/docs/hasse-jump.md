@@ -2254,6 +2254,43 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
 
+## Tranche 103
+
+The count operates on a linked binary guide covering the symmetric graph and all names. Its blocks must be pairwise disjoint. The counter accepts any induced set and any list of fixed bits, including contradictory ones. In `HasseJump.Frontier.Detour.Select`, start at `Colour.count_eq` for the multiplicity of a conditioned family and `Colour.index_inverse` for both directions of the rank bijection. The [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-103-replays) and [checks](../../VERIFY-196.md#tranche-103-checks) distinguish this procedure from the direct reader of predecessor intervals in Python.
+
+### From triples to stored rows
+
+| Module | Result |
+|---|---|
+| [BagSelectColour](../MathProofs/HasseJump/BagSelectColour.lean) | `mem_fullParts` and `mem_triples_iff` replace growth by edge closure, contact, disjointness and absence of a proper nonempty closed subset. |
+| [BagSelectTrace](../MathProofs/HasseJump/BagSelectTrace.lean) | `joinTraces_eq` glues closed subsets precisely by matching their boundary masks. Two nonemptiness flags retain invisible components. `wholeBit_iff` gives connectivity. |
+| [BagSelectTraceBound](../MathProofs/HasseJump/BagSelectTraceBound.lean) | `expandTraces_eq` uses the visible partition, a nonempty bit and a bit for an invisible split. `traceUniverse_card` gives at most $4(a+1)^a$ possible families. One family contains at most $4\cdot 2^a$ records. |
+| [BagSelectTally](../MathProofs/HasseJump/BagSelectTally.lean) | `addMarks_eq` counts a marked set without double charging common names. `hits_join` applies this even when contacts first appear on different sides. |
+| [BagSelectRules](../MathProofs/HasseJump/BagSelectRules.lean) | `legal_local` and `legal_join` localize the edge and colour restrictions and arbitrary prescribed bits. Positive requests on absent names fail. |
+| [BagSelectState](../MathProofs/HasseJump/BagSelectState.lean) | `merge_summary` computes the exact summary of the union, keeping the first boundary. The full powerset definition of traces is evaluated only within one bag. |
+
+### Counting and using the ranks
+
+| Module | Result |
+|---|---|
+| [BagSelectMass](../MathProofs/HasseJump/BagSelectMass.lean) | `eval_collect` and `eval_combine` group equal keys, storing the resulting natural numbers. |
+| [BagSelectCube](../MathProofs/HasseJump/BagSelectCube.lean) | `sum_cube` proves that matching pairs of local assignments count each global assignment once. |
+| [BagSelectProduct](../MathProofs/HasseJump/BagSelectProduct.lean) | `Counts.attach` transfers arbitrary test sums. `Counts.mass` includes rejected assignments and gives $8^v$ for $v$ processed names. |
+| [BagSelectSweep](../MathProofs/HasseJump/BagSelectSweep.lean) | `sweep_counts` and `sweep_full` start at each bag and attach both children, allowing repeated edges and different child bags. |
+| [BagSelectPass](../MathProofs/HasseJump/BagSelectPass.lean) | `pass_eq` leaves the last two-counter test open. `ready_near_iff` identifies the conditioned reference triples. |
+| [BagSelectIndex](../MathProofs/HasseJump/BagSelectIndex.lean) | `count_eq` adds disjoint charges. `count_weight` recovers the exact earlier weight and `count_bits` bounds every conditioned count by $4^{|U|}$. |
+| [BagSelectUnrank](../MathProofs/HasseJump/BagSelectUnrank.lean) | `Index.inverse` uses two membership bits per name. `Index.unrank_none` handles invalid ranks. `Index.requests_spec` records up to $2n+1$ adaptive queries. |
+| [BagSelectSupport](../MathProofs/HasseJump/BagSelectSupport.lean) | `sweep_packed` and `Counts.support` prove that stored rows have positive multiplicity, unique weights and realizing assignments. |
+| [BagSelectCapacity](../MathProofs/HasseJump/BagSelectCapacity.lean) | `sweep_card` bounds the actual tables by a common alphabet, without enumerating the alphabet at run time. |
+| [BagSelectWork](../MathProofs/HasseJump/BagSelectWork.lean) | `visits_le`, `queryVisits_le` and `rankVisits_le` charge the cubes and both unfiltered input products, including zero-answer passes. |
+| [BagSelectIndexed](../MathProofs/HasseJump/BagSelectIndexed.lean) | In `Exact.Corridor`, `indexed_eq` and `indexed_spec` feed the projected directory to the existing recovery procedure. Successful guide search gives both optima. Failure rules out the specified layout promise. |
+
+### Complementary targets
+
+[BagProfileDual](../MathProofs/HasseJump/BagProfileDual.lean) treats one constant-mask group. In `Profile`, `spare_iff` characterizes feasible load sums by a single comparison and the capacity check on the first word. `Block.read_spare` reconstructs the joint bags with no enumeration of sum paths as input. In `Detour.Leaf`, `spare_rows` transfers every matching partial row, and `spare_reduce_rows` proves the entire complementary table invariant under shortening the first word.
+
+**Scope.** The operation bounds leave the cost of arithmetic and table scans to the paper. The same guide may supply the blocks and the count, but large leaf bags can increase the runtime. The separate profile composition, the full two-side test and sharper bound under a condition on large intersections are written results. General guide composition in Lean, the arrow formulation, end-to-end time proofs and the unrestricted sharper bound remain open.
+
 ## Tranche 102
 
 Start with [the small-bag reader](../../preprints/hasse-jump-treewidth/paper.pdf#page=228) for a leaf target or [the guide trial](../../preprints/hasse-jump-treewidth/paper.pdf#page=229) for both optima. The graph assumptions are symmetry and, for a supplied guide, linked occurrences, all names and edge coverage. Supplied maps may be wrong. They are checked before use. The graph-only algorithm also handles failure of the guide search.
