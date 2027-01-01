@@ -235,7 +235,7 @@ was rebuilt on nibbles.
 The [audit plan](check_clock_lean.py) has 4,623 named requests in
 the first 830 modules and 4,695 across all 896. These include every
 public proof identified by the source scan. The [declaration check](check-machine.py)
-also identifies 8,815 named declarations, including 1,079 private
+also identifies 8,817 named declarations, including 1,080 private
 proofs. It compares the module, theorem status and axiom dependencies
 of each against the compiled audit log when available. Each smaller
 driver now uses the public proof count of its actual imports.
@@ -263,23 +263,23 @@ ordering and restart tests passed with simulated compiler output.
 
 To [audit before each batch reduction](../../../VERIFY-187.md#audits-before-visits-and-before-tails),
 use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
-keeps the first 594 files in default order and schedules 818 modules
-before the visit check. The visit branch adds eight modules and
+keeps the first 594 files in default order and schedules 819 modules
+before the visit check. The visit branch adds seven modules and
 allows 24 typed examples before the tail check. Four more modules
 restore the 830-module scope. The final 66 include all 64 certificate groups, the
 positive sum and the exact clocks. Each order needs its own directory.
 
 To [check the largest scope before each grid reduction](../../../VERIFY-187.md#running-both-grid-reductions-last),
 use `--grid-last --prefix 265 --prefix 594 --milestones`. The first
-818 modules are the same as in the deferred order. The next 65
-provide the positive sum, giving 883 modules before the visit check
-and 891 before the tail check. The 883-module driver checks six
+819 modules are the same as in the deferred order. The next 65
+provide the positive sum, giving 884 modules before the visit check
+and 891 before the tail check. The 884-module driver checks seven
 prerequisite examples, all 64 group statements and the joint sum.
 The [ownership check](../../../VERIFY-187.md#checking-the-recursive-exclusions)
 also requires both names of each recursive exclusion to occur as
 non-theorems in the same module of the log. See the [updated driver
-hashes](../../../VERIFY-187.md#tranche-108-static-checks) after the change
-to cancellation.
+hashes](../../../VERIFY-187.md#tranche-109-static-checks) after moving
+the [doubling budgets](#literal-replay-budgets) ahead of both grid checks.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
@@ -288,7 +288,12 @@ per job for [degrees two and six](../../../VERIFY-187.md#counting-at-individual-
 and [degrees three through five](../../../VERIFY-187.md#backward-counts-for-the-middle-degrees).
 Across all 159,520 distinct slices the [backward scan](check_edge_low256.c)
 matched both the proposed counts and an independent sum of the polynomial
-values. With repetitions this gives 37,278,589,560,845 set bits. The
+values. With repetitions this gives 37,278,589,560,845 set bits.
+The [packed initializer check](check_edge_packed.py) compared ordinary
+and alternating sums on the same slices. It checked the short initial
+block, all starting values of the difference table and the sum across
+whole blocks [modulo both radix neighbors](../../../VERIFY-187.md#two-projections-of-every-packed-slice).
+These sums test field placement independently of the bit counts. The
 [signed comparison](check_edge_join.py) matched all 26,025 ordered
 minors by expanding along the last column and decoding a first-row
 expansion. Using the submitted amounts in all five degrees reproduced
@@ -1471,7 +1476,15 @@ In the proposed [uncut replay theorem](HasseEdgeReplay.lean), both
 programs remain live through $2^{k-1}$ transitions. Every budget at
 least $2^k$ returns the [encoded count](HasseEdgeOutputs.lean), the
 same duration for that program and an empty cut list. Replay also
-checks the halted store. The exponents use the inspection bounds only.
+checks the halted store. Its [390-module scope](../../../VERIFY-187.md#tranche-109-static-checks)
+now excludes both long grid reductions and every positive group.
+For four to six labels the proof uses the unit price, the first
+advance and the sum of the later increments. The fixed paired cost
+exceeds the smaller budget. Even charging seven words per mask and
+11 extra transitions for the adaptive branch fits the larger one.
+The [numerical check](../../../VERIFY-187.md#doubling-budgets-before-grid-reductions)
+found all four exponents without reading the stored predictions.
+The revised Lean argument is **UNVERIFIED**.
 
 | Labels | Count | First successful exponent $k$ | Leading digits fixed for each time |
 | ---: | ---: | ---: | ---: |

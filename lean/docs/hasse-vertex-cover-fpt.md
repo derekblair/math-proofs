@@ -61,6 +61,12 @@ matched both stops of all 70 published restarts.
 * [`Segment.three_threshold`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeThree.lean)
   bounds the inspection term without evaluating it. On three labels
   the first sufficient power of two for both programs is $2^{2472}$.
+* The proposed [`Segment.edge_power_replays`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReplay.lean)
+  uses the fixed charge and a bound of seven words per mask. Its
+  390-module scope omits both long grid reductions and the 64 groups.
+  The [numerical check](../../VERIFY-187.md#doubling-budgets-before-grid-reductions)
+  recovered exponents 2,472, 3,468, 3,470 and 3,472 on three through
+  six labels for both machines. The revised proof is **UNVERIFIED**.
 * [`Block252.sum_eq`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeValue252.lean)
   at 16 and [`Block252.total`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRange252.lean)
   give **6,150,368,727** set bits in one degree-six job. See the
@@ -93,6 +99,10 @@ including repeated jobs. The [remaining three degrees](../../VERIFY-187.md#backw
 gave 32,781,455,925,009 bits in 132,800 more distinct slices. Every
 one of the 159,520 distinct slices also passed an integer sum check
 using forward differences at its left endpoint.
+The [packing check](../../VERIFY-187.md#two-projections-of-every-packed-slice)
+matched the sum and alternating sum of the fields of every slice.
+It used the geometric initializer modulo both neighbors of the field
+radix and checked the results by summing even and odd indices separately.
 
 The [signed batch check](../../VERIFY-187.md#signed-batches-and-the-one-edge-predictions)
 expands the last column of each minor and matches the signs and
@@ -117,7 +127,7 @@ inspections for the pairs. This change is **UNVERIFIED** in Lean.
 The [driver](../HasseCoverAudit.lean) requests 4,695 axiom reports,
 including all 4,331 public proofs identified by the source scan.
 The [log check](../../VERIFY-187.md#matching-source-declarations-to-modules)
-compares 8,815 named source declarations with the owner, theorem status
+compares 8,817 named source declarations with the owner, theorem status
 and axioms recorded for compiled constants. The
 [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
 remains the last combined Lean result. All three
@@ -142,12 +152,12 @@ The 12 GiB lane blocked a fresh `-M24576` build on resume.
 | [Serial queue](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py) order | First scheduled audit without optional prefixes | Later checks |
 | --- | --- | --- |
 | [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 830 modules before the 64 certificate groups | Positive sum at 895, exact clocks at 896 |
-| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 818 modules with 4,562 named requests before `HasseEdgeVisitChecks` | 826 modules with 4,608 requests and 24 typed examples before `HasseEdgeTailChecks`, then the default scope at 830 |
-| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 818 modules with six typed examples before the certificate groups | Positive sum at 883 with 71 examples, visit branch at 891 with 24 examples, exact clocks at 896 |
+| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 819 modules with 4,563 named requests before `HasseEdgeVisitChecks` | 826 modules with 4,608 requests and 24 typed examples before `HasseEdgeTailChecks`, then the default scope at 830 |
+| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 819 modules with seven typed examples before the certificate groups | Positive sum at 884 with 72 examples, visit branch at 891 with 24 examples, exact clocks at 896 |
 | [`--counts-first`](../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks) | 363 prerequisites of the 64 groups | Positive sum at 428, exact clocks at 494 |
 
-The [current driver hashes](../../VERIFY-187.md#tranche-108-static-checks)
-include the edited cancellation module. Each order finishes with
+The [current driver hashes](../../VERIFY-187.md#tranche-109-static-checks)
+include the earlier check of the doubling budgets. Each order finishes with
 the same 896 modules and 38 typed examples.
 With `--milestones` the queue also checks typed `Span` examples after
 1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. The numerical
