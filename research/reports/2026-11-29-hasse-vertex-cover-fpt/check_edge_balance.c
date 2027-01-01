@@ -2,6 +2,13 @@
    starts at a+r and adds eight to the argument after every step.
    All differences wrap modulo 2^32, independently in each lane. */
 #include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+/* Validation failure is an expected rejection (fault-injection tests feed
+   mutated inputs hundreds of times per run): exit nonzero instead of
+   assert-abort, which floods systemd-coredump with SIGABRT records. */
+#undef assert
+#define assert(x) do { if (!(x)) { fprintf(stderr, "Assertion failed: %s:%d: %s\n", __FILE__, __LINE__, #x); exit(1); } } while (0)
 #include <immintrin.h>
 #include <stdint.h>
 

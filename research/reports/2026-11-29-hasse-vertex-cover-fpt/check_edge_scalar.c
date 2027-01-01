@@ -4,6 +4,13 @@
    The caller bounds it and checks all differences at the far endpoint. */
 #include <stdint.h>
 #include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+/* Validation failure is an expected rejection (fault-injection tests feed
+   mutated inputs hundreds of times per run): exit nonzero instead of
+   assert-abort, which floods systemd-coredump with SIGABRT records. */
+#undef assert
+#define assert(x) do { if (!(x)) { fprintf(stderr, "Assertion failed: %s:%d: %s\n", __FILE__, __LINE__, #x); exit(1); } } while (0)
 
 static inline __attribute__((always_inline))
 uint64_t scan(unsigned degree, unsigned width, uint64_t n, uint64_t *row) {
