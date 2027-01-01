@@ -432,6 +432,54 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 111 on nibbles
+
+**PARTIAL. Fresh Lean work UNVERIFIED.** The reused checkout was clean
+at `a02587cbbc5b7e24c13c2020e68f6bdce536f22e`, matching the fetched
+draft PR branch. All three CI jobs were queued. The [serial guard](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+reported `cgroup limit 12884901888 bytes is below -M24576`. No Lean
+process ran. The cap stayed unchanged. The last combined receipt
+covers 488 modules. Private tmpfs held the native executable and
+working files. The six restart 81 checksums matched.
+
+### Sample 27 from the live caller
+
+Probe 108 was already counted. The [caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+used the point move, copy and both first-product logs as well as the
+initial and later division logs. It passed all six tapes between
+successive cuts. Each of the 56 serial requests per scan used 12
+OpenMP threads for the two source pages. The counts below are per
+source and times are in minutes and seconds. Entry was calculated
+and control shared.
+
+The original and logged runs must match all 49 sample calls and the
+9,800 return records, SHA-256
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+The [incremental restart](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+uses the previous probe-only file. The [independent reconstruction](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py)
+starts with the tranche 90 order. The [combined stops](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+include the two zero words, move, copy and both first-product scans.
+Their contribution to each probe-only stop is 27,994,924,021,466,467
+positions and four fewer gaps. The [reverse audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+now requires both product scans in the division tables after restart 81.
+
+### Probe 109 and restart 82
+
+Job 81 closed the second rewind in sample 27. The run took 7:16.53
+and read 120,867,331,368 pages, 560 vectors and 11,167 individual bits per
+source on $[593397213180879342313649869981249,593397213180879343303795048702432)$.
+It added **990,145,178,721,183** distinct positions. The caller replay used
+4,928 logged division returns. Both reconstruction paths gave
+the same 71,723,856 bytes with 9,963 interiors and 46,750 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 109 | `a6432760d5a4a76965c3329639c09512ec9ce92fcd857ce0eec9e71785ce300c` |
+| Probe-only, two terms, 159,121,409,168,476,843 positions, 6,705 gaps | `36bea8858de6087d190bc9fc7fc36f2a6b1d92c7031b4f4e42a57ab51b59b732` |
+| Probe-only, first halt, 164,246,830,511,788,795 positions, 72,900 gaps | `91b8cbe5cef08256e683aad409439a5fad44fd8ee0421a1732c1122412aa015f` |
+| With product, two terms, 187,116,333,189,943,310 positions, 6,701 gaps | `d7f0d4db7eaa93c494219aa2b3805c142501642a1aba2804dad6ae7a8660aa64` |
+| With product, first halt, 192,241,754,533,255,262 positions, 72,896 gaps | `3760b62e4b198763530852866c9c65f3f46d71757b8f855ec9b12dae5c883c97` |
+
 ## Tranche 110 on nibbles
 
 **PARTIAL. Fresh Lean work UNVERIFIED.** The reused checkout and
