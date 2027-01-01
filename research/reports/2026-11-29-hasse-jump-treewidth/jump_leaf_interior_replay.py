@@ -69,7 +69,7 @@ def search(a, stats):
     @lru_cache(maxsize=256)
     def visit(guide, edges, cap, boundary=0):
         u, *branches = guide
-        assert len(branches) <= 2 and (callable(a) or boundary.bit_count() <= a)
+        assert callable(a) or boundary.bit_count() <= a
         local = induced(edges, u)
         children = tuple(visit(g, induced(edges, vertices(g)), cap, u & g[0])
                          for g in branches)
@@ -268,7 +268,7 @@ def read(book, profile, a, cap, stats, *, start=None):
         assert project(mask, high, tuple(p for p, _ in kept)) == row.output
         if high > load:
             stats['rounded steps'] += 1
-            if len(book.children) == 2 and book.boundary:
+            if len(book.children) >= 2 and book.boundary:
                 stats['rounded interior steps'] += 1
         return contract(row.output, tuple(path), kept), size
 
@@ -277,7 +277,7 @@ def read(book, profile, a, cap, stats, *, start=None):
     inspect(profile, proof, a, cap, book.boundary, book.region)
     tree = materialize(proof)
     # Every first input use contributes only the excess over a single bag.
-    # When two blocks have excess, simultaneous padding saves the smaller.
+    # Simultaneous padding pays only the largest excess.
     total = size + sum(positions(materialize(w)) for w in supplies)
     assert positions(tree) == total - sum(uses) - overlap
     check(binary(tree), book.region, book.edges, cap)
