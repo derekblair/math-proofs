@@ -80,7 +80,7 @@ theorem test (es : List (Row p w)) (f : Choice p w) :
     have pass := all _ m
     have same' := (Rival.root f (choose (es.filter g)) es).1.mpr
       (fun x => ((Rival.root f g es).1.mp sameProfile x).trans (counts eq x).symm)
-    rw [if_pos same'] at pass
+    rw [ite_eq_left same'] at pass
     apply (Rival.root f g es).2.mpr
     intro e he
     exact ((Rival.root f _ es).2.mp pass e he).trans (eq e he)

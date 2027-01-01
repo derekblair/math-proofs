@@ -87,6 +87,19 @@ def worker (best : Keyed.Best) (g : Rule) : Dispatch.Worker State := fun a =>
 def step (best : Keyed.Best) (g : Rule) := Dispatch.step (worker best g)
 def cost := Dispatch.cost cells
 
+theorem running (best : Keyed.Best) (g : Rule) (u : Word) (cs : Lookup.Tape) (b : Nat)
+    (a : State) :
+    step best g (u,⟨cs,b,some (.worker a)⟩) =
+      some (worker best g (u,⟨cs,b,some (.worker a)⟩)) := rfl
+
+private theorem ready (best : Keyed.Best) (g : Rule) (u : Word) (cs : Lookup.Tape)
+    (b : Nat) (s : Switch.State) (live : cs ≠ []) :
+    step best g (u,⟨cs,b,some (.ready s)⟩) =
+      some (worker best g (u,⟨cs,b,some (.ready s)⟩)) := by
+  cases cs with
+  | nil => exact absurd rfl live
+  | cons => rfl
+
 variable {w t R C D n : Nat} {e : Env t} {x : Table}
   {best : Keyed.Best} {g : Rule} {branch : Keyed.Branch t (key (t+1))}
 
@@ -122,10 +135,7 @@ theorem enter (best : Keyed.Best) (g : Rule) (w : Nat) (e : Env t) (x : Table) (
       simp only [Trial.Cursor.file,List.map_cons,Lookup.encode,List.flatMap_cons,Lookup.frame,
         List.length_append,List.length_cons,List.length_nil] at len
       omega
-  simp only [step,Dispatch.step,Commit.result]
-  split
-  · contradiction
-  · rfl
+  exact ready best g u _ (t+1) (Commit.bank e x) nonempty
 
 theorem prepare (best : Keyed.Best) (g : Rule)
     (s : Ledger.Valid w (key (t+1)) R D C e x) (live : e.1 ≠ [])
@@ -153,7 +163,7 @@ theorem prepare (best : Keyed.Best) (g : Rule)
       cases y <;>
         simp only [cost,Dispatch.cost,fetch,Handoff.cells,Commit.bits,cells,Issue.cells,
           List.length_nil,B,space] at h ⊢ <;> omega)
-    (by rintro ⟨v,y⟩ z h; simp only [step,Dispatch.step,worker,fetch,h])
+    (by rintro ⟨v,y⟩ z h; simp only [fetch,running,worker,h])
   have cap := run.bound run.run (Nat.le_refl _)
   change u.length+2+(t+1)+0+2*0+OfferTicket.cells (ticket e u) ≤ _ at cap
   have next := read.lift (g := step best g) (space := cost) (limit := B)
@@ -162,7 +172,7 @@ theorem prepare (best : Keyed.Best) (g : Rule)
       intro y h
       simp only [cost,Dispatch.cost,parse,Handoff.cells,Commit.bits,cells,List.length_nil,B,space]
       omega)
-    (by intro y z h; simp only [step,Dispatch.step,worker,parse,h])
+    (by intro y z h; simp only [parse,running,worker,h])
   have all := first.append (.next (first.bound first.run (Nat.le_refl _)) rfl next)
   refine ⟨_,o,eq,?_,.next ?_ (enter best g w e x u live) all⟩
   · omega

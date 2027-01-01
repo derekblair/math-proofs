@@ -88,7 +88,7 @@ private theorem store (g : Rule) (lim : Ledger.Limited best branch R)
         simp only [cost,Dispatch.cost,write,Handoff.cells,Commit.bits,cells,B,space,
           Commit.result] at a ⊢
         omega)
-      (by intro q r h; simp only [step,Dispatch.step,worker,write,h])
+      (by intro q r h; simp only [write,running,worker,h])
     exact ⟨n+1,Nat.succ_le_succ le,q.append (.next
       (q.bound q.run (Nat.le_refl _)) rfl (.stop endRoom))⟩
 
