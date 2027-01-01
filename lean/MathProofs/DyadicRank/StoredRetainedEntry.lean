@@ -20,6 +20,7 @@ theorem panel_eq {d t : ℕ} {N : Rows} {B : Matrix (Fin d) (Fin n) (ZMod q)}
     intro j z
     rw [he]
     simp [panel,StoredPivot.mat,supports,task,Job.rows,List.get_eq_getElem]
+    rfl
   rw [show (task i x lo y).rows.length = x from List.length_range'] at h
   exact h
 

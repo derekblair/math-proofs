@@ -16,7 +16,7 @@ def spaceBound (p : Plan) (r : ℕ) := 2*p.depth*p.n*r
 
 def readBound (p : Plan) (r : ℕ) := 4*p.w*(p.n-1)+spaceBound p r*rate p.w
 
-theorem root_cursor (hb : bounded (Sparse.host G) r (depth o) o.vertices)
+theorem root_cursor (hb : DyadicRank.bounded (Sparse.host G) r (depth o) o.vertices)
     (hz : Stored p q r (Raw.positioned o G) z) :
     Cursor q p.n p.w p.depth r (Raw.positioned o G) z.bank (cuts p.depth 0 p.n ++ []) p.top := by
   obtain ⟨xs,ht,_,hp⟩ := hz.tape
@@ -27,7 +27,7 @@ theorem root_cursor (hb : bounded (Sparse.host G) r (depth o) o.vertices)
   exact ⟨safe_cuts (by omega) hh,xs,ht,hp⟩
 
 theorem root (hG : ∀ x, x ∉ G x) (hf : Inverse o f)
-    (hb : bounded (Sparse.host G) r (depth o) o.vertices)
+    (hb : DyadicRank.bounded (Sparse.host G) r (depth o) o.vertices)
     (hz : Stored p q r (Raw.positioned o G) z) :
     let u := read p z.bank
     Sound q r G f (depth o) 0 p.n o.vertices u.tree ∧

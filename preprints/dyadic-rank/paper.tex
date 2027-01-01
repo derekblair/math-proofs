@@ -33280,4 +33280,43 @@ Other multiplication exponents would need their own
 uniform construction and cost proof.
 \endgroup
 
+\page{Saving the issued programs}
+\begingroup\normalsize
+The two passes discussed in Section 740 can be separated
+by storing the finished plans. Here is a finite list
+implementation of that choice. It exchanges recomputation
+for a retained list whose length we bound explicitly.
+
+\head{One element per prime.}
+For each member of the screened list compute the decoded
+hierarchy, issue the register program and perform one
+translation. Use the resulting version array for the
+output lookup. Return the prime, the plan with that output
+and body, the archive probe count, the table access count
+and the final cursor. No decoded hierarchy or version
+array occurs in the type of this result. The stored cursor
+is the one in Section 738 by the invariant of Section 739.
+
+\head{Size and counters.}
+The list has $t$ elements. Its bodies contain at most
+$t(L+1)$ commands altogether because each includes the
+initial zero. The sums of the two saved counters are bounded
+by $tB$ and $t(2u+4L+1)$ as in Section 740. The maximum
+of the saved cursors equals $C$ by equality at every
+position. This gives the size of the shared bank directly
+from the list, with maximum zero for an empty list.
+
+\head{Playback.}
+Start from that bank and the empty reconstruction frame.
+Fold over the list in reverse, supplying the stored body
+and output to the controller step. By construction they
+are the body and output of the prime function used in
+Section 741. Induction on the list therefore identifies
+the entire final state, including all counters. This is
+the version used in the result on the original lists.
+It leaves the physical representation of the saved
+commands, the cost of building and scanning the list and
+the other costs of Section 744 to be supplied.
+\endgroup
+
 \end{document}

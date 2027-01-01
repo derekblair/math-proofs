@@ -9359,6 +9359,13 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredRetained.Input.costs_at
 #print axioms DyadicRank.StoredRetained.Input.sum_bound
 #print axioms DyadicRank.StoredRetained.Input.pass_cost
+#print axioms DyadicRank.StoredRetained.Input.issue_plan
+#print axioms DyadicRank.StoredRetained.Input.issue_extent
+#print axioms DyadicRank.StoredRetained.Input.issue_count
+#print axioms DyadicRank.StoredRetained.Input.issue_peak
+#print axioms DyadicRank.StoredRetained.Input.issue_cost
+#print axioms DyadicRank.StoredRetained.Input.playback_eq
+#print axioms DyadicRank.StoredRetained.Input.deliver_eq
 #print axioms DyadicRank.StoredRetained.answers_eq
 #print axioms DyadicRank.StoredRetained.solve
 
@@ -9383,7 +9390,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2443 && checked > 0 do
+  unless modules == 2446 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

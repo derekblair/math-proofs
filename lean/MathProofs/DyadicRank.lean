@@ -2334,4 +2334,7 @@ import MathProofs.DyadicRank.StoredRetainedSigned
 import MathProofs.DyadicRank.StoredRetainedLists
 import MathProofs.DyadicRank.StoredRetainedPrice
 import MathProofs.DyadicRank.StoredRetainedPassCost
+import MathProofs.DyadicRank.StoredRetainedIssue
+import MathProofs.DyadicRank.StoredRetainedQueue
+import MathProofs.DyadicRank.StoredRetainedPlayback
 import MathProofs.DyadicRank.StoredRetainedSolve

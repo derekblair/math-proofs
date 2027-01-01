@@ -26,10 +26,11 @@ theorem get (f : ℕ → ℕ × ℕ) (hi : i < m) : cell (collect f m).1 i = (f 
     rw [collect]
     by_cases h : i < m
     · have hu : i < (collect f m).1.size := by rwa [size]
-      simpa only [cell,Array.getElem?_push_lt hu] using ih h
+      simpa only [cell,Array.getElem?_push,ite_eq_right hu.ne] using ih h
     · have e : i = m := by omega
       subst i
-      simp [cell,Array.getElem?_push,size]
+      simp only [cell,Array.getElem?_push,size,ite_true]
+      rfl
 
 theorem probes (h : ∀ i < m, (f i).2 ≤ fee) : (collect f m).2 ≤ m*fee := by
   induction m with

@@ -35,7 +35,7 @@ structure Valid (r b : ℕ) : Prop where
   fits : Fits (plan n x.e x.base x.w) (2^b)
   positive : 1 ≤ r
   loopless : ∀ i, i ∉ x.G i
-  rank : bounded (Sparse.host x.G) r (depth x.o) x.o.vertices
+  rank : DyadicRank.bounded (Sparse.host x.G) r (depth x.o) x.o.vertices
   rows : Packed x.base x.w x.bank (serial (source x.G) (List.range n))
   permuted : Packed (perm n x.e x.base x.w) x.w x.bank (pos x.o.vertices)
   room : (plan n x.e x.base x.w).stop r ≤ x.bank.size

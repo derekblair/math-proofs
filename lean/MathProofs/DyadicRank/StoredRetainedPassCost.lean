@@ -21,7 +21,7 @@ theorem costs_at (h : x.Valid r s.digits) (hp : 3 ≤ s.p) (hq : q ∈ s.screene
   letI : Fact q.Prime := ⟨ha⟩
   obtain ⟨hf,hl,hk,_⟩ := x.compile_spec h hp hb.le (odd hg) (fun _ => 0)
   refine ⟨hf,?_⟩
-  rw [names,selected,dif_pos ha]
+  rw [names,selected,dite_eq_left ha]
   refine (Lower.plan_size q x.a (x.compile s.p s.digits q)).2.2.2.trans ?_
   exact (Nat.succ_le_succ (Nat.add_le_add (Nat.add_le_add_left hk (width s.p s.n))
     (Nat.mul_le_mul_left 3 hl))).trans_eq (by unfold nameBound; ring)

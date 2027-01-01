@@ -23,9 +23,13 @@ theorem fresh {t : Code (ZMod q)} (hd : ∀ j, address r ≤ j → d j = 0)
     atSlot d (command f g :: t) (cursor t+4) = Tape.eval g (atSlot d t ∘ f) := by
   have hd' := hd (cursor t+4) (ht.trans (Nat.le_add_right ..))
   apply TrivSqZeroExt.ext
-  · cases g <;> simp [atSlot,command,values,dst,eval,Heap.result,Tape.eval]
+  · cases g <;> simp [atSlot,command,values,dst,eval,StoredBit.Heap.result,Tape.eval] <;> rfl
   · cases g <;> simp [atSlot,command,flow,dst,recOf,differential,gains,
-      Tape.eval,hd',DualNumber.snd_mul] <;> ring
+      Tape.eval,hd']
+    · rfl
+    · rename_i a b
+      change _ = values t (f a)*flow d t (f b)+flow d t (f a)*values t (f b)
+      ring
 
 variable {e : I ≃ Fin m} {v : ℕ → ZMod q} {X : I → DualNumber (ZMod q)} {s : State q}
 
@@ -40,7 +44,7 @@ structure Match (e : I ≃ Fin m) (r : ℕ) (v d : ℕ → ZMod q)
   value : ∀ i, atSlot d (s.body ++ ports v r) (s.addr e i) = X i
 
 theorem Match.legal_step (h : Match e r v d X s) (g : Tape.Gate I) :
-    legal (command (s.addr e) g :: (s.body ++ ports v r)) := by
+    StoredBit.Stream.legal (command (s.addr e) g :: (s.body ++ ports v r)) := by
   cases g with
   | const => exact h.legal
   | add i j | mul i j => exact ⟨h.legal,h.live i,h.live j⟩

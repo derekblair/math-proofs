@@ -50,6 +50,7 @@ theorem product (u : Header) {B : Matrix (Fin u.rank) (Fin n) (ZMod q)}
   dsimp only
   rw [get _ ha,get _ hb,targetAt,← Nat.add_assoc,← Nat.add_mul,
     Nat.add_sub_of_le hz.1,hm k z,ZMod.natCast_zmod_val]
+  rw [Nat.mul_comm v.val u.rank]
   rfl
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained

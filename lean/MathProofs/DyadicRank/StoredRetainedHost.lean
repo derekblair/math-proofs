@@ -24,7 +24,7 @@ variable {p : Plan} {q r src orderAt : ℕ} [Fact q.Prime] {b : Bank}
   {G : Route.Input p.n} {o : Order (Fin p.n)}
 
 theorem capture_spec (f : Fits p q) (hr : 1 ≤ r) (hG : ∀ x, x ∉ G x)
-    (hb : bounded (Sparse.host G) r (depth o) o.vertices)
+    (hb : DyadicRank.bounded (Sparse.host G) r (depth o) o.vertices)
     (hv : Arena.entries G = p.e)
     (hu : Packed src p.w b (serial (source G) (List.range p.n)))
     (ho : Packed orderAt p.w b (pos o.vertices))

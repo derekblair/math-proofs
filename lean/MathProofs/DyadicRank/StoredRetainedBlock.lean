@@ -52,7 +52,7 @@ theorem unpack_cost (s w x lo y : ℕ) (b : Bank) :
   have ht : (collect (targetAt w b u lo) (y*u.rank)).2 ≤ y*u.rank*rate w :=
     probes fun i _ => (Lookup.probes ..).trans (Nat.mul_le_mul_left _ (Nat.succ_le_succ hl))
   simp only [unpack,Block.words,size,Nat.add_mul]
-  exact ⟨rfl,(Nat.add_le_add (Nat.add_le_add hc.le hs) ht).trans_eq (Nat.add_assoc ..)⟩
+  exact ⟨trivial,(Nat.add_le_add (Nat.add_le_add hc.le hs) ht).trans_eq (Nat.add_assoc ..)⟩
 
 inductive Tree where
   | tip

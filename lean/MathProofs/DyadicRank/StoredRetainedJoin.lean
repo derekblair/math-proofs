@@ -16,7 +16,7 @@ theorem combine_words {k : ℕ} (hk : k ≤ a)
   rw [Tree.words,hx,hy,Nat.add_sub_of_le hk,Nat.sub_add_cancel hk]
   refine (Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_left a hu)
     (Nat.mul_le_mul_left a hv)) (Nat.add_le_add hl ht)).trans_eq ?_
-  rw [← Nat.add_mul (2*d*k),← Nat.mul_add,Nat.add_sub_of_le hk]
+  rw [← Nat.add_mul (2*d*k),← Nat.mul_add (2*d) k,Nat.add_sub_of_le hk]
   ring
 
 theorem join (hs : Segment f vs i a)

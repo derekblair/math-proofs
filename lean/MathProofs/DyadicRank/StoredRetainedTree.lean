@@ -34,8 +34,8 @@ theorem zeros_spec (q r d : ℕ) (hG : ∀ x, x ∉ G x) (ha : vs.length ≤ 1) 
     have hr : DyadicRank.right vs = vs := by
       rw [DyadicRank.right,show vs.length/2 = 0 by omega,List.drop_zero]
     obtain ⟨hl',hf⟩ := ih (vs := []) (by simp)
-    obtain ⟨hr',hg⟩ := ih ha
-    simp [Hier.Holds,Hier.Fits,zeros,hl,hr,hl',hr',hf,hg]
+    obtain ⟨hr',_⟩ := ih ha
+    simp [Hier.Holds,Hier.Fits,zeros,hl,hr,hl',hr',hf]
 
 structure Sound (q r : ℕ) (G : Route.Input n) (f : Fin n → ℕ) (d i a : ℕ)
     (vs : List (Fin n)) (t : Tree) : Prop where

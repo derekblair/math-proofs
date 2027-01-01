@@ -32,7 +32,7 @@ theorem Inverse.root (h : Inverse o f) : Segment f o.vertices 0 n := by
   apply List.ext_getElem
   · simp [Arena.length_eq]
   · intro j hj hk
-    simp only [List.getElem_map,h,o.nodup.idxOf_getElem,List.getElem_range',Nat.one_mul,
+    simp only [List.getElem_map,h _,o.nodup.idxOf_getElem,List.getElem_range',Nat.one_mul,
       Nat.zero_add]
 
 theorem Inverse.lt (h : Inverse o f) (x : Fin n) : f x < n := by

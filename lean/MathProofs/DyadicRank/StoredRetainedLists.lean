@@ -24,7 +24,7 @@ def fromLists (a : Fin n) (r b : ℕ) : Input n :=
   ⟨N,o,a,Arena.entries N,0,fileWidth N b,(pack N o r b).bank⟩
 
 theorem ready (a : Fin n) (b : ℕ) (hr : 1 ≤ r) (hn : ∀ x, x ∉ N x)
-    (hb : bounded (Sparse.host N) r (depth o) o.vertices) :
+    (hb : DyadicRank.bounded (Sparse.host N) r (depth o) o.vertices) :
     (fromLists N o a r b).Valid r b ∧
     (pack N o r b).probes = fileWidth N b*(n+Arena.entries N+n) := by
   let e := Arena.entries N

@@ -1,5 +1,5 @@
 import MathProofs.DyadicRank.StoredRetainedLists
-import MathProofs.DyadicRank.StoredRetainedPassCost
+import MathProofs.DyadicRank.StoredRetainedPlayback
 
 /-! A single result frame suffices for the injection total and all
 signed weighted pins. On an empty host no padding is needed. -/
@@ -14,12 +14,12 @@ def answers (r M : ℕ) : Request p n → ℤ :=
   if hn : 0 < n then
     let s := shape N p M
     let x := fromLists N o ⟨0,hn⟩ r s.digits
-    let t := x.serve (s := s) z
+    let t := deliver (s := s) z (x.issues (s := s))
     fun j => (Pins.read s.radius t.result (position j)).1
   else fun _ => 0
 
 theorem answers_eq (hr : 1 ≤ r) (hp : 3 ≤ p) (hn : ∀ x, x ∉ N x)
-    (hb : bounded (Sparse.host N) r (depth o) o.vertices) (hz : ∀ j, (z j).natAbs ≤ M)
+    (hb : DyadicRank.bounded (Sparse.host N) r (depth o) o.vertices) (hz : ∀ j, (z j).natAbs ≤ M)
     (j : Request p n) : answers N o z r M j = target N z j := by
   rw [answers]
   split
@@ -27,6 +27,8 @@ theorem answers_eq (hr : 1 ≤ r) (hp : 3 ≤ p) (hn : ∀ x, x ∉ N x)
     let s := shape N p M
     let x := fromLists N o ⟨0,h⟩ r s.digits
     have hx : x.Valid r s.digits := (ready N o _ _ hr hn hb).1
+    dsimp only
+    rw [Input.deliver_eq]
     exact congrArg Prod.fst (x.signed (s := s) z hx hp hz j)
   · rename_i h
     have he : Raw.maps (Pattern.edges p) N true = ∅ := by
@@ -39,7 +41,7 @@ theorem answers_eq (hr : 1 ≤ r) (hp : 3 ≤ p) (hn : ∀ x, x ∉ N x)
     | some j => have := j.2.isLt; omega
 
 theorem solve (hr : 1 ≤ r) (hp : 3 ≤ p) (hn : ∀ x, x ∉ N x)
-    (hb : bounded (Sparse.host N) r (depth o) o.vertices) (hz : ∀ j, (z j).natAbs ≤ M) :
+    (hb : DyadicRank.bounded (Sparse.host N) r (depth o) o.vertices) (hz : ∀ j, (z j).natAbs ≤ M) :
     let f := answers N o z r M
     f none = Raw.mass (Raw.maps (Pattern.edges p) N true) z ∧
       ∀ j, f (some j) = Pattern.target N z j :=

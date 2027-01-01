@@ -60,7 +60,7 @@ structure Certified (q r : ℕ) (p : Plan) (o : Order (Fin p.n)) (G : Route.Inpu
 theorem cache_spec [Fact q.Prime] {G : Route.Input p.n} {z : Emit.Sent}
     (hp : Packed src p.w z.bank (pos o.vertices)) (hc : p.n ≤ 2^p.w)
     (hr : p.ids+p.w*p.n ≤ z.bank.size) (hG : ∀ x, x ∉ G x)
-    (hb : bounded (Sparse.host G) r (depth o) o.vertices)
+    (hb : DyadicRank.bounded (Sparse.host G) r (depth o) o.vertices)
     (hz : Stored p q r (Raw.positioned o G) z) :
     Certified q r p o G (cache p src z.bank) ∧
     (cache p src z.bank).image.next = p.top+p.w*z.count := by

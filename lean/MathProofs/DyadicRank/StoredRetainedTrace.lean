@@ -23,7 +23,7 @@ theorem Match.advance (h : Match e r v d X s) (hd : ∀ j, address r ≤ j → d
   · exact h.legal_step g
   · exact ⟨h.spaced, (dest q (s.addr e) g _).symm.le⟩
   · intro i
-    rw [hu,live,Finset.mem_insert,he]
+    rw [hu,StoredBit.Stream.live,Finset.mem_insert,he]
     by_cases hi : i = j
     · subst i
       exact Or.inl (step_here e s j g h.size)

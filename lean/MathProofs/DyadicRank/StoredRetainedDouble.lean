@@ -21,7 +21,7 @@ variable {n e base w q r : ℕ} [Fact q.Prime] {G : Route.Input n} {o : Order (F
 
 set_option maxHeartbeats 1500000 in
 theorem generate_spec (a : Fin n) (hv : Arena.entries G = e) (f : Fits (plan n e base w) q)
-    (hr : 1 ≤ r) (hG : ∀ x, x ∉ G x) (hb : bounded (Sparse.host G) r (depth o) o.vertices)
+    (hr : 1 ≤ r) (hG : ∀ x, x ∉ G x) (hb : DyadicRank.bounded (Sparse.host G) r (depth o) o.vertices)
     (hu : Packed base w b (serial (source G) (List.range n)))
     (ho : Packed (perm n e base w) w b (pos o.vertices))
     (he : (plan n e base w).stop r ≤ b.size) :
