@@ -44,7 +44,7 @@ empty tests. [Probes 50 through 57](../../VERIFY-187.md#probes-50-51-53-54-55-an
 and [58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82, 83, 85, 86 and 87](../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-83-85-86-and-87)
 each passed the live tapes down all 56 slices. Entry was grouped and
 control shared. A continuous physical run remains open. The
-[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-109)
+[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-110)
 counts only observed positions. [Probe 89](../../VERIFY-187.md#probe-89-and-restart-67)
 closed the subtraction in sample 22. [Probe 90](../../VERIFY-187.md#probe-90-and-restart-68)
 and [probe 91](../../VERIFY-187.md#probe-91-and-restart-69) closed its first
@@ -57,10 +57,12 @@ and comparison. [Probes 101](../../VERIFY-187.md#probe-101-and-restart-76),
 [103](../../VERIFY-187.md#probe-103-and-restart-78) closed the second
 rewind, subtraction and first rewind in sample 25. The
 [first point copy](../../VERIFY-187.md#first-point-copy) covered
-the fork and both restores. Coverage reaches
-184,165,342,549,500,219 positions with 72,902 gaps. The [reverse check](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
-matched both stops of all 73 published restarts and the two totals
-including the copy at restart 78.
+the fork and both restores. [Probes 105 through 107](../../VERIFY-187.md#reproducing-restarts-79-through-81)
+closed the remaining scheduled interiors in sample 26. The
+[product checks](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_product_probe.py)
+used the recovered operands and clock to check a forward scan and
+a rewind after 49 divisions. [Coverage at restart 81](../../VERIFY-187.md#coverage-and-next-job-after-restart-81)
+reaches 191,251,609,354,534,079 positions with 72,897 gaps.
 
 ## One edge
 

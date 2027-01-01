@@ -22,6 +22,7 @@ PARTS = 56
 # Division restart and digest of each published product log.
 PUBLISHED = {
     196: (79, "982ae5b25808dd8ad0d2ac8e01fab2234c0dc9a7c64220232bbfb6c124829f41"),
+    197: (81, "41360d592da80b8f6158d2d345c5ced56dba93d084bc06d6fd78715ebaa67446"),
 }
 
 

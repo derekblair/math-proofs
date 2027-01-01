@@ -221,9 +221,10 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **184,165,342,549,500,219** distinct positions on empty input.
-The **72,902** [remaining gaps](#individual-coverage-in-tranche-109)
-include 69 later sample interiors and 17 gaps in the final division.
+Native checks cover **191,251,609,354,534,079** distinct positions on empty input.
+The **72,897** [remaining gaps](#individual-coverage-in-tranche-110)
+include 66 later sample interiors, 9,896 product interiors and 17 gaps
+in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3879,14 +3880,35 @@ Coverage totals **184,165,342,549,500,219** distinct positions with
 **72,902 gaps**. Calculated entry states and shared control leave
 continuous replay open.
 
-Resume from the [probe-only restart](../../../VERIFY-187.md#coverage-and-next-job-after-restart-78)
-`direct78` for **job 78, probe 105**, the subtraction in sample 26.
-Use `--first 78 --end 79` and include the tranche 109 logs in the
-[division inputs](../../../VERIFY-187.md#reproducing-restarts-76-through-78).
-Recover the accounting at restart 78 with `check_zero_union.py`
-and `--checkpoint 78 --historical --completed-move --completed-copy`.
-The [reverse audit](check_probe_history.py) with `--combined` also
-checks the historical move-only totals before adding the copy.
+### Individual coverage in tranche 110
+
+[Probes 105](../../../VERIFY-187.md#probe-105-and-restart-79),
+[106](../../../VERIFY-187.md#probe-106-and-restart-80) and
+[107](../../../VERIFY-187.md#probe-107-and-restart-81) closed the
+remaining scheduled interiors in sample 26. They covered the
+subtraction, first rewind and comparison. Within each scan the 56
+slices passed their returned states directly to the next cut. The [restart](check_probe_resume.py)
+matched the independent rebuild at each stop. Advancing the three
+logs together from restart 78 gave the same bytes.
+
+The [first product](check_product_probe.py) begins after the 49
+sample divisions. Its operands are 1 and 2. [Probe 196](../../../VERIFY-187.md#product-probe-196-at-restart-79)
+checked a forward scan. [Probe 197](../../../VERIFY-187.md#product-probe-197-at-restart-81)
+checked a rewind. Both use the [live caller](check_live_dispatch.py)
+to carry the six tapes between successive cuts. Across the five
+probes, coverage rose by **7,086,266,805,033,860** positions to
+**191,251,609,354,534,079** through first halt. The **72,897 gaps**,
+calculated entries and shared control leave continuous replay open.
+
+Resume from the [probe-only restart](../../../VERIFY-187.md#coverage-and-next-job-after-restart-81)
+`direct81` for **job 81, probe 109**, the second rewind in sample 27.
+Use `--first 81 --end 82`. Include the three new division logs in
+the [caller inputs](../../../VERIFY-187.md#reproducing-restarts-79-through-81).
+Supply the two multiplication logs separately with `--product`.
+Recover coverage at restart 81 with [check_zero_union.py](check_zero_union.py)
+and `--checkpoint 81 --historical --completed-move --completed-copy --completed-product`.
+The [reverse audit](check_probe_history.py) with `--combined` checks the
+published stops before and after the copy and each multiplication scan.
 
 ## Near-optimal jump score histograms
 

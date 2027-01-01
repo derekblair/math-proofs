@@ -11,13 +11,14 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 109](#tranche-109-on-nibbles) closed the remaining scheduled
-interiors in sample 25 with probes [101](#probe-101-and-restart-76),
-[102](#probe-102-and-restart-77) and [103](#probe-103-and-restart-78).
-The [first point copy](#first-point-copy) closed another gap.
-Together they added **11,706,739,264,778,580** distinct positions.
-[Physical coverage](#coverage-and-next-job-after-restart-78) reaches
-**184,165,342,549,500,219** positions with **72,902 gaps**.
+[Tranche 110](#tranche-110-on-nibbles) closed the remaining scheduled
+interiors in sample 26 with probes [105](#probe-105-and-restart-79),
+[106](#probe-106-and-restart-80) and [107](#probe-107-and-restart-81).
+Two more scans covered the [forward](#product-probe-196-at-restart-79)
+and [rewind](#product-probe-197-at-restart-81) interiors in the
+first product. The five intervals added **7,086,266,805,033,860**
+distinct positions. [Physical coverage](#coverage-and-next-job-after-restart-81)
+reaches **191,251,609,354,534,079** positions with **72,897 gaps**.
 
 **New Lean work UNVERIFIED.** The 12 GiB cgroup blocked `-M24576`.
 The [last combined audit](#tranche-97-verification-totals) covers
@@ -41,7 +42,7 @@ is $2^{2472}$ for both machines.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 109. Earlier
+`sorryAx`. This receipt precedes tranches 89 through 110. Earlier
 status statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -697,6 +698,95 @@ python3 -B check_probe_resume.py "$t109/direct78" "$work"/probe{105,106,107}.log
   --first 78 --end 81 --save "$work/multi81"
 cmp "$work/multi81" "$work/direct81"
 ```
+
+### Product probe 197 at restart 81
+
+The rewind in row 1,553,120,662,851,797 covered
+$[1071009604277684666239858434542657,1071009604277684668006563944690767)$.
+It used probe 196's returns before its first read. Across 56 more
+serial returns it read 215,662,293,672 pages, 1,512 vectors and
+14 individual bits per source in 47:44.12 with four OpenMP threads.
+The rewind added **1,766,705,510,148,110** distinct positions.
+Together the two product probes added **2,368,570,523,147,474**
+to the post-copy totals at restart 81. Neither interval overlaps
+a division scan.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native product probe 197 | `41360d592da80b8f6158d2d345c5ced56dba93d084bc06d6fd78715ebaa67446` |
+| With product, two terms, 186,126,188,011,222,127 positions, 6,702 gaps | `0209bfbc80e62e6e927cfceaca0edb172a5637e47c7cd770449ca3d51c5d516b` |
+| With product, first halt, 191,251,609,354,534,079 positions, 72,897 gaps | `f80306bfc354936bf53bd86564223c8c547005178bcdca91bbf9a49ade454fe7` |
+
+### Reproducing the product scans
+
+Continue with the arrays defined [above](#reproducing-restarts-79-through-81).
+Both product runs used the division inputs at restart 78. The
+combined replay at restart 81 used 4,872 logged division returns,
+2,123 point rows, 1,596 copy rows and 112 product returns. All
+three runs matched the 9,800 division records through first halt.
+The [union check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+requires each entire product gap to match its interval, action run
+and position in both orders before deleting it from the complement.
+
+```bash
+prior=()
+for p in 196 197; do
+  OMP_NUM_THREADS=4 nice -n 12 python3 -Bu check_live_dispatch.py \
+    --initial "${first[@]}" --native "${at78[@]}" "${points[@]}" "${prior[@]}" \
+    --run-probe "$p" --exe "$work/check_div_gap" --jobs 1 \
+    --log "$work/product$p.log" --save "$work/product$p.rows" > "$work/product$p-caller.log"
+  cmp "$t102/live49.rows" "$work/product$p.rows"
+  if [ "$p" = 196 ]; then prior=(--product); fi
+  prior+=("$work/product$p.log")
+done
+python3 -B check_zero_union.py "$work/direct79" --checkpoint 79 --historical \
+  --completed-move --completed-copy --product "$work/product196.log"
+python3 -B check_zero_union.py "$work/direct81" --checkpoint 81 --historical \
+  --completed-move --completed-copy "${prior[@]}"
+python3 -B check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+  "${points[@]}" "${prior[@]}" --save "$work/all.rows" > "$work/all-caller.log"
+cmp "$work/all.rows" "$t102/live49.rows"
+```
+
+### Coverage and next job after restart 81
+
+The five intervals add **7,086,266,805,033,860** distinct positions.
+The combined total is **191,251,609,354,534,079** through first
+halt. There are **72,897 gaps**, leaving
+**54,806,021,878,359,603,075,447,872,231,303,806** unobserved
+positions. The first gap is still $[36401296292042943,57368425240720416)$.
+Calculated entry states and shared control leave continuous physical
+replay open.
+
+| Stage | Padding | Between windows | Interiors | Total gaps |
+| --- | ---: | ---: | ---: | ---: |
+| Sample divisions | 588 | 245 | 66 | 899 |
+| Products | 29,694 | 14,847 | 9,896 | 54,437 |
+| Final division | 12 | 5 | 0 | 17 |
+| Outside these stages | | | | 17,544 |
+
+On nibbles the following directory holds the **probe-only**
+`direct81`, three division logs, two product logs and the manifest.
+All six checksums matched. Accounting with `--completed-product`
+gave the same two totals and ordered gap digests as the actual
+product logs. These commands issue no new native reads.
+
+```bash
+t110=/home/derekblair/projects/math/scratch/math-formalize110-187.KRQiDaE3
+(cd "$t110" && sha256sum -c restart-sha256.txt)
+python3 -B check_zero_union.py "$t110/direct81" --checkpoint 81 --historical \
+  --completed-move --completed-copy --completed-product
+python3 -B check_probe_history.py "$t110/direct81" --checkpoint 81 --combined
+```
+
+The next division job is **81, probe 109, sample 27**, the second
+rewind of length 990,145,178,721,183. Probe 108 is already included.
+Start from `direct81` and advance with `--first 81 --end 82`.
+For a live run, append `"$t110"/probe{105,106,107}.log` to the
+restart 78 division inputs. Keep the point and copy logs, add
+`--product "$t110"/product{196,197}.log`, use `--run-probe 109 --jobs 1`
+and supply fresh output paths. Keep the probe-only restart separate
+from all four additions to its coverage.
 
 ## Tranche 109 on nibbles
 
