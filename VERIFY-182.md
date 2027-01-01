@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 122 on bakkie](#tranche-122-on-bakkie).** [Sections 698–710](preprints/dyadic-rank/paper.pdf#page=701) construct the doubled adjacency lists and permutation and retain every sibling factorization for one prime. Both builds of the 713-page paper matched. The new Lean files are **UNVERIFIED** pending the [serial build](#tranche-122-evidence). The grouped body, complete physical costs and unrestricted bit time remain open.
+**PARTIAL · [Tranche 122 on bakkie](#tranche-122-on-bakkie).** [Sections 698–710](preprints/dyadic-rank/paper.pdf#page=701) construct the doubled adjacency lists and permutation and retain every sibling factorization for one prime. Both builds of the 713-page paper matched. All 20 additions compiled. The [scoped audit](#tranche-122-evidence) found only standard axioms in 11,047 declarations across 345 fresh modules. Kernel replay passed all 6,639 theorems. [Ten checks](#tranche-122-checks) passed, including two complete Lean–Python comparisons. The enlarged whole family remains **UNVERIFIED**. The grouped body, complete physical costs and unrestricted bit time remain open.
 
 **PARTIAL · [Tranche 121 on nibbles](#tranche-121-on-nibbles).** [Sections 684–697](preprints/dyadic-rank/paper.pdf#page=687) give the directed factor procedure from the original adjacency lists and a permutation, including compaction and the recursive pools. All 28 new modules compiled. The scoped audit found only standard axioms across 10,597 declarations in 325 modules. Kernel replay passed all 6,382 theorems. The enlarged whole family remains **UNVERIFIED**. [Evidence](#tranche-121-evidence) and [checks](#tranche-121-checks) describe the scope. Two renders of the 700-page paper matched. General grouped compilation, complete physical costs and unrestricted fast bit time remain open.
 
@@ -2299,7 +2299,63 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 ### Tranche 122 evidence
 
-**UNVERIFIED checkpoint.** A fresh serial build is in progress. No Lean success, axiom audit or replay is claimed yet for the additions. The static check found 2,370 family sources, 3,572 internal edges and 2,262 direct umbrella imports. The serial reproduction order covers each module once after its dependencies. All modules are reachable. The guard expects 2,371 modules including the umbrella. There are 7,919 named queries on 7,885 distinct declarations, including 64 new queries. The scan found no tokens `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp` in the family, umbrella, audit or preserved research sources.
+**Build.** Lean revision `eea93ad806c28fd531a9f29316ba59ebd22f490f` has family tree `3c0c5035c31237297f433702dd80ac5e2f221c49`, umbrella blob `88a2ba9b92893f4810cdfaaf28a4b4c5b9713012` and audit blob `6f32f4ff1b5e1663a7fcb8e5ab2dd04bcaccc870`. All 345 modules in the dependency closure of `StoredArchivePrice` compiled from source into a new private output directory. The 325 inherited modules took 3,662.844 seconds. The 20 additions took 101.152 seconds in their final successful invocations after repairs. Each log contains the command, an exit code of zero and elapsed time. The inherited `StoredBitKeys` log also contains two informational tactic suggestions. All 20 new final logs have no diagnostics. The driver rechecked the source, object and successful log digests and transitive traces. It checked the package revisions against the pinned manifest and reused only the installed package libraries.
+
+On bakkie each compile, named and exhaustive audit, control, replay and comparison used Lean 4.35.0 with `LEAN_NUM_THREADS=1` and `-M49152 -j1 -DElab.async=false --trust=0 -DwarningAsError=true`. The lane used a shared build lock and ran one Lean command at a time. Other lanes ran independently. The system cgroup limited this lane to 24 GiB. The Lean memory flag stayed at 49,152 MiB.
+
+<details>
+<summary>Final successful build records for the additions, elapsed seconds and audited declarations</summary>
+
+```text
+StoredDoubleCopy exit 0 elapsed 3.972 declarations 7
+StoredArchiveRead exit 0 elapsed 3.737 declarations 12
+StoredArchivePacket exit 0 elapsed 8.049 declarations 18
+StoredArchiveFormat exit 0 elapsed 6.162 declarations 58
+StoredArchiveLayout exit 0 elapsed 5.773 declarations 70
+StoredArchiveCall exit 0 elapsed 7.474 declarations 16
+StoredArchiveSweep exit 0 elapsed 5.363 declarations 38
+StoredArchiveCuts exit 0 elapsed 9.546 declarations 42
+StoredArchiveAll exit 0 elapsed 3.861 declarations 20
+StoredDoubleOld exit 0 elapsed 7.268 declarations 29
+StoredDoubleExtra exit 0 elapsed 4.597 declarations 20
+StoredDoubleFile exit 0 elapsed 2.409 declarations 11
+StoredDoubleOrder exit 0 elapsed 4.58 declarations 27
+StoredDoubleStart exit 0 elapsed 2.71 declarations 16
+StoredArchiveHost exit 0 elapsed 4.77 declarations 4
+StoredArchiveDouble exit 0 elapsed 3.199 declarations 20
+StoredArchiveWidth exit 0 elapsed 3.925 declarations 18
+StoredArchiveScan exit 0 elapsed 3.105 declarations 13
+StoredArchiveEntry exit 0 elapsed 6.108 declarations 6
+StoredArchivePrice exit 0 elapsed 4.544 declarations 5
+```
+
+</details>
+
+**Axioms and replay.** All 64 named reports matched the requested names in order. Three were axiom-free. The remaining 61 and the scoped exhaustive audit used only `propext`, `Classical.choice` and `Quot.sound`. The new modules contribute 450 declarations. The missing-module control failed with the expected diagnostic. Kernel replay started with 60 external imports and checked the exact scoped order, covering 10,770 declarations including all 6,639 theorems in 59.33 seconds. The only exclusions were 277 generated `._unsafe_rec` implementations with `unsafe=false partial=true`.
+
+```text
+MODULES=345 DECLARATIONS=11047 THEOREMS=6639
+AXIOMS=3 NONSTANDARD=0
+MODULES=345 DECLARATIONS=11047 THEOREMS=6639 EXCLUDED=277 OTHER=0
+```
+
+SHA-256 digests of build records, scoped lists, audit, replay and command log follow.
+
+```text
+18aa59f73385eeb464758a194837283772ed4ca5da010169d0181e55194219a3  compiles.json
+e5476a4ebcb82bc90463ccbee3f4a682ca4e0853dbeb23f235cca64cb7b7af9f  order.txt
+d9be6c408e6cc98b1e6a393e446d34032b0a5328838138032cb327df0e405c01  external
+6b106d9b55b569e8a7ab8fcce62bb39516835cb2474332031a266efc8de1580d  Audit.lean
+8c48eb1f34dc5d9a52b3b6e1c8f144ac5d0c11368dc90587124031809bd0adbf  audit.log
+addc91ab035a90bacee9e387aebf8139de0aeb4755048174b304f7bb8253c5f0  negative.log
+28fd6f0cf3c80a3e4b91c2cb99ec3377b374233159c768c725430360fbc849f0  Replay.lean
+e11efc4b264b7279d857ec7f56f441ada76c618ef5667931d937ccf47ff87704  replay.log
+77bee43cd8ed3e1950b43ece9d63c54f9c4ddbd06edc96e1d361dab15d4c62fb  runs
+```
+
+**Reproduction.** Use the pinned libraries from `lean/` and a fresh private output tree first on `LEAN_PATH`. Visit family imports recursively in source order from `StoredDoubleStart`, then `StoredArchivePrice`, appending each qualified module name once after its dependencies. Sort the distinct external imports. For each short name `m`, use the serial flags above with `-R . -o "$out/MathProofs/DyadicRank/$m.olean" "MathProofs/DyadicRank/$m.lean"`. For the scoped audit import `Lean.Util.CollectAxioms` and `MathProofs.DyadicRank.StoredArchivePrice`, then append [the audit source](lean/DyadicRankAudit.lean) from the named query for `DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.word_spec` onward. Replace the guard count with 345. Use the [serial replay](#tranche-112-kernel-replay) program with the scoped lists and the same flags. Require count 345, total 11,047, theorems 6,639 and other exclusions zero. Check the exact replay order and count the generated exclusions separately.
+
+**Static scope.** The static check found 2,370 family sources, 3,572 internal edges and 2,262 direct umbrella imports. The serial reproduction order covers each module once after its dependencies. All modules are reachable. The guard expects 2,371 modules including the umbrella. There are 7,919 named queries on 7,885 distinct declarations, including 64 new queries. The scan found no tokens `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp` in the family, umbrella, audit or preserved research sources. The enlarged whole-family build, umbrella audit and replay remain **UNVERIFIED**. [Tranche 112](#tranche-112-on-nibbles) is the last full run.
 
 **Paper.** At `85e3e93146`, Sections 698–710 occupy pages 701–713. Two offline untrusted builds using the cached Tectonic 0.17.0 compiler and `SOURCE_DATE_EPOCH=1797292800` gave identical 1,953,151-byte PDFs. Both passed qpdf. All 24 fonts are embedded. The TeX logs have no warnings, box diagnostics or missing characters. Fontconfig emitted host configuration warnings on stderr. Layout text extracted from pages 1–700 matched the incoming PDF.
 
@@ -2310,7 +2366,31 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 ### Tranche 122 checks
 
-The [double](preprints/dyadic-rank/check_cut_bank_double.py) Python reference covers 21 constructors and 18 preparations followed by 268 directed calls. The [archive](preprints/dyadic-rank/check_cut_bank_archive.py) reference covers 120 sweeps on 40 prepared hosts, including 19 doubles. The 1,236 packets include 528 zero ranks and eight rank drops. It checks 19,335 product entries. Lean comparisons are pending.
+The [double](preprints/dyadic-rank/check_cut_bank_double.py) Python reference covers 21 constructors and 18 preparations followed by 268 directed calls. The [archive](preprints/dyadic-rank/check_cut_bank_archive.py) reference covers 120 sweeps on 40 prepared hosts, including 19 doubles. The 1,236 packets include 528 zero ranks and eight rank drops. It checks 19,335 product entries. The six full nonempty outputs and four shorter outputs exercise the file boundaries.
+
+Run the following with `python3 -B` and assertions enabled in the [paper directory](preprints/dyadic-rank/). All ten passed. The final eight script and output digests reproduced the previous checkpoint.
+
+| Script | SHA-256 of script | SHA-256 of Python stdout |
+|---|---|---|
+| [check_cut_bank_double.py](preprints/dyadic-rank/check_cut_bank_double.py) | `9120bda750f94253d980b872a274fc5732341999eb30ccd403cc7d138c868bc2` | `c095c8f8a2cc0a27bd71169a6aaa6c139ad1b0af0ee4fe6da0e0dd991fef83a9` |
+| [check_cut_bank_archive.py](preprints/dyadic-rank/check_cut_bank_archive.py) | `7fa43aeeeabef25dc4ea92a182a7313564e6888c3c9e6dd181699ff1d52fa768` | `f4793d7b2fc4572286c13b1f3044f834508500248b654fa7f7eceb3969a85321` |
+| [check_cut_bank_pool.py](preprints/dyadic-rank/check_cut_bank_pool.py) | `6b0418075f8afbbcb87acd16353417169af9b76cf22b4dca8f06d2ccc982a81a` | `b2bea9ee4d31e9d41d93dfb65713bf1919b3a15d99d78bf231172d5ec2c8f784` |
+| [check_cut_bank_raw.py](preprints/dyadic-rank/check_cut_bank_raw.py) | `c248cac25d57077bf360905da709907aba4ac268f455c859fe03f6dc8c3c3432` | `d9713c4ba43a70be617f74d6bb93fc7db0a0c10ef19fe774727cfeee06dd9062` |
+| [check_cut_bank_order.py](preprints/dyadic-rank/check_cut_bank_order.py) | `22ccaca87a56953f839944106fd00eab45421e314b62a4e2f746404dcde29004` | `cfe0e54e574489a9c582d9eb455be43c17c77c745c1057af54c475bf675ef222` |
+| [check_cut_bank_unified.py](preprints/dyadic-rank/check_cut_bank_unified.py) | `d0821be3a60b9f81124d8db1b7504e8b432aaba67484316934e62b9d54186eec` | `5ae1356fd877eb44ce5861b77cda4522059f6dc82ae7b7fb02d485c4b554ba0f` |
+| [check_cut_bank_lift.py](preprints/dyadic-rank/check_cut_bank_lift.py) | `600a96503489f750c005ca8a209dc3690a7ebada30bb279eb2e1b319ef0441a7` | `c26940de92f2752dc002fdf93fd929feb5f4fb0c74c52edc4d1ed035cb59a062` |
+| [check_cut_uniform_pivot.py](preprints/dyadic-rank/check_cut_uniform_pivot.py) | `dcd63a07d67f183c3287e787f4687637e4b07a502d253a70885d7200b40379cb` | `d8295da5fd5cdcd542c591afdba4a8867e2627239d2c15566bcc5263e6682aed` |
+| [check_cut_pivot.py](preprints/dyadic-rank/check_cut_pivot.py) | `9838f89452a80f8e9e62a7efd5887887225fc3cf290f38987670ba2459d614b6` | `8e0f771e7ae6c5ddd6af879b250543b5edb27f4eedb6573dcea23d0b6aec6f41` |
+| [check_cut_padding.py](preprints/dyadic-rank/check_cut_padding.py) | `cd29c3dd13da544254f40fefc7212661d5298b2c9cc19cb6a1210fe29f7bbcae` | `177d26ca313d382ce5ffe007d4317d8efbfa4782c5ad5452fbdac7a5a9d494f4` |
+
+**Lean comparisons.** Save the first two scripts' `--emit` outputs as private Lean programs. Run each on the checked objects using the serial flags above. Supply plain stdout to the corresponding `--verify FILE`. Both comparisons passed. The double driver matched 307 images with 3,120,958 bits and 1,197,951 probes. The archive driver matched all 160 images with 1,202,100 bits and 5,392,715 probes through saving, including 104,494 for the saves. The 1,336 support keys and 1,820 coefficients occupy 5,628 words with their headers. The separate scans and queries matched on cursors, results and probe counts of 29,196 and 997,846 respectively. These digests cover the emitted programs and plain Lean stdout.
+
+```text
+19093f0c7f71264f98c44d8f39f33ad89e7129cfc47417d809d27bdc01774d00  Double.lean
+04ba5dc6f33192b1e7ee10d6ae74d88c583470803f04d2467f7080ce965f376b  double.stdout.lean
+b830f946ba70c8bdf66328c59bb290f9ba794d8080f5770e0f6518ae413cca9d  Archive.lean
+5720ddcab9f2be69b266c5d4f953b1957e9906f67700d8a524eec75adc3605d7  archive.stdout.lean
+```
 
 ## Tranche 121 on nibbles
 

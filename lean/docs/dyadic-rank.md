@@ -4,7 +4,7 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open in Lean. The reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee. Sections 580–586 give a separate written argument using modular pivots.
 
-**PARTIAL · [Tranche 122 on bakkie](../../VERIFY-182.md#tranche-122-on-bakkie).** [Sections 698–710](../../preprints/dyadic-rank/paper.pdf#page=701) build the doubled file, dispatch the sibling calls and save a complete file of modular factors at one prime. See [build and audit scope](../../VERIFY-182.md#tranche-122-evidence).
+**PARTIAL · [Tranche 122 on bakkie](../../VERIFY-182.md#tranche-122-on-bakkie).** [Sections 698–710](../../preprints/dyadic-rank/paper.pdf#page=701) build the doubled file, dispatch the sibling calls and save a complete file of modular factors at one prime. All 20 additions compiled. The [scoped audit and replay](../../VERIFY-182.md#tranche-122-evidence) cover 345 fresh modules and 6,639 theorems. The enlarged whole family remains **UNVERIFIED**.
 
 | Section | Tranche 122 sources | Statements and hypotheses |
 |---|---|---|
