@@ -25,9 +25,9 @@ def seq (f : α → Code β) : Code α → Code β
 
 inductive Steps (w : ℕ) : Code α → Store → α → Store → List Action → Prop where
   | stop {h x} : Steps w (done x) h x h []
-  | get {s k h x g t} : Steps w (k (h s)) h x g t →
+  | get {s : Site} {k : ℕ → Code α} {h : Store} {x g t} : Steps w (k (h s)) h x g t →
       Steps w (read s k) h x g (.rd s :: t)
-  | put {s v k h x g t} : v < 2^w →
+  | put {s : Site} {v : ℕ} {k : Code α} {h : Store} {x g t} : v < 2^w →
       Steps w k (Function.update h s v) x g t →
       Steps w (write s v k) h x g (.wr s :: t)
 
