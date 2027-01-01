@@ -14,7 +14,7 @@ from check_div_receipts import uncovered, validate
 from check_final_order import check as final_order
 from check_final_probes import probe
 from check_probe_replay import bracketed, rebuild, retained
-from check_probe_resume import BASES, LATER, address, batch, price
+from check_probe_resume import BASES, LATER, address, batch, check_destination, price
 from check_sample_order import check as sample_order
 
 
@@ -86,6 +86,7 @@ def recover(path, first, end, lines, save=None, *, save_base=None, streaming=Fal
         windows.extend(spans)
         remaining = kept[:n-(end-first)]
         result = compare_stop(limit, windows, remaining, count+delta, targets[end:])
+        check_destination(end, full, len(remaining), count+delta, result)
         interiors = [runs for _, _, tag, _, runs in remaining if tag.endswith("-interior")]
         print("Distinct", count+delta, "gaps", len(remaining), "interiors", len(interiors),
               "interior runs", sum(interiors), "SHA-256", result, flush=True)

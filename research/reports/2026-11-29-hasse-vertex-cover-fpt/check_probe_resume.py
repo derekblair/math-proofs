@@ -3,6 +3,7 @@
 Supply only later logs from the chosen published restart. This incremental
 check trusts the previous digests and counts. check_probe_replay.py can
 rebuild independently from the original intervals and all the old logs.
+For an already published destination, check both stops before writing it.
 Neither comparison proves that the native processes actually ran.
 """
 from argparse import ArgumentParser
@@ -275,6 +276,13 @@ def retain(rows, removed):
     return keep
 
 
+def check_destination(end, full, gaps, distinct, digest):
+    """A fresh stop has no receipt yet. A replay must reproduce its receipt."""
+    if end in BASES and (gaps, distinct, digest) != BASES[end][full]:
+        terms = 49 if full else 2
+        raise ValueError(f"restart {end} disagrees with published stop at {terms} terms")
+
+
 def resume(path, lines, end, save=None, *, first=4):
     removed, lanes = batch(lines, end, first=first)
     base = BASES[first]
@@ -292,10 +300,12 @@ def resume(path, lines, end, save=None, *, first=4):
     for p, (a, b) in zip(LATER[first:end], removed, strict=True):
         print("Probe", p, "start", a, "end", b, "positions", b-a)
     print("Added", amount, "page, vector, bit pairs", lanes, "sample gaps, positions", samples)
-    for n, old, _ in base:
+    for full, (n, old, _) in enumerate(base):
         left = n-len(removed)
         result = b"".join(kept[:left])
-        print("Distinct", old+amount, "gaps", left, "bytes", len(result), "SHA-256", sha256(result).hexdigest())
+        digest = sha256(result).hexdigest()
+        check_destination(end, full, left, old+amount, digest)
+        print("Distinct", old+amount, "gaps", left, "bytes", len(result), "SHA-256", digest)
     if save is not None:
         with save.open("xb") as output:
             output.writelines(kept)

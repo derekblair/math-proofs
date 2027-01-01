@@ -1,5 +1,9 @@
 """Check the reverse audit without issuing native work or counting predictions."""
+from contextlib import redirect_stdout
 from hashlib import sha256
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -7,6 +11,44 @@ import check_probe_history as history
 
 
 class HistoryTests(TestCase):
+    def test_published_destinations(self):
+        from check_probe_resume import BASES, check_destination
+        for end, stops in BASES.items():
+            for full, (gaps, count, digest) in enumerate(stops):
+                check_destination(end, full, gaps, count, digest)
+                for corrupted in ((gaps+1, count, digest), (gaps, count-1, digest),
+                                  (gaps, count, digest[::-1]), stops[1-full]):
+                    with self.assertRaises(ValueError):
+                        check_destination(end, full, *corrupted)
+
+    def test_reject_before_writing(self):
+        from check_probe_resume import BASES, resume
+        # Tiny synthetic complement with an interior before the first stop.
+        before = b"1 4 outside a\n"
+        gap = b"6 8 sample-interior T1:793*2/0\n"
+        after = b"12 14 outside c\n"
+
+        def stops(extra, n):
+            return tuple((data.count(b"\n"), n+i, sha256(data).hexdigest())
+                         for i, data in enumerate((before+extra, before+extra+after)))
+
+        with TemporaryDirectory() as work, redirect_stdout(StringIO()), \
+                patch.dict(BASES, {72: stops(gap, 5)}, clear=True), \
+                patch("check_probe_resume.batch", return_value=([(6, 8)], (0, 0, 2))), \
+                patch("check_probe_resume.check", return_value=(907, 0)):
+            stream, out = Path(work)/"start", Path(work)/"end"
+            stream.write_bytes(before+gap+after)
+            for i in (0, 1):
+                wrong = list(stops(b"", 7))
+                wrong[i] = stops(b"", 8)[i]
+                BASES[73] = wrong
+                with self.assertRaises(ValueError):
+                    resume(stream, [], 73, out, first=72)
+                self.assertFalse(out.exists())
+            del BASES[73]
+            resume(stream, [], 73, out, first=72)
+            self.assertEqual(out.read_bytes(), before+after)
+
     def test_logged_groups(self):
         end = max(history.BASES)
         groups = list(history.sample_groups(end))
