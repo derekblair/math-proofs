@@ -6,7 +6,7 @@ noncomputable section
 namespace DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank fetch fetch_probes)
 open Lookup (Packed)
-open Emit (Produced Sent serial combine)
+open Emit (Produced Sent serial)
 open Label (source)
 open StoredPad (old extra hostList)
 
@@ -18,7 +18,7 @@ def front (w y : ℕ) : ℕ → ℕ → ℕ → Bank → Sent
     let v := word w (dst+w) y u.bank
     let z := copy w h.1.val (src+w) (dst+w+w) v.bank
     let t := front w y k (src+w+w*h.1.val) (dst+w+w+w*h.1.val) z.bank
-    Emit.extra h.2 (combine u (combine v (combine z t)))
+    Emit.extra h.2 (Emit.combine u (Emit.combine v (Emit.combine z t)))
 
 variable {n w src dst : ℕ} {G : Route.Input n} {a : Fin n} {vs : List (Fin n)} {b : Bank}
 
@@ -70,8 +70,8 @@ theorem front_spec (hp : Packed src w b (serial (source G) (pos vs)))
     have hu := word_spec (dst := dst) (b := b) (hf x) (by omega)
     have hv := word_spec (dst := dst+w) (b := (word w dst ((G x).length+1) b).bank)
       (show n+a.val < 2^w by omega) (by rw [hu.window.size]; omega)
-    have hz := copy_spec ((hx.keep hu.window (.inl (by omega))).keep hv.window (.inl (by omega)))
-      (dst := dst+w+w) (by omega) (by rw [hv.window.size,hu.window.size]; omega)
+    have hz := copy_spec ((hx.keep hu.window (.inl (by rw [hl]; omega))).keep hv.window (.inl (by rw [hl]; omega)))
+      (dst := dst+w+w) (by rw [hl]; omega) (by rw [hv.window.size,hu.window.size,hl]; omega)
     rw [hl] at hz
     have ht' := ((ht.keep hu.window (.inl (by omega))).keep hv.window (.inl (by omega))).keep
       hz.window (.inl (by omega))

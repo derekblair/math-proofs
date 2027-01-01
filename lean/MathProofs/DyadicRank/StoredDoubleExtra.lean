@@ -5,7 +5,7 @@ the existing consecutive-name writer. No input row is read. -/
 noncomputable section
 namespace DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
-open Emit (Produced Sent serial combine)
+open Emit (Produced Sent serial)
 open Label (source)
 open StoredPad (old extra hostList)
 
@@ -19,7 +19,7 @@ def back (w n a : ℕ) : ℕ → ℕ → ℕ → Bank → Sent
     let m := if i = a then n else 0
     let u := word w dst m b
     let v := fan w (dst+w) m u.bank
-    combine u (combine v (back w n a k (i+1) (dst+w+w*m) v.bank))
+    Emit.combine u (Emit.combine v (back w n a k (i+1) (dst+w+w*m) v.bank))
 
 variable {n w dst m i : ℕ} {G : Route.Input n} {a : Fin n} {vs : List (Fin n)} {b : Bank}
 

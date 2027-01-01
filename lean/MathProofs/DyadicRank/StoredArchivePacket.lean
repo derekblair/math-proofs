@@ -6,7 +6,7 @@ buffer nor the selector square is copied out. -/
 noncomputable section
 namespace DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
-open Emit (Produced Sent combine)
+open Emit (Produced Sent)
 open Lookup (Packed)
 
 def packet (x : ℕ) (l : Frame) (b : Bank) :=
@@ -17,7 +17,7 @@ def save (x : ℕ) (l : Frame) (s : ℕ) (b : Bank) : Sent :=
   let v := Double.word l.w (s+l.w) l.m u.bank
   let y := Double.copy l.w l.m l.base (s+l.w+l.w) v.bank
   let z := Double.copy l.w (l.a*x) (limit l) (s+l.w+l.w+l.w*l.m) y.bank
-  combine u (combine v (combine y z))
+  Emit.combine u (Emit.combine v (Emit.combine y z))
 
 variable {x s : ℕ} {l : Frame} {b : Bank}
 

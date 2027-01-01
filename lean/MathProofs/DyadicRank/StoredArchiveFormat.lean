@@ -53,13 +53,20 @@ theorem valid (ha : l.a = (panel (ZMod q) n N j.target j.rows).rank)
   intro s c hp
   obtain ⟨hd,ht⟩ := Emit.packed_cons.mp hp
   obtain ⟨hk,hu⟩ := Emit.packed_cons.mp ht
+  change Packed (s+l.w+l.w) l.w c (words l.base l.w l.m b ++ words (limit l) l.w (l.a*j.size) b) at hu
   obtain ⟨hy,hz⟩ := Emit.packed_append.mp hu
   rw [length] at hz
   have hj : j.rows.length = j.size := List.length_range'
   have hm := matrix_copy hz q
   have hm' : matrix q j.rows.length l.a (s+l.w+l.w+l.w*l.m) l.w c =
       Project.decode q j.rows.length l b := by rw [hj]; exact hm
-  simp only [header,hd,hk,fetch_probes,packet_length]
+  have hh : header s l.w j.size c =
+      ⟨l.a,l.m,s+l.w+l.w,s+l.w+l.w+l.w*l.m,
+        s+l.w+l.w+l.w*l.m+l.w*(l.a*j.size),l.w+l.w⟩ := by
+    simp only [header,hd,hk,fetch_probes]
+  dsimp only
+  rw [hh,packet_length]
+  dsimp only
   refine ⟨ha,by ring,by ring,B,matches_copy hy hb,?_⟩
   rw [hm',hc]
 

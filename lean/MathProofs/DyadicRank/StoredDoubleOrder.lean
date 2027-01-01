@@ -37,7 +37,7 @@ theorem twin_spec (hp : Packed src w b (pos vs)) (hw : n+n ≤ 2^w)
     obtain ⟨hu,pu⟩ := store_spec (a := t.1) (k := l) (fetch w src t.1).1
       (by rw [show t.1.size = b.size from ht.size]; omega)
     obtain ⟨hv,pv⟩ := store_spec (a := (put w l (fetch w src t.1).1 t.1).1) (k := r)
-      (narrow w (n+(fetch w src t.1).1.val)) (by rw [hu.size,show t.1.size = b.size from ht.size]; omega)
+      (narrow w (n+(fetch w src t.1).1.val)) (by erw [hu.size,show t.1.size = b.size from ht.size]; omega)
     rw [List.length_cons,twin,Nat.mul_succ]
     refine ⟨((ht.widen (Nat.le_add_right ..) (by omega)).trans (hu.widen le_rfl (by omega))).trans
       (hv.widen (by omega) (by omega)),Emit.packed_cons.mpr ⟨?_,?_⟩,
@@ -64,6 +64,7 @@ theorem order_spec (hp : Packed src w b (pos o.vertices)) (hw : n+n ≤ 2^w)
         pos (o.vertices.map StoredPad.old) ++ pos (o.vertices.map StoredPad.extra) := by
       rw [pos,List.map_append]; rfl
     rw [e,old_pos,extra_pos]
+  intro z
   rw [e,Emit.packed_append,show (pos o.vertices).length = n by rw [pos,List.length_map,Arena.length_eq]]
   exact ⟨h.1,⟨h.2.1,h.2.2.1⟩,h.2.2.2⟩
 

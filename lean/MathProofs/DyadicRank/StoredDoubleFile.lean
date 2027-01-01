@@ -5,14 +5,14 @@ The controller needs the vertex count but no degree or volume table. -/
 noncomputable section
 namespace DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
-open Emit (Produced Sent serial combine)
+open Emit (Produced Sent serial)
 open Lookup (Packed)
 open Label (source)
 open StoredPad (hostList)
 
 def file (n a src dst w : ℕ) (b : Bank) : Sent :=
   let u := front w (n+a) n src dst b
-  combine u (back w n a n 0 (dst+w*u.count) u.bank)
+  Emit.combine u (back w n a n 0 (dst+w*u.count) u.bank)
 
 variable {n w src dst : ℕ} {G : Route.Input n} {a : Fin n} {b : Bank}
 
@@ -29,8 +29,9 @@ theorem split_file (G : Route.Input n) (a : Fin n) :
 
 theorem source_size (G : Route.Input n) :
     (serial (source G) (List.range n)).length = n+Arena.entries G := by
+  have hs : (List.finRange n).toFinset = Finset.univ := by ext x; simp
   rw [Emit.serial_length,List.length_range,← pos_finRange,volume,pos,List.map_map,
-    ← List.sum_toFinset _ (List.nodup_finRange n),Sieve.Pinned.Discovery.ids,Arena.entries]
+    ← List.sum_toFinset _ (List.nodup_finRange n),hs,Arena.entries]
   congr 1
   apply Finset.sum_congr rfl
   intro x _
@@ -50,8 +51,9 @@ theorem file_spec (hp : Packed src w b (serial (source G) (List.range n)))
   rw [← source_size,← pos_finRange] at hd
   rw [← pos_finRange] at hp
   have hu := front_spec hp hd (a := a) (by omega) hw hf
+  have ha := a.isLt
   rw [List.length_finRange,pos_finRange,source_size] at hu
-  have hv := back_spec (G := G) (a := a) (i := 0) (vs := List.finRange n)
+  have hv := back_spec (w := w) (G := G) (a := a) (i := 0) (vs := List.finRange n)
     (dst := dst+w*(front w (n+a.val) n src dst b).count)
     (b := (front w (n+a.val) n src dst b).bank)
     (by rw [pos_finRange,List.length_finRange,List.range_eq_range']) (by omega)

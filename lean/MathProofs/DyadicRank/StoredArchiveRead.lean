@@ -53,7 +53,8 @@ theorem matrix_copy {x : ℕ} {l : Frame}
   have hi := Nat.mul_le_mul_left l.a i.isLt
   rw [Nat.mul_succ] at hi
   have he : l.a*i.val+j.val < l.a*x := by omega
-  simp only [matrix,Project.decode,Matrix.of_apply,read hp he,Project.pos,Project.line,
+  simp only [matrix,Project.decode,Matrix.of_apply,read hp he]
+  simp only [Project.pos,Project.line,
     Nat.mul_add,Nat.mul_assoc,Nat.add_assoc]
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive
