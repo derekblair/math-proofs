@@ -27413,8 +27413,8 @@ number of word steps in \code{total\_le} is essential. It requires the
 construction of a valid trace from the interleaved file, the refinement
 of every loop of Sections 581--585 to the stated step counts, the choice
 of widths from $n,e,M$ and $p$, the sum over the screened primes, and
-the enumeration of at most $p!$ partitions. The bit bound of Section 580
-therefore remains a written result. The checks below test the constants,
+the enumeration of at most $p!$ partitions. Sections 597--602 address several of these obligations. The full bound
+remains a written result. The checks below test the constants,
 the column counts and the step counts on bounded instances.
 \endgroup
 
@@ -27462,6 +27462,282 @@ certify the asymptotic running time. The reverse access count and
 the reserve bound apply under their stated hypotheses. A proof of
 the full bit bound still has to establish those hypotheses for the
 execution constructed from the input file.
+\endgroup
+
+\page{Enumerating grouped calls}
+\begingroup\normalsize
+\head{The next role.}
+Section 580 indexes its contractions by partitions of the middle
+roles. Number the blocks in order of first occurrence, starting at
+zero. Store these numbers in reverse role order. Let $o(w)$ be zero
+for the empty word and $\max(i+1,o(w))$ for the word $i::w$.
+With $w$ already constructed, the next role can go into any
+$i<o(w)$ or start the new block $i=o(w)$. In particular the only
+first choice is zero.
+
+\head{The enumeration.}
+Start with a list containing just the empty word. Replace each word
+by its children, in increasing order of the new number. The target
+\code{mem\_partitions} identifies the output after $p$ replacements
+with the words of length $p$ satisfying the rule at every suffix.
+Removing the head recovers the parent. Thus different parents have
+disjoint lists of children, and children of one parent have distinct
+heads. This proves \code{partitions\_nodup}. For example, at three
+roles the list in this storage order is
+\[
+ 000,\quad 100,\quad 010,\quad 110,\quad 210.
+\]
+Here $100$ puts the first two roles together.
+
+\head{A bound on the number of calls.}
+By \code{opened\_le}, $o(w)\le |w|$ on a legal word. If $P_p$ is
+the output list, summing the lengths of the child lists gives
+\[
+ |P_{p+1}|=\sum_{w\in P_p}(1+o(w))\le(p+1)|P_p|,\qquad |P_0|=1.
+\]
+Hence \code{partitions\_le} gives $|P_p|\le p!$. This argument
+counts grouped calls directly. It does not expand a block of size
+$j$ into $(j-1)!$ calls. The multiplier of Section 580 still has to
+be supplied when emitting the linear combination. The enumeration
+theorems concern the words and their number. They do not identify
+the signed sum with the injective count.
+\endgroup
+
+\page{Sizing the screened computation}
+\begingroup\normalsize
+\head{One source of primes.}
+For a shape $(n,e,M,p)$ use $B=(nM)^{2+p}$ and the $\lambda$ of
+Section 580. Write $\beta(x)=\lceil\log_2(x+1)\rceil$. Put
+\[
+ t=\beta(2B),\quad N=8(t+2)(\beta(t+1)+1),\quad b=\beta(N).
+\]
+Take both the list and the column charge from
+\code{PrimeTable.find} with divisor two and request $t$.
+By \code{screened\_eq} the list is exactly the Section 401 list.
+It has length $t$ and its members are prime, coprime to two and
+strictly below $2^b$. We allow a bit for the upper endpoint even
+when $N$ is a power of two. A product tag equal to the modulus
+therefore fits. For a prefix of length $j$, its product is at most
+$2^{bj}$. Thus the full product $D$ satisfies
+\[
+  2B < D \le 2^{bt} < 2^{bt+1}.
+\]
+At $n=0$ the request is zero, the list empty and the product one.
+
+\head{Direct marking.}
+The targets \code{count\_le}, \code{limit\_le} and
+\code{digits\_le} give
+$t\le(p+4)\lambda$, $N\le8(t+2)^2$ and $b\le2t+8$.
+Suppose $u\ge t+2,b+3$. The marking register needs
+$\beta(2(N+1))\le b+3$ bits. Its column bound is at most
+\[
+  2u\,(2u)\,8u^2=32u^4.
+\]
+Dividing two by the candidates costs at most
+$(N+1)\,2(\lceil\log_2 N\rceil+1)\le36u^3$ columns.
+Together \code{mark\_columns} bounds the second component of the
+same call by $68u^4$, with $u$ as in the next section. This is a
+column count. Control and the layout of the sieve are separate.
+\endgroup
+
+\page{Choosing widths without knowing the rank}
+\begingroup\normalsize
+\head{A numerical ceiling.}
+Let $H=\lceil\log_2 n\rceil+2$, taking $H=2$ at zero. Write
+\[
+ \begin{aligned}
+ L(Q)&=2308+2(p+2)n+p!\,Q\,10^7(p+1)H^{p+2},\\
+ C&=3n+2e+2+L\big(e(n+1)+(n+1)(n+1)^p\big).
+ \end{aligned}
+\]
+For $r\le n+1$ and $T\le r^p$, the prefix and the Section 594
+allowance $L(er+(n+1)T)$ fit $C$ by monotonicity. In particular
+one may use $r=\max(1,n)$ and the Section 580 exponent to choose
+addresses. Keep the smaller actual rank bound for time.
+
+\head{Addressing individual bits.}
+Set
+\[
+ F=64+4p+\beta(p!),\qquad u=F\lambda,\qquad
+ A=16u,\qquad W=A^2.
+\]
+The target \code{cells\_digits} gives $\beta(C)\le u$. To see the
+estimate, use $\beta(x+y),\beta(xy)\le\beta(x)+\beta(y)$ and
+$\beta(x^k)\le1+k\beta(x)$. The digit counts for the prefix, the
+argument of $L$ and the multiplier $10^7(p+1)H^{p+2}$ are bounded by
+$6\lambda$, $3\lambda+1+p\lambda$ and $26+p+(p+2)\lambda$,
+respectively. Even the cursor after the last bit fits, since
+\[
+ \beta(CW)\le u+1+2(5+u)\le16u .
+\]
+This avoids defining an address width in terms of its own word size.
+
+\head{Arithmetic.}
+We have $n^2<2^A$, $t+2,b+3\le u$ and $bt+1\le W$.
+Thus both key formats, every selected modulus and the CRT product
+fit their respective widths. At $(A,W,b)$ Section 590 bounds the
+combined step charge by $600(16F)^7\lambda^7$. These widths cover
+the stated heap and numbers. They do not lay out the external
+file, the stack or the separate sieve and output spans.
+\endgroup
+
+\page{Constructing the fresh records}
+\begingroup\normalsize
+\head{An operation stream.}
+Start with an input set $I$ of value addresses below a cursor $c_0$
+and an initial value file $v$. An operation supplies a gap $g$, two
+source addresses $x,y$ and either a coefficient $a$ or a product
+tag. Skip $g$ words used by other arrays and place the new value at
+$j=c+g+4$. Its header is the previous link, $x,y$ and the tag or
+coefficient. Write $v_x+av_y$ or $v_xv_y$, make $j$ the new head
+and advance to $j+2$. After $m$ operations,
+\[
+ c_{\rm end}=c_0+\sum g+6m .
+\]
+The model has separate views of the header, value and adjoint.
+It does not encode them together as six consecutive bit strings.
+The gaps have no live values in this model.
+
+\head{Freshness.}
+The predicate \code{Ready} requires the initial address bound
+and both parents to be in the current live set. Start that set at
+$I$ and insert the new value address after each operation. By
+induction every live address is below the current cursor. Thus each
+write is fresh. Both parents may be the same.
+
+\head{Extending the derivative file.}
+Given initial tangents $d$, extend at the same destination by
+\[
+ d_j=d_x+ad_y\quad\hbox{or}\quad d_j=d_xv_y+d_yv_x .
+\]
+Changing either file off the live set preserves every earlier
+recurrence by \code{extend\_valid}. In particular the fresh updates
+preserve the parent values and tangents used to calculate $d_j$.
+By induction \code{emit\_valid} obtains the \code{Valid} witness
+of Section 581 on the final files. The original input entries in
+both files are unchanged. The reference record list and tangent
+file are only needed to state this relation. The forward emitter
+writes neither of them.
+\endgroup
+
+\page{Following links and reading a signed pin}
+\begingroup\normalsize
+\head{Playback.}
+Each header is indexed by its result address. Earlier header
+indices are below the next cursor, so the update at a new
+destination leaves the old chain intact. The target
+\code{emit\_links} gives the reference records in newest-first
+order, with each previous link read from its header. Supply fuel
+equal to the number of operations and seed any live output $k$.
+For each link perform the two successive parent increments of
+Section 581 and continue at the stored predecessor.
+By \code{walk\_spec} this loop has the same final adjoint file as
+the list sweep. It never reads the reference list. If $m$ records
+include $z$ products, \code{backward\_spec} gives
+$1+9m+2z$ accesses including the seed. The measure charges a
+header lookup as four words.
+
+\head{Marking an input.}
+At $i\in I$ use initial tangent $v_i$ and zero at every other
+input. Write $g$ for the result of playback. The preceding validity
+and input preservation results give
+\[
+                    v_i g_i=d_k
+\]
+by the pairing identity. In particular a zero input needs no
+division. There is no requirement that $k$ be the newest result.
+
+\head{Signed delivery.}
+For each screened prime $q$ take a legal program over
+$\mathbb Z/q\mathbb Z$, with its own layout and marked input
+$i_q$. If its marked output tangent is the residue of the same
+integer $a$, $|a|\le B$, then \code{recover\_eq} returns $a$
+from the scaled adjoints. Indeed each scaled adjoint equals the
+marked output tangent, and Section 598 supplies the coprimality
+and product range for signed CRT. The premise identifying the
+tangents with the requested graph statistic still requires a
+compiler proof. The reconstruction here is the mathematical CRT
+function. This theorem charges no CRT loop.
+\endgroup
+
+\page{Adding the local charges}
+\begingroup\normalsize
+\head{Nonuniform costs.}
+Let $f(q)$ be a charge once per selected prime and $g(q,w)$
+a charge per legal length-$p$ word. Use the actual lists of
+Sections 597 and 598. For $p\ge1$, $Q\ge1$, suppose
+\[
+ f(q)\le aQ\lambda^{p+2},\qquad g(q,w)\le b_0Q\lambda^{p+2}.
+\]
+Count each returned screening column as a full step.
+By \code{budget\_le}, the sum of this initial charge, all $f(q)$
+and all $g(q,w)$ is bounded by
+\[
+ [68F^4+(p+4)(a+p!\,b_0)]\,Q\lambda^{p+3}.
+\]
+Indeed $\lambda^4\le\lambda^{p+3}$, and there are at most
+$(p+4)\lambda$ rounds. Multiplication by the tariff of Section 599
+gives \code{budget\_bits} with exponent $p+10$.
+
+\head{One concrete per-prime charge.}
+Include two reads and six writes per emitted operation and the
+reverse accesses. This gives $1+17m+2z\le1+4c_{\rm end}$
+by Section 600. Suppose $n+1,e\le Q$ and the cursor lies within
+the prefix plus $L(Q)$. That sum is at most $JQ\lambda^{p+2}$ for
+\[
+ J=2315+2(p+2)+p!\,10^7(p+1).
+\]
+Thus \code{linked\_bits} pays this traffic with $a=1+4J$,
+using the same program for its forward and reverse costs.
+The premise on the cursor is a capacity bound.
+
+\head{Boundary.}
+These charges omit traffic inside the gaps, construction of the
+operation lists, control, pin scaling and CRT. The graph input
+must still produce legal programs satisfying the cursor and
+tangent conditions. In particular the partition-specific loops
+must satisfy their local bound, and all remaining setup and
+per-prime work must be included. The unrestricted implementation
+bound and the separate doubled compiler remain open.
+\endgroup
+
+\page{Checking grouped calls, widths and links}
+\begingroup\normalsize
+\head{Grouped calls.}
+In \code{check\_cut\_bit\_rounds.py} enumerate the restricted
+words through eight roles. Independently decompose all permutations
+into cycles and calculate each sign by inversion parity. Across
+the nine orders the 5,296 words agree with the distinct cycle
+support partitions of 46,234 permutations. The signed multiplicity
+of each support agrees with the multiplier of Section 580.
+
+For ten shapes, including order zero, compute a weighted injection
+sum of the middle roles both by injections and by allowing the
+blocks of each partition to choose their images independently.
+Use 437 odd-prime rounds and 293,354 grouped calls. Reversing the
+order of the two finite sums yields the same variable test charge,
+274,686,459. Check the biased CRT update on the injection sum
+and both endpoints of the signed interval. All 1,311 intermediate
+values match reduction modulo the current product.
+
+\head{Widths and linked updates.}
+In \code{check\_cut\_bit\_links.py} check 960 shapes, including
+80 of order zero, using exact integers. In 883 cases the bit
+cursor at the ceiling exceeds 64 bits. No such heap is allocated.
+Separately use the 64-bit heap of Section 589 with 576 small
+programs at primes 3, 5, 17 and 127. Insert 54,708 unrelated
+words between operations. Of 13,728 records, 7,008 are products
+and 5,249 have equal parents. In 412 runs the seeded address
+differs from the head link. The adjoints at all 2,592 inputs
+agree with independently propagated forward tangent vectors.
+The measured record traffic, excluding the gaps, is 247,968
+word accesses.
+
+\head{Scope.}
+The first comparison tests the grouped identity for the middle
+roles. The second exercises the separate views of the record
+model against the six-word layout. Neither test checks the
+production of a complete graph program at arbitrary size.
 \endgroup
 
 \end{document}

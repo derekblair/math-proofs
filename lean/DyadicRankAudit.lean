@@ -8316,6 +8316,63 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.mul_pow
 #print axioms DyadicRank.StoredBit.total_le
 #print axioms DyadicRank.StoredBit.step_le
+#print axioms DyadicRank.StoredBit.opened_le
+#print axioms DyadicRank.StoredBit.mem_partitions
+#print axioms DyadicRank.StoredBit.partitions_nodup
+#print axioms DyadicRank.StoredBit.charge_list
+#print axioms DyadicRank.StoredBit.partitions_le
+#print axioms DyadicRank.StoredBit.Shape.log_min
+#print axioms DyadicRank.StoredBit.Shape.digit_value
+#print axioms DyadicRank.StoredBit.Shape.digit_sum
+#print axioms DyadicRank.StoredBit.Shape.digit_power
+#print axioms DyadicRank.StoredBit.Shape.count_le
+#print axioms DyadicRank.StoredBit.Shape.limit_eq
+#print axioms DyadicRank.StoredBit.Shape.limit_le
+#print axioms DyadicRank.StoredBit.Shape.digits_le
+#print axioms DyadicRank.StoredBit.Shape.screened_eq
+#print axioms DyadicRank.StoredBit.Shape.screened_length
+#print axioms DyadicRank.StoredBit.Shape.screened_fit
+#print axioms DyadicRank.StoredBit.Shape.prefix_fit
+#print axioms DyadicRank.StoredBit.Shape.screen_range
+#print axioms DyadicRank.StoredBit.Shape.cells_cover
+#print axioms DyadicRank.StoredBit.Shape.data_le
+#print axioms DyadicRank.StoredBit.Shape.prefix_digits
+#print axioms DyadicRank.StoredBit.Shape.cells_digits
+#print axioms DyadicRank.StoredBit.Shape.unit_le
+#print axioms DyadicRank.StoredBit.Shape.precision_pos
+#print axioms DyadicRank.StoredBit.Shape.bit_cursor
+#print axioms DyadicRank.StoredBit.Shape.cursor_cover
+#print axioms DyadicRank.StoredBit.Shape.key_fit
+#print axioms DyadicRank.StoredBit.Shape.crt_width
+#print axioms DyadicRank.StoredBit.Shape.crt_fit
+#print axioms DyadicRank.StoredBit.Shape.tariff_le
+#print axioms DyadicRank.StoredBit.Shape.mark_width
+#print axioms DyadicRank.StoredBit.Shape.mark_columns
+#print axioms DyadicRank.StoredBit.Shape.rounds_le
+#print axioms DyadicRank.StoredBit.Shape.budget_le
+#print axioms DyadicRank.StoredBit.Shape.budget_bits
+#print axioms DyadicRank.StoredBit.Heap.cursor_eq
+#print axioms DyadicRank.StoredBit.Heap.below
+#print axioms DyadicRank.StoredBit.Heap.fresh
+#print axioms DyadicRank.StoredBit.Heap.differential_eq
+#print axioms DyadicRank.StoredBit.Heap.extend_valid
+#print axioms DyadicRank.StoredBit.Heap.emit_valid
+#print axioms DyadicRank.StoredBit.Heap.input_unchanged
+#print axioms DyadicRank.StoredBit.Heap.keep_links
+#print axioms DyadicRank.StoredBit.Heap.record_lt
+#print axioms DyadicRank.StoredBit.Heap.emit_links
+#print axioms DyadicRank.StoredBit.Heap.record_count
+#print axioms DyadicRank.StoredBit.Heap.walk_spec
+#print axioms DyadicRank.StoredBit.Heap.backward_spec
+#print axioms DyadicRank.StoredBit.Heap.backward_pin
+#print axioms DyadicRank.StoredBit.Heap.products_le
+#print axioms DyadicRank.StoredBit.Heap.traffic_le
+#print axioms DyadicRank.StoredBit.Shape.ledger_le
+#print axioms DyadicRank.StoredBit.Shape.traffic_bound
+#print axioms DyadicRank.StoredBit.Job.read_eq
+#print axioms DyadicRank.StoredBit.Shape.recover_eq
+#print axioms DyadicRank.StoredBit.Shape.addressable
+#print axioms DyadicRank.StoredBit.Shape.linked_bits
 
 open Lean
 
@@ -8338,7 +8395,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2146 && checked > 0 do
+  unless modules == 2158 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

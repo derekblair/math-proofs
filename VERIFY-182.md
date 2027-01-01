@@ -1,5 +1,7 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
+**PARTIAL · [Tranche 113 on nibbles](#tranche-113-on-nibbles).** Sections 597–603 add twelve modules and two finite checks. The new Lean sources are **UNVERIFIED** while awaiting the serial build. The four checks passed and two renders of the [606-page paper](preprints/dyadic-rank/paper.pdf) matched. The preceding full-family audit applies to tranche 112.
+
 **PARTIAL · [Tranche 112 on nibbles](#tranche-112-on-nibbles).** The serial build passed for all 2,145 family modules, the umbrella and the audit. Kernel replay covered all 20,851 theorems. The 34,533 declarations used only the three standard axioms. Both Section 596 checks reproduced their digests. The full implementation bound remains open. Earlier entries describe their own checkpoints.
 
 **PARTIAL · [Tranche 111 on nibbles](#tranche-111-on-nibbles).** The resumable serial driver resumed the tranche 110 checkpoint at `d248a18b334b` and compiled the next 121 family sources of the serial order cleanly with the required flags, without repair, in the memory windows that other lanes left. The first 430 modules of the serial order and the five tranche 110 additions now have clean build logs. The other 1,710 family sources, the seven remaining additions, the umbrella and the audit are **UNVERIFIED**, and nothing built on nibbles has an axiom report or kernel replay.
@@ -2267,6 +2269,38 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 **Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
 
+## Tranche 113 on nibbles
+
+**PARTIAL.** Started on the clean fetched head `a8efbe4fe2ff` of draft PR 182. All three checks were queued. The [proof map](lean/docs/dyadic-rank.md) lists the twelve additions by section. The preceding [full audit and replay](#tranche-112-on-nibbles) are for the earlier sources.
+
+### Tranche 113 verification boundary
+
+**UNVERIFIED.** The first serial pass built 17 dependency modules under the strict flags. The first attempt at `StoredBitPartitions` failed on an unused simp argument. That argument was removed. After the runner paused before `Composite`, 18 matching dependency objects and records were retained from the tranche 110 scratch build. The new sources, umbrella and audit await verification. No new axiom or replay result is claimed here.
+
+**Scope.** [StoredBitDelivery](lean/MathProofs/DyadicRank/StoredBitDelivery.lean) defines one job per selected prime. Given an input layout and live operands, the emitter supplies the freshness and tangent recurrence required by the earlier sweep. It reserves arbitrary gaps, writes a predecessor and reads that chain in reverse. The output can be any live value. The header, values and adjoints occupy separate views. `recover_eq` additionally assumes the marked output tangents are residues of one integer within the radius.
+
+For time, the numerical ledger at rank at most n+1 and scale at most r^p supplies a ceiling for bit addresses. The width calculation includes the one-past-end bit cursor and the CRT product. [StoredBitMarking](lean/MathProofs/DyadicRank/StoredBitMarking.lean) charges the columns returned by the direct prime search. [StoredBitRounds](lean/MathProofs/DyadicRank/StoredBitRounds.lean) uses this same list and the reversed restricted growth words. `linked_bits` pays the record reads and writes from a cursor bound. The remaining grouped costs have an explicit local hypothesis. The resulting bit expression is conditional.
+
+**Remaining work.** Derive the jobs from the interleaved file, including the grouped multipliers, factor and contraction loops. Prove their legal operands, cursor bound and marked semantics. Refine the separate views to bit storage, including constants allocated between operations. Charge the other arrays, file preparation, control and stacks, pin scaling and the physical CRT pass. Establish the local cost hypotheses for this execution. The doubled compiler still needs its own integrated proof. No unrestricted bit-time claim follows.
+
+### Tranche 113 checks
+
+Run each named script with `python3 -B` in [the paper directory](preprints/dyadic-rank/). The first two are new. The last two reproduce the [Section 596 digests](#tranche-110-checks).
+
+| Script | SHA-256 of script | SHA-256 of stdout |
+|---|---|---|
+| [check_cut_bit_rounds.py](preprints/dyadic-rank/check_cut_bit_rounds.py) | `e750637117935931a0fdeeeacbf4d8c27bd0b43fd74449100e42db5f7c513794` | `4a75a3f6219af1753d4a318034dcb3fdff3e8925baed2ecb85ac96fbd217a114` |
+| [check_cut_bit_links.py](preprints/dyadic-rank/check_cut_bit_links.py) | `e0bf9db6723c0e44c8ef85a3f47ef53f0dfef07b382315566744720e28a86990` | `5993c16ac1973765180d91bb6323c85e835a29ce59e696aff3db21fe9fdaa870` |
+| [check_cut_bit_words.py](preprints/dyadic-rank/check_cut_bit_words.py) | `eb9c66f5ba945a472fa4a292ffc1e0158d1386d2d3790745816b2f5d85747d9a` | `5030a8d1cf0f13caada2791c3be19732ebf7b29719c53a09fad6b03e73408b14` |
+| [check_cut_bit_steps.py](preprints/dyadic-rank/check_cut_bit_steps.py) | `263b1646e2c205c6a259a1447f4aa77ce39de3f26417806fb525f5a74b572846` | `0339503b66d660dc829f045a3846cef907bd6c01749ba465c7134ff02d8c15b6` |
+
+The grouped check covered 5,296 words and 46,234 permutations through eight roles. It compared the signed cycle multiplicities with the grouped multipliers, 293,354 calls over 437 primes and 1,311 CRT prefix updates. The linked check covered 960 shapes and 576 physical programs. It compared all 2,592 input adjoints with forward derivatives, including 5,249 equal-parent records in 13,728 operations. The reruns covered 11,511,152 columns and 38,880 batches over 12,150 directed cuts. These are bounded tests.
+
+**Paper.** Two fresh offline Tectonic runs using the [reproduction recipe](preprints/dyadic-rank/README.md#reproduction) and `SOURCE_DATE_EPOCH=1797292800` yielded identical PDFs of 606 pages and 1,716,869 bytes. All 24 fonts are embedded. The logs had no box or missing-glyph diagnostics. Both copies passed the installed libqpdf check. Pages 602 and 605 were inspected after rasterization. The new section headings run from 597 on page 600 to 603 on page 606.
+
+- [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `99c37c14d7ed24df80ee8aa654d3bf714cf89ea7eb0e3085c21bf6662ca55573`
+- [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `6e65a435d54b2cfefcbee6a17c9cefd3dada9bfc90201984e4f3602a022eb814`
+
 ## Tranche 112 on nibbles
 
 ### Completed family build and audit
@@ -2301,7 +2335,7 @@ The kernel replay covered 33,837 declarations including all 20,851 theorems. The
 <details>
 <summary>Reproduce the bounded build and serial replay</summary>
 
-Use the archive command and package paths in [Reproduction and evidence](#reproduction-and-evidence). Set `LOCK` to the checkout's shared build lock. From the repository root, extract the documented order once and run the [driver](preprints/dyadic-rank/build_serial.py). Repeat the driver command for each pass after checking the previous results. It skips successful builds with matching dependency traces.
+For this historical run use the order in `VERIFY-182.md` at `a8efbe4fe2ff`. Use the archive command and package paths in [Reproduction and evidence](#reproduction-and-evidence). Set `LOCK` to the checkout's shared build lock. From the repository root, extract the documented order once and run the [driver](preprints/dyadic-rank/build_serial.py). Repeat the driver command for each pass after checking the previous results. It skips successful builds with matching dependency traces.
 
 ```bash
 python3 -B - > "$S/order.txt" <<'PY'
@@ -4935,7 +4969,7 @@ In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vert
 
 ## Reproduction and evidence
 
-The [tranche 112 record](#tranche-112-on-nibbles) gives the current family audit and [serial kernel replay](#tranche-112-kernel-replay). The [tranche 105 record](#tranche-105-on-bakkie) covers the earlier family through Section 535. The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
+The [tranche 113 record](#tranche-113-on-nibbles) covers the latest additions. The [tranche 112 record](#tranche-112-on-nibbles) gives the previous family audit and [serial kernel replay](#tranche-112-kernel-replay). The [tranche 105 record](#tranche-105-on-bakkie) covers the earlier family through Section 535. The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
 
 Tranche 33 verified the Lean sources through `ab23a45fc1d0fced05f773aae7801873a4d0f43e` on nibbles on 2026-12-22. Master `0129199622` was already included. PanelFeed, PanelArchive, PanelSolve, PanelInject and PanelProduct compiled with `--trust=0 -DElab.async=false -DwarningAsError=true` using existing dependency objects and passed direct kernel replay. The first aggregate replay covered 165 names before adding PanelProduct. Nine direct replays including PanelProduct completed the exact 174-name source set. The final import-only aggregate and audit compiled under the same flags. The audit counted 7,469 declarations, 4,703 theorems and 1,206 explicit axiom reports. Only propext, Classical.choice and Quot.sound occurred. All 177 Lean files changed against master passed the sorry/admit/native_decide scan. Builds used the shared lock and a 102 GB decimal stop threshold.
 
@@ -5042,7 +5076,8 @@ for f in MathProofs/DyadicRank/{TaggedBlock,Fourth,Cuts,Discovery,Contraction,La
     MathProofs/DyadicRank/{StoredEdgeTape,StoredEdgeSlots,StoredEdgeInsert,StoredEdgeScan,StoredEdgeStart,StoredEdgeCursors,StoredEdgeImage,StoredReservePlan,StoredReserveSweep,StoredReserveViews,StoredReserveInstall,StoredReserveRun,StoredReserveAccess,StoredReserveSlices,StoredReserveTrace,StoredChoiceStream,StoredChoiceScan,StoredChoiceMachine,StoredChoiceLoop,StoredChoiceReplay,StoredChoiceDrive,StoredChoicePrice,StoredChoiceFeed,StoredChoiceDelivery,StoredLayerFlow,StoredLayerSplice,StoredLayerFork,StoredLayerShore,StoredLayerBody,StoredLayerCompile,StoredLayerBuilder,StoredLayerCalls,StoredLayerShare,StoredLayerSelection,StoredLayerSigned,StoredEdgeBudget,StoredEdgeRecycle,StoredEdgeRun} \
     MathProofs/DyadicRank/{StoredAcquireFrame,StoredAcquireWeights,StoredAcquirePairs,StoredAcquireScan,StoredAcquireGraph,StoredAcquireRun,StoredCoeffHalf,StoredCoeffRead,StoredCoeffDigits,StoredCoeffMix,StoredCoeffTable,StoredCoeffPass,StoredCoeffGrid,StoredCoeffCompile,StoredCoeffSigned,StoredTransitAddress,StoredTransitRecord,StoredTransitScan,StoredTransitCache,StoredTransitCall,StoredTransitCompose,StoredTransitBuild,StoredTransitSize,StoredTransitRoom,StoredTransitBudget,StoredTransitIssue,StoredTransitField,StoredTransitFeed,StoredTransitSigned,StoredTranslatePorts,StoredTranslateWrite,StoredTranslateScan,StoredTranslateStage,StoredTranslateLoad,StoredTranslateSeed,StoredTranslatePoint,StoredTranslateMachine,StoredTranslateFetch,StoredTranslateRise,StoredTranslatePop,StoredTranslateLower,StoredTranslatePlay,StoredTranslateRun,StoredTranslatePins,StoredTranslateSelected,StoredTransitPipe,StoredTransitPorts} \
     MathProofs/DyadicRank/{StoredCapacitySearch,StoredCapacityRadicals,StoredCapacityPlan,StoredCapacityRun,StoredCapacityAux,StoredCapacityQuota,StoredOperandScatter,StoredOperandProbe,StoredOperandScan,StoredOperandProject,StoredOperandCut,StoredOperandIndex,StoredOperandRow,StoredOperandBudget,StoredFinishSweep,StoredFinishMap,StoredFinishDigit,StoredFinishRound,StoredFinishScan,StoredFinishCompact,StoredFinishPorts,StoredFinishPlayback,StoredFinishSigned,StoredFinishSelected,StoredFinishColumns,StoredUniformSquare,StoredUniformGrid,StoredUniformRectangle,StoredUniformTrace,StoredUniformSweep,StoredUniformTree,StoredUniformHeap,StoredOperandBank,StoredOperandTable} \
-    MathProofs/DyadicRank/{StoredBitBatches,StoredBitLevels,StoredBitFrames,StoredBitKeys,StoredBitPrefix,StoredBitSort,StoredBitWords,StoredBitRecords,StoredBitGrid,StoredBitRate,StoredBitReserve,StoredBitTotal} MathProofs/DyadicRank; do
+    MathProofs/DyadicRank/{StoredBitBatches,StoredBitLevels,StoredBitFrames,StoredBitKeys,StoredBitPrefix,StoredBitSort,StoredBitWords,StoredBitRecords,StoredBitGrid,StoredBitRate,StoredBitReserve,StoredBitTotal} \
+    MathProofs/DyadicRank/{StoredBitPartitions,StoredBitScreen,StoredBitHeap,StoredBitPrecision,StoredBitMarking,StoredBitRounds,StoredBitEmit,StoredBitValid,StoredBitLinks,StoredBitWalk,StoredBitTraffic,StoredBitDelivery} MathProofs/DyadicRank; do
   check_lean -R . -o "$out/$f.olean" "$f.lean"
 done
 check_lean DyadicRankAudit.lean
