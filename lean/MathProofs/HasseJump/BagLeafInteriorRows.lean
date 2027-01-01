@@ -37,14 +37,14 @@ theorem place_rows (l : SameRows p x.out.target) (r : SameRows q y.out.target) :
     SameRows (place c v x y p q) (rawTarget c v x y) := by
   by_cases h : active v.bag c.outgoing x = true
   · by_cases j : active v.bag c.outgoing y = true
-    · simp only [place,rawTarget,keep,h,j,if_true,Option.map_some,expandAt]
+    · simp only [place,rawTarget,keep,ite_eq_left h,ite_eq_left j,Option.map_some,expandAt]
       exact l.fork r
-    simp only [place,rawTarget,keep,h,if_true,if_neg j,Option.map_some,Option.map_none,expandAt]
+    simp only [place,rawTarget,keep,ite_eq_left h,ite_eq_right j,Option.map_some,Option.map_none,expandAt]
     exact l.fork (.refl _)
   by_cases j : active v.bag c.outgoing y = true
-  · simp only [place,rawTarget,keep,j,if_true,if_neg h,Option.map_some,Option.map_none,expandAt]
+  · simp only [place,rawTarget,keep,ite_eq_left j,ite_eq_right h,Option.map_some,Option.map_none,expandAt]
     exact r.fork (.refl _)
-  simp only [place,rawTarget,keep,if_neg h,if_neg j,Option.map_none]
+  simp only [place,rawTarget,keep,ite_eq_right h,ite_eq_right j,Option.map_none]
   exact .refl _
 
 theorem rule_rows (m : k ∈ (system c pool).rules v)

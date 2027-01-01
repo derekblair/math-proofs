@@ -25,7 +25,7 @@ theorem Frame.test_iff [DecidableEq I] [Fintype I] (sym : ∀ x y, G x y = G y x
     (m : Frame s d i) : passes G U A k s d i ↔ (full G U A k s).Nonempty := by
   constructor
   · rintro ⟨g,B,f,fit,q,p⟩
-    letI : Nonempty I := ⟨i⟩
+    let : Nonempty I := ⟨i⟩
     exact ⟨(B i,U),mem_filter.mpr ⟨q.accepts sym m.1 fit p.1,rfl⟩⟩
   rintro ⟨v,hv⟩
   obtain ⟨rowV,all⟩ := mem_filter.mp hv

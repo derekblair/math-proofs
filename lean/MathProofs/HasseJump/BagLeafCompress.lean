@@ -86,11 +86,11 @@ theorem Head.unary_spec {x : Head n} {i : ℕ} (small : C.card ≤ K)
       obtain ⟨ne,_,cap⟩ := mem_sparse.mp ok.2
       have h := Head.shorten_spec (s := l) (t := b) (a := a) small (by simp : i :: u ≠ [])
         (List.forall_mem_cons.mpr ⟨m,cap⟩)
-      simp only [Head.unary,if_pos (rfl : C = C)]
+      simp only [Head.unary]
       cases u with
       | nil => exact (ne rfl).elim
       | cons => exact h
-    simp only [Head.unary,if_neg eq]
+    simp only [Head.unary,ite_eq_right eq]
     exact ⟨⟨small,singleton_mem m⟩,.refl _,.refl _⟩
 
 end HasseJump.Frontier.Detour.Leaf.Port.Slack
