@@ -103,6 +103,9 @@ The [packing check](../../VERIFY-187.md#two-projections-of-every-packed-slice)
 matched the sum and alternating sum of the fields of every slice.
 It used the geometric initializer modulo both neighbors of the field
 radix and checked the results by summing even and odd indices separately.
+For [the final slice of every job](../../VERIFY-187.md#exact-packing-in-the-last-slice-of-every-job)
+a binomial expansion at the exact field widths reproduced all proposed
+counts. Those slices give 2,427,272,906,691 bits with repetitions.
 
 The [signed batch check](../../VERIFY-187.md#signed-batches-and-the-one-edge-predictions)
 expands the last column of each minor and matches the signs and

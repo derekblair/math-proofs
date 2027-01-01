@@ -293,7 +293,11 @@ The [packed initializer check](check_edge_packed.py) compared ordinary
 and alternating sums on the same slices. It checked the short initial
 block, all starting values of the difference table and the sum across
 whole blocks [modulo both radix neighbors](../../../VERIFY-187.md#two-projections-of-every-packed-slice).
-These sums test field placement independently of the bit counts. The
+These sums test field placement independently of the bit counts.
+The [terminal slice](../../../VERIFY-187.md#exact-packing-in-the-last-slice-of-every-job)
+of each job was also recomputed at its exact field width. Its
+9,917 short blocks and 2,302,925 whole blocks account for
+2,427,272,906,691 of the set bits with repetitions. The
 [signed comparison](check_edge_join.py) matched all 26,025 ordered
 minors by expanding along the last column and decoding a first-row
 expansion. Using the submitted amounts in all five degrees reproduced

@@ -487,6 +487,56 @@ python3 -B -m unittest -v test_edge_packed
 python3 -Bu check_edge_packed.py
 ```
 
+### Exact packing in the last slice of every job
+
+All 9,917 nonempty short blocks occur in the last slice. The
+[terminal calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_last.py)
+recomputed that slice in each of the 9,970 distinct jobs using the
+actual field widths and block length 16,384. It covered 2,302,925
+whole blocks as well as the short ones. The calculation uses the
+installed GMP addition and popcount routines with no padding between
+fields. It took 9 minutes 53 seconds on three workers.
+
+For the radix $q$ and a block of length $B$, put
+$K_j=\sum_{i<B}q^i\binom ij$ and $K_{-1}=0$. Pascal's rule gives
+$$
+(q-1)K_j=q^B\binom Bj-[j=0]-qK_{j-1}.
+$$
+All divisions were exact. At offset $a$ the packed value is
+$\sum_{j=0}^d \Delta^j f(a)K_j$, using differences of stride one.
+Differences of stride $B$ between packed values give the initial
+row. Addition proceeds from low to high difference order, leaving
+the next operand unchanged until it is used. Space for the auxiliary
+entries follows from $\binom ij\le n^d$ for $0\le i\le n$ updates,
+$0\le j\le d$ and $n\ge1$. Each addition also checks the output carry.
+
+For every short block and the last whole block of every job the
+program evaluated each field separately and joined it by shifts,
+checking equality of the complete integers. The comparison with
+the submitted slice amounts came after all the counts. All 65
+generated sources matched. The [tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_packed.py)
+compare binomial and endpoint recurrences, exercise partial words
+and reject a changed final integer even with the correct count.
+
+| Degree | Last-slice set bits with repetitions |
+| ---: | ---: |
+| 2 | 211,271,863,865 |
+| 3 | 471,801,060,420 |
+| 4 | 1,167,738,431,986 |
+| 5 | 494,963,996,551 |
+| 6 | 81,497,553,869 |
+| **All** | **2,427,272,906,691** |
+
+Of these, 159,719,416 come from short blocks. The ordered results
+have SHA-256 `d0d57750ee11e84bf27ede423c29b2d9f3ffeb647cd9cd92164ece9cb6c2c127`.
+This is a numerical check of a subset of the earlier bit total.
+It adds no physical positions or Lean reductions.
+
+```bash
+python3 -B -m unittest -v test_edge_packed
+python3 -Bu check_edge_last.py --processes 3
+```
+
 ### Doubling budgets before grid reductions
 
 The [proposed proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReplay.lean)
