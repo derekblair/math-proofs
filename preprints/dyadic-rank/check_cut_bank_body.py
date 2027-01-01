@@ -4,6 +4,7 @@ Run python3 -B for the Python checks, --emit for the Lean driver, and
 --verify FILE for its plain stdout. Lean receives raw rows, signed weights,
 an anchor, arity, moduli and widths. Compare every grouped reply and its
 pullback, the final bank including restored links, and the combined pins.
+Compare the entire bank again after depositing unscaled gradients.
 """
 import argparse
 import json
@@ -14,6 +15,7 @@ from pathlib import Path
 from check_cut_bit_compiler import masses
 from check_cut_bit_packed import reference
 from check_cut_bit_rounds import partitions
+from check_cut_quotient import reference as injection
 
 
 def cases():
@@ -100,7 +102,7 @@ def plans():
 
 
 def emit():
-    print('''import MathProofs.DyadicRank.StoredBodyGraph
+    print('''import MathProofs.DyadicRank.StoredBodyPrice
 open DyadicRank StoredBit StoredLift
 
 def checkBody (samples : List (ℕ × ℕ × List (List ℕ) × List ℤ × List (ℕ × ℕ))) :
@@ -129,6 +131,10 @@ def checkBody (samples : List (ℕ × ℕ × List (List ℕ) × List ℤ × List
           IO.println (readAll (s,distribute n u v (requests c) g))
         IO.println (t.bank.toList.map Fin.val)
         IO.println (readAll (execute c v b w))
+        let y := combine c v (partitions p) t.answers
+        let deposited := StoredBody.pack w p n y t.bank
+        IO.println [y.2.length,deposited.2,StoredBody.bill p N,StoredBody.service p N]
+        IO.println (deposited.1.toList.map Fin.val)
     else
       throw (IO.userError "anchor out of range")
 
@@ -159,6 +165,7 @@ def reply(bank, ops, out, word, a, n, weights, q, stats):
         for u, v in ((x, y), (y, x)):
             bank[u+1] = (bank[u+1]+bank[j+1]*(bank[v] if mul else 1)) % q
     grads = []
+    unscaled = [0]*len(weights)
     marked = [bank[out]]+[0]*len(weights)
     for r in range(p+2):
         for x in range(n):
@@ -168,11 +175,13 @@ def reply(bank, ops, out, word, a, n, weights, q, stats):
             if r < len(blocks):
                 for i in blocks[r]:
                     marked[1+i*n+x] = g*bank[j] % q
+                    other = prod(weights[t*n+x] for t in blocks[r] if t != i)
+                    unscaled[i*n+x] = g*other % q
                 stats['live_zero'] += int(g and bank[j] == 0)
             else:
                 stats['live_vacant'] += int(g != 0)
     mu = prod((-1)**(len(b)-1)*factorial(len(b)-1) for b in blocks)
-    return [bank[out]]+grads[::-1], marked, mu
+    return [bank[out]]+grads[::-1], marked, unscaled, mu
 
 
 def check(lines=None):
@@ -186,6 +195,9 @@ def check(lines=None):
         n, words = len(rows), partitions(p)
         grouped = masses(rows, p, weights, words)
         signed = reference(rows, weights, p)
+        matrix = [weights[i:i+n] for i in range(0, len(weights), n)]
+        total, gradients, pins = injection(rows, matrix, Counter())
+        assert signed == [total]+pins
         recovered = [0]*len(signed)
         modulus = 1
         mul = sum(m for _, _, _, m in ops)
@@ -197,28 +209,44 @@ def check(lines=None):
             compare([q, out, len(ops), end, moves])
             bank = [(1 << w)-1]*end
             combined = [0]*len(signed)
+            packed = [0]*len(weights)
             for word in words:
-                answers, marked, mu = reply(bank, ops, out, word, a, n, weights, q, stats)
+                answers, marked, unscaled, mu = reply(bank, ops, out, word, a, n, weights, q, stats)
                 compare(answers)
                 assert marked == [v % q for v in grouped[word]]
                 compare(marked)
                 combined = [(v+mu*z) % q for v, z in zip(combined, marked, strict=True)]
+                packed = [(v+mu*z) % q for v, z in zip(packed, unscaled, strict=True)]
                 stats.update(calls=1, adjoints=len(weights), zero_mu=(mu % q == 0))
             assert len(bank) == end and all(0 <= v < 1 << w for v in bank)
             bits = [v >> i & 1 for v in bank for i in range(w)]+[1]*3
             compare(bits)
             compare(combined)
             assert combined == [v % q for v in signed]
+            assert packed == [g % q for g in gradients]
+            assert combined[1:] == [g*x % q for g, x in zip(packed, weights, strict=True)]
+            updates = len(words)*len(weights)
+            copies = len(signed)+2*updates
+            bill = 4*len(ops)+moves+copies
+            service = bill+6*len(words)*len(ops)
+            compare([updates, copies, bill, service])
+            bank[:len(signed)] = [combined[0]]+packed
+            after = [v >> i & 1 for v in bank for i in range(w)]+[1]*3
+            assert after[len(signed)*w:] == bits[len(signed)*w:]
+            compare(after)
+            live = sum(g != 0 and x == 0 for g, x in zip(packed, weights, strict=True))
+            stats.update(dense=len(packed), deposits=updates, copies=copies, packed_bits=len(after),
+                         live_deposit=live, bill=bill, service=service)
             for i, z in enumerate(combined):
                 recovered[i] += modulus*((z-recovered[i])*pow(modulus, -1, q) % q)
             modulus *= q
             charge = 4*len(ops)+moves+6*len(words)*len(ops)
-            assert charge <= (1+6*factorial(p))*end
+            assert service == charge+copies <= (1+6*factorial(p))*end+copies
             stats.update(rounds=1, records=len(ops), played=len(words)*len(ops),
                          charge=charge, moves=moves, final_bits=len(bits))
         assert [z if 2*z < modulus else z-modulus for z in recovered] == signed
         stats.update(pins=len(weights), negative=sum(z < 0 for z in signed[1:]))
-    assert all(stats[k] for k in ('negative', 'live_zero', 'live_vacant', 'zero_mu'))
+    assert all(stats[k] for k in ('negative', 'live_zero', 'live_vacant', 'zero_mu', 'live_deposit'))
     if lines is not None:
         assert next(lines, None) is None
     print('body comparison' if lines is not None else 'body Python', dict(sorted(stats.items())))
