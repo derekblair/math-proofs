@@ -78,6 +78,6 @@ theorem front_spec (hp : Packed src w b (serial (source G) (pos vs)))
     have hu' := ih ht' (dst := dst+w+w+w*(G x).length) (by omega)
       (by rw [hz.window.size,hv.window.size,hu.window.size]; omega)
     simp only [source_cons,first_cons,List.length_cons,List.length_append,hl,front,he,fetch_probes]
-    simpa only [Nat.zero_add] using (hu.join (hv.join (hz.join hu'))).header
+    exact (prepend hu (prepend hv (hz.join hu'))).header
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double

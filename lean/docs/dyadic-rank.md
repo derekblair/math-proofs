@@ -4,6 +4,23 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open in Lean. The reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee. Sections 580–586 give a separate written argument using modular pivots.
 
+**PARTIAL · [Tranche 122 on bakkie](../../VERIFY-182.md#tranche-122-on-bakkie).** [Sections 698–710](../../preprints/dyadic-rank/paper.pdf#page=701) build the doubled file, dispatch the sibling calls and save a complete file of modular factors at one prime. See [build and audit scope](../../VERIFY-182.md#tranche-122-evidence).
+
+| Section | Tranche 122 sources | Statements and hypotheses |
+|---|---|---|
+| 699 | [StoredDoubleCopy](../MathProofs/DyadicRank/StoredDoubleCopy.lean), [StoredDoubleOld](../MathProofs/DyadicRank/StoredDoubleOld.lean) | One-sided copy charges one read and one write per target. `front_spec` requires enough space for each incremented header. |
+| 699 | [StoredDoubleExtra](../MathProofs/DyadicRank/StoredDoubleExtra.lean), [StoredDoubleFile](../MathProofs/DyadicRank/StoredDoubleFile.lean) | `file_spec` joins the generated old and extra rows. Only the anchor copy has a nonempty row in the extra half. |
+| 700 | [StoredDoubleOrder](../MathProofs/DyadicRank/StoredDoubleOrder.lean), [StoredDoubleStart](../MathProofs/DyadicRank/StoredDoubleStart.lean) | `twin_spec` shares each permutation read. `build_spec` constructs both files for an anchor in original numbering. |
+| 701 | [StoredArchiveLayout](../MathProofs/DyadicRank/StoredArchiveLayout.lean) | `Ready.bounds` fits all intervals in one plan. The local directory stores absolute bit pointers. |
+| 702 | [StoredArchivePacket](../MathProofs/DyadicRank/StoredArchivePacket.lean), [StoredArchiveCall](../MathProofs/DyadicRank/StoredArchiveCall.lean) | `issue_spec` locates the two regions from the returned counts. `save_spec` writes the two counts, support and coefficients. |
+| 703 | [StoredArchiveRead](../MathProofs/DyadicRank/StoredArchiveRead.lean), [StoredArchiveFormat](../MathProofs/DyadicRank/StoredArchiveFormat.lean) | `matches_copy` and `matrix_copy` transfer the product to any copy of a valid packet. |
+| 704 | [StoredArchiveCuts](../MathProofs/DyadicRank/StoredArchiveCuts.lean) | `cuts_count`, `safe_cuts` and `price_cuts` link generated requests to the selection peaks and the sum in Section 695. |
+| 705 | [StoredArchiveSweep](../MathProofs/DyadicRank/StoredArchiveSweep.lean), [StoredArchiveAll](../MathProofs/DyadicRank/StoredArchiveAll.lean), [StoredArchivePrice](../MathProofs/DyadicRank/StoredArchivePrice.lean) | `run_spec` protects the earlier packets. `all_spec` leaves a prepared host and the whole tape. `Plan.charge_le` includes the output copies. |
+| 706 | [StoredArchiveScan](../MathProofs/DyadicRank/StoredArchiveScan.lean), [StoredArchiveEntry](../MathProofs/DyadicRank/StoredArchiveEntry.lean) | `Stored.scan_end` checks the returned cursor. `locate_packet` and `query_spec` read an entry with a separate probe bound. |
+| 707 | [StoredArchiveHost](../MathProofs/DyadicRank/StoredArchiveHost.lean), [StoredArchiveDouble](../MathProofs/DyadicRank/StoredArchiveDouble.lean), [StoredArchiveWidth](../MathProofs/DyadicRank/StoredArchiveWidth.lean) | `host_spec` prepares and runs. `double_spec` starts before doubling. `fits` supplies an explicit width for the contiguous layout. |
+
+[Section 708](../../preprints/dyadic-rank/paper.pdf#page=711) lists the remaining costs and compiler work. The [doubled input](../../preprints/dyadic-rank/check_cut_bank_double.py) and [archive](../../preprints/dyadic-rank/check_cut_bank_archive.py) tests correspond to Sections 709–710. [Check details](../../VERIFY-182.md#tranche-122-checks) distinguish Python runs from Lean comparisons.
+
 **PARTIAL · [Tranche 121 on nibbles](../../VERIFY-182.md#tranche-121-on-nibbles).** [Sections 684–697](../../preprints/dyadic-rank/paper.pdf#page=687) replace the supplied basis and compacted pool files of Section 671 by calls on a prepared host. All 28 new modules compiled. The scoped audit found only standard axioms across 10,597 declarations in 325 modules. Kernel replay passed all 6,382 theorems. The enlarged whole family remains **UNVERIFIED**.
 
 | Section | Tranche 121 sources | Statements and hypotheses |

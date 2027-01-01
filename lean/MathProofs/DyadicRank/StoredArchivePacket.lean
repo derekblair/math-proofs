@@ -57,6 +57,6 @@ theorem save_spec (ha : l.a < 2^l.w) (hm : l.m < 2^l.w) (hd : Project.line l x â
     (dst := s+l.w+l.w+l.w*l.m) (by rw [length]; omega)
     (by rw [length,hy.window.size,hv.window.size,hu.window.size]; omega)
   rw [length] at hz
-  simpa only [Nat.zero_add] using hu.join (hv.join (hy.join hz))
+  exact Double.prepend hu (Double.prepend hv (hy.join hz))
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive

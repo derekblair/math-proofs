@@ -64,6 +64,6 @@ theorem back_spec (hi : pos vs = List.range' i vs.length) (hw : n < 2^w)
     have hz := ih hi' (dst := dst+w+w*m) (b := (fan w (dst+w) m (word w dst m b).bank).bank)
       (by rw [hv.window.size,hu.window.size]; omega)
     rw [second_cons,List.length_cons,back]
-    exact hu.join (hv.join hz)
+    exact prepend hu (hv.join hz)
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double

@@ -9074,6 +9074,7 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.slice_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.call_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.word_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.prepend
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.copy_probes
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.copy_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.length

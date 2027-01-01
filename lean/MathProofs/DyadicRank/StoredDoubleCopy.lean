@@ -24,6 +24,13 @@ theorem word_spec (hx : x < 2^w) (hr : dst+w ≤ b.size) :
     exact hu
   · simp [word,put_probes]
 
+theorem prepend {k : ℕ} {z : Sent} (hu : Produced dst w b 0 [x] (word w dst x b))
+    (hv : Produced (dst+w) w (word w dst x b).bank k xs z) :
+    Produced dst w b k ([x] ++ xs) (Emit.combine (word w dst x b) z) := by
+  have he : dst+w*(word w dst x b).count = dst+w := by rw [hu.count,List.length_singleton,Nat.mul_one]
+  rw [← he] at hv
+  simpa only [Nat.zero_add] using hu.join hv
+
 theorem copy_probes (w k src mid dst : ℕ) (b : Bank) :
     (Sort.drain w k src mid dst k 0 b).2 = w*(k+k) := by
   induction k generalizing src mid dst b with
