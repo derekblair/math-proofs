@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 104)}
+\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 105)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -300,6 +300,12 @@ on a fixed expansion, first derivations and the load bounds for
 a smaller alphabet. Its Lean verification is incomplete on
 nibbles. The full guide algorithm and the improvement for
 almost-clique separators are written arguments.
+
+Tranche 105 treats the interior scan over a supplied directory
+and its numbered rule table. The Lean drafts are unverified.
+Sections~\ref{sec:mask-price}--\ref{sec:abundant} give the
+written arguments for mask-dependent prices, the size of
+reconstructed trees and splits with several exceptions.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -18222,6 +18228,485 @@ $q=2$ gave width four and nine final pieces. These checks used
 subset enumeration to find splits and elimination to solve
 the pieces.
 
+\subsection{Prices for individual masks}\label{sec:mask-price}
+
+Consider a supplied guide as in Lemma~\ref{lem:port-closure}.
+For an edge write $D$ for the names on the descendant side,
+$S$ for the adhesion and $C\subseteq S$ for a mask. In $G-C$
+delete as few vertices as possible so that no surviving vertex
+of $D\setminus S$ can reach a surviving vertex of $V\setminus D$.
+Both kinds of endpoints may be deleted. Denote this minimum by
+$\mu_e(C)$. It is unchanged on reversing the edge and satisfies
+\[
+  0\le\mu_e(C)\le\min\{|S\setminus C|,\mu_e(\varnothing)\}.
+\]
+Indeed deleting the rest of the adhesion suffices, as does
+retaining the deletions of an optimum for the empty mask outside
+$C$. Compute each price by a vertex cut, with a unit arc for
+each remaining name including each endpoint. Use capacity $n+1$
+for the other arcs. Write $\mu$ for the maximum empty-mask price,
+or zero on a single bag. At the top use $D=V$, $S=C=\varnothing$
+and price zero.
+
+\begin{lemma}\label{lem:mask-price}
+The width decision with reconstruction on this guide takes time
+\[
+  2^{O\big((a+1)^2(\mu+\log(a+2))+
+              \min\{m,K\log(m+2)\}\big)}
+       (n+b+1)^{O(1)} .
+\]
+At each mask one can use the two intervals of
+Lemma~\ref{lem:slack} with $\mu_e(C)$ in place of $a$.
+\end{lemma}
+\begin{proof}
+As in that lemma fix one binary optimum with the separation
+inequality~\eqref{eq:layout-linked}. For its bag $W$ write
+\[
+ C=W\cap S,\qquad p=|W\cap(D\setminus S)|,\qquad
+ q=|W\setminus D|,\qquad \sigma=K-|W|.
+\]
+First $\min(p,q)\le\mu_e(C)$. To see this let $X$ be an optimal
+additional deletion. Separate the surviving components according
+to the two sets of surviving endpoints, assigning components
+meeting neither set arbitrarily. The two open sides contain at
+least $p-|X\cap W|$ and $q-|X\cap W|$ members of $W$.
+One of the open counts is at most
+$|(C\cup X)\setminus W|=|X\setminus W|$ by linkedness.
+Adding back the deleted members proves the assertion. This
+argument works with any such cut, including $X=S\setminus C$.
+
+Give the private part the allowance
+\[
+                 b=p+\mathbf 1_{\{p>q\}}\sigma .
+\]
+If $p\le q$ this is in the low interval, including at a tie.
+Otherwise it equals $K-|C|-q$ in the high interval. The
+choice of who receives slack no longer depends on the price.
+
+Use the indices and notation of Lemma~\ref{lem:slack} at a
+guide fork. From $p_1\le q_2$ and $p_2\le q_1$ at most one
+child can have $p_i>q_i$. That child forces $p_0>q_0$, since
+$p_0\ge p_i$ and $q_0\le q_i$. Consequently
+\[
+  |B\setminus S_0|+i+j\le b_0
+           \qquad(0\le i\le b_1,\ 0\le j\le b_2).
+\]
+This is precisely the inequality for every copy in the
+alignment. It includes zero for either inactive input.
+Rounding up at the outgoing price preserves it because $b_0$
+is allowed. At a leaf the actual private load is at most $b$.
+The same proof of soundness and induction for this optimum
+therefore apply. Prices are evaluated in the whole graph.
+One cannot justify a varying threshold just by substituting
+it for the common $a$ in the earlier slack assignment.
+
+For the count, first encode the ordered tree of groups by
+arities. It has $O((a+1)^2)$ groups and at most $\max(1,a)$
+leaves, ignoring padding. Indeed each nonroot leaf contains
+the highest occurrence of a fresh name. This holds also for
+a partial output. For each of the at most $a$ names record
+absence or its highest group and its maximal groups in descendant
+order. The latter form an antichain and can be charged to
+distinct leaves. The paths from the highest to these groups
+recover the whole connected occurrence set. This takes
+$O((a+1)^2\log(a+2))$ bits in total, including lengths.
+Use the sparse word count of Lemma~\ref{lem:slack} separately
+at each resulting mask. The words take $O((a+1)^2(\mu+1))$
+bits. Codes can be generated by trying all such bounded fields
+and checking the decoded shapes and words. The additional
+input position indices, prices and closure scans fit the claimed
+bound with $m$ in the exponent.
+
+For the other term again replace a bag $U$ by copies of the
+union $T$ of its at most three incident adhesions, attaching
+$U$ as a leaf. The old edges keep their open sides. The
+adhesion on a new edge is $T$. On the side away from the new
+leaf its private names are a union of the old private branches
+outside $U$. For each of these branches the opposite new open
+side lies in the opposite old open side, since it avoids $T$.
+Taking the union of the corresponding empty-mask cuts therefore
+costs at most $3\mu$ and separates the new open sides. Both
+$a$ and $\mu$ grow by at most a factor of three. Apply the same
+count with the leaf reader as in Lemma~\ref{lem:port-closure}.
+\end{proof}
+
+Thus on a supplied polynomial-size guide with $m$ polynomial
+in $w+2$, even $a=O(\sqrt{w+1})$ suffices for the sharper
+bound if $\mu=O(\log(w+2))$. Run the budgets through the first
+success and extract the two optima as before. This argument
+does not construct such a guide from the order.
+
+\paragraph{Checks of the prices.}
+On one five-bag guide on six names with three incident
+intersection sizes $2,2,1$ at the internal fork, all $256$
+subgraphs gave $3\,840$ comparisons of deletion by reachability
+with ordered separations. In $1\,904$ cases the price was
+strictly below $|S\setminus C|$. For $4\,607$ bags satisfying
+the separation inequality the extreme incoming charges gave
+$30\,619$ tests and $6\,671$ strict roundings at capacity eight.
+The $48$ connected graphs at four capacities gave $192$
+agreements with elimination and $117$ verified output trees.
+For a separate example take two common neighbours of $0,1$
+on one side and two leaves at $0$ on the other. The four masks
+$\varnothing,\{0\},\{1\},\{0,1\}$ at this intersection have
+prices $1,0,1,0$. At capacity six the change from the common
+bound two to individual prices reduced the number of discovered
+states from $1\,634$ to $1\,181$, with $89$ retained records
+in both runs.
+
+\subsection{Reading the first successful rule}\label{sec:first-read}
+
+Fix the local bag, the two input records and the output boundary
+in Lemma~\ref{lem:port-closure}. We describe separately the cost
+of evaluating a supplied list of alternatives and the size of the
+witness obtained from first discoveries.
+
+\paragraph{One transition.}
+At a local position store each active input as the remaining
+target starting there. A slot with no input differs from an
+active terminal with empty mask and zero load. Read the active
+successors in order. With two successors their targets must be
+the two prescribed children. With one successor, on either
+side, allow the left child with right padding or the current
+nonterminal itself. These are the only possibilities. With no
+active successor allow an inactive input or a terminal. Testing
+activity on each edge also rules out a new active branch under
+an inactive slot. Induction on the local derivation now reads
+a positive expansion of each whole input. For a repeat prepend
+a copy and an empty right tip. At a real branch use the two
+inductively obtained expansions in their original order.
+This is the statement of \lean{Interior.replay} for the two
+input projections of a successful read.
+
+Test capacity with both incoming loads and the local bag before
+rounding. Apply the outgoing edge tests independently to the
+same successors. For a sole retained child with unchanged mask,
+expose the first word and shorten the prefixed word in ranks,
+decoding only after shortening. Since the rank map is strictly
+increasing and invertible on these letters, the comparisons
+go both ways, with the same two subtrees at the end. Otherwise
+use a singleton word. This accounts for the local comparisons
+of \lean{Interior.output\_spec}. The shape and realization
+invariants for complete guide tables also require the projection
+and attachment arguments of Lemma~\ref{lem:port-closure}.
+
+\begin{lemma}\label{lem:first-read}
+Given a list of $M$ possible local states, keep the legal rules
+using zero, one or two predecessors from the list. Let $D$ be
+the number of distinct states. Synchronous scans from the empty
+set reach all and only finite derivations over these rules in
+$D$ rounds. One can read a successful local tree with at most
+$D\max(1,|U|)$ positions. The entire forward scan on numbered
+rules takes polynomial time in the coded table size and round
+budget on the tree machine. For this list the table has coded
+size $O((M+1)^4)$.
+\end{lemma}
+\begin{proof}
+In each round retain old keys and insert a key having a rule
+whose predecessors are present. A nonstationary round adds a
+key and a stationary one leaves all later sets unchanged.
+The final set is closed, so induction on any finite derivation
+puts its root in this set. Conversely, read an old key at its
+first successful round and take the first enabled rule there.
+All predecessors belong to the preceding round. Assign each
+new key the index of that round, starting at zero for rules
+with no predecessors. The indices strictly decrease along
+every unfolded edge. By the local graph checks the resulting
+bags are linked and cover all edges on their union. Both the
+union and the bag at each root agree with the row. Apply the
+credit argument of Section~\ref{sec:slack} to obtain the
+claimed position bound, with no charge for padding.
+
+Use first list indices as identifiers, so repeated states get
+the same number. Each row gives its number and a list of lists
+of required numbers, one per alternative. The empty list of
+requirements always succeeds. The empty list of alternatives
+never adds a key. A pass filters the original rows by old
+membership or success of any alternative and projects the
+numbers. This computes exactly the same set by induction on
+the number of passes, with any duplicates retained in list
+order. Each accumulator has coded size at most the size of the
+original table. The membership tests, two Boolean list scans,
+filter and projection are polynomial operations. Folding over
+the unary round budget thus gives the claimed machine bound
+even on tables with cycles.
+
+With one constructor for a list terminator, one per cons or
+pair and $j+1$ for the integer $j$, each requirement list costs
+at most $2M+5$. There are at most $A=1+M+M^2$ alternatives per
+row. The row costs at most $R=M+1+A(2M+6)+2$, giving the bound
+$M(R+1)+1$. This calculation charges the scan once the numbered
+rules are available. It leaves the construction of the directory,
+testing of alternatives and decoding of the entire answer
+outside the formal machine bound.
+\end{proof}
+
+\paragraph{An exact count before binarization.}
+Keep just the first predecessor indices and the references to
+whole input records used at the selected roots. At guide node
+$v$ let $L_v$ be the unfolded local size. For an incoming
+record $i$ let $d_i$ count its load entries and let $W_i$ be
+its witness, including all hidden branches. At local position
+$x$ write $e_{ix}$ for the length of the block supplied by $i$
+minus one on a first use and zero on a repeat or an inactive
+slot. Supply zeros for missing inputs. The assembled tree
+$W_v$ satisfies
+\[
+ |W_v|=L_v+\sum_i(|W_i|-d_i)
+              -\sum_{x}\min(e_{1x},e_{2x}).
+\]
+Indeed, at the first copy take the whole block with all its
+attachments. Pass only a bare final bag to each repeat.
+The expansion reads each entry for the first time exactly
+once. Outside its hidden trees input $i$ therefore has
+$d_i+\sum_x e_{ix}$ positions. At $x$ use one local position
+and $\max(e_{1x},e_{2x})$ extra positions, padding by bare
+copies of the shorter block. This saves the displayed minimum.
+No hidden branch is duplicated. Dropping an outgoing branch
+hides its tree, and shortening regroups consecutive blocks.
+Neither operation changes the total. With local closure at all
+bags the identity telescopes to the sum of the $L_v$ minus
+all nonroot entry counts and all the overlap savings. This
+count precedes any copying needed to restore binary branching.
+
+\paragraph{Finite comparisons.}
+On two seven-bag guides on eight names, $387$ decisions agreed
+with elimination and $206$ accepted trees passed the bag, edge
+and connectedness checks. The two sweeps gave respectively
+$1\,953-1\,307-1=645$ and $2\,496-1\,536=960$
+positions before binarization. The retained internal records
+passed $13\,632$ directed comparisons with eager construction.
+At capacity eight with two common boundary names, a prescribed
+pair on $K_{2,5}$ used central words $(0,6)$ and $(0,2)$ and
+terminal loads $(5,5)$ and $(2,2)$. Reading $28$ local
+positions consumed $24$ input entries and gave four positions.
+On $K_{2,6}$ the two separate records with central word $(0,6)$
+and terminal loads $(5,5)$ still existed but could not be read
+together. Another choice succeeded.
+
+For the numbered scan, compare with the intersection of all
+sets closed under the implications. All $16\,393$ systems of
+subsets of the possible ordered rules on at most two states
+agreed. So did $21\,296$ three-state trials allowing at most
+one rule per state, an absent address and a duplicated row in
+half the trials. In $6\,244$ of the combined cases the last
+round added a state.
+
+\subsection{Several exceptions at a large intersection}\label{sec:abundant}
+
+For a set $S$ in a current graph $H$ put
+\[
+ r_H(S)=\min\{|Z|:Z\subseteq S,\ S\setminus Z
+                  \text{ is a clique of }H\}.
+\]
+Count the empty set as a clique. Call $S$ eligible if $H-S$
+has at least $\max(2,r_H(S)+1)$ full components, that is,
+components whose neighbourhood is exactly $S$. The number
+of exceptions is allowed to grow.
+
+\begin{theorem}\label{thm:abundant}
+In Theorem~\ref{thm:almost-ports} it suffices that each guide
+intersection larger than $a$ be an almost-clique or eligible
+in $G_w$. The same simultaneous time bound holds, without the
+guide, parameters or exception sets.
+\end{theorem}
+\begin{proof}
+Keep the guessing, improvement and final extraction of that
+theorem. We give the new splitting algorithm, its implementation
+on the ordinary guide, and the reason it leaves suitable small
+intersections on the final pieces.
+
+\paragraph{The minors.}
+Whenever possible take an eligible $X$ minimizing $d=r_H(X)$
+among all eligible sets. Write $X=Q\cup Z$ with $Q$ a clique
+and $Z$ the $d$ exceptions. For each component $C$ of $H-X$
+form one child on $C\cup X$ and complete $X$ there. Take $d$
+distinct full components other than $C$, contracting one onto
+each member of $Z$, and delete the other components outside
+the child. These disjoint contractions realize precisely the
+desired graph. Conversely, one host of $X$ in each child
+decomposition suffices to join all children. Thus the maximum
+width is preserved. Contracting a remaining full component
+after forming the clique also gives a $K_{|X|+1}$ minor, so
+$|X|\le\tw(H)$. The sum of the numbers of missing edges
+strictly decreases. There are at most quadratically many
+splits and at most $n$ children per split. As before, the
+minor maps transport both guides and their intersections.
+
+\paragraph{Finding the splits.}
+On a guess $k$ the transported ordinary guide has bags of size
+$O(k+1)$. Enumerate all their subsets, including the empty
+set, as possible cuts and as possible clique parts. Try also
+each clique part with one further name. We explain how to find
+the remaining eligible sets. Given a candidate, compute its
+minimum number of exceptions by inspecting the hosted cliques
+contained in it, and count the full components directly.
+
+Suppose an eligible $X$ with $d\ge2$ is not contained in a
+bag. Two members then have disjoint occurrence subtrees by
+the subtree intersection property. Each full component has
+a connected union of occurrence subtrees meeting both of these
+subtrees. Thus a single bag on the intervening path meets
+every full component. In particular we can guess representatives
+of $d+1$ different full components by choosing another bag
+subset. Guess also $Q$ and one $z\in Z$. In $H-(Q\cup\{z\})$
+find a deletion of at most $d-1$ names, avoiding the representatives,
+that separates them all from each other.
+
+For the correct guesses $Z\setminus\{z\}$ works and is the
+unique answer. Indeed a deletion of that size leaves at least
+two of the chosen full components entirely untouched. If a
+second exception survived, it would join the representatives
+in those components. Thus every exception other than $z$
+must be deleted. Check the union of the proposed deletions
+with $Q\cup\{z\}$ as above. This proves that a minimum choice
+can be found even when the cut itself is not hosted.
+
+For completeness, use one colour for each representative and
+one deletion symbol. Fix the representatives to their own
+colours and forbid an edge joining distinct surviving colours.
+These conditions characterize the deletion, since each surviving
+component receives one colour. Restrict the ordinary guide
+by removing $Q$ and $z$. For each colouring of a bag add the
+minimum costs of agreeing child colourings, discarding failures,
+and count deletions only on names absent from the parent.
+Check edges within the bag. Linkedness makes all labels
+consistent and charges each deletion once. Saving minimizers
+recovers a deletion. The $d+1$ representatives come from one
+bag, so even checking all pairs of neighbouring colourings
+takes $2^{O((k+1)\log(k+2))}(n+1)^{O(1)}$ time. This includes
+all guesses of subsets, bags and a single name, and all splits.
+
+\paragraph{Following the promised guide.}
+Analyze the successful guess $k=w$. Every eligible intersection
+has size at most $w$ by the minor argument. Thus the proof
+in Theorem~\ref{thm:almost-ports} still shows that the promised
+guide covers $G_w$. For each large intersection $S$ maintain
+one of two properties. Either $S$ is eligible, or for every
+pair of opposite open vertices some almost-clique contained in
+$S$ separates that pair. An almost-clique intersection has the
+second property immediately. That property passes through a
+minor map of a split. Indeed, choose preimages of the new open
+vertices, necessarily on their respective old open sides.
+A path avoiding the image of their separating set lifts to a
+walk avoiding the original set, by connectedness of the
+surviving fibres. The image of an almost-clique is still an
+almost-clique.
+
+Suppose therefore that $S$ is eligible with $r=r_H(S)\ge2$.
+We have $d\le r$. If $S\setminus X$ lies in at most one
+component of $H-X$, all children except possibly the one
+retaining that component have the image of $S$ inside the
+clique $X$. In the exceptional child the image is $S$ itself.
+If $X\subseteq S$, no deleted component was full for $S$,
+since it could not touch $S\setminus X$. If $X\setminus S$
+is nonempty, all its names lie in a single component of $H-S$,
+using a deleted full component of $H-X$ disjoint from $S$.
+In the child they remain connected through the completed $X$.
+Any surviving part of this component can still reach
+$X\setminus S$, since paths entering a deleted component
+first hit $X$. Any lost contact with $S$ was in $X\cap S$
+and is restored by the completion. Every other full component
+survives unchanged. Thus eligibility persists, since the
+number of exceptions cannot increase.
+
+\paragraph{Crossing at equality.}
+It remains that $S\setminus X$ meets at least two components
+of $H-X$. Every full component of $H-S$ meets $X$, since
+an untouched one would connect all of $S\setminus X$.
+The clique part of $X$ outside $S$ meets at most one component,
+so the number of full components of $H-S$ lies between
+$r+1$ and $d+1$. Hence $r=d$, both bounds are equalities,
+and $X\setminus S$ meets $d+1$ distinct components.
+Its clique part lies in one and each of the $d$ exceptions
+lies alone among the names of $X$ in another. Interchanging
+$S$ and $X$ gives the same conclusions for $S\setminus X$
+and the full components of $H-X$.
+
+Fix a child retaining $C$. All $d$ contracted full components
+meet $S$, so the image $S'$ contains every exception of $X$.
+It consists of those exceptions and
+$P=S\cap(C\cup X)$. If $|C\cap S|\le1$, then $S'$ is an
+almost-clique. Otherwise $C$ contains the surviving clique part
+of $S$ outside $X$, and $P$ is a clique since all exceptions
+of $S$ occur in other components. Opposite open vertices in
+the new guide are old open vertices in different components
+of $H-S$. At least one of their components, say $A$, misses
+the clique part of $X$ outside $S$. Then
+\[
+                        P\cup(X\cap A)\subseteq S'
+\]
+is an almost-clique, as the second set is empty or a single
+exception. It separates the chosen pair. Deleting $P$ removes
+all surviving names of $S$, and any new edge leaving $A$ would
+have to start at a vertex of $X\cap A$. This proves the
+second property, including for crossing cuts at equality.
+
+At termination a large intersection cannot be eligible. If
+there were opposite open vertices, minimize their separating
+almost-clique by inclusion. Both endpoint components become
+full for this smaller set, making it eligible, a contradiction.
+The final guide restriction and layout argument of
+Theorem~\ref{thm:almost-ports} now applies. The new search cost
+fits the term $(w+1)\log(w+2)$ in the exponent.
+\end{proof}
+
+\paragraph{Unboundedly many exceptions.}
+For $q\ge3$ put $2^q$ independent layers of size $q$ on a path
+with complete adjacency between consecutive layers. At each
+internal layer attach $q-2$ extra vertices adjacent exactly to
+that layer. Add a disjoint $K_{3q,3q+1}$ to pin the width at
+$w=3q$. A path of consecutive layer bags with the attachments
+on separate branches gives width at most $2q-1$ on the first
+component. Its degrees are at most $3q-2$, so improvement at
+$w$ adds no edges there. Each internal layer has $q-1$
+exceptions and at least $q$ full components. Use copies of that
+layer for branching to the extra vertices, attaching the branch
+to the preceding path bag. In the biclique use bags containing
+the smaller shore and one further vertex. The smaller shore
+becomes a clique after improvement. Joining the two guides
+through an empty bag gives the hypothesis with $a=0$ and linear
+bag size. The graph is bipartite and so is a height-two cover
+graph.
+
+In contrast, restrict any guide as in
+Theorem~\ref{thm:almost-ports} with $a<q$ to the layers.
+No deletion of fewer than $q$ names and no almost-clique
+deletion empties a layer. For the latter assertion, an
+almost-clique meets an independent layer in at most two names.
+Thus the remaining layers stay connected and no guide edge can
+separate opposite open vertices. A common host for all $q2^q$
+names is necessary. This excludes polynomial bag size under
+the earlier sharper condition on this family.
+
+\paragraph{Why one fewer full component can fail.}
+For $d\ge2$ take $d+1$ rows, each a path on $d+1$ columns,
+and for each column add a centre adjacent to all entries of
+that column. Join the first entries of rows one and two by a
+path of length two with a new middle vertex. This bipartite
+graph has width $w=d+1$. Contracting the rows gives a
+$K_{d+1,d+1}$ minor. For the upper bound keep one column
+and its centre, drop the centre, then replace entries by the
+next column one row at a time, introducing each new entry
+before forgetting its predecessor. Hang the three-vertex
+bridge bag at the first column. The maximum degree is $w$,
+so improvement leaves the graph unchanged. The centres form
+an independent set of size $w$ with $d$ exceptions and exactly
+$d$ full components. Completing that set makes a clique minor
+of size $d+3$, using the first two contracted rows and the
+bridge. Thus direct completion can raise width even here.
+
+\paragraph{Finite checks.}
+On $5\,708$ graphs the test tried all $14\,550$ minimum-exception
+first choices, checking $39\,423$ minor maps and comparing
+recursive width with elimination. Additional tests included
+$1\,553$ multiway queries against direct deletion, five
+nonhosted eligible cuts with at least two exceptions, $30$
+crossing images and twelve surviving opposite pairs.
+Four layers of three with the extra vertices gave width five
+before adding the biclique of width nine. For the bridge
+example at $d=2$ the width rose from three to four.
+
 \subsection{Examples and limits}\label{sec:layout-examples}
 
 The two parallel-arm examples of Sections~\ref{sec:detour}
@@ -18323,9 +18808,13 @@ bound given decreasing indices, the load arithmetic of
 Lemma~\ref{lem:slack} for all bags of one suitable decomposition
 and the restricted word alphabet. It also treats the arrow
 equivalence of Lemma~\ref{lem:layout-arrow} for a fixed expansion.
-Interior joins with a prescribed outgoing profile, executable
-merging and the full time bounds still require further work
-in Lean.
+Tranche 105 adds the bound from an auxiliary cut, the sparse
+prefix operation, the interior scan and its local witness on
+a supplied directory. The machine argument for numbered rules
+starts with the encoded table. Generating complete directories,
+proving the full two-way invariant at every guide node, reading
+the merged trees with attachments in Lean, proving the split
+search and charging all operations still require further work.
 The unrestricted sharper simultaneous bound remains open.
 
 In finite tests the hereditary search matched both minima and
@@ -18502,6 +18991,9 @@ and dispenses with a supplied guide.
 Theorem~\ref{thm:almost-ports} permits one exception at each
 large intersection. Restricting load values gives a cubic
 dependence on the small intersection bound in the exponent.
+Lemma~\ref{lem:mask-price} improves this for a supplied guide
+with small cuts between open sides. Theorem~\ref{thm:abundant}
+also handles several exceptions with enough full components.
 The unrestricted sharper bound and formalization of the entire
 decision procedure and its cost remain open here.
 
