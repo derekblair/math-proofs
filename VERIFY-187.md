@@ -788,6 +788,22 @@ added **1,572,565,427,295,960** distinct positions. Each source supplied
 | With product, two terms, 212,277,380,026,675,573 positions, 6,685 gaps | `728cb7b14ecd82dc8c406c1ab0eda97b893b10605343d5f779e73c9235770386` |
 | With product, first halt, 217,402,801,369,987,525 positions, 72,880 gaps | `910f971c267b9e02ff960e81791deb9ea3fe45d2fd723f6716276d55ef7318c6` |
 
+### Probe 131 and restart 99
+
+Job 98 checked the comparison in sample 32 in 10m58.203s. The caller used
+7,056 prior division returns and 56 new ones. The new interval
+$[712800310955080673295202011121601,712800310955080675450187686991934)$
+added **2,154,985,675,870,333** distinct positions. Each source supplied
+263,059,774,880 pages, 168 vectors and 10,365 individual bits.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 131 | `8136b662c618c881d8d4051dc364099fd75c12df718a06df3020a80d37e0571e` |
+| Probe-only, two terms, 186,437,441,681,079,439 positions, 6,688 gaps | `62fa685d6762047e246fa56e0e8034db00c54d39169032a077ba270bad4f7d12` |
+| Probe-only, first halt, 191,562,863,024,391,391 positions, 72,883 gaps | `65cf025b8afeead426f922f2bd857971f6b0f2536541a7aa6476c01af74f9f53` |
+| With product, two terms, 214,432,365,702,545,906 positions, 6,684 gaps | `c85008389661ef7109e5b11503d63cf7656e4d3e51901881c7e61eb32778f2c1` |
+| With product, first halt, 219,557,787,045,857,858 positions, 72,879 gaps | `cb148c24aae77d565292380010a068a095870f17f0d2d072227bc7516fc6ed01` |
+
 ## Tranche 114 on bakkie
 
 **PARTIAL.** The clean lane and fetched draft head agreed at
