@@ -90,14 +90,23 @@ theorem append (g : Phase σ β → Option (Phase σ β)) (charge : Client σ β
     (by intro a u e; simp only [step,e])
   have middle := r.lift (g := step g) (space := cells charge) (limit := B)
     (State.measure saved file)
-    (by intro a ha; simp only [cells,B,peak]; omega)
+    (by
+      intro a ha
+      simp only [cells,B,peak]
+      refine Nat.le_trans ?_ (Nat.le_max_right _ _)
+      refine Nat.le_trans ?_ (Nat.le_max_left _ _)
+      unfold j v at fit
+      omega)
     (by intro a u e; simp only [step,e])
   have last := s.lift (g := step g) (space := cells charge) (limit := B)
     (State.emit saved)
     (by
       intro a ha
       change Readout.cells a ≤ Readout.space v j (Switch.size root) 0 at ha
+      unfold j v at ha fit
       simp only [cells,B,peak,Readout.space] at ha ⊢
+      refine Nat.le_trans ?_ (Nat.le_max_right _ _)
+      refine Nat.le_trans ?_ (Nat.le_max_right _ _)
       omega)
     (by intro a u e; simp only [step,e,Option.map_some])
   have probes := middle.append (.next (middle.bound middle.run (Nat.le_refl _)) rfl last)

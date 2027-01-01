@@ -18,7 +18,8 @@ private theorem one (law : Laws a c best branch h) (u : Unary t) (xs : Rows K V)
   have rawEq : raw h (xs.map (row c)) dummy (branch (.one u)) =
       (xs.flatMap (single a u)).map (encode c) := by
     simp only [raw,dummy,List.flatMap_map,List.flatMap_singleton,law.one,List.map_flatMap]
-  rw [combine,Keyed.packed,rawEq,Keyed.collect_eq,collect_eq law,List.map_map]
+  rw [combine,Keyed.packed,rawEq,show (Keyed.rules best branch).put = Keyed.insert j best from rfl,
+      Keyed.collect_eq,collect_eq law,List.map_map]
   rfl
 
 theorem tables (law : Laws a c best branch h) (d : Code p w t) :
@@ -26,7 +27,8 @@ theorem tables (law : Laws a c best branch h) (d : Code p w t) :
   induction d with
   | leaf =>
     rw [table,combine,Keyed.packed,raw,dummy,List.flatMap_singleton,List.flatMap_singleton,
-      law.leaf,Keyed.collect_eq,collect_eq law,List.map_map]
+      law.leaf,show (Keyed.rules best branch).put = Keyed.insert j best from rfl,
+      Keyed.collect_eq,collect_eq law,List.map_map]
     rfl
   | add _ i u ih => rw [table,ih]; exact one law (.add i) _
   | drop _ i u ih => rw [table,ih]; exact one law (.drop i) _
@@ -37,7 +39,8 @@ theorem tables (law : Laws a c best branch h) (d : Code p w t) :
     have rawEq : raw h ((solve a l).map (row c)) ((solve a r).map (row c)) (branch .join) =
         ((solve a l).flatMap fun x => (solve a r).flatMap (pair a x)).map (encode c) := by
       simp only [raw,List.flatMap_map,law.join,List.map_flatMap]
-    rw [table,il,ir,combine,Keyed.packed,rawEq,Keyed.collect_eq,collect_eq law,List.map_map]
+    rw [table,il,ir,combine,Keyed.packed,rawEq,show (Keyed.rules best branch).put = Keyed.insert j best from rfl,
+      Keyed.collect_eq,collect_eq law,List.map_map]
     rfl
 
 theorem answer (law : Laws a c best branch h) (d : Code p w t) (q : K) (R : Nat) :
@@ -71,7 +74,7 @@ theorem packet (es : List (Row p w)) (tail : Word) (q : K)
         (.play (Setup.input es tail) (word (codec.key q)) R) n z ∧ g z = none := by
   have result := Integrated.run es tail (codec.key q) lim
   dsimp only at result
-  rw [answer law] at result
+  erw [answer law (tree es) q R] at result
   exact result
 
 end URMBitRun.Graph.Typed

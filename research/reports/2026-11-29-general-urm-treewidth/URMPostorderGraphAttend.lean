@@ -70,7 +70,7 @@ theorem fetch (cs : Lookup.Tape) (b : Nat) (s : Switch.State) {a z : Fetch}
       omega
     · simp only [Dispatch.step,inside,worker,e,ite_true]
   | more ok e _ ih =>
-    refine .next ?_ ?_ ih
+    refine .next ?_ ?_ (ih last)
     · simp only [used,Dispatch.cost,inside,Handoff.cells,Commit.bits,cells,extra] at *
       omega
     · simp only [Dispatch.step,inside,worker,e,Bool.false_eq_true,ite_false]

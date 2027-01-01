@@ -66,8 +66,12 @@ theorem pass (s : Valid w j R D C e []) (live : e.1 ≠ [])
   obtain ⟨next,desk⟩ := take lim h u ok (by rw [same]; exact live) q
   have close := (work best branch).close j h e l r
   rw [part,List.foldr_cons] at close
-  rw [close] at next desk
   rw [part,List.foldr_cons]
+  let output (z : Env t × Table) :=
+    Valid w j R D C z.1 z.2 ∧
+      act w h best branch u (us.foldr (act w h best branch) d) = result w z.1 z.2
+  change output ((work best branch).node h e,(work best branch).empty)
+  rw [← close]
   exact ⟨next,desk⟩
 
 private theorem walk (n : Nat) (s : Valid w j R D C e [])

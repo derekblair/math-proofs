@@ -65,7 +65,8 @@ theorem computes (lim : Limited best branch R) (w h D C : Nat) :
   let cs := Trial.Cursor.file w e.1
   let B := u.length+space t j h R D C
   have init : used (u,Commit.result w e x) ≤ B := by
-    unfold used Dispatch.cost B space; omega
+    change u.length + Handoff.cells (Commit.bits cells) (Commit.result w e x) ≤ B
+    unfold B space; omega
   have out : used (update w h best branch cs (t+1) (parked e x) (delivered j h e u)) ≤ B := by
     rw [correct _ _ _ _ _ _ _ len s.code]
     change u.length+Handoff.cells (Commit.bits cells)

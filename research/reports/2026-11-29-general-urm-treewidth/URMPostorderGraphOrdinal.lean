@@ -2,8 +2,8 @@ import URMPostorderGraphPacketReply
 
 /-!
 Compile the local commands by indexing a bounded list of alternatives.
-Decoders need only be left inverses. Malformed rows produce no offers,
-and malformed competition inputs fall back to the left payload. This
+Decoders need only be left inverses. Failed operand reads give no offers,
+and failed payload decodes in competition return the left payload. This
 gives a list implementation for finite row formats, with no assumptions
 about agreement of a separately supplied worker with the recurrence.
 -/
@@ -74,7 +74,7 @@ theorem select {A B : Type} (g : A → B) (xs : List A) (n : Nat) (le : xs.lengt
     | cons x xs =>
       rw [List.range_succ_eq_map,List.filterMap_cons,List.filterMap_map]
       simp only [List.getElem?_cons_zero,Option.map_some,List.getElem?_cons_succ,
-        Function.comp_apply,List.map_cons]
+        Function.comp_def,List.map_cons]
       rw [ih _ (Nat.le_of_succ_le_succ le)]
 
 theorem laws (fit : Fits a h) : Laws a c (best f a) (branch f a) h where
@@ -83,12 +83,14 @@ theorem laws (fit : Fits a h) : Laws a c (best f a) (branch f a) h where
   one u x := by
     have eq : entries f a (.one u) (row c x) [] = single a u x := by
       simp [entries,decode_row]
-    simp only [branch,eq]
+    change (List.range (2^h)).filterMap (fun i => (entries f a (.one u) (row c x) [])[i]?.map (encode c)) = _
+    rw [eq]
     exact select _ _ _ (by simpa only [single,scale,List.length_map] using fit.unary u x.1)
   join x y := by
     have eq : entries f a .join (row c x) (row c y) = pair a x y := by
       simp [entries,decode_row]
-    simp only [branch,eq]
+    change (List.range (2^h)).filterMap (fun i => (entries f a .join (row c x) (row c y))[i]?.map (encode c)) = _
+    rw [eq]
     exact select _ _ _ (by simpa only [pair,scale,List.length_map] using fit.join x.1 y.1)
 
 open Width

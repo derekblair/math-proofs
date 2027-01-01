@@ -214,7 +214,7 @@ theorem generate (b d w : Nat) (u : Word) (len : u.length = Width.total b) :
       have := growth _ _ e
       exact .next (by omega) e (ih (by omega))
   refine ⟨_,limit,bound run ?_,rfl⟩
-  simp only [cells,Counters.start,Counters.cells,len,space]
+  simp only [start,cells,Counters.start,Counters.cells,len,space]
   unfold k at limit
   omega
 

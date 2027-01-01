@@ -68,7 +68,7 @@ theorem typed {K V : Type} [DecidableEq K] (initial : K)
     Returns es tail best branch
       (Readout.reply (field es) ((Typed.probe initial (Typed.solve a (tree es))).map c.bits)) := by
   have r := run es tail lim
-  rw [← zero,Typed.answer law] at r
+  erw [← zero,Typed.answer law (tree es) initial (field es)] at r
   exact r
 
 end URMBitRun.Graph.PacketReply

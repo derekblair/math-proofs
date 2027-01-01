@@ -73,7 +73,9 @@ theorem play (a : Writer σ) (v : β → Nat) (es : List (Row p w)) (tail : Word
     (Handoff.service a v tail.reverse h) initial
   rw [eq,folds] at trace
   refine ⟨n,?_,trace,fun i s r => ?_⟩
-  · unfold time total
+  · have hl' : l ≤ Clocks.time (packet es).length tail.length
+        (Tape.file (tree es)).length (width es+1) := hl
+    simp only [time,total]
     omega
   obtain ⟨early,room⟩ := bound i s r
   refine ⟨early,Nat.le_trans room ?_⟩
@@ -107,9 +109,9 @@ theorem execute (a : Writer σ) (es : List (Row p w)) (tail : Word)
   obtain ⟨n,le,r,b⟩ := play a (Commit.bits v) es tail write (Dispatch.service lim run)
     (Dispatch.mounted (tree es) _ _)
   have root := Offers.root (σ := α) lim (proposal (width es+1)) (tree es)
-  unfold total at r
-  rw [root] at r
-  exact ⟨n,le,r,b⟩
+  have eq := congrArg (fun desk => Run (Handoff.run a (Commit.handle (Dispatch.route f)))
+    (Setup.input es tail) n (.solve (Trial.start 0 (total (width es+1)),pack tail.reverse desk))) root
+  exact ⟨n,le,Eq.mp eq r,b⟩
 
 end URMBitRun.Graph.Session
 
