@@ -8842,6 +8842,76 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.doubled_volume
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.doubled_rank
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.doubled_grid
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Steps.thenDo
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.paint
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.sweep
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Local.chain
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Local.square
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.reset_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.hit_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.value_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.rows_order
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.grid_order
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.erase_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.normal_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Fixed.join
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Fixed.prev
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Local.fixed
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Entry.keep
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.commit_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.skipped
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.no_pivot
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.found
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.File.copy
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.File.rest
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.next_hit
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.consume_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.flatten_empty
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.gather_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Names.copy
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.empty
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.program_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.put_image
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.simulate
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.startup_safe
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.initialize_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.File.fits
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Output.readback
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.price
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.run_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.basis
+#print axioms DyadicRank.StoredLift.flow_old
+#print axioms DyadicRank.StoredLift.flow_valid
+#print axioms DyadicRank.StoredLift.flow_leaf
+#print axioms DyadicRank.StoredLift.flow_pair
+#print axioms DyadicRank.StoredLift.skip_literals
+#print axioms DyadicRank.StoredLift.ports_spec
+#print axioms DyadicRank.StoredLift.ports_read
+#print axioms DyadicRank.StoredLift.ports_live
+#print axioms DyadicRank.StoredLift.substitute
+#print axioms DyadicRank.StoredLift.query_live
+#print axioms DyadicRank.StoredLift.query_length
+#print axioms DyadicRank.StoredLift.dot_pair
+#print axioms DyadicRank.StoredLift.dot_reply
+#print axioms DyadicRank.StoredLift.apply_append
+#print axioms DyadicRank.StoredLift.scatter_spec
+#print axioms DyadicRank.StoredLift.scatter_size
+#print axioms DyadicRank.StoredLift.unused
+#print axioms DyadicRank.StoredLift.member_iff
+#print axioms DyadicRank.StoredLift.tangent_at
+#print axioms DyadicRank.StoredLift.tangent_active
+#print axioms DyadicRank.StoredLift.distribute_dot
+#print axioms DyadicRank.StoredLift.pull_spec
+#print axioms DyadicRank.StoredLift.packet_spec
+#print axioms DyadicRank.StoredLift.fits
+#print axioms DyadicRank.StoredLift.one_word
+#print axioms DyadicRank.StoredLift.scale_spec
+#print axioms DyadicRank.StoredLift.combine_spec
+#print axioms DyadicRank.StoredLift.controller
+#print axioms DyadicRank.StoredLift.weights_at
+#print axioms DyadicRank.StoredLift.cancel
+#print axioms DyadicRank.StoredLift.graph
+#print axioms DyadicRank.StoredLift.signed_spec
 
 open Lean
 
@@ -8864,7 +8934,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2275 && checked > 0 do
+  unless modules == 2297 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
