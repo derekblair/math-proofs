@@ -16,7 +16,7 @@ open Finset Guide Select.Fatness
 variable {n k : ℕ} {G : Fin n → Fin n → Bool} {U P W : Area n} {g : GuideTree n}
 
 theorem Small.project (s : Small k g) (U : Area n) :
-    Small k (copy U ∅ g) := by
+    Small k (Select.Fatness.copy U ∅ g) := by
   intro B m
   obtain ⟨p,b,h,eq⟩ := GuideTree.position_of_bag m
   rw [copy_at] at h
@@ -32,7 +32,7 @@ theorem project_leaf (link : g.Linked) (all : g.names = univ) (edges : g.Covers 
     (small : Small k g) (root : P ⊆ g.bag) (U : Area n) :
     ∃ t : GuideTree n, t.Linked ∧ t.names = U ∧ t.Covers G ∧ Small k t ∧
       P ∩ U ⊆ t.bag := by
-  have names : (copy U ∅ g).names = U := by
+  have names : (Select.Fatness.copy U ∅ g).names = U := by
     rw [copy_names,all,union_empty,univ_inter]
   refine ⟨_,copy_linked U ∅ link,names,?_,small.project U,?_⟩
   · intro x hx y hy e

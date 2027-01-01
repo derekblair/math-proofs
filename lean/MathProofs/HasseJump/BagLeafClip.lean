@@ -24,14 +24,14 @@ theorem Valid.closedAt (h : Valid G U g) : ClosedAt G U g.bag g.names := by
   exact GuideTree.subset_names_of_bag m hy
 
 theorem clip_row (root : g.bag ⊆ D) (sub : D ⊆ g.names) :
-    row (copy D ∅ g) = (g.bag,D) := by
+    row (Select.Fatness.copy D ∅ g) = (g.bag,D) := by
   rw [row,copy_bag,copy_names,inter_empty,union_empty,union_empty,
     inter_eq_left.mpr root,inter_eq_right.mpr sub]
 
 theorem Valid.clip (h : Valid G U g) (root : g.bag ⊆ D) (sub : D ⊆ g.names)
-    (closed : ClosedAt G U g.bag D) : Valid G U (copy D ∅ g) := by
-  have bag : (copy D ∅ g).bag = g.bag := (Prod.mk.inj (clip_row root sub)).1
-  have names : (copy D ∅ g).names = D := (Prod.mk.inj (clip_row root sub)).2
+    (closed : ClosedAt G U g.bag D) : Valid G U (Select.Fatness.copy D ∅ g) := by
+  have bag : (Select.Fatness.copy D ∅ g).bag = g.bag := (Prod.mk.inj (clip_row root sub)).1
+  have names : (Select.Fatness.copy D ∅ g).names = D := (Prod.mk.inj (clip_row root sub)).2
   refine ⟨names.le.trans (sub.trans h.1),copy_linked _ _ h.2.1,?_⟩
   intro x hx y e
   rw [names,bag] at hx
@@ -52,21 +52,21 @@ theorem clip_choice (m : B ∈ choices U A k C i) (keep : B ∩ A ⊆ D) :
     (fun _ h => mem_inter.mpr ⟨mem_inter.mpr ⟨(mem_inter.mp h).1,keep h⟩,(mem_inter.mp h).2⟩)
 
 theorem Fixed.clip (h : Fixed U A k s g) (keep : g.names ∩ A ⊆ D) :
-    Fixed U A k s (copy D ∅ g) := by
+    Fixed U A k s (Select.Fatness.copy D ∅ g) := by
   induction h with
   | tip m =>
-    rw [copy,inter_empty,union_empty]
+    rw [Select.Fatness.copy,inter_empty,union_empty]
     exact .tip (clip_choice m keep)
   | fork m _ _ il ir =>
     rw [GuideTree.names,union_inter_distrib_right,union_inter_distrib_right] at keep
-    rw [copy,inter_empty,union_empty]
+    rw [Select.Fatness.copy,inter_empty,union_empty]
     exact .fork (clip_choice m (subset_union_left.trans keep))
       (il (subset_union_left.trans (subset_union_right.trans keep)))
       (ir (subset_union_right.trans (subset_union_right.trans keep)))
   | @hide _ t u _ sm mask ih =>
     rw [GuideTree.names,union_inter_distrib_right,union_inter_distrib_right] at keep
-    have eq : (copy D ∅ t).bag = t.bag ∩ D := by rw [copy_bag,inter_empty,union_empty]
-    rw [copy,inter_empty,union_empty,← eq]
+    have eq : (Select.Fatness.copy D ∅ t).bag = t.bag ∩ D := by rw [copy_bag,inter_empty,union_empty]
+    rw [Select.Fatness.copy,inter_empty,union_empty,← eq]
     refine .hide (ih (subset_union_left.trans (subset_union_right.trans keep))) (sm.project D) ?_
     rw [copy_names,union_empty,eq]
     intro x hx

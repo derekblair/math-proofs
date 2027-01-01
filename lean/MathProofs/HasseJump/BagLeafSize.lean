@@ -36,7 +36,7 @@ theorem fork_charge (h : (GuideTree.fork B l r).Linked) :
     exact (mem_sdiff.mp i).2 (together (mem_inter.mpr ⟨(mem_sdiff.mp i).1,(mem_sdiff.mp j).1⟩))
   apply (Nat.add_le_add (card_le_card left) (card_le_card right)).trans
   rw [← card_union_of_disjoint apart,← union_sdiff_distrib]
-  exact card_le_card (sdiff_subset_sdiff (subset_union_right (s₁ := B)) subset_rfl)
+  exact card_le_card (sdiff_subset_sdiff (show l.names ∪ r.names ⊆ B ∪ (l.names ∪ r.names) from subset_union_right) subset_rfl)
 
 theorem fresh_charge (good : Branch G U k v l) (new : v ∉ seeds U k) : 0 < charge v := by
   obtain ⟨sm,val,rfl⟩ := good
@@ -60,7 +60,8 @@ theorem branch_cost (sym : ∀ x y, G x y = G y x)
     change forks ((T.keep (branchStep G U k T)).read v) ≤ _
     simp only [Book.keep,t.1]
     split
-    · exact (ih ‹_›).trans (Nat.mul_le_mul_right _ (Nat.le_succ _))
+    · rename_i old
+      exact (ih old).trans (Nat.mul_le_mul_right _ (Nat.le_succ _))
     rename_i miss
     have add := (mem_union.mp m).resolve_left miss
     have new := (branch_step sym t).2 v add

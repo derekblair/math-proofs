@@ -24,7 +24,7 @@ def ask (H : Rows n) : Query n := fun B F => decide ((B,F) ∈ H)
 
 theorem ask_correct : Correct G U k (ask (hidden G U k)) := by
   intro B F
-  exact decide_eq_true_eq
+  simp only [ask,decide_eq_true_eq]
 
 variable {q : Query n}
 
@@ -56,23 +56,14 @@ theorem side_complete (sym : ∀ x y, G x y = G y x) (h : Correct G U k q)
     (kept : key G U s v.1 ∈ L) (ok : allows G U P v = true) :
     ∃ w ∈ side G U A q P L, w.2 ⊆ v.2 ∧ allows G U P w = true := by
   rcases v with ⟨B,F⟩
-  let D := forced G U B s.boundary
-  have t : restores A (hidden G U k) B D F = true := (target_reduce sym m).2
-  rw [restores,decide_eq_true_eq] at t
-  obtain ⟨nxt,pass⟩ := clip_child sym m ok (show B ⊆ D from subset_union_left) t.1 t.2.1
-  have incl : toward G U P D ⊆ F := by
-    have closed : ClosedAt G U P F := by
-      rw [allows,decide_eq_true_eq] at ok
-      intro x hx y e
-      obtain ⟨_,hy,edge⟩ := induced_iff.mp e
-      exact ok.2 x hx y hy edge
-    exact union_subset t.1 (closed.spread_subset t.1)
-  exact ⟨(B,toward G U P D),mem_image.mpr ⟨(B,D),mem_filter.mpr
-    ⟨kept,(extendible_iff h).mpr (target_reduce sym nxt).2,pass⟩,rfl⟩,incl,pass⟩
+  obtain ⟨D,msg,restore,pass,sub⟩ := (child_messages sym).mp ⟨F,m,ok,subset_rfl⟩
+  rw [((mem_messages sym).mp msg).2] at restore pass sub
+  exact ⟨_,mem_image.mpr ⟨_,mem_filter.mpr
+    ⟨kept,(extendible_iff h).mpr restore,pass⟩,rfl⟩,sub,pass⟩
 
 /-- Enumerate just private lists of length at most k+1. -/
 def offers (U A : Area n) (k : ℕ) (C : Area n) (i : ℕ) :=
-  (((Select.localSets (U \ A) (k+1)).image fun W => W ∪ C)).filter fun B =>
+  ((Select.localSets (U \ A) (k+1)).image fun W => W ∪ C).filter fun B =>
     B ⊆ U ∧ B ∩ A = C ∧ (B \ A).card ≤ i ∧ B.card ≤ k+1
 
 theorem offers_eq : offers U A k C i = choices U A k C i := by
