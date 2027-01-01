@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **224,275,483,327,745,939** distinct positions on empty input.
-The **72,876** [remaining gaps](#individual-coverage-in-tranche-115)
-include 45 later sample interiors, 9,896 product interiors and 17 gaps
+Native checks cover **228,993,179,609,634,209** distinct positions on empty input.
+The **72,873** [remaining gaps](#individual-coverage-in-tranche-115)
+include 42 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
 The [joint audit](../../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks)
 covers 825 modules and 4,577 named reports. It combines 337 fresh
@@ -233,10 +233,13 @@ These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 [three-label budget](#literal-replay-budgets).
 
 For one edge on three through six labels, Lean verifies the
-[doubling thresholds](HasseEdgeReplay.lean) and all but the last
-22 decimal digits of the eight halt times. Choose one machine
-independently at each size. The [129-bit test](../../../VERIFY-187.md#selecting-129-clock-bits)
-is equivalent to all eight predictions. The matches remain open.
+[doubling thresholds](HasseEdgeReplay.lean) and
+[the 256 visit batches](../../../VERIFY-187.md#all-256-visit-batches).
+The actual halt times have exactly the predicted differences.
+Matching the [low 48 bits](../../../VERIFY-187.md#counting-by-determinant-order)
+of any one clock is equivalent to all eight predictions. The match
+remains open.
+
 [Group 15](../../../VERIFY-187.md#certificate-group-15) adds
 237,597,514,929 positive set bits across batches 60 to 63.
 Together with the [previous seven groups](../../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
@@ -273,9 +276,10 @@ that set. The 12 GiB limit on nibbles prevented a fresh Lean build at `-M24576`.
 On bakkie the [scoped builds](../../../VERIFY-187.md#tranche-113-on-bakkie)
 used `-M49152` in a 48 GiB user scope. The [tranche 114 audit](../../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
 covers 510 modules under the same limit. The two scopes together
-cover 520 distinct modules. The [latest audit](../../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks)
+cover 520 distinct modules. The [joint audit](../../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks)
 includes all 824 modules of the first deferred stage and group 15.
-With the seven earlier groups the total is **832 distinct modules**.
+With the seven earlier groups and the [visit and order audits](../../../VERIFY-187.md#all-256-visit-batches)
+the total is **839 distinct modules**.
 
 To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks),
 start a new serial queue with `--counts-first --milestones`. The
@@ -1596,7 +1600,8 @@ Batch 251 is empty. All 160 new slice equalities passed. Applying
 [Groups 31, 47, 55, 59 and 61](../../../VERIFY-187.md#five-new-certificate-groups)
 add 800 slice checks. [Group 15](HasseEdgeProof15.lean) adds 816
 across batches 60 through 63. This leaves 56 groups and 224 batches
-of each grid calculation. The next group by source size is
+of the tail calculation. Lean has checked every visit batch.
+The next group by source size is
 [30](HasseEdgeProof30.lean), with 51 jobs in batches 120 to 123.
 
 ### Literal replay budgets
@@ -1630,11 +1635,11 @@ verifies all four thresholds. Counting exactly 26,025 visits per
 point bounds the inspection term on both sides. The
 [reading audit](../../../VERIFY-187.md#audit-of-the-reading-test)
 verifies the fourth column without either grid calculation.
-The last column still needs Lean checks.
+The last column uses the [visit proof](HasseEdgeVisitChecks.lean) alone.
 
-| Labels | Count | First successful exponent $k$ | Verified leading digits | Proposed with both grid checks |
+| Labels | Count | First successful exponent $k$ | Before both calculations | With the visit proof |
 | ---: | ---: | ---: | ---: | ---: |
-| 3 | 3 | 2,472 | 723 of 745 | 730 of 745 |
+| 3 | 3 | 2,472 | 723 of 745 | 729 of 745 |
 | 4 | 12 | 3,468 | 1,022 of 1,044 | 1,029 of 1,044 |
 | 5 | 60 | 3,470 | 1,023 of 1,045 | 1,030 of 1,045 |
 | 6 | 360 | 3,472 | 1,024 of 1,046 | 1,030 of 1,046 |
@@ -4115,19 +4120,18 @@ positions with **72,885 gaps**. Continuous physical replay remains open.
 
 ### Individual coverage in tranche 115
 
-[Nine probes](../../../VERIFY-187.md#reproducing-restarts-94-through-102)
-finished the scheduled interiors in samples 31, 32 and 33. Each
-probe passed the live tapes down 56 successive slices. The 504 new
-returns added **14,153,088,845,663,625** distinct positions. The
-[reverse audit](../../../VERIFY-187.md#reverse-audit-through-restart-102)
-matched both stops of all 97 published restarts. Together with earlier
-observations, the coverage is **224,275,483,327,745,939 positions**
-with **72,876 gaps**. Entry states are calculated and control is shared.
-Continuous physical replay remains open.
+[Twelve probes](../../../VERIFY-187.md#reverse-audit-through-restart-105)
+finished the scheduled interiors in samples 31 through 34.
+Each passed live tapes down 56 successive slices. The 672 new
+returns added **18,870,785,127,551,895** distinct positions.
+Both stops of all 100 published restarts matched. Together with
+earlier observations, the coverage is **228,993,179,609,634,209
+positions** with **72,873 gaps**. Entry states are calculated and
+control is shared. Continuous physical replay remains open.
 
-Use [restart 102](../../../VERIFY-187.md#coverage-and-next-job-after-restart-102)
-for **job 102, probe 137**, the subtraction in sample 34. Probe 136 is
-already counted. Advance `direct102` with `--first 102 --end 103`
+Use [restart 105](../../../VERIFY-187.md#coverage-and-next-job-after-restart-105)
+for **job 105, probe 141**, the second rewind in sample 35. Probe 140
+is already counted. Advance `direct105` with `--first 105 --end 106`
 and only the new division log.
 
 ## Near-optimal jump score histograms

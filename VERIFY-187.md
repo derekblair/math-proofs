@@ -11,12 +11,12 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Samples 31 through 33](#reproducing-restarts-94-through-102) gained
-**14,153,088,845,663,625** distinct positions across nine probes.
-[Coverage](#coverage-and-next-job-after-restart-102) with calculated
-entries and shared control reaches **224,275,483,327,745,939** positions
-with **72,876 gaps**. The [reverse audit](#reverse-audit-through-restart-102)
-matched both stops of all 97 published restarts.
+[Samples 31 through 34](#reverse-audit-through-restart-105) added
+**18,870,785,127,551,895** distinct positions across twelve probes.
+[Coverage](#coverage-and-next-job-after-restart-105) with calculated
+entries and shared control reaches **228,993,179,609,634,209** positions
+with **72,873 gaps**. The reverse audit matched both stops of all
+100 published restarts.
 
 [Tranche 113](#first-audit-on-bakkie-in-tranche-113) verified the four
 doubling thresholds on bakkie. The [combined audit](#batches-248-through-255) covers
@@ -1131,17 +1131,17 @@ A driver hash alone does not verify a plan.
 | Order | Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `--defer-batches` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `114ba138524050630688b8678568158cc03eb299f8853af4e0182abf6e251700` |
-| `--defer-batches` | BeforeTailsAudit | 831 | 4,627 | 4,263 | 29 | `453e61408349445a2862f7d166f3791be8f173d523c2e4bf57175040726f5ca4` |
-| `--defer-batches` | IndependentAudit | 836 | 4,650 | 4,286 | 42 | `250213be3a035249a0f193fbb5e282a9029d6df0322b55e8c118f070c7294544` |
-| `--defer-batches` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `5852a67ba2ba41b05efe738bf903430b8115478bf5a8a6491fe0603d86ab5554` |
+| `--defer-batches` | BeforeTailsAudit | 831 | 4,627 | 4,263 | 29 | `e2124e0765fd45a92724edd730ba7ed895edae402c4409c3cae04f274cd5ae48` |
+| `--defer-batches` | IndependentAudit | 836 | 4,650 | 4,286 | 42 | `ee77908d67fbc05f17a702fc16b801c2edede62a930f5c723dfcfd03ff0b7f01` |
+| `--defer-batches` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `43bf0293bb21266b5412f68d8820cb9961b3138c42c8d1ebf7f67f89b5658a4c` |
 | `--grid-last` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `114ba138524050630688b8678568158cc03eb299f8853af4e0182abf6e251700` |
 | `--grid-last` | CountAuditpositive | 889 | 4,641 | 4,277 | 73 | `0659707978139a5d51828cc34591103b9cce8eedb13720785539725ba4e08e21` |
-| `--grid-last` | BeforeTailsAudit | 896 | 4,692 | 4,328 | 29 | `e63475ab39c7b62fb28f01a3bccf398729a88eb6c2d23793ae8670cf001db9cd` |
-| `--grid-last` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `868fbb336e168455aaa982c5836a125ddbd25c3a90b524cc8f378959fc990810` |
+| `--grid-last` | BeforeTailsAudit | 896 | 4,692 | 4,328 | 29 | `29ac56d6ca796a1ad876e778711ea422f3ed5b77458a1b2b344730d7b003c005` |
+| `--grid-last` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `1dd309340740efb07f02f0f316b2eb56893ae7c83631fe76645ca4e5ada3f885` |
 | `--counts-first` | PrerequisiteAudit | 363 | 3,130 | 2,782 | 0 | `effe484c35c922f65ac40039fd2c8c2cb7d086023ed2c8aa508be7895e4c66ba` |
 | `--counts-first` | CountAuditpositive | 428 | 3,195 | 2,847 | 65 | `1e690811e63a82368134febf6251073923a57fa9c6e130b51efdbbdb4f08940b` |
-| `--counts-first` | ExactAudit | 497 | 3,450 | 3,089 | 9 | `b191c5edc479044977a2251d0dcb39217092b530c48c21cd933a854f4869c4ae` |
-| `--counts-first` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `f54b25a8bd80dec81d9d0abe48f63d4feb0a840040067135747aecd3ad9f8eca` |
+| `--counts-first` | ExactAudit | 497 | 3,450 | 3,089 | 9 | `8950ecfcdc3ab7d20ef774667608ac84ce589c0ffa210d4e9b7154f6f27bd84c` |
+| `--counts-first` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `7cee7259afb1d577bcf08f8f38a1aa2d939001aee715b1488d216e4317083ea7` |
 
 ### Probe 125 and restart 94
 
@@ -1370,7 +1370,7 @@ Calculated entries and shared control leave continuous replay open.
 | Final division | 12 | 5 | 0 | 17 |
 | Outside these stages | | | | 17,544 |
 
-**Resume at job 102, probe 137**, the subtraction in sample 34,
+At restart 102 the next job was **102, probe 137**, the subtraction in sample 34,
 with 990,145,178,721,717 positions. Probe 136 is already counted.
 Use `direct102` and only the next division log with
 `--first 102 --end 103`. To verify the saved files on bakkie,
@@ -1481,6 +1481,79 @@ added **2,154,985,675,870,463** distinct positions. Each source supplied
 | Probe-only, first halt, 200,998,255,588,167,742 positions, 72,877 gaps | `8140c45eadb6812c9a27458dd3de26c0f098838d723c65fae3ebc1d13d3f9acc` |
 | With product, two terms, 223,867,758,266,322,257 positions, 6,678 gaps | `d3472963882b03bbadbf14ae2810e843bc80f8a9a65117e2e3ceba4d2ce2b91a` |
 | With product, first halt, 228,993,179,609,634,209 positions, 72,873 gaps | `77b10f863f55a6fbb9e0ed960eea30182d94987137ce4fedfa583749d7573880` |
+
+### Coverage and next job after restart 105
+
+[Subtraction](#probe-137-and-restart-103), [first rewind](#probe-138-and-restart-104)
+and [comparison](#probe-139-and-restart-105) finished sample 34.
+These 168 live returns added **4,717,696,281,888,270** distinct positions.
+Across samples 31 through 34 there were **672 live returns** and
+**18,870,785,127,551,895** new positions. With calculated entry states
+and shared control the total is **228,993,179,609,634,209** positions.
+The **72,873 gaps** still contain 54,806,021,878,359,603,037,706,301,976,203,676
+positions through first halt. The first gap is unchanged at
+$[36401296292042943,57368425240720416)$. This is partial physical replay.
+
+| Stage | Padding | Between windows | Interiors | Total gaps |
+| --- | ---: | ---: | ---: | ---: |
+| Sample divisions | 588 | 245 | 42 | 875 |
+| Products | 29,694 | 14,847 | 9,896 | 54,437 |
+| Final division | 12 | 5 | 0 | 17 |
+| Outside these stages | | | | 17,544 |
+
+**Resume with `direct105`, job 105, probe 141**, the second rewind
+in sample 35. This covers 990,145,178,721,775 positions. Probe 140
+is already counted. Use only the next log with `--first 105 --end 106`.
+To verify the saved restart on bakkie, start in the report directory.
+
+```bash
+set -euo pipefail
+work=/home/derekblair/projects/math/scratch/math-formalize115-187.Z5eAqe8F/resume
+(cd "$work" && sha256sum -c restart105-sha256.txt)
+source "$work/inputs"
+python3 -B check_probe_history.py "$work/direct105" --checkpoint 105 --combined \
+  --initial "${first[@]}" --native "${later[@]}" "${points[@]}"
+```
+
+### Reverse audit through restart 105
+
+To reproduce the three probes in a new private directory, follow the
+[earlier recipe](#reproducing-restarts-94-through-102). Change the
+starting checkpoint from 93 to 102 throughout, the ending checkpoint
+from 102 to 105, and the probe list to `137 138 139`. Keep `--jobs 1`.
+We used the patched serial binary for 137 and compiled the same
+source with `-fopenmp` for 138 and 139. The latter used 12 threads
+within one request. The input streams reconstructed through 102
+matched those saved through 93 with the nine live logs appended.
+The first attempt to use the serial binary for 138 stopped at a
+reserved output path before any readings.
+
+Each set of 56 live returns matched the corresponding probe rows.
+All 9,800 grouped rows matched both the preceding trace and a replay
+using the new log. Their SHA-256 was
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+The 7,448 sample returns comprise 6,776 through restart 93 and 672
+new ones. The other inputs were the same reconstructed move, copy
+and product rows, final slices and historical log assumptions as
+[in the preceding audit](#reverse-audit-through-restart-102).
+
+The reverse check matched both stops of **100 published restarts**
+and both original orders, including 40 named native receipts and 80
+combined stops from restart 66 through 105. The two post-copy stops
+and four product stops also matched. Each advance passed 31 restart
+tests and agreed with independent reconstruction from the ordered
+complement. Applying all three logs to `direct102` gave the same
+71,721,333 bytes as applying them singly. The six regenerated streams
+matched the concatenated inputs. The 11 checksums in the new
+manifest passed. To reconstruct without adding physical observations,
+use these commands in an empty private directory `$work`.
+
+```bash
+python3 -B check_probe_inputs.py "$work/recovered" --checkpoint 105
+python3 -B check_gap_order.py --end 49 --save "$work/order49"
+python3 -B check_probe_checkpoint.py "$work/order49" --first 105 --end 105 \
+  --save-base "$work/direct105"
+```
 
 ## Tranche 114 on bakkie
 

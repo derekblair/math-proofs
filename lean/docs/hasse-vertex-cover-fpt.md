@@ -69,11 +69,13 @@ for sample 29. [Probes 121 through 123](../../VERIFY-187.md#reproducing-restarts
 finished the scheduled interiors of sample 30.
 [Probes 125–127, 129–131 and 133–135](../../VERIFY-187.md#reproducing-restarts-94-through-102)
 finished the scheduled interiors of samples 31, 32 and 33.
-[Coverage at restart 102](../../VERIFY-187.md#coverage-and-next-job-after-restart-102)
-reaches 224,275,483,327,745,939 positions with 72,876 gaps.
-The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-102)
-used 504 new native sample returns and 6,776 reconstructed ones.
-Both stops at all 97 published restarts and both original orders
+[Probes 137 through 139](../../VERIFY-187.md#probe-139-and-restart-105)
+did the same for sample 34.
+[Coverage at restart 105](../../VERIFY-187.md#coverage-and-next-job-after-restart-105)
+reaches 228,993,179,609,634,209 positions with 72,873 gaps.
+The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-105)
+used 672 new native sample returns and 6,776 reconstructed ones.
+Both stops at all 100 published restarts and both original orders
 matched. Reconstructing earlier inputs adds no physical observations.
 
 ## One edge
@@ -108,14 +110,19 @@ matched. Reconstructing earlier inputs adds no physical observations.
   uses 129 bits in all. `Stack.edge_split_windows` recovers the
   inspection tests and `Segment.edge_split_clock_test` transfers
   them to the actual halt times. The matches remain open.
-* The proposed [`edge_residues_49`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
-  uses the visit bounds. [`edge_residues_46`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailBounds.lean)
-  also uses the tail widths. Agreement with one predicted clock
-  modulo the indicated power of two would give the common remainder
-  equality for `edge_absolute_predictions`. The [numerical check](../../VERIFY-187.md#one-clock-residue-for-all-eight-predictions)
-  uses the proposed counts. Both new proofs are **UNVERIFIED**.
+* [All 256 visit batches](../../VERIFY-187.md#all-256-visit-batches)
+  passed. `edge_prediction_3` through `edge_prediction_6` give exact
+  halt budgets in terms of the same unknown sum. `edge_leading`
+  drops just the last 16, 15, 15 and 16 decimal digits respectively.
+  [`edge_residues_49`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
+  uses the visit bounds. [`edge_residues_48`](../../VERIFY-187.md#counting-by-determinant-order)
+  also uses the determinant orders. For any one of the eight clocks,
+  agreement modulo $2^{48}$ is equivalent to the common remainder
+  equality needed by `edge_absolute_predictions`. This is a proved
+  equivalence. The observation remains open.
+
 * [`edge_first_window`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
-  would reduce the four inspection tests to the first one after
+  reduces the four inspection tests to the first one after
   the visit check. `edge_windows_iff` identifies their conjunction
   with the common remainder equality. The [proposed exact proof](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeExact.lean)
   uses that equivalence to supply `edge_grid_residues` from
@@ -274,7 +281,8 @@ they covered 520 distinct modules.
 The [first deferred stage](../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks)
 passed on all 824 modules with eight typed examples. Adding
 [group 15](../../VERIFY-187.md#certificate-group-15) gives a joint
-audit of 825 modules and 4,577 named reports. The seven earlier groups
-bring coverage to 832 distinct modules. The 70 remaining modules are
-56 group proofs, twelve modules for the two grid calculations, the
-positive total and the exact clocks.
+audit of 825 modules and 4,577 named reports. Adding the earlier
+groups and the [visit and order audits](../../VERIFY-187.md#all-256-visit-batches)
+brings coverage to 839 distinct modules. The 63 remaining modules
+are 56 group proofs, five modules for the tail and residue calculations,
+the positive total and the exact clocks.
