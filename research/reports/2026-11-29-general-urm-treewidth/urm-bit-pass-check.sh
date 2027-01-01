@@ -198,6 +198,10 @@ modules=(
     URMPostorderGraphFineWorker
     URMPostorderGraphFinePacket
     URMPostorderGraphOfferBudget
+    URMPostorderGraphForestFields
+    URMPostorderGraphForestKey
+    URMPostorderGraphForestTrial
+    URMPostorderGraphForestPins
     URMPostorderGraphPendingGrowth
     URMPostorderGraphPendingSpace
 )
@@ -347,6 +351,10 @@ roots=(
     URMPostorderGraphFineWorker
     URMPostorderGraphFinePacket
     URMPostorderGraphOfferBudget
+    URMPostorderGraphForestFields
+    URMPostorderGraphForestKey
+    URMPostorderGraphForestTrial
+    URMPostorderGraphForestPins
     URMPostorderGraphPendingGrowth
     URMPostorderGraphPendingSpace
 )
@@ -532,6 +540,10 @@ import URMPostorderGraphFineInsert
 import URMPostorderGraphFineWorker
 import URMPostorderGraphFinePacket
 import URMPostorderGraphOfferBudget
+import URMPostorderGraphForestFields
+import URMPostorderGraphForestKey
+import URMPostorderGraphForestTrial
+import URMPostorderGraphForestPins
 import URMPostorderGraphPendingGrowth
 import URMPostorderGraphPendingSpace
 import URMPostorderGraphEdits
@@ -554,7 +566,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 211 do throwError "unexpected module count"
+  unless nmods == 215 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -3456,6 +3468,60 @@ def main : IO Unit := do
   IO.println "PASS 3 complete empty-graph grids of 128 events with suffixes"
 LEAN
 check_lean "$out/GridTest.log" -DwarningAsError=true --run "$out/GridTest.lean"
+cat > "$out/ForestTest.lean" <<'LEAN'
+import URMPostorderGraphForestPins
+open URMBitRun URMBitRun.Graph URMBitRun.Graph.ForestKey
+open URMBitRun.Graph.ForestTrial URMBitRun.Graph.ForestPins
+
+def sample (b n m seed : Nat) (hb : 0 < b) (hn : n ≤ 3*b) (hm : m ≤ 3*b) : Key b :=
+  let left := fun i => (Sum.inl ⟨i%b,Nat.mod_lt _ hb⟩ : Vertex b n)
+  let right := fun i => if h : 0 < n then Sum.inr ⟨i%n,Nat.mod_lt _ h⟩ else left i
+  let digit := fun i => (⟨(i+seed)%(b+m+1),Nat.mod_lt _ (Nat.succ_pos _)⟩ : Fin (b+m+1))
+  ⟨⟨n,by omega⟩,⟨m,by omega⟩,fun i => i.val%2 == seed,fun i => i.val%3 == seed,
+    fun i => if seed == 0 then (left i.val,right i.val) else (right i.val,left i.val),
+    fun i => i.val%3 == seed,fun (x : Token b m) => match x with
+      | .inl i => digit i.val
+      | .inr i => digit (b+i.val)⟩
+
+def toy : Rules 0 8 where
+  start := ⟨[(empty 1,BitVec.ofInt 8 (-7)),(empty 1,BitVec.ofInt 8 (-2))],by decide⟩
+  unary _ x := ⟨[(x,1)],by change 1 ≤ count 1; decide⟩
+  join x _ := ⟨[(x,0)],by change 1 ≤ count 1; decide⟩
+
+def main : IO Unit := do
+  let mut seen := 0
+  for b in [0,1,2,4,8,9,10,16,33] do
+    unless put (empty b) == 0 do throw (IO.userError "root")
+    if hb : 0 < b then
+      for n in [0,1,3*b] do
+        for m in [0,1,3*b] do
+          if h : n ≤ 3*b ∧ m ≤ 3*b then
+            for seed in [:3] do
+              let k := sample b n m seed hb h.1 h.2
+              let some y := get b (put k) | throw (IO.userError "decoder")
+              unless y.1.val == n && y.2.1.val == m && put k == put y do
+                throw (IO.userError "fields")
+              seen := seen+1
+  let mut total := 0
+  for n in [:6] do
+    let xs := orders n
+    unless xs.length == (n+1)^n do throw (IO.userError "count")
+    for f in xs, i in [:xs.length] do
+      unless rank n n f == i do throw (IO.userError "ordinal")
+      for j in List.finRange n do
+        unless (f j).val == i/(n+1)^j.val%(n+1) do throw (IO.userError "digit")
+      total := total+1
+  let row := fun z => Typed.row (codec 1 8) (empty 1,BitVec.ofInt 8 z)
+  let pair := branch toy .join (row (-2)) (row (-7))
+  unless pair 0 == some (0,Bitmap.pad 8 (BitVec.ofInt 8 (-9))) && (pair 1).isNone do
+    throw (IO.userError "join")
+  let d : Script.Code 0 0 0 := .join .leaf .leaf
+  unless output toy d == Readout.reply 8 (some (Bitmap.pad 8 (BitVec.ofInt 8 (-4)))) do
+    throw (IO.userError "maximum")
+  IO.println s!"PASS {seen} forest rows, 9 roots, {total} pin functions, signed join and maximum"
+LEAN
+check_lean "$out/ForestTest.log" -DwarningAsError=true --run "$out/ForestTest.lean"
+
 cat > "$out/FineTest.lean" <<'LEAN'
 import URMPostorderGraphFinePacket
 import URMPostorderGraphRipple
