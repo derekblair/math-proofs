@@ -43,7 +43,8 @@ theorem edge_tail_split : edgeTail = 2961841881949 + edgeRemainder := by
   funext x
   have part := Affine.split_cost x
   unfold Affine.length at part
-  rw [part]
+  -- The unselected branch on the right contains the same sum.
+  refine part.trans ?_
   by_cases h : Affine.selected x = true
   · simp only [Affine.remaining, ite_eq_left h, Finset.sum_const_zero]
   · simp only [Affine.remaining, ite_eq_right h]
