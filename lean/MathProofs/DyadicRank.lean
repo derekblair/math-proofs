@@ -2048,6 +2048,12 @@ import MathProofs.DyadicRank.StoredBitWalk
 import MathProofs.DyadicRank.StoredBitTraffic
 import MathProofs.DyadicRank.StoredBitDelivery
 import MathProofs.DyadicRank.StoredBitGrouped
+import MathProofs.DyadicRank.StoredBitMixWeights
+import MathProofs.DyadicRank.StoredBitMixCancel
+import MathProofs.DyadicRank.StoredBitMixEmit
+import MathProofs.DyadicRank.StoredBitMixDelivery
+import MathProofs.DyadicRank.StoredBitPattern
+import MathProofs.DyadicRank.StoredBitTerms
 import MathProofs.DyadicRank.StoredBitSlab
 import MathProofs.DyadicRank.StoredBitStream
 import MathProofs.DyadicRank.StoredBitStreamValid
@@ -2056,10 +2062,6 @@ import MathProofs.DyadicRank.StoredBitIssue
 import MathProofs.DyadicRank.StoredBitPull
 import MathProofs.DyadicRank.StoredBitFill
 import MathProofs.DyadicRank.StoredBitBack
-import MathProofs.DyadicRank.StoredBitMixWeights
-import MathProofs.DyadicRank.StoredBitMixCancel
-import MathProofs.DyadicRank.StoredBitMixEmit
-import MathProofs.DyadicRank.StoredBitMixDelivery
 import MathProofs.DyadicRank.StoredBitFold
 import MathProofs.DyadicRank.StoredBitPinArray
 import MathProofs.DyadicRank.StoredBitPinDigit
@@ -2069,6 +2071,7 @@ import MathProofs.DyadicRank.StoredBitServe
 import MathProofs.DyadicRank.StoredBitStreamPrice
 import MathProofs.DyadicRank.StoredBitPinPrice
 import MathProofs.DyadicRank.StoredBitCombined
+import MathProofs.DyadicRank.StoredBitGraph
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
