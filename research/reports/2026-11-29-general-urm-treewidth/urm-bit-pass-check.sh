@@ -94,6 +94,7 @@ modules=(
     URMPostorderGraphGrow
     URMPostorderGraphGuess
     URMPostorderGraphRepeat
+    URMPostorderGraphPlanner
     URMPostorderGraphRun
     URMPostorderGraphVacant
     URMPostorderGraphReslot
@@ -149,6 +150,7 @@ roots=(
     URMPostorderGraphGrow
     URMPostorderGraphGuess
     URMPostorderGraphRepeat
+    URMPostorderGraphPlanner
 )
 
 check_lean() {
@@ -255,6 +257,7 @@ import URMPostorderGraphDescent
 import URMPostorderGraphGrow
 import URMPostorderGraphGuess
 import URMPostorderGraphRepeat
+import URMPostorderGraphPlanner
 open Lean
 run_cmd do
   let env ← getEnv
@@ -273,7 +276,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 111 do throwError "unexpected module count"
+  unless nmods == 112 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -1919,6 +1922,82 @@ def main : IO Unit := do
   IO.println s!"PASS 4 expansions, leaf, exhaustion and two forks, {l+r+s+t} steps including {i+j} writer steps"
 LEAN
 check_lean "$out/Writers.log" -DwarningAsError=true --run "$out/Writers.lean"
+cat > "$out/PlannerTest.lean" <<'LEAN'
+import URMPostorderGraphPlanner
+open URMBitRun.Graph URMSeparator
+
+def check (b : Bool) (msg : String) : IO Unit := unless b do throw (IO.userError msg)
+
+-- Construct the expected sentinels, marks and bit pairs from the logical bags.
+def frame (p : Nat) (fork : Bool) (names : List Nat) (out : Frame.Stack) : Frame.Stack :=
+  let bits := (names.map (BitVec.ofNat p)).flatMap Dict.entry
+  List.replicate names.length .mark ++ (bits.reverse.map Frame.Symbol.bit) ++ .stop fork::out
+
+def encode (p : Nat) : Bags → Frame.Stack → Frame.Stack
+  | .empty,s => s
+  | .bag a _ .empty .empty,s => frame p false a s
+  | .bag a _ l r,s => encode p r (encode p l (frame p true a s))
+
+def packetCase {p w : Nat} (es : List (Row p w)) (tail : List Bool)
+    (nested retry resumeBad : Bool) : IO Unit := do
+  let U := Labels.labels es
+  let u := Build.labels names es
+  let ans := Build.search (Build.graph names es) u
+  let j := ans.2.1
+  let bits := packet es
+  let bound := Planner.time bits.length p es.length u.length j
+  let mut s := Planner.start (bits ++ tail)
+  let mut n := 0
+  let mut starts := 0
+  let mut resumes := 0
+  let mut bad := false
+  let mut cleared := 0
+  let mut calls := 0
+  let mut deepest := 0
+  let mut depth := 0
+  for _ in [:min 30000000 bound+1] do
+    match s with
+    | .search _ (.copy c (_, [.stop false]) x) =>
+      starts := starts+1
+      check (x == Frame.item U && c == Descent.context es starts && depth == 0) "root copy"
+    | .search _ (.run _ (.call _ (.done ..))) => calls := calls+1
+    | .search _ (.run _ (.clear _ _ (some _) w)) =>
+      if (Agenda.erase w).isNone then
+        depth := depth+1
+        deepest := max deepest depth
+    | .search _ (.run _ (.back _ m)) =>
+      if !m.wait.isEmpty then
+        resumes := resumes+1
+        bad := bad || m.bad
+        check (depth > 0) "unmatched return"
+        depth := depth-1
+    | .search _ (.clear _ _ (_::_)) => cleared := cleared+1
+    | _ => pure ()
+    let some t := Planner.step s | break
+    n := n+1
+    s := t
+  let .search a (.done c x out) := s | throw (IO.userError "short or overlong planner trace")
+  check ((Planner.step s).isNone && n ≤ bound && j == starts && depth == 0 &&
+    a == First.parked es tail && c == Descent.context es j && x == Frame.item U &&
+    out == encode p ans.2.2 [] && calls == j+2*resumes) "bag order, data, stack or guess"
+  check ((!nested || deepest ≥ 2) && (!retry || j > 1) &&
+    (!resumeBad || (bad && cleared > 0))) "missing nested call or failure path"
+  IO.println s!"PASS planner d={u.length}, k={j}, {n} steps, {calls} calls, {resumes} reloads, depth {deepest}, {cleared} pops, sibling after failure {bad}"
+
+def fixture (d : Nat) (edges : List (Nat × Nat)) : List (Row 4 2) :=
+  -- Trailing loops fix dictionary order, independent of the test edges.
+  (edges ++ (List.range d).map fun x => (x,x)).map fun (x,y) =>
+    ((BitVec.ofNat 4 x,BitVec.ofNat 4 y),x == y,x != y,BitVec.ofNat 3 (x+2*y))
+
+def main : IO Unit := do
+  packetCase (p := 0) (w := 0) [] [] false false false
+  packetCase (p := 0) (w := 2) [((0,0),true,false,5)] [true,false] false false false
+  let tail := [false,true,false,true,true]
+  packetCase (fixture 5 [(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)]) tail false true false
+  packetCase (fixture 8 [(0,4),(0,5),(1,6),(6,7)]) tail true false false
+  packetCase (fixture 7 [(0,1),(0,4),(0,5),(1,4),(1,5),(4,5),(0,6)]) tail false true true
+LEAN
+check_lean "$out/PlannerTest.log" -DwarningAsError=true --run "$out/PlannerTest.lean"
 cat > "$out/Residual.lean" <<'LEAN'
 import URMPostorderGraphCut
 open URMBitRun.Graph URMSeparator.VertexCut
