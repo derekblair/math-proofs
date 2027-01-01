@@ -168,6 +168,7 @@ modules=(
     URMPostorderGraphDecision
     URMPostorderGraphRival
     URMPostorderGraphReference
+    URMPostorderGraphProfiles
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -285,6 +286,7 @@ roots=(
     URMPostorderGraphDecision
     URMPostorderGraphRival
     URMPostorderGraphReference
+    URMPostorderGraphProfiles
 )
 
 check_lean() {
@@ -438,6 +440,7 @@ import URMPostorderGraphResponse
 import URMPostorderGraphDecision
 import URMPostorderGraphRival
 import URMPostorderGraphReference
+import URMPostorderGraphProfiles
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
 open Lean
