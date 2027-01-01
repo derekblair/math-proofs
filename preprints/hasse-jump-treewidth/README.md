@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 104 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 105 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 104 · PARTIAL · Lean UNVERIFIED.** The [249-page paper](paper.pdf) adds [exact root sets, fixed arrows and a stronger guide condition](#tranche-104). The [checks](../../VERIFY-196.md#tranche-104-checks) include individual builds of 29 of 30 new modules, 79 finite replays and two byte-identical builds.
+**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [256-page paper](paper.pdf) adds [prices for individual masks, first discoveries and several exceptions](#tranche-105). See the [checks](../../VERIFY-196.md#tranche-105-checks).
+
+**Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [249-page paper](paper.pdf) adds [exact root sets, fixed arrows and a stronger guide condition](#tranche-104). The [checks](../../VERIFY-196.md#tranche-104-checks) include individual builds of 29 of 30 new modules, 79 finite replays and two byte-identical builds.
 
 **Historical checkpoint, tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [244-page paper](paper.pdf) gives [conditioned counts and ranks, guide composition and a criterion for large intersections](#tranche-103). The [checks](../../VERIFY-196.md#tranche-103-checks) cover 18 new modules, 75 finite replays and two byte-identical builds.
 
@@ -63,7 +65,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-102) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-105) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -99,8 +101,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 104) | `341f15eb792d65a604cc0c231ec150f36181c1df377bc5b06ee5a0e11d9f5a42` |
-| [paper.pdf](paper.pdf) (tranche 104) | `de7b846b293a3eb69aa130cffa5d705507a50b68579c75879a5f0fd787c7a7e1` |
+| [paper.tex](paper.tex) (tranche 105) | `4720b09f34b060cd926012cff9c53b0df9b4f9b3013be99349cd1f91c09d2fc7` |
+| [paper.pdf](paper.pdf) (tranche 105) | `adadfbe845ce266a325d96844d2139efc43ad93d6c96ca0bd932ec141878654f` |
 
 ## Citation
 
@@ -109,7 +111,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2027},
-  note = {Preprint, 1 January 2027, tranche 104, math-proofs PR \#196},
+  note = {Preprint, 1 January 2027, tranche 105, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -835,6 +837,20 @@ For the time bound above, [§16.2](paper.pdf#page=213) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 105
+
+**[Mask prices](paper.pdf#page=245).** In Lemma 16.23 the two open sides of a guide edge are separated after removing the mask. The smallest additional deletion, allowing deletion of endpoints, determines the alphabet. A strict majority of the private names receives the unused capacity. With maximum empty-mask price $\mu$, the exponent for a supplied guide is
+$$
+O\big((a+1)^2(\mu+\log(a+2))+\min\{m,K\log(m+2)\}\big).
+$$
+This allows $a=O(\sqrt{w+1})$ in the sharper regime when $\mu=O(\log(w+2))$ and bag size is polynomial in $w+2$.
+
+**[First discoveries](paper.pdf#page=246).** Lemma 16.24 separates the numbered closure from constructing its rule table. The input codes take $O((M+1)^4)$ space for a directory of $M$ states. The [reader](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_leaf_interior_replay.py) reconstructs a tree on demand and checks its exact position count before binarization.
+
+**[Several exceptions](paper.pdf#page=248).** Theorem 16.25 needs no supplied guide. Each large intersection may be an almost-clique or admit deletion of $r$ names to a clique with at least $\max(2,r+1)$ full components outside the intersection, all measured after improvement at the true width. The algorithm guesses representatives in one bag and separates them by a multiway table. Layered examples permit unbounded $r$. One fewer full component can make completion raise width.
+
+**Scope.** The [proof map](../../lean/docs/hasse-jump.md#tranche-105) distinguishes the supplied local directory from the full guide algorithm. The [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) cover nested reconstruction and the two new criteria. The unrestricted sharper simultaneous bound remains open. See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
 ## Tranche 104
 

@@ -22,7 +22,7 @@ theorem compress_spec (ne : w ≠ []) (cap : ∀ x ∈ w, x ∈ loads a r) :
     rw [List.map_map]
     exact List.map_congr_left (fun x m => (encode_spec (cap x m)).2) |>.trans (List.map_id _)
   have m : reduce (w.map (encode a r)) ∈ words (lastRank a r) := by
-    apply reduce_mem (by simpa using ne)
+    refine reduce_mem (w := w.map (encode a r)) (by simpa using ne) ?_
     intro x hx
     obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hx
     exact (encode_spec (cap i hi)).1
@@ -86,7 +86,7 @@ theorem Head.unary_spec {x : Head n} {i : ℕ} (small : C.card ≤ K)
       obtain ⟨ne,_,cap⟩ := mem_sparse.mp ok.2
       have h := Head.shorten_spec (s := l) (t := b) (a := a) small (by simp : i :: u ≠ [])
         (List.forall_mem_cons.mpr ⟨m,cap⟩)
-      simp only [Head.unary,if_true]
+      simp only [Head.unary,if_pos (rfl : C = C)]
       cases u with
       | nil => exact (ne rfl).elim
       | cons => exact h

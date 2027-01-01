@@ -36,7 +36,7 @@ theorem unary_ready {h : Head n} (fit : C.card ≤ K) (m : i ∈ loads (price C)
     by_cases eq : C = D
     · subst D
       have spec := Head.unary_spec (x := .fork C u l r) fit m ok
-      simpa only [Ready,Head.unary,if_true,Head.shorten,mask] using spec
+      simpa only [Ready,Head.unary,if_pos (rfl : C = C),Head.shorten,mask] using spec
     simp only [Head.unary,if_neg eq]
     exact ⟨⟨fit,singleton_mem m⟩,.refl _,.refl _⟩
 

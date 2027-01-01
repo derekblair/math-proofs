@@ -58,6 +58,8 @@ theorem replay {s u : Target n} (m : v ∈ roots c pool s u) :
   rw [a] at p
   rw [e] at q
   refine ⟨output_ready b,?_⟩
+  generalize project Cell.fst ((scan c pool).read v) = pl at p ⊢
+  generalize project Cell.snd ((scan c pool).read v) = pr at q ⊢
   cases p with
   | on l =>
     cases q with

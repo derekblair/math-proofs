@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 104 · PARTIAL · Lean UNVERIFIED.** The [four new replays](#tranche-104-replays) check exact roots, fixed arrows, rounded profiles and transfers across almost-clique splits. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-104) and [verification record](../../../VERIFY-196.md#tranche-104-checks).
+**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [four new replays](#tranche-105-replays) check on-demand reconstruction, cut prices, numbered rules and separators with several exceptions. See the [module map](../../../lean/docs/hasse-jump.md#tranche-105) and [checks](../../../VERIFY-196.md#tranche-105-checks).
+
+**Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [four new replays](#tranche-104-replays) check exact roots, fixed arrows, rounded profiles and transfers across almost-clique splits. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-104) and [verification record](../../../VERIFY-196.md#tranche-104-checks).
 
 **Historical checkpoint, tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-103-replays) compare partition counts and ranks, composition at every guide bag, outgoing targets and clique splitting after improvement. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-103) and [checks](../../../VERIFY-196.md#tranche-103-checks).
 
@@ -1505,6 +1507,27 @@ python3 -B jump_width_disjoint_replay.py
 | [Selected cuts as a disjoint union](jump_width_disjoint_replay.py) | Beyond size $3b$ a selected cut keeps at most $b$ names outside one block. Check that at most one of the pairwise disjoint blocks has this property, that the selected family equals the small cuts plus the disjoint union of the cuts charged to the blocks, and that both the weighted sum and the count split accordingly. A control with two overlapping blocks is charged twice. On graphs the weights are $f(S)(f(S)-1)$ for the $f(S)$ full sides of each genuine minimal separator. | Every family of pairwise disjoint blocks on up to six names (1,155 families) at three budgets, with all candidate sets and three random subfamilies under random weights: 190,803 candidate sets in the full families. On the 1,100 labelled graphs through five vertices, 6,794 layouts from recursive bisection with crossing covers of size $b\le2$ and blocks of size $p\le3$; 3,106 parameter choices admit no such layout. The 40,089 budget decisions cover 65,153 minimal separators, of which 357 are charged to a block. |
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. The fast method was a written argument at this checkpoint. The [partition replay](jump_select_partition_replay.py) now implements it.
+
+## Tranche 105 replays
+
+Run from this directory with assertions enabled. These four scripts use Python and local replay modules. None needs a Lean build.
+
+~~~sh
+python3 -B jump_leaf_interior_replay.py
+python3 -B jump_leaf_majority_replay.py
+python3 -B jump_leaf_numbered_replay.py
+python3 -B jump_leaf_abundant_replay.py
+~~~
+
+**[Interior reconstruction](jump_leaf_interior_replay.py)** stores first predecessor indices and references to child records during search. The reader decodes only the selected rows, preserves hidden branches once, pads by bare copies, shortens the output and verifies the resulting decomposition. At each guide bag it checks the exact position count before binarization. On two seven-bag guides, 65 sampled graphs and 64 graphs with prescribed core gave 387 width decisions matching elimination, 206 checked trees and 13,632 comparisons with the eager child tables. Repeats, padding and a positive overlap saving all occurred. The separate prescribed pair on $K_{2,5}$ used 28 local positions to build a four-position tree. On $K_{2,6}$ two individually available records could no longer be used together, even though another pair succeeded.
+
+**[Mask prices](jump_leaf_majority_replay.py)** computes the least additional vertex deletion separating the surviving open sides after removing each mask. It compares reachability with ordered separations and checks the extreme incoming charges for every linked bag. The 256 graphs on the chosen six-name guide gave 3,840 price checks, 4,607 linked bags and 30,619 charge tests. Among 48 connected graphs, 192 decisions agreed with elimination and the reader checked 117 trees. On a four-cycle with two pendants at one vertex, discovered states fell from 1,634 to 1,181 at capacity six. Both runs retained 89 records.
+
+**[Numbered rules](jump_leaf_numbered_replay.py)** compares a synchronous list scan with the intersection of all closed subsets and checks encoded sizes after every round. The 16,393 tables through two states include all subsets of nullary, unary and ordered binary rules per state. The 21,296 three-state trials allow at most one rule per state, one absent address and a duplicate row in half the trials. In 6,244 cases the last round added a key.
+
+**[Several exceptions](jump_leaf_abundant_replay.py)** checks one minor per component, contracting a separate full component onto each exceptional name. The 5,708 graphs gave 14,550 minimum-exception first choices and 39,423 minor maps. The extra cases checked 1,553 multiway deletion queries by exhaustive comparison, five nonhosted separators with at least two exceptions, 30 crossing images and twelve surviving endpoint pairs. The final example has two exceptions and only two full components. Completing the cut raises its width from three to four.
+
+The [paper](../../../preprints/hasse-jump-treewidth/paper.pdf#page=245), [module map](../../../lean/docs/hasse-jump.md#tranche-105) and [verification record](../../../VERIFY-196.md#tranche-105-checks) separate finite checks from general claims.
 
 ## Tranche 104 replays
 

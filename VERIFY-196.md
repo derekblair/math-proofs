@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 104 · PARTIAL · Lean UNVERIFIED.** Individual builds passed for 29 of [30 modules](#tranche-104). The last proof and audit await host memory. The [checks](#tranche-104-checks) include static checks, 79 Python replays and two byte-identical builds of the paper.
+**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [local scan](#tranche-105) uses two inputs and produces an outgoing record. The [checks](#tranche-105-checks) include the new reader, mask prices, numbered rules and multiway splitting. The unrestricted sharper bound remains open.
+
+**Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** Individual builds passed for 29 of [30 modules](#tranche-104). The last proof and audit await host memory. The [checks](#tranche-104-checks) include static checks, 79 Python replays and two byte-identical builds of the paper.
 
 **Historical checkpoint, tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [18 new modules](#tranche-103) add 361 declarations including 241 theorems. The partition counter and rank reader now give the selected directory on a guide. The [checks](#tranche-103-checks) cover 9,223 axiom reports, 75 Python replays and the 244-page paper. Full guide composition is a written argument. The unrestricted sharper bound remains open.
 
@@ -6128,3 +6130,17 @@ All 75 prior regressions and [four new replays](research/reports/2026-11-29-hass
 | `jump_leaf_almost_replay.py` | `964a835d254923efa349383a546e3db9c14d549f705765bdaf80cbb3a390149c` |
 | `paper.tex` | `341f15eb792d65a604cc0c231ec150f36181c1df377bc5b06ee5a0e11d9f5a42` |
 | `paper.pdf` | `de7b846b293a3eb69aa130cffa5d705507a50b68579c75879a5f0fd787c7a7e1` |
+
+## Tranche 105
+
+**PARTIAL · Lean UNVERIFIED.** [Eleven new modules](lean/docs/hasse-jump.md#tranche-105) cover an interior transition with both inputs, a new rounded output and a local tree from the first derivation over a supplied list. The numbered evaluator takes the explicit alternatives and a round bound. The [Python reader](research/reports/2026-11-29-hasse-jump-treewidth/jump_leaf_interior_replay.py) reconstructs whole trees with the hidden branches.
+
+**Written results.** [Lemma 16.23](preprints/hasse-jump-treewidth/paper.pdf#page=245) charges slack to a strict majority and prices each mask by an additional vertex cut. [Lemma 16.24](preprints/hasse-jump-treewidth/paper.pdf#page=247) bounds the local derivation and the table for the machine scan. [Theorem 16.25](preprints/hasse-jump-treewidth/paper.pdf#page=248) allows arbitrarily many exceptions at large intersections if there are enough full components. The threshold for direct completion can fail with one fewer component, even after improvement.
+
+**Remaining work.** Generate the whole directory in Lean. Prove that all local and lifted realizations compose over an arbitrary guide, including alignment, outgoing comparison and attachment recovery. Formalize the cut search and the split algorithm. Charge generation, reconstruction and the full simultaneous algorithm in the machine model. The unrestricted sharper bound remains open.
+
+### Tranche 105 checks
+
+**Start.** After fetching, both the clean nibbles worktree and [draft PR #196](https://github.com/derekblair/math-proofs/pull/196) on `research/hasse-jump-treewidth` were at `d5d5cb0854b2f96cc8bf05be4711da05eb33a314`. Three CI checks were queued. The worktree was reused. No new worktree or staging copy was made.
+
+**Initial checks.** The previous overlay records matched the 1,357 retained objects. The first ten-minute wait ended before launch. During the next wait enough memory became available to begin compiling at `-M24576 -j1`. The combined audit and kernel replay are pending. The initial [preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) found 1,516 distinct sources and 9,549 full-audit requests. The [four new finite checks](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) passed. The preliminary cached render has 256 pages.

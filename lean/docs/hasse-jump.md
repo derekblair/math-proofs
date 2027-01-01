@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 104 · PARTIAL · Lean UNVERIFIED.** The [30 new modules](#tranche-104) address the final join, the arrow equivalence and a smaller load alphabet. Individual builds passed for 29 modules. The last module and combined audit await a fresh run. See the [checks](../../VERIFY-196.md#tranche-104-checks).
+**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [eleven new modules](#tranche-105) address a supplied interior directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
+
+**Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [30 new modules](#tranche-104) address the final join, the arrow equivalence and a smaller load alphabet. Individual builds passed for 29 modules. The last module and combined audit await a fresh run. See the [checks](../../VERIFY-196.md#tranche-104-checks).
 
 **Historical checkpoint, tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [18 new modules](#tranche-103) add 361 declarations including 241 theorems. They count and read ordered triples by rank on a guide, bound the input products and reconstruct a joined block at complementary targets. The [checks](../../VERIFY-196.md#tranche-103-checks) cover 9,223 axiom reports and a 1,475-module kernel replay over imported dependencies.
 
@@ -2257,6 +2259,38 @@ The first fresh compile of each module below failed. The repairs keep the statem
 | ExpressionPendantRay, ExpressionPendantGrid, ExpressionPendantKernel | `Ray.strip` takes the length hypothesis once. Path positions compare by value. The constructor sets have fresh names and `Shortens.preserves` is renamed `shortens_preserves`. |
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
+
+## Tranche 105
+
+**PARTIAL · Lean UNVERIFIED.** These eleven modules live under `HasseJump.Frontier.Detour.Leaf.Port`. The [paper](../../preprints/hasse-jump-treewidth/paper.pdf#page=245) gives the mathematical arguments. The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) exercise complete nested joins, including attachments. See the [build and audit record](../../VERIFY-196.md#tranche-105-checks).
+
+### Rounding and propagation
+
+| Module | Scope |
+|---|---|
+| [BagLeafMajority](../MathProofs/HasseJump/BagLeafMajority.lean) | `Slack.smaller_le` bounds the smaller private part of a linked bag by an auxiliary cut after deleting the mask. `majority_step` charges slack to a strict majority only, so a different price can be used at each mask. The cut itself is supplied. |
+| [BagLeafCompress](../MathProofs/HasseJump/BagLeafCompress.lean) | `Slack.compress_spec` shortens in ranks and decodes to an allowed word comparable in both directions. `Head.unary_spec` exposes the first group so a same-mask unary edge can prepend a load without parsing the descendants. |
+| [BagLeafConsume](../MathProofs/HasseJump/BagLeafConsume.lean) | `Interior.consume_spec` reads an input expansion when neither, one or both successors are active. A sole right successor moves to the first position. Only a nonterminal can repeat. |
+| [BagLeafSend](../MathProofs/HasseJump/BagLeafSend.lean) | `Interior.rounded_spec` uses the local capacity test before subtraction. `send_spec` compares the rounded target with its shortened version in both directions. The allowance depends on the mask. |
+
+### One local directory and its first derivations
+
+| Module | Scope |
+|---|---|
+| [BagLeafDiscovery](../MathProofs/HasseJump/BagLeafDiscovery.lean) | `Discovery.run` retains old reads at each scan. `read_builds` reads a labelled derivation and `mem_run` identifies the keys after $D$ rounds with all finite derivations for a system with $D$ distinct states. |
+| [BagLeafInterior](../MathProofs/HasseJump/BagLeafInterior.lean) | `Interior.test` uses the same ordered successors for the graph checks, both inputs and the outgoing record. `mem_roots` requires both input roots, including on empty adhesions. `output_spec` gives the two local comparisons at a successful rule. |
+| [BagLeafInteriorRead](../MathProofs/HasseJump/BagLeafInteriorRead.lean) | `Interior.replay` projects both actual expansions from the same selected read and establishes validity of the exposed output group. |
+| [BagLeafInteriorTree](../MathProofs/HasseJump/BagLeafInteriorTree.lean) | `Interior.first_of_build` supplies decreasing round indices for the earlier credit proof. `scan_bound` gives a linked tree covering the local graph within capacity and at most $D\max(1,|U|)$ positions before padding. |
+
+### Cost of an explicit rule table
+
+| Module | Scope |
+|---|---|
+| [BagLeafNumbered](../MathProofs/HasseJump/BagLeafNumbered.lean) | `Discovery.Numbered.interior_iff` compiles the rules using first list indices. The numerical scan agrees with finite derivability even with duplicate entries. |
+| [BagLeafNumberedTime](../MathProofs/HasseJump/BagLeafNumberedTime.lean) | `closure_time` gives a machine bound polynomial in the explicit numbered table and round budget. Filtering the input rows bounds all intermediate lists, including on cyclic inputs. |
+| [BagLeafNumberedSize](../MathProofs/HasseJump/BagLeafNumberedSize.lean) | `compile_bound` counts one list of at most $1+M+M^2$ rules per input state, with at most two identifiers per rule. The coded size is $O((M+1)^4)$. |
+
+**Boundary of the claims.** The local scan takes a state list. Completeness for an automatically generated directory, the full realization and comparison induction over the guide, executable joint attachment recovery in Lean and charging the entire computation remain open. The mask encoding and the multiway separator algorithm of [Theorem 16.25](../../preprints/hasse-jump-treewidth/paper.pdf#page=248) are written arguments. The unrestricted sharper simultaneous bound remains open.
 
 ## Tranche 104
 
