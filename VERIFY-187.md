@@ -11,11 +11,12 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 108](#tranche-108-on-nibbles) closed the [subtraction in
-sample 24](#probe-97-and-restart-73). With the earlier zero words and
-completed point move, physical replay covers **168,731,052,181,556,746**
-positions with **72,908 gaps**. **New Lean work UNVERIFIED.** The
-12 GiB cgroup blocked `-M24576`. The [last combined audit](#tranche-97-verification-totals)
+[Tranche 108](#tranche-108-on-nibbles) closed the remaining scheduled
+interiors in sample 24 with [probes 97](#probe-97-and-restart-73),
+[98](#probe-98-and-restart-74) and [99](#probe-99-and-restart-75).
+With the earlier zero words and completed point move, physical replay
+covers **172,458,603,284,721,639** positions with **72,906 gaps**.
+**New Lean work UNVERIFIED.** The 12 GiB cgroup blocked `-M24576`. The [last combined audit](#tranche-97-verification-totals)
 covers 488 modules. The full 896-module audit and exact one-edge
 clocks remain open. The [ordered cancellation check](#signed-representatives-in-mask-order)
 reproduced the signed representatives and valuation sums in every
@@ -513,6 +514,44 @@ and 46,758 runs.
 | Combined, two terms, 165,178,196,265,540,054 positions, 6,712 gaps | `df50c0c62cc73f51e97a101bf416a9fb9708df29fa1bf6229f66f8c62d48efae` |
 | Combined, first halt, 170,303,617,608,852,006 positions, 72,907 gaps | `d1dbeb361dcd15df4c9a7300da4ac258bbfd25684ea44397ea99d463734650b8` |
 
+### Probe 99 and restart 75
+
+Job 74 closed the comparison interior in sample 24. The live
+caller supplied the initial tapes for 56 serial slices with 12
+OpenMP threads. Each return fed the next slice. In 11 minutes 29 seconds
+the native run read 263,059,774,880 pages, 168 vectors and 9,665
+single bits per source on
+$[539123077828969646412944351281089,539123077828969648567930027150722)$, adding
+**2,154,985,675,869,633** positions. Replaying 4,536 logged division returns
+and 2,123 point rows matched all 49 sample clocks and the same
+9,800 caller rows as [probe 97](#probe-97-and-restart-73).
+Advancing restart 74 and reconstructing from the tranche 90 stream
+gave identical 71,724,623-byte files with 9,970 interiors
+and 46,757 runs. The first reconstruction stopped with signal 15
+before writing the file. The retry used the same live log and
+started over from the original stream.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 99 | `df0bc0b006c9c884bfc164678a8ede15b0ce927af2c6c75f609344556136dc64` |
+| Probe-only, two terms, 148,695,871,425,983,185 positions, 6,712 gaps | `dbca2779e9663a6712870df5fba991aae9b115f4475458498df0ad025048ba84` |
+| Probe-only, first halt, 153,821,292,769,295,137 positions, 72,907 gaps | `01209d49a713f86f2bff6727cb57e692135af7b909a29655ff9b3291a5f39825` |
+| Combined, two terms, 167,333,181,941,409,687 positions, 6,711 gaps | `8a47abf32fe321804e49fadbb692a9ea1d2ea9b3de9fcdefe4723125956f4846` |
+| Combined, first halt, 172,458,603,284,721,639 positions, 72,906 gaps | `aad26f72bd5c3a67cca4eec16c84f01e8d2377f6ed079f9c028a9e832f90fee8` |
+
+These three probes added **4,717,696,281,885,780** distinct positions. The
+combined record leaves **54,806,021,878,359,603,094,240,878,301,116,246** unchecked
+through first halt. The first gap is unchanged. The 905 sample gaps
+comprise 588 padding gaps, 245 between windows and 72 later interiors.
+The 17 final division gaps are unchanged. Entry still uses calculated
+states and control is shared. This is **partial physical replay**.
+
+The reverse audit at restart 75 checked 5,768 sample slices and 224
+final slices against the published digests, both stops of all **70**
+published restarts and both original orders. The seven history tests
+and 13 restart tests passed again at restarts 74 and 75. These checks
+do not extend the physical coverage.
+
 ### Reproducing restart 73
 
 Start in the report directory with fresh private `work`. Use the
@@ -544,12 +583,47 @@ python3 -B check_probe_history.py "$work/direct73" --checkpoint 73
 ```
 
 On nibbles `t107` is `$base/math-formalize107-187.hzJMQsEa`.
-The new log, restart and `restart-sha256.txt` are in
-`$base/scratch/math-formalize108-187.9n3HptEn`. Resume from probe-only
-`direct73` with **job 73, probe 98**, the first rewind in sample 24.
-Include `probe97.log` in `later`, choose fresh output paths, use
-`--run-probe 98 --jobs 1` and update with `--first 73 --end 74`.
-The interval has 1,572,565,427,295,260 positions.
+The three native logs, `direct73`, `direct75` and `restart-sha256.txt`
+are in `$base/scratch/math-formalize108-187.9n3HptEn`. Regenerate the
+intermediate `direct74` as below if needed.
+
+### Reproducing restarts 74 and 75
+
+Continue in the same directory after [restart 73](#reproducing-restart-73)
+with the same variables. The input of the second run includes the
+verified log of the first. Both runs use serial handoff.
+
+```bash
+set -euo pipefail
+later+=("$work/probe97.log")
+for p in 98 99; do
+  start=$((p-25))
+  end=$((start+1))
+  nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --run-probe "$p" --exe "$work/check_div_gap" --jobs 1 \
+    --log "$work/probe$p.log" --save "$work/live$p.rows" > "$work/live$p.log"
+  cmp "$t102/live49.rows" "$work/live$p.rows"
+  sed -n "s/^ProbeReturn $p /Division $p /p" "$work/live$p.rows" | cmp - "$work/probe$p.log"
+  later+=("$work/probe$p.log")
+  python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --save "$work/mixed$p.rows" > "$work/mixed$p.log"
+  cmp "$work/live$p.rows" "$work/mixed$p.rows"
+  tail -n+3 "$work/mixed$p.log" | cmp - <(tail -n+4 "$work/live$p.log")
+  python3 -B check_probe_resume.py "$work/direct$start" "$work/probe$p.log" \
+    --first "$start" --end "$end" --save "$work/direct$end"
+  python3 -B check_probe_checkpoint.py "$ordered90" --first "$start" --end "$end" \
+    --logs "$work/probe$p.log" --save "$work/rebuilt$end"
+  cmp "$work/direct$end" "$work/rebuilt$end"
+  python3 -B check_zero_union.py "$work/direct$end" --checkpoint "$end" --historical --completed-move
+  python3 -B check_probe_history.py "$work/direct$end" --checkpoint "$end"
+done
+```
+
+Use `direct75` in `$base/scratch/math-formalize108-187.9n3HptEn` for
+**job 75, probe 101**, the second rewind in sample 25. Include
+`probe97.log`, `probe98.log` and `probe99.log` in the earlier logs.
+Choose fresh output paths, use `--run-probe 101 --jobs 1` and advance
+with `--first 75 --end 76`. The interval has 990,145,178,720,990 positions.
 
 ### Signed representatives in mask order
 
@@ -731,7 +805,8 @@ requires a fresh directory when source inputs change.
 
 The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
 [paper](preprints/hasse-vertex-cover-fpt/paper.pdf) report restart
-73 and the numerical price of the opposite pairs at 321 bits.
+75, the numerical price of the opposite pairs at 321 bits and
+the check of all 159,520 distinct positive slices.
 Two isolated cached Tectonic builds with `SOURCE_DATE_EPOCH=1797292800`
 and `--only-cached --untrusted --keep-logs` produced byte-identical
 PDFs and identical layout text. Both logs were free of warnings,
@@ -741,8 +816,8 @@ to the previous PDF. Page 4 was inspected after rendering.
 
 | File | SHA-256 |
 | --- | --- |
-| TeX | `2414c7b61a29ca5989a5e32fc70088d5dbe7927b4f0476ebaabfacdb8770ecd8` |
-| PDF, 58,275 bytes | `efbb989293d75ac02250ea25fe94f32e12c131dc239667727693a9dac1f23289` |
+| TeX | `f49105d1dc0e5ab0adfc64d463a6e2825567a9a29aa43c896e3360584d55440a` |
+| PDF, 58,283 bytes | `0b4c315dbc7fe0bc4ed92cdad8bfcd6deddb59a71270bdc81d764f941d83be97` |
 
 ## Tranche 107 on nibbles
 
