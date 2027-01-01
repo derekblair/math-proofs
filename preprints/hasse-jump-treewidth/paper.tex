@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 96)}
+\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 97)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -202,6 +202,21 @@ repeated. The modules prove the two tests of the guide search and
 their success from a layout, the deletion tree of the second test
 with its node bound, the budget of the two tests, the bound on the
 number of calls and the existence of a tree of calls from a layout
+(Section~\ref{sec:layout-guide}).
+
+For tranche 97 two new modules in \lean{Detour.Guide} compiled afresh on
+nibbles in the same way, together with the two changed modules of
+tranche 96, the changed umbrella and the full audit. The audit swept
+28,485 declarations in 1,297 project modules, including 20,119 theorems,
+and only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}
+occurred. The kernel then replayed every object of the library, the
+companion modules and the three audit roots over the imported external
+base of the second fresh replay of tranche 95: 30,371 constants
+including 21,582 theorems, of which 30,077 were checked by the kernel
+and 122 were repeated theorem entries. The fresh replay from an empty
+environment was not repeated. The modules prove the recovery of a
+usable guide tree from a tree of calls that confines its leaves, and
+that the search from a layout produces such a tree
 (Section~\ref{sec:layout-guide}).
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
@@ -15766,9 +15781,45 @@ private leaf becomes a child on $D\cup S$, a set strictly smaller than
 $U$ since the component misses a mark, and the restricted layout serves
 the child. So the search never certifies failure when a layout exists.
 The proof is by induction on a bound on the size of the current set.
-The recovery of a usable guide from the tree of calls, the enumeration
-of the colourings and cuts of the first test and the running time
-remain written.
+The recovery of a usable guide from the tree of calls is proved in the
+next paragraph; the enumeration of the colourings and cuts of the first
+test and the running time remain written.
+
+\paragraph{Verified pieces (tranche 97).}
+The recovery is proved in Lean, in two further modules of
+\lean{Detour.Guide}. A \lean{GuideTree} is a rooted binary tree of bags;
+a fork of larger degree is a chain of forks sharing their bag, as in
+Section~\ref{sec:profiles}. \lean{Covers} states that every edge of the
+graph between two names of the tree lies in a bag, \lean{Linked} that a
+name of the bag of a node which occurs in a child lies in the bag of the
+child and that a name of two children lies in the bag of the node, and
+\lean{Sized} that every node is ordinary, with at most $5t+1$ names, or
+an additional leaf with at most $p$ names off the bag of its parent.
+\lean{linked\_connected} shows by induction on the tree that the
+occurrences of every name are connected: an occurrence whose parent
+lacks the name is the highest occurrence, so every occurrence lies in
+its subtree, and \lean{highest} gives such an occurrence for every name.
+\lean{Usable} joins these properties to the root being ordinary. A tree
+of calls confines its leaves (\lean{Call.Confined}) when every residual
+component that a call does not recurse into has at most $p$ vertices and
+lies inside the current set. \lean{Call.exists\_confined} shows that the
+search from a layout produces such a tree, the components meeting the
+protected marks being the confined leaves; the call now also records
+that its set has at most $t$ names inside the current set.
+\lean{Call.recover} builds the guide tree of a confined tree: a terminal
+call is one ordinary leaf, and a nonterminal call is a chain of forks
+with the bag $W\cup S$ and one child per residual component of $S$ at a
+name of $U$ off $S$, the guide tree of the child call or an additional
+leaf $D\cup S$ (\lean{exists\_spine}). Every name of $U$ occurs and every
+edge between two names of $U$ lies in a bag, since an edge with both ends
+off $S$ has both ends in one residual component (\lean{sideOf\_edge}) and
+distinct residual components are disjoint (\lean{sideOf\_eq\_of\_mem}). A
+child on the component $D$ shares exactly its boundary $(D\cap W)\cup S$
+with the bag above, which links the occurrences.
+\lean{GuideTree.exists\_of\_layout} gives a usable guide tree on all
+names from a layout. The recovery of a layout with $5t+1$ in place of
+$t$, the enumeration of the colourings and cuts of the first test and
+the running time remain written.
 
 \subsection{Testing a leaf against a prescribed profile}\label{sec:layout-leaf}
 
@@ -16106,10 +16157,14 @@ the separation of the two open sides of a covered cut and the branching
 rule of the second test. The five modules of tranche 96 prove the two
 tests and their success from a layout, the deletion tree of the second
 test with its node bound, the budget of the two tests, the call bound
-and the existence of a tree of calls from a layout. The fatness
-argument of Lemma~\ref{lem:layout-linked}, the recovery of a usable
-guide from the tree of calls, the fast count, complete leaf algorithms
-and end-to-end time bounds have no Lean verification here.
+and the existence of a tree of calls from a layout. The two modules of
+tranche 97 prove that a tree of calls confining its leaves gives a
+usable guide tree, with every edge between its names in a bag, linked
+and connected occurrences and ordinary or additional nodes, and that the
+search from a layout produces such a tree. The fatness argument of
+Lemma~\ref{lem:layout-linked}, the recovery of a layout from the guide,
+the fast count, complete leaf algorithms and end-to-end time bounds
+have no Lean verification here.
 
 In finite tests the hereditary search matched both minima and
 the tie tag on $5\,232$ shuffled orders through six names.
@@ -16125,8 +16180,11 @@ $8\,480$ budget tests agreed with elimination on $2\,144$
 graphs. In $132$ rejections both leaves were individually
 feasible. The larger joins rooted the candidate at a prescribed
 boundary name, which is safe for that final join. These
-comparisons do not verify arbitrary guide compositions.
-
+comparisons do not verify arbitrary guide compositions. The recovered
+guide trees passed on $56\,464$ calls of the search on $46\,590$
+layouts through six vertices, with $2\,826$ additional leaves, and on
+all labelled graphs through five vertices with every deletion set,
+$83\,506$ edges with both ends off the deletions.
 \section{Scope of verification and open problems}\label{sec:open}
 
 The following distinctions matter when applying the results.
