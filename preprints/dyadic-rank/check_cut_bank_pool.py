@@ -112,8 +112,13 @@ def reference(q, n, d, w, base, names, blocks, stats):
     raw = [z for block in blocks for z in block]
     directory, dst, tmp, out, end = layout(x, len(raw))
     bank = raw + names + [(1 << w)-1]*(end-directory)
+    return factor(q, n, d, w, base, names, blocks, stats, bank, 0, directory, dst, tmp, out)
+
+
+def factor(q, n, d, w, base, names, blocks, stats, bank, cursor, directory, dst, tmp, out):
+    """Continue on the given bank, preserving words left over from preparation."""
+    x, end = len(names), len(bank)
     data = dict(zip(names, blocks))
-    cursor = 0
     for name in names:
         bank[directory+name] = base+w*cursor
         cursor += len(data[name])
