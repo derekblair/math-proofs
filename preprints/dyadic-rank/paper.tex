@@ -29485,4 +29485,473 @@ host control. They do not prove the general doubled
 graph algorithm.
 \endgroup
 
+\page{What the modular selector returns}
+\begingroup\normalsize
+Section 638 prices a selection by the largest list that the
+traversal actually returns. We now identify the length at each
+source merge. This allows the input rank bound to be used before
+any modular computation.
+
+\head{Panel.}
+Use positions starting at zero. A row list $N(x)$ has no repeated
+target, but need not be sorted. Let $X=(x_0,\ldots,x_{a-1})$
+be distinct row identifiers. The target interval is
+$T=[l,h)$ with $h\le n$. Keep all $n$ column positions and put
+\[
+ A_{ij}=[j\in N(x_i)] [j\in T],\qquad 0\le j<n.
+\]
+This convention allows two different pools to be compared in
+one row space. Fix any prime $q$, including two, and interpret
+the entries in $\mathbb F_q$.
+
+\begin{theorem}
+The selection of Section 637 on the keys generated from $X,T$
+returns distinct identifiers for a row basis of $A$. In the
+source recursion of Section 636 the maximum selection length
+equals the rank of the panel at its root. Rescanning that basis
+supplies a single numeric transcript for expressing every original
+row in the returned order.
+\end{theorem}
+
+\head{Scope.}
+The next sections give the proof. The only characteristic
+restriction is primality. In particular, a rank drop requires no
+retry. An empty pool has no keys and emits no records. A
+nonempty pool can have the same behavior if every inspected
+target misses $T$. Removing repeats matters. A repeated hit
+would contribute twice to the sampled sum, whereas the panel
+entry is a single bit.
+\endgroup
+
+\page{Recovering a complete column from the keys}
+\begingroup\normalsize
+\head{Sorting and grouping.}
+The scan emits $ja+i$ for the hit at row position $i$ and
+target $j$. When there is a key, $a>0$. Its quotient and
+remainder are exactly $j$ and $i$. Sort the natural keys and
+form runs from the right, prepending a key to the first run
+when their quotients agree.
+
+Each run is nonempty. Every member has the quotient of its
+head, and all keys in the later runs have larger quotients.
+Indeed, when prepending a new key its quotient is at most
+that of the previous head by monotonicity of division.
+Equality extends that run without changing its quotient.
+Strict inequality permits a new singleton before the others.
+This also proves the assertion for repeated equal keys.
+
+Consequently filtering the flattened sorted list for a run's
+quotient recovers exactly that run. Sorting is a permutation,
+and filtering preserves a permutation. Each run for $j$ is
+therefore a permutation of the original keys of quotient $j$.
+An absent quotient has an empty filter.
+
+\head{A sum on the unsorted input.}
+Write $K$ for the emitted keys. For any function $f$ into
+an additive commutative monoid,
+\[
+ \sum_{\substack{k\in K\\ \lfloor k/a\rfloor=j}}
+     f(k\bmod a)
+ =\sum_{\substack{0\le i<a\\j\in T,\ j\in N(x_i)}} f(i).
+\]
+The left sum is over occurrences. Induct on the list of
+rows with a starting offset $b$ and at most $a-b$ rows
+left. The first row supplies either $ja+b$ once or no such
+key, by uniqueness in that row. Increase $b$ by one for
+the rest. This proves the formula for $b=0$ and includes
+the empty input without any division by zero on a hit.
+\endgroup
+
+\page{From natural cells to a field residual}
+\begingroup\normalsize
+\head{Representation.}
+At the start of a run let $P$ be an $a$ by $a$ field
+matrix. Its entry $P_{xy}$ is represented by the natural
+cell at $xa+y$ in the square array, in $[0,q)$. Initially
+the array compares quotient and remainder and hence gives
+the identity. For the run of quotient $j$, start each
+accumulator at zero and reduce modulo $q$ after each
+addition. Section 647 with $f(i)=P_{xi}$ identifies the
+result as the representative of
+\[
+ v_x=(PA)_{xj}.
+\]
+Every column absent from the original key stream is zero
+in $A$ and hence in $PA$.
+
+\head{One inverse.}
+The powering loop with $d$ rounds remaining represents $x^e$
+whenever $e<2^d$. Its recursive call squares the base, halves
+the exponent and uses $d-1$ rounds. Multiply the result by
+$x$ for an odd exponent. At $d=0$ the exponent vanishes.
+The binary length of $q$ suffices for $q-2$. For a nonzero
+pivot this power is the reciprocal, also for $q=2$.
+
+\head{One update.}
+If the first nonzero sample is at $i$, form the normalized
+row $u_y=P_{iy}/v_i$. The new square stores $P'=P-vu$.
+Adding $q$ before subtracting the reduced product prevents
+natural subtraction from truncating. Writing $D=PA$, we have
+\[
+ (P'A)_{xy}=D_{xy}-D_{xj}D_{iy}/D_{ij}.
+\]
+This kills row $i$ and column $j$. Previously zero rows
+and columns remain zero. If all samples vanish, no update
+is needed.
+\endgroup
+
+\page{Why the selected original rows span}
+\begingroup\normalsize
+During a scan keep two invariants for $D=PA$. Every nonzero
+entry belongs to a row whose identifier is still available.
+Every column outside the remaining run labels is zero.
+Initially all identifiers are available, and Section 648
+gives the assertion for the columns.
+
+A nonzero pivot therefore passes the availability test.
+Removing its name does not remove the name of a different
+row, by distinctness. The update preserves both invariants.
+Passing a zero sample also preserves them. This proves at
+the same time that a second implementation, which keeps no
+unused list and makes no membership tests, emits exactly the
+same names in the same order and probes exactly as many
+sample positions.
+
+\head{Backward induction.}
+Let $Y$ be the names returned from the current state.
+We prove $|Y|\le\rk D$ and the following implication for
+every row subspace $S$. If $S$ contains the rows of $D$
+named by $Y$, it contains every row of $D$.
+
+With no runs left, $D=0$. A zero sample passes the claim
+through unchanged. At a pivot, the residual $D'$ has
+strictly smaller rank. Its column space lies in that of
+$D$ and vanishes at $i$, while the old pivot column does
+not. Thus adding one name respects the rank bound.
+
+The new set of names includes $x_i$. Subtracting multiples
+of $D_i$ shows that $S$ contains the residual rows named
+by the recursive answer. By induction it contains all
+residual rows. Adding the multiples back gives all rows of
+$D$. At the root take $S$ to be the span of the selected
+original rows. They span and number at most the rank, so
+their count equals the rank and they form a basis.
+\endgroup
+
+\page{The peak occurs at the source root}
+\begingroup\normalsize
+\head{Merging under a fixed target interval.}
+Split the source list into its two halves. Their row spaces
+are subspaces of the same $\mathbb F_q^n$. For any two lists
+$U,V$ write $S(U)$ for their panel row space with target
+$T$ fixed. Directly from the generating rows,
+\[
+ S(U\mathbin{+\!\!+}V)=S(U)+S(V),
+\]
+where the operation inside the argument concatenates lists.
+The two returned child lists are disjoint because each is
+a subset of its own source half. They can be concatenated
+in pivot order without restoring the original order. By
+induction the concatenation spans the parent panel.
+Section 649 thus returns a basis of that panel from the
+smaller pool.
+
+Each child rank is at most the parent rank by row inclusion.
+The maximum over the two child peaks and the local selection
+length is therefore exactly the parent rank. This proves the
+peak assertion even if the depth parameter stops splitting
+early and a leaf processes several rows at once.
+
+\head{A final pass.}
+Let $Y$ be the resulting list of length $d$ and let $B$ be
+its panel. A fresh pass on $Y$ finds $d$ pivots because $B$
+has rank $d$. Save a record at each pivot, consisting of
+the column position and $d$ natural representatives of the
+normalized row. The square update can use those same entries.
+Exactly $d(d+1)$ words of records result. This second scan
+does not reorder the rows of $B$. The record coordinates
+refer to $Y$ in the order in which the scan received it.
+\endgroup
+
+\page{Using the numeric records for interpolation}
+\begingroup\normalsize
+\head{One record.}
+Let $w$ lie in the row space of $B$. Initialize a row $c$
+of $d$ coefficients to zero. For a record $(j,u)$, decode
+its natural entries in the field and apply
+\[
+ c'=c+\bigl(w_j-(cB)_j\bigr)u .
+\]
+Each label fits the target dimension by the hit bounds.
+The proof that this is the normalized row of Section 648
+uses the same pivot and the same natural cells as the
+square update.
+
+Choose $b$ with $w=bB$ for the proof. At each stage the
+error satisfies $w-cB=bPB$. This holds initially. At a
+pivot the scalar in parentheses is $bv$, so
+\[
+ w-c'B=bPB-(bv)uB=b(P-vu)B.
+\]
+A skipped sample leaves the assertion unchanged. After the
+last run the residual is zero by coverage. Thus $cB=w$.
+The algorithm never receives $b$.
+
+\head{All rows.}
+Apply the same transcript to every row of the original
+panel $A$. Section 650 supplies the required row space
+inclusion. Stacking the answers gives a matrix $C$ with
+\[
+                 CB=A,\qquad B\in\mathbb F_q^{d\times n}.
+\]
+This completes the theorem of Section 646. The numeric
+tape is generated from the keys. The interpolation proof
+interprets it by field dot products. Storage of the output
+factors, the support lookups in those products and their
+bit costs still need an implementation proof.
+\endgroup
+
+\page{Word requests in the sorted pass}
+\begingroup\normalsize
+\head{Six arrays.}
+Use distinct names for keys, the pool, the square, the sample,
+the output identifiers and the records. A request gives a
+direction and a word offset within one array. Let $c$ runs
+contain $m$ hits altogether, let $s$ be the sum of the
+numbers of sample positions tested and let $d$ be the number
+of pivots. The sorted pass makes exactly
+\[
+ (1+a)c+\max(0,c-1)+(2+3a)m+s+(4+2a+4a^2)d
+\]
+requests. The formula also applies when there are no runs.
+
+\head{Derivation.}
+Read the leading key of each run and reset $a$ sample cells.
+For each hit read the key once for the quotient comparison
+and once for the remainder. For each row read the accumulator
+and square cell, then write the new accumulator. The first
+key of the next run fails one comparison at the end of
+the current run. There is no such read at the end of the list.
+Search the sample up to and including the pivot or to exhaustion.
+
+For pivot number $k$ starting at zero, copy the pool identifier,
+write the target at $k(a+1)$ and fetch the pivot sample.
+This takes four requests. Copy the normalized row in $2a$
+requests, then read three words and write one per square entry.
+
+\head{Accounting boundary.}
+Add the allowances of Section 638 for the pool, spare buffer,
+sort moves and comparisons, array initialization and
+identifier handling. This sum fits the batch meter. List
+inspection and initial key writes are charged separately. The requests prescribe
+an order of access. A packed implementation still needs
+to realize that order and justify the values read.
+\endgroup
+
+\page{Bounding the generated peak by rational cut rank}
+\begingroup\normalsize
+\head{Positions.}
+Suppose an order $o$ lists every vertex once. In each
+original outgoing list replace a target by its position
+in $o$ and discard repeated positions. Assign the result
+to the position of the source. This gives the simple rows
+$N$ of Section 646. Membership at $(i,j)$ is equivalent
+to the original arc from $o_i$ to $o_j$, and
+$\sum_i |N(i)|\le e$ for $e$ input occurrences.
+These are statements about the resulting rows. Computing
+positions by linear searches could cost too much.
+
+\head{Siblings.}
+The position list starts at zero and is consecutive.
+Taking the first half and dropping it preserve consecutiveness,
+with the second starting at the old start plus the size
+of the first. For a target sibling $Y$ the interval from
+its first position and length thus cuts out exactly $Y$.
+For the source sibling $X$ the rational panel is a row
+restriction of the masked cut on $X,Y$. Permuting the host
+and the masks by $o$ preserves the rational rank bound.
+
+If the modular panel has rank $b$, a $b$ by $b$ minor
+has nonzero determinant in $\mathbb F_q$. The determinant
+of the same integer minor cannot vanish. Hence
+\[
+ \operatorname{rank}_{\mathbb F_q} A
+ \le \operatorname{rank}_{\mathbb Q} A
+ \le \operatorname{rank}_{\mathbb Q} H[X,Y].
+\]
+Apply Section 650 in each direction and recur on both
+halves. Under a rational sibling bound $r\ge1$ the
+generated peak is at most $r$ for every prime. Taking a
+maximum with one and over all screened primes preserves
+this inequality, including for an empty screen.
+\endgroup
+
+\page{A grid allowance from the original order}
+\begingroup\normalsize
+\head{Single traversal.}
+Put $\lambda=2+\beta(n+e+1)+\beta(M)$, with $\beta$ the
+binary length and $M$ the magnitude bound. Section 653
+discharges the peak hypothesis of Section 638. Together
+with the length bound on the simple rows this gives the
+group inequalities and a grid allowance of at most
+\[
+                172\bigl(re+(n+1)r^2\bigr)\lambda^3 .
+\]
+It covers both directions, source merges and final rescans.
+The rank argument allows each prime to make different choices.
+
+\head{Packed account.}
+For $p\ge1$, take $Q\ge\max(n+1,e,re,r^2n)$ and request
+at most $(p+2)n$ sites. Write $h=\lceil\log_2 n\rceil+2$,
+using $h=2$ for $n=0$. Suppose that for every screened
+prime the program needs at most
+\[
+ (3n+2e+2)+2308+2(p+2)n+
+ p!\,Q\,10^7(p+1)h^{p+2}
+\]
+words. Charge the screen, one stream per prime, one grid
+per restricted partition at that prime and pin recovery.
+At the common tariff the result is at most $C_p Q\lambda^{p+10}$,
+where, with $H_p,F_p$ as in Section 642,
+\[
+ C_p=600(16H_p)^7\big[68H_p^4+(p+4)(5F_p+172p!)
+                    +32(p+2)(16H_p)^4\big].
+\]
+The program and its cursor bound remain hypotheses.
+
+\head{Doubling.}
+Take a vertex $a$ and append a copy of the order. Retain
+the old lists with one extra target, the copy of $a$.
+Only this copy has outgoing arcs in the new half, one to
+every old vertex. Both top cuts have rank at most one
+and the copy subtree is zero. Thus the same grid result
+holds with $n'=2n$, $e'=e+2n$, the corresponding $\lambda'$
+and unchanged $r$. This includes the screened peak bound.
+\endgroup
+
+\page{Fitting every request in a packed interval}
+\begingroup\normalsize
+For the sorted pass of Section 652 concatenate the arrays
+in the following order. The second row gives lengths in words.
+\[
+\begin{array}{c|rrrrrr}
+ &\text{keys}&\text{pool}&\text{square}&\text{sample}
+ &\text{identifiers}&\text{records}\\ \hline
+ &m&a&a^2&a&a&a(a+1)
+\end{array}
+\]
+Write $L$ for the sum. Even with another $m$ words for the
+spare sorting buffer the span is $2m+2a^2+4a$ words.
+
+\head{The two cursors.}
+At the start of a run let $p$ keys have been consumed
+and $r$ records emitted. Adding the remaining hit count
+to $p$ gives at most $m$. Adding the eventual number of
+new pivots to $r$ gives at most $a$, by availability and
+the equality of the two scan results. These bounds pass
+to the next run by advancing $p$ by the run length and
+$r$ by the number of pivots in the run, either zero or one.
+
+Each run is nonempty. Thus its head read fits, as does
+the failed comparison when another run follows. A pivot
+has index below $a$ and implies $r<a$ before the save.
+The last word of its record has offset $r(a+1)+a<a(a+1)$.
+The remainder of a key is below $a$ whenever the row loop
+executes, so every square address $xa+y$ is below $a^2$.
+
+\head{Bits.}
+Add the preceding lengths to each local offset to obtain
+a word index $z<L$. For bit width $w$ and arbitrary bit
+base $b$, the bit $i<w$ has address $b+wz+i<b+wL$.
+Equal addresses imply equal words and bits by division.
+The six intervals are disjoint, so equal words have the
+same array and local offset. This gives address bounds
+even for unaligned bases.
+\endgroup
+
+\page{Comparing the generated passes with elimination}
+\begingroup\normalsize
+\head{A finite family.}
+The test \code{check\_cut\_bit\_basis.py} uses every
+binary square matrix of orders zero through three and
+$J_4-I_4$, with $J_4$ the matrix of ones. This gives
+$1+2+16+512+1=532$ panels. Use reversed odd identifiers
+for the pool and reversed lists of hits, adding two
+misses per row at opposite ends of the target interval.
+For each panel run at two, three and five.
+
+\head{Two choices of basis.}
+Compare the Lean scan on the full pool and the repeated
+source merges with independent elimination. Check the
+peak, the number and distinctness of the identifiers
+and the rank of each selected panel. For the recursive
+answer run the final scan, read its target labels and
+normalized rows, and use Section 651 to reconstruct the
+input by modular arithmetic.
+
+All $1{,}596$ cases passed. Twelve had rank zero and
+seven lost rank relative to the rationals. The two
+ordered lists differed in 66 cases. Their lengths
+agreed in every case. The recursive transcripts used
+$3{,}512$ records and the reconstructions checked
+$14{,}070$ entries.
+
+\head{Individual transfers.}
+For the full pool compare the guarded and unguarded
+identifiers and pivot probe counts. Instrument the
+packed Python batch after sorting and allocation.
+Translate each access back to an array name and local
+offset, preserving its direction. All $265{,}025$
+requests agreed in order with the Lean trace, including
+$82{,}214$ writes. There were $8{,}373$ pivot probes.
+This comparison covers the sorted pass only. It does
+not test the comparison count of the sorting loop.
+\endgroup
+
+\page{Checking the discarded adjoints on a doubled host}
+\begingroup\normalsize
+\head{Port assignments.}
+For each surviving block of roles, supply the product
+of its weights on the original vertices and zero on
+their copies. The two endpoint roles use singleton
+blocks. For each missing role supply the indicator of
+the extra anchor. Only the original half of the active
+roles contributes to the product pullback.
+
+The test \code{check\_cut\_bank\_lift.py} compares all
+port inputs and unscaled adjoints with the expanded
+polynomial on the doubled graph. It compares the returned
+pullback with a second expansion on the original graph.
+On all 69 loopless directed supports of orders one through
+three take one collision path for every survivor count
+from one to six at arity six, modulo five.
+
+\head{A disappearing sum.}
+Use a directed host on eight vertices with $J_4-I_4$
+as one sibling cut. Run all 24 collision paths at arity
+four for each prime. Direct enumeration gives the signed
+injection sum $-42$.
+\[
+\begin{array}{c|r|r|r|r}
+ q&\text{peak rank}&\text{descriptors}&\text{sum mod }q
+       &\text{nonzero derivatives}\\ \hline
+ 3&3&24{,}586&0&23\\
+ 5&4&25{,}146&3&33
+\end{array}
+\]
+Across both tests 462 replies agreed, covering $23{,}904$
+port pairs. Of $15{,}703$ discarded adjoints, $1{,}474$
+were nonzero, including $1{,}214$ at zero inputs.
+The reason to discard these entries is that those
+ports are constant in the original weights.
+
+\head{Limits.}
+These computations use supplied primes. A general proof
+still has to emit the doubled descriptors, connect the
+collision controller and prove the pullbacks on the bank.
+Pricing the full packed loops, including reconstruction,
+and generating a short program independently of the walk
+count remain open.
+\endgroup
+
 \end{document}
