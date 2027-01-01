@@ -120,6 +120,23 @@ class HistoryTests(TestCase):
             with self.assertRaises(AssertionError):
                 history.receipt_tables(text.replace(section, copied + "| Combined, duplicate |\n"), 78)
 
+    def test_product_boundary(self):
+        text = history.VERIFY.read_text()
+        start = text.index("### Probe 107 and restart 81\n")
+        section = text[start:text.index("\n### ", start+1)]
+        # Move the changeover back by one. Neither a copy-only stop nor
+        # a duplicate product pair should satisfy the new receipt format.
+        with patch.object(history, "PRODUCT_RESTART", 80):
+            with self.assertRaises(AssertionError):
+                history.receipt_tables(text, 81)
+            with_products = section.replace("| With copy,", "| With product,")
+            _, tables = history.receipt_tables(text.replace(section, with_products), 81)
+            self.assertTrue(all(row.startswith("| With product,") for row in tables[81]))
+            for damaged in (with_products.replace("| With product,", "| With copy,", 1),
+                            with_products + tables[81][0] + "\n"):
+                with self.assertRaises(AssertionError):
+                    history.receipt_tables(text.replace(section, damaged), 81)
+
     def test_wrong_section_or_stop(self):
         text = history.VERIFY.read_text()
         start = text.index("### Probe 89 and restart 67\n")

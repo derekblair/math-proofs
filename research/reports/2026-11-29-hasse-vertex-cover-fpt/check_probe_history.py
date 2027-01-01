@@ -7,7 +7,8 @@ published restart. With --combined, bind each receipt since restart 66
 to its probe, then check the unions with the zero words and completed
 point move. Restart 78 has separate stops before and after the first
 point copy. All later combined receipts include that copy. Separate
-product receipts also include the named multiplication probes.
+product receipts include the named multiplication probes. After
+restart 81 both product scans are part of every combined stop.
 This accounts for historical observations only. It neither
 issues native work nor writes replacement logs.
 """
@@ -34,6 +35,7 @@ from check_zero_union import (LEFT, RIGHT, W, completed_move, point_receipts,
 VERIFY = Path(__file__).resolve().parents[3] / "VERIFY-187.md"
 FIRST_COMBINED = 66
 COPY_RESTART = 78
+PRODUCT_RESTART = 81
 
 
 def published(text=None):
@@ -60,7 +62,8 @@ def receipt_tables(text, end):
         assert len(matches) == 1, heading
         i = matches[0]
         rows = [row for row in sections[i].splitlines()
-                if row.startswith(("| Native probe ", "| Probe-only,", "| Combined,", "| With copy,"))]
+                if row.startswith(("| Native probe ", "| Probe-only,", "| Combined,", "| With copy,",
+                                   "| With product,"))]
         if n == FIRST_COMBINED:
             # The final native record of the 23-probe batch is in the preceding table.
             assert i > 0 and sections[i-1].startswith("Probes ")
@@ -70,7 +73,8 @@ def receipt_tables(text, end):
         native[p] = rows[0]
         stops = ((count, gaps, digest) for gaps, count, digest in BASES[n])
         assert rows[1:3] == list(stop_rows("Probe-only", stops)), heading
-        label = "With copy" if n > COPY_RESTART else "Combined"
+        label = ("With product" if n > PRODUCT_RESTART else
+                 "With copy" if n > COPY_RESTART else "Combined")
         assert all(row.startswith(f"| {label},") for row in rows[3:]), heading
         combined[n] = rows[3:]
     return native, combined
@@ -209,7 +213,11 @@ def reverse(rows, limits, end, replies, final, *, tables=None, point=0, post_cop
         if n in BASES:
             compare(rows, limits, BASES[n])
         if tables and n in tables:
-            compare_combined(rows, n, point, tables[n], copy=3*(W+1) if n > COPY_RESTART else 0)
+            # Products were published separately at 79 and 81. Starting
+            # at 82 the division table itself includes both of them.
+            compare_combined(rows, n, point, tables[n],
+                             copy=3*(W+1) if n > COPY_RESTART else 0,
+                             products=product.PROBES if n > PRODUCT_RESTART else ())
         if n == COPY_RESTART and post_copy is not None:
             compare_combined(rows, n, point, post_copy, copy=3*(W+1))
         if post_product and n in post_product:
