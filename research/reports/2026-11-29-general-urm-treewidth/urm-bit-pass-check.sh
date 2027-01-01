@@ -63,6 +63,9 @@ modules=(
     URMPostorderGraphAugment
     URMPostorderGraphCut
     URMPostorderGraphReply
+    URMPostorderGraphAllowances
+    URMPostorderGraphClient
+    URMPostorderGraphSpace
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -95,6 +98,9 @@ roots=(
     URMPostorderGraphTerminals
     URMPostorderGraphLimits
     URMPostorderGraphReply
+    URMPostorderGraphAllowances
+    URMPostorderGraphClient
+    URMPostorderGraphSpace
 )
 
 check_lean() {
@@ -174,6 +180,9 @@ import URMPostorderGraphCopies
 import URMPostorderGraphTerminals
 import URMPostorderGraphLimits
 import URMPostorderGraphReply
+import URMPostorderGraphAllowances
+import URMPostorderGraphClient
+import URMPostorderGraphSpace
 open Lean
 run_cmd do
   let env ← getEnv
@@ -192,7 +201,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 84 do throwError "unexpected module count"
+  unless nmods == 87 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -218,6 +227,9 @@ import URMPostorderGraphCopies
 import URMPostorderGraphTerminals
 import URMPostorderGraphLimits
 import URMPostorderGraphReply
+import URMPostorderGraphAllowances
+import URMPostorderGraphClient
+import URMPostorderGraphSpace
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -1095,6 +1107,14 @@ private def residualTests : IO Unit := do
         let ts := Copies.terminals us A C
         let fs := (free us A C).map bridge
         expect (arcs == (Links.flat p ts.reverse,Links.flat p fs.reverse)) "wrong bridge order"
+        let j := A.length+C.length+us.length
+        let mut prog := Bridges.beginRun p bank.left bank.right bank.live bank.a bank.c bank.terminal
+        for _ in [:j*(3*p+6)+5] do
+          expect (Bridges.total prog ≤ p+4*j*(p+2)+6) "combined bridge peak"
+          let some t := Bridges.dispatch prog | throw (IO.userError "bridge control halt")
+          prog := t
+        expect (prog == Bridges.endRun p arcs && (Bridges.dispatch prog).isNone &&
+          Bridges.total prog == p+4*j*(p+2)+6) "combined bridges"
         configs := configs+1
         if p == 2 && q == 2 && code == 3 || q == d && code % 7 == 0 || code == 0 && q == 0 then
           let masks := if p == 2 && q == 2 && code == 3 then 64 else 2
@@ -1140,6 +1160,60 @@ private def residualTests : IO Unit := do
   for es in [hard, (x,x)::(y,x)::hard, hard ++ hard] do
     for r in [:5] do
       let _ ← flowRun 1 r es (Links.flat 1 es) (Links.node 1 .source) (Links.node 1 .sink)
+  for k in [:7] do
+    for d in [:21] do
+      let mut s := Allowances.start k d
+      let mut peak := Allowances.cells s
+      for _ in [:3*k+2*min d (3*k+1)+4] do
+        let some t := Allowances.step s | throw (IO.userError "early setup halt")
+        peak := max peak (Allowances.cells t)
+        s := t
+      expect (s == Allowances.finish k d && peak == d+9*k+4 &&
+        (Allowances.step s).isNone) "allowance setup"
+  IO.println "PASS 147 branch tests, positions, allowances, peak and restoration"
+  let mut launches := 0
+  let mut offers := 0
+  let mut steps := 0
+  let mut successes := 0
+  for mask in [0,1,5,7,37,63] do
+    let U := (List.range 4).reverse.map (BitVec.ofNat 2)
+    let es : List (Graph.Row 2 0) := U.flatMap fun x =>
+      (U.filter fun y => x.toNat < y.toNat &&
+        mask.testBit (y.toNat*(y.toNat-1)/2+x.toNat)).map fun y =>
+          ((x,y),false,false,BitVec.ofNat 1 0)
+    let adj := Build.graph Graph.names es
+    let us := Reply.ids U
+    for (k,q) in [(0,0),(0,1),(1,2),(1,3),(1,4)] do
+      let W := us.take q
+      let (count,answer) := TerminalSearch.run adj us W k
+      let service := Client.controller (Client.prepare es U q)
+      let mut s := Client.Control.ready (Limits.pack k (Terminals.start q)) []
+      let mut calls := 0
+      let mut n := 0
+      let bound := 3*count+q+count*(Client.budget 2 U.length k+1)
+      for _ in [:min 5000000 bound] do
+        if let .ready v _ := s then
+          calls := calls+Terminals.offers v.1
+          if Client.ask v then launches := launches+1
+        let some t := service s | break
+        n := n+1
+        s := t
+      let .ready v tape := s | throw (IO.userError "unfinished cut")
+      expect ((service s).isNone && n+2 ≤ bound && calls == count) "controller schedule"
+      steps := steps+n
+      offers := offers+calls
+      for c in [none,some true,some false] do
+        expect (v.2 c == Limits.bank k v.1.stack c) "counter after residual return"
+      match answer with
+      | none => expect (v.1 == ⟨.up,q,[]⟩ && tape.isEmpty) "controller exhaustion"
+      | some (del,f) =>
+        let some (del',g) := Limits.client adj us W k v.1.stack
+          | throw (IO.userError "missing trial")
+        expect (v.1.pc == .hit && del == del' && us.map f == us.map g &&
+          !tape.isEmpty && tape == Client.side es U q v.1.stack (v.2 none).1) "saved side"
+        successes := successes+1
+  expect (launches > successes && successes > 0 && successes < 30) "controller coverage"
+  IO.println s!"PASS 30 controllers, {offers} offers, {launches} launches, {successes} successes, {steps} total steps"
   IO.println "PASS 15 rerouting, loop, antiparallel and repeated network decisions"
 
 def main : IO Unit := do
@@ -1470,6 +1544,42 @@ LEAN
 check_lean "$out/Replay.log" --run "$out/Replay.lean" "$toolchain" "${modules[@]}"
 check_lean "$out/Audit.log" "$out/Audit.lean"
 check_lean "$out/Test.log" --run "$out/Test.lean"
+cat > "$out/Residual.lean" <<'LEAN'
+import URMPostorderGraphCut
+open URMBitRun.Graph URMSeparator.VertexCut
+
+def vertex (n : Nat) : Node :=
+  if n == 0 then .source else if n == 1 then .sink else
+  if n % 2 == 0 then .input ((n-2)/2) else .output ((n-2)/2)
+
+def pairs : List Nat → List (Node × Node)
+  | x::y::rest => (vertex x, vertex y) :: pairs rest
+  | _ => []
+
+def bit (x : Bool) := if x then "1" else "0"
+
+def main (args : List String) : IO Unit := do
+  let [file] := args | throw (IO.userError "expected input file")
+  for line in ← IO.FS.lines file do
+    let p::r::ns := (line.splitOn " ").map String.toNat! | throw (IO.userError "short header")
+    unless ns.length % 2 == 0 do throw (IO.userError "incomplete pair")
+    let es := pairs ns
+    let mut s := Residual.initial p r (Links.flat p es) (Links.node p .source) (Links.node p .sink)
+    let mut n := 0
+    for _ in [:min 5000000 (Residual.time p es.length r)+1] do
+      let some t := Residual.step s | break
+      n := n+1
+      s := t
+    let .ready c (.done yes tape) := s | throw (IO.userError "incomplete run")
+    unless c == p+2 && (Residual.step s).isNone && n ≤ Residual.time p es.length r do
+      throw (IO.userError "halt or time")
+    let output := if tape.isEmpty then "-" else String.join (tape.map fun z => bit z.1 ++ bit z.2)
+    let status := if yes then "yes" else "no"
+    IO.println s!"{n} {status} {output}"
+LEAN
+python3 -B "$src/urm-residual-audit.py" > "$out/networks"
+check_lean "$out/Residual.log" --run "$out/Residual.lean" "$out/networks" > "$out/cuts"
+python3 -B "$src/urm-residual-audit.py" "$out/cuts" | tee "$out/residual-audit.log"
 sha256sum -c "$out/sources.sha256"
 python3 -B "$src/urm-column-audit.py" > "$out/packets"
 check_lean "$out/Columns.log" --run "$out/Columns.lean" "$out/packets" > "$out/columns.jsonl"
