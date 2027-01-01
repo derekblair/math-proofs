@@ -54,10 +54,57 @@ new worktrees, staging checkouts or project build caches were needed.
   for decodable fixed-width formats. It preserves order and
   multiplicity without requiring commutative competition.
 
-**Verification in progress.** The 28 new Lean modules are **UNVERIFIED**
-pending completion of the serial build, replay and axiom checks.
+### Reproduction and verification
 
-**Paper.** The [proof map](lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
+From the repository root, choose a fresh absolute private output
+path for `out`. The [Init driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+includes the following checks and the earlier runtime cases.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+tc="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$tc" "$out"
+python3 -B "$d/urm-repair-log.py" --self-test
+~~~
+
+I ran the driver in stages with an exclusive lock, an empty private
+object directory and one invocation at a time in this checkout.
+Lean 4.35.0 used `-M24576 -j1 --trust=0`, with warnings fatal for
+the module builds. The host was busy. I observed short overlaps
+when another worktree launched independently during a local check.
+I added an idle interval after detecting other Lean jobs and waited
+for capacity. No other session was changed. Several shell wrappers
+exited with status 143, including while waiting. I confirmed the
+lock was free before resuming. No complete timing is available for
+the interrupted runs. Successful source hashes were retained and
+only missing, failed, changed or dependent modules were built.
+
+* All 165 modules compiled fresh, with 227 ordered local imports.
+  `7bc5b124ed` and `969d96f75b` correct development diagnostics
+  including pending-root induction, counter arithmetic, projection
+  reductions, event folds and competition rewrites. The first
+  combined replay rejected five duplicate Lean-generated equation
+  names for `Trim.fetch` and `Script.dummy`. `461f7f948e` uses explicit
+  equalities in the affected proofs. I rebuilt the affected modules
+  and dependents. No replay check was relaxed.
+* The final log matches all 897 distinct axiom queries in order,
+  827 with dependencies and 70 without. All 104 root checks
+  passed. The 165 sources contain no `sorry`, `sorryAx`, `admit`,
+  `native_decide`, `axiom` or `unsafe`.
+* Replay over Init checked 17,275 declarations and skipped 104
+  generated unsafe or partial declarations. The independent audit
+  included all 17,379, including 2,498 in the 28 additions. Both
+  inventories agreed per module. The only dependencies were
+  `propext`, `Classical.choice` and `Quot.sound`. All 165 final
+  source and object hashes checked.
+* The two shell drivers passed `bash -n`. All 123 Python programs
+  parsed. Synthetic log tests covered 6,595 queries, eight accepted
+  examples and 110 rejected examples. The Mathlib driver lists
+  1,628 distinct modules and 2,291 ordered local imports. It was
+  **not run**. This checkout lacks a Mathlib build tree and the
+  disk constraint rules out creating one.
+
+**Paper.** `e8c24e9c7d` updates the [proof map](lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
 and [resource account](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-addresses-to-all-five-fields)
 track [pages 58–62](preprints/general-urm-treewidth/paper.pdf#page=58).
 Two [cached Tectonic renders](preprints/general-urm-treewidth/README.md#rebuild)
