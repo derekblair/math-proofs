@@ -97,6 +97,8 @@ modules=(
     URMPostorderGraphPlanner
     URMPostorderGraphUnpack
     URMPostorderGraphRestore
+    URMPostorderGraphMask
+    URMPostorderGraphCensus
     URMPostorderGraphRun
     URMPostorderGraphVacant
     URMPostorderGraphReslot
@@ -155,6 +157,8 @@ roots=(
     URMPostorderGraphPlanner
     URMPostorderGraphUnpack
     URMPostorderGraphRestore
+    URMPostorderGraphMask
+    URMPostorderGraphCensus
 )
 
 check_lean() {
