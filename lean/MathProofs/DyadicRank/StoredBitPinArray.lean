@@ -39,7 +39,7 @@ theorem visit_spec (op : ℕ → ℕ → ℕ × ℕ) (a : Bank k) (x : ℕ → �
       (fun i hi => hop i (by omega)) (fun i hi => hx i (by omega))
     have hj : j < (visit op a j).bank.size := by rw [hs]; omega
     have hread : load (visit op a j).bank j = load a j := by
-      rw [hr, if_neg (Nat.lt_irrefl _)]
+      rw [hr, ite_eq_right (Nat.lt_irrefl _)]
     rw [visit]
     refine ⟨?_, ?_, ?_, ?_⟩
     · simp only [Array.size_setIfInBounds, hs]
@@ -49,7 +49,7 @@ theorem visit_spec (op : ℕ → ℕ → ℕ × ℕ) (a : Bank k) (x : ℕ → �
     simp only [hread, hop j (Nat.lt_succ_self _)]
     by_cases h : j = i
     · subst i
-      rw [load, Array.getElem?_setIfInBounds_self_of_lt hj, if_pos (Nat.lt_succ_self _)]
+      rw [load, Array.getElem?_setIfInBounds_self_of_lt hj, ite_eq_left (Nat.lt_succ_self _)]
       exact Nat.mod_eq_of_lt (hx j (Nat.lt_succ_self _))
     · rw [load, Array.getElem?_setIfInBounds_ne h]
       change load (visit op a j).bank i = _

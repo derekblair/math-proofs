@@ -8376,6 +8376,29 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.sortCharge_le
 #print axioms DyadicRank.StoredBit.Shape.grouped_le
 #print axioms DyadicRank.StoredBit.Shape.grouped_bits
+#print axioms DyadicRank.StoredBit.Stream.start_le
+#print axioms DyadicRank.StoredBit.Stream.cursor_pos
+#print axioms DyadicRank.StoredBit.Stream.top_lt
+#print axioms DyadicRank.StoredBit.Stream.bounds
+#print axioms DyadicRank.StoredBit.Stream.old
+#print axioms DyadicRank.StoredBit.Stream.leaves_live
+#print axioms DyadicRank.StoredBit.Stream.old_value
+#print axioms DyadicRank.StoredBit.Stream.old_mark
+#print axioms DyadicRank.StoredBit.Stream.insert_leaf
+#print axioms DyadicRank.StoredBit.Stream.valid
+#print axioms DyadicRank.StoredBit.Stream.initial
+#print axioms DyadicRank.StoredBit.Stream.weighted
+#print axioms DyadicRank.StoredBit.Mix.below_opened
+#print axioms DyadicRank.StoredBit.Mix.opened_mem
+#print axioms DyadicRank.StoredBit.Mix.block_succ
+#print axioms DyadicRank.StoredBit.Mix.mu_blocks
+#print axioms DyadicRank.StoredBit.Mix.old_iff
+#print axioms DyadicRank.StoredBit.Mix.new_ok
+#print axioms DyadicRank.StoredBit.Mix.count_sum
+#print axioms DyadicRank.StoredBit.Mix.old_sum
+#print axioms DyadicRank.StoredBit.Mix.children_sum
+#print axioms DyadicRank.StoredBit.Mix.generation_sum
+#print axioms DyadicRank.StoredBit.Mix.cancel
 #print axioms DyadicRank.StoredBit.Mix.step_legal
 #print axioms DyadicRank.StoredBit.Mix.step_old
 #print axioms DyadicRank.StoredBit.Mix.step_out
@@ -8383,10 +8406,26 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.Mix.combine_inputs
 #print axioms DyadicRank.StoredBit.Mix.combine_cost
 #print axioms DyadicRank.StoredBit.Mix.combine_spec
+#print axioms DyadicRank.StoredBit.Mix.weighted_sum
+#print axioms DyadicRank.StoredBit.Mix.finish_cost
+#print axioms DyadicRank.StoredBit.Mix.finish_spec
+#print axioms DyadicRank.StoredBit.Mix.recover_distinct
 #print axioms DyadicRank.StoredBit.Pins.visit_spec
 #print axioms DyadicRank.StoredBit.Pins.scalar_valid
 #print axioms DyadicRank.StoredBit.Pins.site_step
 #print axioms DyadicRank.StoredBit.Pins.site_spec
+#print axioms DyadicRank.StoredBit.Pins.Matches.next
+#print axioms DyadicRank.StoredBit.Pins.scan_spec
+#print axioms DyadicRank.StoredBit.Shape.pinScan_spec
+#print axioms DyadicRank.StoredBit.Shape.pinRead_eq
+#print axioms DyadicRank.StoredBit.Shape.pinRead_jobs
+#print axioms DyadicRank.StoredBit.Shape.pinRead_marked
+#print axioms DyadicRank.StoredBit.Shape.pinCursor
+#print axioms DyadicRank.StoredBit.Pins.digitFees
+#print axioms DyadicRank.StoredBit.Pins.charge_le
+#print axioms DyadicRank.StoredBit.Shape.pinCharge_eq
+#print axioms DyadicRank.StoredBit.Shape.pinCharge_le
+#print axioms DyadicRank.StoredBit.Shape.pin_bits
 
 open Lean
 
@@ -8409,7 +8448,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2162 && checked > 0 do
+  unless modules == 2170 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

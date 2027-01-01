@@ -5162,7 +5162,7 @@ for f in MathProofs/DyadicRank/{TaggedBlock,Fourth,Cuts,Discovery,Contraction,La
     MathProofs/DyadicRank/{StoredCapacitySearch,StoredCapacityRadicals,StoredCapacityPlan,StoredCapacityRun,StoredCapacityAux,StoredCapacityQuota,StoredOperandScatter,StoredOperandProbe,StoredOperandScan,StoredOperandProject,StoredOperandCut,StoredOperandIndex,StoredOperandRow,StoredOperandBudget,StoredFinishSweep,StoredFinishMap,StoredFinishDigit,StoredFinishRound,StoredFinishScan,StoredFinishCompact,StoredFinishPorts,StoredFinishPlayback,StoredFinishSigned,StoredFinishSelected,StoredFinishColumns,StoredUniformSquare,StoredUniformGrid,StoredUniformRectangle,StoredUniformTrace,StoredUniformSweep,StoredUniformTree,StoredUniformHeap,StoredOperandBank,StoredOperandTable} \
     MathProofs/DyadicRank/{StoredBitBatches,StoredBitLevels,StoredBitFrames,StoredBitKeys,StoredBitPrefix,StoredBitSort,StoredBitWords,StoredBitRecords,StoredBitGrid,StoredBitRate,StoredBitReserve,StoredBitTotal} \
     MathProofs/DyadicRank/{StoredBitPartitions,StoredBitScreen,StoredBitHeap,StoredBitPrecision,StoredBitMarking,StoredBitRounds,StoredBitEmit,StoredBitValid,StoredBitLinks,StoredBitWalk,StoredBitTraffic,StoredBitDelivery,StoredBitGrouped} \
-    MathProofs/DyadicRank/{StoredBitMixEmit,StoredBitPinArray,StoredBitPinDigit} MathProofs/DyadicRank; do
+    MathProofs/DyadicRank/{StoredBitStream,StoredBitStreamValid,StoredBitMixWeights,StoredBitMixCancel,StoredBitMixEmit,StoredBitMixDelivery,StoredBitPinArray,StoredBitPinDigit,StoredBitPinRun,StoredBitPinRead,StoredBitPinPrice} MathProofs/DyadicRank; do
   check_lean -R . -o "$out/$f.olean" "$f.lean"
 done
 check_lean DyadicRankAudit.lean
