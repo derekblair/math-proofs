@@ -21083,6 +21083,349 @@ example (P : HasseTreedepth.Param.Poset) (t p : ℕ) :
 
 end Tranche99
 
+-- BagLeafHidden
+#check HasseJump.Frontier.Detour.Leaf.Small
+#print axioms HasseJump.Frontier.Detour.Leaf.Small
+#check HasseJump.Frontier.Detour.Leaf.small_tip
+#print axioms HasseJump.Frontier.Detour.Leaf.small_tip
+#check HasseJump.Frontier.Detour.Leaf.small_fork
+#print axioms HasseJump.Frontier.Detour.Leaf.small_fork
+#check HasseJump.Frontier.Detour.Leaf.Valid.tip
+#print axioms HasseJump.Frontier.Detour.Leaf.Valid.tip
+#check HasseJump.Frontier.Detour.Leaf.combine_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.combine_iff
+#check HasseJump.Frontier.Detour.Leaf.Valid.children
+#print axioms HasseJump.Frontier.Detour.Leaf.Valid.children
+#check HasseJump.Frontier.Detour.Leaf.valid_card
+#print axioms HasseJump.Frontier.Detour.Leaf.valid_card
+#check HasseJump.Frontier.Detour.Leaf.freeBags
+#print axioms HasseJump.Frontier.Detour.Leaf.freeBags
+#check HasseJump.Frontier.Detour.Leaf.seeds
+#print axioms HasseJump.Frontier.Detour.Leaf.seeds
+#check HasseJump.Frontier.Detour.Leaf.grow
+#print axioms HasseJump.Frontier.Detour.Leaf.grow
+#check HasseJump.Frontier.Detour.Leaf.hidden
+#print axioms HasseJump.Frontier.Detour.Leaf.hidden
+#check HasseJump.Frontier.Detour.Leaf.grow_sound
+#print axioms HasseJump.Frontier.Detour.Leaf.grow_sound
+#check HasseJump.Frontier.Detour.Leaf.grow_card
+#print axioms HasseJump.Frontier.Detour.Leaf.grow_card
+#check HasseJump.Frontier.Detour.Leaf.hidden_complete
+#print axioms HasseJump.Frontier.Detour.Leaf.hidden_complete
+#check HasseJump.Frontier.Detour.Leaf.mem_hidden
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_hidden
+
+-- BagLeafMount
+#check HasseJump.Frontier.Detour.Leaf.hang
+#print axioms HasseJump.Frontier.Detour.Leaf.hang
+#check HasseJump.Frontier.Detour.Leaf.mount
+#print axioms HasseJump.Frontier.Detour.Leaf.mount
+#check HasseJump.Frontier.Detour.Leaf.HasTrees
+#print axioms HasseJump.Frontier.Detour.Leaf.HasTrees
+#check HasseJump.Frontier.Detour.Leaf.HasTrees.card
+#print axioms HasseJump.Frontier.Detour.Leaf.HasTrees.card
+#check HasseJump.Frontier.Detour.Leaf.HasTrees.hang
+#print axioms HasseJump.Frontier.Detour.Leaf.HasTrees.hang
+#check HasseJump.Frontier.Detour.Leaf.mount_start
+#print axioms HasseJump.Frontier.Detour.Leaf.mount_start
+#check HasseJump.Frontier.Detour.Leaf.mount_add
+#print axioms HasseJump.Frontier.Detour.Leaf.mount_add
+#check HasseJump.Frontier.Detour.Leaf.mount_mono
+#print axioms HasseJump.Frontier.Detour.Leaf.mount_mono
+
+-- BagLeafFixed
+#check HasseJump.Frontier.Detour.Leaf.Fixed
+#print axioms HasseJump.Frontier.Detour.Leaf.Fixed
+#check HasseJump.Frontier.Detour.Leaf.Fixed.small
+#print axioms HasseJump.Frontier.Detour.Leaf.Fixed.small
+#check HasseJump.Frontier.Detour.Leaf.fixedRows
+#print axioms HasseJump.Frontier.Detour.Leaf.fixedRows
+#check HasseJump.Frontier.Detour.Leaf.tip_trees
+#print axioms HasseJump.Frontier.Detour.Leaf.tip_trees
+#check HasseJump.Frontier.Detour.Leaf.fork_trees
+#print axioms HasseJump.Frontier.Detour.Leaf.fork_trees
+#check HasseJump.Frontier.Detour.Leaf.fixed_sound
+#print axioms HasseJump.Frontier.Detour.Leaf.fixed_sound
+#check HasseJump.Frontier.Detour.Leaf.fixed_hide
+#print axioms HasseJump.Frontier.Detour.Leaf.fixed_hide
+#check HasseJump.Frontier.Detour.Leaf.Fixed.complete
+#print axioms HasseJump.Frontier.Detour.Leaf.Fixed.complete
+#check HasseJump.Frontier.Detour.Leaf.mem_fixedRows
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_fixedRows
+
+-- BagLeafExpand
+#check HasseJump.Frontier.Detour.Leaf.pushRows
+#print axioms HasseJump.Frontier.Detour.Leaf.pushRows
+#check HasseJump.Frontier.Detour.Leaf.fullRows
+#print axioms HasseJump.Frontier.Detour.Leaf.fullRows
+#check HasseJump.Frontier.Detour.Leaf.Realizes
+#print axioms HasseJump.Frontier.Detour.Leaf.Realizes
+#check HasseJump.Frontier.Detour.Leaf.Realizes.hide
+#print axioms HasseJump.Frontier.Detour.Leaf.Realizes.hide
+#check HasseJump.Frontier.Detour.Leaf.real_tip
+#print axioms HasseJump.Frontier.Detour.Leaf.real_tip
+#check HasseJump.Frontier.Detour.Leaf.real_fork
+#print axioms HasseJump.Frontier.Detour.Leaf.real_fork
+#check HasseJump.Frontier.Detour.Leaf.push_sound
+#print axioms HasseJump.Frontier.Detour.Leaf.push_sound
+#check HasseJump.Frontier.Detour.Leaf.full_sound
+#print axioms HasseJump.Frontier.Detour.Leaf.full_sound
+#check HasseJump.Frontier.Detour.Leaf.Expansion.full
+#print axioms HasseJump.Frontier.Detour.Leaf.Expansion.full
+#check HasseJump.Frontier.Detour.Leaf.mem_fullRows
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_fullRows
+
+-- BagLeafDecision
+#check HasseJump.Frontier.Detour.Leaf.Grafts
+#print axioms HasseJump.Frontier.Detour.Leaf.Grafts
+#check HasseJump.Frontier.Detour.Leaf.Grafts.root
+#print axioms HasseJump.Frontier.Detour.Leaf.Grafts.root
+#check HasseJump.Frontier.Detour.Leaf.Grafts.boundary
+#print axioms HasseJump.Frontier.Detour.Leaf.Grafts.boundary
+#check HasseJump.Frontier.Detour.Leaf.fixed_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.fixed_iff
+#check HasseJump.Frontier.Detour.Leaf.targetRows
+#print axioms HasseJump.Frontier.Detour.Leaf.targetRows
+#check HasseJump.Frontier.Detour.Leaf.roots
+#print axioms HasseJump.Frontier.Detour.Leaf.roots
+#check HasseJump.Frontier.Detour.Leaf.passes
+#print axioms HasseJump.Frontier.Detour.Leaf.passes
+#check HasseJump.Frontier.Detour.Leaf.targetRows_card
+#print axioms HasseJump.Frontier.Detour.Leaf.targetRows_card
+#check HasseJump.Frontier.Detour.Leaf.mem_roots
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_roots
+#check HasseJump.Frontier.Detour.Leaf.passes_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.passes_iff
+#check HasseJump.Frontier.Detour.Leaf.passes_decomposition
+#print axioms HasseJump.Frontier.Detour.Leaf.passes_decomposition
+
+-- BagLeafMove
+#check HasseJump.Frontier.Detour.Leaf.choices_le
+#print axioms HasseJump.Frontier.Detour.Leaf.choices_le
+#check HasseJump.Frontier.Detour.Leaf.merge_le
+#print axioms HasseJump.Frontier.Detour.Leaf.merge_le
+#check HasseJump.Frontier.Detour.Leaf.push_le
+#print axioms HasseJump.Frontier.Detour.Leaf.push_le
+#check HasseJump.Frontier.Detour.Leaf.push_closed
+#print axioms HasseJump.Frontier.Detour.Leaf.push_closed
+#check HasseJump.Frontier.Detour.Leaf.lift_rounds
+#print axioms HasseJump.Frontier.Detour.Leaf.lift_rounds
+#check HasseJump.Frontier.Detour.Leaf.fork_le
+#print axioms HasseJump.Frontier.Detour.Leaf.fork_le
+#check HasseJump.Frontier.Detour.Leaf.absorb
+#print axioms HasseJump.Frontier.Detour.Leaf.absorb
+#check HasseJump.Frontier.Detour.Leaf.Fixed.root
+#print axioms HasseJump.Frontier.Detour.Leaf.Fixed.root
+#check HasseJump.Frontier.Detour.Leaf.root_choice
+#print axioms HasseJump.Frontier.Detour.Leaf.root_choice
+#check HasseJump.Frontier.Detour.Leaf.duplicate
+#print axioms HasseJump.Frontier.Detour.Leaf.duplicate
+
+-- BagLeafCompare
+#check HasseJump.Frontier.Detour.Leaf.Raises
+#print axioms HasseJump.Frontier.Detour.Leaf.Raises
+#check HasseJump.Frontier.Detour.Leaf.Raises.refl
+#print axioms HasseJump.Frontier.Detour.Leaf.Raises.refl
+#check HasseJump.Frontier.Detour.Leaf.Raises.rows
+#print axioms HasseJump.Frontier.Detour.Leaf.Raises.rows
+#check HasseJump.Frontier.Detour.Leaf.Raises.roots
+#print axioms HasseJump.Frontier.Detour.Leaf.Raises.roots
+#check HasseJump.Frontier.Detour.Leaf.actual
+#print axioms HasseJump.Frontier.Detour.Leaf.actual
+#check HasseJump.Frontier.Detour.Leaf.Fits.padding
+#print axioms HasseJump.Frontier.Detour.Leaf.Fits.padding
+#check HasseJump.Frontier.Detour.Leaf.Fits.raises
+#print axioms HasseJump.Frontier.Detour.Leaf.Fits.raises
+#check HasseJump.Frontier.Detour.Leaf.Grafts.subset
+#print axioms HasseJump.Frontier.Detour.Leaf.Grafts.subset
+#check HasseJump.Frontier.Detour.Leaf.actual_fits
+#print axioms HasseJump.Frontier.Detour.Leaf.actual_fits
+#check HasseJump.Frontier.Detour.Leaf.Expansion.refl
+#print axioms HasseJump.Frontier.Detour.Leaf.Expansion.refl
+#check HasseJump.Frontier.Detour.Leaf.roots_compare
+#print axioms HasseJump.Frontier.Detour.Leaf.roots_compare
+
+-- BagLeafSegment
+#check HasseJump.Frontier.Detour.Leaf.segment
+#print axioms HasseJump.Frontier.Detour.Leaf.segment
+#check HasseJump.Frontier.Detour.Leaf.below_empty
+#print axioms HasseJump.Frontier.Detour.Leaf.below_empty
+#check HasseJump.Frontier.Detour.Leaf.segment_le
+#print axioms HasseJump.Frontier.Detour.Leaf.segment_le
+#check HasseJump.Frontier.Detour.Leaf.segment_reduce
+#print axioms HasseJump.Frontier.Detour.Leaf.segment_reduce
+#check HasseJump.Frontier.Detour.Leaf.segment_rows
+#print axioms HasseJump.Frontier.Detour.Leaf.segment_rows
+
+-- BagLeafWords
+#check HasseJump.Frontier.Detour.Leaf.typical_tail
+#print axioms HasseJump.Frontier.Detour.Leaf.typical_tail
+#check HasseJump.Frontier.Detour.Leaf.typical_test
+#print axioms HasseJump.Frontier.Detour.Leaf.typical_test
+#check HasseJump.Frontier.Detour.Leaf.suffixes
+#print axioms HasseJump.Frontier.Detour.Leaf.suffixes
+#check HasseJump.Frontier.Detour.Leaf.mem_suffixes
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_suffixes
+#check HasseJump.Frontier.Detour.Leaf.words
+#print axioms HasseJump.Frontier.Detour.Leaf.words
+#check HasseJump.Frontier.Detour.Leaf.mem_words
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_words
+#check HasseJump.Frontier.Detour.Leaf.stage_card
+#print axioms HasseJump.Frontier.Detour.Leaf.stage_card
+#check HasseJump.Frontier.Detour.Leaf.reduce_mem
+#print axioms HasseJump.Frontier.Detour.Leaf.reduce_mem
+
+-- BagLeafShape
+#check HasseJump.Frontier.Detour.Leaf.Shape
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape
+#check HasseJump.Frontier.Detour.Leaf.Labels
+#print axioms HasseJump.Frontier.Detour.Leaf.Labels
+#check HasseJump.Frontier.Detour.Leaf.proposals
+#print axioms HasseJump.Frontier.Detour.Leaf.proposals
+#check HasseJump.Frontier.Detour.Leaf.mem_proposals
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_proposals
+#check HasseJump.Frontier.Detour.Leaf.Labels.shorten
+#print axioms HasseJump.Frontier.Detour.Leaf.Labels.shorten
+#check HasseJump.Frontier.Detour.Leaf.accepted
+#print axioms HasseJump.Frontier.Detour.Leaf.accepted
+#check HasseJump.Frontier.Detour.Leaf.mem_accepted
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_accepted
+#check HasseJump.Frontier.Detour.Leaf.Labels.recover
+#print axioms HasseJump.Frontier.Detour.Leaf.Labels.recover
+
+-- BagLeafBudget
+#check HasseJump.Frontier.Detour.Leaf.Shape.mask
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.mask
+#check HasseJump.Frontier.Detour.Leaf.Shape.names
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.names
+#check HasseJump.Frontier.Detour.Leaf.Shape.groups
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.groups
+#check HasseJump.Frontier.Detour.Leaf.Shape.mask_sub
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.mask_sub
+#check HasseJump.Frontier.Detour.Leaf.Shape.branch
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.branch
+#check HasseJump.Frontier.Detour.Leaf.Shape.clean
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.clean
+#check HasseJump.Frontier.Detour.Leaf.Shape.score
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.score
+#check HasseJump.Frontier.Detour.Leaf.Shape.weight
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.weight
+#check HasseJump.Frontier.Detour.Leaf.Shape.score_lt
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.score_lt
+#check HasseJump.Frontier.Detour.Leaf.Shape.weight_le
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.weight_le
+#check HasseJump.Frontier.Detour.Leaf.Shape.branch_groups
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.branch_groups
+#check HasseJump.Frontier.Detour.Leaf.Shape.groups_le
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.groups_le
+#check HasseJump.Frontier.Detour.Leaf.Shape.budget
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.budget
+#check HasseJump.Frontier.Detour.Leaf.Shape.groups_budget
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.groups_budget
+
+-- BagLeafCatalogue
+#check HasseJump.Frontier.Detour.Leaf.Shape.pool
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.pool
+#check HasseJump.Frontier.Detour.Leaf.Shape.pool_complete
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.pool_complete
+#check HasseJump.Frontier.Detour.Leaf.Shape.shapes
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.shapes
+#check HasseJump.Frontier.Detour.Leaf.Shape.mem_shapes
+#print axioms HasseJump.Frontier.Detour.Leaf.Shape.mem_shapes
+#check HasseJump.Frontier.Detour.Leaf.catalogue
+#print axioms HasseJump.Frontier.Detour.Leaf.catalogue
+#check HasseJump.Frontier.Detour.Leaf.mem_catalogue
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_catalogue
+#check HasseJump.Frontier.Detour.Leaf.catalogue_sound
+#print axioms HasseJump.Frontier.Detour.Leaf.catalogue_sound
+#check HasseJump.Frontier.Detour.Leaf.catalogue_complete
+#print axioms HasseJump.Frontier.Detour.Leaf.catalogue_complete
+
+-- BagLeafPrune
+#check HasseJump.Frontier.Detour.Leaf.raw
+#print axioms HasseJump.Frontier.Detour.Leaf.raw
+#check HasseJump.Frontier.Detour.Leaf.Pruned
+#print axioms HasseJump.Frontier.Detour.Leaf.Pruned
+#check HasseJump.Frontier.Detour.Leaf.raw_graft
+#print axioms HasseJump.Frontier.Detour.Leaf.raw_graft
+#check HasseJump.Frontier.Detour.Leaf.exact_choice
+#print axioms HasseJump.Frontier.Detour.Leaf.exact_choice
+#check HasseJump.Frontier.Detour.Leaf.raw_tip
+#print axioms HasseJump.Frontier.Detour.Leaf.raw_tip
+#check HasseJump.Frontier.Detour.Leaf.raw_join
+#print axioms HasseJump.Frontier.Detour.Leaf.raw_join
+#check HasseJump.Frontier.Detour.Leaf.prune_tip
+#print axioms HasseJump.Frontier.Detour.Leaf.prune_tip
+#check HasseJump.Frontier.Detour.Leaf.prune_one
+#print axioms HasseJump.Frontier.Detour.Leaf.prune_one
+
+-- BagLeafGroup
+#check HasseJump.Frontier.Detour.Leaf.group_one
+#print axioms HasseJump.Frontier.Detour.Leaf.group_one
+#check HasseJump.Frontier.Detour.Leaf.branch_of_sibling
+#print axioms HasseJump.Frontier.Detour.Leaf.branch_of_sibling
+#check HasseJump.Frontier.Detour.Leaf.fresh_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.fresh_iff
+#check HasseJump.Frontier.Detour.Leaf.mask_lift
+#print axioms HasseJump.Frontier.Detour.Leaf.mask_lift
+#check HasseJump.Frontier.Detour.Leaf.group_live
+#print axioms HasseJump.Frontier.Detour.Leaf.group_live
+
+-- BagLeafNormalize
+#check HasseJump.Frontier.Detour.Leaf.group_pair
+#print axioms HasseJump.Frontier.Detour.Leaf.group_pair
+#check HasseJump.Frontier.Detour.Leaf.normalize
+#print axioms HasseJump.Frontier.Detour.Leaf.normalize
+
+-- BagLeafComplete
+#check HasseJump.Frontier.Detour.Leaf.root_of_candidate
+#print axioms HasseJump.Frontier.Detour.Leaf.root_of_candidate
+#check HasseJump.Frontier.Detour.Leaf.outputBags
+#print axioms HasseJump.Frontier.Detour.Leaf.outputBags
+#check HasseJump.Frontier.Detour.Leaf.mem_outputBags
+#print axioms HasseJump.Frontier.Detour.Leaf.mem_outputBags
+#check HasseJump.Frontier.Detour.Leaf.leafTest
+#print axioms HasseJump.Frontier.Detour.Leaf.leafTest
+#check HasseJump.Frontier.Detour.Leaf.leafTest_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.leafTest_iff
+#check HasseJump.Frontier.Detour.Leaf.leafTest_width
+#print axioms HasseJump.Frontier.Detour.Leaf.leafTest_width
+
+namespace Tranche100
+open Finset HasseJump HasseJump.Frontier HasseJump.Frontier.Detour Leaf
+
+example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x) (A : Area n) :
+    leafTest G univ A k = true ↔ TreewidthLE (fun x y => G x y = true) k :=
+  leafTest_width sym
+
+example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x)
+    (U A C : Area n) (s t : Target n) :
+    targetRows G U A k (segment C s t (Profile.reduce [0,1,2])) =
+      targetRows G U A k (segment C s t [0,1,2]) :=
+  segment_rows sym (by simp)
+
+#eval show IO Unit from do
+  unless (words 0).card == 1 && (words 1).card == 6 && (words 2).card == 27 do
+    throw (IO.userError "typical load directory")
+  IO.println "tranche 100 typical words checked through maximum load two"
+
+#eval show IO Unit from do
+  let edge := fun i j : Fin 2 => i != j
+  let s : Target 2 := .tip ∅ 0
+  unless passes edge univ ∅ 1 s && !(passes edge univ ∅ 0 s) &&
+      !(passes edge univ {0} 1 s) && !(feasible edge univ ∅ 1 s) do
+    throw (IO.userError "hidden edge, width or unseen boundary")
+  IO.println "tranche 100 hidden edge with empty retained bag and both rejection tests checked"
+
+#eval show IO Unit from do
+  let none := fun _ _ : Fin 1 => false
+  unless leafTest none univ univ 0 && (outputBags none univ univ 0).card == 2 &&
+      leafTest (fun _ _ : Fin 0 => false) univ ∅ 0 do
+    throw (IO.userError "catalogue or root projection")
+  IO.println "tranche 100 empty graph and both roots of a singleton boundary checked"
+
+end Tranche100
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -21105,5 +21448,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1330 || decls == 0 then throwError "Expected 1330 project modules, found {mods}"
+  if mods != 1346 || decls == 0 then throwError "Expected 1346 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
