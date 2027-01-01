@@ -23,7 +23,7 @@ theorem small_tip : Small k (.tip B) ↔ B.card ≤ k+1 := by
 
 theorem small_fork :
     Small k (.fork B l r) ↔ B.card ≤ k+1 ∧ Small k l ∧ Small k r := by
-  simp [Small, bags, Finset.forall_mem_union]
+  simp only [Small, bags, Finset.forall_mem_insert, Finset.forall_mem_union]
 
 theorem Valid.tip (h : B ⊆ U) : Valid G U (.tip B) := by
   refine ⟨h,trivial,?_⟩
