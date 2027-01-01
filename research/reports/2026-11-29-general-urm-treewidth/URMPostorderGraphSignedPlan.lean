@@ -28,23 +28,23 @@ theorem decoded (ok : Simple.Promise es) (R : Nat) :
     rw [unpad,signed z le]
 
 def direct (s : Nat) (d : Code p w t) :=
-  Readout.answer (compete s s) (offer (Nat.le_refl (size t)) (Nat.le_refl s)) 1 0 s d
+  Readout.answer (compete s s) (offer (Nat.le_refl (Compact.size t)) (Nat.le_refl s)) 1 0 s d
 
 def grid (s : Nat) (d : Code p w t) :=
-  let j := size t
+  let j := Compact.size t
   let a := Keyed.rules (compete s s) (offer (Nat.le_refl j) (Nat.le_refl s))
   let events := rounds (j+(j+1)) d.nodes
   let z := events.foldr (fun u => (jobs a).event j 1 (Trial.value u)) ((emit d [],[]),[])
   Readout.reply s (Readout.find 0 ((z.1.2.headD []).map (Keyed.read j)))
 
 theorem scheduled (s : Nat) (d : Code p w t) : grid s d = direct s d := by
-  have decode (xs : List (Keyed.Entry (size t))) :
-      (xs.map Keyed.pack).map (Keyed.read (size t)) = xs := by
+  have decode (xs : List (Keyed.Entry (Compact.size t))) :
+      (xs.map Keyed.pack).map (Keyed.read (Compact.size t)) = xs := by
     induction xs with
     | nil => rfl
     | cons y ys ih => rw [List.map_cons,List.map_cons,Keyed.roundtrip,ih]
   have exec := Keyed.scheduled (compete s s)
-    (offer (Nat.le_refl (size t)) (Nat.le_refl s)) 1 d
+    (offer (Nat.le_refl (Compact.size t)) (Nat.le_refl s)) 1 d
   dsimp only at exec
   unfold grid
   dsimp only

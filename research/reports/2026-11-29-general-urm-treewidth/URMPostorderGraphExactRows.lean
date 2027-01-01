@@ -13,7 +13,7 @@ open Simple (records)
 variable {p w t m n k : Nat}
 
 def Tables (m w n : Nat) (xs : List (Proposal t))
-    (ys : List (BitVec (size t) × BitVec (width m w))) :=
+    (ys : List (BitVec (Compact.size t) × BitVec (width m w))) :=
   (∀ x ∈ xs, Good w n x) ∧ ys = xs.map (store (width m w))
 
 theorem Tables.fold {xs : List (Proposal t)} {ys} (le : n ≤ m)
@@ -54,8 +54,6 @@ private theorem addBound {a b : Int} (ha : a.natAbs ≤ n*2^w) (hb : b.natAbs �
   rw [Nat.add_mul]
   exact Nat.le_trans (Int.natAbs_add_le _ _) (Nat.add_le_add ha hb)
 
-theorem initialValid (t : Nat) : Valid (initial t) := valid (fun _ => Nat.zero_le _) _
-
 theorem tables (d : Script.Code p w t) (le : (records d).length ≤ m) :
     Tables m w (records d).length (solve (alg t) d) (solve (packed t (width m w)) d) := by
   induction d with
@@ -65,7 +63,7 @@ theorem tables (d : Script.Code p w t) (le : (records d).length ≤ m) :
     refine ⟨?_,rfl⟩
     intro x hx
     obtain rfl := List.mem_singleton.mp (show x ∈ [(initial t,0)] from hx)
-    exact ⟨initialValid t,Nat.zero_le _⟩
+    exact ⟨Compact.initialValid t,Nat.zero_le _⟩
   | add x i d ih =>
     rw [solve,solve]
     apply one _ le (ih le)
@@ -80,12 +78,7 @@ theorem tables (d : Script.Code p w t) (le : (records d).length ≤ m) :
     change y ∈ [(forgetKey i a.1,a.2+0)] at hy
     rw [List.mem_singleton,Int.add_zero] at hy
     subst y
-    refine ⟨valid ?_ _,h.2⟩
-    intro j
-    change (if i = j then 0 else a.1.1 j) ≤ 1
-    split
-    · exact Nat.zero_le _
-    exact h.1.1 j
+    exact ⟨Compact.forgetValid i h.1,h.2⟩
   | edge e i j d ih =>
     rw [records,List.length_append,List.length_singleton] at le
     rw [records,List.length_append,List.length_singleton,solve,solve]
@@ -93,7 +86,7 @@ theorem tables (d : Script.Code p w t) (le : (records d).length ≤ m) :
     intro a h y hy
     obtain ⟨b,test,rfl⟩ := (oneEdge ..).mp hy
     rw [takeOk,Bool.and_eq_true] at test
-    refine ⟨valid (small test.2) _,?_⟩
+    refine ⟨Compact.introduceValid i j b h.1 (small test.2),?_⟩
     exact addBound h.2 (k := 1) (by rw [Nat.one_mul]; exact amount b e.2.2.2)
   | join l r il ir =>
     rw [records,List.length_append] at le
@@ -106,7 +99,8 @@ theorem tables (d : Script.Code p w t) (le : (records d).length ≤ m) :
       obtain ⟨x,mx,ha'⟩ := List.mem_flatMap.mp ha
       obtain ⟨y,my,m⟩ := List.mem_flatMap.mp ha'
       obtain ⟨test,rfl⟩ := (both ..).mp m
-      exact ⟨valid (small test) _,addBound (left.1 x mx).2 (right.1 y my).2⟩
+      exact ⟨Compact.combineValid (left.1 x mx).1 (right.1 y my).1 (small test),
+        addBound (left.1 x mx).2 (right.1 y my).2⟩
     · rw [left.2,right.2]
       apply mapped
       intro x mx
@@ -115,5 +109,4 @@ theorem tables (d : Script.Code p w t) (le : (records d).length ≤ m) :
 end URMBitRun.Graph.Bitmap
 
 #print axioms URMBitRun.Graph.Bitmap.Tables.fold
-#print axioms URMBitRun.Graph.Bitmap.initialValid
 #print axioms URMBitRun.Graph.Bitmap.tables

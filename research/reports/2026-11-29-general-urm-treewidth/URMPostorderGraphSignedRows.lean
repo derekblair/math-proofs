@@ -12,7 +12,7 @@ open Script.Keyed (Best Branch)
 open Trial (Word)
 variable {p w t s j R h : Nat} {es : List (Row p w)}
 
-def center (t : Nat) := encode (initial t)
+def center (t : Nat) := Compact.encode (initial t)
 
 def pad (R : Nat) (x : BitVec s) := word x ++ List.replicate (R-s) false
 
@@ -22,21 +22,21 @@ theorem unpad (x : BitVec s) (R : Nat) : trim s (pad R x) = x := by
   rw [trim,pad,List.take_left' (length_word x)]
   simpa using top_word x []
 
-def label (j : Nat) (k : BitVec (size t)) := (k ^^^ center t).setWidth j
+def label (j : Nat) (k : BitVec (Compact.size t)) := (k ^^^ center t).setWidth j
 
-def unlabel (t : Nat) (k : BitVec j) := k.setWidth (size t) ^^^ center t
+def unlabel (t : Nat) (k : BitVec j) := k.setWidth (Compact.size t) ^^^ center t
 
-theorem undo (room : size t ≤ j) (k : BitVec (size t)) :
+theorem undo (room : Compact.size t ≤ j) (k : BitVec (Compact.size t)) :
     unlabel t (label (t := t) j k) = k := by
   rw [unlabel,label,BitVec.setWidth_setWidth_of_le _ room,BitVec.setWidth_eq,
     BitVec.xor_assoc,BitVec.xor_self,BitVec.xor_zero]
 
-def codec (room : size t ≤ j) (s R : Nat) : Typed.Codec (BitVec (size t)) (BitVec s) j where
+def codec (room : Compact.size t ≤ j) (s R : Nat) : Typed.Codec (BitVec (Compact.size t)) (BitVec s) j where
   key := label (t := t) j
   bits := pad R
   inj x y eq := (undo room x).symm.trans ((congrArg (unlabel t) eq).trans (undo room y))
 
-def format (room : size t ≤ j) (data : s ≤ R) : Ordinal.Format (codec room s R) R where
+def format (room : Compact.size t ≤ j) (data : s ≤ R) : Ordinal.Format (codec room s R) R where
   key x := some (unlabel t x)
   payload x := some (trim s x)
   key_read x := congrArg some (undo room x)
@@ -61,14 +61,14 @@ theorem fits (t s : Nat) (pos : 1 ≤ h) : Ordinal.Fits (packed t s) h := by
 def compete (s R : Nat) : Best := fun x y =>
   pad R (BitVec.ofInt s (max (trim s x).toInt (trim s y).toInt))
 
-def offer (room : size t ≤ j) (data : s ≤ R) : Branch t j :=
+def offer (room : Compact.size t ≤ j) (data : s ≤ R) : Branch t j :=
   Ordinal.branch (format room data) (packed t s)
 
-theorem limited (room : size t ≤ j) (data : s ≤ R) :
+theorem limited (room : Compact.size t ≤ j) (data : s ≤ R) :
     Ledger.Limited (compete s R) (offer room data) R :=
   Ordinal.limited (format room data) (packed t s)
 
-theorem laws (room : size t ≤ j) (data : s ≤ R) (pos : 1 ≤ h) :
+theorem laws (room : Compact.size t ≤ j) (data : s ≤ R) (pos : 1 ≤ h) :
     Typed.Laws (packed t s) (codec room s R) (compete s R) (offer room data) h :=
   Ordinal.laws (format room data) (packed t s) (fits t s pos)
 
@@ -88,9 +88,9 @@ theorem probe (ok : Simple.Promise es) :
   rw [← equivalent ok]
   change Typed.probe (center t) (Typed.solve (packed _ (width es.length w)) (tree es)) = _
   erw [a.2]
-  exact lookup _ (initialValid _) _ _ (fun x hx => (a.1 x hx).1)
+  exact lookup _ (Compact.initialValid _) _ _ (fun x hx => (a.1 x hx).1)
 
-theorem answer (ok : Simple.Promise es) (room : size (Graph.width es) ≤ j)
+theorem answer (ok : Simple.Promise es) (room : Compact.size (Graph.width es) ≤ j)
     (data : width es.length w ≤ R) (pos : 1 ≤ h) :
     Readout.answer (compete (width es.length w) R) (offer room data) h 0 R (tree es) =
       reply (width es.length w) R (Reference.solve es) := by

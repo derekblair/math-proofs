@@ -13,13 +13,7 @@ namespace URMBitRun.Graph.SignedPacket
 open Trial Script
 variable {p w t s R : Nat} {es : List (Row p w)}
 
-def Room (t : Nat) := Bitmap.size t ≤ Width.key (t+1)
-
-theorem eight (t : Nat) (h : t+1 ≤ 8) : Room t := by
-  have : t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 5 ∨ t = 6 ∨ t = 7 := by omega
-  rcases this with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> unfold Room <;> decide
-
-theorem nine : ¬Room 8 := by unfold Room; decide
+abbrev Room := Compact.Room
 
 private theorem count (d : Code p w t) : (Simple.records d).length ≤ d.nodes := by
   induction d <;> simp only [Simple.records,URMSeparator.Slots.Tree.nodes,List.length_append,
@@ -36,7 +30,7 @@ theorem data (ok : Simple.Promise es) : Bitmap.width es.length w ≤ PacketReply
   omega
 
 def family (s R : Nat) : Uniform.Family := fun t =>
-  if h : Bitmap.size t ≤ Width.key (t+1) ∧ s ≤ R then Bitmap.offer h.1 h.2
+  if h : Compact.size t ≤ Width.key (t+1) ∧ s ≤ R then Bitmap.offer h.1 h.2
   else fun _ _ _ _ => none
 
 theorem implemented (room : Room t) (le : s ≤ R) :
@@ -94,8 +88,6 @@ theorem run (ok : Simple.Promise es) (room : Room (width es)) (tail : Word) :
 
 end URMBitRun.Graph.SignedPacket
 
-#print axioms URMBitRun.Graph.SignedPacket.eight
-#print axioms URMBitRun.Graph.SignedPacket.nine
 #print axioms URMBitRun.Graph.SignedPacket.data
 #print axioms URMBitRun.Graph.SignedPacket.implemented
 #print axioms URMBitRun.Graph.SignedPacket.step
