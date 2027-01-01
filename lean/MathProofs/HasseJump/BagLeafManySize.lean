@@ -41,7 +41,7 @@ theorem words_exp (a : ℕ) : wordsLimit a ≤ 2^(6*(a+1)) := by
   congr 1
   omega
 
-theorem base_exp (S : Area n) : base S S.card ≤ 2^(10*(S.card+1)) := by
+theorem base_exp (S : Area n) : Interior.Edit.base S S.card ≤ 2^(10*(S.card+1)) := by
   let k := 6*(S.card+1)+(3+2*S.card)
   have h : wordsLimit S.card * (1 + budget S) ≤ 2^k := by
     unfold k
@@ -50,7 +50,7 @@ theorem base_exp (S : Area n) : base S S.card ≤ 2^(10*(S.card+1)) := by
   have l : 2*(S.card+1) + (S.card + S.card) ≤ 2^k := by
     have sm : 2*(S.card+1) + (S.card + S.card) ≤ k := by unfold k; omega
     exact sm.trans (show k < 2^k from Nat.lt_two_pow_self).le
-  unfold base
+  unfold Interior.Edit.base
   refine (Nat.add_le_add l h).trans ?_
   rw [← two_mul,← pow_succ']
   exact Nat.pow_le_pow_right (by decide) (by unfold k; omega)
@@ -58,7 +58,7 @@ theorem base_exp (S : Area n) : base S S.card ≤ 2^(10*(S.card+1)) := by
 def cube (S : Area n) := (S.card+1)^3
 
 theorem scripts_exp (S : Area n) :
-    base S S.card ^ budget S ≤ 2^(50*cube S) := by
+    Interior.Edit.base S S.card ^ budget S ≤ 2^(50*cube S) := by
   refine (Nat.pow_le_pow_left (base_exp S) _).trans ?_
   rw [← pow_mul]
   apply Nat.pow_le_pow_right (by decide)

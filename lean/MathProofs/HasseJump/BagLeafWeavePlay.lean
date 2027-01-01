@@ -9,9 +9,9 @@ variable {n : ℕ} {c : Config n} {v : Cell n} {s t : Target n}
 
 /-- A finite tree of successful tests, with no list or clock supplied. -/
 inductive Plays (c : Config n) : Cell n → Prop where
-  | tip {v} : test c v .stop = true → Plays c v
-  | one {v x} : test c v (.one x) = true → Plays c x → Plays c v
-  | two {v x y} : test c v (.two x y) = true → Plays c x → Plays c y → Plays c v
+  | tip {v : Cell n} : test c v .stop = true → Plays c v
+  | one {v x : Cell n} : test c v (.one x) = true → Plays c x → Plays c v
+  | two {v x y : Cell n} : test c v (.two x y) = true → Plays c x → Plays c y → Plays c v
 
 theorem plays_of_hit {L : List (Cell n)} (m : v ∈ (scan c L).keys) : Plays c v := by
   obtain ⟨d,z,b⟩ := (mem_run (R := system c L)).mp m

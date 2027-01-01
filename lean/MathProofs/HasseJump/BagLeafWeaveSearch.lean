@@ -15,10 +15,10 @@ At forks give just a finite tree of local tests with the indicated ports.
 No price oracle, directory or search depth is part of a witness. -/
 inductive Certificate (G : Fin n → Fin n → Bool) (k : ℕ) (rate : Prices n) :
     GuideTree n → Area n → Offer n → Prop where
-  | tip {U P q s g} : q ≠ Shape.pad → q.names = P ∩ U → q.clean = true → Labels k true q s →
+  | tip {U P : Area n} {q : Shape n} {s : Target n} {g : GuideTree n} : q ≠ Shape.pad → q.names = P ∩ U → q.clean = true → Labels k true q s →
       Realizes U (P ∩ U) k s g → g.Linked → g.names = U → g.Covers G →
       Certificate G k rate (.tip U) P (s,g.bag)
-  | fork {U P l r x y v} : Certificate G k rate l U x → Certificate G k rate r U y →
+  | fork {U P : Area n} {l r : GuideTree n} {x y : Offer n} {v : Cell n} : Certificate G k rate l U x → Certificate G k rate r U y →
       Plays (site G k rate P U l r) v → v.seen = U → v.fst = some x.1 → v.snd = some y.1 →
       Certificate G k rate (.fork U l r) P (v.out.target,(x.2 ∪ v.bag) ∪ y.2)
 

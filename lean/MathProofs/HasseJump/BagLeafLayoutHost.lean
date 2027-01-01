@@ -43,7 +43,7 @@ theorem Unsplit.resolve (h : Unsplit G a f U B g) (link : g.Linked)
   rcases child with here | found
   · by_cases cheap : toll G B g ≤ a
     · left
-      rw [attached,if_pos cheap]
+      rw [attached,ite_eq_left cheap]
       exact here.trans subset_union_right
     rcases h (lt_of_not_ge cheap) with top | all
     · exact .inl (top.trans subset_union_left)

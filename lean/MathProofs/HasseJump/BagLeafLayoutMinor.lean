@@ -41,7 +41,7 @@ theorem placed_child (sym : ∀ i j, G i j = G j i) (low : a ≤ k)
       model sectionF (fun _ h => assigned_left h) outside,card_image_le.trans size⟩
     intro x hx
     have i := (mem_filter.mp hx).2.1
-    rwa [attached,if_pos cheap] at i
+    rwa [attached,ite_eq_left cheap] at i
   left
   simp [assigned,attached,cheap]
 

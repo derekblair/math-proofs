@@ -62,12 +62,12 @@ theorem reserve_sum {p q x : ι → ℕ} {h u σ : ℕ}
   · obtain ⟨i,m⟩ := some
     have lo : p i ≤ ∑ j, p j := single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ i)
     have hi : h < u + ∑ j, p j := by have := down i; omega
-    rw [sum_eq_single_of_mem i (mem_univ i),if_pos m,if_pos hi]
+    rw [sum_eq_single_of_mem i (mem_univ i),ite_eq_left m,ite_eq_left hi]
     intro j _ ne
     have l := sep j i ne
     have r := sep i j ne.symm
-    exact if_neg (by omega)
-  rw [sum_eq_zero (fun i _ => if_neg (show ¬ q i < p i from fun m => some ⟨i,m⟩))]
+    exact ite_eq_right (by omega)
+  rw [sum_eq_zero (fun i _ => ite_eq_right (show ¬ q i < p i from fun m => some ⟨i,m⟩))]
   exact Nat.zero_le _
 
 theorem majority_le {x : ι → ℕ} (apart : Apart U D) (sub : S ⊆ U)

@@ -120,9 +120,9 @@ theorem recover_eq {n : ℕ} (c : Config n) (L : List (Cell n)) (v : Cell n) :
   change (decide (L.idxOf v ∈ J.map Prod.fst),bif decide (L.idxOf v ∈ J.map Prod.fst)
     then (backtrack (compile c L) (L.idxOf v)).2 else []) = _
   by_cases m : v ∈ (scan c L).keys
-  · rw [if_pos m,decide_eq_true (ok.mpr m),backtrack_eq m]
+  · rw [ite_eq_left m,decide_eq_true (ok.mpr m),backtrack_eq m]
     <;> rfl
-  rw [if_neg m,decide_eq_false (mt ok.mp m)]
+  rw [ite_eq_right m,decide_eq_false (mt ok.mp m)]
   <;> rfl
 
 theorem recover_time (M : CostModel) :

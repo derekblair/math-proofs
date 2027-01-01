@@ -76,10 +76,11 @@ theorem mem_choices {z : Slot n} :
   simp [choices]
 
 theorem choices_bound (cheap : Cheap c μ) :
-    (choices c).length ≤ base c.outgoing μ ^ budget c.outgoing *
+    (choices c).length ≤ Interior.Edit.base c.outgoing μ ^ budget c.outgoing *
       (budget c.outgoing * (8*μ+8) + 1) := by
   unfold choices
-  refine (flat_bound _ _ _ ?_).trans (Nat.mul_le_mul_right _ (heads_bound cheap))
+  refine (flat_bound (heads c) (fun h => (slots h.target).map fun z => (h,z))
+    (budget c.outgoing * (8*μ+8) + 1) ?_).trans (Nat.mul_le_mul_right _ (heads_bound cheap))
   intro h m
   rw [List.length_map]
   exact slots_bound cheap m

@@ -121,7 +121,7 @@ theorem assigned_right (cheap : toll G B l ≤ a)
     exact strict (edge_fits.right (mem_sdiff.mpr ⟨mem_univ _,off⟩))
   refine out (mem_filter.mpr ⟨dx,?_,.inr strict⟩)
   by_cases b : rep x ∈ B
-  · rw [attached,if_pos cheap]
+  · rw [attached,ite_eq_left cheap]
     exact bag_local l (lift (mem_inter.mpr ⟨b,i⟩))
   rcases mem_union.mp ((mem_union.mp (host x dx)).resolve_left b) with h | h
   · exact h
