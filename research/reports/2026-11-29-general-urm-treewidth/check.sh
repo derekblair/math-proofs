@@ -262,7 +262,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphOpcode \
         URMPostorderGraphSplice \
         URMPostorderGraphSelector \
+        URMPostorderGraphJunction \
         URMPostorderGraphDegree \
+        URMPostorderGraphFeasible \
+        URMPostorderGraphUniform \
+        URMPostorderGraphOperate \
+        URMPostorderGraphResponse \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
