@@ -6,16 +6,14 @@ No Lean runs here. In particular a successful hash pass does not
 establish that the filtered completions agree with the certificates.
 
 --color emits the cut pages with the list-backed colour-bounded
-certificate of RamseyColor103: per table the signatures as an explicit
-list, one kernel decision equating them with `spokeSignatures 7 g`, one
-deciding `Color103.listCheck` on the list, and the certificate of
-`Settled`. With --page N only cut page N is generated, since computing
-the signatures of all 613,285 tables in Python takes days.
+certificate of RamseyColor103. Each ordinary table uses separate kernel
+decisions for the rows, their signatures, and the check on the signatures.
+With --page N only cut page N is generated, using 67.g and guards100.txt.
 """
 import argparse
 from collections import Counter
 from hashlib import sha256
-from itertools import groupby
+from itertools import groupby, islice
 from pathlib import Path
 import re
 import sys
@@ -26,11 +24,13 @@ from cut74 import blocks, combine
 from full94 import digest
 from raw100 import generate as raw
 from positive97 import NS as POS
-from color102 import rows as list_rows, signature_at
+from color102 import rows as list_rows
+from seven_extensions import avoiding
 
 NS = POS.removesuffix('.Positive97') + '.PackedCuts.Local.Last.Map100'
 LAYOUTS = {32502: 0, 179356: 1, 177475: 2, 101906: 3, 144119: 4}
 MOD = 'MathProofs.Erdos151.'
+TABLES, PAGE_SIZE = 613285, 24
 MIDDLE = [(15, 25), (15, 26), (15, 27), (14, 20), (14, 21), (14, 22),
           (14, 23), (13, 15), (13, 16)]
 OUTER = [(20, 44), (20, 45), (20, 46), (19, 37), (19, 38), (19, 39),
@@ -106,12 +106,13 @@ def numbered (i : ℕ) : Good Mid := by
 
 
 def color_page(i, g):
-    """The declarations of table i in the colour-bounded form: the maximal
-rows, their signatures, the equation with `spokeSignatures 7 g`, the search
-on the explicit signatures, and the certificate of `Settled`."""
+    """Give rows and signatures explicitly, retaining the original bit positions."""
     ts = list_rows(g)
-    xs = [signature_at(7, z[0], ts) for z in ts]
-    assert all(x != 0 for x in xs)
+    assert len(ts) <= 1024, (i, len(ts))
+    masks = [a for a, _ in ts]
+    seven = sum(1 << j for j, (_, size) in enumerate(ts) if size == 7)
+    xs = [m & seven for m in avoiding(masks, masks, len(g))]
+    assert len(xs) == len(ts) and all(xs), i
     graph = '[' + ','.join(map(str, g)) + ']'
     rows = '[' + ','.join(f'({a},{s})' for a, s in ts) + ']'
     text = '[' + ','.join(map(str, xs)) + ']'
@@ -133,7 +134,9 @@ on the explicit signatures, and the certificate of `Settled`."""
 
 def cut(emit, path, guards, color=False, page=None):
     assert digest(path) == '7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727'
-    lo, hi = (0, 613285) if page is None else (24*page, 24*page+24)
+    lo = 0 if page is None else PAGE_SIZE * page
+    hi = TABLES if page is None else min(lo + PAGE_SIZE, TABLES)
+    assert 0 <= lo < hi
     imports = ['RamseyGuard100'] if not color else ['RamseyGuard100', 'RamseyColor103']
     special = {}
     for line in guards.read_text().splitlines():
@@ -152,11 +155,9 @@ def cut(emit, path, guards, color=False, page=None):
     assert len(special) == 2639 and {i for i in special if special[i] is None} == LAYOUTS.keys()
     deps, body = [], []
     with path.open() as f:
-        for i, line in enumerate(f):
-            if i < lo:
-                continue
-            if i >= hi:
-                break
+        count = 0
+        for i, line in enumerate(islice(f, lo, hi), lo):
+            count += 1
             g = '[' + ','.join(line.split()) + ']'
             if i in LAYOUTS:
                 g = f'Positive97.graph{LAYOUTS[i]}'
@@ -172,15 +173,18 @@ def cut(emit, path, guards, color=False, page=None):
                 body.append(color_page(i, list(map(int, line.split()))))
             else:
                 body.append(f'def cut{i} : Good Settled :=\n  ⟨{g}, .inl (by decide +kernel)⟩')
-            if len(body) == 24 or i == 613284:
-                dep = f'RamseyOut100P{len(deps) + (page or 0)}'
+            if len(body) == PAGE_SIZE or i + 1 == hi:
+                dep = f'RamseyOut100P{i // PAGE_SIZE}'
                 emit(dep, module(imports, '\n\n'.join(body)))
                 deps.append(dep)
                 body.clear()
+        assert count == hi - lo and not body
+        if hi == TABLES:
+            assert not f.readline()
     if page is None:
-        assert i == 613284 and not special and not body
+        assert not special
         return fold(emit, 'RamseyOut100', deps, '')
-    assert i == hi and not special_in(special, lo, hi) and not body
+    assert len(deps) == 1 and not special_in(special, lo, hi)
     return deps
 
 
@@ -220,7 +224,7 @@ def stage(emit, n, path, deps):
     middle = n == 19
     keys = MIDDLE if middle else OUTER
     goal = 'Mid 5 19 5 40' if middle else 'Settled 6 25 6 67'
-    images = 172534 if middle else 613285
+    images = 172534 if middle else TABLES
     seen = bytearray(images)
     stats = Counter()
     roots = []
@@ -329,11 +333,11 @@ def special_in(special, lo, hi):
 
 
 def generate(emit, data, prior, color=False, page=None):
+    if page is not None:
+        assert color and 0 <= page * PAGE_SIZE < TABLES
+        return cut(emit, prior/'67.g', Path(__file__).with_name('guards100.txt'), True, page)
     assert digest(data/'19.codes') == '9c202aed5166f185c8563974a1bb64085b1002e365625b0b3edd629d020de401'
     assert digest(data/'25.codes') == '69bd6a23ca6086604623dd45b812db847e1c2c07fdadbcb94d32f7fb450677e0'
-    if page is not None:
-        assert color and 0 <= page < (613285+23)//24
-        return cut(emit, prior/'67.g', Path(__file__).with_name('guards100.txt'), True, page)
     raw(emit)
     mid = middle_tables(emit, prior/'1940.cores')
     roots = stage(emit, 19, data/'19.codes', [mid, 'RamseySeed100Bridge'])
@@ -375,6 +379,8 @@ def main():
                         help='cut pages use the list-backed colour-bounded certificate (RamseyColor103)')
     parser.add_argument('--page', type=int, help='with --color, generate cut page N only')
     args = parser.parse_args()
+    if args.page is not None and not (args.color and 0 <= args.page * PAGE_SIZE < TABLES):
+        parser.error('--page requires --color and a cut page from 0 through 25553')
     if args.write:
         if not args.write.is_absolute() or args.write.resolve().is_relative_to(FAMILY.parents[2]):
             parser.error('use a new absolute scratch directory outside checkout')

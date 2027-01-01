@@ -1,27 +1,18 @@
 import MathProofs.Erdos151.RamseyColor102
 
-/-! A form of the colour-bounded spoke check of RamseyColor102 that the
-kernel of Lean can decide on a table of several hundred maximal rows.
+/-! A list-backed form of the colour-bounded spoke check of RamseyColor102.
 
-Three things differ from RamseyColor102, and each is forced by a
-measurement recorded in VERIFY-179.
+* The greedy colouring finds a set bit of a nonempty candidate mask by
+halving the range of possible highest bits. The search rejects masks at
+or above `2^1024`. Failure to complete the colouring also returns false.
+* Inside the signature list, `maskFun` reads entries of `maskList xs xs`.
+The equality with `masksOf` is pointwise, including out-of-range indices.
+* A generated page can decide the rows, the map to explicit signatures
+and the check on those signatures in separate declarations. This split
+makes no assumption about kernel sharing or the cost of a decision.
 
-* The greedy colouring finds its candidates by scanning the positions
-from the top instead of taking `Nat.log2`. The kernel has no accelerated
-`Nat.log2`; on a mask of several hundred bits each call unfolds into
-hundreds of divisions and cached terms. A scan is one shift and one test
-per position.
-* The disjointness masks are a list, `maskList xs xs`, computed once.
-There the mask of a position is a function of the position, `masksOf xs
-v`, and the kernel evaluates that function anew at each syntactically
-different argument.
-* A page states the signatures of a table as an explicit list, so that
-the kernel evaluates the rows and the signatures in one declaration and
-the masks and the search in another; see `spokeCheck_of_lists`.
-
-The search itself, its colouring order and its soundness argument are
-those of RamseyColor102: a certificate of `listCheck` gives `spokeCheck`,
-and `Guard100.copy` consumes it unchanged. -/
+The scan and the implication from a clique bound to the spoke test use
+RamseyColor102. The resulting `spokeCheck` feeds `Guard100.copy`. -/
 open Finset
 namespace Erdos151.ActiveCuts.RowMasks.Color103
 open Color102
@@ -459,10 +450,8 @@ theorem spokeCheck_of_list {k d : ℕ} {g : List ℕ} (ok : spokeCheck'' k d g =
     exact (Nat.lt_irrefl d bound).elim
   simp only [spokeCheck, nz, excludes_of_noPack d _ nz noPack, Bool.and_true]
 
-/-- The form a generated page uses. The rows, the signatures and the
-masks of a table are each decided in a declaration of their own, so that
-no kernel reduction of a table of several hundred maximal rows exceeds
-the memory of the lane. -/
+/-- A generated page supplies the signature equation separately from
+the Boolean decision on the explicit list. -/
 theorem spokeCheck_of_lists {k d : ℕ} {g : List ℕ} {xs : List ℕ}
     (sig : spokeSignatures k g = xs) (check : listCheck d xs = true) :
     spokeCheck k d g = true := by
