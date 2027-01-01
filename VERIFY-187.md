@@ -832,6 +832,22 @@ added **2,154,985,675,870,333** distinct positions. Each source supplied
 | With product, two terms, 214,432,365,702,545,906 positions, 6,684 gaps | `c85008389661ef7109e5b11503d63cf7656e4d3e51901881c7e61eb32778f2c1` |
 | With product, first halt, 219,557,787,045,857,858 positions, 72,879 gaps | `cb148c24aae77d565292380010a068a095870f17f0d2d072227bc7516fc6ed01` |
 
+### Probe 133 and restart 100
+
+Job 99 checked the second rewind in sample 33 in 4m31.807s. The caller used
+7,112 prior division returns and 56 new ones. The new interval
+$[723655138025462612475343114861633,723655138025462613465488293583287)$
+added **990,145,178,721,654** distinct positions. Each source supplied
+120,867,331,368 pages, 560 vectors and 11,638 individual bits.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 133 | `63e981bd8ddee5c77e626b7baf0e117028b553de31f1f5621550e4ad4560f8c7` |
+| Probe-only, two terms, 187,427,586,859,801,093 positions, 6,687 gaps | `f9f86875ce08cf214d1279af2f9785739c8f5f30d6aeebb6d5c961653e887c50` |
+| Probe-only, first halt, 192,553,008,203,113,045 positions, 72,882 gaps | `2feed6dd33bd1a8721bb13f18d03548538b56c5745e30c82d0527623b6b9035c` |
+| With product, two terms, 215,422,510,881,267,560 positions, 6,683 gaps | `63eb19cd73265825577021adef80a71b905131eb8eab3290dc5bf3ea741c5f44` |
+| With product, first halt, 220,547,932,224,579,512 positions, 72,878 gaps | `1020b6948d90d45df3cfb31b1dfa6ddc4266b380ee8c156f4348ac6edc30d03f` |
+
 ## Tranche 114 on bakkie
 
 **PARTIAL.** The clean lane and fetched draft head agreed at
