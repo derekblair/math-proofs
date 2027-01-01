@@ -16,13 +16,13 @@ variable {K L : Type} [DecidableEq K] {P : Program K L} {eq : MatchPC L}
 theorem strip_read_other (ne : Y ≠ X) (t : Tape) (v : File K) :
     read Y (writeTape X t v) = read Y v := by
   induction v with
-  | nil => simp [writeTape,read,ne]
+  | nil => simp [writeTape,Replay.Batch.read,ne]
   | cons p v ih =>
     obtain ⟨k,w⟩ := p
     by_cases h : X = k
     · subst k
-      simp [writeTape,read,ne]
-    · simp [writeTape,read,h,ih]
+      simp [writeTape,Replay.Batch.read,ne]
+    · simp [writeTape,Replay.Batch.read,h,ih]
 
 theorem band_miss (code : P l = .take X f) (stop : f none = .jump j)
     (hx : read X v = []) :

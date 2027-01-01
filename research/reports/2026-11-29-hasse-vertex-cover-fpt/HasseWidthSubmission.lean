@@ -50,7 +50,7 @@ private theorem setup_eq (n : ℕ) : expand 0 (setup n) = Packed.copyWords n ++ 
 
 private theorem double_eq (n : ℕ) : expand 0 (doubleRow n) = Packed.twiceWords n := by
   rw [doubleRow,expand_add,expand_add,copy_eq]
-  simp only [strip_cons,Packed.twiceWords,Packed.runWords]; rfl
+  simp only [strip_cons,Packed.twiceWords,Packed.runWords,List.append_assoc]; rfl
 
 private theorem row_eq (i m : ℕ) :
     expand i (strip 1 39 :: copy m) = 39 :: Packed.copyWords m := by

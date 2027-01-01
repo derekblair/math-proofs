@@ -15,10 +15,10 @@ def Stable (v : File K) : Prop :=
 
 theorem read_set (k : K) (t : Tape) (v : File K) : read k (writeTape k t v) = t := by
   induction v with
-  | nil => simp [writeTape,read]
+  | nil => simp [writeTape,Replay.Batch.read]
   | cons p v ih =>
     obtain ⟨i,u⟩ := p
-    by_cases h : k = i <;> simp [writeTape,read,h,ih]
+    by_cases h : k = i <;> simp [writeTape,Replay.Batch.read,h,ih]
 
 theorem names_set (k : K) (t : Tape) (v : File K) :
     namesOf (writeTape k t v) =
@@ -57,7 +57,8 @@ theorem read_mapFile (g : Span → Span) (k : K) (v : File K) :
   | nil => rfl
   | cons p v ih =>
     obtain ⟨i,t⟩ := p
-    by_cases h : k = i <;> simp [mapFile,liftTape,read,h] at ih ⊢ <;> exact ih
+    by_cases h : k = i <;> simp [mapFile,liftTape,Replay.Batch.read,h] at ih ⊢
+    exact ih
 
 theorem map_set (g : Span → Span) (k : K) (t : Tape) (v : File K) :
     mapFile g (writeTape k t v) = writeTape k (liftTape g t) (mapFile g v) := by
@@ -65,7 +66,8 @@ theorem map_set (g : Span → Span) (k : K) (t : Tape) (v : File K) :
   | nil => rfl
   | cons p v ih =>
     obtain ⟨i,u⟩ := p
-    by_cases h : k = i <;> simp [mapFile,liftTape,writeTape,h] at ih ⊢ <;> exact ih
+    by_cases h : k = i <;> simp [mapFile,liftTape,writeTape,h] at ih ⊢
+    exact ih
 
 theorem Stable.set (h : Stable v) (k : K) (t : Tape) (ft : liftTape (Span.fixAt 0) t = t) :
     Stable (writeTape k t v) := by
@@ -85,7 +87,7 @@ private theorem read_missing (absent : k ∉ namesOf v) : read k v = [] := by
   | cons p v ih =>
     obtain ⟨i,u⟩ := p
     simp only [namesOf,List.map_cons,List.mem_cons,not_or] at absent
-    rw [read,ite_eq_right absent.1]
+    rw [Replay.Batch.read,ite_eq_right absent.1]
     exact ih absent.2
 
 theorem ordered_ext (uniq : (namesOf v).Nodup) (order : namesOf v = namesOf w)
@@ -101,7 +103,7 @@ theorem ordered_ext (uniq : (namesOf v).Nodup) (order : namesOf v = namesOf w)
       change i :: namesOf v = j :: namesOf w at order
       obtain ⟨key,tail⟩ := List.cons.inj order
       subst j
-      have head : s = t := by simpa [read] using atKey i
+      have head : s = t := by simpa [Replay.Batch.read] using atKey i
       have fresh := List.nodup_cons.mp (show (i :: namesOf v).Nodup from uniq)
       have rest : v = w := by
         apply ih fresh.2 tail
@@ -109,7 +111,7 @@ theorem ordered_ext (uniq : (namesOf v).Nodup) (order : namesOf v = namesOf w)
         by_cases eq : k = i
         · subst k
           rw [read_missing fresh.1,read_missing (tail ▸ fresh.1 : i ∉ namesOf w)]
-        · simpa only [read,ite_eq_right eq] using atKey k
+        · simpa only [Replay.Batch.read,ite_eq_right eq] using atKey k
       rw [head,rest]
 
 def difference (s t : Tape) : Tape :=
@@ -142,8 +144,8 @@ theorem read_predict (order : namesOf v = namesOf w) (k : K) :
       subst j
       change read k ((i,difference s t) :: predict v w) = _
       by_cases h : k = i
-      · simp only [read,ite_eq_left h]
-      · simp only [read,ite_eq_right h,ih tail]
+      · simp only [Replay.Batch.read,ite_eq_left h]
+      · simp only [Replay.Batch.read,ite_eq_right h,ih tail]
 
 theorem difference_self (s : Tape) : difference s s = liftTape (Span.fixAt 0) s := by
   induction s with

@@ -705,6 +705,7 @@ was exactly `Classical.choice`, `Quot.sound` and `propext`.
 | Retry | 702 | 4,214 | 3,850 | 22,994 | 22,869 | 14,900 | 22,665 | 204 |
 | Partial760 | 704 | 4,219 | 3,855 | 23,020 | 22,895 | 14,914 | 22,691 | 204 |
 | Latest | 711 | 4,239 | 3,875 | 23,110 | 22,985 | 14,979 | 22,778 | 207 |
+| Expanded | 747 | 4,350 | 3,986 | 23,583 | 23,454 | 15,335 | 23,242 | 212 |
 
 | Scope | Driver SHA-256 | Compiler log SHA-256 |
 | --- | --- | --- |
@@ -714,6 +715,7 @@ was exactly `Classical.choice`, `Quot.sound` and `propext`.
 | Retry | `0d0553bff34c4af7364b09664ec463a414ccc64ca7a32d46a12d587de63c2f9a` | `877a8c605cd69a0c1d76eb202846ee524254af594c19cf96afcfa717c667b978` |
 | Partial760 | `51184355d6757e352dfeb711c2529995a0fd388af406449f5ee98b0ddc8b8189` | `9e5ffaacf9f6906a0afacca936298f4927e31f94239d44994cbeb33f39b4c8d8` |
 | Latest | `0dfd06b1f611478339f06ec36c870ebe3955554f423143f9d58e72e8477d2022` | `640b1764cfc4e5d8321829555b5c1e9fba7c630afce7dbc0e21797fb46af582e` |
+| Expanded | `4999ebf2ef9a3322f34320d91854b20c0819e3d281631924c04e3f247ce70d96` | `34bb957f242767d7b01a4d359556ccf28a9dd49533c783f2f05e153325a4a3aa` |
 
 The 614-module scope includes 126 fresh builds. With the seven
 previously verified groups it covers 621 distinct modules. In
@@ -770,6 +772,21 @@ then compiled with the same measure repair as the packet producer.
 In the [tandem check](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseTandemCheck.lean)
 a failed comparison cannot equal a successful one. Explicit elimination
 of that contradiction closed the implication.
+
+The `Expanded` driver excludes only `HasseScanInterior`, `HasseStripBands`,
+`HasseWidthAcceptance`, `HasseZeroPair` and their importers from the
+same 825 candidates. That leaves **747 modules** including 259 fresh
+builds. The earlier seven groups bring the total to 754 across scopes.
+
+Lean now distinguishes the [tape reader](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGuideFile.lean)
+from the monadic reader in rewrites and checks the
+[two-run proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseTwoRuns.lean)
+with the length fixed before splitting the list. For
+[sample probes](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseMiddleProbes.lean)
+we compose the existing inequalities directly to avoid reducing large
+constants. The width interval is positive because its final summand
+is 66,284. Reassociating appends identifies the two copies in the
+[width submission](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWidthSubmission.lean).
 
 ### Tranche 115 static checks
 

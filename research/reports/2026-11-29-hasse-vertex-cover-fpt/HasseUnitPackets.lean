@@ -66,7 +66,7 @@ theorem duration (w : ℕ) (h : 3 ≤ w) :
     | zero => simp
     | succ n ih =>
       rw [List.replicate_succ,List.flatten_cons,List.length_append,unit_length,ih,
-        Nat.succ_mul,Nat.add_comm]
+        Nat.succ_mul n,Nat.add_comm]
   have last : (unitLast w).length = 4*(w+1)+5 := by
     simp only [unitLast,unitPair,List.length_append,List.length_replicate,List.length_cons,
       List.length_nil]

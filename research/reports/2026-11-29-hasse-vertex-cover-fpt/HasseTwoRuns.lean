@@ -18,9 +18,8 @@ private theorem after_change (xs : List ℕ) (f z n x y : ℕ) (bound : 2 ≤ n)
     change xs.foldl WordRuns.one ⟨some f,some w,m⟩ = _ at eq
     obtain ⟨a,b,c,d⟩ := ih w m (by unfold m; omega) eq
     by_cases e : z = w
-    · subst w
-      simp only [m,ite_eq_left rfl,Nat.add_zero] at c
-      refine ⟨a,b,c,?_⟩
+    · simp only [m,ite_eq_left (congrArg some e),Nat.add_zero] at c
+      refine ⟨a,e.trans b,c,?_⟩
       rw [List.length_cons,List.replicate_succ,b]
       exact congrArg (List.cons y) d
     · have ne : some z ≠ some w := fun h => e (Option.some.inj h)
@@ -40,7 +39,7 @@ private theorem before_change (xs : List ℕ) (z x y : ℕ)
       rw [ite_eq_left rfl,Nat.add_zero] at eq
       obtain ⟨a,b,i,j,split⟩ := ih eq
       refine ⟨a,b,i+1,j,?_⟩
-      rw [a,split,List.replicate_succ,List.cons_append]
+      rw [a,split,List.replicate_succ (n := i),List.cons_append]
     · have ne : some z ≠ some w := fun h => e (Option.some.inj h)
       rw [ite_eq_right ne] at eq
       obtain ⟨a,b,_,d⟩ := after_change xs z w 2 x y le_rfl eq
@@ -57,10 +56,10 @@ theorem two_runs (xs : List ℕ) (x y : ℕ)
   | cons z xs =>
     obtain ⟨a,b,i,j,split⟩ := before_change xs z x y eq
     have form : z :: xs = List.replicate (i+1) x ++ List.replicate (j+1) y := by
-      rw [a,split,List.replicate_succ,List.cons_append]
+      rw [a,split,List.replicate_succ (n := i),List.cons_append]
     rw [form]
     rw [List.filter_append,List.filter_append]
-    simp [List.filter_replicate,b,Ne.symm b]
+    simp [b,Ne.symm b]
 
 /-- Recover the complete individual block from a row of the sweep
 and two counts. Each count may be taken from a separate survey. -/

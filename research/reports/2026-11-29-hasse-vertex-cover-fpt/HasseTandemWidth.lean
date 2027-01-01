@@ -48,7 +48,9 @@ theorem check_width (I : Input) (h : (Exec.core I).length = 0) (depth other star
     let r := checkWidth I depth other startPos n
     let stop := widthBoundary I.n+startPos+n
     r.1.time = stop ∧ r.2 = (stop,true) := by
-  have pos : 0 < finishCost 66283 I.n := by unfold finishCost; omega
+  have pos : 0 < finishCost 66283 I.n := by
+    unfold finishCost
+    exact Nat.add_pos_right _ (Nat.zero_lt_succ 66283)
   have hit := predict_width I h (finishCost 66283 I.n-1) (by omega)
   have bound := (List.getElem?_eq_some_iff.mp hit).1
   rw [(capture_all I).2] at bound

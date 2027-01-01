@@ -26,7 +26,8 @@ private theorem unpack_add (z n : ℕ) (rs : Runs) :
     obtain ⟨w,m⟩ := r
     by_cases eq : z = w
     · subst w
-      simp only [add,ite_eq_left rfl,unpack,List.flatMap_cons,List.replicate_add,List.append_assoc]
+      rw [add,ite_eq_left rfl]
+      simp only [unpack,List.flatMap_cons,List.replicate_add,List.append_assoc]
     · rewrite [add,ite_eq_right eq]; rfl
 
 private def singles : List ℕ → Runs → Runs

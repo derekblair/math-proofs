@@ -32,7 +32,7 @@ private theorem lengths (p : ℕ × ℕ → Bool) (xs : Ranges) :
   induction xs with
   | nil => rfl
   | cons r xs ih =>
-    cases test : p r <;> simp [List.filter_cons,test] <;> omega
+    cases test : p r <;> simp [test] <;> omega
 
 /-- Count the retained intervals for any selection specified by a
 distinct list. The list itself need not follow chronological order. -/

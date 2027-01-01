@@ -58,7 +58,8 @@ theorem sample_probe (p : ℕ) (bound : p < 196) (entry : Aligned I s)
     (hits : t.countBetween 793 (lo p-s.acc.steps) (hi p-s.acc.steps) = hi p-lo p) (a b : ℕ) :
     Tandem.checkInterval I a b (fun _ => 793) (lo p,hi p) = true := by
   obtain ⟨l,o,r⟩ := sample_bounds p bound
-  exact constant_run entry ok 793 (lo p) (hi p) (by rwa [time]) o.le (by rwa [time,size]) hits a b
+  exact constant_run entry ok 793 (lo p) (hi p) (time.le.trans l) o.le
+    (r.trans (Nat.add_le_add time.ge size.ge)) hits a b
 
 /-- Arithmetic of the two proposed inventories, given the pass counts.
 The two stops share all sixteen selected first probes. -/
