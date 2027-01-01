@@ -4420,6 +4420,8 @@ example {m : ℕ} (hm : 0 < m) (w : ℕ) :
 section
 open HasseCounting.Stack.SampleSweep.Segment
 example (w : ℕ) : edgeAdvance w = edgeFirst (w+1) := edge_first w
+example : EdgeReplay 0 2472 3 ∧ EdgeReplay 1 3468 12 ∧
+    EdgeReplay 2 3470 60 ∧ EdgeReplay 3 3472 360 := edge_power_replays
 end
 -- End pre-grid checks
 section
@@ -4566,8 +4568,6 @@ example : edgeBitTest 4096 = true ↔ edgeRemainder = 186901709434827 := edge_bi
 example : 152584961755931 ≤ edgeTail ∧ edgeTail ≤ 230547687755321 := edge_tail_tight
 example : Leading 0 edgePaired3 15 := edge_leading_3
 -- End tail checks
-example : EdgeReplay 0 2472 3 ∧ EdgeReplay 1 3468 12 ∧
-    EdgeReplay 2 3470 60 ∧ EdgeReplay 3 3472 360 := edge_power_replays
 end
 
 #print axioms HasseCounting.Stack.Minor.Affine.ones_upper

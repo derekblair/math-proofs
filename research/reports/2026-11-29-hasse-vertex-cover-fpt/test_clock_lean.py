@@ -136,9 +136,13 @@ end X.Y"""
             with self.assertRaises(ValueError):
                 list(clock.declarations(bad, private=True))
         owners = clock.DRIVER["source_owners"](self.plan[0])
-        self.assertEqual(len(owners), 8815)
+        self.assertEqual(len(owners), 8817)
         private = [proof for name, (_, proof) in owners.items() if name.startswith("_private.")]
-        self.assertEqual((sum(private), len(private)-sum(private)), (1079, 296))
+        self.assertEqual((sum(private), len(private)-sum(private)), (1080, 297))
+        for name, proof in (("replayBase", False), ("replay_of_fixed", True)):
+            owner, = (entry for n, entry in owners.items()
+                      if n.startswith("_private.HasseEdgeReplay.") and n.endswith("."+name))
+            self.assertEqual(owner, ("HasseEdgeReplay", proof))
         self.assertTrue(any(n.endswith(".left?") for n in owners))
         expected = {"A.x": ("A", True), "B.f": ("B", False), "_private.A.0.A.h": ("A", True)}
         rows = ["Owned A true [propext] A.x", "Owned B false [] B.f",

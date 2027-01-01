@@ -114,13 +114,19 @@ class MilestoneTests(TestCase):
         checks = {"HasseEdgeVisitChecks", "HasseEdgeTailChecks"}
         ready = [p for p in self.early.files if checks.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
         self.assertEqual(before.files, ready)
-        self.assertEqual((len(ready), len(before.names), before.minimum), (818, 4562, 4198))
+        self.assertEqual((len(ready), len(before.names), before.minimum), (819, 4563, 4199))
         self.assertIn("HasseEdgeCertificates", {p.stem for p in ready})
-        self.assertEqual(len(re.findall(r"^example\b", before.source, re.M)), 6)
+        self.assertEqual(len(re.findall(r"^example\b", before.source, re.M)), 7)
         for name in ("edge_pass", "edge_nodes", "edge_det_negative", "edge_system_signs",
                      "det_formula", "edge_first"):
             self.assertRegex(before.source, rf"(?m)^ *[^#\n]*\b{name}\b")
         self.assertNotIn("edge_unsigned_4", before.source)
+        self.assertIn(":= edge_power_replays", before.source)
+        replay = DRIVER["dependency_closure"](graph, ["HasseEdgeReplay"])
+        self.assertTrue(checks.isdisjoint(replay))
+        self.assertTrue(replay.issubset({p.stem for p in ready}))
+        self.assertNotIn("HasseEdgePredictions", replay)
+        self.assertIn("HasseEdgeThree", replay)
         ready_set = set(ready)
         key, visits = stages[3]
         self.assertEqual(key, "BeforeTailsAudit")
@@ -148,7 +154,7 @@ class MilestoneTests(TestCase):
         with redirect_stderr(StringIO()):
             stages = queue.audit_stages(True, [265, 594], grid_last=True)
         self.assertEqual([len(a.files) for _, a in stages],
-                         [265, 594, 818, 819, 820, 822, 826, 834, 850, 882, 883, 891, 896])
+                         [265, 594, 819, 820, 821, 823, 827, 835, 851, 883, 884, 891, 896])
         previous = []
         for key, audit in stages:
             self.assertEqual(audit.files[:len(previous)], previous)
@@ -159,7 +165,7 @@ class MilestoneTests(TestCase):
                 self.assertEqual(audit.subtotal, dict(self.stages)[key].subtotal)
             previous = audit.files
         positive, visits, complete = [audit for _, audit in stages[-3:]]
-        self.assertEqual(len(re.findall(r"^example\b", positive.source, re.M)), 71)
+        self.assertEqual(len(re.findall(r"^example\b", positive.source, re.M)), 72)
         self.assertIn("totalJobs Job.count = 37278589560845 := positive_bits", positive.source)
         self.assertNotIn("edge_tail_split", positive.source)
         self.assertEqual(len(re.findall(r"^example\b", visits.source, re.M)), 24)
@@ -176,7 +182,7 @@ class MilestoneTests(TestCase):
         self.assertEqual([k for k, _ in stages],
                          ["BeforeBatchesAudit", "CountAuditpositive", "BeforeTailsAudit", "CompleteAudit"])
         tail = "HasseEdgeTailChecks"
-        for (_, audit), avoid, expected in ((stages[1], {tail, "HasseEdgeVisitChecks"}, (883, 4627, 4263)),
+        for (_, audit), avoid, expected in ((stages[1], {tail, "HasseEdgeVisitChecks"}, (884, 4628, 4264)),
                                            (stages[2], {tail}, (891, 4673, 4309))):
             files = [p for p in paths if avoid.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
             self.assertEqual(set(files), set(audit.files))
@@ -199,8 +205,8 @@ class MilestoneTests(TestCase):
         with patch.dict(DRIVER, plan=lambda: (paths[::-1], graph, requests)):
             with self.assertRaisesRegex(ValueError, "invalid build order"):
                 queue.deferred_scopes()
-        with redirect_stderr(StringIO()), self.assertRaisesRegex(ValueError, "before module 818"):
-            queue.audit_stages(False, [818], defer_batches=True)
+        with redirect_stderr(StringIO()), self.assertRaisesRegex(ValueError, "before module 819"):
+            queue.audit_stages(False, [819], defer_batches=True)
         text = DRIVER["AUDIT"].read_text()
         for block, stage in (("tail", "before-tails"), ("pre-grid", "before-batches"), ("exact count", "exact")):
             for marker in (f"-- Begin {block} checks", f"-- End {block} checks"):

@@ -1,8 +1,12 @@
 import HasseEdgeOutputs
-import HasseEdgePredictions
+import HasseEdgeThree
+import HasseEdgeLevels
+import HasseEdgeAdvance
+import HasseEdgePivots
 
-/-! Determine the first successful doubling attempts without knowing
-the short inspection sum. The proof uses literal replay from the header.
+/-! Determine the first successful doubling attempts before either grid
+reduction. The fixed cost already exceeds the penultimate budget. Even
+allowing seven maximal inspections per mask, both machines fit the next.
 Measuring the durations by running the controllers remains open. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
 open HasseVertexCoverFPT
@@ -49,18 +53,14 @@ def EdgeReplay (m k c : ℕ) : Prop :=
   ((pairedLiteral I).level = k ∧ PowerReplay pairedCode I k c) ∧
   ((adaptiveLiteral I).level = k ∧ PowerReplay adaptiveCode I k c)
 
-private theorem edge_replay {m p k c : ℕ} (h : EdgeBudgets m (edgeAdjusted p))
+private theorem edge_replay {m p k c : ℕ} (h : EdgeBudgets m p)
     (answer : (m+3).factorial / 2 = c)
-    (low : 2^(k-1) < p - 189863551316776 + 1575950823675)
-    (high : p - 189863551316776 + 505880214399675 + 11 ≤ 2^k) :
+    (lo : 2^(k-1) < p) (hi : p + 11 ≤ 2^k) :
     EdgeReplay m k c := by
   have proper := oneEdge_proper m
   obtain ⟨_, _, a, b⟩ := proper_traces (oneEdge m) proper.1 proper.2
   have word : count (oneEdge m) = c := (oneEdge_count m).trans answer
   rw [word] at a b
-  have bounds := edge_tail_bounds
-  have lo : 2^(k-1) < edgeAdjusted p := by unfold edgeAdjusted; omega
-  have hi : edgeAdjusted p + 11 ≤ 2^k := by unfold edgeAdjusted; omega
   refine ⟨power_replay a (paired_reaches _) ?_ lo ((Nat.le_add_right _ 11).trans hi),
     power_replay b (adaptive_reaches _) ?_ (lo.trans_le (Nat.le_add_right _ 11)) hi⟩
   · intro fuel
@@ -72,13 +72,44 @@ private theorem edge_replay {m p k c : ℕ} (h : EdgeBudgets m (edgeAdjusted p))
       (encodeInput (oneEdge m)) (encodeCount c) fuel).symm.trans
         ((h fuel (encodeCount c)).2.trans (and_iff_left (congrArg encodeCount word.symm)))
 
+/-- Evaluate the unit and successor parts at the width for this input.
+The first advance includes the 168 by 168 determinant price. -/
+private def replayBase (m : ℕ) :=
+  let w := Reader.pairWidth 2 (m+3) - 1
+  edgeUnitPrice (Reader.pairWidth 2 (m+3)) + (m * edgeFirst (w+1) + m.choose 2 * edgeSlope w)
+
+private theorem replay_of_fixed {m o g k c : ℕ}
+    (controller : outsideTicks (oneEdge m) = o)
+    (fixed : gridFixed 2 (m+3) = g)
+    (unit : unitRoot 2 (m+3) [1,1,1,0,0,0,0,0,0,0,0] = edgeUnitPrice (Reader.pairWidth 2 (m+3)))
+    (answer : (m+3).factorial / 2 = c)
+    (low : 2^(k-1) < edgeTime m o g (replayBase m))
+    (high : edgeTime m o g (replayBase m) +
+      Layout.points 2 (m+3) * (2^16 * (7 * (Layout.width 2 (m+3)+3))) + 11 ≤ 2^k) :
+    EdgeReplay m k c := by
+  have base : edgeUnsigned m = replayBase m := by
+    simp only [edgeUnsigned, unit, edge_work_total, edge_first, replayBase]
+  have grid : gridTicks 2 (m+3) = g + Layout.gridInspections 2 (m+3) :=
+    (gridTicks_formula 2 (m+3)).trans (congrArg (· + Layout.gridInspections 2 (m+3)) fixed)
+  have prices := edge_prices (m := m) ((gridTicks_compact 2 (m+3)).symm.trans grid) base
+  have budgets := edge_budgets controller prices
+  have add (x : ℕ) : edgeTime m o (g+x) (replayBase m) = edgeTime m o g (replayBase m) + x := by
+    unfold edgeTime
+    ac_rfl
+  rw [add] at budgets
+  exact edge_replay budgets answer (low.trans_le (Nat.le_add_right _ _))
+    ((Nat.add_le_add_right (Nat.add_le_add_left (grid_inspection_limit 2 (m+3)) _) 11).trans high)
+
 set_option exponentiation.threshold 3500 in
 theorem edge_power_replays :
     EdgeReplay 0 2472 3 ∧ EdgeReplay 1 3468 12 ∧
     EdgeReplay 2 3470 60 ∧ EdgeReplay 3 3472 360 := by
-  exact ⟨edge_replay edge_prediction_3 (by decide) (by decide) (by decide),
-    edge_replay edge_prediction_4 (by decide) (by decide) (by decide),
-    edge_replay edge_prediction_5 (by decide) (by decide) (by decide),
-    edge_replay edge_prediction_6 (by decide) (by decide) (by decide)⟩
+  exact ⟨edge_replay three_budgets (by decide) three_threshold.1 three_threshold.2,
+    replay_of_fixed edge_outside_prices.2.1 edge_fixed_4 edge_unit_price_4
+      (by decide) (by decide +kernel) (by decide +kernel),
+    replay_of_fixed edge_outside_prices.2.2.1 edge_fixed_5 edge_unit_price_5
+      (by decide) (by decide +kernel) (by decide +kernel),
+    replay_of_fixed edge_outside_prices.2.2.2 edge_fixed_6 edge_unit_price_6
+      (by decide) (by decide +kernel) (by decide +kernel)⟩
 
 end HasseCounting.Stack.SampleSweep.Segment
