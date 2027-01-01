@@ -85,8 +85,8 @@ theorem edge_case {a b : V} (ia : a ∈ C) (ib : b ∈ C) (adj : A.Adj a b)
   exact tf (mem_union_right _ i) (mem_union_left _ ia) (mem_union_left _ ib)
     (force a ia (by simp)) (force b ib (by simp)) adj
 
-theorem cover {I : Finset V} {k : ℕ} (h : Thin A (C ∪ O) 7) (dis : Disjoint C O)
-    (sub : I ⊆ C) (free : Independent A I) (size : I.card + k = 7) :
+theorem cover {I : Finset V} {k n : ℕ} (h : Thin A (C ∪ O) n) (dis : Disjoint C O)
+    (sub : I ⊆ C) (free : Independent A I) (size : I.card + k = n) :
     Thin A (O \ touched A I O) k := by
   have incl : O \ touched A I O ⊆ C ∪ O := sdiff_subset.trans subset_union_right
   refine ⟨(h.restrict incl).tf,?_⟩
@@ -131,7 +131,7 @@ structure Data (A : SimpleGraph V) (C O : Finset V) (w : V → ℕ) (k p : ℕ) 
     ∀ x ∈ ({a,b} : Finset V), Independent A (C.erase x) ∧ 1 ≤ (neighborsIn A O x).card
   demand : 30 + k ≤ links A O C + 2*k + 5*p + 4 + 6*k + payment A C O w
 
-theorem impossible {w : V → ℕ} {k p : ℕ} (d : Data A C O w k p) : False := by
+theorem impossible [Fintype V] {w : V → ℕ} {k p : ℕ} (d : Data A C O w k p) : False := by
   have lower := d.size
   have upper := d.budget
   have loss := d.loss
