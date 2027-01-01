@@ -137,6 +137,13 @@ matched. Reconstructing earlier inputs adds no physical observations.
   checks 160 slices and gives another 55,500,230,926 set bits.
   [Joining the two spans](../../VERIFY-187.md#batches-248-through-255)
   gives 61,650,599,653 set bits across the last eight batches.
+* [`Sparse.checked`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSparseRows.lean)
+  checks both tables over the four batches of each of seven groups.
+  [`Sparse.charge_eq`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSparseCosts.lean)
+  combines those rows with a positive bit subtotal. For
+  [group 31](../../VERIFY-187.md#from-positive-bits-to-signed-inspections)
+  this gives 111,143,300,101 inspections at 321 bits over the common
+  retained points, counting the three pairs as well as the ten singles.
 * [`certify`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCertificates.lean)
   now checks the fit of the single codes in each ordinary row.
   This removes the visit and tail reductions from the imports of the
@@ -197,10 +204,10 @@ the representatives still need Lean verification.
 
 ## Declaration audit
 
-The [driver](../HasseCoverAudit.lean) requests 4,715 axiom reports,
-including all 4,351 public proofs identified by the source scan.
+The [driver](../HasseCoverAudit.lean) requests 4,717 axiom reports,
+including all 4,353 public proofs identified by the source scan.
 The [log check](../../VERIFY-187.md#matching-source-declarations-to-modules)
-compares 8,910 named source declarations with the owner, theorem status
+compares 8,917 named source declarations with the owner, theorem status
 and axioms recorded for compiled constants. The
 [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
 was extended to [512 modules](../../VERIFY-187.md#batches-248-through-255),
@@ -225,17 +232,17 @@ The 12 GiB lane blocked a fresh `-M24576` build on resume.
 
 | [Serial queue](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py) order | First scheduled audit without optional prefixes | Later checks |
 | --- | --- | --- |
-| [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 833 modules before the 64 certificate groups | Positive sum at 898, exact clocks at 899 |
-| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 821 modules with 4,570 named requests before `HasseEdgeVisitChecks` | 828 modules with 4,619 requests and 27 typed examples before `HasseEdgeTailChecks`, then the default scope at 833 |
-| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 821 modules with eight typed examples before the certificate groups | Positive sum at 886 with 73 examples, visit branch at 893 with 27 examples, exact clocks at 899 |
+| [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 835 modules before the 64 certificate groups | Positive sum at 900, exact clocks at 901 |
+| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 823 modules with 4,572 named requests before `HasseEdgeVisitChecks` | 830 modules with 4,621 requests and 27 typed examples before `HasseEdgeTailChecks`, then the default scope at 835 |
+| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 823 modules with eight typed examples before the certificate groups | Positive sum at 888 with 73 examples, visit branch at 895 with 27 examples, exact clocks at 901 |
 | [`--counts-first`](../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks) | 363 prerequisites of the 64 groups | Positive sum at 428, exact clocks at 497 |
 
-The [current driver hashes](../../VERIFY-187.md#tranche-113-static-checks)
+The [current driver hashes](../../VERIFY-187.md#tranche-114-static-checks)
 include the four inspection tests and the 49-, 46- and 45-bit clock
-tests. Each order finishes with the same 899 modules and 49 typed examples.
+tests. Each order finishes with the same 901 modules and 49 typed examples.
 With `--milestones` the queue also checks typed `Span` examples after
 1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. The numerical
 check covers all 161,712 slice entries with repetitions. The first
 three counts-first audits passed on bakkie, covering 363 prerequisites
-and groups 63 and 62. The other 62 groups remain open. The order
+and groups 63 and 62. The [next audit](../../VERIFY-187.md#checking-28-batches-in-both-tables) adds group 31. The order
 and restart tests use synthetic logs.

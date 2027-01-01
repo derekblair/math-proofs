@@ -241,13 +241,18 @@ together are equivalent to all eight predictions. Establishing the
 matches remains open. [Group 62](HasseEdgeProof62.lean) adds
 55,500,230,926 set bits to the 6,150,368,727 in [group 63](HasseEdgeProof63.lean).
 The verified subtotal for batches 248 through 255 is **61,650,599,653**.
+[Group 31](HasseEdgeProof31.lean) adds 54,100,238,557 set bits.
+Lean has also [checked both tables](HasseEdgeSparseRows.lean)
+on 28 batches. For the four batches of group 31, the
+[signed cost](HasseEdgeSparseCosts.lean) at 321 bits is
+111,143,300,101 inspections on the common retained points.
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
-The [audit plan](check_clock_lean.py) has 4,642 named requests in
-the first 833 modules and 4,715 across all 899. These include every
+The [audit plan](check_clock_lean.py) has 4,644 named requests in
+the first 835 modules and 4,717 across all 901. These include every
 public proof identified by the source scan. The [declaration check](check-machine.py)
-also identifies 8,910 named declarations, including 1,128 private
+also identifies 8,917 named declarations, including 1,129 private
 proofs. It compares the module, theorem status and axiom dependencies
 of each against the compiled audit log when available. Each smaller
 driver now uses the public proof count of its actual imports.
@@ -261,9 +266,9 @@ synthetic objects and logs.
 The [source comparison](../../../VERIFY-187.md#matching-the-earlier-audit-to-current-sources)
 reproduced the three fingerprints of the 488-module audit and matched
 all 259 local axiom requests to their source declarations. The default order
-accepts earlier audits with `--prefix 265 --prefix 618 --prefix 724`.
-Module 618 finishes the shortest build prefix that includes the
-previous 488 modules. It adds 130 modules and 388 public proofs outside
+accepts earlier audits with `--prefix 265 --prefix 620 --prefix 724`.
+Module 620 finishes the shortest build prefix that includes the
+previous 488 modules. It adds 132 modules and 390 public proofs outside
 that set. The 12 GiB limit on nibbles prevented a fresh Lean build at `-M24576`.
 On bakkie the [scoped builds](../../../VERIFY-187.md#tranche-113-on-bakkie)
 used `-M49152` in a 48 GiB user scope.
@@ -272,29 +277,36 @@ To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-
 start a new serial queue with `--counts-first --milestones`. The
 prerequisites end at module 363. Optional prefixes must end earlier.
 The [first three drivers](../../../VERIFY-187.md#batches-248-through-255)
-passed at 363, 364 and 365 modules. The next group is 31.
+passed at 363, 364 and 365 modules in tranche 113.
 The positive sum comes at 428 and the exact clocks at 497. The final
-driver retains all 899 modules and all 4,715 named requests. The
+driver retains all 901 modules and all 4,717 named requests. The
 ordering and restart tests passed with simulated compiler output.
+
+To check [selected groups](../../../VERIFY-187.md#from-positive-bits-to-signed-inspections),
+use `check_clock_lean.py --sparse 31 --order`, then use `--driver` and
+`--check LOG` with the same selection. The accepted group numbers are
+31, 47, 55, 59, 61, 62 and 63. The driver checks a decomposition of
+the full positive sum into the selected groups and the exact remaining
+intervals. It prices both signs on the selected groups only.
 
 To [audit before each batch reduction](../../../VERIFY-187.md#audits-before-visits-and-before-tails),
 use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
-keeps the first 594 files in default order and schedules 821 modules
+keeps the first 594 files in default order and schedules 823 modules
 before the visit check. The visit branch adds seven modules and
 allows 27 typed examples before the tail check. Five more modules
-restore the 833-module scope. The final 66 include all 64 certificate groups, the
+restore the 835-module scope. The final 66 include all 64 certificate groups, the
 positive sum and the exact clocks. Each order needs its own directory.
 
 To [check the largest scope before each grid reduction](../../../VERIFY-187.md#running-both-grid-reductions-last),
 use `--grid-last --prefix 265 --prefix 594 --milestones`. The first
-821 modules are the same as in the deferred order. The next 65
-provide the positive sum, giving 886 modules before the visit check
-and 893 before the tail check. The 886-module driver checks eight
+823 modules are the same as in the deferred order. The next 65
+provide the positive sum, giving 888 modules before the visit check
+and 895 before the tail check. The 888-module driver checks eight
 prerequisite examples, all 64 group statements and the joint sum.
 The [ownership check](../../../VERIFY-187.md#checking-the-recursive-exclusions)
 also requires both names of each recursive exclusion to occur as
 non-theorems in the same module of the log. See the [updated driver
-hashes](../../../VERIFY-187.md#tranche-113-static-checks) for the
+hashes](../../../VERIFY-187.md#tranche-114-static-checks) for the
 residue tests before either batch calculation and after each one.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large

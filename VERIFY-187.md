@@ -37,6 +37,11 @@ matched 5,725,672,701,952 selected set bits. The
 [remaining sum](#splitting-the-last-slice) is still a Lean proof
 obligation. Two [paper builds](#tranche-113-manuscript) matched byte for byte.
 
+[Group 31](#checking-28-batches-in-both-tables) verifies 54,100,238,557
+more set bits. Lean also checks both grid tables on 28 batches. For
+batches 124 through 127 the [signed price](#from-positive-bits-to-signed-inspections)
+on the shared retained interval is **111,143,300,101** inspections.
+
 The [degree-six computation](#the-last-degree-six-job)
 proves a subtotal of 6,150,368,727 set bits. Including ten more
 jobs, [batches 248 through 255](#batches-248-through-255) now give
@@ -457,6 +462,110 @@ Lean to identify the full positive sum as the checked subtotal plus
 exactly those missing sums. For instance, after groups 63, 62 and 31 the
 missing half-open intervals are $[0,124)$ and $[128,248)$. The Python
 inventory alone gives no verification of the generated proof.
+
+### Checking 28 batches in both tables
+
+Lean 4.35.0 at `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` ran
+one compiler at a time under the worktree lock. The lane has a 24 GiB
+limit, so compilation used a user scope with an effective limit of
+51,539,607,552 bytes, checked before each run. Every invocation used
+`-M49152 -j2 --trust=0 -DwarningAsError=true`, including version checks.
+All nine installed dependency revisions matched the manifest with no
+tracked changes. We used the [same source and object checks](#first-audit-on-bakkie-in-tranche-113)
+for 488 unchanged dependencies and built the other report objects in
+a private library. No separate kernel replay is claimed.
+
+[The joint check](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSparseRows.lean)
+uses groups 31, 47, 55, 59, 61, 62 and 63. Their four-batch intervals
+start at 124, 188, 220, 236, 244, 248 and 252. Each batch covers
+four column masks and 64 row masks per column mask. On these 7,168
+mask combinations `Sparse.checked` proves the ten visit equalities,
+the six tail equalities, validity of the paired and single codes and
+exclusion of the affine branch. The two full grid checks still need
+the other 228 batches.
+
+The joint calculation took 159.923 seconds with peak RSS 7,835,860 KiB.
+[Group 31](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof31.lean)
+took 412.755 seconds with peak RSS 13,179,884 KiB. It proves a subtotal
+of 54,100,238,557 set bits in ten jobs across 160 slices. Both builds
+used `-Dprofiler=true -Dprofiler.threshold=4`. The certificate run also
+set `MALLOC_MMAP_THRESHOLD_=8388608`, `MALLOC_TRIM_THRESHOLD_=4294967296`
+and `MALLOC_ARENA_MAX=2`.
+
+The first audit (`RowsAudit`) covered 502 modules, 14 fresh, with
+3,642 named reports and 3,281 public proofs. It counted 18,078 stored
+entries, 18,032 declarations and 11,412 theorem entries. There were
+17,888 replay-eligible declarations and 144 recursive companions.
+The axiom union was exactly `Classical.choice`, `Quot.sound` and
+`propext`. For the driver use the [tranche 113 roots](#first-audit-on-bakkie-in-tranche-113)
+and replace all roots beginning with `HasseEdge` by these in order.
+
+```text
+HasseEdgeEquations HasseEdgeLevels HasseEdgeOutputs HasseEdgePivotData
+HasseEdgeProof31 HasseEdgeRange252 HasseEdgeSparseRows HasseEdgeThree
+HasseEdgeValue252 HasseEdgeWeights
+```
+
+| File | SHA-256 |
+| --- | --- |
+| RowsAudit driver | `9d570bf377630a185e039e44532931204c31e3e2eec61ede8e1ad5378decb1ae` |
+| Compiler log | `8bdb4c8fb2e3c66f883a8325f3050accc156840e4d9b5d7ec710cbd0f63f899d` |
+
+### From positive bits to signed inspections
+
+The [cost proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSparseCosts.lean)
+prices all visits of a selected group at 321 bits over points 2
+through 60,555,268. Each pair contributes $322$ inspections per point
+less the clipped depth. Each single contributes its exceptional initial
+cost plus its positive set bits. `Sparse.charge_eq` uses the checked
+code identities and table cells to add these costs back to a `Span`.
+The result excludes the rejected first point, extra endpoints and
+sign extension to the full grid width.
+
+The [driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+accepts a nonempty selection of the seven group numbers, for example
+`--sparse 31 --driver`. Use the same selection with `--order` and
+`--check LOG`. It recomputes the proposed totals, checks each span type,
+joins all missing intervals symbolically and specializes the cost proof.
+The first attempt confused two definitions of `batch`. The corrected
+proof names `Residue.batch`. Applying `Span.complete` directly to the
+join caused recursion into the closed sum. The driver now reduces the
+additions on the span indices first.
+
+Group 31 has three pairs with total depth 1,453,326,378, ten singles
+and no initial exceptions. The generated Lean example checked
+$54,100,238,557 + 3(19,498,795,974) - 1,453,326,378 = 111,143,300,101$
+inspections. Its 365-module audit reported 3,132 named dependencies,
+2,782 public proofs and 9,402 theorem entries. All dependencies were
+standard.
+
+| File | SHA-256 |
+| --- | --- |
+| `--sparse 31` driver | `afa06ee12fcf4a2b84e3532f5f7b77ccdc7981caf872812e7556213c1d12e798` |
+| Compiler log | `59331bc9e13a7ed090b98261e94d62f7edf8fe9a26aa6fd523c50baf9d9ee7df` |
+
+Replacing `HasseEdgeSparseRows` with `HasseEdgeSparseCosts` in
+`RowsAudit` gave `PriceAudit`. This 503-module driver checked 3,643
+named requests, including 3,282 public proofs, with 11,429 theorem
+entries and the same axiom union. Its source SHA-256 was
+`98d3b5dd62117f2b6fd62cd0e7ea0e3de01542534a33530ff37fad82805ed206`
+and the log SHA-256 was
+`106d8780ffe257b03bc7d117913c5337f85cd618bde99b25b20d109cfda5d873`.
+
+### Tranche 114 static checks
+
+The source plan covers 901 modules and three drivers. It lists 8,917
+names including 1,129 private proofs and 317 private definitions.
+Every one of the 4,353 public proofs has a named request. The complete
+plan has 4,717 requests. The first 620 modules now include all 488
+matched modules. The following hashes identify the planned drivers. These full stages remain open.
+
+| Grid-last stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| BeforeBatchesAudit | 823 | 4,572 | 4,208 | 8 | `480fd448b260eaf5bcebb817997b18046ccd5db4dbe3f6327a3a9ebc38f0cdf2` |
+| CountAuditpositive | 888 | 4,637 | 4,273 | 73 | `5a27569ad59304e49d7fa98be18bf9f78b513d0b089bca12ea01f45285d0dc18` |
+| BeforeTailsAudit | 895 | 4,686 | 4,322 | 27 | `4f83218225dcb92b00d6546916f1941c45ca5af4338773e8f204e33defa0ab93` |
+| CompleteAudit | 901 | 4,717 | 4,353 | 49 | `7e27add68d1265900989767b0c0d79f62142716f0d78ab340b10caaa0d067de0` |
 
 ## Tranche 113 on bakkie
 

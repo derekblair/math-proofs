@@ -15,7 +15,9 @@ import closure for its target. --defer-batches adds a before-batches
 stage before the two long grid checks and a before-tails stage after
 the visit checks and their independent consequences. It retains all
 subsequent stages. --grid-last inserts the groups and their sum between
-before-batches and the first grid check. This script never runs Lean.
+before-batches and the first grid check. --sparse takes explicit group
+numbers, checks both tables on the sparse rows and prices the selected
+groups on the common retained interval. This script never runs Lean.
 """
 from argparse import ArgumentParser
 from contextlib import redirect_stdout
@@ -301,9 +303,58 @@ def residual_check(selected, bits):
         "  have gap (b n : ℕ) : ∃ p, Span b n p := by unfold Span; exact ⟨_, rfl⟩",
         *(f"  obtain ⟨x{b}, h{b}⟩ := gap {b} {n}" for b, n in gaps),
         "  refine ⟨"+", ".join(variables+[f"h{b}" for b, _ in gaps])+", ?_⟩",
-        f"  have h := Span.complete {join}",
-        "  exact h.trans (by omega)",
+        f"  have h := {join}",
+        "  norm_num only [Nat.reduceAdd] at h",
+        "  exact (Span.complete h).trans (by omega)",
     ]
+
+
+SPARSE = (31, 47, 55, 59, 61, 62, 63)
+
+
+def sparse_scope(groups):
+    """Join the selected positive spans and check their actual signed inspection cost."""
+    import check_edge_certificates as cert
+    import check_edge_tails as tails
+
+    if not __debug__:
+        raise RuntimeError("enable assertions for certificate source checks")
+    if not groups or len(groups) != len(set(groups)) or not set(groups) <= set(SPARSE):
+        raise ValueError(f"choose distinct groups from {SPARSE}")
+    groups = sorted(groups)
+    roots = ["HasseEdgeSparseCosts", *(f"HasseEdgeProof{g:02}" for g in groups)]
+    base = scope(roots)
+    with redirect_stdout(sys.stderr):
+        rows = cert.ordered()
+        amounts = cert.read(rows)
+        cert.compare(rows, amounts)
+        tail = tails.batches()
+
+    checks = [f"namespace {cert.NAMESPACE}", "open HasseCounting.Stack.Minor"]
+    jobs = bits = extra = 0
+    for g in groups:
+        selected = [j for row in rows[4*g:4*g+4] for j in row]
+        value = sum(sum(amounts[j]) for j in selected)
+        pairs, depth, count, _, early, _ = map(sum, zip(*tail[4*g:4*g+4], strict=True))
+        assert count == len(selected)
+        jobs += count
+        bits += value
+        extra += pairs*322*tails.N - depth + early
+        checks.append(f"example : Span {4*g} 4 {value} := span{g:02}")
+    checks.extend(residual_check(groups, bits))
+    price = " + ".join(f"Sparse.charge {4*g}" for g in groups)
+    checks.extend(["set_option maxRecDepth 8000 in", "set_option maxHeartbeats 3000000 in",
+                   f"example : {price} = {bits+extra} := by"])
+    for g in groups:
+        i = SPARSE.index(g)
+        checks.append(f"  have h{g} := Sparse.charge_eq {i} span{g:02}")
+        checks.append(f"  rw [show Sparse.first {i} = {4*g} by decide] at h{g}")
+    checks.extend(["  rw ["+", ".join(f"h{g}" for g in groups)+"]", "  decide +kernel",
+                   f"end {cert.NAMESPACE}"])
+    subtotal = (f"Groups {groups}, jobs {jobs}, slices {jobs*cert.COUNT}, "
+                f"{bits} proposed bits, {bits+extra} proposed inspections")
+    print(subtotal, file=sys.stderr)
+    return render(roots, base.files, base.names, base.minimum, None, "\n".join(checks)+"\n", subtotal)
 
 
 def count_stages(early, complete, counts, *, counts_first=False, grid_last=False):
@@ -379,6 +430,8 @@ if __name__ == "__main__":
                                            "positive", "exact", "complete"))
     stage.add_argument("--prefix", type=int, metavar="N", help="audit a build prefix before long counts")
     stage.add_argument("--groups", type=int, metavar="N", help="include the first N certificate groups")
+    stage.add_argument("--sparse", nargs="+", type=int, metavar="GROUP",
+                       help="price selected sparse groups with both tables")
     parser.add_argument("roots", nargs="*", metavar="MODULE", help="e.g. HasseEdgeSlices")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--order", action="store_true", help="list sources in build order")
@@ -388,7 +441,11 @@ if __name__ == "__main__":
     try:
         if args.stage in ("before-batches", "before-tails") and not (args.defer_batches or args.grid_last):
             parser.error(f"{args.stage} requires --defer-batches or --grid-last")
-        if args.counts_first:
+        if args.sparse is not None:
+            if args.roots or args.counts_first or args.grid_last or args.defer_batches:
+                parser.error("--sparse supplies its own order and roots")
+            audit = sparse_scope(args.sparse)
+        elif args.counts_first:
             if args.roots or (args.prefix is None and args.groups is None
                               and args.stage in (None, "independent")):
                 parser.error("--counts-first requires a prefix, groups or a count-first stage")
