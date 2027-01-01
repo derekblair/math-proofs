@@ -1,5 +1,43 @@
 # Independent finite checks
 
+## Replaying tranche 108
+
+[Verification](../../../VERIFY-179.md#tranche-108-2027-01-01) · [External calculations](tranche108-external.log) · [Source inspection](tranche108-static.log) · [Open inputs](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-108)
+
+### External calculations for §§943–962
+
+From this directory use a new absolute path outside the checkout for each scratch directory. Set `prior` to the existing absolute output directory from [replay99.sh](replay99.sh) containing `1940.cores` and `67.g`. Their SHA-256 digests are checked by the readers. The full 26/76 enumeration takes substantially longer than the other calculations. Use the quick mode for everything except the ten branches and the associated exact budget check.
+
+```bash
+set -euo pipefail
+umask 077
+sha256sum {weakrows,orders,partner,twins,ring,short,last,cores,strike}108.py rows107.cpp few106.cpp cut108.cpp replay74.cpp replay108.sh
+bash replay108.sh "$quick" "$prior" --quick
+OMP_NUM_THREADS=4 bash replay108.sh "$full" "$prior"
+```
+
+[replay108.sh](replay108.sh) builds the small scanners serially. The OpenMP setting applies to [cut108.cpp](cut108.cpp) and defaults to one. The quick output is the first 75 data lines of the record. The full run also writes `counts` and `trace` in scratch. The order of trace rows can vary. [strike108.py](strike108.py) sorts the rows and normalizes whitespace before hashing. All counts include multiplicities. No Lean is invoked by this script.
+
+* [weakrows108.py](weakrows108.py) uses [rows107.cpp](rows107.cpp) with `--two-floors` and repeats the run with `--full` to disable the early test. The two sets of 38 candidates must agree entry for entry. The ordinary run of [rows107.py](rows107.py) is compared with the previous log before these checks.
+* [orders108.py](orders108.py) checks sixty pair cases. [partner108.py](partner108.py) uses [few106.cpp](few106.cpp) to recover the nine full placements and count every blank contact and private edge on their surviving doubles. It checks the arithmetic of the second good row at 132.
+* [twins108.py](twins108.py) tests the two triples with all private groups full under §§862 and 936, including the deletion floor at six. The graph of the low vertices, allocation of excess, assignment of high labels and private matrices are separate steps. This test uses neither of the conclusions sought at 26/76.
+* [ring108.py](ring108.py) checks the degree and load arithmetic, labelled graphs of independence cap two and the nine-profile filter. [short108.py](short108.py) enumerates row lengths, spare counts and overlaps for the five profiles with 40 or 41 incidences. [last108.py](last108.py) checks the remaining inventories against a separate subset enumeration and tests simultaneous demands on the two units of expense. Its two columns of outcomes use different marked prices at order 26.
+* [cores108.py](cores108.py) derives the ten branches at 26/76. The scanner retains ties, counts independent quadruples leaving at most two blanks, and separately tests seven enlarged rows on every minimum. The trace must contain every pack passing all subsets. To repeat only the final check use `python3 -IB strike108.py "$full/counts" < "$full/trace"`. It checks the ten input counts, reconstructs the branch of each trace row and compares multiplicities before testing the 48-entry budget. As in earlier replays, completeness of the numbered inputs is a separate mathematical obligation.
+
+### Isolated Lean replay
+
+**UNVERIFIED.** Only the source mode ran. The selector below generates seventeen isolated sources, scans an import closure of 217 modules and prints digests. It neither elaborates Lean nor checks axioms. Run each mode in its own unused absolute directory outside the checkout.
+
+```bash
+ERDOS151_TRANCHE=108 bash replay106.sh "$sources" --sources
+```
+
+[weakfinish108.py](weakfinish108.py), [orders108.py](orders108.py), [pattern108.py](pattern108.py), [ring108.py](ring108.py) and [short108.py](short108.py) supply the five new isolated applications. The last one reuses the three six-row sources, substituting the earlier isolated union lemmas for the full imports. Keep the isolated copies separate from the original chains. The source scan records the original file digests as well. When the required resources are available, use the pinned Lean 4.35.0 and manifest dependencies on `LEAN_PATH` as in tranche 106. The build uses one worker, `-M24576`, trust zero, warnings as errors and a named and transitive axiom audit.
+
+```bash
+ERDOS151_TRANCHE=108 bash replay106.sh "$fresh"
+```
+
 ## Replaying tranche 107
 
 [Verification](../../../VERIFY-179.md#tranche-107-2027-01-01) · [External evidence](tranche107-external.log) · [Source inspection](tranche107-static.log) · [Open inputs](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-107)

@@ -1,0 +1,91 @@
+Tranche 108. External calculations only. Assertions enabled. Exit status 0.
+Commands in README.md. Combined quick run matched 75 lines of separate results.
+b96c3846be67c5880cce536a8496b56a2ceb447c5245e811643a8c9a4f1259a2  weakrows108.py
+b1e43ec6416b43ab04e2fd5e7e1ba3ac409865a5dca582c25fe6bce909e97a77  orders108.py
+3e4e90115cf1460fb7c761215974d815504d90814f74ad782768be4413b54f42  partner108.py
+8f630406a2e7002170b292b2f42c9612245ce0a55e7a97c7485d93e0b95db56a  twins108.py
+9dac32374370bb07954e053a821e79804e99247c5186544d04f0a86999b03a3c  ring108.py
+6dc4ba31d15a0e80f86bf7f80346235e3614f49a1b5b7805cf8deeab3ed2a8f0  short108.py
+2d1922134b6600d5f4e7c72fc75386118f357fb4216c4ecfc9a8bf838d5b127e  last108.py
+6924af7f700ccaedc035169d53a30f9bddfd221ee0736bc3473920c782fd29ca  cores108.py
+ff8f8937e7c5d0273a6679141ca58780424e20bc9088efe5ed9247e312119bdf  strike108.py
+ee3de667f80db23dc3cc6b0fdd3fd6c21af0625f62bd5f05b51bf4b1246c3a6d  rows107.cpp
+2c698b13379bafeedbb30d369dc831e1c2bf1a2b10ae7524e82f5f94483aa930  few106.cpp
+05bd281a8325e19e3ac0aec35fe1f19109f62a74ea1e4df1f82157df10c8bad7  cut108.cpp
+ea9bf3cf6e95155b2a2b8aaf0f1381e09ea7ba239a3a6dad5821cbe9d2b17528  replay74.cpp
+46801765440f056ef9bbe73162aa480661d4a07d1c9ec6a7e8642a77fb56287b  replay108.sh
+private, inventories, orbits, labelled 23 372 29 2180
+private, inventories, orbits, labelled 24 451 68 36960
+input b4bebbbb67e057f284e6d08c01d0d166b61c471cbc59d837a9ca3fd1b5684288
+pruned 89530830549d79745d609b048aa7b7f91b5428e1f647b533ef2fe1fdb6484d2b
+private spare-size cases leaves row-test sum-test common-neighbor
+23 0 29 135428 0 0 0
+23 1 174 5686621 39507 0 0
+23 2 261 105537 2346 38 0
+24 0 68 702 0 0 0
+24 1 408 133672 0 0 0
+24 2 476 1746 0 0 0
+degree in T, excess and missing targets [((0, 2, 4), 26), ((1, 1, 3), 12)]
+full 1f0481dd85d128767c1f7c7cdf3246be6e3e8e61a9e63c65ece2e437a16eb544
+private spare-size cases leaves row-test sum-test common-neighbor
+23 0 29 72080536 0 0 0
+23 1 174 140319272 39507 0 0
+23 2 261 3117954 2346 38 0
+24 0 68 3382196 0 0 0
+24 1 408 6863523 0 0 0
+24 2 476 201788 0 0 0
+degree in T, excess and missing targets [((0, 2, 4), 26), ((1, 1, 3), 12)]
+length and overlap cases 60
+PairFloors SixPairFloor order-24 order-25
+40 6 4 10
+edges tables quadruples zero one two full scanner-sha256
+66 21493 56589545 0 0 0 0 17356cc7f418bfbe41f671174bd89dc0f335921c4f58891de4cf1ec8d21b3d10
+67 613285 1574090642 0 0 318 9 c78ea0e3356b6cacd2bb6c1d3328fed8d318457ea4f562e2d5215bc20e344925
+table mask pairs(a,b) with (blank contacts, private edges)
+236398 196620 [((2, 17), (1, 7)), ((3, 16), (1, 7)), ((16, 17), (2, 4))]
+532643 196632 [((3, 16), (1, 7)), ((4, 17), (1, 7)), ((16, 17), (2, 4))]
+532644 196632 [((3, 16), (1, 7)), ((4, 17), (1, 7)), ((16, 17), (2, 4))]
+532645 196632 [((3, 16), (1, 7)), ((4, 17), (1, 7)), ((16, 17), (2, 4))]
+532646 196632 [((3, 16), (1, 7)), ((4, 17), (1, 7)), ((16, 17), (2, 4))]
+532647 196632 [((3, 16), (1, 7)), ((4, 17), (1, 7)), ((16, 17), (2, 4))]
+611175 98310 [((1, 15), (1, 7)), ((2, 16), (1, 7)), ((15, 16), (2, 4))]
+611176 98310 [((1, 15), (1, 7)), ((2, 16), (1, 7)), ((15, 16), (2, 4))]
+611178 98310 [((1, 15), (1, 7)), ((2, 16), (1, 7)), ((15, 16), (2, 4))]
+67.g 7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727
+outer incidences 36 union patterns 2 minimum links 62 maximum links with outer partner 61
+inventory orbits, low graphs, paid choices, slots, prices
+357 23128 23103 36 1
+incidence lists, seven slots, labels, allocations, private pairs, with blanks
+16 10 6291 115 12 0
+degree and load cases 293
+remote weights by order [(0, 1), (1, 2), (2, 8), (3, 48), (4, 288), (5, 384)]
+expense splits 10
+of 22 with only singles and doubles [(0, 24, 44), (1, 23, 43), (1, 24, 42), (2, 22, 42), (2, 23, 41), (2, 24, 40), (3, 21, 41), (3, 22, 40), (4, 20, 40)]
+blanks private incidences length/spare cases other-row checks minimum margin (doubled)
+2 23 41 882 17640 2
+2 24 40 2520 47880 2
+3 21 41 126 2520 2
+4 20 40 90 1710 6
+3 22 40 630 11970 4
+remaining at 131 [(0, 24, 44), (1, 23, 43), (1, 24, 42), (2, 22, 42)]
+profile 0 24 44
+unmarked orbits 7 labelled 1455
+price orbits single-fail joint-fail survivors by number of six-entry rows
+76 7 0 0 3 3 1 0
+77 7 0 0 3 3 1 0
+profile 1 23 43
+unmarked orbits 23 labelled 1467
+price orbits single-fail joint-fail survivors by number of six-entry rows
+76 23 0 0 4 13 6 0
+77 23 0 0 4 13 6 0
+profile 1 24 42
+unmarked orbits 11 labelled 2800
+price orbits single-fail joint-fail survivors by number of six-entry rows
+76 48 5 9 4 15 14 1
+77 48 37 0 4 3 4 0
+profile 2 22 42
+unmarked orbits 14 labelled 857
+unmarked orbits 97 labelled 3075
+price orbits single-fail joint-fail survivors by number of six-entry rows
+76 111 74 11 7 12 7 0
+77 111 101 0 7 0 3 0

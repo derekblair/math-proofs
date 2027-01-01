@@ -1,6 +1,27 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §942](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-107-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §942](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-108-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 108 · A deletion at seven and a row of length six
+
+**PARTIAL. New Lean is UNVERIFIED.** [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-108) · [Source inspection](../../preprints/erdos151-h13/checks/tranche108-static.log) · [External calculations](../../preprints/erdos151-h13/checks/tranche108-external.log)
+
+### Four Lean hypotheses after tranche 108
+
+| Open hypothesis | Reduction and outstanding inputs |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | [Contact105.two_floors](../../preprints/erdos151-h13/checks/reduced105.py) still requires 76 and 67 at degrees seven and eight at 129–130, `Tied105`, `Next 54` and five tests at 131–135 using §910. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | [sparse105](../../preprints/erdos151-h13/checks/four105.py) needs the tied 25/67 stage and the thirteen 25/68 branches at budget 54. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | [endpoint131_short](../../preprints/erdos151-h13/checks/short108.py) takes `Tied105`, `Next 55`, `Strike108`, `ShortPrices108` and `Endpoint117 131 last108`. The four triples in `last108` are (0,24,44), (1,23,43), (1,24,42) and (2,22,42). |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | [endpoint132_pattern](../../preprints/erdos151-h13/checks/pattern108.py) requires `LocalPattern108`. The four-mark placements through a good six must have the two contact properties below. This route needs formal coverage and placement checks at 25/66 and 25/67. It avoids the seven-row extension search. Unrestricted `Next 56` remains false by §925. |
+
+At **131**, [Strike108](../../preprints/erdos151-h13/checks/ring108.py) asks that a degree-seven deletion leaving 76 edges force a degree-eight deletion leaving at most 68. With the earlier copy stages, this would give 77 and 69 as the two floors. [RamseyRadius108](../MathProofs/Erdos151/RamseyRadius108.lean) counts the loss within distance two of a six and on the more distant low vertices. It would force minimum degree seven and leave just nine profiles. The [unmarked search](../../preprints/erdos151-h13/checks/cut108.cpp) needs the ten numbered covers, the minimum-root argument, all subset checks and [exact shrinkages](../../preprints/erdos151-h13/checks/strike108.py) in Lean.
+
+For the five smaller profiles [RamseySixUpper108](../MathProofs/Erdos151/RamseySixUpper108.lean) bounds links plus overlaps through a six-entry row by 18 plus the incidence count. [RamseySixLower108](../MathProofs/Erdos151/RamseySixLower108.lean) converts the restoration prices to lower bounds with the unused degree of the two rows. [RamseyShort108](../MathProofs/Erdos151/RamseyShort108.lean) chooses a six-entry row minimizing that unused degree. Beyond the existing pair tests, `ShortPrices108` needs only orders 24 and 25 through a six. It asks for 58 and 67 when (blanks, incidences) is (2,40) or (3,41), and 59 and 68 for (2,41). For (3,40) and (4,40) the requested prices already follow from the ordinary pair bounds. The [inventory restrictions](../../preprints/erdos151-h13/checks/last108.py) on the four larger profiles are external only.
+
+An independent route without `Strike108` uses [endpoint131_prices108](../../preprints/erdos151-h13/checks/orders108.py). In addition to `Tied105` and `Next 55`, it requires `Prices108` for the four profiles of §872, the tests on `other`, `three107` and `seven107`, and [Targets108](../../preprints/erdos151-h13/checks/weakfinish108.py) for the two profiles with 41 incidences and two blanks. Those targets must now be supplied even when a six is isolated in the low graph. This removes `SixFloor104` from that comparison. The [two-triple calculation](../../preprints/erdos151-h13/checks/twins108.py) is a separate external exclusion of (2,24,42) using the degree-six floor.
+
+At **132**, a pair through a good six with order 25 and fewer than 68 edges must leave four blank contacts on surviving doubles. Each surviving mark must occur on a double with a blank neighbor and at least seven edges between the associated private groups. [The nine placements](../../preprints/erdos151-h13/checks/partner108.py) have both properties. Every deleted double then misses the blanks. Another good six has an outer partner, so cannot belong to any deficient pair. Its five pairs need at least 62 links and allow at most 61. This implication and the ordinary case still require kernel verification.
 
 ## Tranche 107 · A direct bound on sixes and two profile exclusions
 
