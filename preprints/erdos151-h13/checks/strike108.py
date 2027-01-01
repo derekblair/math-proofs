@@ -6,6 +6,7 @@ we may discard it if an independent seven misses both neighborhoods.
 All remaining order-34 images must have an eight leaving less than 69.
 """
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 import sys
 
@@ -25,7 +26,35 @@ def independent(g, pool, k):
     return False
 
 
-def test(lines):
+def expected(path):
+    rows = path.read_text().splitlines()
+    assert rows.pop(0).split() == 'order edges cores lists minima blank0 blank1 blank2 packs extended'.split()
+    bases = [(18,30,1),(18,31,15),(18,32,382),(19,37,11),(19,38,417),(19,39,10447),
+             (19,40,172534),(20,44,15),(20,45,479),(20,46,10119)]
+    counts = Counter()
+    for line, base in zip(rows, bases, strict=True):
+        q,c,n,lists,roots,t0,t1,t2,packs,extended = map(int,line.split())
+        assert (q,c,n) == base and lists >= roots >= 0 and packs >= extended >= 0
+        assert min(t0,t1,t2) >= 0
+        counts[q,c] = extended
+    assert counts[18,30] == 256
+    return counts
+
+
+def test(lines, counts):
+    actual = Counter()
+    digest = sha256()
+    for raw in sorted(lines):
+        table = tuple(map(int,raw.split()[:26]))
+        assert len(table) == 26 and sum(r.bit_count() for r in table) == 152
+        q = 25-table[25].bit_count()
+        assert 18 <= q <= 20 and table[25] == (1<<25)-(1<<q)
+        mass = sum((r & ((1<<q)-1)).bit_count() for r in table[:q])
+        assert mass % 2 == 0
+        actual[q,mass//2] += 1
+        digest.update((' '.join(raw.split())+'\n').encode())
+    assert actual == counts
+    print('trace rows', len(lines), 'normalized sorted sha256',digest.hexdigest())
     full = (1 << 34)-1
     sizes, cuts = Counter(), Counter()
     for raw in lines:
@@ -65,6 +94,6 @@ def test(lines):
 
 
 if __name__ == '__main__':
-    if not __debug__:
-        raise SystemExit('checks require assertions')
-    test(sys.stdin)
+    if not __debug__ or len(sys.argv) != 2:
+        raise SystemExit('usage: python3 -IB strike108.py counts < trace')
+    test(sys.stdin.readlines(), expected(Path(sys.argv[1])))
