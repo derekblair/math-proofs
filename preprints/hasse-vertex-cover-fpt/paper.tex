@@ -234,12 +234,11 @@ Adaptive code skips interpolation at $h=0,n$ and otherwise adds $3h+5$ steps per
 accepted tuple. On empty input the paired code returns one at step
 $54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$.
 Replay with calculated entries and shared control covers
-195,969,305,636,420,747 positions with 72,894 gaps.
-For one edge the least sufficient power of two has exponent 2472 on three labels
-(Lean) and 3468, 3470, 3472 on four to six (numerical bounds).
-Before either grid reduction, 133 low bits of four inspection sums
-numerically recover all eight clock predictions. Exact-width packing of
-159,520 distinct slices gives 37,278,589,560,845 set bits with repetitions.
-Lean verifies 6,150,368,727 in one job. Both grid checks and 64 certificate
-groups remain open.}
+200,687,001,918,307,685 positions with 72,891 gaps.
+For one edge the least sufficient powers of two have exponents
+2472 on three labels (Lean) and 3468, 3470, 3472 on four to six (numerical).
+Under numerical bounds from digit pairing, matching the low 45 bits of any
+one clock would fix all eight predictions. Scanning the positive tails gives
+37,278,589,560,845 set bits. Lean verifies 6,150,368,727 in one job. The pairing proof, both grid checks
+and 64 certificate groups remain open.}
 \end{document}
