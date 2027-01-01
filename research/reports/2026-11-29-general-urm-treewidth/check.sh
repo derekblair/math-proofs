@@ -349,6 +349,7 @@ LEAN
         URMRadixDigits \
         URMRadixSolve \
         URMForestDigits \
+        URMForestHistogram \
         URMOracle URMIndex \
         URMLevelIndex \
         URMRadixIndex \
