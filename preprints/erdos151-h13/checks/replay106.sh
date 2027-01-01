@@ -34,7 +34,7 @@ if [[ ${2-} == --sources ]]; then
     sha256sum modules gen/*.lean
     (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Census,Charge,Double,Gain}106.lean)
     if [[ $audit == Audit107 ]]; then
-        (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/RamseyFew107.lean)
+        (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Few,Witness}107.lean)
     fi
     exit 0
 fi
@@ -63,6 +63,7 @@ named=(Erdos151.Census106.{below,censusBySize,census} Erdos151.census106
        Erdos151.MarkSums.{Accounts106.lower,Endpoint100.upper106,nineteen106,endpoint131_charged,endpoint131_two})
 if [[ $audit == Audit107 ]]; then
     named+=(Erdos151.Few107.{room,capacity,bank,reverse,inequality,few}
-            Erdos151.few107 Erdos151.MarkSums.endpoint131_107)
+            Erdos151.Witness107.{payment,targets,layer}
+            Erdos151.few107 Erdos151.MarkSums.{endpoint131_107,split107,endpoint131_rows})
 fi
 python3 -IB "$checks/audit101.py" --scratch "$scratch" --lean "$lean" --name "$audit" --roots "$root" --list "modules" --named "$(IFS=,; echo "${named[*]}")" | tee audit.out
