@@ -166,6 +166,7 @@ modules=(
     URMPostorderGraphOperate
     URMPostorderGraphResponse
     URMPostorderGraphDecision
+    URMPostorderGraphRival
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -281,6 +282,7 @@ roots=(
     URMPostorderGraphOperate
     URMPostorderGraphResponse
     URMPostorderGraphDecision
+    URMPostorderGraphRival
 )
 
 check_lean() {
@@ -432,6 +434,7 @@ import URMPostorderGraphUniform
 import URMPostorderGraphOperate
 import URMPostorderGraphResponse
 import URMPostorderGraphDecision
+import URMPostorderGraphRival
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
 open Lean
@@ -452,7 +455,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 177 do throwError "unexpected module count"
+  unless nmods == 178 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'

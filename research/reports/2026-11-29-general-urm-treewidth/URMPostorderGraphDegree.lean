@@ -90,7 +90,7 @@ theorem Exact.bit (h : Exact pick es r b s) (ok : s.ok = true) (i : Fin (t+1)) :
   have a := h.toTracks.bound.mpr (fun x _ => (h.test.mp ok).2 x)
   exact of_decide_eq_true ((List.all_eq_true.mp a) i (List.mem_finRange i))
 
-private theorem plus (x : Nat) :
+theorem plus (x : Nat) :
     degree pick (xs ++ ys) x = degree pick xs x + degree pick ys x := by
   simp only [degree,List.map_append,List.sum_append_nat]
 
@@ -129,7 +129,7 @@ theorem Exact.merge (l : Exact pick xs r b s) (q : Exact pick ys r b u)
   · change s.total + u.total = _
     rw [l.value,q.value,score,score,score,List.map_append,List.sum_append_int]
 
-private theorem endpoints {e : Row p w} (a : b (names e).1) (c : b (names e).2)
+theorem endpoints {e : Row p w} (a : b (names e).1) (c : b (names e).2)
     (x : Nat) (h : degree pick [e] x ≠ 0) : b x := by
   by_cases u : (names e).1 = x
   · exact u ▸ a
@@ -167,7 +167,7 @@ private theorem single (e : Row p w) (a : b (names e).1) (c : b (names e).2)
     · exact fun h => ⟨h.1,fun x _ => h.2 x⟩
   · simp [edge,score]
 
-private theorem inside {d : Script.Code p w t} (ok : Slots.Legal names d r b v es)
+theorem inside {d : Script.Code p w t} (ok : Slots.Legal names d r b v es)
     (x : Nat) (nz : degree pick es x ≠ 0) : v x := by
   induction ok with
   | leaf => exact False.elim (nz rfl)
@@ -300,6 +300,9 @@ end URMBitRun.Graph.Degree
 #print axioms URMBitRun.Graph.Degree.Tracks.bound
 #print axioms URMBitRun.Graph.Degree.Exact.bit
 #print axioms URMBitRun.Graph.Degree.Exact.merge
+#print axioms URMBitRun.Graph.Degree.plus
+#print axioms URMBitRun.Graph.Degree.endpoints
+#print axioms URMBitRun.Graph.Degree.inside
 #print axioms URMBitRun.Graph.Degree.exact_run
 #print axioms URMBitRun.Graph.Degree.root
 #print axioms URMBitRun.Graph.Degree.minimal
