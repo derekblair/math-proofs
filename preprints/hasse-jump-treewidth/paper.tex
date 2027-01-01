@@ -269,7 +269,16 @@ and general guide operations remain outside this verification.
 
 Tranche 102 adds twenty-nine modules on bounded prefix counts,
 small-bag reconstruction and an adaptive guide search for both
-optima. The general time bound remains open.
+optima. These modules, the umbrella and the full audit compiled
+afresh on nibbles at \texttt{-M24576}. The audit checked 30,574
+declarations in 1,395 project modules, including 21,435 theorems.
+All 9,050 axiom reports matched their requests using only the same
+three axioms. Kernel replay over the imported external base covered
+32,452 constants in 1,457 modules. It checked 32,080 entries,
+recognized 149 repeats and skipped 223 unsafe or partial entries.
+The full time analysis and the search for a single critical bag
+are written arguments. The unrestricted sharper bound remains
+open.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its

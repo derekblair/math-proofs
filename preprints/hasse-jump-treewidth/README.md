@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 101 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 102 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [231-page paper](paper.pdf) now gives [executable leaf witnesses, a fixed-fork criterion and an alternative directional algorithm](#tranche-101). The [checks](../../VERIFY-196.md#tranche-101-checks) cover the new Lean proofs, finite comparisons and two byte-identical builds.
+**Tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [236-page paper](paper.pdf) gives [small-bag recovery, bounded prefix weights and two guide criteria](#tranche-102). The [checks](../../VERIFY-196.md#tranche-102-checks) cover 29 new modules, 71 finite replays and two byte-identical builds.
+
+**Historical checkpoint, tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [231-page paper](paper.pdf) now gives [executable leaf witnesses, a fixed-fork criterion and an alternative directional algorithm](#tranche-101). The [checks](../../VERIFY-196.md#tranche-101-checks) cover the new Lean proofs, finite comparisons and two byte-identical builds.
 
 **Historical checkpoint, tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [227-page paper](paper.pdf) gives [a direct leaf procedure](#tranche-100) deciding all proposed profiles and generating the complete catalogue of root bags. See the [checks](../../VERIFY-196.md#tranche-100-checks).
 
@@ -57,7 +59,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-94) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-102) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -93,8 +95,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 101) | `c70c9ef5a90873a720299664007a8fd3c6a387d8db48ce219694d3688b3b3a75` |
-| [paper.pdf](paper.pdf) (tranche 101) | `ff2c563a16717435651e6124d9883fd3996da6498996df1fdac4bacc1662f18f` |
+| [paper.tex](paper.tex) (tranche 102) | `0497f07d8262b3d503fcd49c23f5f08b3f1c70bf5c7062c54b86ae1477f4c689` |
+| [paper.pdf](paper.pdf) (tranche 102) | `9468be5cb5b73650be39296f7ea41e1d8335da000c8f4b454621661355897cd8` |
 
 ## Citation
 
@@ -103,7 +105,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2027},
-  note = {Preprint, 1 January 2027, tranche 101, math-proofs PR \#196},
+  note = {Preprint, 1 January 2027, tranche 102, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -829,6 +831,25 @@ For the time bound above, [§16.2](paper.pdf#page=213) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 102
+
+**[Prefix weights](paper.pdf#page=214).** Generate eligible offers directly inside a prefix. For each offer, count distinct components touching every separator name. With $f$ such components, the weight $f(f-1)$ counts ordered choices of two different ones. The two sides enlarged by the separator determine the triple, so the sum is at most $4^u$ on $u$ names. This screen still inspects rejected offers. The faster partition algorithm is implemented and tested separately in Python.
+
+**[Reading a target](paper.pdf#page=228).** The reader accepts a prescribed root and a partial or complete union. It backtracks through small-bag messages, trims both trees to each forced union and restores optional components by a single extra branch. On $u$ names with $a$ outside the boundary and $h$ target forks, the full tree has at most $h((a+1)^{k+1}+1)(2u+3)+u+1$ forks.
+
+**[Guide assembly](paper.pdf#page=229).** Complete the intersections along guide edges and solve each local graph at a root containing its incoming intersection. Each outgoing intersection can use its own host. A returned tree on $n$ names has at most $n+2b$ forks for a guide with $b$ forks. A local rejection is conclusive when the failing local graph has a checked minor model in the graph augmented by forced pairs. If this check cannot establish rejection, the algorithm tests the whole graph.
+
+**[Both optima](paper.pdf#page=231).** Keep the first successful tree. Its bag subsets give a directory for the tape of $2n+1$ records. The Lean report uses the existing list producer. The written time argument can use the tape directly for the list. It attains the sharper simultaneous bound with a supplied polynomial-size guide, bag sizes polynomial in $w+2$ and maps passing at width $w$. These same maps work at every smaller budget. Automatic proposals can fail. The unrestricted sharper bound, general profile operations, a Lean partition counter and complete machine-time proofs remain open.
+
+**[A single critical bag](paper.pdf#page=231).** Without supplied maps, first find the completed width $W$. At positive $W$ it suffices to certify one failing bag at $W-1$. Try a minimum vertex cover of the missing pairs in each incident adhesion, using connected components in the opposite region that touch the entire adhesion to build connected fibres. This written criterion covers a four-cycle and two disjoint paths where no system of maps for all bags exists at the optimum.
+
+**Verification.** The [module map](../../lean/docs/hasse-jump.md#tranche-102), [eight finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-102-replays) and [checks](../../VERIFY-196.md#tranche-102-checks) cover 491 new declarations including 321 theorems, 9,050 axiom reports, a 1,457-module kernel replay over imported dependencies, 71 Python runs and two byte-identical 236-page builds.
+
+| File | SHA-256 |
+|---|---|
+| [Source](paper.tex) | `0497f07d8262b3d503fcd49c23f5f08b3f1c70bf5c7062c54b86ae1477f4c689` |
+| [Paper](paper.pdf) | `9468be5cb5b73650be39296f7ea41e1d8335da000c8f4b454621661355897cd8` |
 
 ## Tranche 101
 

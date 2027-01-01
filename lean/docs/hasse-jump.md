@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [twenty modules](#tranche-101) add 330 declarations and 197 theorems. They return leaf witnesses, characterize substitution at fixed guide forks and recover the same catalogue by a directional scan over small bags. The [checks](../../VERIFY-196.md#tranche-101-checks) cover all 8,829 axiom reports and a 1,428-module kernel replay over imported dependencies.
+**Tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [29 modules](#tranche-102) add 491 declarations and 321 theorems. They read leaf witnesses from small bags, compute bounded prefix weights and recover both optima by adaptive guide search. The [checks](../../VERIFY-196.md#tranche-102-checks) cover 9,050 axiom reports and a 1,457-module kernel replay over imported dependencies.
+
+**Historical checkpoint, tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [twenty modules](#tranche-101) add 330 declarations and 197 theorems. They return leaf witnesses, characterize substitution at fixed guide forks and recover the same catalogue by a directional scan over small bags. The [checks](../../VERIFY-196.md#tranche-101-checks) cover all 8,829 axiom reports and a 1,428-module kernel replay over imported dependencies.
 
 **Historical checkpoint, tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [sixteen modules](#tranche-100) add 420 declarations and 249 theorems. They prove the first leaf decision, including hidden branches, profile comparison, enumeration and the exact root projection. The [checks](../../VERIFY-196.md#tranche-100-checks) cover all 8,659 axiom reports and kernel replay over imported dependencies.
 
@@ -2251,6 +2253,71 @@ The first fresh compile of each module below failed. The repairs keep the statem
 | ExpressionPendantRay, ExpressionPendantGrid, ExpressionPendantKernel | `Ray.strip` takes the length hypothesis once. Path positions compare by value. The constructor sets have fresh names and `Shortens.preserves` is renamed `shortens_preserves`. |
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
+
+## Tranche 102
+
+Start with [the small-bag reader](../../preprints/hasse-jump-treewidth/paper.pdf#page=228) for a leaf target or [the guide trial](../../preprints/hasse-jump-treewidth/paper.pdf#page=229) for both optima. The graph assumptions are symmetry and, for a supplied guide, linked occurrences, all names and edge coverage. Supplied maps may be wrong. They are checked before use. The graph-only algorithm also handles failure of the guide search.
+
+### Prefix counts and output
+
+In `Detour.Select`, growth finds distinct full components without enumerating paths. The screen produces its own reference weight on each prefix. In `Exact.Corridor`, a valid layout turns that screen into an exact solution.
+
+| Module | Result |
+|---|---|
+| [BagSelectGrowth](../MathProofs/HasseJump/BagSelectGrowth.lean) | `mem_liveSide` restricts growth to the live set. `fullParts_eq` identifies the edge-contact test with the path specification. |
+| [BagSelectPrefixOffers](../MathProofs/HasseJump/BagSelectPrefixOffers.lean) | `prefixOffers_mem` and `prefixOffers_card` choose the inside set first and spend the remaining budget on outsiders. At $k\le 3b$ only one small-set list is needed. |
+| [BagSelectScreen](../MathProofs/HasseJump/BagSelectScreen.lean) | `screen_eq` and `screenWeight_eq` include overlapping blocks. `counted_iff_screenWeight` tests both membership and the total. `screen_length` uses the smaller of the offer bound and half the peak. `guidedScreen_spec` handles guide failure or both optima. |
+| [BagSelectTriples](../MathProofs/HasseJump/BagSelectTriples.lean) | `triples_weight` counts ordered choices of two distinct full sides and `triples_project` recovers exactly the selected cuts. `triple_code` recovers the cut by intersection, proving `screenWeight_bits`. |
+
+### Reading a row without the wide table
+
+In `Detour.Leaf.Direction` a request may restrict the root by an arbitrary Boolean predicate. It specifies the desired union before any tree is unfolded. The full receipt contains the expansion, the retained tree and the tree with all hidden pieces attached.
+
+| Module | Result |
+|---|---|
+| [BagLeafStitch](../MathProofs/HasseJump/BagLeafStitch.lean) | `stitch_spec` folds the chosen components against one tip. Each exposed child has fewer forks than the size of its component. |
+| [BagLeafReadPieces](../MathProofs/HasseJump/BagLeafReadPieces.lean) | `readLayer_spec` keeps the decision keys and reads the first exposing child on the previous layer. `assembleRow_spec` charges each name off the root at most once. |
+| [BagLeafSmallRoot](../MathProofs/HasseJump/BagLeafSmallRoot.lean) | `reader_sound` gives the unrestricted decision and witness. `smallRoot_iff` and `smallRoot_result` handle a required interface, with a fork bound for the actual root. |
+| [BagLeafTrim](../MathProofs/HasseJump/BagLeafTrim.lean) | In `Leaf`, `Receipt.Good.trim` intersects both trees with the forced union. Expansion, grafts and fork counts survive. |
+| [BagLeafRestore](../MathProofs/HasseJump/BagLeafRestore.lean) | `restore_spec` restores an optional union with at most one new hidden attachment. `Sized` tracks the retained and full fork counts separately. |
+| [BagLeafReadStep](../MathProofs/HasseJump/BagLeafReadStep.lean) | `readSide_spec` finds the child receipt by its bag. `selectPair_spec` chooses compatible predecessors and `readStep_spec` proves the joined and trimmed row. |
+| [BagLeafReadScan](../MathProofs/HasseJump/BagLeafReadScan.lean) | `readRounds_spec` retains earlier receipts and treats a repetition as a join with padding. `readScan_spec` permits the full repetition budget at each original fork. |
+| [BagLeafSmallWitness](../MathProofs/HasseJump/BagLeafSmallWitness.lean) | `smallAt_iff` covers partial rows and `smallAt_result` a complete prescribed root. `smallWitness_iff` and `smallWitness_some` select any feasible root and bound the whole output. |
+
+For $u$ names, $a$ names outside the boundary and $h$ original forks, at most $r=h((a+1)^{k+1}+1)$ forks survive in the retained tree. There are at most $r(2u+3)+u+1$ in the full tree. Trimming can leave an empty bag, so keeping its position matters.
+
+### Completing intersections and assembling the local trees
+
+In `Detour.Leaf` the target is $F$, the original graph with just the parent–child intersections made cliques. A different local tree can replace each fork as well as each tip.
+
+| Module | Result |
+|---|---|
+| [BagLeafAdhesionHost](../MathProofs/HasseJump/BagLeafAdhesionHost.lean) | `PairwiseHosted.host` gives a common host, also for local trees spanning only a subset of the names. |
+| [BagLeafAdhesionSplice](../MathProofs/HasseJump/BagLeafAdhesionSplice.lean) | `spliceAt_spec` attaches a child at the first host, preserving the root bag and taking the union of the two bag families. |
+| [BagLeafAdhesion](../MathProofs/HasseJump/BagLeafAdhesion.lean) | `covers_fillAdhesions` preserves guide coverage. `complete_adhesions` makes every required interface a clique. `Glued` records what assembly preserves. |
+| [BagLeafAdhesionGlue](../MathProofs/HasseJump/BagLeafAdhesionGlue.lean) | `Glued.fork` inserts the two children independently, even at different hosts. |
+| [BagLeafAdhesionWidths](../MathProofs/HasseJump/BagLeafAdhesionWidths.lean) | `localPiece_of_width` reroots at the incoming interface. `fillAdhesions_width` equates global feasibility on $F$ with all local width tests. |
+| [BagLeafAdhesionComplete](../MathProofs/HasseJump/BagLeafAdhesionComplete.lean) | `stitchGuide_iff` and `stitchGuide_some` give exact recovery on $F$. `stitchGuide_cliques` handles original clique adhesions. |
+| [BagLeafAdhesionSize](../MathProofs/HasseJump/BagLeafAdhesionSize.lean) | `new_names` pays for each local fork at a highest occurrence. `stitchGuide_forks` adds two attachments per original fork. |
+| [BagLeafAdhesionContract](../MathProofs/HasseJump/BagLeafAdhesionContract.lean) | `collapseBags_linked` maps the original bags through connected fibres. `restore_isolates` reinstates missing names. |
+| [BagLeafAdhesionMinor](../MathProofs/HasseJump/BagLeafAdhesionMinor.lean) | `checkMinor_iff` checks connectivity and lifts of all required edges. `stitchGuide_checked` permits a different map for each bag. |
+
+### Exact search including uncertified failures
+
+The `Leaf.Improve` modules use a width-dependent supergraph only as the source of local minor models. The guide still covers the original graph and the local targets still come from $F$.
+
+| Module | Result |
+|---|---|
+| [BagLeafForcedPair](../MathProofs/HasseJump/BagLeafForcedPair.lean) | `forcedPair_host` turns absence of a common bag into an affordable split cut. `trial_cost` charges the actual residual search. |
+| [BagLeafPairCut](../MathProofs/HasseJump/BagLeafPairCut.lean) | `Gap.blocks` and `gap_of_false` identify the affordable shores, allowing unused output ports. |
+| [BagLeafImprove](../MathProofs/HasseJump/BagLeafImprove.lean) | `Gap.preserve` keeps every affordable shore. `improve_stable` proves one round suffices. `improve_width` preserves feasibility at this budget. `all_trials_cost` sums the residual charges. |
+| [BagLeafCertified](../MathProofs/HasseJump/BagLeafCertified.lean) | `checked_iff` uses all the maps. `obstruction_sound` needs only one passing map for a failing bag. `obstruction_of_checked` finds such a bag on a fully certified failure. |
+| [BagLeafAdaptive](../MathProofs/HasseJump/BagLeafAdaptive.lean) | `adaptive_iff` uses the whole graph only on unresolved failure. `search_iff` and `search_some` include guide construction, greedy proposals and a single-bag default. |
+| [BagLeafThreshold](../MathProofs/HasseJump/BagLeafThreshold.lean) | `improve_antitone` and `checkAt_down` transfer a fixed certificate to every lower budget. `local_through` proves agreement with local assembly throughout that range. |
+| [BagLeafOutput](../MathProofs/HasseJump/BagLeafOutput.lean) | In `Exact.Corridor`, `firstTree_eq` keeps the first successful tree. `treeRows_length` and `treeRows_cover` bound and justify the directory of its bag subsets. `treeRows_both` uses the existing report. |
+| [BagLeafJoint](../MathProofs/HasseJump/BagLeafJoint.lean) | `firstGuide_spec` gives the optimum width, the returned tree and its size. `viaGuide_both` permits arbitrary proposed maps. `automaticGuide_both` proves both optima and tape length $2n+1$ from the order and two search parameters. |
+
+**Limits.** The Lean report uses `jumpResult` separately for the list. The [written bound](../../preprints/hasse-jump-treewidth/paper.pdf#page=231) uses tape-based list recovery, supplied maps passing at the optimum and polynomially bounded guide size. The [one-bag variant](../../preprints/hasse-jump-treewidth/paper.pdf#page=231) constructs its own maps at the preceding width. That search is a written result with a Python replay. The automatic Lean procedure can require a whole-graph fallback. Unrestricted profile composition, fast partition counting and unranking, complete machine-time bounds and the unrestricted sharper simultaneous bound remain open here. See the [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-102-replays) and [checks](../../VERIFY-196.md#tranche-102-checks).
 
 ## Tranche 101
 
