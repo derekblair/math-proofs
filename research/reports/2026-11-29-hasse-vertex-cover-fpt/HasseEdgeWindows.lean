@@ -85,19 +85,21 @@ private theorem negative_count (n : ℕ) :
     have sign : y < 0 ↔ x < 0 := by
       rcases mul_pos_iff.mp h with ⟨a,b⟩ | ⟨a,b⟩ <;> omega
     simp only [negative, sign]
-  have total (k : ℕ) :
-      (∑ j ∈ Finset.range (20+k), edgeVisits (j+1) negative) = earlyNeg + k * steadyNeg := by
+  have total (f : ℕ → ℕ) (z : ℕ) (tail : ∀ t, 21 ≤ t → f t = z) (k : ℕ) :
+      (∑ j ∈ Finset.range (20+k), f (j+1)) = (∑ j ∈ Finset.range 20, f (j+1)) + k*z := by
     induction k with
-    | zero => rewrite [Nat.zero_mul, Nat.add_zero]; rfl
+    | zero => simp only [Nat.zero_mul, Nat.add_zero]
     | succ k ih =>
-      rw [Nat.add_succ, Finset.sum_range_succ, ih, point (20+k+1) (by omega),
+      rw [Nat.add_succ, Finset.sum_range_succ, ih, tail (20+k+1) (by omega),
         Nat.succ_mul, Nat.add_assoc]
   have bound : 20 ≤ Layout.points 2 n := by
     change 20 ≤ n+1+60555264
     omega
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le bound
   change (∑ j ∈ Finset.range (Layout.points 2 n), edgeVisits (j+1) negative) = _
-  rw [hk, Nat.add_sub_cancel_left, total]
+  rewrite [hk, Nat.add_sub_cancel_left]
+  unfold earlyNeg
+  exact total (fun t => edgeVisits t negative) steadyNeg point k
 
 private theorem coordinates (n : ℕ) (hn : n ≤ 6) :
     Layout.gridInspections 2 n = shortSum n +
@@ -184,7 +186,7 @@ def GridResidues : Prop :=
   Layout.gridInspections 2 5 % 2^22 = 2130672 ∧
   Layout.gridInspections 2 6 % 2^40 = 800094047280
 
-private theorem recover (h : GridResidues) :
+private theorem recover : GridResidues →
     Layout.gridInspections 2 3 = 319706316430859650156 ∧
     Layout.gridInspections 2 4 = 319706326990010300323 ∧
     Layout.gridInspections 2 5 = 319706337549161104112 ∧
@@ -213,20 +215,45 @@ private theorem recover (h : GridResidues) :
     have zero : k = 0 ∧ l = 0 := by omega
     dsimp only [k, l] at zero
     omega
-  obtain ⟨rx, ry, rz, rt⟩ := h
-  have steps : shortSum 3 + 78075 ≤ shortSum 6 ∧ shortSum 6 ≤ shortSum 3 + 25062075 := by
-    have h4 := short_step 3
-    have h5 := short_step 4
-    have h6 := short_step 5
-    omega
+  -- Keep the inspection sums opaque to arithmetic normalization.
+  have three_steps {a b c d : ℕ}
+      (ab : a + 26025 ≤ b ∧ b ≤ a + 8354025)
+      (bc : b + 26025 ≤ c ∧ c ≤ b + 8354025)
+      (cd : c + 26025 ≤ d ∧ d ≤ c + 8354025) :
+      a + 78075 ≤ d ∧ d ≤ a + 25062075 := by omega
+  rintro ⟨rx, ry, rz, rt⟩
+  -- Normalize the moduli before comparing remainders of closed sums.
+  rw [show (2:ℕ)^49 = 562949953421312 by decide] at rx
+  rw [show (2:ℕ)^22 = 4194304 by decide] at ry rz
+  rw [show (2:ℕ)^40 = 1099511627776 by decide] at rt
+  have step {n k : ℕ} (eq : n+1 = k) :
+      shortSum n + 26025 ≤ shortSum k ∧ shortSum k ≤ shortSum n + 8354025 := by
+    subst k
+    exact short_step n
+  have ab := step (n := 3) (k := 4) rfl
+  have bc := step (n := 4) (k := 5) rfl
+  have cd := step (n := 5) (k := 6) rfl
+  have steps := three_steps ab bc cd
   have fx := coordinates 3 (by decide)
   have fy := coordinates 4 (by decide)
   have fz := coordinates 5 (by decide)
   have ft := coordinates 6 (by decide)
-  obtain ⟨steady, x, t⟩ := endpoints (e := earlyNeg) (s := steadyNeg)
-    early_limit (negative_limit 21) initial_bounds steps fx ft rx rt
+  rw [show Layout.width 2 3 - 320 = 666108475 by decide,
+    show Layout.points 2 3 - 20 = 60555248 by decide] at fx
+  rw [show Layout.width 2 4 - 320 = 666108486 by decide,
+    show Layout.points 2 4 - 20 = 60555249 by decide] at fy
+  rw [show Layout.width 2 5 - 320 = 666108497 by decide,
+    show Layout.points 2 5 - 20 = 60555250 by decide] at fz
+  rw [show Layout.width 2 6 - 320 = 666108508 by decide,
+    show Layout.points 2 6 - 20 = 60555251 by decide] at ft
+  have hs : steadyNeg ≤ 26025 := by unfold steadyNeg; exact negative_limit 21
+  obtain ⟨steady, x, t⟩ := endpoints (a := shortSum 3) (d := shortSum 6)
+    (x := Layout.gridInspections 2 3) (t := Layout.gridInspections 2 6)
+    early_limit hs initial_bounds steps fx ft rx rt
   rw [steady] at fx fy fz ft
-  obtain ⟨y, z⟩ := middle (short_step 3) (short_step 4) (short_step 5) fx fy fz ft x t ry rz
+  obtain ⟨y, z⟩ := middle (e := earlyNeg) (x := Layout.gridInspections 2 3)
+    (y := Layout.gridInspections 2 4) (z := Layout.gridInspections 2 5)
+    (t := Layout.gridInspections 2 6) ab bc cd fx fy fz ft x t ry rz
   exact ⟨x, y, z, t⟩
 
 namespace SampleSweep.Segment
@@ -243,11 +270,11 @@ theorem edge_grid_windows : GridResidues ↔
     obtain ⟨a, b, c, d⟩ := recover h
     rw [a, b, c, d]
     decide
-  · intro h
-    have a : Layout.gridInspections 2 3 = 319706316430859650156 := by omega
-    have b : Layout.gridInspections 2 4 = 319706326990010300323 := by omega
-    have c : Layout.gridInspections 2 5 = 319706337549161104112 := by omega
-    have d : Layout.gridInspections 2 6 = 319706348108312103984 := by omega
+  · rintro ⟨ha, hb, hc, hd⟩
+    have a : Layout.gridInspections 2 3 = 319706316430859650156 := Nat.add_left_cancel ha
+    have b : Layout.gridInspections 2 4 = 319706326990010300323 := Nat.add_left_cancel hb
+    have c : Layout.gridInspections 2 5 = 319706337549161104112 := Nat.add_left_cancel hc
+    have d : Layout.gridInspections 2 6 = 319706348108312103984 := Nat.add_left_cancel hd
     rw [GridResidues, a, b, c, d]
     decide
 

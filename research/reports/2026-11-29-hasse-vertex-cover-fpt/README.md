@@ -225,25 +225,35 @@ Native checks cover **200,687,001,918,307,685** distinct positions on empty inpu
 The **72,891** [remaining gaps](#individual-coverage-in-tranche-112)
 include 60 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
-The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
-covers 488 freshly built modules with 3,292 named checks.
+The [combined audit](../../../VERIFY-187.md#certificate-group-63)
+covers 511 modules and 3,661 named reports. It combines 23 fresh
+builds and 488 matched dependencies.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 [initial zero words](#the-first-gap-outside-division) and the
 [three-label budget](#literal-replay-budgets).
+
+For one edge on three through six labels, Lean verifies the
+[doubling thresholds](HasseEdgeReplay.lean) and all but the last
+22 decimal digits of the eight halt times. The [new test](HasseEdgeReadings.lean)
+reads the low 49, 22, 22 and 40 bits respectively. Choose either
+machine at each size. All four [residue matches](../../../VERIFY-187.md#low-bits-of-the-actual-halt-times)
+together are equivalent to all eight predictions. Establishing the
+matches remains open. [Group 63](HasseEdgeProof63.lean) now joins
+the singleton count with the three empty batches through batch 255.
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on nibbles.
 
-The [audit plan](check_clock_lean.py) has 4,638 named requests in
-the first 832 modules and 4,711 across all 898. These include every
+The [audit plan](check_clock_lean.py) has 4,642 named requests in
+the first 833 modules and 4,715 across all 899. These include every
 public proof identified by the source scan. The [declaration check](check-machine.py)
-also identifies 8,899 named declarations, including 1,124 private
+also identifies 8,910 named declarations, including 1,128 private
 proofs. It compares the module, theorem status and axiom dependencies
 of each against the compiled audit log when available. Each smaller
 driver now uses the public proof count of its actual imports.
 With `--milestones` the
 [serial queue](check_clock_queue.py) also checks typed group totals
 and the joined positive sum before the final clock module.
-The [new drivers](../../../VERIFY-187.md#matching-source-declarations-to-modules)
+The [complete drivers](../../../VERIFY-187.md#matching-source-declarations-to-modules)
 remain **UNVERIFIED** in Lean. The queue passed restart tests with
 synthetic objects and logs.
 
@@ -253,33 +263,35 @@ all 259 local axiom requests to their source declarations. The default order
 accepts earlier audits with `--prefix 265 --prefix 618 --prefix 724`.
 Module 618 finishes the shortest build prefix that includes the
 previous 488 modules. It adds 130 modules and 388 public proofs outside
-that set. The 12 GiB lane limit prevented a fresh Lean build at `-M24576`.
+that set. The 12 GiB limit on nibbles prevented a fresh Lean build at `-M24576`.
+On bakkie the [scoped builds](../../../VERIFY-187.md#tranche-113-on-bakkie)
+used `-M49152` in a 48 GiB user scope.
 
 To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks),
 start a new serial queue with `--counts-first --milestones`. The
 prerequisites end at module 363. Optional prefixes must end earlier.
 The positive sum comes at 428 and the exact clocks at 497. The final
-driver retains all 898 modules and all 4,711 named requests. The
+driver retains all 899 modules and all 4,715 named requests. The
 ordering and restart tests passed with simulated compiler output.
 
 To [audit before each batch reduction](../../../VERIFY-187.md#audits-before-visits-and-before-tails),
 use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
-keeps the first 594 files in default order and schedules 820 modules
+keeps the first 594 files in default order and schedules 821 modules
 before the visit check. The visit branch adds seven modules and
 allows 27 typed examples before the tail check. Five more modules
-restore the 832-module scope. The final 66 include all 64 certificate groups, the
+restore the 833-module scope. The final 66 include all 64 certificate groups, the
 positive sum and the exact clocks. Each order needs its own directory.
 
 To [check the largest scope before each grid reduction](../../../VERIFY-187.md#running-both-grid-reductions-last),
 use `--grid-last --prefix 265 --prefix 594 --milestones`. The first
-820 modules are the same as in the deferred order. The next 65
-provide the positive sum, giving 885 modules before the visit check
-and 892 before the tail check. The 885-module driver checks eight
+821 modules are the same as in the deferred order. The next 65
+provide the positive sum, giving 886 modules before the visit check
+and 893 before the tail check. The 886-module driver checks eight
 prerequisite examples, all 64 group statements and the joint sum.
 The [ownership check](../../../VERIFY-187.md#checking-the-recursive-exclusions)
 also requires both names of each recursive exclusion to occur as
 non-theorems in the same module of the log. See the [updated driver
-hashes](../../../VERIFY-187.md#tranche-112-static-checks) for the
+hashes](../../../VERIFY-187.md#tranche-113-static-checks) for the
 residue tests before either batch calculation and after each one.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
@@ -308,11 +320,12 @@ match every proposed slice count at the exact field widths. The
 minors by expanding along the last column and decoding a first-row
 expansion. Using the submitted amounts in all five degrees reproduced
 the [eight one-edge predictions](../../../VERIFY-187.md#signed-batches-and-the-one-edge-predictions).
-The [proposed cancellation](HasseEdgeCancellation.lean) searches
+The [cancellation proof](HasseEdgeCancellation.lean) searches
 only for a nonpositive code's opposite. The [ordered comparison](../../../VERIFY-187.md#signed-representatives-in-mask-order)
 checked the two lists in every batch and matched the clipped
-valuation sum on all 7,776 negative representatives. The change
-remains **UNVERIFIED** in Lean. The one-edge lower bound used for
+valuation sum on all 7,776 negative representatives. The
+[combined audit](../../../VERIFY-187.md#certificate-group-63) verifies the
+cancellation rule. The full batch totals still need Lean checks. The one-edge lower bound used for
 sharpness avoids those reductions.
 Historical tranche notes describe verification at the time of each run.
 

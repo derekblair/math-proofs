@@ -72,6 +72,37 @@ class AllocationTests(TestCase):
 
 
 class WindowTests(TestCase):
+    def test_literal_readings(self):
+        from itertools import product
+        from check_edge_advance import read_prices
+        from check_edge_thresholds import bracket, grid
+
+        prices = read_prices()
+        rows = json.loads((HERE/"clock-predictions.json").read_text())["one_edge"]
+        proof = (HERE/"HasseEdgeReadings.lean").read_text()
+        inputs = []
+        for m, (bits, row) in enumerate(zip(GRID_BITS, rows, strict=True)):
+            n = m+3
+            fixed, _, grid_fixed, outside = bracket(n, prices)
+            _, _, width, points = grid(2, n)
+            upper = fixed + points*(width+3)*VISITS + 11
+            cost = int(row["grid"])-grid_fixed
+            p = int(row["paired"])
+            self.assertEqual((n, fixed+cost, p+11), (row["n"], p, int(row["adaptive"])))
+            self.assertLessEqual(p+11, upper)
+            self.assertEqual(fixed//10**22, upper//10**22)
+            self.assertNotEqual(fixed//10**21, upper//10**21)
+            low = p % (1 << bits)
+            self.assertLess(low+11, 1 << bits)
+            target = f'edgeTime {m} {outside} {row["grid"]} (replayBase {m})'
+            self.assertIn(f"Row {m} ({target}) {bits} {low} {cost % (1 << bits)}", proof)
+            self.assertIn(f"reading {m} (b {m}) % 2^{bits} = {low} + (if b {m} then 11 else 0)", proof)
+            inputs.append((fixed, p, bits))
+        for shifts in product((0, 11), repeat=4):
+            residues = [((p+k) % (1 << w) - fixed - k) % (1 << w)
+                        for (fixed, p, w), k in zip(inputs, shifts, strict=True)]
+            self.assertEqual(grid_decode(residues)[0], list(TARGET))
+
     def test_joint_grid_residues(self):
         self.assertEqual(GRID_BITS, (49, 22, 22, 40))
         observed = [282483455509612, 3258275, 2130672, 800094047280]

@@ -86,14 +86,20 @@ and both original orders matched.
   verifies all four thresholds.
 * [`Minor.Fixed.visits_per_point`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeWindows.lean)
   counts the 26,025 visits without either batch table. In the same
-  module, `Segment.edge_grid_windows` would identify the four grid
+  module, `Segment.edge_grid_windows` identifies the four grid
   predictions from [133 low bits](../../VERIFY-187.md#four-inspection-sums-from-133-bits)
-  in total. `Segment.edge_budgets_of_windows` would give all eight
+  in total. `Segment.edge_budgets_of_windows` gives all eight
   budgets from that premise. The [width search](../../VERIFY-187.md#testing-every-distribution-of-132-bits)
   establishes minimality numerically for the pre-batch inequalities.
   Of [34 minimum splits](../../VERIFY-187.md#all-minimum-width-allocations),
   only two have every width at most 49.
-  The module is **UNVERIFIED**.
+* [`Segment.edge_high_digits`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReadings.lean)
+  fixes all but the last 22 decimal digits of both halt times at
+  each size. In the same module `edge_clock_test` proves that
+  [four residue matches](../../VERIFY-187.md#low-bits-of-the-actual-halt-times)
+  on actual clocks are equivalent to all eight exact budget statements.
+  The choice of machine can vary with the size. The [reading audit](../../VERIFY-187.md#audit-of-the-reading-test)
+  verifies these two modules. The matches remain open.
 * The proposed [`edge_residues_49`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
   uses the visit bounds. [`edge_residues_46`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailBounds.lean)
   also uses the tail widths. Agreement with one predicted clock
@@ -125,7 +131,8 @@ and both original orders matched.
   [tranche 97 checks](../../VERIFY-187.md#tranche-97-lean-checks).
   The new [`row252`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof63.lean)
   identifies that sum with `Job.count` on the singleton batch and
-  supplies `Span 252 1 6150368727`. This step is **UNVERIFIED**.
+  supplies `Span 252 1 6150368727`. Joining the three empty batches
+  gives [`span63`](../../VERIFY-187.md#certificate-group-63).
 * [`certify`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCertificates.lean)
   now checks the fit of the single codes in each ordinary row.
   This removes the visit and tail reductions from the imports of the
@@ -180,17 +187,20 @@ confirmed the same pairs and singles on the actual batches. All
 7,776 signed representatives passed the numerical counterpart of
 [`Dyadic.valid`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePairCodes.lean).
 The clipped depths sum to 1,999,517,823,491, leaving 149,623,119,670,333
-inspections for the pairs. This change is **UNVERIFIED** in Lean.
+inspections for the pairs. The [combined audit](../../VERIFY-187.md#certificate-group-63)
+verifies `cancel_sum` and `batch_split`. The numerical totals for
+the representatives still need Lean verification.
 
 ## Declaration audit
 
-The [driver](../HasseCoverAudit.lean) requests 4,711 axiom reports,
-including all 4,347 public proofs identified by the source scan.
+The [driver](../HasseCoverAudit.lean) requests 4,715 axiom reports,
+including all 4,351 public proofs identified by the source scan.
 The [log check](../../VERIFY-187.md#matching-source-declarations-to-modules)
-compares 8,899 named source declarations with the owner, theorem status
+compares 8,910 named source declarations with the owner, theorem status
 and axioms recorded for compiled constants. The
 [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
-remains the last combined Lean result. All three
+was extended to [511 modules](../../VERIFY-187.md#certificate-group-63),
+with 3,661 named reports and only the three standard axioms. All three earlier
 [fingerprints](../../VERIFY-187.md#rechecking-prior-receipts) match.
 The two tranche 104 queues chained 334 and 351 modules in overlapping
 orders. The 265-module driver reported only standard axioms. Its
@@ -211,16 +221,16 @@ The 12 GiB lane blocked a fresh `-M24576` build on resume.
 
 | [Serial queue](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py) order | First scheduled audit without optional prefixes | Later checks |
 | --- | --- | --- |
-| [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 832 modules before the 64 certificate groups | Positive sum at 897, exact clocks at 898 |
-| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 820 modules with 4,566 named requests before `HasseEdgeVisitChecks` | 827 modules with 4,615 requests and 27 typed examples before `HasseEdgeTailChecks`, then the default scope at 832 |
-| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 820 modules with eight typed examples before the certificate groups | Positive sum at 885 with 73 examples, visit branch at 892 with 27 examples, exact clocks at 898 |
+| [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 833 modules before the 64 certificate groups | Positive sum at 898, exact clocks at 899 |
+| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 821 modules with 4,570 named requests before `HasseEdgeVisitChecks` | 828 modules with 4,619 requests and 27 typed examples before `HasseEdgeTailChecks`, then the default scope at 833 |
+| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 821 modules with eight typed examples before the certificate groups | Positive sum at 886 with 73 examples, visit branch at 893 with 27 examples, exact clocks at 899 |
 | [`--counts-first`](../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks) | 363 prerequisites of the 64 groups | Positive sum at 428, exact clocks at 497 |
 
-The [current driver hashes](../../VERIFY-187.md#tranche-112-static-checks)
+The [current driver hashes](../../VERIFY-187.md#tranche-113-static-checks)
 include the four inspection tests and the 49-, 46- and 45-bit clock
-tests. Each order finishes with the same 898 modules and 49 typed examples.
+tests. Each order finishes with the same 899 modules and 49 typed examples.
 With `--milestones` the queue also checks typed `Span` examples after
 1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. The numerical
-check covers all 161,712 slice entries with repetitions. The 64
-group proofs still need Lean verification. The order and restart
+check covers all 161,712 slice entries with repetitions. Group 63
+has passed Lean verification. The other 63 groups remain open. The order and restart
 tests use synthetic logs.

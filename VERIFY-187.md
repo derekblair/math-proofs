@@ -21,14 +21,16 @@ The [reverse audit](#reverse-audit-through-restart-87) matched
 both stops of all 82 published restarts.
 
 [Tranche 113](#first-audit-on-bakkie-in-tranche-113) verified the four
-doubling thresholds on bakkie. The combined audit covers **508 modules**,
-20 fresh and 488 from matched earlier builds. Both machines first
+doubling thresholds on bakkie. The [combined audit](#certificate-group-63) covers
+**511 modules**, 23 fresh and 488 from matched earlier builds. Both machines first
 succeed at powers of two with exponents **2472, 3468, 3470 and 3472**
 on three through six labels respectively. Exact one-edge halt clocks
 and the full audit remain open.
 
-Before either grid reduction, [133 low bits](#four-inspection-sums-from-133-bits)
-of four inspection sums recover all eight predictions numerically.
+Before either grid reduction, Lean now fixes all but the last 22
+decimal digits. A [133-bit test of four halt times](#low-bits-of-the-actual-halt-times)
+is equivalent to all eight predictions. The four residue matches
+remain open.
 After the visit calculation [one inspection test](#joining-the-residue-tests-to-the-inspection-sum)
 would suffice. With both reductions, [pairing digits](#a-45-bit-test-from-balanced-digits)
 reduces the test to **45 low bits of any one clock**. A [direct scan](#checking-the-selected-bits)
@@ -528,6 +530,140 @@ python3 -B check_clock_lean.py "${roots[@]}" --check "$work/WindowAudit.log"
 
 Regenerating the driver matched its bytes and the standalone checker
 accepted the saved compiler output.
+
+### Low bits of the actual halt times
+
+The [inspection proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeWindows.lean)
+counts exactly 26,025 visits at each point. Splitting at point 21
+leaves one transient count and one steady count. To compare the
+four inspection sums Lean now works with variables in the arithmetic
+lemmas and normalizes label counts and moduli separately. This avoids
+opening the closed sums when checking equalities. The [endpoint and
+middle arguments](#four-inspection-sums-from-133-bits) prove
+`edge_grid_windows` without either batch reduction.
+
+In the [reading proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReadings.lean)
+let $C_n$ be the paired time with the inspection charge deleted,
+$G_n$ the number of points and $W_n$ the grid width. The time of
+either machine lies in
+
+$$[C_n, C_n + 26025 G_n (W_n+3)+11].$$
+
+Both ends have the same quotient by $10^{22}$. Thus `edge_high_digits`
+fixes all but the last 22 decimal digits of **each** time, without
+assuming the proposed bit total. The following tests use the uncut
+observer's first halt. Choose either machine independently in each row.
+
+| Labels | Decimal digits fixed | Bits to read | Paired residue | Adaptive residue |
+| ---: | ---: | ---: | ---: | ---: |
+| 3 | 723 of 745 | 49 | 467,048,821,110,136 | 467,048,821,110,147 |
+| 4 | 1,022 of 1,044 | 22 | 644,843 | 644,854 |
+| 5 | 1,023 of 1,045 | 22 | 972,468 | 972,479 |
+| 6 | 1,024 of 1,046 | 40 | 560,276,736,376 | 560,276,736,387 |
+
+Subtracting the fixed part and the controller offset modulo each power
+of two gives the corresponding inspection test. The four matches are
+jointly **equivalent** to the eight proposed cutoffs for all fuel
+amounts and output words (`edge_clock_test`). The theorem does not
+supply the four matches. The 45-bit test uses additional hypotheses.
+
+### Audit of the reading test
+
+Replacing `HasseEdgeReplay` by `HasseEdgeReadings` in the first
+audit's root list adds exactly `HasseEdgeWindows` and
+`HasseEdgeReadings`. Both built from source with the same cap and
+flags, plus `-Dprofiler=true -Dprofiler.threshold=50` for timings.
+An early attempt at the first proof exceeded the recursion depth,
+and a retry was interrupted after 927.8 seconds. The final proofs
+normalize small indices before comparing large sums and avoid
+arithmetic search on the closed inspection terms.
+
+The fresh combined driver checked **510 modules** (22 new builds
+and 488 matched dependencies). It reported 18,548 stored entries,
+18,502 declarations and 11,845 theorem entries. Of the declarations,
+18,358 were replay-eligible and 144 were recursive companions. All
+3,660 named reports matched, including 3,299 public proofs. The
+axiom union was exactly `Classical.choice`, `Quot.sound` and `propext`.
+The standalone generator and log check reproduced this audit.
+
+| Reading audit | SHA-256 |
+| --- | --- |
+| Driver | `5b755c57ab44dee9cfed4c5d8f92791eae09829380fcca64ed135ae0adedd879` |
+| Lean output | `63e8d689c00d37fa529a05b5958c393a67e698d7e948e50a42519a97cf660757` |
+| Driver body and ordered inputs | `02ce0676ca67f96e30b931221c326287fe1f2a7db20b510f79a870ff00d952ab` |
+
+### Certificate group 63
+
+The [generated proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof63.lean)
+now proves `span63 : Span 252 4 6150368727`. Batch 252 has one
+job and the other three batches are empty. The proof identifies the
+actual list, its index range and its summands with the ones in
+[the earlier subtotal](#tranche-97-lean-checks). This incorporates
+the same **6,150,368,727** set bits into the ordered sum exactly once.
+There is no new credit for the old sixteen block reductions.
+
+Two attempts at the concrete join were interrupted after 322.5
+and 317.6 seconds. The [generator](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_certificates.py)
+now proves the sum identity for a variable job before supplying the
+singleton. This keeps simplification away from the full numerical
+sum. The successful compile took 20.826 seconds with peak RSS
+7,503,684 KiB, including profiling at threshold 4.
+
+For this driver start with the reading audit roots. Replace
+`HasseEdgeCertificates` and `HasseEdgeRange252` by `HasseEdgeProof63`
+and remove `HasseEdgeValue252` from the root list. All three remain
+imports. The combined scope had **511 modules**, with 23 fresh builds
+and 488 matched dependencies. It matched 3,661 reports, including
+3,300 public proofs. The log contained 18,559 stored entries,
+18,513 declarations, 11,855 theorem entries, 18,369 eligible
+declarations and 144 recursive companions. Its axiom union was
+exactly `Classical.choice`, `Quot.sound` and `propext`.
+
+| Group 63 audit | SHA-256 |
+| --- | --- |
+| Driver | `c2813e0b693900d541db6822fb55d62d6841a1aa635d5b53f6bea7d11fa35964` |
+| Lean output | `08dc6d0e4d133e52b6a21baf6a5ab4fe9326e61a4f0d1940987b7d62a5fb4fc5` |
+| Driver body and ordered inputs | `ddad82757bec45f2ae63ec63f3619a6e2f3a280136be825e5305d07df68b79f9` |
+
+### Tranche 113 static checks
+
+The [source scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+reports 899 modules, three drivers and 8,910 names, including 1,128
+private proofs and 316 private definitions. All 4,351 public proofs
+have named requests among the 4,715 in the full plan. The default
+independent stage has 4,642 requests in 833 modules. Deferring just
+the batch calculations gives 821 modules before visits and 828 before
+tails. With `--counts-first`, the four milestones are 363, 428, 497
+and 899 modules. The following [grid-last](#running-both-grid-reductions-last)
+hashes describe generated build inputs. Only the smaller scopes with
+recorded compiler output above have been verified here.
+
+| Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Before batches | 821 | 4,570 | 4,206 | 8 | `b93283b4ffabeae7b7da169b36a07323c13060d173c422dffca05551dffb7cc8` |
+| Positive sum | 886 | 4,635 | 4,271 | 73 | `4425fa7166c2826e526dacff1c844559e6f4b2c82ed52e97aba8bb961558ed1c` |
+| Before tails | 893 | 4,684 | 4,320 | 27 | `45fff9dca76dae34893d3d9805cfa91a4f8f20f932ae36ab369b3a05807bf36e` |
+| Complete | 899 | 4,715 | 4,351 | 49 | `d3e63be4594d605d385e3e5c9f5979f04b5d2b3683e4107419ce1601addbb5d7` |
+
+### Tranche 113 focused checks
+
+**310 distinct tests passed without skips.** There were 42 tests of
+the audit and queue, 107 of the edge calculations, 66 covering the
+caller, points, products, probes and zero words, and 95 phase,
+resource, input and receipt tests. Queue restart tests used simulated
+compiler output. Native tests used locally compiled binaries and
+seven arithmetic libraries. The [time-bound check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-time-bounds.py)
+checked 94 size bindings and fields. Both shell drivers passed
+`bash -n`.
+
+The [caller input tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_probe_inputs.py)
+reject a changed serialization, missing publication digests and
+an existing output directory. The [clock test](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_bounds.py)
+checks the four literal targets against the stored predictions and
+reconstructs the inspection sums for all 16 controller choices. The
+lower and upper times give equal quotients by $10^{22}$ at all four
+sizes. Dividing by $10^{21}$ gives different quotients at every size
+for these bounds.
 
 ### Restart inputs for sample 29
 

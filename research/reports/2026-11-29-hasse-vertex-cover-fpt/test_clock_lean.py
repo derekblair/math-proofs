@@ -136,9 +136,9 @@ end X.Y"""
             with self.assertRaises(ValueError):
                 list(clock.declarations(bad, private=True))
         owners = clock.DRIVER["source_owners"](self.plan[0])
-        self.assertEqual(len(owners), 8899)
+        self.assertEqual(len(owners), 8910)
         private = [proof for name, (_, proof) in owners.items() if name.startswith("_private.")]
-        self.assertEqual((sum(private), len(private)-sum(private)), (1124, 315))
+        self.assertEqual((sum(private), len(private)-sum(private)), (1128, 316))
         self.assertEqual(owners["HasseCounting.Stack.SampleSweep.Segment.replayBase"],
                          ("HasseEdgeReplay", False))
         for name, proof in (("power_replay", True), ("replay_of_fixed", True)):

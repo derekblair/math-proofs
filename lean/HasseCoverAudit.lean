@@ -667,6 +667,7 @@ import HasseEdgePositive
 import HasseEdgeRemainder
 import HasseEdgeReplay
 import HasseEdgeWindows
+import HasseEdgeReadings
 import HasseEdgeSingleCosts
 import HasseEdgeBalance
 import HasseEdgeTailBounds
@@ -1256,6 +1257,7 @@ open Lean
     `HasseEdgeRemainder,
     `HasseEdgeReplay,
     `HasseEdgeWindows,
+    `HasseEdgeReadings,
     `HasseEdgeSingleCosts,
     `HasseEdgeBalance,
     `HasseEdgeTailBounds,
@@ -1304,7 +1306,7 @@ open Lean
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Replay scope {checked-companions} eligible, {companions} recursive companions"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 4347 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 4351 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -5484,6 +5486,10 @@ end
 #print axioms HasseCounting.Stack.Minor.Fixed.visits_per_point
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_windows
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_budgets_of_windows
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_inspection_limit
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_high_digits
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_readings_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_clock_test
 #print axioms HasseCounting.Stack.Minor.Tails.single_price
 #print axioms HasseCounting.Stack.Minor.Tails.blocks_eq
 #print axioms HasseCounting.Stack.Minor.Tails.count_upper

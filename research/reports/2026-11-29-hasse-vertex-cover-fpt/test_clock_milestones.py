@@ -55,7 +55,7 @@ class MilestoneTests(TestCase):
         _, graph, _ = self.plan
         stages = dict(self.prioritized)
         self.assertEqual([len(a.files) for _, a in self.prioritized],
-                         [265, 363, 364, 365, 367, 371, 379, 395, 427, 428, 497, 898])
+                         [265, 363, 364, 365, 367, 371, 379, 395, 427, 428, 497, 899])
         previous, names = [], set()
         for key, audit in self.prioritized:
             self.assertEqual(audit.files[:len(previous)], previous)
@@ -114,7 +114,7 @@ class MilestoneTests(TestCase):
         checks = {"HasseEdgeVisitChecks", "HasseEdgeTailChecks"}
         ready = [p for p in self.early.files if checks.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
         self.assertEqual(before.files, ready)
-        self.assertEqual((len(ready), len(before.names), before.minimum), (820, 4566, 4202))
+        self.assertEqual((len(ready), len(before.names), before.minimum), (821, 4570, 4206))
         self.assertIn("HasseEdgeCertificates", {p.stem for p in ready})
         self.assertEqual(len(re.findall(r"^example\b", before.source, re.M)), 8)
         for name in ("edge_pass", "edge_nodes", "edge_det_negative", "edge_system_signs",
@@ -130,6 +130,10 @@ class MilestoneTests(TestCase):
         windows = DRIVER["dependency_closure"](graph, ["HasseEdgeWindows"])
         self.assertEqual(windows - replay, {"HasseEdgeWindows", "HasseEdgeDrainBounds"})
         self.assertTrue(checks.isdisjoint(windows))
+        readings = DRIVER["dependency_closure"](graph, ["HasseEdgeReadings"])
+        self.assertEqual(readings, windows | {"HasseEdgeReadings"})
+        for proof in ("edge_inspection_limit", "edge_high_digits", "edge_readings_iff", "edge_clock_test"):
+            self.assertIn("HasseCounting.Stack.SampleSweep.Segment."+proof, before.names)
         self.assertIn(":= edge_grid_windows", before.source)
         self.assertIn("HasseCounting.Stack.SampleSweep.Segment.edge_budgets_of_windows", before.names)
         ready_set = set(ready)
@@ -138,7 +142,7 @@ class MilestoneTests(TestCase):
         later = [p for p in self.early.files if "HasseEdgeTailChecks" in
                  DRIVER["dependency_closure"](graph, [p.stem])]
         self.assertEqual(visits.files, ready + [p for p in self.early.files if p not in ready_set and p not in later])
-        self.assertEqual((len(visits.files), len(visits.names), visits.minimum), (827, 4615, 4251))
+        self.assertEqual((len(visits.files), len(visits.names), visits.minimum), (828, 4619, 4255))
         self.assertEqual(len(re.findall(r"^example\b", visits.source, re.M)), 27)
         self.assertIn(":= edge_residues_49", visits.source)
         self.assertIn(":= edge_first_window", visits.source)
@@ -173,7 +177,7 @@ class MilestoneTests(TestCase):
         with redirect_stderr(StringIO()):
             stages = queue.audit_stages(True, [265, 594], grid_last=True)
         self.assertEqual([len(a.files) for _, a in stages],
-                         [265, 594, 820, 821, 822, 824, 828, 836, 852, 884, 885, 892, 898])
+                         [265, 594, 821, 822, 823, 825, 829, 837, 853, 885, 886, 893, 899])
         previous = []
         for key, audit in stages:
             self.assertEqual(audit.files[:len(previous)], previous)
@@ -207,8 +211,8 @@ class MilestoneTests(TestCase):
         self.assertEqual([k for k, _ in stages],
                          ["BeforeBatchesAudit", "CountAuditpositive", "BeforeTailsAudit", "CompleteAudit"])
         tail = "HasseEdgeTailChecks"
-        for (_, audit), avoid, expected in ((stages[1], {tail, "HasseEdgeVisitChecks"}, (885, 4631, 4267)),
-                                           (stages[2], {tail}, (892, 4680, 4316))):
+        for (_, audit), avoid, expected in ((stages[1], {tail, "HasseEdgeVisitChecks"}, (886, 4635, 4271)),
+                                           (stages[2], {tail}, (893, 4684, 4320))):
             files = [p for p in paths if avoid.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
             self.assertEqual(set(files), set(audit.files))
             self.assertEqual((len(files), len(audit.names), audit.minimum), expected)
@@ -230,8 +234,8 @@ class MilestoneTests(TestCase):
         with patch.dict(DRIVER, plan=lambda: (paths[::-1], graph, requests)):
             with self.assertRaisesRegex(ValueError, "invalid build order"):
                 queue.deferred_scopes()
-        with redirect_stderr(StringIO()), self.assertRaisesRegex(ValueError, "before module 820"):
-            queue.audit_stages(False, [820], defer_batches=True)
+        with redirect_stderr(StringIO()), self.assertRaisesRegex(ValueError, "before module 821"):
+            queue.audit_stages(False, [821], defer_batches=True)
         text = DRIVER["AUDIT"].read_text()
         for block, stage in (("tail", "before-tails"), ("pre-grid", "before-batches"), ("exact count", "exact")):
             for marker in (f"-- Begin {block} checks", f"-- End {block} checks"):
@@ -270,7 +274,7 @@ class MilestoneTests(TestCase):
                     queue.counts_first_scopes()
 
     def test_early_prefixes(self):
-        for counts in ([0], [832], [265,265], [618,265], [True], [833]):
+        for counts in ([0], [833], [265,265], [618,265], [True], [834]):
             with self.assertRaisesRegex(ValueError, "increase strictly"):
                 list(prefix_stages(self.early, counts))
         with redirect_stderr(StringIO()):
@@ -280,7 +284,7 @@ class MilestoneTests(TestCase):
                           "IndependentAudit", "CompleteAudit"])
         _, graph, _ = self.plan
         previous = set()
-        for (_, audit), n, requests in zip(stages[:3], (265,618,724), (2682,4002,4317), strict=True):
+        for (_, audit), n, requests in zip(stages[:3], (265,618,724), (2682,4002,4318), strict=True):
             self.assertEqual(audit.files, self.early.files[:n])
             roots = re.findall(r"^import (\w+)$", audit.source, re.M)
             self.assertEqual(DRIVER["dependency_closure"](graph, roots), {p.stem for p in audit.files})
