@@ -28,7 +28,7 @@ theorem field_eq (o : Order (Fin n)) (N : Route.Input n) (p L : ℕ)
     let P := StoredNet.builder n p b o N q
     let z := field o N p L q hq ho d
     z.1.1 = StoredSink.prepare L P d ∧ z.1.2 ≤ 5*P.k*flowRate P.k ∧ z.2 ≤ 6*P.k := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   let a := compilePass (p := p) hq ho N (StoredBuild.prepare N).1
     (depth o) o.vertices 0 (fun _ => [])
   obtain ⟨hi,hc⟩ := issue_spec L a.flow d

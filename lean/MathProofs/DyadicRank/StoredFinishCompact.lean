@@ -38,7 +38,6 @@ theorem compact_run (a : Block ws s k) (h : bits B+1 ≤ k) (A : ℕ) (z : Fin s
     simp only [op,localRun,final_eq (z i) co hp hb hs hk (hz i)]
   obtain ⟨g,hg,hr⟩ := map_run a (shrink a h) rfl h hf (fun i => word b k B (z i) qs)
     (fun i => Cache.bias (bits B) (z i)) hx op hop
-  rw [Nat.add_zero] at hr
   exact ⟨g,hg,hr⟩
 
 def finish (a : Block ws s k) (b : ℕ) (h : bits B+1 ≤ k) (y : Entry → Source ws s)

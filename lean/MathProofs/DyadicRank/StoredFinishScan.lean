@@ -61,7 +61,6 @@ theorem scan_run (a : Block ws s k) (y : Entry → Source ws s) (z : Fin s → �
     refine Runs.thenDo hr ?_
     refine Runs.more (c := rate a A U C + 0) ?_ (by omega)
     refine Runs.thenDo he ?_
-    change Runs A f (.done (Wide.multiply k ps.prod (b+1) q).1) (q*ps.prod) f 0
     rw [hm]
     exact Runs.done _ _ _ _
 

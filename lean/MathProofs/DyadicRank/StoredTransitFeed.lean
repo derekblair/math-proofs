@@ -48,7 +48,7 @@ theorem good (o : Order (Fin n)) (h : 0 < n) (hn : ∀ i, i ∉ N i) (hp : 3 ≤
   obtain ⟨hd',hb,hi'⟩ := StoredPhysical.good (N := N) (L := L) (P := Q)
     w hw hi hs q hq hQ (d.2.1,z.val.frames) hy
   dsimp only [feed]
-  rw [dif_pos ht]
+  rw [dite_eq_left ht]
   dsimp only
   rw [he,hm,hk]
   exact ⟨⟨hd.1.trans_eq hx.size.symm,hd'⟩,Nat.add_le_add hb (Nat.add_le_add hcost hc),hi'⟩

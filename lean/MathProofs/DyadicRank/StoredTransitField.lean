@@ -34,7 +34,7 @@ def field (o : Order (Fin n)) (h : 0 < n) (hn : ∀ i, i ∉ N i) (hp : 3 ≤ p)
   have he := StoredCoeff.field_eq (StoredPad.order o) (hostList N a) p J q hq ho y
   have hv : StoredPhysical.Valid N (limit N p b r) q.val (StoredPad.reduce a P) := by
     have ht := (StoredNet.generate_spec o hn hr hp ha q hq ho).1
-    rw [StoredNet.family_eq,StoredPad.family,dif_pos h] at ht
+    rw [StoredNet.family_eq,StoredPad.family,dite_eq_left h] at ht
     exact ht
   have hb : 1 ≤ b := by
     have ht := q.property.two_le.trans hq
