@@ -129,7 +129,7 @@ variable {n : ℕ} {c : Config n} {L : List (Cell n)} {u : Cell n}
 
 theorem write_length (tag : Cell n → ℕ) (t : Tree (Cell n)) :
     (write tag t).length = positions t := by
-  induction t <;> simp [write,positions,*]
+  induction t <;> simp [write,positions,Nat.add_assoc, *]
 
 theorem backtrack_eq (key : u ∈ (scan c L).keys) :
     backtrack (compile c L) (L.idxOf u) =

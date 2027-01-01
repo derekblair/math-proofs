@@ -121,9 +121,9 @@ theorem recover_eq {n : ℕ} (c : Config n) (L : List (Cell n)) (v : Cell n) :
     then (backtrack (compile c L) (L.idxOf v)).2 else []) = _
   by_cases m : v ∈ (scan c L).keys
   · rw [ite_eq_left m,decide_eq_true (ok.mpr m),backtrack_eq m]
-    <;> rfl
+    rfl
   rw [ite_eq_right m,decide_eq_false (mt ok.mp m)]
-  <;> rfl
+  rfl
 
 theorem recover_time (M : CostModel) :
     ∃ τ, M.Runs recover τ ∧ PolyIn τ csize := (pts_recover (M := M)).1

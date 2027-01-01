@@ -21,7 +21,7 @@ theorem excess_ge (e : ι → ℕ) (i : ι) : e i ≤ excess e :=
   Finset.le_sup (mem_univ i)
 
 theorem excess_le (e : ι → ℕ) : excess e ≤ ∑ i, e i :=
-  Finset.sup_le fun i m => single_le_sum (fun _ _ => Nat.zero_le _) m
+  Finset.sup_le fun _ m => single_le_sum (fun _ _ => Nat.zero_le _) m
 
 def joined (B : Area n) (e : ι → ℕ) (A : ι → ℕ → Area n) (j : ℕ) :=
   region B fun i => A i (min j (e i))
