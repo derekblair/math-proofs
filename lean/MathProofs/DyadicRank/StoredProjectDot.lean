@@ -32,8 +32,9 @@ theorem sum_spec (v : Fin a → ZMod q) (hf : ∀ i : Fin a,
       obtain ⟨ht,hp⟩ := hf ⟨k,hk⟩
       rw [sumWords,sum_range_succ,Nat.succ_mul]
       refine ⟨?_,Nat.add_le_add hc hp⟩
-      exact (congrArg (fun x : ℕ => x % q) (congrArg₂ Nat.add he ht)).trans
-        (by rw [show g k = v ⟨k,hk⟩ by simp [g,hk], ZMod.val_add])
+      have hka : k < a := hk
+      dsimp only at ht ⊢
+      rw [he,ht,show g k = v ⟨k,hk⟩ by simp [g,hka],ZMod.val_add]
   have he := h a le_rfl
   rw [← Fin.sum_univ_eq_sum_range] at he
   simpa [g] using he
@@ -58,6 +59,6 @@ theorem dot_spec (hv : VectorAt s l.w b c) (hu : Matches l.base l.w l.m b B)
   refine sum_spec (fun i => c i * B i j) ?_
   intro i
   simp only [term,hv i,hu i j,ZMod.val_mul,fetch_probes]
-  exact ⟨rfl,Nat.add_le_add_left (Lookup.probes ..) _⟩
+  exact ⟨trivial,Nat.add_le_add_left (Lookup.probes ..) _⟩
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project

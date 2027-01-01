@@ -16,7 +16,7 @@ variable {w src mid dst stop x : ℕ} {z : Bank} {xs ys : List ℕ}
 
 theorem Segment.first (h : Segment w src dst stop z (x :: xs)) :
     (fetch w src z).1.val = x := by
-  simpa only [Nat.mul_zero,Nat.add_zero,List.getElem_cons_zero] using h.loaded 0 (by simp)
+  exact h.loaded 0 (by simp)
 
 theorem Segment.rest (h : Segment w src dst stop z (x :: xs)) :
     Segment w (src+w) dst stop z xs := by

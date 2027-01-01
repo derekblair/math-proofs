@@ -41,9 +41,9 @@ theorem solve_spec (ho : Lookup.Packed base w b (orderedKeys (keys N t xs)))
     rw [orderedKeys,List.length_mergeSort]
     exact Nat.add_le_add_left (Nat.mul_le_mul_left w
       (show l.m ≤ total l.a l.m by unfold total; omega)) _
-  rw [hk] at hf
+  have hf' := hf.trans_eq (congrArg (fun k => xs.length * rowFee m k l) hk)
   exact ⟨(hu.widen le_rfl hhi).trans (hz.widen hle le_rfl),
-    (kept_keys hd hn hw hb).keep hz (.inl hm),he,Nat.add_le_add hc hf⟩
+    (kept_keys hd hn hw hb).keep hz (.inl hm),he,Nat.add_le_add hc hf'⟩
 
 theorem factor_bank (hd : xs.Nodup) (hn : simple N xs) (ht : t.2 ≤ n) (d : ℕ)
     (hw : q ≤ 2^w) (ho : Lookup.Packed base w b (orderedKeys (keys N t xs)))
@@ -51,18 +51,18 @@ theorem factor_bank (hd : xs.Nodup) (hn : simple N xs) (ht : t.2 ≤ n) (d : ℕ
     (hr : line (frame N t xs (merge N (pick q) t d xs).chosen base w) xs.length ≤ b.size) :
     let ys := (merge N (pick q) t d xs).chosen
     let A := panel (ZMod q) n N t xs
-    let B := panel (ZMod q) n N t ys
     let l := frame N t xs ys base w
+    let B : Matrix (Fin l.a) (Fin n) (ZMod q) := panel (ZMod q) n N t ys
     let m := (keys N t xs).length
     let z := solve q n xs.length m base l b
     l.a = A.rank ∧ decode q xs.length l z.1 * B = A ∧
       Matches l.base w l.m z.1 B ∧ Window l.base (line l xs.length) b z.1 ∧
       z.2 ≤ cost xs.length m l := by
-  intro ys A B l m z
+  intro ys A l B m z
   have hy : Basis (ZMod q) n N t xs ys := (merge_rank (q := q) hd hn ht d).1
   have hs : simple N ys := fun x hx => hn x (hy.subset hx)
   obtain ⟨hv,he⟩ := packed_factor hd hn ht d hw hb
   obtain ⟨hz,hp,hu,hc⟩ := solve_spec ho hy.distinct hs hw hb hr (hv.trans hy.size.symm) n
-  exact ⟨hy.size,(congrArg (· * B) hu).trans he,Lookup.entry q hp,hz,hc⟩
+  exact ⟨hy.size,(congrArg (fun C : Matrix (Fin xs.length) (Fin l.a) (ZMod q) => C * B) hu).trans he,Lookup.entry q hp,hz,hc⟩
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project

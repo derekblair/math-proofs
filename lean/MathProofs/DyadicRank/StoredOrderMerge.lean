@@ -28,7 +28,7 @@ theorem Segment.advance (hx : Segment w src dst stop z xs)
   have ha := hx.apart
   exact ⟨hx.loaded.keep e (by omega),by omega⟩
 
-theorem placed {v : Word w} (hr : load w dst z = v) (e : Window (dst+w) stop z u)
+theorem placed {v : Word w} (hr : (fetch w dst z).1 = v) (e : Window (dst+w) stop z u)
     (ht : Packed (dst+w) w u xs) : Packed dst w u (v.val :: xs) := by
   intro i hi
   cases i with
@@ -85,7 +85,8 @@ theorem copy_spec (hx : Packed src w z xs) (hr : dst+w*xs.length ≤ z.size)
     Window dst (dst+w*xs.length) z u.1 ∧ Packed dst w u.1 xs ∧ u.2 ≤ xs.length*(3*w) := by
   have hy : Packed src w z [] := by intro i hi; simp at hi
   simpa only [List.length_nil,Nat.add_zero,List.merge_right] using
-    combine_spec hx hy (dst := dst) hr hl (by simp only [List.length_nil,Nat.mul_zero,
-      Nat.add_zero]; omega)
+    combine_spec hx hy (dst := dst) hr hl (by
+      simp only [List.length_nil,Nat.mul_zero,Nat.add_zero]
+      omega)
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Sort

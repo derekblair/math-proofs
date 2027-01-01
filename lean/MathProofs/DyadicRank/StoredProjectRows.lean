@@ -44,7 +44,7 @@ theorem fromRows_spec (hd : xs.Nodup) (hn : simple N xs) (ht : t.2 ≤ n) (d : �
     let l := frame N t xs ys dst w
     let m := (keys N t xs).length
     let A := panel (ZMod q) n N t xs
-    let B := panel (ZMod q) n N t ys
+    let B : Matrix (Fin l.a) (Fin n) (ZMod q) := panel (ZMod q) n N t ys
     let z := fromRows q n xs.length ys.length src basis names dst w t b
     z.1 = m ∧ z.2.1 = l.m ∧ l.a = A.rank ∧
       decode q xs.length l z.2.2.1 * B = A ∧ Matches l.base w l.m z.2.2.1 B ∧

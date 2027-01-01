@@ -13,7 +13,7 @@ theorem packed_cons : Packed src w b (j :: xs) ↔
     (fetch w src b).1.val = j ∧ Packed (src+w) w b xs := by
   constructor
   · intro hp
-    refine ⟨by simpa only [Nat.mul_zero,Nat.add_zero,List.getElem_cons_zero] using hp 0 (by simp),fun i hi => ?_⟩
+    refine ⟨hp 0 (by simp),fun i hi => ?_⟩
     have h := hp (i+1) (by simpa using hi)
     rw [Nat.mul_succ,show src+(w*i+w) = src+w+w*i by omega,List.getElem_cons_succ] at h
     exact h

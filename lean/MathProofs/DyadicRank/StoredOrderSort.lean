@@ -25,13 +25,12 @@ theorem join_spec (hu : Sorted w tmp k src xs z)
   have lx : (orderedKeys xs).length = xs.length := List.length_mergeSort _
   have ly : (orderedKeys ys).length = ys.length := List.length_mergeSort _
   have hx' := ex.keep hy.window (.inl (by rw [lx]))
-  rw [← lx] at ey
-  have h := pair_spec hx' ey (by rw [lx,ly]; exact hd)
+  rw (occs := .pos [1]) [← lx] at ey
+  have h := pair_spec (tmp := tmp) hx' ey (by rw [lx,ly]; exact hd)
     (by rw [lx,ly,hy.window.size,hx.window.size]; exact hr)
   rw [lx,ly] at h
   obtain ⟨hb,he,hc⟩ := h
   refine ⟨?_,he,(Nat.add_le_add (Nat.add_le_add cx cy) hc).trans_eq (by ring)⟩
-  rw [lx] at ey
   refine Band.trans ?_ hb
   rw [Nat.mul_add]
   exact (hx.widen le_rfl (by omega) le_rfl (by omega)).trans

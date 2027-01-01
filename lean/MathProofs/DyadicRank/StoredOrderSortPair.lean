@@ -52,7 +52,7 @@ theorem small (hx : Packed src w z xs) (hs : xs.length ≤ 1) (k : ℕ) :
     cases xs with
     | nil => simp [orderedKeys]
     | cons a xs =>
-      have : xs = [] := List.length_eq_zero_iff.mp (by simp at hs; omega)
+      have : xs = [] := List.length_eq_zero_iff.mp (by rw [List.length_cons] at hs; omega)
       simp [this,orderedKeys]
   have hd : divide w tmp k src xs.length z = (z,0) := by
     cases k <;> simp [divide,hs]

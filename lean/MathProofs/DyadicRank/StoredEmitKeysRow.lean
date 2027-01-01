@@ -30,7 +30,7 @@ def payload (t : Shore) (a i : ℕ) (js : List ℕ) :=
 
 theorem payload_cons (t : Shore) (a i j : ℕ) (js : List ℕ) :
     payload t a i (j :: js) = chunk t a i j ++ payload t a i js := by
-  by_cases h : t.1 ≤ j ∧ j < t.2 <;> simp [payload,List.filter_cons,chunk,h]
+  by_cases h : t.1 ≤ j ∧ j < t.2 <;> simp [payload,chunk,h]
 
 variable {t : Shore} {a i j src dst w : ℕ} {b : Bank}
 
