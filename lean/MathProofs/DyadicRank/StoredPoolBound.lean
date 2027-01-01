@@ -1,0 +1,46 @@
+import MathProofs.DyadicRank.StoredPoolCost
+
+/-! Compaction, directory construction and the last gather are
+charged on every directed call. Recharging the raw rows is allowed. -/
+noncomputable section
+namespace DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool
+open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
+open Lookup (Packed)
+
+open Batch (bits bits_mono)
+open Project (allowance)
+
+variable {r L x v y u h q : ℕ} {N : Rows} {xs ys : List ℕ} {t : Shore}
+
+theorem ends_le (w : ℕ) (hr : 1 ≤ r) (hy : y ≤ x) (hu : u ≤ v) (hl : bits v ≤ L) :
+    Raw.fee w x v + x*(3*w) + gatherFee w y u ≤ allowance w r L x v := by
+  have hx := Nat.le_mul_of_pos_left x (Nat.one_le_pow 2 r hr)
+  have h₁ := Nat.mul_le_mul_right (r^2*x) (show 11 ≤ 49+2*L by omega)
+  have h₂ := Nat.mul_le_mul_right v (show 5+6*bits v+3 ≤ 9+48*L by omega)
+  rw [Nat.add_mul (5+6*bits v)] at h₂
+  unfold Raw.fee gatherFee allowance
+  rw [show x*(3*w) = w*(3*x) by ring,← Nat.mul_add,← Nat.mul_add,Nat.mul_assoc (49+2*L)]
+  exact Nat.mul_le_mul_left _ (by omega)
+
+theorem direction_le (w : ℕ) (hr : 1 ≤ r) (hx : 1 ≤ xs.length)
+    (hh : xs.length ≤ 2^h) (hp : (merge (Raw.compact N) (pick q) t h xs).peak ≤ r)
+    (hl : bits (volume N xs) ≤ L) :
+    fullPrice q w h N t xs ≤ (3*(h+1)+2)*allowance w r L xs.length (volume N xs) := by
+  let M := Raw.compact N
+  let z := merge M (pick q) t h xs
+  have hz := merge_good (pick_selects q) hr hx hh hp
+  have hv := Raw.compact_volume N xs
+  have hu := hz.pool.2.trans hv
+  have he := ends_le w hr hz.pool.1 hu hl
+  have hg := layers_le (d := h+1) w hr hz.bounds hv hl
+  have hf := Project.budget_le (l := Project.frame M t xs z.chosen 0 w)
+    hr hz.width hz.pool.1 hx hu ((hits_le M t xs).trans hv) (hits_le M t z.chosen) hl
+  refine le_trans (le_of_eq ?_) ((Nat.add_le_add (Nat.add_le_add he hg) hf).trans_eq ?_)
+  · unfold fullPrice price setup
+    dsimp only
+    change _ = _ + _ + Project.budget _ _ _ _ _
+    ac_rfl
+  · change _ + _ + allowance w r L xs.length (volume N xs) = _
+    ring
+
+end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool

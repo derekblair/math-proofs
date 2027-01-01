@@ -36,7 +36,7 @@ theorem peak_le (hx : xs.Nodup) (hy : ys.Nodup) (hs : ys ⊆ xs) (t : Shore) :
     rw [total,Nat.mul_succ,sq,Nat.mul_comm ys.length xs.length]
     omega
   simp only [Project.peak,Project.frame,Sort.high,Sort.endSort,layout,Project.line,
-    Project.pos,limit,ceiling,max_le_iff,Nat.add_assoc,Nat.mul_assoc,← Nat.mul_add]
+    Project.pos,limit,ceiling,max_le_iff,Nat.add_assoc,Nat.mul_assoc w,← Nat.mul_add w]
   exact ⟨Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _,
     Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _,
     Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _⟩
@@ -52,14 +52,15 @@ theorem Room.restrict (h : Room N t xs tmp out w top)
   refine ⟨le_trans ?_ h.file,le_trans ?_ h.space⟩
   · rw [Emit.serial_length,Emit.serial_length]
     exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.add_le_add ha hv)) _
-  · have := Nat.pow_le_pow_left ha 2
+  · unfold ceiling
+    have := Nat.pow_le_pow_left ha 2
     exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) _
 
 theorem Room.high (h : Room N t xs tmp out w top) (hd : xs.Nodup) :
     Sort.high (layout N t xs out w) ≤ top := by
   have hm := hits_le N t xs
   refine le_trans ?_ h.space
-  simp only [Sort.high,Sort.endSort,limit,layout,ceiling,max_le_iff,Nat.add_assoc,← Nat.mul_add]
+  simp only [Sort.high,Sort.endSort,limit,layout,ceiling,max_le_iff,Nat.add_assoc,← Nat.mul_add w]
   rw [total,Nat.mul_succ,sq]
   exact ⟨Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _,
     Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _⟩
