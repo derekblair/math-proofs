@@ -1,5 +1,5 @@
 import URMPostorderGraphTrimmed
-import URMPostorderGraphWrite
+import URMPostorderGraphEdits
 import URMPostorderGraphService
 
 /-!
@@ -28,9 +28,21 @@ def bits (a : Router σ) : Job σ → Nat
   | .work s => a.bits s+2
   | .ready r f w b => Release.cells r + 3*f.size+w+b+2
 
+def target (es : List (Row p w)) (tail : Word) : Job σ :=
+  let y := Edits.prepared (Trim.fetch es (Trim.ordered es))
+  .ready (Release.start es tail) y.data y.clock y.width
+
+theorem fields (es : List (Row p w)) (tail : Word) :
+    target (σ := σ) es tail =
+      .ready (Release.start es tail) (Write.feed (tree es) {}) w (width es+1) := by
+  rw [target,Trim.exactTree]
+  let q := (URMSeparator.Build.group names es).2.2
+  have eq := Edits.routed q [] (fun _ => (0 : Fin (q.width names+1))) {} {}
+  exact congrArg (fun f => Job.ready (σ := σ) (Release.start es tail) f w (width es+1)) eq.symm
+
 def Routes (a : Router σ) (es : List (Row p w)) (tail : Word) (U L : Nat) :=
   let r := Release.start es tail
-  let last := Job.ready (σ := σ) r (Write.feed (tree es) {}) w (width es+1)
+  let last := target (σ := σ) es tail
   ∃ n, n ≤ U ∧ Span a.step (bits a) L (.input r (Trim.output es)) n last ∧
     a.step last = none
 
@@ -77,6 +89,8 @@ theorem produces (a : Router σ) (es : List (Row p w)) (tail : Word)
   let r := Release.start es tail
   let used := Handoff.charge (writer a)
   obtain ⟨n,hn,t⟩ := Trim.bounded es
+  unfold Routes at h
+  rw [fields] at h
   obtain ⟨m,hm,q,stop⟩ := h
   obtain ⟨hw,z⟩ := Write.pass (tree es)
   change Write.time (tree es) ≤ budget es at hw
@@ -105,7 +119,7 @@ theorem produces (a : Router σ) (es : List (Row p w)) (tail : Word)
     simp only [Write.cells,Write.finish] at l
     simp only [used,Handoff.charge,B,space,r]; omega
   have emit := last.append (.next (last.bound last.run (Nat.le_refl _))
-    (by simp only [move,Write.stop,Write.finish]) (.stop endFit))
+    rfl (.stop endFit))
   have route := middle.append (.next (middle.bound middle.run (Nat.le_refl _))
     (by simp only [move,stop]; rfl) emit)
   have all := first.append (.next (first.bound first.run (Nat.le_refl _)) rfl route)
@@ -114,5 +128,6 @@ theorem produces (a : Router σ) (es : List (Row p w)) (tail : Word)
 
 end URMBitRun.Graph.Pipeline
 
+#print axioms URMBitRun.Graph.Pipeline.fields
 #print axioms URMBitRun.Graph.Pipeline.move
 #print axioms URMBitRun.Graph.Pipeline.produces

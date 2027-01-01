@@ -9,7 +9,8 @@ The outside and child incidence tests supplying the bits are separate.
 -/
 set_option autoImplicit false
 namespace URMBitRun.Graph.Edits
-open URMSeparator.Slots Trial Script
+open URMSeparator.Slots Script
+open Trial (Word)
 open Write (Fields)
 variable {p w t : Nat}
 

@@ -61,7 +61,8 @@ theorem bounded (es : List (Row p w)) :
     have := forks_le (Owners.bags es)
     have u := Nat.mul_le_mul_right (3*es.length+4) le
     unfold duration budget time
-    rw [show 3*es.length+5 = (3*es.length+4)+1 from rfl,Nat.mul_succ]
+    rw [show 3*es.length+5 = (3*es.length+4)+1 from rfl,
+      Nat.mul_succ (2*(Build.labels names es).length+1) (3*es.length+4)]
     omega
   refine ⟨_,l,r.span growth ?_⟩
   simp only [cells,start,size,Owners.output,List.length_reverse,length,List.length_nil,space]
