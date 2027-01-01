@@ -111,6 +111,20 @@ modules=(
     URMPostorderTrialSwitch
     URMPostorderTrialCursor
     URMPostorderTrialClose
+    URMPostorderGraphTrim
+    URMPostorderGraphChain
+    URMPostorderGraphPrune
+    URMPostorderGraphAddresses
+    URMPostorderGraphResume
+    URMPostorderGraphTrimmed
+    URMPostorderGraphAllot
+    URMPostorderGraphOccupy
+    URMPostorderGraphDress
+    URMPostorderGraphWrite
+    URMPostorderGraphEdits
+    URMPostorderGraphHandoff
+    URMPostorderGraphService
+    URMPostorderGraphPipeline
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -171,6 +185,20 @@ roots=(
     URMPostorderGraphGroups
     URMPostorderGraphVolume
     URMPostorderGraphAllocate
+    URMPostorderGraphTrim
+    URMPostorderGraphChain
+    URMPostorderGraphPrune
+    URMPostorderGraphAddresses
+    URMPostorderGraphResume
+    URMPostorderGraphTrimmed
+    URMPostorderGraphAllot
+    URMPostorderGraphOccupy
+    URMPostorderGraphDress
+    URMPostorderGraphWrite
+    URMPostorderGraphEdits
+    URMPostorderGraphHandoff
+    URMPostorderGraphService
+    URMPostorderGraphPipeline
 )
 
 check_lean() {
@@ -280,6 +308,9 @@ import URMPostorderGraphRepeat
 import URMPostorderGraphPlanner
 import URMPostorderGraphUnpack
 import URMPostorderGraphAllocate
+import URMPostorderGraphPipeline
+import URMPostorderGraphEdits
+import URMPostorderGraphDress
 open Lean
 run_cmd do
   let env ← getEnv
@@ -298,7 +329,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 122 do throwError "unexpected module count"
+  unless nmods == 136 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
