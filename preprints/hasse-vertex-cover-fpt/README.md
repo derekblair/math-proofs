@@ -8,7 +8,7 @@ The paper gives a deterministic fixed-parameter bit-time argument for the exact 
 
 **Verified in Lean.** The [paired and adaptive programs](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCommonTime.lean) each compute the count on all valid inputs. Both have binary alphabets on every stack and a common primitive-recursive multiplier.
 
-The [partial physical replay](#tranche-113) covers 205,404,698,200,194,878 positions with 72,888 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) and a [256-bit residue count](../../VERIFY-187.md#the-whole-positive-total-in-one-word) each give the whole one-edge bit sum numerically. Its complete Lean proof remains open.
+The [partial physical replay](#tranche-114) covers 210,122,394,482,082,314 positions with 72,885 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) and a [256-bit residue count](../../VERIFY-187.md#the-whole-positive-total-in-one-word) each give the whole one-edge bit sum numerically. Its complete Lean proof remains open.
 
 The [adaptive stack program](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCoreDispatch.lean) computes a greedy Hasse cover of size $h$ from the input. It skips interpolation when the cover is empty or contains all $n$ labels. In the first case the census factorial gives $n!$. In the second, [each surviving order](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFullOrder.lean) is already a complete extension and contributes one. Only $0<h<n$ uses the [original interpolation stage](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedController.lean).
 
@@ -353,6 +353,10 @@ On one edge with three through six labels, Lean now proves the [first sufficient
 [Group 63](../../VERIFY-187.md#certificate-group-63) now connects the 6,150,368,727 set bits of the degree-six job to the actual visit list for batches 252 through 255. Lean verifies 55,500,230,926 more set bits from ten jobs in [group 62](../../VERIFY-187.md#batches-248-through-255). Their combined subtotal is **61,650,599,653**. The full positive sum and both grid checks remain open.
 
 [Probes 117, 118 and 119](../../VERIFY-187.md#reproducing-restarts-88-through-90) closed the remaining scheduled interiors in sample 29, adding 4,717,696,281,887,193 distinct positions. With calculated entries and shared control the total is 205,404,698,200,194,878 positions with 72,888 gaps. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-90) matched all 85 published restarts. Two [four-page builds](../../VERIFY-187.md#tranche-113-manuscript) matched byte for byte.
+
+### Tranche 114
+
+The 168 live returns from [probes 121 through 123](../../VERIFY-187.md#reproducing-restarts-91-through-93) finished the scheduled interiors of sample 30. They added 4,717,696,281,887,436 positions, bringing coverage with calculated entries and shared control to **210,122,394,482,082,314** positions with **72,885 gaps**. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-93) matched all 88 published restarts. Two [four-page builds](../../VERIFY-187.md#tranche-114-manuscript) matched byte for byte.
 
 ## Reproduction
 

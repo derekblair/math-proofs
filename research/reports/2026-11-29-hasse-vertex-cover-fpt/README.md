@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **205,404,698,200,194,878** distinct positions on empty input.
-The **72,888** [remaining gaps](#individual-coverage-in-tranche-113)
-include 57 later sample interiors, 9,896 product interiors and 17 gaps
+Native checks cover **210,122,394,482,082,314** distinct positions on empty input.
+The **72,885** [remaining gaps](#individual-coverage-in-tranche-114)
+include 54 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
 The [combined audit](../../../VERIFY-187.md#batches-248-through-255)
 covers 512 modules and 3,662 named reports. It combines 24 fresh
@@ -4084,10 +4084,22 @@ positions. The combined total is **205,404,698,200,194,878** positions with
 **72,888 gaps**. The [reverse audit](../../../VERIFY-187.md#reverse-audit-through-restart-90)
 matched all 85 published restarts. A continuous run remains open.
 
-Use [restart 90](../../../VERIFY-187.md#coverage-and-next-job-after-restart-90)
-for **job 90, probe 121**, the subtraction in sample 30.
-Probe 120 is already included. Advance `direct90` with
-`--first 90 --end 91` and just the new division log.
+### Individual coverage in tranche 114
+
+[Probes 121 through 123](../../../VERIFY-187.md#reproducing-restarts-91-through-93)
+covered the subtraction, first rewind and comparison of sample 30.
+The 168 live returns added **4,717,696,281,887,436** positions. The caller
+passed the actual tapes down each sequence of 56 slices. Supplying the
+same logs to the grouped dispatcher reproduced every row. The
+[reverse audit](../../../VERIFY-187.md#reverse-audit-through-restart-93)
+matched both stops of all 88 published restarts. With calculated
+entries and shared control, coverage reaches **210,122,394,482,082,314**
+positions with **72,885 gaps**. Continuous physical replay remains open.
+
+Use [restart 93](../../../VERIFY-187.md#coverage-and-next-job-after-restart-93)
+for **job 93, probe 125**, the second rewind in sample 31.
+Probe 124 is already included. Advance `direct93` with
+`--first 93 --end 94` and just the new division log.
 
 ## Near-optimal jump score histograms
 

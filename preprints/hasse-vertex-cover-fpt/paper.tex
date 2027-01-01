@@ -234,11 +234,11 @@ Adaptive code skips interpolation at $h=0,n$ and otherwise adds $3h+5$ steps per
 accepted tuple. On empty input the paired code returns one at step
 $54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$.
 Replay with calculated entries and shared control covers
-205,404,698,200,194,878 positions with 72,888 gaps.
-For one edge on 3 to 6 labels, the least sufficient powers of two are
-$2^{2472},2^{3468},2^{3470},2^{3472}$ for both machines. Lean verifies these
-bounds and all but the last 22 decimal digits of each halt time.
-Matching the low 49, 22, 22 and 40 bits, respectively, on either machine
-at each size is equivalent to all eight predictions. The exact times and
-continuous physical replay remain open.}
+210,122,394,482,082,314 positions with 72,885 gaps.
+For one edge on 3 to 6 labels, Lean proves the least doubling budgets
+$2^{2472},2^{3468},2^{3470},2^{3472}$ and all but the last 22 decimal digits of both clocks.
+Matching 49, 22, 22 and 40 low bits on either machine at each size is equivalent
+to all eight predictions. Lean checks both grid tables on 28 of 256 batches
+and proves a subtotal of 340,935,538,441 positive set bits. Exact times and continuous
+replay remain open.}
 \end{document}
