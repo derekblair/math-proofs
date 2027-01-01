@@ -176,6 +176,7 @@ modules=(
     URMPostorderGraphTariff
     URMPostorderGraphStrategy
     URMPostorderGraphPendingFuel
+    URMPostorderGraphOptimal
     URMPostorderGraphWork
 )
 roots=(
@@ -302,6 +303,7 @@ roots=(
     URMPostorderGraphTariff
     URMPostorderGraphStrategy
     URMPostorderGraphPendingFuel
+    URMPostorderGraphOptimal
     URMPostorderGraphWork
 )
 
@@ -464,6 +466,7 @@ import URMPostorderGraphPendingCost
 import URMPostorderGraphTariff
 import URMPostorderGraphStrategy
 import URMPostorderGraphPendingFuel
+import URMPostorderGraphOptimal
 import URMPostorderGraphWork
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
@@ -485,7 +488,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 188 do throwError "unexpected module count"
+  unless nmods == 189 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
