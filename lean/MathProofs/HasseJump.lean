@@ -1191,3 +1191,14 @@ import MathProofs.HasseJump.BagSelectExchange
 import MathProofs.HasseJump.BagSelectMinimum
 import MathProofs.HasseJump.BagSelectCopies
 import MathProofs.HasseJump.BagSelectRoot
+import MathProofs.HasseJump.BagSelectFromSchedule
+import MathProofs.HasseJump.BagSelectLex
+import MathProofs.HasseJump.BagSelectReroot
+import MathProofs.HasseJump.BagSelectToForest
+import MathProofs.HasseJump.BagSelectPositions
+import MathProofs.HasseJump.BagSelectGlobal
+import MathProofs.HasseJump.BagSelectToBlocks
+import MathProofs.HasseJump.BagSelectForget
+import MathProofs.HasseJump.BagSelectCertified
+import MathProofs.HasseJump.BagSelectGuided
+import MathProofs.HasseJump.BagLeafTable
