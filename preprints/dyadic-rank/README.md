@@ -2,6 +2,12 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
+**PARTIAL · [Tranche 116 on nibbles](../../VERIFY-182.md#tranche-116-on-nibbles).** [Sections 623–633](paper.pdf#page=626) start from a valid interleaved bit file with signed weights, order entries and possibly repeated arcs. For $p>0$ the [Lean file theorem](../../lean/MathProofs/DyadicRank/StoredWalkBits.lean) gives every weighted injection pin and the signed total. The proof constructs the live grouped sources, sizes the bit bank and uses one reconstruction frame for all sites. It assumes a loopless host and makes no rank or walk-count assumption for correctness.
+
+Let $e$ count raw arcs, $W$ count two-edge walks after removing duplicates, including returns, and $\lambda=2+\beta(n+e+1)+\beta(M)$ with $\beta$ the binary length and $M$ the weight bound. The stated counters and allowances cost $O_p((1+n+e+W)\lambda^8)$. Physical control, storage and parts of the arithmetic remain unpriced. Even rank-one sibling cuts allow cubic $W$.
+
+[Six checks](../../VERIFY-182.md#tranche-116-checks) include 9,032 comparisons of marked residues and a fast doubled example with 42 calls and 30 signed pins. The doubled heap still needs a joint proof. The [scoped audit and replay](../../VERIFY-182.md#tranche-116-evidence) cover 260 modules and all 5,609 theorems in that scope. The enlarged full-family run remains **UNVERIFIED**. The [636-page PDF](paper.pdf) reproduced byte for byte.
+
 **PARTIAL · [Tranche 115 on nibbles](../../VERIFY-182.md#tranche-115-on-nibbles).** [Sections 614–622](paper.pdf#page=617) construct a direct grouped prefix. After removing duplicate edges, let $W$ count all directed two-edge walks, $U$ the walks with distinct endpoints and $A$ the number of endpoint pairs they reach. A partition with $b$ blocks uses $(p+b)U+(b+2)A$ records. [Lean](../../lean/MathProofs/DyadicRank/StoredWalkBlocks.lean) gives the source addresses and marked residues. At positive arity [each grouped assignment](../../lean/MathProofs/DyadicRank/StoredWalkCover.lean) occurs once.
 
 Section 619 gives a written bit bound of $O_p((n+e+W+1)\lambda^8+\lambda^{10})$. This meets the Section 580 budget for $p\ge 3$ when $W\le Q$. The packed implementation matched all 20,715 gates in [77 comparisons](../../VERIFY-182.md#tranche-115-checks). The fast compiler passed separate grouped and signed checks. The direct doubled callee now runs from an interleaved file through compact signed pins in one example. The Lean translation to packed playback, the full fast implementation bound and the fast doubled compiler remain open. The enlarged full-family audit is **UNVERIFIED**.
@@ -490,15 +496,13 @@ The coordinator’s TinyTeX rebuild at `59abc89b5e28` replaced the Section 128 P
 
 ```bash
 set -euo pipefail
-src="$PWD/paper.tex"
 export SOURCE_DATE_EPOCH=1797292800
 export FONTCONFIG_FILE="$S/fonts.conf"
 printf '%s\n' '<fontconfig/>' > "$FONTCONFIG_FILE"
 for run in runA runB; do
   test "$(df -B1 --output=avail "$S" | tail -1)" -ge 107374182400
   mkdir "$S/$run"
-  cp "$src" "$S/$run/paper.tex"
-  (cd "$S/$run" && tectonic --untrusted --only-cached --keep-logs paper.tex)
+  tectonic --untrusted --only-cached --keep-logs --outdir "$S/$run" paper.tex
   qpdf --check "$S/$run/paper.pdf"
 done
 cmp "$S/runA/paper.pdf" "$S/runB/paper.pdf"
@@ -507,8 +511,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 622) | `432fe33bf8620c0b61950647c614110ac691c6040bc8d0495739d6c327518502` |
-| [paper.pdf](paper.pdf) (Section 622) | `f9180b1ef948770194ab58206d35f8361ff431733944a4b324aa6ccdf47b28e3` |
+| [paper.tex](paper.tex) (Section 633) | `4397ea97fa493d313d2300d9917f7b473601d7bf94e203563f9a18df62d3d562` |
+| [paper.pdf](paper.pdf) (Section 633) | `4154c3c37806e53567982b5f614aae966a4e4212ecf77c93f653aa9461ce54ed` |
 
 ## Citation
 

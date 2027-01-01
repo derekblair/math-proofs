@@ -1,5 +1,7 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
+**PARTIAL · [Tranche 116 on nibbles](#tranche-116-on-nibbles).** Sections 623–633 give all signed injection pins and the total from a valid interleaved file for $p>0$. All 22 additions compiled. The [scoped audit](#tranche-116-evidence) found only standard axioms in 9,317 declarations over 260 modules. Kernel replay passed all 5,609 theorems in scope. [Six checks](#tranche-116-checks) passed, including one fast doubled example. Two renders of the [636-page paper](preprints/dyadic-rank/paper.pdf) matched. Full physical costs and unrestricted fast time remain open. The enlarged full-family run is **UNVERIFIED**. Earlier entries describe their own revisions.
+
 **PARTIAL · [Tranche 115 on nibbles](#tranche-115-on-nibbles).** Sections 614–622 construct a grouped record prefix from the original host by scanning two-edge walks. All 16 additions compiled. The [scoped audit](#tranche-115-evidence) covered 491 declarations with only standard axioms. Kernel replay passed all 285 theorems. [Five checks](#tranche-115-checks) passed and two renders of the [625-page paper](preprints/dyadic-rank/paper.pdf) matched. The unrestricted fast implementation and the fast doubled route remain open. A new full-family run is **UNVERIFIED**.
 
 **PARTIAL · [Tranche 114 on nibbles](#tranche-114-on-nibbles).** Sections 605–613 connect packed playback to signed graph injection pins under a grouped prefix assumption. All 24 new modules compiled. The [scoped audit](#tranche-114-evidence) found only standard axioms in 8,439 declarations across 222 modules. Kernel replay covered all 5,087 theorems. [Seven checks](#tranche-114-checks) passed and two builds of the [616-page paper](preprints/dyadic-rank/paper.pdf) matched. The graph compiler and unrestricted bit time remain open. The expanded full-family run is **UNVERIFIED**.
@@ -2273,6 +2275,82 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 **Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
 
+## Tranche 116 on nibbles
+
+**PARTIAL.** The clean reused worktree matched the fetched draft at `3dc3b96cc138`. All three incoming CI checks were queued. [Sections 623–633](preprints/dyadic-rank/paper.pdf#page=626) and the [proof map](lean/docs/dyadic-rank.md) cover the direct file theorem, the charges it bounds and the separate doubled experiment.
+
+**File to signed answers.** Fix $p>0$. The [contract](lean/MathProofs/DyadicRank/StoredWalkInput.lean) specifies the exact bit length, role-major signed magnitudes at most $M$, loopless directed edge occurrences and permutation entries interleaved with them. It permits duplicate arcs and the empty host. [File.run](lean/MathProofs/DyadicRank/StoredWalkRun.lean) takes only $p,n,M$ and the bit array. It reads both fields of each pair but works in original vertex numbers. Validity supplies the permutation property. The result says nothing about rejection of malformed files.
+
+The reader prepends targets to a vector of lists. [Stamps](lean/MathProofs/DyadicRank/StoredWalkStampPack.lean) compact the reversed rows to arrays of boundaries and targets. Adjacent offsets recover the last occurrences in file order, giving the same program and directory. The [survey](lean/MathProofs/DyadicRank/StoredWalkSurvey.lean) gives the walk count $W$ including returns in $3d$ reads for $d$ distinct arcs. With $S=(p+2)n$ and $L$ partitions the bank has $7+2S+6L(1+(3p+2)W)$ words. The allocation uses the survey before issuing any gates.
+
+[plan_prefix](lean/MathProofs/DyadicRank/StoredWalkPlan.lean) discharges the grouped semantic premise of Section 612. It uses a deterministic source lookup, the role bijection, exact equality of pinned integer masses and reduction of both marked components at each live address. With the cursor bound, [direct_pins](lean/MathProofs/DyadicRank/StoredWalkPins.lean) applies the packed theorem to any site list and sufficiently large bank. `File.Valid.pins` gives the signed weighted injection sum at each role and vertex from one common frame. `File.Valid.total` sums any one role. Neither result needs a rank or walk bound.
+
+**Priced operations.** Write $e$ for the number of input arcs with repetitions, $g$ for the gates including the final partition terms and $z_0$ for the products. The [translated stream](lean/MathProofs/DyadicRank/StoredWalkPrice.lean) costs $2(S+3)+1+23g+2z_0$ in the record account. The [large operations](lean/MathProofs/DyadicRank/StoredWalkRates.lean) include setup, survey, two input fields per pair, one field per weight per prime, stream prices, site reads and the Section 618 array allowances. The prime screening and signed scan counters get the cost of one column and a word transfer per unit.
+
+Put $D=1+n+e+W+S$, $C_p=13+p!(96+81p)$, $H_p=64+4p+\beta(p!)$ and $\lambda=2+\beta(n+e+1)+\beta(M)$, where $\beta$ is binary length. [File.Valid.result](lean/MathProofs/DyadicRank/StoredWalkBits.lean) combines both answers with
+
+$$
+\mathrm{priced}\ \le\ [600(22+C_p)+1400]\cdot(16H_p)^8D\lambda^8 .
+$$
+
+This bound applies to the stated counters and allowances. Evaluating Lean lists or copying vectors has no such proved cost. The occurrence heads still use lists. The compiled directory uses a list search. The physical bucket, stack, directory, coefficient, addressing and control loops and the full prime and CRT layouts still need proofs. The implementation estimate of Section 619 remains written only. Complete loopless hosts have cubic $W$ even with rank-one sibling cuts.
+
+**Doubled route.** [StoredReuse.restored](lean/MathProofs/DyadicRank/StoredReusePass.lean) proves a forward and a reverse payload fold, restoration of every packed link and equality of every word read. It assumes a linked list of distinct fitting descriptor addresses $j\ge5$ with links at $j-4$. Payload state is separate. The [test](preprints/dyadic-rank/check_cut_bank_fast.py) uses the fast compiler and reuses the descriptors at stable addresses across calls, with callbacks operating on that same heap. This is a separate implementation from the relocation scheme of Section 622. Joint separation, arithmetic correctness, general generation and time for the complete doubled run remain open.
+
+### Tranche 116 evidence
+
+**Lean.** At `5ecc4ea42ab05caa474499c6c612ff3843a8f390` the family tree is `18d840249d5ee31ac8209f6c35d38e5875c926b7`, the umbrella blob `e101b02a5e8b5cc1c93bc1b0186797e5fd87d56a` and the audit blob `5295cac5b3b49ecb95421f79bbf7b6e571e8608a`. The scoped build used Lean 4.35.0, the nine manifest revisions, the shared lock, `LEAN_NUM_THREADS=1` and `-M24576 -j1 -DElab.async=false --trust=0 -DwarningAsError=true`. Each launch checked for at least 16 GiB available on the host and no other Lean process. The cgroup limit was 12 GiB. All compilations ran serially from this worktree into private memory-backed output. No lower cap was used.
+
+The two roots reach 260 modules. For 177 dependencies the build used read-only links to retained objects after checking source and transitive hashes, compile flags, successful status and log hashes. The other 83 modules compiled freshly, including all 22 additions. Source, object and log hashes match the fresh compilation manifest. The final successful logs for the additions have no warnings or errors and total 64.40 seconds with 3,375,556 KiB peak RSS. Two requests waiting on the lock compiled `StoredWalkLeaves` twice in sequence. Only the final successful log is counted.
+
+**Audit and replay.** The 22 additions account for 387 declarations and 237 theorems beyond the disjoint 222-module and 16-module scopes of tranches 114 and 115. The audit checked axiom dependencies of all 9,317 declarations. All 325 named reports matched in order, including 88 new queries. Seven used no axioms. The rest used only members of `propext`, `Classical.choice` and `Quot.sound`. Kernel replay started from 64 external imports. Its only exclusions were 249 generated `._unsafe_rec` implementations with `unsafe=false partial=true`, nine of them new. All 5,609 theorems replayed. The replay took 48.74 seconds with 3,563,100 KiB peak RSS.
+
+```text
+MODULES=260 DECLARATIONS=9317 THEOREMS=5609
+AXIOMS=3 NONSTANDARD=0
+MODULES=260 DECLARATIONS=9317 THEOREMS=5609 EXCLUDED=249 OTHER=0
+```
+
+**Family boundary.** The [tranche 112](#tranche-112-on-nibbles) and [tranche 114](#tranche-114-evidence) logs were rechecked against recorded hashes, current source and dependency hashes, module order and reports. The new scope and tranche 112 agree on declaration counts and exclusions for all 185 shared sources. Across these two runs the union accounts for 2,220 family sources, 36,434 declarations, 748 excluded implementations and 35,686 replayed entries. Their 7,423 named reports cover 7,389 distinct names. These overlapping runs do not supply a single whole-family theorem count.
+
+The [serial order](#reproduction-and-evidence) contains each family source once and respects 3,364 internal import edges. All 2,220 sources are reachable from the 2,112 direct family imports of the umbrella. The audit guard is 2,221 including the umbrella. A token scan of all family sources, umbrella, audit and preserved research file found zero occurrences of `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` and `csimp`. Free disk below the 100 GB floor, the heavy-build memory limits and the absence of a retained full object tree ruled out a fresh large run. The enlarged full build, umbrella, whole-family declaration audit and single replay remain **UNVERIFIED**.
+
+**Reproduction.** Use the source commit above, the pinned package libraries and a private output directory first on `LEAN_PATH`. From `lean/` visit `MathProofs.DyadicRank.StoredWalkBits` and then `MathProofs.DyadicRank.StoredReusePass`. Recursively visit family imports in source order, recording each module once after its dependencies. Save the 260 fully qualified names to `order.txt` and the other direct imports, sorted uniquely, to `external`, one per line. Under the shared lock with the flags above, compile missing objects in this order with `-R . -o "$out/MathProofs/DyadicRank/$m.olean" "MathProofs/DyadicRank/$m.lean"` where `m` is the short name. Create the output subdirectory first.
+
+For the scoped audit import `Lean.Util.CollectAxioms` and the two roots in that order. Append the [audit](lean/DyadicRankAudit.lean) starting at `#print axioms DyadicRank.StoredBit.opened_le`, changing the module guard from 2,221 to 260. Use the [tranche 112 replay](#tranche-112-kernel-replay) with the final guard `count == 260 && total == 9317 && thms == 5609 && other == 0`. Set `LEAN_SYSROOT` to the pinned toolchain. Run the audit, then the replay with `--run Replay.lean external order.txt` using the same serial flags. Compare the replay order and the excluded lines separately. The private evidence digests below identify this run. The build objects and rendering directories are disposable.
+
+```text
+9ae582fb0c97828a50f5b3114851e7b22f88263c32263266b0e95a42bbcdc3f0  compiles.json
+7c6be6017a739ae24bbaf37c62fdbd1d4cd75dc0106407dbbcd8aef26b86fc68  retained
+d7613630aa4954e072a3c9750a5c66cee95feddbaac4f342b96bb79c8be8f0f7  order.txt
+0e7e8c0bb100843c07e2e878ad914296dd9bcceb507e8b01c73a593fc9ffa110  external
+313bd9a3d2c0e4a9253807fe158dbcf772b251a8412ae2cabc666fe738bf3105  Audit.lean
+6cba1197afaa478c5ab3eff9f2648f4a374ceb0c10f8fb1e607746153f6a06a2  audit.log
+2001d86aab4ef6830b913de7b7f8d6eaa783ac24c8d9c7a596b235ed6480a2e5  Replay.lean
+0d0076acc2108efb09b70985f4060b9fad5a8afa432adab06a535a5e3c6a7204  replay.log
+15c4a0111e7f673068c1f984157c22b4ebea29824b291212d2af8fe3ea4e9e8c  verified.log
+```
+
+### Tranche 116 checks
+
+Use `python3 -B` with assertions enabled in [the paper directory](preprints/dyadic-rank/). For [the stamp check](preprints/dyadic-rank/check_cut_bit_stamps.py), use `--emit` to generate `Inspect.lean` in private scratch. Run the generated file once against the scoped objects with the same lock and flags. Save its plain stdout for `--verify`. The 9,588-line stream had SHA-256 `f2de3d0d08228074a00eb5d0405ae83909e445f2edd6fed59bfd359dfe7550c3`. The table gives the digest of the comparison output.
+
+| Script | SHA-256 of script | SHA-256 of stdout |
+|---|---|---|
+| [check_cut_bit_stamps.py](preprints/dyadic-rank/check_cut_bit_stamps.py) | `f2e61cbdf119e2e4a0fafd5e375c4a0a2157803562126282084513206b40efef` | `cd7de102c81d9289176bbb544a298e46a4b26ecd857a16a6cae4abb88e46588b` |
+| [check_cut_bank_fast.py](preprints/dyadic-rank/check_cut_bank_fast.py) | `0850a36ed2d7a43c20365f4b8b4c2a128021bc0cb33d61ee6face4d6ebea34b5` | `75f327e63a31dda982b9a66eb2e6c3a33dee3b60c2ae5cec66b233a40ff18bb0` |
+| [check_cut_bit_rows.py](preprints/dyadic-rank/check_cut_bit_rows.py) | `1991845f2c25c8ded2eb72a823aabe42cf10e9bbdf38b30600992825c05658df` | `0b78668a3401c28e9cb46f0987f7cc0ffc9b9411481ff22da524c3a7fd32df43` |
+| [check_cut_bit_walk.py](preprints/dyadic-rank/check_cut_bit_walk.py) | `d1fc095847685ecf55efb0d051df7321ce940174101e6fc1d0594f5bea4da247` | `eaaf25517328a8c2ed9ac4811de7f74199b1b06a7850d1bb27cb44a11bc7a90d` |
+| [check_cut_bit_links.py](preprints/dyadic-rank/check_cut_bit_links.py) | `e0bf9db6723c0e44c8ef85a3f47ef53f0dfef07b382315566744720e28a86990` | `5993c16ac1973765180d91bb6323c85e835a29ce59e696aff3db21fe9fdaa870` |
+| [check_cut_bit_pins.py](preprints/dyadic-rank/check_cut_bit_pins.py) | `13c51977dcad0d3bef69787b7bf64d301a68f83e243778673947c0f1311658e8` | `bbb7abc68bec24bbd6eff27ca99302f0e52044a072e8fb88af85690ecbfd622d` |
+
+- The executable Lean passes and the packed Python reader agreed on 277 boundaries, 210 distinct targets, 150 discarded duplicates and 201 walks over 69 files. Enumeration of the loose maps agreed with all 9,032 marked residues at $2,3,5,9$. Of the integer reference values, 1,080 were negative. The Lean checks here start with the pairs. The bit reader is connected by proof.
+- The 174-bit doubled example generated 1,000,692 descriptors over seven odd primes using 644 tensor tiles. All 42 calls checked the transfer identities, with 6,004,152 descriptors visited in each direction. All 1,260 grouped gradients, 210 modular injection gradients and 30 signed pins agreed with enumeration. Six pins were negative and the total was $-4$. The two runs gave identical stdout.
+- The 25-bit heap peaked at 874,522 words and recorded 80,701,918 reads and 43,540,540 writes. Recovery charged 1,372,448 adder columns. The file, collision digits, integer tensor and CRT spans are separate. Python supplies control, index calculations and field arithmetic outside recovery.
+- Four reruns covered 1,588 valid and five rejected files, 15,166 grouped marks and 83 signed pins in the walk test, 576 linked playback runs and 694 CRT updates across 19 pin cases.
+
+**Paper.** [Sections 623–633](preprints/dyadic-rank/paper.pdf#page=626) occupy pages 626–636. Two fresh untrusted, cached Tectonic renders of the final TeX with `SOURCE_DATE_EPOCH=1797292800` and separate private memory-backed output directories matched byte for byte. Both and the tracked PDF passed libqpdf. All 24 fonts are embedded. Neither log reported a box or missing-character issue. Text from `pdftotext -layout` on pages 1–625 matched the preceding edition. The final PDF is 1,787,442 bytes. The [paper README](preprints/dyadic-rank/README.md#reproduction) gives both SHA-256 digests.
+
 ## Tranche 115 on nibbles
 
 **PARTIAL.** The clean worktree matched the fetched draft PR at `0911d769a50b`. All three incoming checks were queued. [Sections 614–622](preprints/dyadic-rank/paper.pdf#page=617) give a direct construction and three comparisons with physical programs. See the [proof map](lean/docs/dyadic-rank.md) for the sources by section.
@@ -3373,6 +3451,8 @@ printf '%s\n' MathProofs.DyadicRank.Stored{BankStrip,BankHost,BankPrimes,BankRou
 **Paper through Section 502.** Two fresh cached, untrusted Tectonic 0.17.0 runs at `SOURCE_DATE_EPOCH=1797292800` produced the same 506-page, 1,471,194-byte [PDF](preprints/dyadic-rank/paper.pdf). Both and the repository copy passed `qpdf --check`. All 24 fonts are embedded. No box diagnostics or missing characters appeared. Fontconfig warned about the system `49-sansserif.conf` file. See [reproduction and hashes](preprints/dyadic-rank/README.md#reproduction).
 
 ## Remaining proof obligations
+
+**After tranche 116.** For the direct run, pack the occurrence nodes, implement the bucket, stack, directory and coefficient loops, and charge control, addresses and all prime and CRT storage through signed output. For unrestricted time, generate and price a legal grouped prefix by modular pivots, factors and tiled moments without enumerating $W$ walks. For the doubled run, prove the arithmetic callbacks preserve links on the shared heap, join the compiler to the collision and gradient loops and price all storage, tokens and control. Rebuild the enlarged umbrella, audit every declaration and replay the family together.
 
 **After tranche 115.** Instantiate the packed stream with the direct prefix by translating the numbered roles, source table and marked remainders. Verify the interleaved reader, stamp compaction, buckets, stacks and CRT as a physical implementation. For unrestricted time, construct and charge the modular pivot, factor and moment loops independently of the walk count. For the doubled host, replace the tested direct callee with the fast generated descriptors and price all tokens, weights, control and storage. Rebuild the full umbrella, run the declaration audit and replay the enlarged family together.
 
@@ -5191,7 +5271,7 @@ In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vert
 
 ## Reproduction and evidence
 
-The [tranche 115 record](#tranche-115-on-nibbles) covers the direct walk compiler and the combined evidence. The [tranche 114 record](#tranche-114-on-nibbles) covers the packed suffix and extends the [tranche 113 scoped audit](#tranche-113-verification-boundary). The [tranche 112 record](#tranche-112-on-nibbles) gives the previous family audit and [serial kernel replay](#tranche-112-kernel-replay). The [tranche 105 record](#tranche-105-on-bakkie) covers the earlier family through Section 535. The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
+The [tranche 116 record](#tranche-116-on-nibbles) covers the file theorem, reusable links and [scoped reproduction](#tranche-116-evidence). The [tranche 115 record](#tranche-115-on-nibbles) covers the direct walk compiler and the combined evidence. The [tranche 114 record](#tranche-114-on-nibbles) covers the packed suffix and extends the [tranche 113 scoped audit](#tranche-113-verification-boundary). The [tranche 112 record](#tranche-112-on-nibbles) gives the previous family audit and [serial kernel replay](#tranche-112-kernel-replay). The [tranche 105 record](#tranche-105-on-bakkie) covers the earlier family through Section 535. The [resume record](#tranche-101-resume-on-bakkie) supersedes the earlier tranche 101 handoff. Its [scoped recipe](#reproduce-the-scoped-audit) checks the repaired targets and the new transform modules. The build and replay records below apply to the revisions named in each entry.
 
 Tranche 33 verified the Lean sources through `ab23a45fc1d0fced05f773aae7801873a4d0f43e` on nibbles on 2026-12-22. Master `0129199622` was already included. PanelFeed, PanelArchive, PanelSolve, PanelInject and PanelProduct compiled with `--trust=0 -DElab.async=false -DwarningAsError=true` using existing dependency objects and passed direct kernel replay. The first aggregate replay covered 165 names before adding PanelProduct. Nine direct replays including PanelProduct completed the exact 174-name source set. The final import-only aggregate and audit compiled under the same flags. The audit counted 7,469 declarations, 4,703 theorems and 1,206 explicit axiom reports. Only propext, Classical.choice and Quot.sound occurred. All 177 Lean files changed against master passed the sorry/admit/native_decide scan. Builds used the shared lock and a 102 GB decimal stop threshold.
 
