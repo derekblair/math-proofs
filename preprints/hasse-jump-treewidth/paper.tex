@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 103)}
+\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 104)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -79,12 +79,12 @@ bound also when, apart from a bounded number of exceptions, the
 cycles of a binary basis through any vertex cover polynomially
 many edges in $w+2$. A different sufficient condition partitions
 the vertices into blocks of polynomial size in $w+2$ on a binary
-tree. At each tree cut, $O(\sqrt{\log(w+2)})$ vertices must
-cover the crossing edges. We also allow a decomposition into
-polynomial-size bags if all larger intersections between adjacent
-bags are cliques after adding pairs forced at width $w$. Here
-the same $O(\sqrt{\log(w+2)})$ threshold applies to intersection
-size. These tests require no basis, layout or decomposition as input.
+tree. At each tree cut, $O(((w+1)\log(w+2))^{1/3})$ vertices
+must cover the crossing edges. We also allow polynomial-size
+bags in a binary guide if each intersection above the same
+threshold becomes a clique after adding pairs forced at width $w$
+and removing at most one exceptional vertex from the intersection.
+These tests require no basis, layout or decomposition as input.
 
 We also study deletion to small forests, signed weights and
 expressions for the cover graph. Counts of feasible bump sets can
@@ -294,6 +294,12 @@ axioms. Kernel replay over the imported external base covered
 recognized 149 repeats and skipped 228 unsafe or partial entries.
 The profile algorithm for a whole guide and the new conditional
 time bounds are written arguments.
+
+Tranche 104 addresses the two-sided join, first derivations
+and the load bounds for a smaller alphabet in
+Section~\ref{sec:slack}. Verification of this tranche is pending.
+The full guide algorithm and the improvement for almost-clique
+separators are written arguments.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -17771,6 +17777,370 @@ guide and tested the crossing covers of their layouts. In the
 bipartite example with $w=3$ and $N=4$ two large adhesions became
 cliques and full completion raised the width from three to four.
 
+\subsection{Exact roots and fewer load values}\label{sec:slack}
+
+The comparison at the last join admits a stronger statement with
+a prescribed root. For intermediate joins we give a smaller
+alphabet. The latter change can discard some feasible roots
+and even whole shapes. Its guarantee concerns width and a
+witness at that width.
+
+\begin{lemma}\label{lem:port-pair}
+Suppose $L,R$ cover the vertex set and each edge has both ends
+in one of them. Write $A=L\cap R$. Enumerate the clean shapes
+on $A$ and, at each, all first-side proposals from the leaf
+catalogue. Pair every load with its complement in the free
+capacity of its mask. An absent child has load zero on both
+sides. For each pair take every union of a successful root on
+$L$ and a successful root on $R$. These unions are exactly the
+possible root bags at width at most $k$.
+
+If the two witnesses have $f,g$ forks and the unexpanded
+first proposal has $d$ forks, the joined tree needs at most
+$f+g-d$ forks, counting a unary position with its empty padding
+tip as one fork.
+\end{lemma}
+\begin{proof}
+First consider any two matched proposals. It suffices that the
+masks and branching agree and that both loads together fit beside
+each mask. Let the two independent expansions have $x,y$ forks.
+Refine both to a matched pair with at most $x+y-d$ forks.
+At each original nonterminal position, consume an extra copy
+on either side by inserting a copy on the other. After all
+extra copies, match the last positions and recurse independently
+on the two children. Thus two runs of lengths $i,j$ become
+runs of length $i+j-1$. Terminals have no extra copies.
+Each insertion into a witness takes one fork above the old
+tree, copying its root and adding an empty second child.
+The old root, union and every covering bag survive. No graft
+is duplicated.
+
+Now join matching visible bags by union. At each child the two
+sets of boundary names below it agree, because they are the
+unions of the prescribed masks there. A name occurring in
+different inputs on different branches is in $A$, hence occurs
+on both branches of one input and so at its parent. The same
+argument handles a parent and a descendant. Restore each
+hidden branch at a copy of its attachment. A name shared with
+the other input already lies in that attachment, since the
+graft introduces no new boundary name. These observations give
+linkedness. Every old bag lies inside a new bag, so all edges
+are covered. If the common refinement has $z$ forks, the two
+stretched witnesses have $f+z-x$ and $g+z-y$ forks. Exactly $z$
+visible forks coalesce. This proves the asserted bound and
+preserves the prescribed union at the root.
+
+Conversely normalize a candidate once on $A$ before separating
+the sides. The normalization in Lemma~\ref{lem:leaf-catalogue}
+preserves its root bag. Intersect this one tree with $L$ and
+with $R$, keeping the positions of all attachments. On the
+visible tree take the exact private sizes for $L$. Their
+complements dominate the sizes on $R$ since the private sets
+are disjoint. At a padding tip both sizes are zero. At a genuine
+terminal with empty mask the complement can instead use the
+whole remaining capacity. Shorten each first word. The comparison
+in the reverse direction gives the forward comparison of the
+complements, so both projected roots still pass. Their union is
+the original root. This proves the reverse inclusion.
+
+In Lean the two directions are \lean{Port.Mate.synchronize} and
+\lean{Port.split\_candidate}. The test \lean{Port.test} can
+use the small-bag directory on each side. For any passing pair
+\lean{Port.receipts} recovers two actual trees. The existence
+and size of their common realization follow from
+\lean{Port.read\_result}. The proof of merging the two trees
+does not yet give executable Lean code for the merge.
+\end{proof}
+
+\paragraph{Counting the tests.}
+Put $a=|A|$, $h=\max(1,a)(2a+1)$. A preorder code writes a
+blank for an absent child, otherwise a mask with a terminal bit.
+There are at most $2h+1$ symbols. Parsing consumes exactly one
+shape even with an arbitrary suffix. The number of shapes is at
+most $(2\cdot 2^a+2)^{2h+1}$ by allowing an extra end symbol.
+The number of pairs per shape is at most
+$((K+1)4^{K+1})^h$, since only one side chooses a word.
+The number of forks in either target is at most $h(2K+1)$
+(\lean{Port.probes\_card}, \lean{Port.probes\_volume}).
+
+There is also a direct charge for a first derivation in
+Lemma~\ref{lem:port-closure}. Give a local state with bag $B$
+and union $F$ credit $\max(1,|F\setminus B|)$. A retained
+child has credit at most $|F_j\setminus B|$, since this set is
+nonempty and contains $F_j\setminus B_j$. The sets paying for
+the children are disjoint. With zero-based discovery number
+$i$, the number of positions is therefore at most $i+1$ times
+the credit by induction on a derivation. This gives the bound
+$D\max(1,|U|)$ even with shared predecessors and unary steps
+(\lean{Port.First.bound}).
+
+\begin{lemma}\label{lem:slack}
+In Lemma~\ref{lem:port-closure} the running time can be replaced by
+\[
+  2^{O\left((a+1)^3+\min\{m,K\log(m+2)\}\right)}
+       (n+b+1)^{O(1)}.
+\]
+\end{lemma}
+\begin{proof}
+Fix one upper bound $a$ on all adhesions. At mask $C$, reject
+$|C|>K$ and put $r=K-|C|$. Keep only the loads
+\[
+ D_r=\{i\in\{0,\ldots,r\}:\ i\le a\ \text{or}\ r-i\le a\}.
+\]
+After testing capacity round the outgoing load \emph{up} to the
+first value of $D_r$ at least as large, then shorten as before.
+Use only these values in leaf proposals as well. A realization
+still fits each stored record because the new bound only
+increases. It remains to prove completeness for a decision.
+
+Take one optimum satisfying \eqref{eq:layout-linked} everywhere
+by Lemma~\ref{lem:layout-linked}, making it binary by copying
+bags. Suppose its bags have size at most $K$. We prove the
+comparison invariant just for its restrictions, with the
+following extra allowance. Fix a bag $W$ of this optimum and
+write $\sigma=K-|W|$. At a guide edge let $V_i$ be the union
+below it and $S_i$ the intersection. Use the same convention
+at the root with the full vertex set and empty intersection.
+Put
+\[
+ C_i=W\cap S_i,\qquad
+ p_i=|W\cap(V_i\setminus S_i)|,\qquad q_i=|W\setminus V_i|,
+ \qquad b_i=p_i+\mathbf 1_{\{p_i>a\}}\sigma .
+\]
+The two private sides are separated by $S_i$. If $p_i>a$,
+then $q_i\le |S_i\setminus W|\le a$. Consequently $b_i$ is
+either at most $a$ or equals $K-|C_i|-q_i$. In both cases
+$b_i\in D_{K-|C_i|}$. Use $b_i$ in the comparison target
+at this position.
+
+At guide bag $U$, denote the incoming edge by 0 and the child
+edges by 1 and 2, omitting absent terms. For $B=W\cap U$,
+linkedness of the guide gives
+\[
+ p_0=|B\setminus S_0|+p_1+p_2,\qquad
+ p_1\le q_2,\quad p_2\le q_1 .
+\]
+In particular at most one child has $p_i>a$. If one does,
+then $p_0>a$. The same $\sigma$ can therefore be spent at
+most once at this step, and
+\[
+ |B\setminus S_0|+b_1+b_2\le b_0\le K-|C_0|.
+\]
+This holds for each bag separately and simultaneously on every
+guide, as in \lean{Port.Slack.all\_guides}.
+
+At a leaf the original restricted witness lies below the target
+with the indicated allowances. Shortening this target preserves
+acceptance. At an internal bag align the child records below
+their respective targets by the copying construction of
+Lemma~\ref{lem:port-closure}. Every copy uses the same $W$ for
+this calculation, and an inactive child charges zero. The last
+inequality proves the capacity test and ensures that upward
+rounding still gives at most $b_0$, since $b_0$ is an allowed
+value. Terminal positions, dropped branches and shortening
+preserve the comparison just as in the original proof. This
+induction gives success at the root. It does not require a
+comparison for every possible decomposition.
+
+There are at most $2a+2$ load values. To enumerate typical words
+use integer ranks $0,\ldots,\min(r,2a+1)$. Leave ranks through
+$a$ unchanged and add $\max(0,r-2a-1)$ to all higher ranks.
+This strictly increasing map preserves the shortening rules
+in both directions, including when the two ranges overlap.
+Use actual loads for capacity calculations. Thus there are at
+most $(2a+2)4^{2a+2}$ words per mask, of length at most $4a+3$
+(\lean{Port.Slack.sparse\_card}, \lean{Port.Slack.sparse\_length}).
+The $O((a+1)^2)$ groups now cost $O((a+1)^3)$ bits of choices.
+State scans and reconstruction have the same bounds in terms
+of these counts. In the second construction of
+Lemma~\ref{lem:port-closure} use $3a$ throughout, including
+at the new leaves. This proves both alternatives.
+\end{proof}
+
+\begin{corollary}\label{cor:slack-layout}
+For the width decision with reconstruction in
+Theorem~\ref{thm:layout} the exponent can be replaced by
+\[
+             O\left((t+1)^3+\min\{p,K\log(p+2)\}\right).
+\]
+\end{corollary}
+\begin{proof}
+For $t>K$ use the direct cubic bound. Otherwise run
+Lemma~\ref{lem:layout-guide} and apply Lemma~\ref{lem:slack}
+with $a=5t+1$ and $m\le p+5t+1$. For $p<t$ use the linear
+term in $m$. For $p\ge t$ the logarithm increases by at most
+a constant factor. The search cost fits both alternatives since
+$(t+1)\log(p+2)=O(p+(t+1)^2)$ and $t\le K$. Use the same
+interleaving of guesses as in Theorem~\ref{thm:layout}.
+\end{proof}
+
+\subsection{Large intersections with one exceptional name}\label{sec:almost}
+
+Call a set an \emph{almost-clique} if deleting at most one of
+its vertices leaves a clique. The exceptional vertex may depend
+on the set. Completing every such intersection in a guide need
+not be safe. We only complete a separator after finding two full
+components.
+
+\begin{theorem}\label{thm:almost-ports}
+Suppose the cover graph $G$ of a numbered order has treewidth
+$w$ and a binary guide of maximum bag size $m$. Assume that each
+intersection of adjacent bags of size greater than $a$ induces
+an almost-clique in $G_w$. One can find both optima, including
+the tape of $2n+1$ records, in time
+\[
+ 2^{O\left((a+1)^3+\min\{m,(w+1)\log(m+2)\}
+                +(w+1)\log(w+2)\right)}(n+1)^{O(1)}
+\]
+without the guide or the parameters. In particular it suffices
+that $m=(w+2)^{O(1)}$ and
+$a=O(((w+1)\log(w+2))^{1/3})$ for the sharper simultaneous bound.
+\end{theorem}
+\begin{proof}
+Use the guesses $d$ and the improved graph $H=G_d$ as in
+Corollary~\ref{cor:mixed-ports}. Keep the direct cubic algorithm
+as an alternative, so we can assume $a\le w$ in the analysis.
+Obtain an ordinary guide on $H$ at budget $d$ or discard the
+guess on failure.
+
+\paragraph{The split.}
+In a current graph find any almost-clique $X$ with at least
+two full components after deletion. This includes the empty
+separator. Partition the components into two sides with one
+full component on each. Each child keeps its side and $X$,
+completing $X$ to a clique. Both children are minors. For a
+clique use deletion. Otherwise write $X=Q\cup\{z\}$ with $Q$
+a clique and $z\notin Q$. Contract a full component of the
+opposite side onto $z$ and delete all other opposite components.
+This connects $z$ to all of $Q$ and creates no edge to the
+retained open side. Conversely the two resulting decompositions
+can be joined at hosts of the clique $X$. Thus the parent's
+width is the maximum of the two widths. The sum of the numbers
+of missing edges strictly decreases, since missing edges between
+open sides disappear, and no missing edge inside $X$ is copied.
+
+Map bags of any guide by the same deletions and contractions,
+keeping the tree unchanged. Each surviving vertex has a connected
+fibre, so its new occurrence set is the connected union of the
+old subtrees of its fibre. The guide still covers every edge.
+Across any guide edge the new intersection is exactly the image
+of the old intersection. Indeed if the union for a fibre meets
+both sides, some old occurrence subtree in that union must
+cross the edge. Otherwise the union of subtrees joined by
+pairwise overlaps along the fibre could not cross. Thus bag
+sizes and intersection sizes do not increase. The image of an
+almost-clique remains an almost-clique, since surviving distinct
+images of adjacent names are adjacent.
+
+Use these images of the ordinary guide to find all needed
+splits. Every clique is hosted, so try all subsets of each bag,
+with or without one further vertex. Check the components and
+their contacts directly. The polynomial number of splits fits
+in $2^{O(d+1)}(n+1)^{O(1)}$ time. Run
+Corollary~\ref{cor:slack-layout} on the final pieces at budgets
+$0,\ldots,d$, stopping at the first common success. Each trial is
+exact since the splits preserve the maximum width and
+Lemma~\ref{lem:forced-trial} gives equivalence with $G$ at
+all these budgets. The first completed successful guess yields
+the minimum width. Join the hosts and use the original covers
+for Theorem~\ref{thm:profile-tape}.
+
+\paragraph{Why the promised guide works.}
+Bound the time for $d=w$, when $H$ has width $w$. Fix an
+intersection $S$ of the promised guide. For $|S|\le w$ the
+open sides are still separated in $H$. Otherwise $S$ is an
+almost-clique in $H$. Write $S=Q\cup\{z\}$ with $Q$ a clique
+and $z\notin Q$. This is possible also when $S$ is a nonempty
+clique. If an added edge joins two different components of
+$G-S$, both components have more than $w$ contacts in $S$
+in the original graph. Otherwise the contacts of one separate
+the endpoints at cost at most $w$. Each component therefore
+touches at least $w$ names of $Q$, where $|Q|\le w+1$.
+If they touch $w$ common names of $Q$, contracting the two
+components separately in $H$ gives a clique of size $w+2$ using
+the added edge. Otherwise $|Q|=w+1$ and their combined contacts
+cover $Q$. Contract them together using the added edge to get
+the same contradiction. Thus no edge crosses the open sides.
+As in Corollary~\ref{cor:mixed-ports} the guide covers $H$.
+
+Pass this guide down each split in the analysis only. At a final
+piece no intersection larger than $a$ has nonempty open sides
+on both sides of its guide edge. Otherwise choose a vertex on
+each open side and an inclusion-minimal subset of the intersection
+separating them. It is still an almost-clique and the two
+endpoint components are full, since deleting any one separator
+name from the cut restores an endpoint path. This contradicts
+termination. Cut the guide edges with intersections larger than
+$a$. As before, in the tree of contracted guide components the
+occurrence subtrees meet pairwise and have a common node.
+Restrict that component to the piece. Assigning names at their
+highest bags gives a layout of block size at most $\max(1,m)$
+and crossing covers of size at most $3a$. Applying
+Corollary~\ref{cor:slack-layout} and charging the final extraction
+proves the bound.
+\end{proof}
+
+\paragraph{A separation between the guide conditions.}
+Let $q\ge2$ and $\ell=2^q+1$. Take independent layers
+$L_1,\ldots,L_\ell$ of size $q$, with complete adjacency of
+successive layers. Add $z$ adjacent to the first and last
+layers and one extra vertex $u_i$ adjacent precisely to $L_i$
+for each internal layer. Since $\ell$ is odd the graph is
+bipartite, hence gives a height-two cover graph. Use the path
+of bags $L_i\cup L_{i+1}\cup\{z\}$, hanging a bag
+$L_i\cup\{u_i\}$ at an incident path bag for each internal $i$.
+Choose distinct hosts and pad unary steps with empty tips.
+This gives $w\le2q$. Each internal layer becomes a clique in
+$G_w$ by its $2q+1$ common neighbours. Two consecutive internal
+layers and the contracted remaining path around the ring give
+a clique minor of size $2q+1$ in $G_w$. Thus $w=2q$.
+There are no further new edges. End-layer vertices, $z$ and
+the extra vertices have degree at most $w$, and nonconsecutive
+internal layers are separated by an intervening layer and $z$.
+Every intersection is now an almost-clique, giving $a=0$.
+
+In the improved graph omit the extra vertices and consider the
+ring alone. Deleting at most $q$ names leaves it connected.
+Either every layer survives, or exactly one layer disappears
+and $z$ still connects around the other way. No clique separates
+it either. A clique containing $z$ meets at most one other
+vertex. A clique avoiding $z$ meets at most two consecutive
+layers, leaves both end layers populated and leaves every
+surviving part connected to an end. The ends meet through $z$.
+If the earlier clique condition held with threshold at most
+$q$, restrict its guide, which also covers $G_w$, to this ring.
+No guide edge could have two nonempty open sides. All occurrence
+subtrees would meet pairwise, forcing a bag of size at least
+$q\ell+1$. Thus no polynomial bag bound in the earlier sharper
+regime is possible on this family.
+
+\paragraph{Checks of the two changes.}
+For rounding, $255\,076$ tuples satisfying the three separation
+inequalities gave $602\,938$ local charge tests, including
+$118\,002$ strict increases. At room $128$ and $a=3$, the
+eight symbols gave $29\,124$ nonempty typical words, of maximum
+length $15$. On eight vertices the rounded closure agreed with
+elimination on $528$ decisions and gave $395$ checked trees.
+One test used $K_{2,3}$ with the two-name side as boundary,
+adding three further common neighbours in succession at capacity
+eight. With $a=2$ a fork with central word $(0,3)$ and terminal
+loads $3,3$ first gave $(0,6)$ and $5,5$. Its central peak then
+reached seven and eight. After the third addition this shape
+was gone, with six records left against twenty-two without
+rounding. This illustrates the need to specify which comparison
+invariant survives.
+
+For splitting, all $22\,560$ decisions up to the respective
+guesses on graphs through five vertices agreed with elimination.
+The test considered $4\,839$ first splits and checked preservation
+of the components at $6\,586$ separating almost-cliques larger
+than the width. On small guides it checked $176\,612$ maps of
+guides to children, including $2\,538$ contractions, and
+$152\,797$ final layouts. The fourteen-vertex ring example with
+$q=2$ gave width four and nine final pieces. These checks used
+subset enumeration to find splits and elimination to solve
+the pieces.
+
 \subsection{Examples and limits}\label{sec:layout-examples}
 
 The two parallel-arm examples of Sections~\ref{sec:detour}
@@ -17866,7 +18236,11 @@ Section~\ref{sec:adhesion-trial}. See the start of the paper for
 the build status. Tranche 103 adds the trace tables, conditioned
 counts, product charges and rank reader of
 Section~\ref{sec:trace-count} and the complementary target test
-for one constant mask. The full profile composition of
+for one constant mask. Tranche 104 treats the two inputs at a
+last join in Lemma~\ref{lem:port-pair}, the first derivation
+bound given decreasing indices, the load arithmetic of
+Lemma~\ref{lem:slack} for all bags of one suitable decomposition
+and the restricted word alphabet. The full profile composition of
 Section~\ref{sec:port-closure}, the original arrow formulation
 and the full time bounds still require further work in Lean.
 The unrestricted sharper simultaneous bound remains open.
@@ -18042,6 +18416,9 @@ a specified rank. Lemma~\ref{lem:port-closure} combines profiles
 without completing the intersections. Corollary~\ref{cor:mixed-ports}
 requires only the large intersections to be cliques after improvement
 and dispenses with a supplied guide.
+Theorem~\ref{thm:almost-ports} permits one exception at each
+large intersection. Restricting load values gives a cubic
+dependence on the small intersection bound in the exponent.
 The unrestricted sharper bound and formalization of the entire
 decision procedure and its cost remain open here.
 
