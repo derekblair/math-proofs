@@ -64,7 +64,8 @@ private def earlierWords (m : ℕ) :=
 
 private theorem earlier_length : (earlierWords 66283).length = 582446609986315 := by
   simp only [earlierWords,productWords,copyWords,List.length_append,turns_length,
-    List.length_cons,List.length_nil,run_length] <;> decide +kernel
+    List.length_cons,List.length_nil,run_length]
+  decide +kernel
 
 private theorem five (n : ℕ) : (twiceWords n).length = 5*(n+1) := by
   simp only [twiceWords,copyWords,List.length_append,run_length]
@@ -78,7 +79,7 @@ private theorem at_level {u j z : ℕ} (level : u < 3) (ok : (twiceWords (height
   have layout : widthWords 66283 0 =
       (((earlierWords m ++ twiceWords c) ++ twiceWords (2*c)) ++ twiceWords (2*(2*c))) ++ rest := by
     dsimp only [widthWords,earlierWords,rest,m,c]
-    simp only [List.append_assoc] <;> rfl
+    simp [List.append_assoc]
   have first : widthBoundary 0 = 1092163 := by decide +kernel
   have pre : (earlierWords m).length = 582446609986315 := earlier_length
   rw [layout,first]
