@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--916}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--930}
 \author{Math Proofs project}
 \date{31 December 2026}
 
@@ -13753,7 +13753,7 @@ leaves $j$ edges. Each leaves $68+L(x)$, so
 This eliminates the uniform alternative of Section 900. Under
 the next stage at budget 56 no 68-edge deletion is possible in
 the absence of a spanning copy. At least four of the eighteen
-then leave 69.
+then leave 69. Section 925 refutes this extra hypothesis.
 
 \section*{Restoring the second mark (Section 914)}
 
@@ -13861,11 +13861,305 @@ with the endpoint hypotheses. The gain in Section 911 for four
 profiles and the tests on the other fifteen remain formal obligations.
 \item At 132 edges the weighted count in Section 913 is necessary.
 One can further restrict the last test to at least four 69-edge
-deletions by assuming the $25/68$ stage at budget 56.
+deletions by assuming the $25/68$ stage at budget 56. See Section 925 for counterexamples to this premise.
 \end{itemize}
 
 The record comparisons in Sections 914--915 are external.
 The four formal tests of Section 169 and general
+Erd\H{o}s \#151 remain open.
+
+\clearpage
+\section*{The two-floor census (Sections 917--918)}
+
+Let $A$ be triangle-free on 34 vertices with independence cap eight.
+At $118\le e\le128$ edges suppose a closed neighborhood deletion at
+degree eight leaves at least 67 edges, with a spanning copy of the
+reference in $A$ at equality. Write $c_x$ for the number left at $x$.
+For $d=d(x)$ the neighbors are independent, whence
+\[
+ c_x=e-\sum_{y\sim x}d(y)\ge e-8d.
+\]
+Work in the absence of a spanning copy. For $g=132-e$ put
+\[
+ a=\left\lfloor\frac{34g-1}{g+4}\right\rfloor,\qquad
+ B=264-8a,\qquad h=\left\lceil\frac{166-a}{2}\right\rceil .
+\]
+Require $c_x\ge h$ at seven. The following values also give the
+strict margin $\Delta=34B-2e(34-a)$.
+\[
+\begin{array}{c|rrrrrrrrrrr}
+ e&118&119&120&121&122&123&124&125&126&127&128\\ \hline
+ a&26&25&25&24&24&23&22&21&20&18&16\\
+ h&70&71&71&71&71&72&72&73&73&74&75\\
+ \Delta&16&34&16&28&8&14&16&14&8&16&16
+\end{array}
+\]
+At seven and eight we have $ad+B\le 2c_x+2d^2$ by the two
+floors, using 68 at eight. At smaller degrees the difference
+$2e-16d+2d^2-ad-B$ decreases up to six, where it is
+$2(a-g-12)\ge0$. Summing cancels the squared degrees, giving
+$34B\le 2e(34-a)$. This contradicts
+$\Delta=2(34g-a(g+4))>0$.
+
+Thus one may use 75 uniformly at seven below 129. At 129 and
+130 use 76 at seven and 67 at eight. At 129 Section 909 forces
+a deletion leaving 67. At 130 the 67-edge copy test raises the
+bound to 68 in a putative exception, and Section 896 forces
+equality somewhere. Apply the 68-edge test at budget 54.
+These are implications from the indicated floors and tests on
+residuals. They require no order-27 deletion floor.
+
+\section*{Counting shared neighbors (Sections 919--921)}
+
+Now let $e=131$. Require 76 and 69 at degrees seven and eight.
+The copy implications at 67 and 68 give the latter from 67 when
+there is no copy. Put $L(x)=\sum_{y\sim x}(8-d(y))$.
+Since $c_x=131-8d(x)+L(x)$, sevens require one unit of $L$
+and eights two. This remains true with each summand truncated
+at two, giving $u(x)$. Count vertices below six by $a$ and
+sixes by $b$. For $0\le d\le8$,
+\[
+ d\min(2,8-d)+11[d\le5]+2[d=6]\le7(8-d).
+\]
+Since $d+[d\le5]\le u+6$, summing gives
+$58+a\le\sum u\le70-11a-2b$. The only possible positive $a$
+gives equality with $a=1,b=0$. The low vertex then has degree
+five, and each of the seven sevens sees just one seven.
+Their internal degree sum cannot be odd.
+
+Let $T$ consist of the $b$ sixes and $10-2b$ sevens. Write $m$
+for the internal degree sum on $T$, $k$ for the links from sixes
+to $T$ and $w$ for their links to eights with $L\ge3$. An eight
+with $i$ six and $j$ seven neighbors has $L=2i+j$. When $L\ge3$,
+$i\le L-2$. The total load is $70-2b$, with $m+k$ on $T$.
+Consequently
+\[
+ m+k+w\le22-4b,\qquad k+10-2b\le m,
+\]
+where each seven has a neighbor in $T$.
+
+For a six $x$ let $D_x$ be the vertices of $T$ outside distance
+two from $x$ in the induced graph, including disconnected vertices.
+An independent set in $D_x$ misses the neighbors of $x$ in $T$
+and all its neighbors of degree eight with $L=2$. Together with
+those neighbors it has size at most eight. Thus
+\[
+ w\ge\sum_{d(x)=6}\max(0,\alpha(D_x)-2).
+\]
+The finite test in \texttt{loss106.py} visits the edges of $T$ in
+increasing order of their indices, skipping triangles. It charges
+$4,3,2$ to $m+k$ on edges of types $66,67,77$. Record every
+affordable graph with all sevens covered. Compute each independence
+number by branching on the inclusion of one vertex.
+\[
+\begin{array}{c|r|r}
+ b&\text{before the bound on }w&\text{after}\\\hline
+5&1&0\\4&31&0\\3&937&3\\2&72438&9765
+\end{array}
+\]
+For $b=3$ the three survivors are matchings on the four sevens.
+Each of the three isolated sixes must contribute two to $w$, leaving
+no slack. Every eight charged in $w$ meets exactly two vertices of
+$T$, by equality in $i\le L-2$. At a fixed six its two charged
+neighbors must reach both other sixes. Otherwise the remaining
+vertices of $T$ missed by its neighborhood contain an independent
+triple. Indeed removing two targets other than the fixed six from
+two isolates and two independent edges reduces the independence
+number from four to two only by removing both isolates.
+Hence the neighborhoods of the sixes cover $18-3=15$ eights.
+Each of the other twelve eights must meet both matching edges,
+once each. At least six share an endpoint of the first edge.
+They and the three sixes form an independent nine. The surviving
+counts at $b=2$ concern necessary conditions only.
+
+\section*{Numerical witnesses for the upper comparison (Sections 922--923)}
+
+For $b\le2$ a six with no neighbor in $T$ must see an eight of
+load at least three. Otherwise all its neighbors miss the other
+$9-b$ vertices of $T$. Those vertices contain an independent triple
+by the cap-two cutoff at six vertices. Joining this triple to the
+six neighbors contradicts the cap. In particular $b\le k+w$,
+and every subset of the sixes has at least its size in links to
+$T$ and to the eights of load at least three together.
+
+For the existential witnesses in the upper comparison put
+\[
+ K=\max\{b,k+\min(w,\max(0,b-1))\},\qquad
+ M=2\left\lfloor(22-4b-K)/2\right\rfloor .
+\]
+Then $k\le K\le k+w$ so $M\ge m$ by evenness. Also
+$K+10\le M+2b$. To see the last assertion, for $b=0$ we have
+$K=k$. For $b=1$ only $k=0$ can increase, giving $K=1,M=16$.
+For $b=2$ we have $k\le4$ by $k+6\le m\le14-k$.
+If $k=4$, equality forces $w=0$. Otherwise $K\le4$ as well.
+In either case $M\ge10\ge K+6$.
+
+Use $M/2,K$ in the upper comparison of Section 875. Only one
+triple requires care. Let $r$ count spare doubles and $s$ be
+their links to $T$. Since these doubles are sixes, $r\le s+w$.
+Also $r\le b-1$. Thus the links of the triple into $T$ are at
+most $k-s\le K-r$. With zero or two triples the old upper bounds
+increase weakly. The blank charge uses only the bound at eights.
+The lower comparison uses the minimum degree from Section 919.
+The same incompatibility therefore follows without a floor at six.
+
+The external check \texttt{charge106.py} uses just the scalar
+constraints above, including even $m$. All 241 tuples $(b,m,k,w)$
+give valid witnesses. For the four profiles of Section 872 in order,
+there are $986,595,263,74$ comparisons after assigning spares.
+The least gaps between doubled lower and upper bounds are $2,2,4,8$.
+
+\section*{The fifteen gains (Section 924)}
+
+At forty incidences each length is from six to eight. If $v$ counts
+the eights, the multiplicities are $2+v,4-2v,v$ with $0\le v\le2$.
+By the mark bound, the independent row of length $i$ uses at least
+$i-3$ marks in its union of labels. Thus it has at least $i-4$
+distinct partners. The label sizes $l$ are at most three by the
+minimum degree and the degree budget. For each such size,
+$\binom l2+3=2l+3[l=0]+[l=1]$. Hence the sum of the fifteen
+overlaps is $3t+p-22$.
+
+For lengths $i\le j$ with overlap $z$, the order is $n=38+z-i-j$.
+Use the following edge floors in order from $22$ to $28$,
+including the dependence on $i$ and the blank count $t$.
+\[
+ 42,\quad49,\quad56+2[t=2],\quad66+[t=2\ \text{or}\ i=6],
+ \quad73+3[i=6]+[i=7],\quad84,\quad93 .
+\]
+Write $f$ for this floor less $9n-160$. Choose $R$ indexed by
+$66,67,68,77,78,88$ and $W$ by $6,7,8$ in the following table.
+\[
+\begin{array}{c|c|c|r}
+(t,v)&R&W&q\\\hline
+ (2,0)&10,12,12,12,12,12&2,2,2&4\\
+ (2,1),(2,2)&12,12,12,10,10,10&1,3,3&4\\
+ (3,v)&12,12,8,8,2,0&0,2,6&2
+\end{array}
+\]
+Direct substitution for $0\le z\le i+j-10$ gives
+\[
+ 2f+8+qz\ge R_{ij}+[z>0](W_i+W_j).
+\]
+The upper limit on $z$ uses the order cutoff at 29. Sum the
+rates on the fifteen pairs and add $W_i(i-4)$ at each row.
+For $v=0,1,2$ this yields $210,210,210$ at two blanks and
+$180,180,184$ at three. Subtract $120+q(3t+p-22)$ and divide
+by two. The resulting lower bound is at least 29 or $43-p$,
+as required in Section 911. Repeating the inventory comparison
+on $188+857+736+737$ inventories gives the same minima.
+The individual floors and the order cutoff remain inputs.
+
+\section*{A false premise at budget 56 (Section 925)}
+
+The unrestricted stage at 56 in Sections 913 and 916 would imply
+that a degree-eight deletion leaving 68 edges in a residual with
+132 edges forces a spanning copy. Two counterexamples are given
+by the first two lists at zero-based table 300 in the $18/30$
+branch of Section 789. The masks in \texttt{critical106.py} suffice
+to check the examples independently of coverage. The $25$ table
+vertices retain their edges. Each of eight new independent vertices
+is joined to its indicated row and to a new common center, giving
+$68+56+8=132$ edges.
+
+Both graphs are simple and triangle-free. Enumerate independent
+sets in increasing vertex order by deleting all neighbors at each
+choice. The numbers at sizes seven through nine are respectively
+$(10616,2424,0)$ and $(10584,2412,0)$. For every edge $xy$ there
+are at least two independent sevens disjoint from $N(x)\cup N(y)$.
+Deleting $xy$ therefore allows an independent nine. A spanning copy
+of the reference, having only 129 edges and independence cap eight,
+is impossible. The conditional proof with a budget-56 hypothesis
+remains a valid implication, but that hypothesis cannot be supplied.
+The examples are unmarked and do not address the two smaller budgets.
+
+\section*{The surviving marks (Sections 926--927)}
+
+Use the hypotheses of Section 912. For a good six and a second mark
+whose rows have union of size thirteen, the order-25 restoration has
+independence cap seven. Indeed both deleted marks can be adjoined to
+any independent set there. The pair floor gives at least 66 edges.
+The four surviving marks are independent with exactly two blanks and
+four private neighbors apiece. A vertex meeting either deleted mark
+has disappeared, and every other label is unchanged.
+
+In each numbered table take independent quadruples in increasing
+order. At each choice remove that vertex, all earlier candidates
+and all neighbors. Subtract the size of the union of the four
+neighborhoods from 21. Retain values at most two. With the
+preceding coverage assumptions the counts from \texttt{few106.cpp}
+are
+\[
+\begin{array}{r|r|r|r|r}
+e&\text{tables}&\text{quadruples}&\text{retained}&
+  \text{four full groups}\\\hline
+66&21493&56589545&0&0\\
+67&613285&1574090642&318&9
+\end{array}
+\]
+All retained values are two. The sorted group sizes
+$2344,2444,3344,3444,4444$ occur $21,35,84,169,9$ times.
+
+Delete the first mark and its neighbors, including the frozen root.
+The other 33 vertices have independence cap eight, as the first
+mark could be adjoined. The second mark has seven neighbors there,
+precisely the difference of its row from the first. Their neighborhoods
+on the table are independent and may be enlarged to maximal independent
+sets. No two enlarged sets may miss a common independent seven.
+Otherwise the two corresponding vertices could join that seven
+before enlargement.
+
+Each of the nine tables with its indicated marks gives 583 maximal
+independent sets and 564 independent sevens. Each maximal set misses
+at least one seven. Repetitions are impossible, so search increasing
+lists of rows. Intersect the remaining candidates at each step with
+the later rows whose missed sevens are disjoint from those of the
+chosen row. There are six lists of length six, distributed as one
+and five in two searches. None extends to length seven. In fact
+each of the six lists already has a subset of $j\ge3$ rows missing
+an independent $(9-j)$-set. This last check is redundant.
+Thus the required order-25 restoration has at least 68 edges.
+
+\section*{Two high degree sums (Sections 928--930)}
+
+For a good six, each union size $u$ is in $\{11,12,13\}$, and
+the five sizes sum to 62. With $M$ links between the two rows,
+the restored edge count is $172-9u+M$. The floors of 84 at
+order 27, 76 at 26 and now 68 at 25 give $M\ge u$.
+Write $f$ for the sum of the internal degrees of this row's two
+doubles on the set of eight doubles. With $u_0,E,h$ denoting
+the private-to-blank, private-to-private and double-to-blank
+counts of Section 714, we have
+\[
+ \sum M+2u_0+E+h\le78+f,\qquad 2u_0+E+h\ge2\cdot8+3\cdot3 .
+\]
+Consequently $f\ge62-53=9$.
+
+Each mark occurs at least twice on the doubles since all private
+groups have size four. Their eight pair labels are distinct. For
+any double at least three labels meet its own, counting itself.
+Thus the internal degree is at most five. A double of degree at
+least four must meet a neighbor through each omitted mark. Otherwise
+the neighbors use only three available marks, giving at most three
+different pairs.
+
+Take distinct good sixes $a,b$. Each has both internal degrees at
+least four and one equal to five. A degree-five double through $a$
+contains $b$, for otherwise it sees a double through $b$. Adjacent
+vertices have disjoint neighborhoods, and $5+4>8$. Denote the shared
+double by $z$. The other double through $a$ misses $b$, so it sees
+a double through $b$. Neither is adjacent to $z$. Their disjoint
+neighborhoods would use at least eight vertices among seven.
+As a regression check, on 75,636 graphs over the ten representatives
+of the label families, with labelled multiplicity 19,271,400, the
+largest second value of $f$ among good sixes is eight.
+
+This route uses the single additional local floor of Section 927.
+It avoids the contact certificates of Section 890 and the unrestricted
+budget 56. The new arguments and external tests have no fresh Lean
+build or axiom audit. The numbered coverage and exclusion at order 25,
+the low-vertex test at 131 and the other finite inputs still need
+formal proofs. All four formal tests of Section 169 and general
 Erd\H{o}s \#151 remain open.
 
 \end{document}

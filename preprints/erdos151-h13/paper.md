@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–916 give a two-floor argument at 129, exclude two further profiles externally at 131 and force several tight deletions at 132. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–930 reduce the census to two floors, exclude two more profiles externally at 131 and give a local test at 132. Section 925 refutes the unrestricted budget-56 premise. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
 
 ### 1   From a free set to a transversal
 
@@ -10101,7 +10101,7 @@ A good row has degree sum 46. Counting links to other rows counts a neighbor on 
 
 Let D be the ordered internal degree sum of the eight doubles. The two doubles in the row are independent, so together they contribute at most D/2 to these links. Two distinct good rows therefore use at least 24 − D units of L on their disjoint private groups. The doubles use D. Of the 56 units in §900 at most 32 remain for the other eighteen eights.
 
-Let N(j) count deletions leaving j edges among those eighteen. Since each leaves 68 + L, we have 2N(68) + N(69) ≥ 4. This eliminates the uniform alternative. If the next stage at budget 56 excludes 68, at least four of the eighteen leave 69.
+Let N(j) count deletions leaving j edges among those eighteen. Since each leaves 68 + L, we have 2N(68) + N(69) ≥ 4. This eliminates the uniform alternative. Excluding 68 would force at least four of the eighteen to leave 69. Section 925 rules out the unrestricted stage at budget 56.
 
 ---
 ## The two profiles with three blanks
@@ -10148,9 +10148,151 @@ The isolated replay checks the two comparisons in §907, the 129-edge argument, 
 
 At 129 edges the two starting floors and the tied copy stage suffice for uniqueness by §909 and equality of edge counts. The sparse test uses that stage and the 68-edge stage at budget 54. For short contacts one still needs the starting floors, these two stages and the five exact sizes in §910.
 
-At 131 the six floor, the copy stage and budget 55 raise the deletion bounds for the comparison. The gain of §911 and the other fifteen profiles remain formal obligations. At 132 the weighted count of §913 is a necessary condition. The argument with four 69-edge deletions additionally assumes the stage at budget 56.
+At 131 the six floor, the copy stage and budget 55 raise the deletion bounds for the comparison. The gain of §911 and the other fifteen profiles remain formal obligations. At 132 the weighted count of §913 is a necessary condition. The argument with four 69-edge deletions assumes the stage at budget 56, refuted in §925.
 
 The full generated proof and the original bridge, contact and endpoint chains remain unverified. The external exclusions of §§914–915 do not settle their formal counterparts. All four tests in §169 remain open in Lean, as does general Erdős #151.
+
+---
+# Two starting floors throughout the census
+
+## A line for each edge count
+
+### 917   Below 129 edges
+
+Let the residual graph at order 34 have independence cap eight and e edges, with 118 ≤ e ≤ 128. It is triangle-free. For a vertex of degree d write c for the number of edges left after deleting its closed neighborhood. The neighbors are independent and each has degree at most eight. Hence c ≥ e − 8d.
+
+Require 67 edges at degree eight and use the copy test at equality. In the absence of a copy we may use 68. Set g = 132 − e. Choose the largest integer a with a(g + 4) < 34g and put B = 264 − 8a. We want
+
+> ad + B ≤ 2c + 2d².
+
+At eight this follows from the improved floor. At seven require twice the floor to be at least 166 − a. For 0 ≤ d ≤ 6 use the elementary bound above. The difference 2e − 16d + 2d² − ad − B decreases through six since a ≥ 16. At six it is 2(a − g − 12), nonnegative throughout.
+
+### 918   The strict comparison
+
+In increasing order of e the slopes and the floors at seven are
+
+> a      26  25  25  24  24  23  22  21  20  18  16
+
+> floor  70  71  71  71  71  72  72  73  73  74  75
+
+Summing as in §891 gives 34B ≤ (34 − a)2e. But the left side exceeds the right by 2(34g − a(g + 4)). This rules out the entire range. At 129 and 130 start with 76 at seven and 67 at eight and use §§909–910. Thus the census needs only two starting floors, the 25/67 copy test and the 25/68 test at budget 54.
+
+---
+## The vertices below eight at 131 edges
+
+### 919   Truncating the losses
+
+At 131 edges use the deletion bounds 76 and 69 at seven and eight. The latter comes from excluding a copy at equality in the preceding two floors of 67 and 68. Write L for the sum of 8 minus degree over a vertex’s neighbors. Then c = 131 − 8d + L, so L is at least one at seven and two at eight.
+
+Truncate each summand at two to obtain u. The same lower bounds hold. Let a count degrees below six and b count sixes. Then
+
+> 58 + a ≤ Σ u ≤ 70 − 11a − 2b.
+
+For the left inequality sum d + [d ≤ 5] ≤ u + 6. For the right, the contribution of degree d is d times the smaller of two and 8 − d. This is at most 7(8 − d) less eleven below six and less two at six. If a is positive, a = 1 and b = 0 with equality. The low degree is five. Each of the seven sevens sees exactly one seven, impossible by parity.
+
+### 920   The cost of a shared neighbor
+
+Let T consist of the b sixes and 10 − 2b sevens. Every seven sees T. Let m be the internal degree sum of T and k the links of the sixes into T. Write w for the links from sixes to eights with L ≥ 3. An eight seeing i sixes and j sevens has L = 2i + j. For L ≥ 3 we have L − 2 ≥ i. Summing L gives
+
+> m + k + w ≤ 22 − 4b.
+
+Indeed the sum is 70 − 2b, with m + k on T and at least 2(24 + b) + w outside.
+
+---
+## An enumeration on at most seven vertices
+
+### 921   Excluding three or more sixes
+
+Enumerate the labelled triangle-free graphs on T within §920, charging 4, 3 and 2 per edge between sixes, across degrees and between sevens. For each six x let J be a largest independent subset of T at distance greater than two from x in T, including unreachable vertices. Its members can join all six neighbors of x except the eights counted in w. Thus x costs at least |J| − 2 such incidences.
+
+| Sixes | Before charging w | After |
+| 5 | 1 | 0 |
+| 4 | 31 | 0 |
+| 3 | 937 | 3 |
+
+The last three are a matching on four sevens with three isolated sixes. Each six pays exactly two. Equality forces each charged eight to see just two vertices of T. The two charged neighbors at a fixed six must reach the other two sixes, one each. Otherwise three independent vertices in T still miss all six neighbors. Each pair of sixes therefore shares one eight. The twelve eights outside their neighborhoods hit both seven-pairs. At least six hit the same endpoint of the first pair. They and the three sixes are independent.
+
+### 922   Paying for an isolated six
+
+Now b ≤ 2. Any six missing T must see an eight with L ≥ 3. Otherwise its neighbors can join an independent triple among the other vertices of T. Thus b ≤ k + w. Also k + 10 ≤ m + 2b since the sevens see T.
+
+Put K = max(b, k + min(w, max(0, b − 1))). Let M be the largest even integer at most 22 − 4b − K. Then M ≥ m and K + 10 ≤ M + 2b. The supplement checks the rounding. These are numerical witnesses for §873.
+
+---
+## Counting partners in place of inventories
+
+### 923   The upper comparison with the new witnesses
+
+Use M,K of §922 for m,k in §874. With one triple and r spares on doubles we have r ≤ b − 1. Each of these r sixes sees T or uses at least one of w. Hence the triple has at most K − r links to T. With zero or two triples it suffices that M ≥ m and K ≥ k. The blank contact argument needs only the bound at eights. Thus §875 still applies.
+
+### 924   Fifteen gains
+
+For each of the four profiles in §872 write v for the number of rows of length eight. The counts at lengths six through eight are 2 + v, 4 − 2v and v. A row of length i meets at least i − 4 other rows by the independent set bound on its marks.
+
+For two rows of lengths i,j and overlap z the restored order is n = 38 + z − i − j. Write f for the floor of §872 less 9n − 160. Choose rates R and weights W from the supplement so that
+
+> 2f + 8 + qz ≥ R(i,j) + [z > 0](W(i) + W(j)).
+
+Here q is four at two blanks and two at three blanks. Summing the right side using just the partner counts gives at least 210 and 180 respectively. Each vertex of label size l contributes choose(l,2) to the total overlap. Since l ≤ 3, summing gives 3t + p − 22.
+
+Subtract 120 and q times this overlap, then halve. The gains total at least 29 and 43 − p respectively. With §923 this recovers all four exclusions from individual floors. Checking all 2,518 inventories gives the same minima.
+
+---
+# A local replacement at 132 edges
+
+## Why the unrestricted test fails
+
+### 925   Two critical graphs
+
+The extra assumption at the end of §913 is false. In the 18/30 branch of §789 take table 300, numbered from zero, and its first two lists. Each has 56 entries. Restoring the eight neighbors and their center gives a triangle-free graph on 34 vertices with 132 edges. Deleting the center and its neighbors leaves the 68-edge table. The two graphs have 2,424 and 2,412 independent eights respectively, and no independent nine.
+
+For each of the 132 edges in either graph there are at least two independent sevens missing both endpoint neighborhoods. Deleting that edge gives an independent nine. Any spanning copy of the 129-edge reference would omit some edge, impossible. Thus the unmarked implication required by the budget-56 stage fails. Neither example concerns the budgets 54 and 55.
+
+### 926   Keeping the four surviving marks
+
+Instead use the endpoint hypotheses of §912. For a good six and another row with union of size thirteen, the restoration has order 25 and at least 66 edges. We claim it has at least 68.
+
+The four surviving marks are independent. Deletion removes precisely the residual vertices meeting a deleted mark. Hence exactly two blanks remain and each surviving mark has four private neighbors. Scan all independent quadruples in the two numbered families. The counts below use the coverage assumptions of §§701–702 and the 25/67 stage.
+
+| Edges | Quadruples | At most two blanks |
+| 66 | 56,589,545 | 0 |
+| 67 | 1,574,090,642 | 318 |
+
+Every one of the 318 has two blanks. Only nine have four full private groups.
+
+---
+## Seven neighbors and five link counts
+
+### 927   Nine small searches
+
+Delete the good six first as in §914. In the resulting 33-vertex graph with independence cap eight the second mark has seven independent neighbors. Enlarge their rows on the table to maximal independent sets. Give each enlarged row the set of independent sevens missed by it. These sets must be pairwise disjoint since two neighbors can join any seven missed by both.
+
+Each of the nine placements gives 583 maximal rows and 564 independent sevens. Every row misses a seven, so no row repeats. Enumerate the rows in increasing index order, retaining only later rows whose sets of missed sevens are disjoint from all those already selected. There are six lists of length six over all nine searches and none of length seven. This proves the claimed floor under the numbering assumptions.
+
+### 928   Charging the size of each union
+
+For the five pairs through a good six let U be the union of the two rows and M the links between them. Section 912 gives M ≥ 11, improved to twelve when |U| = 12. When |U| = 13, §927 gives
+
+> 68 ≤ 172 − 9 · 13 + M.
+
+Thus M ≥ |U| for every pair. The five unions have total size 62.
+
+Write f for the sum of the internal degrees of the two doubles in this row in the graph on all eight doubles. Sections 714–715 give Σ M ≤ 53 + f. Indeed the two partners cost eight each and the three other private groups cost three each, deducted from 78 + f. Consequently f ≥ 9 for every good six.
+
+---
+## Two good rows cannot both pay
+
+### 929   An obstruction on eight doubles
+
+The eight doubles have distinct labels. Each mark occurs at least twice. For any double, at least three doubles including itself use one of its marks. Thus its internal degree is at most five. At degree at least four it has a neighbor through every mark it omits. Otherwise its neighbors would have four distinct pairs on three available marks.
+
+Take two good sixes a,b. Both doubles on each have degree at least four and one has degree five by §928. A degree-five double on a must contain b. Otherwise it sees a double on b and their disjoint neighborhoods require nine places. Call the shared double z.
+
+The other double on a misses b, so it sees a double on b. Both miss z. Their disjoint neighborhoods require eight places among seven, a contradiction. This proof uses neither the numbering of the contact systems in §890 nor a copy assertion at 132.
+
+### 930   Verification boundary
+
+Sections 917–929 are written arguments with external finite checks. The new Lean sources have no build or axiom audit. In particular the order-25 floor still needs a formal coverage and exclusion proof. The full copy, bridge, contact and endpoint chains remain unverified. Nine profiles remain externally at 131. All four tests in §169 remain open in Lean. General Erdős #151 is open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
