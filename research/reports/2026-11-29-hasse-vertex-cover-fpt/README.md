@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **195,969,305,636,420,747** distinct positions on empty input.
-The **72,894** [remaining gaps](#individual-coverage-in-tranche-111)
-include 63 later sample interiors, 9,896 product interiors and 17 gaps
+Native checks cover **200,687,001,918,307,685** distinct positions on empty input.
+The **72,891** [remaining gaps](#individual-coverage-in-tranche-112)
+include 60 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
@@ -4003,10 +4003,32 @@ The [reverse audit](check_probe_history.py) can now read the caller's
 division logs with `--initial` and `--native`. At restart 84 it used
 5,040 logged sample returns and reconstructed the other 1,232.
 It matched [all 79 restarts](../../../VERIFY-187.md#reverse-audit-through-restart-84).
-Use the [saved inputs](../../../VERIFY-187.md#coverage-and-next-job-after-restart-84)
-and `direct84` for **job 84, probe 113**, the subtraction in sample 28.
-Advance with `--first 84 --end 85`. Keep the move, copy and product
-logs separate from the division list.
+The [saved inputs](../../../VERIFY-187.md#coverage-and-next-job-after-restart-84)
+and `direct84` supplied the start of sample 28.
+
+### Individual coverage in tranche 112
+
+[Probes 113, 114 and 115](../../../VERIFY-187.md#reproducing-restarts-85-through-87)
+closed the subtraction, first rewind and comparison in sample 28.
+Probe 112 was already counted. The [live caller](check_live_dispatch.py)
+passed all six tapes between cuts. Advancing three times, advancing
+once with all three logs, and rebuilding from the original order
+gave identical files. The scans added **4,717,696,281,886,938**
+distinct positions. With calculated entries and shared control the
+combined total through first halt is **200,687,001,918,307,685**
+positions with **72,891 gaps**. Continuous replay remains open.
+
+The [reverse audit](check_probe_history.py) now accepts the caller's
+move, copy and product logs. It also accepts the three original
+final-division logs with `--final-logs`. It checked all 224 final
+returns and replayed 8,638 suffix words. It matched
+[all 82 published restarts](../../../VERIFY-187.md#reverse-audit-through-restart-87)
+using 5,208 logged sample returns and 1,232 reconstructed ones.
+
+Use [restart 87](../../../VERIFY-187.md#coverage-and-next-job-after-restart-87)
+for **job 87, probe 117**, the second rewind of sample 29.
+Probe 116 is already included. Advance `direct87` with
+`--first 87 --end 88`. Only the new division log goes into the restart.
 
 ## Near-optimal jump score histograms
 

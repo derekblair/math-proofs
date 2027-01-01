@@ -44,7 +44,7 @@ empty tests. [Probes 50 through 57](../../VERIFY-187.md#probes-50-51-53-54-55-an
 and [58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82, 83, 85, 86 and 87](../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-83-85-86-and-87)
 each passed the live tapes down all 56 slices. Entry was grouped and
 control shared. A continuous physical run remains open. The
-[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-111)
+[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-112)
 counts only observed positions. [Probe 89](../../VERIFY-187.md#probe-89-and-restart-67)
 closed the subtraction in sample 22. [Probe 90](../../VERIFY-187.md#probe-90-and-restart-68)
 and [probe 91](../../VERIFY-187.md#probe-91-and-restart-69) closed its first
@@ -63,11 +63,14 @@ closed the remaining scheduled interiors in sample 26. The
 used the recovered operands and clock to check a forward scan and
 a rewind after 49 divisions. [Probes 109 through 111](../../VERIFY-187.md#reproducing-restarts-82-through-84)
 closed the remaining scheduled interiors in sample 27.
-[Coverage at restart 84](../../VERIFY-187.md#coverage-and-next-job-after-restart-84)
-reaches 195,969,305,636,420,747 positions with 72,894 gaps.
-The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-84)
-used 5,040 logged sample returns and reconstructed 1,232. It matched
-both stops of all 79 published restarts and both original orders.
+[Probes 113 through 115](../../VERIFY-187.md#reproducing-restarts-85-through-87)
+did the same for sample 28. [Coverage at restart 87](../../VERIFY-187.md#coverage-and-next-job-after-restart-87)
+reaches 200,687,001,918,307,685 positions with 72,891 gaps.
+The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-87)
+used 5,208 logged sample returns and reconstructed 1,232. It also
+checked the move, copy and product logs, all 224 final returns and
+8,638 scalar suffix words. Both stops at all 82 published restarts
+and both original orders matched.
 
 ## One edge
 

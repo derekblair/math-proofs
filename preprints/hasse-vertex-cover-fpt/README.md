@@ -8,7 +8,7 @@ The paper gives a deterministic fixed-parameter bit-time argument for the exact 
 
 **Verified in Lean.** The [paired and adaptive programs](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCommonTime.lean) each compute the count on all valid inputs. Both have binary alphabets on every stack and a common primitive-recursive multiplier.
 
-The [partial physical replay](#tranche-111) covers 195,969,305,636,420,747 positions with 72,894 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) and a [256-bit residue count](../../VERIFY-187.md#the-whole-positive-total-in-one-word) each give the whole one-edge bit sum numerically. Its complete Lean proof remains open.
+The [partial physical replay](#tranche-112) covers 200,687,001,918,307,685 positions with 72,891 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) and a [256-bit residue count](../../VERIFY-187.md#the-whole-positive-total-in-one-word) each give the whole one-edge bit sum numerically. Its complete Lean proof remains open.
 
 The [adaptive stack program](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCoreDispatch.lean) computes a greedy Hasse cover of size $h$ from the input. It skips interpolation when the cover is empty or contains all $n$ labels. In the first case the census factorial gives $n!$. In the second, [each surviving order](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFullOrder.lean) is already a complete extension and contributes one. Only $0<h<n$ uses the [original interpolation stage](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedController.lean).
 
@@ -337,6 +337,14 @@ The [doubling calculation](../../VERIFY-187.md#doubling-budgets-before-grid-redu
 [Probes 109 through 111](../../VERIFY-187.md#reproducing-restarts-82-through-84) closed the remaining scheduled interiors in sample 27. They added **4,717,696,281,886,668** distinct positions. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-84) distinguished 5,040 logged sample returns from 1,232 reconstructed returns and matched all 79 published restarts. [Restart 84](../../VERIFY-187.md#coverage-and-next-job-after-restart-84) leaves continuous replay open.
 
 Before either grid reduction, [four low-bit residues](../../VERIFY-187.md#four-inspection-sums-from-133-bits) recovered all eight one-edge predictions numerically. In the stated integer model [133 bits are necessary](../../VERIFY-187.md#testing-every-distribution-of-132-bits), and [34 allocations](../../VERIFY-187.md#all-minimum-width-allocations) of that size suffice. The proposed Lean argument assumes those residues. The 12 GiB cgroup blocked `-M24576`, so fresh Lean work is **UNVERIFIED**. The [static audit](../../VERIFY-187.md#tranche-111-static-checks) covers 897 modules. Two [cached builds](../../VERIFY-187.md#tranche-111-manuscript) of the four-page [paper](paper.pdf) matched byte for byte.
+
+### Tranche 112
+
+[Probes 113 through 115](../../VERIFY-187.md#reproducing-restarts-85-through-87) closed the remaining scheduled interiors in sample 28, adding **4,717,696,281,886,938** distinct positions. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-87) matched 82 published restarts. It used the original move, copy, product and final-division logs as well as 5,208 saved sample returns. The other 1,232 sample returns were reconstructed. [Restart 87](../../VERIFY-187.md#coverage-and-next-job-after-restart-87) leaves 60 later sample interiors. Entry states were calculated and control was shared.
+
+After the visit calculation, the [first inspection test](../../VERIFY-187.md#joining-the-residue-tests-to-the-inspection-sum) would imply the other three. With both grid calculations, [pairing digits on eight progressions](../../VERIFY-187.md#a-45-bit-test-from-balanced-digits) reduces all eight predictions to a match on the low 45 bits of any one clock. A [direct count](../../VERIFY-187.md#checking-the-selected-bits) reproduced **5,725,672,701,952** selected set bits. The [remaining sum](../../VERIFY-187.md#splitting-the-last-slice) separates the higher bits from the shorter suffixes.
+
+The 12 GiB lane limit blocked `-M24576`. The [898-module audit](../../VERIFY-187.md#tranche-112-static-checks) passed static checks. The new Lean work remains **UNVERIFIED**. Two [cached builds](../../VERIFY-187.md#tranche-112-manuscript) of the four-page [paper](paper.pdf) gave identical PDFs.
 
 ## Reproduction
 
