@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 74-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 88-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -201,14 +201,14 @@ of the trial count $Q$.
 
 ## Direct bit algorithm from graph input
 
-Pages 38–48 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
+Pages 38–52 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give a written bit algorithm for the signed optimum and size histogram.
 It uses the numbered recurrence and avoids materializing the branch
 library. The [separator construction](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md)
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [74-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [88-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -253,6 +253,20 @@ reader calls $u$ its `w` field. In the paper $w$ is the junction width.
 | [Copies.pass, peak, packet_pass, network_pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCopies.lean) | Restore arc order and expand each capacity in place above an output tail of $s$ cells. With supplied unary $b=2(p+2)$ and $r$, copying $a$ arcs takes $a(1+(r+1)(2b+2)+r+1)+1$ steps. The final $b+r+2b(r+1)a+2s+3$ bits are the peak. Use the links output, then the supplied protected terminal arcs at the same multiplicity and the free bridges at unit multiplicity. The encoding agrees with the full split network. |
 | [Terminals.enumerate, search, peak](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTerminals.lean) | For $q$ terminal positions and $c$ trials, take at most $3c+q-2$ control steps and $2q+2$ bits. Given the trial reply at each leaf, the offer count and first success agree with the logical walk. Exhaustion takes exactly $3\cdot 3^q-2$ steps and returns all unary marks. |
 | [Limits.reply, advance, search](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLimits.lean) | With distinct vertices and distinct terminals drawn from them, update six unary stacks alongside enumeration. Size rejection takes no extra transitions. Only a passing leaf needs a cut reply, with the unused deletion marks as budget. Storage including the controller is at most $5k+3q+2$ bits from supplied allowances. |
+| [Allowances.pass, launch](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAllowances.lean) | From the unary guess $k$ and current vertex count $d$, test $d\le 3k+1$, restore both counts and load positions and allowances in $3k+2\min(d,3k+1)+4$ steps and $d+9k+4$ bits. |
+| [Survivors.prefix_pass, eval_prefix, cut_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSurvivors.lean) | Given a dictionary of distinct names, take its first $q$ entries as terminals. Restore the entire dictionary and the choice stack. Generate the deleted names, both terminal classes, two surviving dictionaries, counts and flags in $d(3p+4)+q+5$ steps and at most $p+6d+2q+8dp+4$ bits. |
+| [Bridges.launch_pass, network_pass, Clocks.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBridges.lean) | For $j$ names across the two terminal and surviving lists, write both protected and free stacks in $j(3p+6)+5$ steps and $p+4j(p+2)+6$ bits. Generate the source, sink and both widths from the name clock in $2p+4$ steps and $8p+17$ bits. |
+| [Port.block, whole, test](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPort.lean) | A fixed-width move can erase, transfer or duplicate a node in $2(p+2)+3$ steps. A comparison restores both registers for the same cost. A whole stack of $s$ cells costs $2s+3$ steps. |
+| [Residual.dispatch, rewind, lookup](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphResidual.lean) | Restore reached words after membership tests. The control retains a fixed set of return sites. No loop depends on an externally supplied number of arc or node records. |
+| [Residual.frontier, exactPair, first](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFrontier.lean) | Find and remove exactly the first crossing or specified arc. The unread suffix and every preceding occurrence keep their order. |
+| [Residual.extend, run_eq, run_good](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphHistory.lean) | Trace parents backwards and replay path arcs forwards. The history represents the same functional table as Flow.explore and gives the same reached list or ordered residual. |
+| [Residual.discovery, backtrack, pushPath](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAugment.lean) | Charge first-crossing scans, history writes, path reconstruction and a first-occurrence erase for every reversal. |
+| [Residual.complete, pass, halt](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCut.lean) | On $M$ unit arcs with fitting names, unary budget $r$ and node-width clock, return the exact Flow.decideCut bit and reached words in $O((r+1)(M+1)^3(p+2))$ transitions. The transition count includes cleanup of the arc and history tapes. |
+| [Residual.advance, growth, peak](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSpace.lean) | Count the active tapes, reserve for returns and unary marks. For transition bound $T$ the allowance for every prefix is $(2M+3)(p+2)+r+2T$ data cells, at most two bits each. The `Stored` model excludes finite control and Lean closure representation. |
+| [Recover.pass, search_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRecover.lean) | Given $v$ surviving names and $l$ reached nodes, return deletion and input-side bits in dictionary order. Time is $v(l+1)(3p+6)+3$ and peak storage is $p+2(vp+l(p+2)+v)+8$ bits. The dictionary and reached tape are restored. The free flags are consumed. |
+| [Reply.input_eq, cut, recover](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReply.lean) | For a terminal prefix and a complete choice stack, use the generated arc stacks and copy outputs, identify the halted bit with Limits.cut and read both columns on success. Theorems identify the interfaces between individual traces. |
+| [Client.limit, bound, schedule](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClient.lean) | Pause at admissible assignments, launch with prepared tapes and resume at the residual halt. With $L=d+(k+1)(3d+d^2)$ and $T$ the time bound on $L$ arcs at budget $k$, charge at most $3c+q-2+c(T+1)$ transitions for $c$ trials. |
+| [Client.storage, answer, split](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAnswer.lean) | For $3k+1<d$, start the schedule from the initialization output. On success use the reached tape and restored choices to recover the first ordered deletion list in two parts and the side on all survivors. Preparation, setup and recovery have separate charges. |
 
 The observer's fuel bounds evaluation of a trace. The transitions do
 not inspect this number. Query words are produced by a charged pass
@@ -266,10 +280,14 @@ disjunction, so the search receives its symmetrized table in the order
 in which `links` visits the pairs. The search depends on the adjacency
 only through that closure (`Build.search_congr`). The link writer consumes that
 table. The copy pass supplies the parallel arcs in the order expected
-by the flow search. Each admissible assignment still needs a client to
-prepare the surviving names and the other arc stacks,
-run flow and recover a cut. These costs and the rest of the planner
-remain outside the charged traces.
+by the flow search. [Pages 45–47](../../preprints/general-urm-treewidth/paper.pdf#page=45)
+give the construction. The [independent audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-residual-audit.py)
+compares the bit traces with exhaustive cuts, exact step counts and
+ordered output words. The controller takes the prepared input as one
+argument at a launch. The planner must charge the routing and preparation
+of these tapes within the loop, restore the trial budget, manage scratch,
+produce each new guess and count, and complete the recursive calls,
+grouping, slot assignment, preorder emission and cleanup.
 
 ### A checked search from records
 
@@ -489,12 +507,12 @@ $$
 The service must still implement the scheduled keyed events,
 preserve the client invariant and meet the local bounds.
 
-**Remaining formal work.** Implement the trial client and the remaining
-separator recursion, group the records, assign slots
+**Remaining formal work.** Charge preparation, routing and scratch reuse
+inside the terminal loop. Finish separator recursion, group the records, assign slots
 and write the preorder file of the numbered tree at bit cost,
 clearing the dictionary and the planner's own data. Derive the row layout and integrate classification, branch execution,
 forest tests, canonicalization, signed arithmetic, insertion and the
-physical close into the service. Generate the final reply. Relate the
+physical close into the keyed event service. Generate the final reply. Relate the
 simple-graph predicates, reconstructed tree and keyed updates to
 [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
 and the [sharper suffix bounds](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPeak.lean).

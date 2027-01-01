@@ -167,9 +167,55 @@ contains every terminal, [online counters](URMPostorderGraphLimits.lean) check
 the three size limits during the same transitions. Given unary
 allowances $k,2k,2k$, the combined storage is at most $5k+3q+2$ bits.
 A passing assignment leaves the residual budget on the deletion
-counter. The physical planner must still supply the surviving names, terminal and
-bridge arcs and clocks, compute the flow and recover the cut. It
-must finish the recursion, group the records, assign slots and write the
+counter. [Initialization](URMPostorderGraphAllowances.lean) loads the
+allowances and $3k+1$ positions, tests whether $d\le 3k+1$ and restores
+both the guess and vertex count. It uses $3k+2\min(d,3k+1)+4$ steps
+and $d+9k+4$ bits. For the terminal prefix used by the planner,
+[Survivors.prefix_pass](URMPostorderGraphSurvivors.lean) aligns the
+choices with $d$ names, restores both stacks and supplies the two
+surviving dictionaries, deleted names, terminal lists and flags in
+$d(3p+4)+q+5$ steps. [Bridges.launch_pass](URMPostorderGraphBridges.lean)
+writes the two missing arc stacks in $j(3p+6)+5$ steps for $j$ names
+across the three lists. A further $2p+4$ steps build the node and
+arc widths and the two distinguished node words from the name width.
+
+[Residual.pass](URMPostorderGraphCut.lean) runs directly on $M$
+ordered unit arcs. Scan for the first crossing, parking rejected
+words in reverse order. Rewind them above the unread suffix to remove
+just the selected occurrence. Record each discovery arc. At the sink,
+follow these arcs backwards to select the path. Replay it forwards,
+erasing the first occurrence of each arc and prepending its reverse.
+[The history invariant](URMPostorderGraphHistory.lean) proves equality
+to the functional residual table, including arc order after a reversal.
+The bound is $O((r+1)(M+1)^3(p+2))$ transitions. This analysis uses
+lists and repeated scans. The dense matrix estimate below describes
+a separate algorithm.
+
+The [reply](URMPostorderGraphReply.lean) is the success bit of
+the logical cut client. On success [Recover.pass](URMPostorderGraphRecover.lean)
+tests input and output membership in one scan of the $l$ reached
+nodes for each of $v$ survivors. The deletion and input-side columns
+cost $v(l+1)(3p+6)+3$ steps, including restoration of both word tapes.
+
+For $T$ the bound on the residual transitions, [Residual.peak](URMPostorderGraphSpace.lean)
+bounds the data by $(2M+3)(p+2)+r+2T$ cells. Each cell holds at most
+two bits. The proof charges a reserve at each return site for the saved
+tapes. A loop keeps the same site. Finite control and Lean closure representation are separate.
+
+[Client.schedule](URMPostorderGraphClient.lean) runs the residual steps
+while enumeration is paused. For $c$ trials put $L=d+(k+1)(3d+d^2)$
+and let $T_{L}$ be the residual time bound at $L$ arcs and budget $k$.
+Control, launches and residual searches together cost at most
+$3c+q-2+c(T_{L}+1)$ steps. [Client.split](URMPostorderGraphAnswer.lean)
+starts the nonleaf case from the initialization output and restores
+all positions on exhaustion. For the first success the initially
+deleted names followed by the extra deletions give exactly the list
+returned by the logical search. The side agrees on every survivor.
+
+Each launch takes its prepared tapes as input. The planner still needs
+a joint charge for preparation, routing and cleanup between trials.
+It must produce new guesses and counts, finish the recursion, group
+the records, assign slots and write the
 preorder file of the numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
 into the reverse script and the unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
 start there.

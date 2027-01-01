@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [74-module check](urm-bit-pass-check.sh) starts with
+The separate [88-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -808,8 +808,30 @@ marks after exactly $3^q$ trials. The [online size tests](URMPostorderGraphLimit
 maintain unused and excess marks for each choice during the same
 transitions. Assume both lists have no repetitions and all terminals
 belong to the vertex list. Only trials within all three limits need
-an external cut reply. The combined bound is $5k+3q+2$ bits given unary
+a cut reply. The combined bound is $5k+3q+2$ bits given unary
 allowances.
+
+For a terminal prefix the [survivor pass](URMPostorderGraphSurvivors.lean)
+turns the dictionary and assigns each name one of four roles. It
+restores the dictionary and the choices. The [bridge passes](URMPostorderGraphBridges.lean)
+supply both missing arc stacks, the clock widths and the source and sink.
+The [residual search](URMPostorderGraphCut.lean) takes the first
+crossing and records one parent arc per discovery. Reading this stack
+backwards and reversing the selected path in forward order gives the
+same ordered residual as the functional table. The [cut reply](URMPostorderGraphReply.lean)
+agrees with the guarded client on this input. On success the
+[recovery pass](URMPostorderGraphRecover.lean) reads the reached words
+and free flags, restores both word tapes and supplies the deletion and
+side columns. The [storage proof](URMPostorderGraphSpace.lean) bounds
+the data at each step including the reserve for saved tapes.
+[Initialization](URMPostorderGraphAllowances.lean) restores the guess
+and vertex count while loading the positions and allowances. The
+[controller](URMPostorderGraphClient.lean) pauses at admissible trials.
+It launches with prepared tapes and uses the actual residual halt.
+The [first successful answer](URMPostorderGraphAnswer.lean) combines
+the initial deletions with the recovered columns. The [independent
+audit](urm-residual-audit.py) compares minimum cuts, returned bits and
+step counts on directed multigraphs. [The separator report](SEPARATORS.md) gives the costs.
 
 The [serial pass](URMPostorderGraphSerial.lean) turns the preorder
 file of the numbered tree into the reverse script. A leaf costs four steps,
@@ -820,12 +842,11 @@ clear the reader, turn the reverse script and build both clocks from
 the unary slot count and script alone. [Clocks.produce](URMPostorderGraphClocks.lean)
 charges the serial pass at $3N+s+2C+2b+X+30$ bits with no planner step.
 
-[Pages 41–50](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+[Pages 41–52](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
 give the bounds. The [machine theorem](URMPostorderGraphRun.lean)
 still needs a physical planner from the symmetrized table to the
-preorder file of the numbered tree, including preparation
-of the surviving names, clocks and other arc stacks, residual flow,
-cut recovery and the rest of the separator search,
+preorder file of the numbered tree, including each new guess and vertex
+count, preparation and scratch reuse across trials, separator recursion,
 grouping, slot assignment and the dictionary cleanup, and an event
 service. The [edge alternatives](URMPostorderTrialBranches.lean)
 preserve skip and select order given the finished branch results.

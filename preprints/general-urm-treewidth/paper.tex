@@ -30,7 +30,7 @@ uses separators to obtain width at most $4(t+1)$ and streams the
 numbered recurrence. Lean verifies the construction of a numbered
 plan from packet bits and its evaluation for parameterized row rules.
 The checked passes include incident-name extraction, an adjacency
-query, clock generation and a table switch. The full time and space
+query, residual search, cut recovery and a table switch. The full time and space
 theorem remains conditional.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
@@ -3090,9 +3090,155 @@ equal the lengths tested by \texttt{TerminalSearch.trial}, even when
 the vertices occur in a different order. A nonempty excess stack
 gives immediate rejection. Otherwise the unused deletion marks give
 the residual cut budget. \texttt{Limits.search} proves the same
-schedule with these tests in at most $5k+3q+2$ bits. The external
-reply now concerns only the cut at a passing leaf. Preparing the
-induced graph and computing this reply are still separate costs.
+schedule with these tests in at most $5k+3q+2$ bits.
+
+For the recursive call, start with the guess $k$ and the current
+vertex count $d$ in unary. Spend each guess mark in two steps to
+write two position marks and the three allowances, then write the
+extra position and restore the guess, adding one position per mark.
+Match the $3k+1$ positions against the vertices in pairs, parking
+one mark per pair. The leaf test is whether the vertex marks run
+out first or simultaneously. Restore both counts. By
+\texttt{Allowances.pass} this takes
+\[
+ 3k+2\min(d,3k+1)+4\quad\text{steps with peak}\quad d+9k+4\quad\text{bits}.
+\]
+In the nonleaf case relabel the four output stacks to start
+enumeration at $q=3k+1$.
+
+\paragraph{From a passing assignment to the split network.}
+\label{sec:survivors}
+The separator call takes its $q$ terminals from the front of the
+current dictionary of $d$ distinct names. This order matters here.
+Turn the choice stack, debiting the unary name count once per choice.
+Return the choices, writing a two-bit role for each name. Use the
+remaining marks to pad the roles with $d-q$ free positions. The last
+role is now on top. Turn the dictionary cell by cell. The high bit
+of the last name is on top, aligned with that role. Under the name
+clock, push each name back to its original tape and in parallel to
+the appropriate output tapes.
+
+The outputs include the initially deleted names, the two terminal
+lists, two copies of the surviving dictionary and both terminal and
+free flags in survivor order. Counts and flags still distinguish
+positions at $p=0$. The pass restores the choices and original
+dictionary in
+\[
+ d(3p+4)+q+5 \quad\text{steps with at most}\quad
+ p+6d+2q+8dp+4 \quad\text{bits}.
+\]
+In particular, \texttt{Survivors.prefix\_pass} supplies the two
+equal dictionaries used in the link construction. The same proof
+would not justify taking an arbitrary subset in a different order.
+
+Write the source arcs from the first terminal list, then the sink
+arcs from the second. Finally write one bridge per surviving name.
+A flag routes each bridge to the protected or the free stack. Turn
+each name onto two tapes, writing zeros on the unnamed endpoint
+when necessary. Write the second endpoint before the first, each
+with its two tags last. The preceding block then lies below the new
+one. With $j$ names across the three lists, the three passes together
+take $j(3p+6)+5$ steps including both switches. Their peak is
+$p+4j(p+2)+6$ bits. The resulting stacks have precisely the order
+required by the copy passes. Starting with the unary name width, a
+separate pass builds the node and arc clocks and the source and sink
+words in $2p+4$ steps and $8p+17$ bits, restoring the name clock.
+
+\paragraph{Residual search on the arc tape.}
+\label{sec:residual}
+For $m'$ unit arcs let $B=2(p+2)+3$. A transfer of a node or a
+comparison of two node registers costs $B$ steps. Turn a node under
+its unary clock and read the temporary stack back, erasing the word
+or sending it to one or two stacks. A comparison reads both registers
+to their ends, retains one equality bit and restores both words.
+Comparisons and whole-tape moves leave the clock unchanged.
+
+Scan for the first arc whose tail is reached and whose head is
+fresh. Test both endpoints by scanning and restoring the reached
+words. Park the rejected words in reverse word order. Turning them
+back onto the unread suffix removes exactly the selected occurrence.
+The same scan, with two equality tests, removes the first occurrence
+of a specified arc during augmentation. Neither operation reorders
+the other occurrences.
+
+Record each discovery arc on a history stack. If the sink is found,
+start there and read the history backwards. Keep an arc precisely
+when its head is the current target, replacing the target by its tail.
+The kept arcs then come off a second stack in forward path order.
+To see why this recovers the exact residual, let $T_H(x)$ be the
+result of replaying the path for $x$ in history $H$ on the original
+arc list. On discovering $e=(u,v)$ the only changed entry is
+\[
+ T_{e::H}(v)=(v,u)::\operatorname{erase}(T_H(u),e).
+\]
+This is the update of the list search, including the position of a
+reversed occurrence. Thus the next search sees the same ordered
+input. A failed frontier search returns the same reached list.
+At budget zero the machine still tests for a path.
+
+In units of $B$, set $a=m'(12(m'+1)+13)+10$. At most $m'+1$
+scans each cost at most $a$, since at most $m'+1$ nodes are reached.
+Backtracking takes at most $9m'+1$. Replaying at most $m'$ path
+arcs takes at most $m'(22m'+11)+1$, even allowing the list to grow
+by one per reversal in this estimate. The successful augmentation
+restores its original length. Including copies, exits and erasures,
+\texttt{Residual.pass} gives the transition bound
+\[
+ T(p,m',r)=(r+1)B\bigl((m'+1)a+m'(22m'+11)+20m'+40\bigr).
+\]
+To include tapes saved during a call, assign each return site a
+reserve. For every possible tuple of returned words the next state
+must fit the reserve plus their lengths. Count a tape cell or a
+unary mark as one unit. The initial data occupy
+$D=(2m'+3)(p+2)+r$ units, including the two keys and the clock.
+A bit transfer can duplicate a cell and advance the clock.
+A control switch redistributes the existing allowance.
+By induction along any prefix, \texttt{Residual.peak} gives at most
+$D+2T(p,m',r)$ units, each covered by two bits, in the
+\texttt{Stored} reserve model. The bound excludes the representation
+of Lean closures and the compilation of return sites into finite
+control. A successful return drops unused budget marks from this
+accounting. Physically clearing or restoring them is a separate cost.
+
+\paragraph{Recovering the deletion and side.}
+\label{sec:recovery}
+For each of $v$ surviving names, scan all $l$ reached words. A tag
+enables the input or output comparison, or neither. Report deletion
+exactly for a free name with reached input and unreached output.
+The second bit records input membership even for deleted names.
+The scan restores both tapes and returns both columns in dictionary
+order. The time and peak are
+\[
+ v(l+1)(3p+6)+3,\qquad p+2(vp+l(p+2)+v)+8.
+\]
+The free flags delimit names even at width zero.
+
+\paragraph{Returning to terminal enumeration.}
+\label{sec:cutclient}
+At an admissible assignment pause the controller and supply the
+prepared network, keys, clock and unary residual budget. Resume
+enumeration only at the halt of the residual machine. On success
+retain the reached tape with the assignment. On failure the tape
+is empty. Put $L=d+(k+1)(3d+d^2)$. Every trial uses at most $L$
+unit arcs, since each terminal list fits inside the survivors.
+For $c$ trials, including those rejected on size, the combined
+control and residual trace has length at most
+\[
+  3c+q-2+c\bigl(T(p,L,k)+1\bigr).
+\]
+The extra step per admissible trial launches the search. Its return
+uses the original leaf transition. The proof of \texttt{Client.split}
+starts this trace from the setup output. For the first success, read
+the recovery columns against the surviving dictionary. Placing the
+initially deleted names before the extra deletions gives the exact
+ordered list returned by the logical search. The side column agrees
+on every surviving name. Exhaustion restores the initial positions.
+
+The bound charges each residual transition. Setup and the final
+recovery scan have their own bounds above. The launch takes the
+output of preparation as an input. Combining the preparation traces,
+routing the saved tapes, restoring the budget and releasing scratch
+in one charged machine remain open.
 
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
@@ -3412,9 +3558,8 @@ and two bits per remaining script symbol including the current
 command. The local theorem \texttt{Close.transfer} combines these
 bounds independently of the row values.
 
-The open bit costs include preparing the surviving vertices and
-terminal arcs for each assignment, supplying the clocks, running
-flow and recovering a cut, the remaining separator recursion,
+The open bit costs include generating each new guess and vertex count,
+charging preparation and scratch reuse across trials, completing separator recursion,
 grouping, slot assignment and preorder emission, deriving row layouts, branch generation,
 forest and canonical tests, arithmetic, insertion and the reply. The local
 handoff still needs integration with the event service. Identifying

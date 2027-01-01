@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 132-page PDF gives the terminal comparison on pages 14–17,
+The 134-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–50](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–52](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -77,8 +77,19 @@ uses at most $3c+q-2$ transitions and $2q+2$ bits for $c$ trials
 on $q$ terminal positions. The [size tests](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLimits.lean)
 run alongside it in a combined $5k+3q+2$ bits with supplied unary
 allowances. Only assignments within the three limits require a cut
-reply. Preparing the induced graph, generating the other arcs and
-computing the cut still need bit bounds.
+reply. For a terminal prefix, [pages 45–47](paper.pdf#page=45)
+describe the [survivor pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSurvivors.lean),
+the [terminal and free arcs](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBridges.lean)
+and the [residual search](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCut.lean).
+First-occurrence deletion and forward replay of the discovery path
+preserve the exact order of the list solver. The [reply theorem](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReply.lean)
+identifies the halted success bit. [Recovery](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRecover.lean)
+returns both deletion and side bits in survivor order. The [storage bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSpace.lean)
+accounts for saved tapes through a reserve at each return site. It excludes Lean closure representation. The [nonleaf call](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAnswer.lean)
+uses the unary guess and vertex count to start enumeration and resumes
+at the end of each residual trace. Its first success gives the ordered
+deletion list and side. The caller must still charge the preparation
+of each launch inside the loop, including budget restoration and scratch reuse.
 
 The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
 turns a preorder file of the numbered tree into the reverse script
@@ -108,7 +119,9 @@ from the replayed instructions. For the first three incident names
 it checks every bit of the tagged link stack and the exact step count.
 The switch tests use synthetic tables. A [second audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-group-audit.py)
 uses the Lean shapes in Python signed tables and compares the resulting
-histograms with direct enumeration.
+histograms with direct enumeration. A [cut audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-residual-audit.py)
+enumerates every source side on small directed multigraphs and checks
+the step count and returned words against a separate execution model.
 
 ## Rebuild
 
