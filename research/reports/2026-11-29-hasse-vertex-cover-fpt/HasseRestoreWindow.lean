@@ -49,7 +49,13 @@ private theorem restore_step (s : Store Bus) (W i : ℕ) (hi : i < W) :
   congr 1
   unfold returning
   funext x
-  chain_at x [lag .qw, lag .t1, lag .pw] <;> rfl
+  by_cases hq : x = lag .qw
+  · subst x; rfl
+  by_cases ht : x = lag .t1
+  · subst x; rfl
+  by_cases hp : x = lag .pw
+  · subst x; rfl
+  simp only [Function.update_of_ne hq, Function.update_of_ne ht, Function.update_of_ne hp]
 
 def restoreBoundary (n : ℕ) := recordBoundary n + Reader.pairWidth 0 n + 1
 
