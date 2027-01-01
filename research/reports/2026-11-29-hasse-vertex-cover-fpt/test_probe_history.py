@@ -5,7 +5,7 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import check_probe_history as history
 
@@ -60,6 +60,41 @@ class HistoryTests(TestCase):
         self.assertEqual(sum(map(len, replies.values())), 49*32+end*56)
         with self.assertRaises(AssertionError):
             history.samples(end, set())
+
+    @staticmethod
+    def log_bytes(replies, probes):
+        rows = []
+        for p in probes:
+            for j, (a, b, phase, fields) in enumerate(replies[p]):
+                tag = p if p % 4 else p//4
+                rows.append(history.record((tag, j, a, b), (b-a, phase, 793, *fields)))
+        return ("\n".join(rows)+"\n").encode("ascii")
+
+    def test_logged_initial(self):
+        replies = history.samples(3, history.published())
+        chunks = [Mock(read_bytes=Mock(return_value=self.log_bytes(replies, group)))
+                  for group in (range(0, 40, 4), range(40, 196, 4))]
+        entries = history.logged_samples(replies, chunks, initial=True)
+        self.assertEqual(list(entries), list(range(0, 196, 4)))
+        for logs in (chunks[:1], chunks[1:], chunks[::-1], chunks*2):
+            with self.assertRaises(AssertionError):
+                history.logged_samples(replies, logs, initial=True)
+
+    def test_logged_subset(self):
+        replies = history.samples(6, history.published())
+        raw = self.log_bytes(replies, [1, 5, 7])
+        path = Mock()
+        path.read_bytes.return_value = raw
+        entries = history.logged_samples(replies, [path])
+        self.assertEqual(list(entries), [1, 5, 7])
+        self.assertEqual(list(entries[7][-1][-1]), list(replies[7][-1][-1]))
+        for bad in (raw[:-1], raw+b"\n", raw.replace(b"Division ", b"Division  ", 1),
+                    raw.replace(b" 793 ", b" 793 0 ", 1), raw.replace(b" 793 ", b" 794 ", 1),
+                    raw[:-1]+b"0\n", self.log_bytes(replies, [1, 5]),
+                    self.log_bytes(replies, [5, 1, 7]), self.log_bytes(replies, [1, 1, 7])):
+            path.read_bytes.return_value = bad
+            with self.assertRaises((AssertionError, ValueError)):
+                history.logged_samples(replies, [path])
 
     def test_named_receipts(self):
         text = history.VERIFY.read_text()

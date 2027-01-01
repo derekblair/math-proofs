@@ -1,4 +1,4 @@
-"""Check a published probe-only restart backwards, without any native logs.
+"""Check a published probe-only restart backwards, optionally using saved logs.
 
 Reconstruct the return fields by integer arithmetic. Test the digests in
 VERIFY-187.md before using them in a grouped caller run. Put the retired
@@ -9,6 +9,8 @@ point move. Restart 78 has separate stops before and after the first
 point copy. All later combined receipts include that copy. Separate
 product receipts include the named multiplication probes. After
 restart 81 both product scans are part of every combined stop.
+With --initial or --native, check the supplied bytes against the
+digest-matched predictions and use those returns in the grouped run.
 This accounts for historical observations only. It neither
 issues native work nor writes replacement logs.
 """
@@ -22,7 +24,7 @@ import check_product_probe as product
 from check_div_gaps import record
 from check_final_order import ENTRY, FINAL, clipped
 from check_final_probes import PARTS, probe
-from check_live_dispatch import replay
+from check_live_dispatch import native_rows, replay
 from check_paired_index import paired_index
 from check_point_copy import completed_copy, receipts as copy_receipts
 from check_probe_lean import predictions, sample_clocks
@@ -146,6 +148,28 @@ def samples(end, hashes, native=None):
     return replies
 
 
+def logged_samples(replies, paths, *, initial=False):
+    """Require complete probes and the last requested return, allowing archival gaps."""
+    raw = bytearray()
+    for path in paths:
+        part = path.read_bytes()
+        assert part.endswith(b"\n"), path
+        raw.extend(part)
+    logged = native_rows(raw.decode("ascii").splitlines(), initial=initial)
+    if initial:
+        assert list(logged) == list(range(0, 196, 4))
+    else:
+        assert next(reversed(logged)) == max(p for p in replies if p % 4)
+    expected = bytearray()
+    for p in logged:
+        assert p in replies, p
+        for j, (a, b, phase, fields) in enumerate(replies[p]):
+            key = p//4 if initial else p, j, a, b
+            expected.extend((record(key, (b-a, phase, 793, *fields))+"\n").encode("ascii"))
+    assert raw == expected, "saved sample bytes differ from published predictions"
+    return logged
+
+
 def final_interiors(hashes):
     """Recover rewind words from factorial digits, including each short suffix."""
     for group in ((0, 1), (2,), (3,)):
@@ -234,7 +258,7 @@ def reverse(rows, limits, end, replies, final, *, tables=None, point=0, post_cop
                             (72986, 30753464510429494, ORDER[1])))
 
 
-def check(path, end, *, combined=False):
+def check(path, end, *, combined=False, initial=None, later=None):
     if not __debug__:
         raise RuntimeError("enable assertions")
     assert end in BASES
@@ -245,6 +269,15 @@ def check(path, end, *, combined=False):
     final = list(final_interiors(hashes))
     print("Digest-matched predictions for", sum(map(len, replies.values())), "sample slices and",
           len(final)*PARTS, "final slices.", flush=True)
+    if initial or later:
+        logged = logged_samples(replies, initial, initial=True) if initial else {}
+        if later:
+            logged.update(logged_samples(replies, later))
+        missing = sorted(replies.keys() - logged.keys())
+        print("Using", sum(map(len, logged.values())), "logged sample returns and",
+              sum(len(replies[p]) for p in missing), "reconstructed returns for probes", *missing,
+              flush=True)
+        replies.update(logged)
     move = completed_move() if combined else None
     point = 0
     if combined:
@@ -286,7 +319,10 @@ if __name__ == "__main__":
     parser.add_argument("--checkpoint", type=int, choices=sorted(BASES), required=True)
     parser.add_argument("--combined", action="store_true",
                         help="also check zero words, move, copy and published product probes")
+    parser.add_argument("--initial", type=Path, nargs="+", help="logs for all 49 initial probes")
+    parser.add_argument("--native", type=Path, nargs="+",
+                        help="ordered later logs including the last probe of this checkpoint")
     args = parser.parse_args()
     if args.combined and args.checkpoint < FIRST_COMBINED:
         parser.error("--combined requires a checkpoint of at least 66")
-    check(args.stream, args.checkpoint, combined=args.combined)
+    check(args.stream, args.checkpoint, combined=args.combined, initial=args.initial, later=args.native)
