@@ -26,8 +26,7 @@ theorem get (f : ℕ → ℕ × ℕ) (hi : i < m) : cell (collect f m).1 i = (f 
     rw [collect]
     by_cases h : i < m
     · have hu : i < (collect f m).1.size := by rwa [size]
-      simpa only [cell,Array.getElem?_eq_getElem hu,Array.getElem?_push,
-        ite_eq_left hu,Option.getD_some] using ih h
+      simpa only [cell,Array.getElem?_push_lt hu] using ih h
     · have e : i = m := by omega
       subst i
       simp [cell,Array.getElem?_push,size]
