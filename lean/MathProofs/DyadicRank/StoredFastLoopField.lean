@@ -47,7 +47,7 @@ theorem initial (a : ℕ) : Holds (identity a) (1 : Matrix (Fin a) (Fin a) (ZMod
     ← Fin.ext_iff]
   split <;> simp [ZMod.val_one'' hq.out.ne_one]
 
-theorem next {m v : Array ℕ} {P : Matrix (Fin a) (Fin a) (ZMod q)}
+theorem advance {m v : Array ℕ} {P : Matrix (Fin a) (Fin a) (ZMod q)}
     {w : Fin a → ZMod q} (hm : Holds m P) (hv : ∀ x : Fin a, cell v x.val = (w x).val)
     (i : Fin a) (hi : w i ≠ 0) :
     Holds (update q a m v i.val) (StoredPivot.update P w (fun k => P i k / w i)) := by
