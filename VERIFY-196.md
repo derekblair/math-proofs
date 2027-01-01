@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [29 new modules](#tranche-102) add 491 declarations and 321 theorems. Small-bag reconstruction and exact guide search now return witnesses. The [checks](#tranche-102-checks) cover 9,050 axiom reports, 71 Python replays and the 236-page paper. The unrestricted sharper bound remains open.
+**Tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [18 new modules](#tranche-103) add 361 declarations including 241 theorems. The partition counter and rank reader now give the selected directory on a guide. The [checks](#tranche-103-checks) cover 9,223 axiom reports, 75 Python replays and the 244-page paper. Full guide composition is a written argument. The unrestricted sharper bound remains open.
+
+**Historical checkpoint, tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [29 new modules](#tranche-102) add 491 declarations and 321 theorems. Small-bag reconstruction and exact guide search now return witnesses. The [checks](#tranche-102-checks) cover 9,050 axiom reports, 71 Python replays and the 236-page paper. The unrestricted sharper bound remains open.
 
 **Historical checkpoint, tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [checks](#tranche-101-checks) cover twenty modules adding 330 declarations and 197 theorems. [Leaf witnesses, fixed guide forks and a directional scan](#tranche-101) are now executable. General guide operations, fast weighted counts and full time bounds remain unfinished. The unrestricted sharper simultaneous bound remains open.
 
@@ -5857,3 +5859,139 @@ All 63 earlier Python regressions and [eight new replays](research/reports/2026-
 | `checkpoint/ReplayLibrary.lean` | `5cc53d9b282b719f927945ec815fccd3b3e8502ef69a744d3e07f81227b0a28f` |
 | `paper.tex` | `0497f07d8262b3d503fcd49c23f5f08b3f1c70bf5c7062c54b86ae1477f4c689` |
 | `paper.pdf` | `9468be5cb5b73650be39296f7ea41e1d8335da000c8f4b454621661355897cd8` |
+
+## Tranche 103
+
+**PARTIAL.** The [counter](lean/MathProofs/HasseJump/BagSelectIndex.lean) handles triples consisting of a selected separator and two ordered, distinct full components on an induced set, subject to arbitrary decisions on the two enlarged sides. It needs a linked guide covering the symmetric graph and all names, and pairwise disjoint blocks. Agreement on the common names of the bags identifies the two restrictions of a global assignment. The weights sum over assignments, independently of how many closed subsets certify each connectivity record. Small cuts get one pass. Each larger cut is counted in the pass for its unique qualifying block.
+
+**Ranks and work.** The [reader](lean/MathProofs/HasseJump/BagSelectUnrank.lean) uses increasing name order with the left bit first. The rank interval has length at most $4^{|U|}$, and an invalid rank fails immediately after the size query. [Unranking and projecting](lean/MathProofs/HasseJump/BagSelectIndexed.lean) recovers the same directory as the earlier screen, hence both optima on successful guide search. [The storage bound](lean/MathProofs/HasseJump/BagSelectCapacity.lean) counts possible rows using two partitions. [The charge](lean/MathProofs/HasseJump/BagSelectWork.lean) counts each local cube and both input products before filtering, including unsuccessful passes and every query used to read a rank. This leaves the cost of building keys, grouping equal rows, scanning and arithmetic outside the Lean bound.
+
+**Composition.** [Complementation](lean/MathProofs/HasseJump/BagProfileDual.lean) turns the sum test at one constant mask into a comparison against the capacities left by the first word. Lean proves that shortening preserves the complementary row set and that the joined bags can be read back. For [whole guides](preprints/hasse-jump-treewidth/paper.pdf#page=234), a written proof and a finite implementation synchronize both child profiles while producing a third. On a supplied guide the algorithm decides the width budget and reconstructs a solution without a whole-graph fallback. The [conditional corollary](preprints/hasse-jump-treewidth/paper.pdf#page=237) allows large intersections when they are cliques in the improved graph at the optimum. It obtains both optima without a supplied guide by splitting the improved graphs into clique-separator pieces.
+
+**Remaining work.** Formalize synchronization over arbitrary input and output trees, including hidden branches, terminal alignment, extraction and the bounds on first derivations. Connect the table charges to the cost of actual operations and the full algorithms on the machine. The original arrow formulation, the new conditional time analyses in Lean and the unrestricted sharper simultaneous bound remain open. A recovered guide can have large leaves, so the rank bound in terms of its largest bag alone does not give the unrestricted result. See the [proof map](lean/docs/hasse-jump.md#tranche-103).
+
+### Tranche 103 checks
+
+**Start and scope.** The reused nibbles worktree was clean after fetching at `644901b348a036ad7107d8173f6cb0971cc7b26b`, matching draft [PR #196](https://github.com/derekblair/math-proofs/pull/196) and `origin/research/hasse-jump-treewidth`. All three CI builds were queued at the start. This record covers local verification. The 20 changed Lean sources match `bb83dfb322b5`.
+
+**Build.** The earlier verifier matched 1,353 unchanged source and object records and the four retained guide records. The plan reused those 1,357 objects. Lean 4.35.0 freshly compiled 98 dependencies, 18 new modules, the umbrella and the full audit in private tmpfs, using `-M24576 -j1` and warnings as errors. All 118 source and object digest pairs matched. The checked sources contain no `sorry`, `admit`, `native_decide` or `sorryAx`.
+
+The lane ran one compiler at a time, with a lock and two prelaunch checks of available memory and active Lean processes. Other host jobs could start between checks. The 12 GiB cgroup recorded a peak of 9,665,966,080 bytes through replay and 12,313 high events at its 9 GiB soft limit. Its maximum, out-of-memory and kill counters stayed at zero.
+
+Seventeen earlier draft checks failed. Repairs included explicit cases for edge coverage, separating Boolean from propositional tests, qualifying stored table types and giving the classical instance in the proof of the count bound. Two attempts to elaborate the directory integration proof were interrupted locally after excessive expansion. The final proof uses `Option.map_congr` and separates the cases of the result. It compiled in 4.64 seconds.
+
+| Source | Record stem | Peak RSS (KiB) | Declarations | Theorems |
+|---|---|---:|---:|---:|
+| [BagSelectMass.lean](lean/MathProofs/HasseJump/BagSelectMass.lean) | `SelectMass1` | 1,722,300 | 10 | 6 |
+| [BagSelectColour.lean](lean/MathProofs/HasseJump/BagSelectColour.lean) | `SelectColour1` | 3,312,776 | 9 | 6 |
+| [BagSelectCube.lean](lean/MathProofs/HasseJump/BagSelectCube.lean) | `SelectCube2` | 3,316,908 | 17 | 13 |
+| [BagSelectUnrank.lean](lean/MathProofs/HasseJump/BagSelectUnrank.lean) | `SelectUnrank2` | 3,323,164 | 39 | 24 |
+| [BagSelectTrace.lean](lean/MathProofs/HasseJump/BagSelectTrace.lean) | `SelectTrace2` | 3,328,900 | 32 | 22 |
+| [BagSelectTally.lean](lean/MathProofs/HasseJump/BagSelectTally.lean) | `SelectTally1` | 3,318,356 | 22 | 18 |
+| [BagSelectRules.lean](lean/MathProofs/HasseJump/BagSelectRules.lean) | `SelectRules1` | 3,330,864 | 21 | 17 |
+| [BagSelectTraceBound.lean](lean/MathProofs/HasseJump/BagSelectTraceBound.lean) | `SelectTraceBound2` | 3,330,376 | 32 | 23 |
+| [BagSelectState.lean](lean/MathProofs/HasseJump/BagSelectState.lean) | `SelectState3` | 3,326,536 | 47 | 21 |
+| [BagProfileDual.lean](lean/MathProofs/HasseJump/BagProfileDual.lean) | `ProfileDual2` | 3,314,980 | 11 | 10 |
+| [BagSelectProduct.lean](lean/MathProofs/HasseJump/BagSelectProduct.lean) | `SelectProduct3` | 3,315,512 | 10 | 7 |
+| [BagSelectSweep.lean](lean/MathProofs/HasseJump/BagSelectSweep.lean) | `SelectSweep4` | 3,318,236 | 31 | 20 |
+| [BagSelectPass.lean](lean/MathProofs/HasseJump/BagSelectPass.lean) | `SelectPass2` | 3,312,348 | 14 | 10 |
+| [BagSelectSupport.lean](lean/MathProofs/HasseJump/BagSelectSupport.lean) | `SelectSupport2` | 3,305,792 | 6 | 5 |
+| [BagSelectIndex.lean](lean/MathProofs/HasseJump/BagSelectIndex.lean) | `SelectIndex2` | 3,308,660 | 8 | 7 |
+| [BagSelectCapacity.lean](lean/MathProofs/HasseJump/BagSelectCapacity.lean) | `SelectCapacity2` | 3,324,364 | 17 | 11 |
+| [BagSelectWork.lean](lean/MathProofs/HasseJump/BagSelectWork.lean) | `SelectWork2` | 3,313,512 | 31 | 19 |
+| [BagSelectIndexed.lean](lean/MathProofs/HasseJump/BagSelectIndexed.lean) | `SelectIndexed3` | 3,313,688 | 4 | 2 |
+| [HasseJump.lean](lean/MathProofs/HasseJump.lean) | `umbrella1` | 3,552,460 | 0 | 0 |
+| [HasseJumpAudit.lean](lean/HasseJumpAudit.lean) | `audit1` | 4,159,696 | — | — |
+
+**Axioms and executions.** The focused audit matched all 173 new paired name and axiom requests. The [full audit](lean/HasseJumpAudit.lean) ended with `modules=1413 declarations=30935 theorems=21676 axioms=#[propext, Classical.choice, Quot.sound]`. All 9,223 axiom reports matched in order and used only subsets of `propext`, `Classical.choice` and `Quot.sound`. The new modules contributed 361 declarations including 241 theorems. The audit has 8,203 name checks, 431 examples, 145 IO evaluations and one environment sweep. The two new executions tested both ranks of an empty separator, projection, incompatible decisions, invalid input, query lengths, contacts in different children, a charged name and a positive bit outside the induced set.
+
+**Kernel replay.** The retained driver imported the external base of 815,823 constants at trust 1,025. The driver warned about a deprecated Mathlib import and an unused variable. The plan included the companion and all three audit roots. All 3,509 project imports read from local sources preceded their importers. The final line was `summary ok modules=1475 constants=32813 theorems=23132 eligible=32585 replayed=32436 repeated=149 excluded=228 axioms=0`. The new modules contributed 356 replayed entries, 0 matching repeats and 5 unsafe or partial exclusions. Peak RSS was 7,437,664 KiB. The external base was imported without replay from an empty environment.
+
+**Static and finite checks.** The [preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) and [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) passed against companion #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. They found 1,475 distinct sources, 43 matching shared sources, balanced delimiters, no import cycles and no forbidden markers. The preflight prints a static status and a historical failed-snapshot count.
+
+All 71 earlier Python regressions and [four new replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-103-replays) passed with assertions enabled. The counter agreed on 4,603 conditioned counts and all 582 ranks. The profile algorithm matched elimination on 4,830 trials and checked 3,145 trees. A separate direct leaf comparison agreed on 19,248 classes of outgoing targets on a five-name fork. Multiplicities represented 3,585,602,816 combinations of graphs, capacities and targets. The mixed-intersection test checked 6,505 guesses through five names, 104,332 pieces and a nine-name example with two newly forced large intersections.
+
+**Paper.** Two cached Tectonic builds of the same source gave byte-identical [244-page PDFs](preprints/hasse-jump-treewidth/paper.pdf), TeX logs, extracted text and font reports. All 25 fonts are embedded. Four lack Unicode maps. The diagnostic scan matched only the `infwarerr` package banner.
+
+**Checkpoints.** These implementation and documentation commits reached both `research/hasse-jump-treewidth` and `lane/math-formalize103-196`. The PR remains a draft.
+
+| Commit | Change |
+|---|---|
+| `beca1c3ef0` | Characterize ordered full sides by edge closure, contact and uncut colours (Lean pending) |
+| `95510662d1` | Count compatible assignments by stored products and trace closed sets through a join, add prefix unranking (Lean pending) |
+| `ba0d812e31` | Synchronize input profiles at arbitrary binary guide bags and check the realized trees |
+| `7ed56cc9f9` | Accumulate two counters, contact and both partitions while enforcing decision bits (Lean pending) |
+| `c74c0db873` | Sweep linked guides with bounded trace alphabets and identify every conditioned root count (Lean pending) |
+| `6a71300896` | Bound stored keys, charge all adaptive products and use the ranked directory for both optima (Lean pending) |
+| `9520808fe5` | Audit the partition reader and replay improved clique pieces at every guess |
+| `d4db274217` | Prove guide composition by synchronizing child profiles and give a mixed adhesion criterion |
+| `3c482f329f` | Repair trace and rank proofs and add the complementary target criterion for path blocks |
+| `f9ad59545e` | Prove the sweep and root test, disambiguate stored table types and map the new proofs |
+| `bb83dfb322` | Prove table and visit bounds and connect ranked directories to both optima on guide success |
+| `b34193f833` | Compare every proposed outgoing target on a five-name fork and link unrestricted counts to the rank reader |
+| `3394bf2bae` | Publish the 244-page paper and distinguish formal rank access from written profile composition |
+
+**Local evidence.** Records are in `/home/derekblair/projects/math/math-formalize103-196.IHO45hEz` on nibbles. Each build stem names the command and status (`.run`), resources (`.time`), diagnostics (`.log`) and source and object digests (`.sha256`). The plan records the temporary paths used during replay. The tracked source and PDF are in `preprints/hasse-jump-treewidth/`.
+
+| File | SHA-256 |
+|---|---|
+| `one.sh` | `d041d12ea2962603b940f48acf1a99a25389cb2e97ae9ea3d5801797a3ed6e02` |
+| `init.sh` | `87ea56108bc421397f3705ad60d2b0ad597d0c548b93825dca714e6708efa724` |
+| `check-new` | `19d94f5fd96b02bc7fd85845161393b09c9c44bd90c34e1d9543388cfaa838ac` |
+| `verify-new` | `3aa370f32fb9c15a74055dcbab9915c8cb6945e84fd7cf7b070b0b27ef8df75c` |
+| `next` | `639038c34b27331572d8481fc4366f417a0e07ba08aba1b9643dd770920cbcd0` |
+| `run-complete` | `544c20fecaa46dfe2dc543f09e0521d7f8c448d683aa441756d2db9a2f6c6892` |
+| `finish` | `65d167ce799cb2c0103f46e2d82a8e7483c3ea960a7122e4f75e0b1dd81c5a79` |
+| `modules` | `d91a6e76c794b724850cf601e87924bf19e13978c601bb0eb4353aaf57ec118f` |
+| `deps` | `a2b098a5e3995f392730f8e77a1426bb42413bfaf5ab54ca5ea2580a684aa683` |
+| `prior.log` | `9c713db2a2d31e61b13be6eb70bdfa2b4f67481e1fc3a8701787731af6f3f087` |
+| `retained.py` | `969c1e2f9dfc2dff43ed2fc0d160cea18279819ec01b25501c94d388ac2518df` |
+| `retained.log` | `9fa90eea39555236664cc06c11199160cff98af755311590d176db45c646eb71` |
+| `dep.log` | `9dac5ae0389d929bafe28daa4ad8421954212ddd90fc409d0073a71b288beab9` |
+| `plan.py` | `0a075906f90289b88843429e943701b371dfcbcb27aa806b8ad9522a6995b78d` |
+| `plan.tsv` | `4d409f30ef416b3472fa7504d2467b50da74f67e5815dfe668542e3dbc300c1d` |
+| `ordered.log` | `d18fd6def442a7f884c86f94bc25b60df2fc18b1b58456e8abc2a0dea534957c` |
+| `checklogs.py` | `747ef5e945f4385db7060ff4c7a8113f7f6edd75b320f86e5128e228bf51d3bc` |
+| `build-table.log` | `bdb0b0a85166b0bf0133db8c393e4c3d2b3f31d04ccd94bdf67f53a5fb7b5b92` |
+| `check-source.py` | `75bce8a95fe60fe112a5007e6d9714f5a867d42a26506c27733e067cb47a6461` |
+| `source-check.log` | `7723ea61c468024f80fe929468f63123ef366ad7f40163f513884cabbc5f8819` |
+| `mkaudit.py` | `d0bce6763c747f07395ba3af0302062a8b9d980820215a58dca7c23c81d90831` |
+| `probes` | `98042ee3ebcacabf9a5972d43a6dd6ff744e245c2cd4b4ce0c885883f9c22037` |
+| `extra.lean` | `1f68a2b3181998550026bdb008ac56559c932161b0eb7a480776e92be4dd782e` |
+| `extra1.log` | `b648e61c8de84c6c81866a85b065342f8ab384556b2f4e36fe8d9762ceaf0383` |
+| `extra1.run` | `bddc0031d09609d9b3b005443a198971ab09bc4fbc986463abdc3a50e7ec5aa7` |
+| `extra1.time` | `95d47aeaff59ab77c2d861aaaca57d9733a8bd06fc20eef3aea4140eb083d6ec` |
+| `early.py` | `73dd3742a316363d5f600f357a54c9aaf05672e869475a06746d4f1edcaa3490` |
+| `early.log` | `6d17f74e29024a1eb7067f26ef3b69aa2ee8926c1f749609cabc78aa89f044dd` |
+| `audit1.run` | `0d43a17797867669ed94f40d45111645eac6bd243c5fe2b4d8adcf78377c34d9` |
+| `audit1.time` | `1a5d9ecdffbc8c1c9e783e7955e6d7439e80e95adae05aee17a532a4977b45d2` |
+| `audit1.log` | `bfb02ea950ad6a0ad1f825c0a64dc47b50c15f5bd19860b2dd6fa682a236e858` |
+| `check-axioms.py` | `ff80034f40c8e7b3d4783514b2c931ba8f7241cfa805c620a016794a77322e3a` |
+| `axioms.log` | `60aa00a51ab1afb76ca62d9e6c1b011dfa394a033409b5767a04713311ca08c8` |
+| `kernel.run` | `fbf99dc26189da5b9669222981bfebd7d665f702fd35eb77fa8368fbb309343f` |
+| `kernel.time` | `dace629aacff6c3001cc7199964911a1c30b0e3f9360c8f0d12cfbc4c23bc5bf` |
+| `kernel.log` | `d102f6d92918f8044d900140e5bf21df53f5c5a70171d4b0fc9332426fe0db7b` |
+| `kernel.out` | `01e50507e5ec87754b6a5c2d30d409b8b834ff456d2d3ee39638b0baba9f8700` |
+| `cgroup-start.log` | `fb37c3098ca45a5b196ef8a0f9eecc62d7afe4723a2fc4e6a1a5803f993fd53f` |
+| `cgroup.log` | `ad4bd27820e05c4fed20c96ee43ca00c810818a1fa5dc1acfeed13f904f27ce2` |
+| `verify-results.py` | `56490500198fe0dbc9ea896ee9915ed0f76c55f05614f7e4773d4b2ea8e0bd5c` |
+| `verified.log` | `9d1ee064a7917e0d87ebeff429eac77fb27fa3d421254a025d2b5f179a0cdfba` |
+| `counts.json` | `f1284db8dc770c49a89855c8f1482c38bcec52bec922a26ae643b2d916c22011` |
+| `preflight.log` | `d3bf619760a4863776910f5a10f93a0d653c80efc0551cb824206e7488e7dcad` |
+| `star.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `regress.sh` | `f6ec84eeb43f37ecdfc4f06d402b47b82b3e93c89c94e0a1c51573ed15c39144` |
+| `regressions.log` | `f2a8922b2bf67fb129a4f426cbce727a029adf63d4d0a645a500c4e03aad24d6` |
+| `trace-final.log` | `07270d7d8331dd395bba521fae5867238200dda5e10f1125bb8102e5a4df491e` |
+| `dual.log` | `3e709d4d8ab89e86f5a9d47e0024cd4fa89afb5afb38aa5fa7ba24c79d8ea79a` |
+| `targets-final.log` | `f8bbed499b72c4305b7fc9e34243eac298bf27eb0785c3035a9b3f9959677e6c` |
+| `mixed-final.log` | `e351025f4c8d5f83f279a81f9cb1e72fcfd5b4b412febf292e7c32041ed74b79` |
+| `render.sh` | `86a42ee912bd4c9f7282e6225d96c58a4aa3e5645ec1d5c6ce92465d160e0bbe` |
+| `render.log` | `e96e65a8ab98e51fc26bb811a2c7c4781bf97f2db76c4873f13a439967355d31` |
+| `hashes.txt` | `40c3a6e3d7cb229bd2a5a192c26c152dfd44f049860de9c5fa15344e994d7ea9` |
+| `paper.log` | `33a7e73e6abbb236a4362aaebdc3a03adf960a3c1ff82cca0686e92bc7620403` |
+| `info.log` | `b81cb0a976053368ba01b28a1087214d9efe8efb54cc536a1d0613286f572685` |
+| `fonts.log` | `de3ad62822ae43797b825abfd9838b074df090de89e779d6be439fdf674337b2` |
+| `pages.log` | `2d96d4024b9cdad0bb086c1c77c0dfd42e7d4205d275372273697d9bdf599a8c` |
+| `checkpoint/ReplayLibrary.lean` | `5cc53d9b282b719f927945ec815fccd3b3e8502ef69a744d3e07f81227b0a28f` |
+| `paper.tex` | `9d341992b11189ae035947b8267c48075df064c76d5bf50a41585cbefd246fab` |
+| `paper.pdf` | `808db2f29cbc249d8bdb4afe09849fd450f2564b7d0e82b394fcb051af8e897f` |
