@@ -1559,23 +1559,23 @@ These reconstructions add no physical observations.
 
 ### Tranche 115 manuscript
 
-The [paper](preprints/hasse-vertex-cover-fpt/paper.pdf) records the
-129-bit test, the 32 batches checked in both tables, the positive
-subtotal and coverage through sample 33. The proof of the test
-leaves its observations open. We inspected the fourth page including
-the scope box and footer. In two separate private directories we ran
-cached Tectonic with `SOURCE_DATE_EPOCH=1797292800` and
+The [paper](preprints/hasse-vertex-cover-fpt/paper.pdf) now covers
+both full grids, the leading digits and 46-bit test, nine positive
+certificates and replay through sample 35. The actual halt residues
+and continuous replay remain open. We inspected the fourth page,
+including the scope box and footer. In two separate private directories
+we ran cached Tectonic with `SOURCE_DATE_EPOCH=1797292800` and
 `--only-cached --untrusted --keep-logs`. Both runs produced identical
-four-page PDFs of 58,399 bytes and identical `pdftotext -layout`
+four-page PDFs of 58,360 bytes and identical `pdftotext -layout`
 output. All 14 fonts are embedded. Fontconfig repeated host
 configuration warnings. The TeX logs had no warnings, errors or
 overfull or underfull boxes.
 
 | File | SHA-256 |
 | --- | --- |
-| [Source](preprints/hasse-vertex-cover-fpt/paper.tex) | `043ad5f3ab682ee35f17ea4730bec5928de7d076a6e04ad8a4ebf9ff7de3c75c` |
-| PDF | `f86c2719af8ba03c860c90191fdd84b78dd99a6fb1078205df6ead10ed658989` |
-| Layout text | `9be81b3994b9627fcde8b21693f1fca7567503a06ce350d3e570b9f56925b22a` |
+| [Source](preprints/hasse-vertex-cover-fpt/paper.tex) | `fd0090cca0b5b502685687bf9fad912e258a7ba7ba77c2e59ed0bde51ab818d9` |
+| PDF | `1182403c2045a3bea905eb6b1aa479bf3bd207b04013d8cb2c76e1a41b2f6e86` |
+| Layout text | `602a420419465a0207333ef48aa2e5751df177322d412046fcd12bf192492db8` |
 
 ### Probe 137 and restart 103
 
