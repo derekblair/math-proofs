@@ -1,4 +1,6 @@
 import MathProofs.Erdos151.RamseyShort108
+import MathProofs.Erdos151.RamseyNames
+import MathProofs.Erdos151.RamseyLinks
 
 /-! At 42 incidences a six-entry row must spend a spare unit. The
 surcharge applies to each distinct partner, regardless of the
@@ -24,6 +26,77 @@ def Prices (A : SimpleGraph Point) (L : Point → Label) : Prop :=
   ∀ a b : Fin 6, b ≠ a → (row L a).card = 6 → spare A L a = 0 →
     ∃ f : ℕ, 18 * restoredOrder L {b,a} + 2*f ≤ Gain106.arcs A L {b,a} + 320 ∧
       3 + (if extraAt L a b then 1 else 0) ≤ f + Gain106.overlap L {b,a}
+
+/-- Additional edge floors through a six that spends no spare. At
+order 28 the existing pair inequality suffices. -/
+def Floors (A : SimpleGraph Point) (L : Point → Label) : Prop :=
+  ∀ a b : Fin 6, b ≠ a → (row L a).card = 6 → spare A L a = 0 →
+    let n := restoredOrder L {b,a}
+    let m := Gain106.arcs A L {b,a}
+    (n = 24 → 2*59 ≤ m) ∧ (n = 25 → 2*68 ≤ m) ∧ (n = 26 → 2*77 ≤ m) ∧
+    (n = 27 → 2*85 ≤ m) ∧ (n = 27 → (blank L).card = 1 → 2*86 ≤ m)
+
+theorem single (h : Rows A L) (small : ∀ x, (L x).card ≤ 2)
+    (full : (once L).card = 24) {b : Fin 6} (ne : b ≠ a) :
+    Gain106.overlap L {b,a} ≤ 1 := by
+  have eq (x : Point) (i : ({b,a} : Label) ⊆ L x) : L x = {b,a} :=
+    (eq_of_subset_of_card_le i (by rw [card_pair_eq_two_iff.mpr ne]; exact small x)).symm
+  unfold Gain106.overlap
+  apply card_le_one_iff.mpr
+  intro x y i j
+  have u := eq x (mem_filter.mp i).2
+  have v := eq y (mem_filter.mp j).2
+  by_contra diff
+  have bad := h.duplicate diff (u.trans v.symm)
+    (by rw [u,card_pair_eq_two_iff.mpr ne]) (show b ∈ L x by rw [u]; exact mem_insert_self _ _)
+  rw [h.private_full full b] at bad
+  omega
+
+set_option maxHeartbeats 1200000 in
+theorem prices (h : Rows A L) (small : ∀ x, (L x).card ≤ 2)
+    (full : (blank L).card = 1 → (once L).card = 24)
+    (long : ∀ b, 6 ≤ (row L b).card) (p : PairFloors A L) (cost : Floors A L) :
+    Prices A L := by
+  intro a b ne six free
+  have union : restoredOrder L {b,a} + (row L b).card + (row L a).card =
+      38 + Gain106.overlap L {b,a} := Gain106.union_size L b a
+  have lo := long b
+  have hi := h.thin.cap _ (subset_univ _) (h.row_ind b)
+  have one : (blank L).card = 1 → Gain106.overlap L {b,a} ≤ 1 :=
+    fun t => single h small (full t) ne
+  obtain ⟨top,base⟩ := p {b,a} (mem_powersetCard.mpr
+    ⟨subset_univ _,card_pair_eq_two_iff.mpr ne⟩)
+  have data := cost a b ne six free
+  dsimp only at data
+  obtain ⟨at24,at25,at26,at27,better⟩ := data
+  unfold extraAt
+  rw [pair_comm a b]
+  by_cases early : restoredOrder L {b,a} ≤ 26
+  · refine ⟨3,?_,?_⟩
+    · rcases (show restoredOrder L {b,a} = 24 ∨ restoredOrder L {b,a} = 25 ∨
+          restoredOrder L {b,a} = 26 by omega) with eq|eq|eq
+      · have := at24 eq
+        omega
+      · have := at25 eq
+        omega
+      have := at26 eq
+      omega
+    split <;> omega
+  by_cases mid : restoredOrder L {b,a} = 27
+  · by_cases t : (blank L).card = 1
+    · have := better mid t
+      refine ⟨3,by omega,?_⟩
+      split <;> omega
+    have := at27 mid
+    refine ⟨2,by omega,?_⟩
+    split <;> omega
+  have eq : restoredOrder L {b,a} = 28 := by omega
+  have bonus : pairBonus L {b,a} = 1 := by
+    simp [pairBonus,eq,DeepFloors.base,ActiveCuts.seven]
+  have loss : pairLoss L {b,a} = 0 := by simp [pairLoss,eq]
+  rw [bonus,loss,mul_zero,add_zero] at base
+  refine ⟨1,base,?_⟩
+  split <;> omega
 
 theorem total (h : Thin A univ 8) (m : mass A univ = 262)
     (need : ∀ x, 2 ≤ load A x) (low : ∀ x, 7 ≤ deg A x) (d : DegreeBudget A L 131) :

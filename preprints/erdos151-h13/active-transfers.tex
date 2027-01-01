@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--978}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--992}
 \author{Math Proofs project}
 \date{1 January 2027}
 
@@ -174,7 +174,9 @@ Sections 943--962 give a placement argument at $132$ and reduce
 the seven to four at $131$ under the indicated coverage and cut
 assumptions. Sections 963--978 give the conditional minimum at
 order 27, an alternative count at $132$, and two layouts for the
-short contact test. The four formal tests remain open.
+short contact test. Sections 979--992 correct the expense
+count, give a common pocket cover and test two budgets on
+the same 25-vertex layouts. The four formal tests remain open.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -15126,22 +15128,22 @@ two low contacts would exceed its degree seven.
 For a linked pair of sixes with one blank, suppose the remaining
 six doubles give all pairs on four full private groups. The four
 surviving marks then have degree seven. Let $U$ be the union of
-the deleted rows, $e_U$ its expense and $a,b$ the counts of low
-vertices on these two rows. Their shared double has no neighbor
-within $U$. At most $(a-1)(b-1)$ edges lie within $T\cap U$.
-Let $j$ be one if there is a surviving spare, zero otherwise.
-With 85 edges the spare, if present, has at least four neighbors
-on the restoration. It started with seven and regains one mark,
-so at most four of its original edges went to $U$. On summing the
-loads on $U$, deduct twice the internal low edges, the possible
-spare contacts and two restored marks per surviving double. This gives
+the deleted rows and $e_U$ its expense. Write $L=T\cap U$,
+$H=U\setminus T$. Let $h$ count contacts of $U$ with any
+surviving spare. Each surviving double has its degree reduced
+by its contacts with $U$ and increased by two restored marks.
+Hence the six contribute $12+R$ to the sum of loads on $U$.
+
+\paragraph{Correction.}
+A low vertex in $U$ contributes once for every neighbor in $U$,
+including its high neighbors. The identity is
 \[
- R\ge22+e_U-2(a-1)(b-1)-4j-12.
+  22+e_U=12+R+2e(L)+e(L,H)+h .
 \]
-When the right side exceeds four, Section 966 raises the price to
-86. At $(1,24,42)$ we have $(a,b)=(3,2)$ up to order for a
-deleted spare, and $(2,2)$ for a surviving one. At $(1,23,43)$
-the case with these six surviving doubles has $(3,2)$ and $j=0$.
+The previous subtraction omitted $e(L,H)$, so its lower bound
+on $R$ is withdrawn. In the single-blank case with all six
+distinct pairs on four full groups, Sections 981--982 exclude
+85 edges independently of $e_U$ and of the spare position.
 
 For each expense assignment of Section 961, use the actual floor
 $F$ at $n=32-|R_b|+z_{ab}$. Each pair through a six-entry row $R_a$
@@ -15151,13 +15153,13 @@ contributes at least
 \]
 to the sum of links and overlaps. Compare this sum with
 $16+s+\sum_{x\in R_a} e(x)$. Use $59,68,77,85,93$ at orders
-24 through 28, with the possible increase just described.
+24 through 28, raising 85 to 86 in the case just described.
 The three middle columns give successive losses in the number of
 orbits. The final column splits survivors according as there is
 no six, there are sixes but none linked, or there is a linked pair.
 \[
 \begin{array}{c|r|rrr|c}
-(t,p,s)&\text{at Section 961}&\text{blank}&85&R&\text{survivors}\\\hline
+(t,p,s)&\text{at Section 961}&\text{blank}&85&86&\text{survivors}\\\hline
 (0,24,44)&7&0&0&0&(3,4,0)\\
 (1,23,43)&23&0&0&0&(4,18,1)\\
 (1,24,42)&11&3&0&3&(2,3,0)\\
@@ -15360,5 +15362,304 @@ edge count. These checks and the numbered searches above remain
 external. There is no fresh Lean build or axiom audit for these
 arguments. The bridges to the actual restorations, all four tests
 of Section 169 and general Erd\H{o}s \#151 remain open.
+
+\section*{One cover through 80 edges (Sections 979--980)}
+
+First take the two graphs of Section 977. For a list of weighted
+independent sevens $(I_j,w_j)$ define
+\[
+  p(X)=\sum_{j:I_j\cap X=\varnothing} w_j,\qquad
+  W=\sum_jw_j,\qquad b=\min_{X\text{ maximal independent}}p(X).
+\]
+For compatible rows $X_1,\ldots,X_d$, each index $j$ occurs
+in at most one of their price sums. Thus $db\le W$.
+The lists \texttt{firstWeights} and \texttt{secondWeights} in
+\texttt{RamseyContact110} have respectively 23 and 19 entries.
+The pairs $(b,W)$ are $(17,118)$ and $(8,55)$. The check verifies
+each mask against the list of maximal rows with size seven and
+evaluates every maximal row. A separate traversal branches on
+the least remaining vertex and checks all independent subsets.
+Both bounds are strict at $d=7$.
+
+Now take exactly 80 edges on the same pocket structure. For the
+four triples sorted by gap let $i,j,l,q$ denote their gaps. If $k$
+counts the edges between pairs then $i+j+l+q=8-2k$. At $k>0$,
+put $s=6-i-j-l$. The earlier ordinary join enumerates all fourth
+records with $l\le q\le s$. Keep the integral values
+$k=1+(s-q)/2$ through three. At $k=0$, take $q=8-i-j-l$ and break
+ties in gap by decreasing edge count on the twelve private vertices.
+This is possible since permuting the four omitted marks permutes
+the four triples arbitrarily. No condition on a missed private
+vertex is imposed. The two parts use respectively nine and fifteen
+prefixes. They use the same matching normalizations as Section 255.
+
+Before placing any edges between pair vertices, check for triangles
+at each pair and test the degree limits six on private vertices and
+five on pairs. Try each $k$-subset of the three complementary edges.
+Check degrees again and require cap seven among the outsiders.
+On restoring the centers every independent eight containing a
+center is already excluded by the triple, two-pocket and single
+group conditions. The replay also tests the whole graph directly.
+The counts below include multiplicities.
+\[
+\begin{array}{c|r|r|r|r}
+ k&\text{before pair edges}&\text{cuts}&
+ \text{eligible five-sets}&\text{extensions}\\\hline
+ 0&48668&205&151700&0\\
+ 1&8314&76&28650&0\\
+ 2&950&0&0&0\\
+ 3&8&0&0&0
+\end{array}
+\]
+An eligible five-set is independent, avoids the marks and uses
+only vertices of degree at most six. Every such set misses an
+independent seven. The five-set test applies at $85-80=5$.
+For a check without the degree restriction, compare the cuts as
+unmarked graphs by the refinement and branching of Section 977.
+Every successful permutation is checked on all $26^2$ entries.
+The multiplicities $1,2,4,6,8,10,26,30$ occur respectively
+$5,1,7,7,3,2,5,1$ times. This gives 31 tables, stored in
+\texttt{eighty110.txt}. There are 15856 maximal rows, of which
+15442 are sevens. All signatures are nonempty. Branching over
+increasing row indices with disjoint signatures gives maximum
+four on eight tables and five on the remaining 23.
+
+\section*{The single blank (Sections 981--982)}
+
+Let $H$ have order 27, cap seven and 85 edges. Assume four
+independent marked vertices of degree seven, four private groups
+of size four, one double for each pair and a blank $z$. Use the
+pointwise conclusion of Section 966 on the set $U$ of unmarked
+vertices. Write $d_x$ for degree, $w_x=7-d_x$, $r_x$ for the
+number of marks adjacent to $x$ and $L_x$ for the sum of losses
+on its neighbors. Suppose $d_z=4$. For all $x\in U$ we have
+\[
+  2((d_x-r_x)w_x+[d_x=5])+3[r_x=0]
+    \le 9w_x+[r_x=1].
+\]
+At $r_x=0$ both sides equal 27. At $r_x=1$ the difference
+of right and left is $(11-2d_x)w_x+1-2[d_x=5]$, zero only
+for $d_x=6$. For $r_x\ge2$ the difference is at least
+$(13-2d_x)w_x-2[d_x=5]\ge0$. Since the marks have zero loss,
+\[
+\begin{aligned}
+187&=2\cdot23\cdot4+3\\
+   &\le 2\sum_{x\in U}(L_x+[d_x=5])+3\\
+   &=2\sum_{x\in U}((d_x-r_x)w_x+[d_x=5])+3\\
+   &\le9\cdot19+16=187.
+\end{aligned}
+\]
+All private vertices therefore have degree six and load four.
+The blank has a private neighbor in each group by the bound
+on independent sets using the other marks. By Section 253 a
+private neighbor also sees at least two other private vertices,
+so its load is at least five. Thus $d_z\ge5$.
+
+Deleting just $z$ gives exactly the cut structure of Section 977,
+now through 80 edges. Extend the neighbors of $z$ to a maximal
+independent row. Its nonempty signature supplies a seven disjoint
+from all neighbors of $z$, yielding an independent eight. Consequently
+the marked price rises to 86 under the minimum and window assumptions
+of Sections 963--966 and the pocket cover. This argument uses only
+the nonzero part of the spoke test. The short-contact application at
+cap eight uses the remaining part too, since it requires a family of
+seven rows. The single cover concerns all 33 tables without regard
+to the seventh outsider in Section 255.
+
+\section*{A charge at each short row (Sections 983--985)}
+
+Use the endpoint hypotheses of Sections 955--960 at $s=42$.
+Write $k(a)$ for the unused units on row $R_a$, counting
+$9-d(x)-\max(1,|L(x)|)$ at each member with label $L(x)$.
+Every double has zero unused units. Thus
+$\sum_a k(a)\le 2-t$. Write $E_a$ for the sum of the expenses
+of Section 955 on the row. Since each vertex has at most two labels,
+$E_a\le2$ and $\sum_aE_a\le4$.
+
+Let $|R_a|=6$ and $k(a)=0$. For $b\ne a$ let $j=|R_b|$,
+$z=|R_a\cap R_b|$ and $n=32-j+z$. If the restoration has
+at least $9n-160+f$ edges, Section 960 gives
+\[
+ M(a,b)+z+k(b)\ge 9+f+z.
+\]
+Take $f=3,3,3,2,1$ at $n=24,25,26,27,28$, using the marked
+prices at 24 through 26, Section 964 at 27 and the earlier
+floor at 28. At $t=1$ all six private groups are full.
+By Section 35 the pair labels are distinct. Thus $n\ge27$
+requires $j=6$, $z=1$ and $n=27$. Of nine doubles the two
+rows use three, leaving the six pairs on the remaining marks.
+Section 982 gives $f=3$ there.
+
+Put $c_b=[z>0\text{ and }(t=1\text{ or }j>6)]$.
+At $n=27,28$ with $t=2$ we have $z=j-5,j-4$ respectively.
+This proves $f+z\ge3+c_b$ in all cases. Retaining the actual
+expense in Section 958 gives
+\[
+ 60+\sum_{b\ne a}c_b
+ \le\sum_{b\ne a}(M(a,b)+z+k(b))
+ \le58+E_a+2-t .
+\]
+The six members of the row must use at least three marks by
+Section 35, so at least two distinct $b$ have $z>0$. At $t=1$
+the required expense is at least three. At $t=2$ every six
+has zero spare and must have $E_a=2$ with each partner also a
+six. This gives at least six in the sum of the $E_a$, impossible.
+Hence every six uses a spare. This proof uses the actual
+overlap, even if the same pair occurs twice.
+
+The independent replay starts from all 189 orbits of Section 961.
+At $s=42$ the numbers of ordered pairs through a six at orders
+24 through 28 are $148,674,378,48,2$ respectively. At $(1,24,42)$
+discard eleven placements of the spare on the blank, then 32
+with some six missing the spare. At $(2,22,42)$ discard 104
+with a six. The resulting counts $7,23,5,7$ agree with the
+corrected simultaneous calculation.
+
+\section*{Two linked good rows (Sections 986--988)}
+
+Treat the eight distinct doubles as edges on six marks.
+For a mark $a$ write $p_a$ for its degree. The row has size
+$4+p_a$ and the overlap at $a,b$ is the edge indicator $z_{ab}$.
+The degree sum is sixteen. A good six meets every eight.
+At a good six $a$ and $b\ne a$, the restored order
+$28+z_{ab}-p_b$ is 25, 26 or 27. With the prices of Section 969
+we obtain $M(a,b)+p_b\ge15+z_{ab}$ unless $z_{ab}=1$ and $p_b=2$.
+In the absence of this exception, the five prices sum to at
+least 63. Each of the two doubles at $a$ has at most four
+disjoint labels available among the other seven. One other
+label uses $a$ and at least two others use its other end.
+Sections 714--715 therefore give at most $53+8=61$.
+
+Three vertices of degree two spanning $i$ edges account for
+$6-i$ edges incident to the three. Thus $i\le1$ since the
+complementary three span at most three. The partner argument
+in Section 987 gives a linked pair of good sixes $a,b$.
+Summing the four ordinary inequalities on either side gives
+$4\cdot15+1-(16-2-2)=49$. Including the shared term just once
+gives at least $2\cdot49+11=109$.
+As an independent check, 2625 of the 6435 simple eight-edge graphs
+have all degrees between two and four. Of 5640 good sixes, 4200
+have no six partner. In 360 graphs all good sixes have partners.
+The ordered restorations through a good six have counts
+$12720,14040,1440$ by increasing order. These are label counts.
+
+In the restoration let $C$ be the five doubles with distinct pair
+labels among the four marks. The bound of Section 971 applies at
+each minimum. Equality at 23 would force three sharing fives at
+a four. They survive its closed deletion and become fours by the
+minimum degree on 22 vertices at cap six. Their other marks survive,
+since a double has exactly its two marked neighbors. By Section 974
+they would require three distinct marks among two. This gives
+$D=10+B+2k\ge24$. Of the $6\cdot6^5$ assignments of five labels
+and degrees two through seven, 5310 pass the shared-mark degree
+bound, twelve of them below 24. Requiring separation leaves
+4932, all at or above 24.
+
+Use the notation of Section 732. If $t=5$ then $C$ is independent
+by triangle freedom. In that case Section 975 requires $B\ge15$,
+using the bound six on degrees within the other eighteen outsiders.
+Thus $B+2k\ge10+t$ for every $t$. The nine prices sum to at most
+\[
+ 92+r+2t+l+g-u-v-E-2h
+ \le 92+35+t-(B+2k)+1-10\le108.
+\]
+The six upper bounds for $t=0,\ldots,5$ are
+$104,105,106,107,108,108$. No increase of the 84-edge floor is
+used. The application still needs the two marked prices through
+a good six and the actual linked cut with the inequalities of
+Section 732.
+
+\section*{Two budgets at 25/68 (Sections 989--992)}
+
+On deleting a degree-eight root and its neighbors from a graph
+with $e$ edges, a remaining table with 68 edges needs
+$e-8-68$ entries on the eight rows. Enlarge each row independently
+to a maximal independent set. For each independent $I$ on the
+table the number of rows missing $I$ is at most $8-|I|$.
+Enlargement preserves this inequality. If equality holds and some
+row meets $I$ just once, that entry was already present in the
+original row. Taking the union of all such requirements gives
+a lower bound on the actual entries.
+
+To obtain test inputs use the reference graph and add matchings
+of zero through three edges among the thirteen available pairs
+of degree-seven vertices. Include the two critical examples
+of Section 925. Keep the cuts at degree-eight roots with
+exactly 68 edges remaining. Canonically number the images.
+\[
+\begin{array}{c|r|r|r}
+ \text{source}&\text{graphs}&\text{cuts}&\text{cumulative tables}\\\hline
+ 0&1&12&2\\
+ 1&13&120&11\\
+ 2&66&420&29\\
+ 3&166&348&29\\
+ \text{critical}&2&8&31
+\end{array}
+\]
+This list of 31 tables on 25 vertices is separate from the list of
+31 on 26 vertices in Section 980. Here the construction runs from
+specified larger graphs to their cuts. It gives no forward coverage.
+
+Use a bit for each independent seven missed by a row. All signatures
+are nonzero. Delete a row if up to six of these bit positions
+together meet every live compatible partner's signature. A pack
+of eight containing the row needs seven partners with pairwise
+disjoint signatures, which is impossible by the pigeonhole principle.
+Continue until no further deletion is made by the greedy selection.
+The remaining 556 rows yield 92 packs. Repeating the enumeration on
+all 18875 rows gives identical lists. Of the 92 packs, 30 violate
+the inequality for some $I$. On the remaining 62 the forced counts
+and the outcomes are
+\[
+\begin{array}{c|r|r|r}
+ \text{entries}&\text{packs}&\text{reference copies exhibited}&
+ \text{over budget 55}\\\hline
+ 53&12&12&0\\
+ 54&28&28&0\\
+ 55&18&18&0\\
+ 56&4&0&4
+\end{array}
+\]
+Each exhibited permutation is checked on all 258 directed
+incidences of the reference graph. The four over budget use
+tables 14 and 16, numbered from zero. This proves the external
+test on the indicated catalogue only. In particular it makes
+no claim about an unrestricted copy test at 132.
+
+\section*{Remaining inputs to the four tests}
+
+For clarity, the two uses of a pocket and the two uses of an
+enlarged eight-row list share different hypotheses.
+\begin{itemize}
+\item At 26 vertices the common hypothesis is a numbering
+of every cut through 80 on the 33 tables of Sections 979--980.
+The shorter argument for contacts alone needs only the two
+tables through 79 and the special exclusion of Section 255.
+The full cover also serves the deletion of the blank at 85.
+\item At 25 vertices the common hypothesis concerns a specific
+stage in the forward enumeration. A table outside the 31 listed
+images may be rejected by a failed eight-row test or by showing
+that every compatible list fails on some independent subset.
+The reverse construction here does not rule out further images.
+\item For the $131$-edge test the local prices of Section 983
+are required only through a six with no spare. The order-28
+bound follows from the existing pair floor. At order 27 the
+stronger input 86 is needed only at one blank. Applying the
+deletion there still requires the marked structure and the
+window exclusions. The other short-row bounds and the remaining
+four profiles require separate proofs.
+\item For the $132$-edge test the graph on the six marks
+determines a linked good pair from the marked prices at
+orders 25 and 26 and the existing order-27 floor. One must
+construct the five doubles in the actual restoration and
+verify the contact accounting of Section 732.
+\end{itemize}
+
+The proposed common application for 130 and 131 still needs the
+forward numbering stages, with each image either rejected or
+placed on the catalogue, and the earlier stage at 25/67.
+The checks here are external. All new Lean sources lack a fresh
+build and axiom audit. All four tests in Section 169 and general
+Erd\H{o}s \#151 remain open.
 
 \end{document}

@@ -110,7 +110,7 @@ if [[ $audit == Audit110 ]]; then
     named+=(Erdos151.Windows109.{need,reverse}
             Erdos151.Blank110.{rate,Data.member,Data.tight,Data.five,Data.erase}
             Erdos151.MarkSums.Short108.row_upper
-            Erdos151.MarkSums.FortyTwo110.{total,charge,forced,count}
+            Erdos151.MarkSums.FortyTwo110.{single,prices,total,charge,forced,count}
             Erdos151.ActiveCuts.RowMasks.PocketPrices110.{upper,spoke}
             Erdos151.PocketCover110.{no_blank,blank,contact,through,short,pass{0..30}}
             Erdos151.Contact110.{firstEq,firstCheck,left,secondEq,secondCheck,right,contact,contact258}

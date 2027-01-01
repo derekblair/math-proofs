@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–930 reduce the census to two floors, exclude two more profiles externally at 131 and give a local test at 132. Section 925 refutes the unrestricted budget-56 premise. Sections 931–942 give a direct bound on sixes and leave seven profiles externally at 131. Sections 943–962 give a placement argument at 132 and reduce the seven to four at 131 under the stated coverage and cut assumptions. Sections 963–978 give the conditional floor 85 at order 27, a different count at 132 and two layouts for the short contact test. The four tests of §169 and general Erdős #151 remain open.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–930 study the copy and endpoint tests, including a counterexample to the unrestricted budget 56 in §925. Sections 931–978 reduce the 131-edge calculation to four profiles under the stated assumptions, give a conditional floor at order 27 and treat the 132-edge comparison. Sections 979–992 correct the count in §967, give a common pocket cover and compare two budgets at 25/68. The four tests of §169 and general Erdős #151 remain open.
 
 ### 1   From a free set to a transversal
 
@@ -10688,11 +10688,15 @@ Apply §961 at (t,p,s) = (1,24,42). A spare on the blank is impossible. It would
 
 Let two rows of length six share a double. Their union U has size eleven. The restoration has 27 vertices with six distinct double labels on four full groups, so all four marks have degree seven. Suppose it has 85 edges. The six surviving doubles have loss R equal to their contacts with U less twelve, since each regains two marks.
 
-The sum of the loads of §955 on U is 22 plus its expense e. Deduct twice the edges among deleted lows. These can go only between the two rows outside their common double. If the spare is deleted there are at most two such edges. Thus R ≥ 22 − 4 − 12 = 6. Otherwise there is at most one such edge. The surviving spare sees at most four members of U by minimum degree four in the restoration. Hence R ≥ 4 + e. Section 966 requires R ≤ 4.
+Correction. Let L and H be the low and high parts of U. Write i for the edges inside L, j for those from L to H and h for contacts of U with a surviving spare. Summing loads on U gives
+
+> 22 + e(U) = 12 + R + 2i + j + h.
+
+The original calculation omitted j. A deleted high vertex counts each of its low neighbors in its load. The bound R ≤ 4 from §966 therefore does not give the claimed contradiction by those deductions. Sections 979–982 instead exclude the entire configuration at 85 by deleting its blank.
 
 ### 968   The simultaneous test
 
-In §961 use gain two at 27. Raise it to three in §967 if the spare is deleted or e is positive. With one blank and 23 private vertices the same calculation applies when all four remaining groups are full and there are six surviving doubles. Here four deleted lows give at most two internal edges, as in the deleted spare case. Try the same expense positions as before. Of the nine new exclusions, three come from the blank, three from the floor 85 at two blanks and three from §967. The last column splits survivors into those with no six-entry row, those with sixes but no linked pair and those with a linked pair.
+In §961 use gain two at 27. Raise it to three when the single blank, six distinct pairs and four full groups of §982 occur. Of the nine new exclusions, three come from the blank, three from the floor 85 at two blanks and three from the corrected price 86. Split survivors according as there is no six, there are sixes but none linked, or there is a linked pair. Sections 983–984 give a direct count.
 
 | Blanks | p, s | Passing at §961 | Final split |
 | 0 | 24, 44 | 7 | 3, 4, 0 |
@@ -10798,6 +10802,144 @@ There is no compatible six. The seven neighbors of the deleted root would supply
 ### 978   Verification boundary
 
 The two layouts, the special exclusion and the row decisions are external. The 131-edge tests retain 42 of 189 inventories in all four profiles. The arguments at 132 still depend on the stated cut bounds and covers. The new Lean sources have no fresh build or axiom audit. The full chains, all four formal tests of §169 and general Erdős #151 remain open. The results in §843 are unchanged.
+
+---
+# One pocket cover for two deletions
+
+## Independent sevens missed by a row
+
+### 979   Integer prices at 79 edges
+
+In §977 give nonnegative integer weights to independent sevens. Charge each row the weight of all sevens it misses. Enlarging an independent row to a maximal one can only decrease its charge. In a compatible family no seven is charged twice. Thus if the least charge is b and total weight is W, the number of rows is at most W/b for b positive.
+
+For the two layouts, in order, the lists in RamseyContact110 give
+
+| Layout | Priced sets | Total, minimum, seven times minimum |
+| First | 23 | 118, 17, 119 |
+| Second | 19 | 55, 8, 56 |
+
+Both exclude seven rows. The minima occur on 71 and 67 maximal rows respectively. A second check takes all 10,048 independent subsets on each graph. Every row misses a seven, a fact we shall also use without any compatibility assumption.
+
+### 980   Including every cut at 80
+
+Keep the centers, pairs and private groups of §977. At 80 edges allow all contacts of the private vertices. If k of the three possible edges on complementary pairs occur, the four gaps of §254 sum to 8 − 2k. At positive k the ordinary nine prefixes suffice, budgeting one extra edge at completion. At k = 0 use all fifteen prefixes with the tie rule of §255.
+
+There are 133,765 joins in the first part and 746,781 in the second. After triangle, degree and independence tests the numbers of records for k = 0,1,2,3 are 205,76,0,0. They give 31 layouts up to unrestricted graph isomorphism. The supplement details the checks.
+
+---
+## One blank in a graph of order 27
+
+### 981   Ruling out degree four
+
+Use §966 with four full groups of four private vertices, all six distinct pair labels and a single blank z. Suppose z has degree four. With the notation of §966, each unmarked vertex satisfies
+
+> 2((d − r)w + [d = 5]) + 3[r = 0] ≤ 9w + [r = 1].
+
+For r = 0 use d = 4. For r = 1 equality requires d = 6. At larger r drop the last term on either side and compare at degrees up to seven. Sum over the 23 unmarked vertices, reversing the loads. The lower and upper totals coincide.
+
+> 2 · 23 · 4 + 3 = 187 = 9 · 19 + 16.
+
+Thus every private vertex has degree six and load four. The blank must meet every private group, since otherwise that group, z and the three unused marks are an independent eight. A private neighbor of z also meets every other group by §253. Even two such contacts give load at least 3 + 2, a contradiction.
+
+### 982   The marked price is 86
+
+At 85 edges delete z alone. By §981 and the minimum degree four there remain at most 80 edges. Every maximal row on each of the 31 layouts of §980 misses a seven. Among the 15,856 maximal rows the largest compatible family on any one layout has size five, attained on 23 layouts. The other eight have maximum four.
+
+Together with §979 this excludes even a single new vertex preserving triangle freedom and cap seven. Its neighbors form an independent row, and a missed seven could be enlarged by that vertex. Hence the price is at least 86 under §§963–966 and the pocket enumeration. The same 33 layouts exclude seven neighbors of a deleted root at cap eight.
+
+---
+# Counting the short rows directly
+
+## Forty-two incidences at 131 edges
+
+### 983   What a partner costs
+
+Assume §§955–957 and s = 42. Let a be a six-entry row with k(a) = 0 in §959. Each other row b has length j and overlap z with a. Here a partner means z > 0. The restored order is n = 32 − j + z. At n = 24 through 28 take prices 59,68,77,85,93 as in §968. These give gains f = 3,3,3,2,1 over 9n − 160.
+
+Charge b one unit if z is positive and either there is only one blank or j exceeds six. Then f + z is at least three plus this charge. Indeed, at n = 27 a charged partner of length at least seven has z ≥ 2. At 28 it has z ≥ 3. With one blank all groups are full, so z ≤ 1. Order 27 then requires a linked six. Removing the three incident doubles leaves all six pairs on the other four marks. Section 982 raises f to three.
+
+If c counts charged partners, §960 now gives Σ(M + z) + Σ k(b) ≥ 60 + c over the other marks. The two sums are bounded by 58 + e(row a) and 2 − t respectively. Thus
+
+> e(row a) ≥ t + c.
+
+### 984   Every six spends a spare
+
+A six has at least two distinct partners by §35. At t = 1 both are charged, exceeding the total expense two. At t = 2 no spare is available anywhere. A six must spend two expense units and can have only sixes as partners. Three such rows would spend at least six units even though each unit belongs to at most two rows. This proves the claim. Consequently the number of sixes is at most 2 − t.
+
+---
+## The inventories and the graph on six marks
+
+### 985   Counting from the original list
+
+At (1,24,42) discard the eleven spare-on-blank inventories by §967. Of the other 37, exactly 32 have a six outside the unique row with the spare. Two survivors have only sevens. Three have one six, one eight and four sevens. At (2,22,42) discard the 104 inventories containing a six. All seven survivors have only sevens.
+
+The other two profiles retain 7 and 23 respectively. Thus we recover 42 of 189 directly under the same bounds, without placing the two expense units. The counts concern label inventories up to permutation. They leave open whether any such graph occurs.
+
+### 986   Extracting the linked good pair at 132
+
+Use a simple graph on the six marks, joining the ends of each double. It has eight edges and degrees p between two and four. A row has length 4 + p. A good six is adjacent to every eight. There are at least two good sixes by §714.
+
+For a good six a the order through b is 28 + [ab] − p(b). Unless b is an adjacent six, the three prices of §969 give
+
+> M(a,b) + p(b) ≥ 15 + [ab].
+
+Indeed at adjacency the degrees of b are three or four, otherwise two or three. With no adjacent six, summing gives 75 + 2 − 14 = 63 as a lower bound on the five prices. The upper bound in §969 is 61. This forces a six partner.
+
+---
+# The nine prices at 132 edges
+
+## A strict degree sum on the five doubles
+
+### 987   Two sides and one common price
+
+Any three sixes span at most one edge. With two or more they account for at most four edges including those leaving the three, and the other marks span at most three. Take two good sixes and their six partners. If neither partner is good, some eight exists. There can be only one since a good six already meets a six. The eight misses at most one mark, so both partners would be that same mark, contradicting the preceding bound.
+
+Take a linked pair of good sixes. For each, its four other partners in the price sum contribute at least 60 + 1 − 12 = 49 by §986, since only one of the four is adjacent. The common price is at least eleven. The nine prices therefore total at least 109.
+
+### 988   Raising 23 to 24 before counting edges
+
+Take the five doubles C of §971. If their degree sum is 23 then the minimum degree is four and three doubles sharing a mark with that minimum have degree five. Delete the minimum and its neighbors. These three survive on 22 vertices at cap six. Each loses a mark and has degree at least four by the cap-five order bound. They are three fours, each seeing one of the two surviving marks. This contradicts §974. Hence D ≥ 24.
+
+Thus B + 2k ≥ 14. In §732 if t = 5 all of C is independent, so §975 gives B ≥ 15. Always B + 2k ≥ 10 + t. Using r + l + t + B + 2k = 35 in the nine-price upper bound of §732 gives at most 92 + 35 − 10 + 1 − 10 = 108. This contradicts §987 while retaining the order-27 floor 84.
+
+---
+# Two budgets on the same tables
+
+## Enlarging eight rows on 25 vertices with 68 edges
+
+### 989   A catalogue obtained by deletion
+
+At a degree-eight root with 68 edges left, the eight independent rows on the cut have at most 55 entries through 131 edges. At 130 the allowance is 54. For both, an enlarged list suffices if its forced entries already support the reference copy or if it needs at least 56 entries.
+
+Start from the reference graph of 129 edges. Add a matching of up to three edges among the thirteen allowed pairs of sevens. Include the two examples of §925. At each eligible root take the induced cut of order 25 with 68 edges. The distinct layouts accumulate as follows.
+
+| Source | Cuts | Cumulative layouts |
+| Base | 12 | 2 |
+| Add one | 120 | 11 |
+| Add two | 420 | 29 |
+| Add three | 348 | 29 |
+| §925 | 8 | 31 |
+
+This is a reverse search. Coverage of arbitrary forward inputs is still needed.
+
+### 990   Removing rows that cannot occur
+
+Among the 18,875 maximal rows the independent sevens number 18,564. Every row misses some seven. Repeatedly take a row whose remaining compatible partners can be covered by at most six sevens, each covering the partners it misses. No compatible eight can use that row. Its seven partners would have to use distinct covering sets.
+
+This removes 18,319 rows. The 556 left give 92 compatible lists of eight. A second search on the complete lists of maximal rows gives exactly the same families.
+
+---
+## Testing the forced entries
+
+### 991   Support or excess cost
+
+For each of the 92 lists and every independent set I in its table, add the size of I to the number of rows missing I. If this exceeds eight reject the list. At equality every row meeting I in one vertex must retain that vertex. Otherwise I and the rows now missing it give nine independent vertices.
+
+Thirty lists fail. The forced entries in the others number 53,54,55,56 with respective frequencies 12,28,18,4. In the first three classes the graph with just the forced entries already carries all 129 reference edges under an explicit permutation. The four lists of cost 56 come from two layouts. They cost too much through 131. The obstruction to an unrestricted test at 132 in §925 persists.
+
+### 992   Verification boundary
+
+These are external checks and conditional reductions. The numbered pocket cover, the marked floors, the linked-cut inequalities on the actual restoration and the forward copy stages still need Lean proofs. The four profiles at 131 remain open. No new Lean build or axiom audit has run. The order-free result of §843 is unchanged. The four formal tests of §169 and general Erdős #151 remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

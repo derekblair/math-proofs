@@ -24,7 +24,7 @@ def RowPrices110 : Prop :=
     ((blank M).card,(once M).card,∑ x, (M x).card) ∈ last108 →
     (∑ x, (M x).card) = 42 → DegreeBudget r.graph M 131 → PairFloors r.graph M →
     (∀ y, 7 ≤ Parity104.deg r.graph y) → (∀ y, 2 ≤ Parity104.load r.graph y) →
-    layerTest 9 6 30 118 134 Y M false = true → FortyTwo110.Prices r.graph M
+    layerTest 9 6 30 118 134 Y M false = true → FortyTwo110.Floors r.graph M
 
 def Rows110 (A : SimpleGraph Point) (L : Point → Label) : Prop :=
   (∑ x, (L x).card) = 42 →
@@ -46,7 +46,15 @@ theorem endpoint131_110 (strike : Strike108) (base : Tied105) (more : Sparse110.
       have t : 1 ≤ (blank M).card := by
         simp only [last108,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at listed
         omega
-      have localCost := prices Y r out M inv listed s degree p low need ok
+      have full : (blank M).card = 1 → (once M).card = 24 := by
+        simp only [last108,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at listed
+        omega
+      have small (x) : (M x).card ≤ 2 := by
+        have cap : Parity104.deg r.graph x + max 1 (M x).card ≤ 9 := degree.1 x
+        have := low x
+        omega
+      have localCost := FortyTwo110.prices (of_layer r ok) small full
+        (fun a => (inv.1.1.1.1.1 a).1) p (prices Y r out M inv listed s degree p low need ok)
       exact ⟨fun _ six => FortyTwo110.forced r ok low need degree s t localCost six,
         FortyTwo110.count r ok low need degree s t localCost⟩
     exact ok.symm.trans (test Y r out M inv listed shape degree p budget cut old price sat upper
