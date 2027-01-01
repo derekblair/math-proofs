@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 99)}
+\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 100)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -243,6 +243,11 @@ recovery of both optima, the two counters and a test of a given
 retained tree allowing positive repetitions at nonterminal positions.
 The complete leaf algorithms, fast weighted counts and full time
 bounds remain outside this verification.
+
+Tranche 100 adds sixteen modules for the leaf catalogue of
+Lemma~\ref{lem:leaf-catalogue}. They prove the exact decision,
+including all hidden branches, all root bags and the generation
+of shapes and typical words. The formalization remains partial.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -16280,6 +16285,137 @@ both, and an edge between them would prevent every expansion
 at width zero. Choosing $Z$, checking the hidden pieces and
 attaching them are separate steps.
 
+\paragraph{A direct table including the hidden branches.}
+One can also perform the first test without guessing $Z$ or
+completing cliques. Work on the whole set $U=A\cup P$ throughout.
+The row $(M,F)$ already contains the information needed for a
+branch, since $F$ includes even the names that never reach the
+branch root. This also gives an exact answer when we prescribe
+the root bag.
+
+\begin{lemma}\label{lem:leaf-catalogue}
+Fix the graph on $U$, a boundary $A\subseteq U$ and a width $k$.
+One can generate a finite table of pruned shapes and typical load
+words satisfying both profile invariants of
+Section~\ref{sec:profile-steps}. For each proposed target the
+reported root bags are exactly those of realizing candidates
+below the target. Taken together they are all possible root bags
+of width-$k$ decompositions of the graph on $U$.
+\end{lemma}
+\begin{proof}
+Use the same combination test on $U$, with the original edges.
+For a partial tree require linked occurrences and coverage, inside
+the tree, of every edge from $F\setminus M$ to a name in $U$.
+The root bag itself covers edges internal to $M$. This is precisely
+the partial invariant used above. In particular a row can be
+substituted for an equal row at a child. Set $D=3^{|U|}$.
+
+First compute a common table of unrestricted branches. Start with
+$(B,B)$ for every $B\subseteq U$ of size at most $k+1$. At a
+round keep the old rows and try every such $B$ over every ordered
+pair of old rows. Stop after $D$ rounds. Each new row has a finite
+tree by the combination test. As before, all rows lie in a single
+ternary universe, so the last table is closed. Induction on a
+binary tree now gives every partial tree satisfying the invariant
+and the bag bound (\lean{mem\_hidden}).
+
+At a position with row $(M,F)$, a branch with row $(N,J)$ from
+the common table can hang there if $J\cap A\subseteq M$ and the
+combination with children $(M,F),(N,J)$ and parent bag $M$
+succeeds. The new row is $(M,F\cup J)$. The fork duplicates $M$
+only to provide an attachment. It uses no extra retained position.
+The mask condition ensures that a boundary name never occurs for
+the first time in a hidden branch. Conversely connectedness forces
+this condition at every genuine attachment. Close under these
+steps for $D$ rounds after forming the initial rows of each tip
+or fork. Induction on the number of attachments supplies every
+such row, including at a terminal. At a nonterminal close also
+under adjoining another position above the current one, using
+the same mask and load, a padded empty child and all attachments
+at the new position. Again $D$ rounds suffice. Even the empty
+padding tip may carry hidden branches, which must then be
+boundary-free. The padding adds no retained load or boundary bit.
+At the root keep only rows with $F=U$. Thus the test includes
+arbitrary finite branches as well as all positive repetitions
+(\lean{mem\_fullRows}, \lean{passes\_iff}).
+
+For comparison with actual loads, consider a path of equal
+masks. A grid step advancing on both sides uses monotonicity in
+the load bound and both child tables. When only the actual word
+advances, closure under one more position at the same target
+entry absorbs that step. When only the target advances, duplicate
+the actual root bag and give it an empty second child. This
+operation is legal since every neighbour of a name in $F\setminus M$
+is in $F$. The row stays $(M,F)$. These arguments preserve every
+row under an increase in the grid order, including partial rows
+with $F\ne U$. In the other direction, read the actual bags from
+a successful expansion, ignoring the attachment forks. An extra
+copy gives a step advancing only the actual side, and the last
+copy carries the original children. Each exact load satisfies
+the corresponding bound. This proves the root assertion for each
+target (\lean{roots\_compare}). Shortening a group preserves the
+\emph{entire} table by the two comparisons of
+Lemma~\ref{lem:profile-loads} (\lean{segment\_rows}).
+
+It remains to generate the targets. Write $C$ for the current
+mask and $N$ for the union of masks in the subtree. At a fork
+the fresh sets of the children, their unions off $C$, must be
+disjoint. A name of $C$ appearing in a child subtree is in that
+child's mask. Require each genuine child to have a nonempty
+fresh set. On a unary edge require the mask to change. Padding
+has no group. At the top require $N=A$ and a genuine root.
+
+For an explicit cutoff put $d=2|N|-|C|$ and
+$b=\max(1,|N\setminus C|)$. A genuine child with mask $C'$ and
+union $N'$ loses at most $|N\setminus N'|$ names of $C$, since
+$C\cap N'\subseteq C'$. Hence $d$ decreases strictly if $N'$
+is smaller. If $N'=N$ the child must be the only one and $C'$
+strictly contains $C$, so $d$ still decreases. Each child's
+$b$ is at most its fresh set size, so the child weights sum to
+at most $b$. Induction bounds the number of groups by $b(d+1)$.
+In particular it suffices to distribute
+$\max(1,a)(2a+1)$ groups recursively, trying all parent masks
+and all splits of the remaining budget between the children
+(\lean{Shape.groups\_budget}, \lean{Shape.mem\_shapes}).
+
+For a load capacity $c=k+1-|C|\ge0$ start with the empty word.
+Prepend each letter from zero to $c$ to the words already found,
+discarding any result admitting a shortening. Every suffix of a
+typical word is typical, so $2c+1$ rounds find exactly the required
+nonempty words after the empty word is removed. The bound
+$(c+1)4^{c+1}$ holds for the nonempty survivors at every stage
+(\lean{stage\_card}). Use just a singleton load at a terminal.
+
+To see completeness directly on a binary candidate, work upwards
+even at partial rows. A child with no new boundary name can be
+hung at the current bag. With no genuine children left, keep a
+tip and hang the whole former tree there. With one, retain it on
+the left, pad on the right and attach the other branch. With two,
+use the former combination. Each case preserves both coordinates
+of the row. If the only surviving child has the same mask then it
+is nonterminal, since it carries a fresh name below. Prepend the
+current load to that child's word. Otherwise start a new group.
+This proves normalization before shortening (\lean{normalize}).
+Shortening all the words gives a generated target comparing both
+ways with these loads and having exactly the same possible root
+bags (\lean{Labels.recover}). The partial invariant at a full root
+gives a real decomposition in the reverse direction. This proves
+the lemma, including the empty graph.
+\end{proof}
+
+The executable \lean{catalogue} uses no supplied shape, target,
+partition or width oracle. Theorems \lean{mem\_outputBags} and
+\lean{leafTest\_width} give the root projection and, on the whole
+vertex set, equivalence with the forest definition of feasible
+width. Each closure uses polynomially many scans in $D$ and the
+graph size per position. For example, nested rounds for attachments
+and repetitions cost only a product of the round bounds. This
+is a written operation bound. The Lean procedure returns profiles
+and root bags and proves the existence of realizing trees. It
+does not implement backtracking through the unrestricted branch
+table. The component version above can still be used for producing
+the witnesses in the running-time argument.
+
 \paragraph{A test using bags of size at most $K$.}
 We next avoid guessing a subset of the whole private set.
 At every position $i$ of $T$ try each actual bag $M_i$ with
@@ -16544,9 +16680,12 @@ argument for the two copies at a deficient root. Tranche 99 treats
 the global argument of Lemma~\ref{lem:layout-linked}, removing
 the compatible-tree hypothesis from layout recovery. It also
 treats the two counters and a given retained tree with every
-positive repetition of its nonterminal entries. See the start
-of the paper for the build status. The fast count, complete leaf
-algorithms and end-to-end time bounds still require further work.
+positive repetition of its nonterminal entries. Tranche 100
+proves the direct leaf decision and catalogue of
+Lemma~\ref{lem:leaf-catalogue}. See the start of the paper for
+the build status. Executable witness reconstruction, the directional
+leaf procedure, fast weighted counts and end-to-end time bounds
+still require further work.
 
 In finite tests the hereditary search matched both minima and
 the tie tag on $5\,232$ shuffled orders through six names.
@@ -16599,6 +16738,32 @@ of $1\,807\,670$ chains agreed with the closure on $4\,005$ targets.
 Here adjacent equal bags can be coalesced. Each name occupies an
 interval along the chain, so there are at most $2|Z|$ changes.
 In $105$ cases repetition turned failure into success.
+
+The direct table, the component test and explicit elimination
+of hidden names agreed on all root bags in $23\,754$ comparisons,
+testing $11\,877$ targets with and without repetitions. The path
+$0,2,3,4,1$ at width one illustrates a strict gain even after
+trying all retained sets. Give the root mask $\{0\}$ and load one,
+its child empty mask and load two, and the latter's two tips
+masks $\{1\},\varnothing$ and loads one and zero. Pad the root on
+the right. The bags $\{0,2\},\{2,3\},\{3,4\},\{4,1\}$ along the
+nonempty path work. With only one intermediate bag the target
+fails. A separate test compared $1\,334\,520$ whole tables before
+and after shortening and checked $6\,928\,383$ row inclusions.
+Of the latter, $631\,265$ were strict. The generator found
+$1,6,27,112$ nonempty typical words for maximum loads zero through
+three, matching exhaustive scans through length $2c+2$.
+
+For an independent root test complete the proposed bag to a
+clique and compute the exact width by elimination. The completion
+is necessary since the bag is prescribed. It suffices since the
+clique fits together, and we can attach the proposed subset there
+as a new root. On all $76$ labelled graphs through four vertices,
+boundaries of size at most two and widths zero through two, this
+test agreed on all $35\,247$ proposed roots of $2\,313$ catalogues.
+The replay grouped assignments only when their entire tables
+agreed. There were $1\,050$ empty catalogues and $1\,055$ rejections
+of bags within capacity on feasible graphs.
 
 \section{Scope of verification and open problems}\label{sec:open}
 
