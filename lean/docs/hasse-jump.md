@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [eighteen new modules](#tranche-105) address a complete reference directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
+**Tranche 106 · PARTIAL · Lean modules and focused audit passed on bakkie.** The [25 new modules](#tranche-106) give a bounded list with complete local root coverage, minimum-price cuts, a first-predecessor journal and a restricted joint guide reader. See the [checks](../../VERIFY-196.md#tranche-106-checks).
+
+**Historical checkpoint, tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [eighteen new modules](#tranche-105) address a complete reference directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
 **Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [30 new modules](#tranche-104) address the final join, the arrow equivalence and a smaller load alphabet. Individual builds passed for 29 modules. The last module and combined audit were deferred at that checkpoint. See the [checks](../../VERIFY-196.md#tranche-104-checks).
 
@@ -2259,6 +2261,59 @@ The first fresh compile of each module below failed. The repairs keep the statem
 | ExpressionPendantRay, ExpressionPendantGrid, ExpressionPendantKernel | `Ray.strip` takes the length hypothesis once. Path positions compare by value. The constructor sets have fresh names and `Shortens.preserves` is renamed `shortens_preserves`. |
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
+
+## Tranche 106
+
+The modules below, except for one flow lemma file, are under `HasseJump.Frontier.Detour.Leaf.Port`. See the [verification record](../../VERIFY-196.md#tranche-106-checks) and the [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-106-replays).
+
+### Generating the local list
+
+| Module | Scope |
+|---|---|
+| [BagLeafEdit](../MathProofs/HasseJump/BagLeafEdit.lean) | `Edit.edits` charges changes to two decreasing sets. `fresh_sum` divides the parent's available names between active children. |
+| [BagLeafPack](../MathProofs/HasseJump/BagLeafPack.lean) | `Edit.pack` bounds the total cost of each derived output, including the initial edits. The bound uses a shared budget for the two subtrees. |
+| [BagLeafGenerate](../MathProofs/HasseJump/BagLeafGenerate.lean) | `Edit.mem_heads` enumerates a superset from an empty mask. A unary group supplies its own padding. A binary group enumerates ordered splits of the remaining budget. |
+| [BagLeafGenerateSize](../MathProofs/HasseJump/BagLeafGenerateSize.lean) | `Edit.heads_bound` counts the list before removing duplicates, allowing any bound on the prices of subsets of the output boundary. |
+| [BagLeafMask](../MathProofs/HasseJump/BagLeafMask.lean) | `masks` uses sublists of sorted boundary names. `mem_masks` and `masks_length` give coverage and exact length. |
+| [BagLeafCompact](../MathProofs/HasseJump/BagLeafCompact.lean) | `Edit.length_bound` bounds the filtered product with both input slots. `transfer` preserves a given derivation and `solve_eq` proves equality of all admitted root states with the exhaustive scan for fixed inputs. This allows different first derivations. |
+
+For local bag $U$, output boundary size $a$ and price bound $\mu$, the factor apart from input slots is $4^{|U|}b^D$ with $D=\max(1,a)(4a+2)+a$ and $b=2(\mu+1)+2a+(2\mu+2)4^{2\mu+2}(1+D)$. The [generation time argument](../../preprints/hasse-jump-treewidth/paper.pdf#page=252) is written. The length bound alone does not charge empty recursive calls.
+
+### Cut prices and the least pair
+
+| Module | Scope |
+|---|---|
+| [BagLeafPrice](../MathProofs/HasseJump/BagLeafPrice.lean) | `Price.Blocks` excludes surviving walks between open sides. `Blocks.ordered` and `blocks_of_ordered` convert between deletions and ordered cuts. |
+| [BagLeafPriceFlow](../MathProofs/HasseJump/BagLeafPriceFlow.lean) | `Price.optimum` returns a disjoint witness of minimum additional size after any mask. Endpoints may be deleted. `price_anti` and `price_adhesion` bound all prices. |
+| [BagLeafPriceGuide](../MathProofs/HasseJump/BagLeafPriceGuide.lean) | `Price.simultaneous` gives the strict-majority allowances on the whole guide. |
+| [BagLeafPriceTable](../MathProofs/HasseJump/BagLeafPriceTable.lean) | `Price.cached_eq` recovers the correct price from a table of $2^a$ rows. `table_work` counts residual arc inspections and unwinds. Network construction and table lookup are separate. |
+| [BagLeafNested](../MathProofs/HasseJump/BagLeafNested.lean) | `Price.Nested.Opt.exchange` uses meet and join of ordered separations. `First.nested` and `First.opposite` control comparable and disjoint regions. |
+| [BagLeafNestedFlow](../MathProofs/HasseJump/BagLeafNestedFlow.lean) | `HasseJump.Frontier.Detour.Guide.Flow.run_least` places the final source shore inside every minimum source shore. |
+| [BagLeafNestedPrice](../MathProofs/HasseJump/BagLeafNestedPrice.lean) | `choose_first` reads the least optimal pair at the empty mask. `choose_nested` and `choose_opposite` apply the order laws to the executable choice. |
+| [BagLeafNestedImprove](../MathProofs/HasseJump/BagLeafNestedImprove.lean) | `choose_improve` and `price_improve` show that improvement preserves both the pair and the cost when the empty-mask price fits the width guess. |
+
+### Machine computation of first predecessors
+
+| Module | Scope |
+|---|---|
+| [BagLeafJournal](../MathProofs/HasseJump/BagLeafJournal.lean) | `Discovery.Numbered.journal` computes its own round bound. `journal_iff` identifies the first enabled alternative on first discovery. `journal_complete` identifies every written identifier with a derivable state. |
+| [BagLeafJournalTime](../MathProofs/HasseJump/BagLeafJournalTime.lean) | `journal_unique` handles duplicates in a compiled table. `journal_time` proves polynomial running time on the tree machine given the coded table. It includes recomputing prefixes. |
+
+### Joint witnesses and a restricted guide scan
+
+| Module | Scope |
+|---|---|
+| [BagLeafComposeStep](../MathProofs/HasseJump/BagLeafComposeStep.lean) | `Interior.expand_row` handles hidden branches, genuine terminals and single active successors in either position. |
+| [BagLeafComposeOutput](../MathProofs/HasseJump/BagLeafComposeOutput.lean) | `output_admits` and `output_root` realize the shortened outgoing profile on the local graph. |
+| [BagLeafComposeInput](../MathProofs/HasseJump/BagLeafComposeInput.lean) | `projected_roots` realizes both complementary projections of the same local derivation with the prescribed local root. |
+| [BagLeafComposeLift](../MathProofs/HasseJump/BagLeafComposeLift.lean) | `synchronize_supply` aligns a supplied realization with the other side while preserving covering bags up to enlargement and bounding the forks. |
+| [BagLeafComposeJoin](../MathProofs/HasseJump/BagLeafComposeJoin.lean) | `compose_inputs` permits either supplied input separately. Independent alignments need not yield a common witness. |
+| [BagLeafComposeCharge](../MathProofs/HasseJump/BagLeafComposeCharge.lean) | `combined_fit` bounds the combined root size using the rule, the two child charges and the outgoing allowance. |
+| [BagLeafComposeFork](../MathProofs/HasseJump/BagLeafComposeFork.lean) | `relay_fork` joins both supplied witnesses when the local root contains the second and outgoing intersections. The first input may have a nontrivial profile. |
+| [BagLeafComposeGuide](../MathProofs/HasseJump/BagLeafComposeGuide.lean) | `guideRecords` stores the target together with the actual combined root. `guide_sound` and `guide_width` prove soundness for positive answers on linked binary guides with the required coverage. |
+| [BagLeafComposeReader](../MathProofs/HasseJump/BagLeafComposeReader.lean) | `offered` uses the compact list and computed prices. `readOffer_iff` and `read_top` recover a witness by running the directional reader over the entire induced region for the specified pair. This can change internal bags. |
+
+The filter at every fork can discard feasible solutions. Unrestricted composition, completeness and direct joint reconstruction from stored attachments remain open. The machine bounds still need rule generation, reconstruction and the full algorithm. The passage from nested cuts to layouts, the split search and the arbitrary-degree guide are written arguments. The unrestricted sharper bound remains open.
 
 ## Tranche 105
 

@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [local scan](#tranche-105) uses two inputs and produces an outgoing record. The [checks](#tranche-105-checks) include the new reader, mask prices, numbered rules and multiway splitting. The unrestricted sharper bound remains open.
+**Tranche 106 · PARTIAL · Lean modules and focused audit passed on bakkie.** The [new proofs](#tranche-106) cover the compact directory, cut prices, first predecessors and a restricted guide scan. The [full audit and kernel replay](#tranche-106-checks) are pending.
+
+**Historical checkpoint, tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [local scan](#tranche-105) uses two inputs and produces an outgoing record. The [checks](#tranche-105-checks) include the new reader, mask prices, numbered rules and multiway splitting. The unrestricted sharper bound remains open.
 
 **Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** Individual builds passed for 29 of [30 modules](#tranche-104). The last proof and audit were deferred for memory at that checkpoint. The [checks](#tranche-104-checks) include static checks, 79 Python replays and two byte-identical builds of the paper.
 
@@ -6240,3 +6242,21 @@ summary ok modules=1523 constants=33942 theorems=23806 eligible=33701 replayed=3
 | `abundant.log` | `c26d9308ed4d9efa05af39bfb4ecf1ab3fed6c1b8b6dcc1e870865808fdf1f82` |
 | `paper.log` | `aa3b5bf419adcddef89f1ba1af5dd02006840786ca40c0f783ad293125c5fe42` |
 | `hashes.txt` | `3bd28b4f1ed98da7d1671762ab32189dcd9ac19312687059c986c783b4b0cf24` |
+
+## Tranche 106
+
+**PARTIAL · Lean modules and focused audit passed on bakkie.** The [compact list](lean/MathProofs/HasseJump/BagLeafCompact.lean) recovers the complete set of locally derivable roots at two given inputs. It divides a single edit budget between children. The [journal](lean/MathProofs/HasseJump/BagLeafJournalTime.lean) computes each first successful rule in polynomial time given an encoded table. The [price computation](lean/MathProofs/HasseJump/BagLeafPriceFlow.lean) returns a minimum additional deletion and the [least pair](lean/MathProofs/HasseJump/BagLeafNestedImprove.lean) survives improvement when affordable.
+
+**Joint recovery.** The [restricted guide scan](lean/MathProofs/HasseJump/BagLeafComposeGuide.lean) stores each output target with its actual combined root. A local root must contain the second and outgoing intersections. Both input witnesses then fit together and their bags survive up to enlargement. The [reference reader](lean/MathProofs/HasseJump/BagLeafComposeReader.lean) recovers a prescribed accepted pair by solving the induced region afresh. This can change internal bags. A negative answer is inconclusive.
+
+**Written arguments.** [Lemma 16.26](preprints/hasse-jump-treewidth/paper.pdf#page=252) accounts for the work of generating the list. [Theorem 16.27](preprints/hasse-jump-treewidth/paper.pdf#page=253) uses least cuts at large intersections of small price and places final pieces in the original guide bags. [Lemma 16.29](preprints/hasse-jump-treewidth/paper.pdf#page=256) charges all incident intersections separately. Its corollary groups components with equal neighbourhoods and handles the long parallel arms of Lemma 16.28.
+
+**Remaining work.** Prove simultaneous alignment and composition without the root restriction, including full outgoing comparison, completeness and reconstruction from local attachments. Charge list and rule generation, search, reconstruction and both optima in the tree machine. Formalize the split algorithm, the layout after nested cuts and the many-input bound. The unrestricted sharper simultaneous bound remains open.
+
+### Tranche 106 checks
+
+**Start.** After fetching on bakkie, the clean lane worktree, the branch `research/hasse-jump-treewidth` and [draft PR #196](https://github.com/derekblair/math-proofs/pull/196) were at `219dd41a20cf35b4b2ce46cac966f492ebb8e238`. Three builds were queued.
+
+**Static checks.** The [preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) checked 1,548 distinct sources across all three audit roots. It found no cycles, forbidden tokens or delimiter mismatches. The [companion check](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) matched 43 shared sources at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The full audit imports 1,486 project modules including 1,434 in HasseJump. It has 9,825 axiom queries, 436 examples, 153 IO evaluations and one environment check. The additional solution and joint star-forest audit closures were checked statically in this tranche.
+
+**Checkpoint.** All 25 new modules compiled serially with `-M49152` and the focused audit matched 226 axiom queries with only `propext`, `Classical.choice` and `Quot.sound`. The full audit and kernel replay are pending. Two cached builds of the [261-page paper](preprints/hasse-jump-treewidth/paper.pdf) agreed byte for byte.

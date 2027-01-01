@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-105-replays) check on-demand reconstruction, cut prices, numbered rules and separators with several exceptions. See the [module map](../../../lean/docs/hasse-jump.md#tranche-105) and [checks](../../../VERIFY-196.md#tranche-105-checks).
+**Tranche 106 · PARTIAL · Lean modules and focused audit passed on bakkie.** The [three new replays](#tranche-106-replays) cover edit budgets, first choices, nested cuts and guides with up to six incoming profiles. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-106) and [checks](../../../VERIFY-196.md#tranche-106-checks).
+
+**Historical checkpoint, tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-105-replays) check on-demand reconstruction, cut prices, numbered rules and separators with several exceptions. See the [module map](../../../lean/docs/hasse-jump.md#tranche-105) and [checks](../../../VERIFY-196.md#tranche-105-checks).
 
 **Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [four new replays](#tranche-104-replays) check exact roots, fixed arrows, rounded profiles and transfers across almost-clique splits. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-104) and [verification record](../../../VERIFY-196.md#tranche-104-checks).
 
@@ -1507,6 +1509,22 @@ python3 -B jump_width_disjoint_replay.py
 | [Selected cuts as a disjoint union](jump_width_disjoint_replay.py) | Beyond size $3b$ a selected cut keeps at most $b$ names outside one block. Check that at most one of the pairwise disjoint blocks has this property, that the selected family equals the small cuts plus the disjoint union of the cuts charged to the blocks, and that both the weighted sum and the count split accordingly. A control with two overlapping blocks is charged twice. On graphs the weights are $f(S)(f(S)-1)$ for the $f(S)$ full sides of each genuine minimal separator. | Every family of pairwise disjoint blocks on up to six names (1,155 families) at three budgets, with all candidate sets and three random subfamilies under random weights: 190,803 candidate sets in the full families. On the 1,100 labelled graphs through five vertices, 6,794 layouts from recursive bisection with crossing covers of size $b\le2$ and blocks of size $p\le3$; 3,106 parameter choices admit no such layout. The 40,089 budget decisions cover 65,153 minimal separators, of which 357 are charged to a block. |
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. The fast method was a written argument at this checkpoint. The [partition replay](jump_select_partition_replay.py) now implements it.
+
+## Tranche 106 replays
+
+Run in this directory with Python assertions enabled. All three scripts use local replay modules.
+
+~~~sh
+python3 -B jump_leaf_edits_replay.py
+python3 -B jump_leaf_nested_replay.py
+python3 -B jump_leaf_many_replay.py
+~~~
+
+**[Shared edit budget and first choices](jump_leaf_edits_replay.py)** compares explicit enumeration with an independent count and with the cost of writing each output tree. On 51 calls it checked 32,560 entries before deduplication and 15,870 after deduplication within calls. It checked 3,163 partial rows, including 608 binary groups and 1,117 changes of mask along edges. The separate journal comparison tests cyclic and missing references, duplicate rows, ties and the first round of discovery against finite derivations and closed subsets. There were 37,922 writes on 37,680 tables, including 3,072 writes with several enabled alternatives.
+
+**[Least price cuts](jump_leaf_nested_replay.py)** compares the least ordered separations with the minimum deletions. Among 193,326 cuts on 68,459 guide and graph pairs, 69,597 had multiple minimizers. The comparison made 56,408 tests of nested edges and 153,071 tests of incomparable edges. It checked the assignment to original bags before and after projecting to pieces, including 2,762 pieces with contractions. Of 552,505 placements, 83,954 moved away from the highest occurrence.
+
+**[Many incoming profiles](jump_leaf_many_replay.py)** uses the [interior reader](jump_leaf_interior_replay.py) with an arbitrary number of inputs. In 147,420 arithmetic tests at most one child spent slack, and the outgoing charge covered the incoming charges and the local private part. The guide centres have one, two and three names, with six, four and three children respectively. For 64, 64 and eight graphs the replay tried the exact width and one less. All 272 decisions agreed with elimination. It reconstructed and checked all 136 positive witnesses. This tests the written generalization. The Lean guide scan uses a binary guide and a root restriction.
 
 ## Tranche 105 replays
 
