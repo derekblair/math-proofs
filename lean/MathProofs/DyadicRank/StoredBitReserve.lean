@@ -12,7 +12,7 @@ theorem reserve_bound (o : Order (Fin n)) (N : Route.Input n) (hr : 1 ≤ r) (hp
     reserve o N p r q ≤ 2308 + 2 * ((p + 2) * n) +
       p.factorial * (MomentLocal.quota n (Arena.entries N) r p *
         (10 ^ 7 * (p + 1) * (depth o + 2) ^ (p + 2))) :=
-  (reserve_le o N hr hp ha).trans (Nat.add_le_add_left
-    (Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (heapRate_le p (by omega) _))) _)
+  (reserve_le (q := q) o N hr hp ha).trans (Nat.add_le_add_left
+    (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (heapRate_le p (by omega) _))) _)
 
 end DyadicRank.StoredBit
