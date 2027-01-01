@@ -1,10 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 512 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-111-2027-01-01)
+[Manuscript, 518 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-112-2027-01-01)
 
 **Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §1010. The TeX supplement has 278 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 112 · Three marked deletions at 132 edges
+
+**PARTIAL.** Sections 1011–1022 give a conditional proof of the 132-edge endpoint. The [fresh isolated Lean build](checks/tranche112-lean.log) covers both endpoint reductions, the common pocket implication and the single-blank price. The axiom audit covers 94 modules and 2,621 constants. The full chains remain **UNVERIFIED**.
+
+* **132 edges.** The linked cut now comes from the given layer. Counting the two row sums gives at most 108 for the nine prices against a required 109. It suffices to rule out [three placements](../../lean/MathProofs/Erdos151/RamseyPlaced112.lean) after a single vertex deletion in a triangle-free graph of order 33 and independence number at most eight. The remaining orders and edge counts are 25/66, 26/75 and 26/76.
+* **131 edges.** At minimum 94 choose a seven if possible. Otherwise at least four sixes minimize. With the earlier coverage assumptions and external checks, this leaves **18/33, 19/39, 19/40, 19/41 and 20/46**. The [sample](checks/tranche112-external.log) covers 136 of 8,652 cores at 18/33. The stronger bound of five sixes in §§1017–1018 is written only.
+* **Short contacts.** The proof that a common cover through 80 implies the contact test now passes Lean. That cover remains an input. The separate price of 86 also needs the degree-four exclusion.
+
+The [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-112) and general Erdős #151 remain open. See the [verification record](../../VERIFY-179.md#tranche-112-2027-01-01) and [replay instructions](checks/README.md#replaying-tranche-112). Earlier entries describe the state at each checkpoint.
 
 ## Tranche 111 · Two roots at 131 edges
 

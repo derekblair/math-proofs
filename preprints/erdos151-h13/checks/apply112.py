@@ -1,7 +1,7 @@
-"""Isolated 132-edge endpoint with the linked restoration proved on the layer.
+"""Isolated 131- and 132-edge reductions for the original Endpoint117 tests.
 
-Retain the original Endpoint117 predicate and all its inventory definitions.
-Generate only the part of the earlier reductions used at 132.
+Keep the inventory definitions and the proofs used in these applications.
+Use the two local floors at 132 or derive them from the three placement tests.
 """
 from pathlib import Path
 import sys

@@ -1,6 +1,42 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §1010](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-111-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §1022](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-112-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 112 · From the actual layer to three placements
+
+**PARTIAL.** [Build and axiom audit](../../preprints/erdos151-h13/checks/tranche112-lean.log) · [External checks](../../preprints/erdos151-h13/checks/tranche112-external.log) · [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-112)
+
+The isolated replay checks 94 modules and 2,621 constants. Its two [endpoint applications](../../preprints/erdos151-h13/checks/apply112.py) use the original predicates. The full generated copy proof and original bridge, contact and endpoint chains remain **UNVERIFIED**. The order-free result in §843 is unchanged. General Erdős #151 remains open.
+
+### Four Lean hypotheses after tranche 112
+
+| Open hypothesis | Checked implication and next input |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | [PocketCover110.contact](../MathProofs/Erdos151/RamseyPocketCover110.lean) proves the implication for every budget. Supply `Through80`, including numbering and the spoke check. [Blank111.price](../MathProofs/Erdos151/RamseyBlank111.lean) needs the same cover plus `DegreeFour` for the separate price of 86. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | Unchanged. Supply `Tied105` at 25/67 and `Sparse110.Checks` at 25/68. The [forward coverage](../../preprints/erdos151-h13/checks/sparse110.py) remains unverified. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | `MarkSums.endpoint131_112` uses `Copies112` on the two 25-vertex cuts of 131-edge residuals, `Strike108` at 26/76, the three raised cap-six floors and the [four exclusion clauses](../MathProofs/Erdos151/RamseyWindow112.lean) below. |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | `MarkSums.endpoint132_placements` needs [Placed112.Tests](../MathProofs/Erdos151/RamseyPlaced112.lean) at 25/66, 26/75 and 26/76. The alternative `endpoint132_112` takes the two local floors directly. Neither proof assumes the linked cut or the §732 inequalities. |
+
+### What to check at 132
+
+For a triangle-free graph on 33 vertices of cap eight, delete a root and its neighbors. Seek four independent marks. Exactly two other points miss the marks, each mark has four private points and all other points see distinct pairs. The three cases of §§1021–1022 have earlier external evidence in §§729, 936 and 954, respectively. At 26/76 the six independent neighbors of the root must still fit.
+
+[Placed112.use_test](../MathProofs/Erdos151/RamseyPlaced112.lean) identifies the deletion after the good six. The pair test already gives 66 and 75 at orders 25 and 26. The three exclusions give 67 and 77. With 84 at order 27, `Bridge132_110.prices` and [Data.nine](../MathProofs/Erdos151/RamseyLinkedRows110.lean) force a linked pair with nine prices summing to at least 109.
+
+[Contacts112.upper](../MathProofs/Erdos151/RamseyContacts112.lean) bounds this sum by 83 plus the contacts to the five remaining doubles, counting contacts from the shared double twice. [Restore112.labels and balance](../MathProofs/Erdos151/RamseyRestore112.lean) and [Separation111.degree_sum](../MathProofs/Erdos151/RamseySeparation111.lean) give at most 25 for this last term. Thus the total is at most 108.
+
+### What to check at 131
+
+[Radius108.seven](../MathProofs/Erdos151/RamseyRadius108.lean) and [Quiet111.many](../MathProofs/Erdos151/RamseyQuiet111.lean) supply a root for the [extension](../MathProofs/Erdos151/RamseyWindow111.lean). [Priority112](../MathProofs/Erdos151/RamseyPriority112.lean) gives a weighted count of tied minima. The [selector](../MathProofs/Erdos151/RamseyWindow112.lean) uses floors 37, 44 and 51 at orders 19, 20 and 21. The Lean lists store degree and edge count. The table uses remaining order and edge count.
+
+| Required exclusion | Cores | External status |
+| --- | --- | --- |
+| `Exclude strictEarly` | 18/30–32, 19/37–38, 20/44–45 | Seven searches in §1009 on supplied tables |
+| `Exclude strictLate` | 19/39–40, 20/46 | Open |
+| `Exclude [(7,33)]` | 18/33 | Four batches totaling 136 of 8,652 cores, zero minima |
+| `FourSixes` | 19/41 | Open with at least four minimizing sixes. The improvement to five is written only. |
+
+An external search still needs an input cover and a formal check. The alternative choice in §1008 replaces 18/33 by 20/47 after using the 21/51 result. The two choices must not be combined to drop both cases.
 
 ## Tranche 111 · The choice of a vertex at 131 edges
 

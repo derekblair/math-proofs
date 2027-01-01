@@ -1,5 +1,39 @@
 # Independent finite checks
 
+## Replaying tranche 112
+
+[Verification](../../../VERIFY-179.md#tranche-112-2027-01-01) · [Build and axiom audit](tranche112-lean.log) · [External record](tranche112-external.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-112)
+
+### Fresh serial build
+
+Run from this directory. Set `scratch` to a new absolute directory in private scratch outside the checkout. Set `deps` to the absolute path of a Lean project with the same toolchain and manifest and built dependencies in `.lake/packages`. The script checks the nine package revisions. Its only project object directory is the newly created one under `scratch`. It uses the existing pinned Elan binary directly. Allow one Lean process at a time.
+
+```bash
+set -euo pipefail
+umask 077
+python3 -IB replay112.py "$scratch" "$deps"
+```
+
+[replay112.py](replay112.py) fixes `-M49152 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false`. It scans the local import closure for forbidden proof tokens, prints source digests and build measurements, then runs 32 named axiom queries and collects the transitive axioms of every constant in the 94 modules. Expected final line is `AUDITED 94 modules 2621 constants`. Compare source hashes and axiom output. Elapsed time and peak RSS vary. The log records the final successful builds during development. Its results include no objects from the predecessor.
+
+[focus112.py](focus112.py) extracts declarations from the earlier chains. [apply112.py](apply112.py) emits the endpoint statements, the price transfer and the 131 and 132 applications. The fourteen generated modules are listed in the log. They share declaration names with the full sources. Keep this replay isolated. It omits the long copy and packet chains, takes the three raised cap-six floors as hypotheses and includes only the extension and list definitions from `RamseyWindow111`. A successful audit verifies conditional implications. It does not supply any missing finite exclusions.
+
+### External arithmetic and 18/33 batches
+
+Set `external` to a separate unused absolute directory outside the checkout. The existing Python, C++17 compiler and OpenMP suffice. Assertions must stay enabled.
+
+```bash
+set -euo pipefail
+sed -n '3,13p' tranche112-external.log | sha256sum -c -
+OMP_NUM_THREADS=3 bash replay112.sh "$external" | cmp - <(tail -n+14 tranche112-external.log)
+```
+
+[prices112.py](prices112.py) tests the nine-price identity one edge at a time and checks the scalar equality cases at minimum 94. [replay112.sh](replay112.sh) also repeats the mark graph and separation counts, regenerates the 8,652 distinct cores in their original order and checks the SHA-256 of the stream. Each case starts with three integers giving order, edge count and number of cores.
+
+The default zero-based offsets are 0, 64, 128 and 192 modulo 256. The output lines count these classes separately. A further replay can pass distinct offsets from 0 to 255 after the scratch argument. [reverse112.py](reverse112.py) checks the first requested class in a second order. It spends the sum of the deficits from length six, with rows in increasing order of deficit. A list of seven rows with 37 entries has deficit five. This reverses the choice of lengths and reuses the subset and outer tests. The default comparison covers only 136 cores in the forward direction and 34 in both directions. No full-branch result follows.
+
+The earlier hash lists in this file are historical. For the exact tranche 111 record use commit `6adb0a67bc56`. Several previously unbuilt proofs and the generated transfer have since been corrected.
+
 ## Replaying tranche 111
 
 [Verification](../../../VERIFY-179.md#tranche-111-2027-01-01) · [External record](tranche111-external.log) · [Source inspection](tranche111-static.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-111)
