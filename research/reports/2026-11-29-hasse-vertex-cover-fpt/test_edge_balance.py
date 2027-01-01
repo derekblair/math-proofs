@@ -1,0 +1,97 @@
+"""Small exhaustive checks of the polynomial residue argument."""
+from itertools import product
+import os
+from pathlib import Path
+from unittest import TestCase, skipUnless
+
+from check_edge_balance import check_table, load, measure, progression, scan_job, tally
+from check_edge_join import source
+from check_interpolation import at
+
+
+class BalanceTests(TestCase):
+    def test_batch_checks(self):
+        from ast import literal_eval
+        code = source("Balance")
+        rows = literal_eval(code.split("private def data : List (ℕ × ℕ) :=")[1].split("private def sample")[0].strip())
+        self.assertEqual(check_table(code, rows), (780061, 844093))
+        for bad in (code.replace("(2890,3038)", "(3038,2890)"), code.replace("16*0+i.val", "16*1+i.val"),
+                    code.replace("exact group15 i", "exact group14 i"), code.replace("780061", "780062")):
+            with self.assertRaises(AssertionError):
+                check_table(bad, rows)
+
+    def test_permutations(self):
+        seen = set()
+        for p in product((-3, 0, 1, 2), repeat=4):
+            for a in range(-2, 6):
+                for power in (2, 4, 6):
+                    d, fixed, variable = progression(p, a, power)
+                    seen.add(d)
+                    modulus = 8 << d
+                    length = 1 << power
+                    for start in (0, length):
+                        values = [at(p, a+8*i) for i in range(start, start+length)]
+                        self.assertEqual({x % modulus for x in values}, {fixed})
+                        width = 3+d+variable
+                        mask = (1 << width)-1
+                        words = [(x & mask)//modulus for x in values]
+                        if variable:
+                            self.assertEqual(sorted(words), list(range(length)))
+                        else:
+                            self.assertEqual(set(words), {0})
+                        count = sum((x & mask).bit_count() for x in values)
+                        ones, zeros = tally(d, fixed, variable)
+                        self.assertEqual((count, length*width-count), (length*ones, length*zeros))
+        self.assertEqual(seen, set(range(4)))
+
+    def test_signed_sextic(self):
+        p = (0, 0, 0, -1606078125, 247898272500000, -96383658412800000, 208971104256000000)
+        power = 10
+        for a in range(2, 10):
+            d, fixed, variable = progression(p, a, power)
+            ones, zeros = tally(d, fixed, variable)
+            base = 3+d+variable
+            mask = (1 << base)-1
+            for offset in (0, 1, 6):
+                values = [at(p, a+8*((offset << power)+i)) for i in range(1 << power)]
+                self.assertEqual(sum((x & mask).bit_count() for x in values), ones << power)
+                self.assertEqual(sum((~x & mask).bit_count() for x in values), zeros << power)
+
+    def test_singular_class(self):
+        # The derivative of t² at 4 vanishes mod 8. The first six bits
+        # are constant but the next bit does not give a permutation.
+        self.assertEqual(progression((0, 0, 1), 4), (3, 16, 0))
+        self.assertEqual({(4+8*i)**2 % 128 for i in range(256)}, {16})
+        with self.assertRaises(AssertionError):
+            tally(1, 0, 3)
+
+
+@skipUnless(os.environ.get("HASSE_BALANCE_LIB"), "compiled AVX2 counter required")
+class NativeBalanceTests(TestCase):
+    def test_blocks(self):
+        scan = load(Path(os.environ["HASSE_BALANCE_LIB"]))
+        masks = [0, 1, 2, 5, 63, 2**23-1, 2**25-1, 2**32-1]
+        for p in ((-17,), (0, -3, 2), (2**90, -15, 0, 0, -2**39, 1, 19)):
+            for a in (-50, 60555000):
+                for n in (1, 43, 256):
+                    actual = scan_job(scan, p, a, masks, n, 7)
+                    for b, values in enumerate(actual):
+                        for r, mask in enumerate(masks):
+                            expected = sum((at(p, a+r+8*i) & mask).bit_count()
+                                           for i in range(b*n, (b+1)*n))
+                            self.assertEqual(values[r], expected)
+
+    def test_final_difference(self):
+        def broken(length, blocks, masks, table, sums):
+            table[-1] ^= 1
+        with self.assertRaises(AssertionError):
+            scan_job(broken, (1,), 0, [1]*8, 3, 1)
+
+    def test_moved_count(self):
+        scan = load(Path(os.environ["HASSE_BALANCE_LIB"]))
+        def change(*args):
+            scan(*args)
+            args[-1][0] += 1
+            args[-1][8] -= 1
+        with self.assertRaises(AssertionError):
+            measure(change, ((0, 0, 1), 2, 60555268))

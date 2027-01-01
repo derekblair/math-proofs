@@ -55,7 +55,7 @@ class MilestoneTests(TestCase):
         _, graph, _ = self.plan
         stages = dict(self.prioritized)
         self.assertEqual([len(a.files) for _, a in self.prioritized],
-                         [265, 363, 364, 365, 367, 371, 379, 395, 427, 428, 497, 897])
+                         [265, 363, 364, 365, 367, 371, 379, 395, 427, 428, 497, 898])
         previous, names = [], set()
         for key, audit in self.prioritized:
             self.assertEqual(audit.files[:len(previous)], previous)
@@ -148,6 +148,11 @@ class MilestoneTests(TestCase):
         self.assertIn(":= edge_residues_46", self.full.source)
         self.assertIn(":= edge_power_replays", visits.source)
         self.assertIn("edge_absolute_predictions rest", visits.source)
+        balance = DRIVER["dependency_closure"](graph, ["HasseEdgeBalance"])
+        self.assertNotIn("HasseEdgePositiveTotal", balance)
+        self.assertFalse(any(name.startswith("HasseEdgeProof") for name in balance))
+        self.assertIn(":= edge_residues_45", self.early.source)
+        self.assertNotIn("edge_residues_45", visits.source)
         self.assertNotIn("edge_tail_tight", visits.source)
         self.assertNotIn("edge_grids_exact", visits.source)
         self.assertEqual(stages[-1][1].files, visits.files + later + paths[len(self.early.files):])
@@ -165,7 +170,7 @@ class MilestoneTests(TestCase):
         with redirect_stderr(StringIO()):
             stages = queue.audit_stages(True, [265, 594], grid_last=True)
         self.assertEqual([len(a.files) for _, a in stages],
-                         [265, 594, 820, 821, 822, 824, 828, 836, 852, 884, 885, 892, 897])
+                         [265, 594, 820, 821, 822, 824, 828, 836, 852, 884, 885, 892, 898])
         previous = []
         for key, audit in stages:
             self.assertEqual(audit.files[:len(previous)], previous)
@@ -262,7 +267,7 @@ class MilestoneTests(TestCase):
                     queue.counts_first_scopes()
 
     def test_early_prefixes(self):
-        for counts in ([0], [831], [265,265], [618,265], [True], [832]):
+        for counts in ([0], [832], [265,265], [618,265], [True], [833]):
             with self.assertRaisesRegex(ValueError, "increase strictly"):
                 list(prefix_stages(self.early, counts))
         with redirect_stderr(StringIO()):
@@ -272,7 +277,7 @@ class MilestoneTests(TestCase):
                           "IndependentAudit", "CompleteAudit"])
         _, graph, _ = self.plan
         previous = set()
-        for (_, audit), n, requests in zip(stages[:3], (265,618,724), (2682,4002,4311), strict=True):
+        for (_, audit), n, requests in zip(stages[:3], (265,618,724), (2682,4002,4315), strict=True):
             self.assertEqual(audit.files, self.early.files[:n])
             roots = re.findall(r"^import (\w+)$", audit.source, re.M)
             self.assertEqual(DRIVER["dependency_closure"](graph, roots), {p.stem for p in audit.files})

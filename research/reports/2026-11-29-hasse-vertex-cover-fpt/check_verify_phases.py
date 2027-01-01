@@ -535,6 +535,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_zero_restore.c", driver["REPORT"] / "check_zero_finish.py",
                      driver["REPORT"] / "check_edge_orbits.c", driver["REPORT"] / "check_edge_low128.c",
                      driver["REPORT"] / "check_edge_low256.c", driver["REPORT"] / "check_edge_sweep.c",
+                     driver["REPORT"] / "check_edge_balance.c",
                      driver["REPORT"] / "check_zero_union.py", driver["REPORT"] / "check_point_move.py",
                      driver["REPORT"] / "check_point_copy.py", driver["REPORT"] / "check_product_probe.py",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
@@ -2560,7 +2561,10 @@ class ReceiptTests(TestCase):
                 (81, 109, 27, "second rewind", 990145178721183),
                 (82, 110, 27, "subtraction", 1572565427295556),
                 (83, 111, 27, "first rewind", 2154985675869929),
-                (84, 113, 28, "subtraction", 990145178721273)):
+                (84, 113, 28, "subtraction", 990145178721273),
+                (85, 114, 28, "first rewind", 1572565427295646),
+                (86, 115, 28, "comparison", 2154985675870019),
+                (87, 117, 29, "second rewind", 990145178721358)):
             self.assertEqual(next_job(job),
                              f"Next job {job}, probe {probe}, sample {sample}, {phase}, {length} positions.")
         self.assertEqual(next_job(len(LATER)), "All later sample probes complete.")
