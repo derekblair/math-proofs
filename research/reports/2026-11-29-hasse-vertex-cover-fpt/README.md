@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **172,458,603,284,721,639** distinct positions on empty input.
-The **72,906** [remaining gaps](#individual-coverage-in-tranche-108)
-include 72 later sample interiors and 17 gaps in the final division.
+Native checks cover **184,165,342,549,500,219** distinct positions on empty input.
+The **72,902** [remaining gaps](#individual-coverage-in-tranche-109)
+include 69 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3842,6 +3842,34 @@ and `probe99.log` in the [earlier logs](../../../VERIFY-187.md#reproducing-resta
 Use `--first 75 --end 76` for the [restart](check_probe_resume.py).
 The [union](check_zero_union.py) recovers the combined total at this
 stop with `--checkpoint 75 --historical --completed-move`.
+
+### Individual coverage in tranche 109
+
+[Probe 101](../../../VERIFY-187.md#probe-101-and-restart-76),
+[probe 102](../../../VERIFY-187.md#probe-102-and-restart-77) and
+[probe 103](../../../VERIFY-187.md#probe-103-and-restart-78) closed the
+second rewind, subtraction and first rewind in sample 25. The 168
+serial slices added **4,717,696,281,886,089** positions. The incremental
+restart matched independent reconstruction at both stops each time.
+
+The [first point copy](../../../VERIFY-187.md#first-point-copy) read
+**6,989,042,982,892,491** more positions. The fork sent the low
+one to both temporary stacks. Each restore read the zeros before
+reaching its buried one. The [caller](check_live_dispatch.py) consumed
+all 1,596 copy rows after 2,123 point rows, and used 4,704 logged
+division returns. All 49 calls and 9,800 return records matched.
+Coverage totals **184,165,342,549,500,219** distinct positions with
+**72,902 gaps**. Calculated entry states and shared control leave
+continuous replay open.
+
+Resume from the [probe-only restart](../../../VERIFY-187.md#coverage-and-next-job-after-restart-78)
+`direct78` for **job 78, probe 105**, the subtraction in sample 26.
+Use `--first 78 --end 79` and include the tranche 109 logs in the
+[division inputs](../../../VERIFY-187.md#reproducing-restarts-76-through-78).
+Recover the accounting at restart 78 with `check_zero_union.py`
+and `--checkpoint 78 --historical --completed-move --completed-copy`.
+The [reverse audit](check_probe_history.py) with `--combined` also
+checks the historical move-only totals before adding the copy.
 
 ## Near-optimal jump score histograms
 

@@ -11,19 +11,23 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 108](#tranche-108-on-nibbles) closed the remaining scheduled
-interiors in sample 24 with [probes 97](#probe-97-and-restart-73),
-[98](#probe-98-and-restart-74) and [99](#probe-99-and-restart-75).
-With the earlier zero words and completed point move, physical replay
-covers **172,458,603,284,721,639** positions with **72,906 gaps**.
-**New Lean work UNVERIFIED.** The 12 GiB cgroup blocked `-M24576`. The [last combined audit](#tranche-97-verification-totals)
-covers 488 modules. The full 896-module audit and exact one-edge
-clocks remain open. The [ordered cancellation check](#signed-representatives-in-mask-order)
-reproduced the signed representatives and valuation sums in every
-batch. [Degrees three through five](#backward-counts-for-the-middle-degrees)
-complete the numerical check of all 159,520 distinct slices.
-Two builds of the [updated paper](#tranche-108-manuscript)
-gave identical PDFs.
+[Tranche 109](#tranche-109-on-nibbles) closed the remaining scheduled
+interiors in sample 25 with probes [101](#probe-101-and-restart-76),
+[102](#probe-102-and-restart-77) and [103](#probe-103-and-restart-78).
+The [first point copy](#first-point-copy) closed another gap.
+Together they added **11,706,739,264,778,580** distinct positions.
+[Physical coverage](#coverage-and-next-job-after-restart-78) reaches
+**184,165,342,549,500,219** positions with **72,902 gaps**.
+
+**New Lean work UNVERIFIED.** The 12 GiB cgroup blocked `-M24576`.
+The [last combined audit](#tranche-97-verification-totals) covers
+488 modules. The full audit of 896 modules and exact one-edge
+clocks remain open. The proposed [doubling proof](#doubling-budgets-before-grid-reductions)
+now avoids both long grid reductions. Numerical checks matched
+[two projections](#two-projections-of-every-packed-slice) on
+159,520 distinct slices and [exact-width counts](#exact-packing-in-the-last-slice-of-every-job)
+on all 9,970 distinct final slices. Two builds of the
+[updated paper](#tranche-109-manuscript) gave identical PDFs.
 
 The [degree-six computation](#the-last-degree-six-job)
 proves a subtotal of 6,150,368,727 set bits. The
@@ -37,7 +41,7 @@ is $2^{2472}$ for both machines.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 108. Earlier
+`sorryAx`. This receipt precedes tranches 89 through 109. Earlier
 status statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -831,6 +835,51 @@ caller with fresh output paths. Supply `--copy "$t109/copy.log"`
 alongside the point log. Advance with `--first 78 --end 79`.
 Keep the division restart separate from the zero-word and point
 unions.
+
+### Tranche 109 focused checks
+
+**251 distinct tests passed without skips.** These include 85 phase
+and receipt checks, 118 clock, queue and numerical checks, 37 live
+return, point and history checks and 11 zero-word checks. The
+queue tests used synthetic logs and objects. The native tests used
+the compiled AVX2 programs. The private declaration inventory and
+the argument check for historical recovery were updated for the
+two new Lean names and the copy length, then passed on rerun.
+The [time-bound check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-time-bounds.py)
+checked 94 size bindings and fields, 229 definitions and 50 polynomial
+differences with 11,316 nonzero coefficients. Both shell drivers
+passed `bash -n`.
+
+At restart 78 the reverse audit matched the predicted digests for
+5,936 sample slices and 224 final slices. It checked both stops of
+all 73 published restarts and both original orders. It bound 13
+native logs to their individual sections, verified 26 historical
+combined stops since restart 66, then checked both additional stops
+with the copy. Digest recovery reproduced every byte of all 1,596
+copy rows and the same two totals as the direct copy log. The
+history check adds no physical observations.
+
+### Tranche 109 manuscript
+
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[paper](preprints/hasse-vertex-cover-fpt/paper.pdf) report the
+coverage with restart 78 and the first copy. The last note also
+distinguishes the earlier three-label threshold from the numerical
+bounds for four to six labels, and reports the terminal slice check.
+Earlier drafts pushed the note onto a fifth page. Shortening the
+note kept the final paper at four US Letter pages.
+
+Two isolated cached Tectonic builds with `SOURCE_DATE_EPOCH=1797292800`
+and `--only-cached --untrusted --keep-logs` produced identical
+58,275-byte PDFs and identical layout text. All 14 fonts are
+embedded. Both final logs were free of warnings, errors and overfull
+or underfull boxes. Pages 1 through 3 matched the previous PDF at
+90 dpi. Page 4 was inspected after rendering.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `07ef8cf9d0517eb2d62ba05835171faeb5fcded0f1730dfd87b28c3f7df1b82c` |
+| `paper.pdf` | `8254f93113a463dbfca674dbaf475e697a8ab588eb88a725404052065ea3a52e` |
 
 ## Tranche 108 on nibbles
 

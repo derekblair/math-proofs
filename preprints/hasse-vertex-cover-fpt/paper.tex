@@ -228,18 +228,18 @@ all denominators still gives an unreduced sum of at most $C(k)x^3$ bits.
 Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
-\boxnote{{\bf Formal scope.} Lean proves that both binary-stack TM2 machines return
-the exact count within $C(k)(L+1)^4$ steps for $L=n^2+n+1$. One edge with isolates
-forces degree four. The adaptive machine skips interpolation for
-$h\in\{0,n\}$ and otherwise adds $3h+5$ steps per accepted tuple.
-On empty input the paired machine returns one at step
+\boxnote{{\bf Formal scope.} Lean proves both binary-stack TM2 machines count exactly
+within $C(k)(L{+}1)^4$ steps for $L=n^2+n+1$. One edge with isolates
+forces degree four. Adaptive code skips interpolation for
+$h\in\{0,n\}$, otherwise adding $3h+5$ steps per accepted tuple.
+On empty input the paired code returns one at step
 $54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$.
-With calculated states and shared control, replay covers
-172,458,603,284,721,639 positions with 72,906 gaps.
-For one edge on three labels, Lean proves the least sufficient power of two
-is $2^{2472}$ for both. At 321 bits we count 149,623,119,670,333
-inspections for 7,776 opposite pairs. Scalar and residue counts
-match on 159,520 distinct positive slices, giving 37,278,589,560,845 set bits
-with repetitions. Lean verifies 6,150,368,727 in one job.
-Exact clocks need both grid checks and 64 groups in Lean.}
+Replay with calculated entries and shared control covers
+184,165,342,549,500,219 positions with 72,902 gaps.
+For one edge on three labels, Lean proves $2^{2472}$ is the least sufficient
+power of two for both. On four to six labels, numerical bounds give exponents
+$3468,3470,3472$. The 159,520 distinct slices give 37,278,589,560,845 set bits
+with repetitions. Exact packing confirms 9,970 distinct final slices.
+Lean verifies 6,150,368,727 bits in one job. Exact clocks need both grid checks
+and 64 groups in Lean.}
 \end{document}
