@@ -36,7 +36,8 @@ theorem full (h : Thin A univ 8) (five : B.card = 5)
   by_cases e : A.Adj x y
   · exact .inl e
   have ne : y ≠ x := by
-    rintro rfl
+    intro eq
+    subst y
     obtain ⟨a,m⟩ := cross x i
     exact disjoint_left.mp c.1 m m
   -- Apply the degree bound in the deletion of y to x.

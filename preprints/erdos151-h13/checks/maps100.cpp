@@ -157,8 +157,9 @@ struct Branch {
 };
 
 int main(int argc,char** argv) {
-    if (argc!=6 || (std::string(argv[1])!="19" && std::string(argv[1])!="25")) {
-        std::cerr << "usage: maps100 19|25 67.in 14.g 1940.cores 67.g <layouts\n";
+    const bool ties=argc==7 && std::string(argv[6])=="--ties";
+    if ((!ties && argc!=6) || (std::string(argv[1])!="19" && std::string(argv[1])!="25")) {
+        std::cerr << "usage: maps100 19|25 67.in 14.g 1940.cores 67.g [--ties] <layouts\n";
         return 2;
     }
     std::ios::sync_with_stdio(false);
@@ -219,8 +220,25 @@ int main(int argc,char** argv) {
             low=std::min(low,2*c+(2*d-a)*d);
             score[i]=2*c+(2*d-a)*d;
         }
-        int minima=0;
+        // The second comparison of RamseyTie105, made only at the
+        // original minima. Recover every tied slot, including automorphisms.
+        Order cost{};
+        unsigned cheapest=~0u;
         for (int i=0; i<n; ++i) if (int(score[i])==low) {
+            int d=size(g[i]);
+            assert(branches.count({n-1-d,cut[i]}));
+            if (ties) {
+                cost[i]=(d==(n+1)/5 ? 0 : d+1)*4194304;
+                for (Mask s=g[i]; s; s &= s-1) {
+                    int j=first(s);
+                    unsigned w=64*size(g[j])+e-cut[j];
+                    cost[i]+=w*w;
+                }
+            }
+            cheapest=std::min(cheapest,cost[i]);
+        }
+        int minima=0;
+        for (int i=0; i<n; ++i) if (int(score[i])==low && cost[i]==cheapest) {
             branches.at({n-1-size(g[i]),cut[i]}).recover(g,i,id);
             ++minima;
         }
@@ -231,5 +249,5 @@ int main(int argc,char** argv) {
     for (auto& [key,b] : branches) codes+=b.emit(key);
     std::cerr << "targets " << total << " codes " << codes << std::endl;
     std::cout.flush();
-    assert(std::cout && codes==(n==19 ? 964629 : 1781901));
+    assert(std::cout && (ties || codes==(n==19 ? 964629 : 1781901)));
 }
