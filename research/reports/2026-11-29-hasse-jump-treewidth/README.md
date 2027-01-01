@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [finite checks](#tranche-97-replays) recover 253,979 blocks from 56,464 guides and compare split-vertex flow with exhaustive cuts on 106,716 admissible colourings. See the [verification record](../../../VERIFY-196.md#tranche-97-checks) for the scope of the proofs.
+**Tranche 98 · PARTIAL.** The [new checks](#tranche-98-replays) compare unit augmentations with exhaustive shores, run the guide from the graph alone and test both separator exchanges. See the [verification record](../../../VERIFY-196.md#tranche-98-checks).
+
+**Historical checkpoint, tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [finite checks](#tranche-97-replays) recover 253,979 blocks from 56,464 guides and compare split-vertex flow with exhaustive cuts on 106,716 admissible colourings. See the [verification record](../../../VERIFY-196.md#tranche-97-checks) for the scope of the proofs.
 
 **Historical checkpoint, tranche 96 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [guide search, its tests, its budget, its deletion tree and its calls](#tranche-96-replays) are checked on all labelled graphs through five vertices with each layout in the generated block order and every set of marks, with all sets of protected marks and budgets at most two, and as a tree of calls on every graph with a layout through five vertices and, once per graph with a layout, through six vertices at budget one with single blocks and at budget zero with blocks of three names. The same statements are [Lean modules](../../../lean/docs/hasse-jump.md#tranche-96), and the kernel replayed every object of the library and of the three audit roots over the imported base. The unrestricted sharper bound remains open. See the [checks](../../../VERIFY-196.md#tranche-96-checks).
 
@@ -1491,6 +1493,52 @@ python3 -B jump_width_disjoint_replay.py
 | [Selected cuts as a disjoint union](jump_width_disjoint_replay.py) | Beyond size $3b$ a selected cut keeps at most $b$ names outside one block. Check that at most one of the pairwise disjoint blocks has this property, that the selected family equals the small cuts plus the disjoint union of the cuts charged to the blocks, and that both the weighted sum and the count split accordingly. A control with two overlapping blocks is charged twice. On graphs the weights are $f(S)(f(S)-1)$ for the $f(S)$ full sides of each genuine minimal separator. | Every family of pairwise disjoint blocks on up to six names (1,155 families) at three budgets, with all candidate sets and three random subfamilies under random weights: 190,803 candidate sets in the full families. On the 1,100 labelled graphs through five vertices, 6,794 layouts from recursive bisection with crossing covers of size $b\le2$ and blocks of size $p\le3$; 3,106 parameter choices admit no such layout. The 40,089 budget decisions cover 65,153 minimal separators, of which 357 are charged to a block. |
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. It does not compute either count by the fast method, which remains on paper.
+
+## Tranche 98 replays
+
+The scripts use the Python standard library and require assertions. Run these commands in this directory.
+
+```bash
+python3 -B jump_guide_residual_replay.py
+python3 -B jump_guide_build_replay.py
+python3 -B jump_select_exchange_replay.py
+```
+
+### Unit residual arcs
+
+[The residual replay](jump_guide_residual_replay.py) tracks the identity of each directed arc through removal, reversal and reordering. It takes every ordered list of zero to four arcs on two to four vertices, including loops, parallel and opposite arcs. Every augmentation is checked on every source shore. With $N$ vertices, $m$ entries and budget $b$, the number of arc inspections and discovery unwinds must be at most $(b+1)(N-1)(m+1)$. The exhaustive shore oracle runs outside the charge.
+
+| Sample | Runs | Minima | Rejections | Potential checks | Inspections | Unwinds |
+|---|---:|---:|---:|---:|---:|---:|
+| 77,627 lists, budgets zero through two | 232,881 | 205,170 | 27,711 | 294,578 | 1,150,682 | 200,082 |
+| Five protected or deleted marks, varying centres | 92 | 21 | 71 | 186,368 | 14,912 | 975 |
+| Cancellation control | 1 | 1 | 0 | 8 | 17 | 6 |
+
+In the control the first path uses the middle arc. The second path traverses its reverse and cancels that decision. The split sample includes all 90 admissible guesses on a star, two induced-region controls and graph loops. It compares the extracted vertex sets with exhaustive affordable cuts.
+
+### Running the guide from the graph
+
+[The guide replay](jump_guide_build_replay.py) builds the ordered split network, grows a set by the least available neighbour, keeps a protected guess with its actual deletion set and uses lexicographic order on the sorted pairs. Its independent oracle tries every binary split of each region with a crossing cover on each child. Memoization identifies equal regions. The oracle decides whether the input meets the layout promise. The guide may succeed outside that promise. Every returned tree was checked for its names, ordinary root, bag sizes, edge coverage, linking and connected occurrences.
+
+| Sample | Cases | Promised successes | Other successes | Failures | Nonterminal calls | Deletion visits |
+|---|---:|---:|---:|---:|---:|---:|
+| All labelled graphs through five vertices, $t=0$, $1\le p\le\max(1,n)$ | 5,406 | 1,572 | 0 | 3,834 | 5,958 | 5,958 |
+| Every 127th six-vertex graph code plus four graph families on six through ten vertices, $t=1$ | 837 | 400 | 269 | 168 | 867 | 23,002 |
+
+The second row tries $p=1,3,5$ on sampled graphs and $p=1,4,n-1$ on paths, stars, complete graphs and a five-clique with isolated vertices. It inspected 210,681 assignments, generated 3,254,970 unit arcs and counted 3,868,296 arc inspections and unwinds. The zero-budget sample includes 183 calls propagating a child failure. Both samples charge all siblings and the full second forest even on early exit. Exhaustive feasibility and cut checks are separate.
+
+### A minimum separator at the root
+
+[The exchange replay](jump_select_exchange_replay.py) starts from a failure of the open-side inequality at a bag, keeps the common names compulsory and minimizes over guards and both sides. Repeated terminal triples on the same graph are tested once. It checks both exchanges, strict shrinkage at the root, the sizes of both copies and the bound on the other copy in case of equality.
+
+| Labelled graphs | Offending witnesses | Terminal triples | Minimum pairs | Guard comparisons |
+|---|---:|---:|---:|---:|
+| All 76 through four vertices | 4,590 | 1,920 | 4,590 | 200,916 |
+| All 1,024 on five vertices, positive outsider count | 3,840 | 1,920 | 6,000 | 312,240 |
+
+On five vertices a positive outsider count forces one outsider and four terminals. The replay includes 6,000 comparisons with a nonempty addition. Two further controls compare 24,336 pairs on two paths and 5,760 on one path. For the latter, on the path $0,\ldots,7$ take the original separator and region $\{3,4\}$ and the bag $\{2,5\}$. The separator before minimization requires two additions with only one available name per side. Both inequalities fail. Minimization restores them.
+
+These finite checks exercise [Sections 16.1 and 16.2](../../../preprints/hasse-jump-treewidth/paper.pdf#page=210). See the [proof map](../../../lean/docs/hasse-jump.md#tranche-98) and [verification record](../../../VERIFY-196.md#tranche-98-checks) for the formal scope.
 
 ## Tranche 97 replays
 
