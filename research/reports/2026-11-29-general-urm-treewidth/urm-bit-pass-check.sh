@@ -50,6 +50,9 @@ modules=(
     URMPostorderGraphSweep
     URMPostorderGraphMatrix
     URMPostorderGraphLinks
+    URMPostorderGraphCopies
+    URMPostorderGraphTerminals
+    URMPostorderGraphLimits
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -78,6 +81,9 @@ roots=(
     URMPostorderGraphSweep
     URMPostorderGraphMatrix
     URMPostorderGraphLinks
+    URMPostorderGraphCopies
+    URMPostorderGraphTerminals
+    URMPostorderGraphLimits
 )
 
 check_lean() {
@@ -153,6 +159,9 @@ import URMPostorderGraphCursor
 import URMPostorderGraphSweep
 import URMPostorderGraphMatrix
 import URMPostorderGraphLinks
+import URMPostorderGraphCopies
+import URMPostorderGraphTerminals
+import URMPostorderGraphLimits
 open Lean
 run_cmd do
   let env ← getEnv
@@ -171,7 +180,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 71 do throwError "unexpected module count"
+  unless nmods == 74 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -193,6 +202,9 @@ import URMPostorderGraphCursor
 import URMPostorderGraphSweep
 import URMPostorderGraphMatrix
 import URMPostorderGraphLinks
+import URMPostorderGraphCopies
+import URMPostorderGraphTerminals
+import URMPostorderGraphLimits
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -304,6 +316,70 @@ private def reachable (adj : Nat → Nat → Bool) (live : List Nat) (s : Nat) :
     seen := live.filter fun x => x == s || seen.any fun y => adj x y || adj y x
   return seen
 
+-- Number the raw stack in base three with the most recently pushed
+-- digit least significant. A reply may arrive at any offer.
+private def terminalTests : IO Unit := do
+  let mut walks := 0
+  let mut leaves := 0
+  for n in [:6] do
+    let total := 3^n
+    for stop in [:total+1] do
+      let mut s := Graph.Terminals.start n
+      let mut steps := 0
+      let mut count := 0
+      for _ in [:3*total+n] do
+        expect (Graph.Terminals.cells s ≤ 2*n+2 && s.todo+s.stack.length == n) "terminal storage"
+        let mut yes := false
+        if Graph.Terminals.offers s == 1 then
+          let mut rank := 0
+          for c in s.stack.reverse do
+            rank := 3*rank + (if c == some true then 0 else if c == some false then 1 else 2)
+          expect (s.stack.length == n && rank == count) "terminal assignment order"
+          yes := count == stop
+          count := count+1
+        let some t := Graph.Terminals.step yes s | break
+        s := t
+        steps := steps+1
+      expect ((Graph.Terminals.step false s).isNone && (Graph.Terminals.step true s).isNone && steps+2 ≤ 3*count+n)
+        "terminal halt or time"
+      if stop == total then
+        expect (s == ⟨.up,n,[]⟩ && count == total && steps+2 == 3*count) "terminal exhaustion"
+      else
+        expect (s.pc == .hit && s.stack.length == n && count == stop+1) "terminal early exit"
+      walks := walks+1
+      leaves := leaves+count
+  IO.println s!"PASS {walks} terminal walks with {leaves} offers, all stopping positions through depth five"
+
+-- Force exhaustion and check both stacks of each counter after every
+-- update. A constantly positive cut reply must still fail on overflow.
+open URMBitRun.Graph in
+private def limitTests : IO Unit := do
+  let mut leaves := 0
+  let mut blocked := 0
+  for n in [:6] do
+    for k in [:4] do
+      let mut v := Limits.pack k (Terminals.start n)
+      for _ in [:3*3^n-2] do
+        expect (Limits.storage v ≤ 5*k+3*n+2) "online size storage"
+        for c in [none,some true,some false] do
+          let used := v.1.stack.count c
+          let cap := if c.isNone then k else 2*k
+          expect (v.2 c == (cap-used,used-cap)) "wrong remaining or excess marks"
+        if Terminals.offers v.1 == 1 then
+          leaves := leaves+1
+          let w := v.1.stack
+          let ok := w.count none ≤ k && w.count (some true) ≤ 2*k && w.count (some false) ≤ 2*k
+          let some y := Limits.machine (fun _ r => r == k-w.count none) v
+            | throw (IO.userError "missing limit reply")
+          expect ((y.1.pc == .hit) == ok) "size test or residual budget"
+          if !ok then blocked := blocked+1
+        let some t := Limits.machine (fun _ _ => false) v | throw (IO.userError "limit halt")
+        v := t
+      expect (v.1 == ⟨.up,n,[]⟩ && (Limits.machine (fun _ _ => false) v).isNone) "limit exhaustion"
+      for c in [none,some true,some false] do
+        expect (v.2 c == (if c.isNone then k else 2*k,0)) "limit restoration"
+  IO.println s!"PASS {leaves} size tests, {blocked} rejected before flow, all counters restored"
+
 private def splitChecks (n code : Nat) : IO Unit := do
   let u := List.range n
   -- One orientation, symmetrized for the component oracle.
@@ -327,6 +403,24 @@ private def splitChecks (n code : Nat) : IO Unit := do
   let feasible := balanced [] || u.any fun x => balanced [x]
   let (count,res) := URMSeparator.TerminalSearch.run adj u w 1
   expect (0 < count && count ≤ 81 && res.isSome == feasible) "separator decision"
+  let client := fun v => URMSeparator.TerminalSearch.trial adj u w 1 (Graph.Terminals.decode w v)
+  let mut s := Graph.Terminals.start w.length
+  let mut v := Graph.Limits.pack 1 s
+  let real := Graph.Limits.machine (Graph.Limits.cut adj u w)
+  let mut calls := 0
+  for _ in [:3*count+w.length-2] do
+    calls := calls + Graph.Terminals.offers s
+    let some t := Graph.Terminals.drive client s | break
+    let some y := real v | throw (IO.userError "early size controller halt")
+    expect (y.1 == t) "guarded terminal step"
+    v := y
+    s := t
+  expect ((real v).isNone && (Graph.Terminals.drive client s).isNone && calls == count) "terminal trial count"
+  match res with
+  | none => expect (s == ⟨.up,w.length,[]⟩) "missed exhaustion"
+  | some (d,p) =>
+    let some (d',p') := client s.stack | throw (IO.userError "missing assignment")
+    expect (s.pc == .hit && d == d' && u.map p == u.map p') "first separator witness"
   if let some (d,p) := res then
     let live := u.filter fun x => !d.contains x
     expect (balanced d && d.length ≤ 1 && n == live.length + d.length &&
@@ -348,7 +442,7 @@ def networkTests : IO Unit := do
   IO.println "PASS 4100 directed cuts including loops, parallel copies and reverse cancellation"
   for code in [:64] do splitChecks 4 code
   for code in [:32] do splitChecks 5 ((code*317+23)%1024)
-  IO.println "PASS 320 fixed splits and 96 balanced separators against exhaustive deletions"
+  IO.println "PASS 320 fixed splits and 96 balanced separators, including terminal counts and witnesses"
 
 -- Edges covered in several bags, repeated endpoints with distinct tags,
 -- skipped children and an exterior incidence at a junction below the root.
@@ -793,6 +887,61 @@ def matrixTest : IO Unit := do
     (Graph.Matrix.step ⟨Graph.Matrix.Mode.read, [], [true], []⟩).isNone) "matrix stall"
   IO.println s!"PASS {tested} matrix passes with {pairs} symmetrized entries against links"
 
+open URMBitRun.Graph in
+def copiesRun (p r n : Nat) (input tail : Links.Tape) : IO Links.Tape := do
+  let W := 2*(p+2)
+  let steps := n*(1+(r+1)*(2*W+2)+r+1)+1
+  let limit := W+r+2*(W*((r+1)*n))+3+2*tail.length
+  expect (steps == Copies.time p r n && limit == Copies.space p r n + 2*tail.length) "copies budget"
+  let mut s := Copies.start p r input tail
+  for _ in [:steps] do
+    expect (Copies.cells s ≤ limit) "copies peak exceeded"
+    let some t := Copies.step s | throw (IO.userError "copies halted")
+    s := t
+  expect (s == Copies.finish p r s.out && (Copies.step s).isNone && Copies.cells s == limit)
+    "copies restoration or final peak"
+  return s.out
+
+-- Feed the links output into the copy pass. Prepend the protected
+-- terminals, then the free bridges with zero extra copies.
+open URMBitRun.Graph URMSeparator.VertexCut in
+def copiesTest : IO Unit := do
+  let mut tested := 0
+  let mut emitted := 0
+  let mut stalled := 0
+  for p in [:4] do
+    for d in [:min 4 (2^p)+1] do
+      let U := List.range d
+      let xs := U.map (BitVec.ofNat p)
+      let A := U.filter fun x => x%3 == 0
+      let C := U.filter fun x => x%3 == 1
+      let terminals := protectedArcs (fun _ _ => false) U A C
+      let bridges := (free U A C).map bridge
+      for mask in [:16] do
+        let adj := fun (x y : Nat) => mask.testBit (2*(x%2)+y%2)
+        let k := (links adj U).length
+        let z := Links.eval (Links.time p d d k) (Links.start p xs xs (Links.grid adj xs xs))
+        for r in [:4] do
+          let suffix ← copiesRun p r k z.out []
+          let saved ← copiesRun p r terminals.length (Links.flat p terminals.reverse) suffix
+          let out ← copiesRun p 0 bridges.length (Links.flat p bridges.reverse) saved
+          let want := network adj U A C r
+          expect (out == Links.flat p want) "network arc order or multiplicity"
+          tested := tested+1
+          emitted := emitted+want.length
+    -- An empty stack is a complete file. Every nonempty strict prefix
+    -- of a single arc must stall before emitting its first copy.
+    let arc := Links.arc p (BitVec.ofNat p 1) (BitVec.ofNat p 2)
+    for k in [1:arc.length] do
+      let mut s := Copies.start p 2 (arc.take k) []
+      for _ in [:arc.length+1] do
+        let some t := Copies.step s | break
+        s := t
+      expect (s.pc == .pop && s.clock == arc.length-k && s.input == [] && s.out == [] &&
+        (Copies.step s).isNone) "truncated arc"
+      stalled := stalled+1
+  IO.println s!"PASS {tested} networks from three copy passes each, {emitted} arcs, exact steps and final peak, {stalled} stalls"
+
 -- Exercise every directed relation on the two low-bit classes. Vary both
 -- dictionary lengths independently, including empty and repeated names.
 open URMBitRun.Graph URMSeparator.VertexCut in
@@ -870,7 +1019,10 @@ def main : IO Unit := do
   cursorTest
   sweepTest
   matrixTest
+  copiesTest
   linksTest
+  terminalTests
+  limitTests
   congrTest
   queryTest
   probeTests
