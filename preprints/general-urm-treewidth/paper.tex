@@ -29,8 +29,9 @@ A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
 numbered recurrence. Lean verifies the construction of a numbered
 plan from packet bits and its evaluation for parameterized row rules.
-A checked machine constructs bags from packet bits, retries failed
-guesses and assigns records to bags. A separate pass switches tables. The full time and space theorem remains conditional.
+From packet bits a machine searches, groups and writes a trimmed
+preorder of row addresses. Local slot assignment, command writing
+and table switching need prepared inputs. The bit bound is conditional.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -2835,7 +2836,8 @@ algorithm still handles both orientations. The adapter returns false
 for out-of-range names. Substituting this query for list membership
 gives exactly the same grouping, including the trial count. The
 production of the query word from two names is charged on
-page~\pageref{sec:query}; the search itself is not.
+page~\pageref{sec:query}. The full search is charged on
+page~\pageref{sec:repeat}.
 
 \emph{Constructing the incident list.}
 The search keeps the last occurrence of each name in the sequence
@@ -2864,7 +2866,8 @@ From raw input, \texttt{Index.front} uses at most $6N^2+8N+3$
 steps and $6N+s+29+Z$ bits with $Z$ user bits beyond the fixed
 control. The five columns, suffix and counts are restored. Substituting
 the resulting list and the directed query preserves the search tree
-and guess. This does not yet price the traversal of the search.
+and guess. The dictionary is the entry point for the traversal
+on page~\pageref{sec:repeat}.
 
 \paragraph{Forming a query word from dictionary names.}
 \label{sec:query}
@@ -3546,8 +3549,7 @@ hits and the two ordered children, including the suppression of
 empty groups. At the overall root every occurrence is covered.
 This proves \texttt{Owners.agree}. Reading the masks with the
 restored columns and applying the list numbering gives exactly
-\texttt{Graph.plan}. The assignment bits are physical. Forming
-a trimmed tree from them and numbering it here are interpretations.
+\texttt{Graph.plan}. The next pass materializes the trimmed tree.
 
 For a packet bound let $B$ and $T$ denote the previous storage
 and time bounds of \texttt{Planner.pass}. Each split consumes an
@@ -3568,6 +3570,68 @@ With one outer control unit and one transition into this pass,
 \texttt{Allocate.pass} gives $T+A+1$ steps and $4B+A+12$ three-bit
 units at every prefix. The maxima and file bounds are used only
 in the proof.
+
+\paragraph{A trimmed preorder of addresses.}
+\label{sec:trimmed}
+Write a fork as one distinguished symbol and a leaf of index $i$
+as $1^i0$. Reserve the empty file for the empty tree. The indices
+start at zero in the original packet. The next machine keeps the
+restored packet stacks parked and reads the mask file from the top.
+This visits the right child, then the left, then the parent.
+
+One bit per completed subtree records whether its file is nonempty.
+The files themselves are already consecutive on the output. Scan the
+next mask onto a spare stack, accumulating its disjunction. At a
+binary header pop two flags on separate steps. Prepend a fork to the
+children exactly when both flags were set. The two children now act
+as one subtree, whose flag is their disjunction. A leaf header instead
+starts with no children. Push the disjunction of this result and the
+local mask flag. Retain their conjunction for a deferred fork.
+
+Turn the mask back, pushing one unary mark per bit. Read from newest
+to oldest, popping a mark before testing each bit. A hit at position
+$i$ leaves $i$ marks. Push the zero terminator, spend those marks
+writing ones, then restore them. If a later hit was already written,
+prepend a fork to these two parts of the local chain. Only after the
+entire chain is on top may the deferred fork be written. Writing it
+earlier would place it between the chain and the children. Thus the
+operation on local chain $C$ and child files $L,R$ is precisely
+\[
+ \operatorname{branch}(C,\operatorname{branch}(L,R)),
+\]
+where an empty argument disappears. A final pop removes the root flag.
+
+Induct on the written bag frames with arbitrary waiting flags and
+output suffix. The disjunction and counter invariants give this
+preorder at each return. In a second induction, regard the indices
+$0,\ldots,m-1$ as records with endpoints read from their own packet
+positions. Filtering this list by a mask gives exactly the indices
+written by the chain pass. Therefore \texttt{Trim.addresses} gives a
+trimmed tree whose leaves permute the index interval. Replacing each
+index by its original row gives precisely \texttt{Build.group}, even
+when the rows cannot be distinguished by value.
+
+For $k$ bags and $f$ binary headers there are three scans of each
+mask and four fixed steps per bag, with one extra pop per binary
+header. A hit adds $2i+2$ steps. Each index occurs once, so the
+exact time and an upper bound are
+\[
+ k(3m+4)+f+m(m+1)+1
+ \ \le\ Q=(2d+1)(3m+5)+m(m+1)+1 .
+\]
+There are $m$ leaves of total length $m(m+1)/2$ and
+$\max(0,m-1)$ forks, since each fork has two nonempty children. The two-bit cell
+reserve for trimming is $S=(2d+1)(m+1)+3+Q$. It includes the
+incoming masks, one cell for each unary mark and pending flag, and
+control. Reserve one extra cell at attachment, where the machine
+will push a flag. The charge then grows by at most one per step.
+If $H_0$ is the bit count of the restored packet stacks, the whole
+run in \texttt{Trimmed.pass} uses at most
+\[
+ T+A+Q+2\quad\text{steps},\qquad
+ 1+\max\{4B+A+12,H_0+S\}\quad\text{three-bit units}.
+\]
+Only those packet stacks and the address file remain.
 
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
@@ -3722,11 +3786,66 @@ The theorem counts transitions of the supplied setup and service.
 Interpreting this as a bit bound requires elementary steps and a
 faithful size measure. Keyed insertion alone is a list computation.
 
+\paragraph{Local slot assignment and writing the file.}
+\label{sec:allot}
+Suppose a junction of $q\le b$ distinct names is given in its
+assignment order. A request for a new name is a zero. An inherited
+name supplies a one followed by its terminated unary slot. Before
+assigning anything, make a tape of $b$ vacancies. For each inherited
+request of index $i$, move $i$ bits aside, replace the next bit by
+zero and restore the prefix. Rewind the requests. This first scan
+is essential when a new name precedes an inherited one.
+
+Now copy inherited indices unchanged. For a new name skip occupied
+positions and take the first remaining vacancy. A unary counter
+records the number of positions already passed. Spend and restore
+that counter to write the index, then increment it. All passed
+positions are now occupied, so no future search needs to restart.
+The output consists of the reversed concatenation of the $q$
+slot words for the exact map \texttt{Slots.assign}. Induction on
+the request suffix proves that later assignments preserve every
+index already written. With $v=b-1$, \texttt{Occupy.pass} takes at
+most $J_0=q(6v+10)+2v+7$ steps and uses at most
+$q(v+2)+v+5+J_0$ bits.
+
+A selector bit per name specifies the missing names of a child
+or the internal names to forget. With the selector reversed,
+\texttt{Dress.pass} consumes the slot words and prepends the selected
+commands to a supplied preorder body with any continuation. Including
+assignment, this costs at most $J_0+q(v+5)+1$ steps. With the
+selector in forward order, \texttt{Edits.assignSweep} instead adds
+the command fields to a writer and restores the slot words for
+reuse. Its allowance is $J_0+q(2v+3)+3$ steps.
+
+For a complete tree, supply the five stacks in \texttt{Write.feed}.
+These are node tags in reverse preorder, terminated unary indices
+(second endpoint first at an edge), required bits, allowed bits and
+the signed words high bit first. Also supply $b$ and the unsigned
+part width $u$ in unary. Prepend each command starting with its end
+symbol. Restore the score clock after each signed word. A leaf or
+join costs three steps, a slot edit $i+6$, and an edge with indices
+$i,j$ costs $2u+i+j+11$. Finally write the header and clear the
+score clock. For $D$ nodes, \texttt{Write.pass} gives
+\[
+ Y=D(2u+2v+11)+b+u+1\quad\text{steps},\qquad
+ 2Y+1\quad\text{three-bit units}.
+\]
+The output is exactly the input file for \texttt{Serial.produce}.
+
+At list level the traversal need only generate the first two
+stacks from endpoint names. Indeed each edit changes just the
+tag and index stacks. An edge also pushes one row of payload
+bits. At a fork the right traversal pushes above the left.
+Thus induction with arbitrary initial stacks gives
+\texttt{Edits.routed}. The three payload stacks are the columns
+of the rows in trimmed leaf order, last row on top. Fetching these
+rows, forming junctions and producing the requests, selectors and
+fields by traversal still require a bit proof.
+
 \paragraph{Producing the reverse script from a preorder file.}
 \label{sec:serial}
-The occurrence masks on page~\pageref{sec:owners} encode the
-grouping. To complete setup the planner must consume them and
-leave the restored reader and columns, the preorder file of
+At this boundary the planner leaves the restored reader and
+columns, the preorder file of
 the numbered tree on the script stack, no slot marks and a client
 representing empty tables. The file has a unary header of $b$ marks
 and then one node per command of the postorder script, each carrying
@@ -3803,6 +3922,47 @@ alone, now ending at the preorder file, and $R=E(N)+s$,
 \]
 The service still has to realize the keyed events. The root table
 conclusion uses the command decoder on the actual tape.
+
+\paragraph{From the dictionary to the trial handler.}
+\label{sec:handoff}
+The setup client can lend its actual dictionary and packet stacks
+to the bag machine. The stand-alone index pass waits in place when
+ready. Remove those waiting steps. Determinism then cancels the
+common prefix of the index and grouping runs. Thus
+\texttt{Resume.pass} charges the remaining run by the full grouping
+bound without building a second dictionary. For storage accounting
+take the least reserve satisfying the grouping invariant at a visited
+state. Its existence follows from the prefix bound. No transition
+computes this minimum.
+
+The remaining routing contract starts with the restored packet and
+the trimmed address file. It must end with the same packet, the five
+writer stacks and both widths, with no other live data. For routing
+time $U$ and peak $L$ bits, \texttt{Pipeline.produces} combines
+trimming, routing and writing in at most $Q+U+Y+4$ steps and
+$H_0+2S+L+3(2Y+1)+4$ bits, with $H_0,S,Q$ as on
+page~\pageref{sec:trimmed}. The four transitions enter trimming,
+routing, writing and the output state. Only the packet stacks and
+preorder file reach the serial pass. This composition is conditional
+on routing.
+
+Write $U_0,M_0$ for these two conditional bounds. Let $T_g,B_g$
+be the time and three-bit unit bounds of \texttt{Allocate.pass}.
+Three more steps lend the stacks, start the writer and return
+the stacks. Thus \texttt{Handoff.planning} permits
+\[
+ U_*=T_g+U_0+3,\qquad
+ M_*=\max\{6N+s+29,31+\max(3B_g,M_0)\}.
+\]
+
+The resulting specialization \texttt{Handoff.execute} exposes
+only the script, slot count and local storage to the handler.
+Initially local storage is absent and denotes an empty table stack
+and accumulator. The suffix stays parked during every call. For
+local space $P$ the enclosing client reserves $P+s+25$ bits.
+Agreement with the keyed event is required on the scheduled words
+and states. The conclusion is a single root table for the supplied
+rules. It does not identify those rules with the matching solver.
 
 \paragraph{Checked operations on a trial.}
 \label{sec:checkedtrial}
@@ -3888,11 +4048,27 @@ and two bits per remaining script symbol including the current
 command. The local theorem \texttt{Close.transfer} combines these
 bounds independently of the row values.
 
-The open bit costs include consuming the occurrence masks, forming
-trimmed junctions, assigning slots and emitting numbered preorder. Further
-costs include deriving row layouts, branch generation,
-forest and canonical tests, arithmetic, insertion and the reply. The local
-handoff still needs integration with the event service. Identifying
+\paragraph{Returning from an update.}
+\label{sec:commit}
+Suppose the worker returns the original trial word, its zero test,
+the reset operands and the accumulator after the proposed update.
+The script must be live and correctly decoded, with sufficient
+waiting tables. For a positive index return without changing the
+command. At zero, enter the physical close above even on a miss.
+The cursor discards the command and restores the suffix. Decoding
+the reversed waiting tables treats a table delimiter alone as the
+empty table. For a join, restore the right operand above the left.
+These identities give the exact decoded event in
+\texttt{Commit.event}. Excluding the final return itself, a positive
+index costs no step and zero costs at most the close time plus one.
+The trial word and slot marks stay parked. The extra reserve is
+the initial close charge plus three control bits.
+
+The open bit costs include traversing the trimmed file, forming
+junctions, routing inherited indices and generating the writer
+inputs. The event service still needs row layouts, branch generation,
+forest and canonical tests, arithmetic, insertion and integration
+with the return handler. Emitting the reply remains open. Identifying
 the keyed rules with the matching solver is also open. The overall
 bit theorem remains a written result.
 
@@ -9958,23 +10134,19 @@ on valid inputs with graph-edge requirements. One graph-only version
 uses the width of the given edge order. Another attains treewidth by
 exhaustive search over binary groupings of edges. The direct bit
 algorithm on page~\pageref{sec:directbits} has a written bound
-from graph records through the reply. The search and grouping
-are checked on page~\pageref{sec:checkedgroup}, with operand service
-on page~\pageref{sec:checkedtrial}. The clocks are constructed on
-page~\pageref{sec:clocks}, the query word is formed on
-page~\pageref{sec:query}, one name moves between tapes on
-page~\pageref{sec:cursor}, both dictionaries are enumerated pair
-by pair on page~\pageref{sec:sweep}, and the enumerated pairs are
-symmetrized in the order the search reads them on
-page~\pageref{sec:matrix}. Pages~\pageref{sec:links}--\pageref{sec:terminals}
-give the link writer, parallel copies and terminal controller.
-Page~\pageref{sec:limits} includes the size tests.
-Pages~\pageref{sec:cutclient}--\pageref{sec:firstcall} charge
-preparation, cut search and cleanup through the first local call.
-Pages~\pageref{sec:repeat}--\pageref{sec:checkedgroup} charge retries,
-recursive planning and assignment of records to bags. Slot numbering,
-numbered preorder and the remaining local operations still require
-bit bounds.
+from graph records through the reply. The checked passes cover
+queries, name transfers, pair enumeration and symmetrization
+(pages~\pageref{sec:query}--\pageref{sec:matrix}), link copies,
+terminal control and size tests
+(pages~\pageref{sec:links}--\pageref{sec:limits}), and cut search
+through cleanup (pages~\pageref{sec:cutclient}--\pageref{sec:firstcall}).
+Pages~\pageref{sec:repeat}--\pageref{sec:checkedgroup} charge
+retries, recursive planning, grouping and physical trimming.
+The slot allocator and preorder writer on page~\pageref{sec:allot}
+need their input streams. Pages~\pageref{sec:clocks}--\pageref{sec:commit}
+cover the clocks, setup handoff, operand service and return.
+The worker must still compute the updates.
+
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
 register programs, direct assembly, serialization,

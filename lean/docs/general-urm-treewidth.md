@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 122-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 137-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -208,7 +208,7 @@ library. The [separator construction](../../research/reports/2026-11-29-general-
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [122-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [137-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -298,6 +298,9 @@ reader calls $u$ its `w` field. In the paper $w$ is the junction width.
 | [Owners.agree, numbered](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOwners.lean) | Read the masks by position in restored columns. The interpreted shape and plan coincide with the list algorithms. |
 | [Groups.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphGroups.lean), [Volume.boundFile](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphVolume.lean) | Charge all post-search transitions. The successful file has at most $(2d+1)(1+(4j+1)(1+p))$ symbols. |
 | [Allocate.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAllocate.lean) | Start at the packet and suffix. Halt with the restored reader fields and positional groups. Bound time and every storage prefix. |
+| [Trim.step](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTrim.lean), [Trim.attach](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphChain.lean) | Scan one reversed mask, write a right-associated chain of unary row indices and defer the parent fork until the chain is complete. |
+| [Trim.visit](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPrune.lean), [Trim.addresses, exactTree](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAddresses.lean) | Prune empty children with one pending bit per subtree. The leaves permute the original positions. Fetching the rows by position gives the ordered grouping. |
+| [Trim.pass, Trimmed.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTrimmed.lean) | For $k$ bags, $f$ binary headers and $m$ rows, trimming takes $k(3m+4)+f+m(m+1)+1$ steps. The composed run starts on packet bits, restores the reader stacks and keeps only the address file alongside them. |
 
 The observer's fuel bounds evaluation of a trace. The transitions do
 not inspect this number. Query words are produced by a charged pass
@@ -337,11 +340,17 @@ Trial counts can be set to zero because record coverage ignores them.
 [Pages 51–52](../../preprints/general-urm-treewidth/paper.pdf#page=51)
 charge [grouping by occurrence](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-bags-to-record-positions).
 The output tape identifies each row by position even when all its
-fields coincide with those of another row. Forming a trimmed tree
-and numbering it use list operations in this interpretation.
+fields coincide with those of another row. The [trimming pass](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-masks-to-the-trial-desk)
+on [pages 52–53](../../preprints/general-urm-treewidth/paper.pdf#page=52)
+also produces a physical preorder of the trimmed tree. Its leaves
+are row addresses. Converting this file to a numbered tree still
+uses a list interpretation.
 The [ownership audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-owner-audit.py)
 compares every claim against an independent search over the exported
 bags, then checks the reconstructed shape by occurrence index.
+The [address audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-address-audit.py)
+parses the physical output, checks the exact step count and tests
+slot assignment and both directions of selector traversal.
 
 ### A checked search from records
 
@@ -393,6 +402,9 @@ Slot numbers stay fixed on these intersections.
 | [Graph.plan_eq, resources, machine](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMachine.lean) | Specialize the conditional packet-to-table theorem to the computed script, typed branch outputs and first-hit collection. No width witness or independent operand-size premise is required. |
 | [Simple.root, lookup_both](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSimple.lean) | On loopless records with distinct unordered keys, verify coverage, distinct endpoints, fresh edges, disjoint join keys and payload lookup in either orientation. The predicates are local to this development. |
 | [Slots.least, lower_wired](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphVacant.lean), [Graph.schedule_eq](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReslot.lean) | Traverse from the empty root ignoring the annotated indices. Reinsert a forgotten name into the least vacant slot on descent. The resulting numbered tree is identical. |
+| [Occupy.pass, peak](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOccupy.lean), [Allot.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAllot.lean) | Reserve every inherited slot before selecting any vacancy. Given the requests for $q\le b$ distinct junction names, write the reversed slot words of `Slots.assign` in at most $q(6(b-1)+10)+2(b-1)+7$ steps. |
+| [Dress.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDress.lean), [Edits.assignSweep](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphEdits.lean) | Use a reversed selector to prepend adds or drops to a preorder body, or a forward selector to emit their fields and restore the slot words. |
+| [Edits.routed, numbered](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphEdits.lean), [Write.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWrite.lean) | Separate the tag and index stacks from the two mask columns and signed words in leaf order. With these stacks and both widths supplied, write `Serial.preorder` and clear the scratch in at most $D(2u+2(b-1)+11)+b+u+1$ steps for score width $u+1$. |
 
 The [packet audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-column-audit.py)
 generates raw wires independently. It replays a script with vertex
@@ -402,10 +414,10 @@ the ordered grouping from the slots and checks all joins and payloads. Its 1,041
 loops, contradictory masks and duplicate records. These last cases
 exercise the packet and occurrence semantics.
 
-The same packets exercise the physical prefix, the final setup
-passes and a local close at every instruction. The latter two tests
-start from supplied plans and synthetic completed tables respectively.
-The independent audit checks the three transition counts separately.
+The same packets exercise the physical prefix, the [preorder writer](../../preprints/general-urm-treewidth/paper.pdf#page=55),
+the final setup passes and a local close at every instruction. The
+writer receives the fields of the list plan. The local close starts
+from synthetic completed tables.
 
 ### Producing the reverse script and both clocks from the planner output
 
@@ -508,6 +520,12 @@ has enough tables along the emitted script and combine both passes
 at a live command. This local contract begins after accumulation
 and leaves the next operands ready or the root parked.
 
+[Commit.event](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCommit.lean) uses this transfer at index zero, including
+on a miss. At a positive index the accumulator stays live and the
+script does not advance. The proof requires a safe, live script
+with exact decoding. A worker must supply the restored trial word,
+its zero test, reset operands and the updated accumulator.
+
 ### What the conditional theorem requires
 
 For $N$ packet bits, let setup reach the supplied initial client and
@@ -551,26 +569,33 @@ the preorder file of the numbered tree on the script stack, with
 the dictionary and the planner's own data cleared, the packet stacks
 and columns restored, no slot marks and the initial client. Both
 trial clocks are still empty at that handoff. This is a hypothesis
-of `Index.execute`. The continuation in `Allocate.pass` releases
-the root and guess, restores the packet stacks and columns, and
-leaves the ownership file. The transition from that file to
-`Clocks.serial` and its embedding in the setup client remain open. With $R,X$
-as above, the conditional time and peak bounds become
+of `Index.execute`. [Resume.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphResume.lean) cancels the dictionary prefix
+by determinism. [Handoff.planning](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphHandoff.lean) runs grouping from that
+state and hands the masks to a writer. [Pipeline.produces](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPipeline.lean)
+supplies the writer given a traversal satisfying `Pipeline.Routes`.
+Its input consists of the restored packet and the trimmed address
+file. Its output consists of that packet, five field stacks and
+both unary widths. No traversal scratch may remain. [Page 57](../../preprints/general-urm-treewidth/paper.pdf#page=57)
+gives the resulting setup bounds.
+With $R,X$ as above, the conditional time and peak bounds become
 
 $$
 6N^2+8N+U+R+4+D(5\cdot2^a-2)+D2^aT,\qquad
 2+\max\{6N+s+27+Z,M,R+X,D+a+2+P\}.
 $$
 
+[Handoff.execute](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphService.lean) specializes this result to a handler
+that sees only the script, slot count and optional local storage.
 The service must still implement the scheduled keyed events,
 preserve the client invariant and meet the local bounds.
 
-**[Remaining formal work](../../preprints/general-urm-treewidth/paper.pdf#page=56).** Consume the occurrence
-masks to form trimmed junctions, assign slots and write the numbered
-preorder. Finish the setup handoff with scratch released. Derive the row layout and
-integrate classification, branch execution,
-forest tests, canonicalization, signed arithmetic, insertion and the
-physical close into the keyed event service. Generate the final reply. Relate the
+**[Remaining formal work](../../preprints/general-urm-treewidth/paper.pdf#page=58).** Traverse
+the address file to form junctions and measure the width. Generate
+the inherited requests and selectors and route the writer fields
+with scratch released. Derive the row layout, integrate classification,
+branch execution, forest tests, canonicalization, signed arithmetic
+and insertion, then connect this worker to the return handler and
+prove the invariant across calls. Generate the final reply. Relate the
 simple-graph predicates, reconstructed tree and keyed updates to
 [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean)
 and the [sharper suffix bounds](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPeak.lean).

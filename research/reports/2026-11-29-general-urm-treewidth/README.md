@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [122-module check](urm-bit-pass-check.sh) starts with
+The separate [137-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -871,15 +871,27 @@ clear the reader, turn the reverse script and build both clocks from
 the unary slot count and script alone. [Clocks.produce](URMPostorderGraphClocks.lean)
 charges the serial pass at $3N+s+2C+2b+X+30$ bits with no planner step.
 
-[Pages 41–56](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
-give the bounds. The [machine theorem](URMPostorderGraphRun.lean)
-still needs physical passes to consume the masks, form trimmed
-junctions, assign slots, emit the numbered preorder file and
-clear the remaining scratch. It also needs an
-event service. The [edge alternatives](URMPostorderTrialBranches.lean)
+[Trimmed.pass](URMPostorderGraphTrimmed.lean) consumes the masks
+and writes the forks and unary leaf addresses. These permute the
+entire index interval. [Dereferencing them](URMPostorderGraphAddresses.lean)
+recovers the ordered grouping, including identical records.
+The [stack audit](urm-address-audit.py) checks every address,
+join and step count on the graph fixtures and synthetic masks.
+It also tests inherited slots interleaved with fresh requests.
+
+[Pages 41–58](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+give the bounds. [Local slot allocation](URMPostorderGraphOccupy.lean)
+starts with unary requests and a slot count. [Writing the numbered
+preorder](URMPostorderGraphWrite.lean) starts with five field stacks
+and two unary widths. The [setup handoff](URMPostorderGraphPipeline.lean)
+requires the traversal that connects them. The [execution theorem](URMPostorderGraphService.lean)
+uses a desk with the script, slot count and local storage. The
+[return handler](URMPostorderGraphCommit.lean) closes at zero even
+on a miss. The service must still compute the update and reach
+this handler. The [edge alternatives](URMPostorderTrialBranches.lean)
 preserve skip and select order given the finished branch results.
-The separate [table switch](URMPostorderTrialClose.lean) starts after
-accumulation. Both must be integrated into the service. The
+The [table switch](URMPostorderTrialClose.lean) now runs inside
+the return handler. Its preconditions must hold after each update. The
 [proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
 identifies the remaining gap to the matching recurrence.
 

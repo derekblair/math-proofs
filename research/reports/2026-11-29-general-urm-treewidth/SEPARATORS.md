@@ -497,6 +497,9 @@ junctions, requests, selectors, widths and the writer fields, with
 the packet restored. Given $U$ steps and $L'$ bits for that routing,
 the mask-to-preorder bound is $Q+U+Y+4$ steps and
 $H+2S+L'+3(2Y+1)+4$ bits.
+The [serial pass](URMPostorderGraphSerial.lean) takes this preorder
+to the reverse script and unary slot count. The
+[clock passes](URMPostorderGraphClocks.lean) start there.
 
 [Handoff.execute](URMPostorderGraphService.lean) specializes the
 execution theorem to a handler with a script, unary slot count and

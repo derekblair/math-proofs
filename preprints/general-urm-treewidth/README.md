@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 138-page PDF gives the terminal comparison on pages 14–17,
+The 140-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–56](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–58](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -116,14 +116,24 @@ The [interpretation](../../research/reports/2026-11-29-general-urm-treewidth/URM
 recovers the trimmed tree and the same numbered plan without further
 endpoint tests for grouping.
 
-The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
-turns a preorder file of the numbered tree into the reverse script
-and the unary slot count in polynomial time and space. Given those,
-[cleanup and both clocks](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean)
-have a polynomial bound. The [conditional machine theorem](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRun.lean)
-still needs a pass from those masks to trimmed junctions, slot
-numbers and a numbered preorder file, with scratch released. It
-also needs an event service implementing the keyed updates.
+[Pages 52–53](paper.pdf#page=52) describe the [trimmer](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTrimmed.lean)
+that consumes the masks and writes a preorder of forks and unary row
+addresses. The leaves permute the original file positions. On
+[page 55](paper.pdf#page=55) the [slot pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOccupy.lean)
+reserves all inherited slots before taking any vacancy. The
+[writer](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWrite.lean)
+frames each numbered command from separate tag, slot, mask and
+score stacks. The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
+then builds the reverse script and unary slot count for
+[cleanup and both clocks](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean).
+
+On [pages 57–58](paper.pdf#page=57) the [setup theorem](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPipeline.lean)
+requires a traversal that forms the junctions and routes the fields
+from that address file. The [trial handler](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphService.lean)
+sees only the script, slot count and local storage.
+[Returning after an update](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCommit.lean)
+keeps the accumulator at a positive index and saves it at zero.
+Computing the keyed updates and emitting the reply are open.
 
 At the list level the computed tree has width $w\le4(t+1)$.
 For loopless inputs with distinct unordered edge keys, Lean verifies
@@ -144,10 +154,14 @@ and derives the reverse script tape and the serial transition count
 from the replayed instructions. For the first three incident names
 it checks every bit of the tagged link stack and the exact step count.
 The switch tests use synthetic tables. A [second audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-group-audit.py)
-uses the Lean shapes in Python signed tables and compares the resulting
-histograms with direct enumeration. An [ownership audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-owner-audit.py)
+runs Python signed tables on the Lean list shapes or on decoded
+physical address files and compares the resulting histograms with
+direct enumeration. An [ownership audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-owner-audit.py)
 checks the post-search traces against every first covering bag and
-the trimmed shapes on the same 1,029 inputs. A [cut audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-residual-audit.py)
+the trimmed shapes on the same 1,029 inputs. The
+[address audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-address-audit.py)
+checks the raw trimmed files, step counts and local slot assignments.
+A [cut audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-residual-audit.py)
 enumerates every source side on small directed multigraphs and checks
 the step count and returned words against a separate execution model.
 
