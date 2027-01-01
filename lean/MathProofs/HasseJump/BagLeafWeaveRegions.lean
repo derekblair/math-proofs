@@ -75,8 +75,7 @@ theorem Zone.localize (m : Zone U L R B D E W) : W ∩ U ⊆ B := by
 
 theorem Zone.restrict (m : Zone U L R B D E W) (a : A ⊆ U) : W ∩ A = B ∩ A :=
   Subset.antisymm (subset_inter ((inter_subset_inter subset_rfl a).trans m.localize)
-    inter_subset_right) (inter_subset_inter (by rw [m.eq]; exact subset_union_right.trans
-      subset_union_left) subset_rfl)
+    inter_subset_right) (inter_subset_inter (by rw [m.eq]; exact subset_union_right.trans subset_union_left) subset_rfl)
 
 theorem Zone.cross {B' D' E' W' : Area n} (m : Zone U L R B D E W)
     (j : Zone U L R B' D' E' W') (b : B ∩ B' ⊆ F) (d : D ∩ D' ⊆ F)
@@ -123,6 +122,6 @@ theorem Frame.choice (m : Frame c L R v g h) (w : World c k L R) (ch : Charges c
   rw [sdiff_empty,sdiff_empty] at lim
   exact mem_filter.mpr ⟨mem_powerset.mpr (union_subset_union
     (union_subset_union r.lsub m.bag) r.rsub),r.restrict w.out,
-    (cost _).trans (le_roundUp _ _ _),lim.trans (ch.fit.trans w.cap.le)⟩
+    (cost _).trans (Slack.le_roundUp _ _ _),lim.trans (ch.fit.trans w.cap.le)⟩
 
 end HasseJump.Frontier.Detour.Leaf.Port.Interior.Weave

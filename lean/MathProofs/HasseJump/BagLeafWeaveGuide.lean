@@ -17,14 +17,15 @@ theorem preserve {a : GuideTree n} (m : Keeps a z) (whole : a.Covers G)
   obtain ⟨_,l,u⟩ := m W h
   exact ⟨_,l,u b,u f⟩
 
-theorem fork (world : World c k L R) (hit : v ∈ roots c pool s t)
+def fork (world : World c k L R) (hit : v ∈ roots c pool s t)
     (cut : Split c.graph L c.localBag) (all : Split c.graph (L ∪ c.localBag) R)
     (p : Realizes L c.first k s g) (q : Realizes R c.second k t h)
     (x : Whole c.graph L k g) (y : Whole c.graph R k h) :
-    ∃ u, Whole c.graph ((L ∪ c.localBag) ∪ R) k u ∧
-      Joint c k L R v v.out.target (localTree ((scan c pool).read v)) g h u := by
+    {u // Whole c.graph ((L ∪ c.localBag) ∪ R) k u ∧
+      Joint c k L R v v.out.target (localTree ((scan c pool).read v)) g h u} := by
   obtain ⟨u,j⟩ := together world hit p q x y
-  obtain ⟨_,names,cover,_⟩ := scan_bound world.sym hit
+  have names := (scan_bound world.sym hit).2.1
+  have cover := (scan_bound world.sym hit).2.2.1
   have eq : u.names = (L ∪ c.localBag) ∪ R := by
     rw [j.names,x.names,y.names,(mem_filter.mp hit).2.1]
   refine ⟨u,⟨j.linked,eq,?_,small j.realizes⟩,j⟩
