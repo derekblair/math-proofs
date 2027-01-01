@@ -179,10 +179,12 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphSchedule \
         URMPostorderGraphReset \
         URMPostorderGraphSeparate \
+        URMPostorderGraphPairing \
         URMPostorderGraphSimple \
         URMPostorderGraphLabels \
         URMPostorderGraphSupport \
         URMPostorderGraphIndex \
+        URMPostorderGraphFirst \
         URMPostorderGraphRun \
         URMPostorderGraphVacant \
         URMPostorderGraphReslot \

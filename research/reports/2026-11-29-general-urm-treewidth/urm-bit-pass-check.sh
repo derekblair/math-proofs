@@ -76,10 +76,12 @@ modules=(
     URMPostorderGraphSchedule
     URMPostorderGraphReset
     URMPostorderGraphSeparate
+    URMPostorderGraphPairing
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
     URMPostorderGraphIndex
+    URMPostorderGraphFirst
     URMPostorderGraphRun
     URMPostorderGraphVacant
     URMPostorderGraphReslot
@@ -121,6 +123,8 @@ roots=(
     URMPostorderGraphSchedule
     URMPostorderGraphReset
     URMPostorderGraphSeparate
+    URMPostorderGraphPairing
+    URMPostorderGraphFirst
 )
 
 check_lean() {
@@ -213,6 +217,8 @@ import URMPostorderGraphAttempt
 import URMPostorderGraphSchedule
 import URMPostorderGraphReset
 import URMPostorderGraphSeparate
+import URMPostorderGraphPairing
+import URMPostorderGraphFirst
 open Lean
 run_cmd do
   let env ← getEnv
@@ -231,7 +237,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 97 do throwError "unexpected module count"
+  unless nmods == 99 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -270,6 +276,8 @@ import URMPostorderGraphAttempt
 import URMPostorderGraphSchedule
 import URMPostorderGraphReset
 import URMPostorderGraphSeparate
+import URMPostorderGraphPairing
+import URMPostorderGraphFirst
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -1621,6 +1629,147 @@ LEAN
 check_lean "$out/Replay.log" --run "$out/Replay.lean" "$toolchain" "${modules[@]}"
 check_lean "$out/Audit.log" "$out/Audit.lean"
 check_lean "$out/Test.log" --run "$out/Test.lean"
+cat > "$out/Separate.lean" <<'LEAN'
+import URMPostorderGraphFirst
+open URMBitRun.Graph URMSeparator
+
+def check (b : Bool) (msg : String) : IO Unit := unless b do throw (IO.userError msg)
+
+def launches : IO Unit := do
+  let mut casesRun := 0
+  let mut ticks := 0
+  for p in [:4] do
+    let d := min 4 (2^p)
+    let U := (List.range d).reverse.map (BitVec.ofNat p)
+    let es : List (Row p 0) := U.flatMap fun x =>
+      (U.filter fun y => x.toNat+1 == y.toNat || x == y).map fun y =>
+        ((x,y),true,false,BitVec.ofNat 1 1)
+    for q in [:d+1] do
+      for code in [:3^q] do
+        let s : Terminals.Stack := (List.range q).map fun i =>
+          match code / 3^i % 3 with
+          | 0 => some true
+          | 1 => some false
+          | _ => none
+        let v := Reply.live U q s
+        let a := Reply.terminals U q s true
+        let c := Reply.terminals U q s false
+        let l := (Weave.edges es v).length
+        let t := (Copies.terminals (Reply.ids v) (Reply.ids a) (Reply.ids c)).length
+        let f := (VertexCut.free (Reply.ids v) (Reply.ids a) (Reply.ids c)).length
+        let r := code % 3
+        let j := a.length+c.length+v.length
+        let n := Survivors.time p d q+Weave.time p es.length v.length l+
+          (j*(3*p+6)+5)+(2*p+4)+Capacity.time p r l t f+4
+        let mut x := Preparation.start (Preparation.file es U) s r
+        let mut peak := 0
+        for _ in [:n] do
+          peak := max peak (Preparation.cells x)
+          let some y := Preparation.step x | throw (IO.userError "short preparation")
+          x := y
+        peak := max peak (Preparation.cells x)
+        let .copy hold keys (.done arc bits bank budget) := x
+          | throw (IO.userError "preparation not ready")
+        let b := Survivors.result U (U.take q) s
+        check ((Preparation.step x).isNone && peak ≤ Preparation.space p es.length d r &&
+          n ≤ Preparation.time p es.length d r) "preparation bounds"
+        check (hold.file keys.clock == Preparation.file es U && hold.base.choices == s &&
+          hold.n == b.n && hold.m == b.m && hold.twin == b.twin && hold.base.free == b.free &&
+          hold.base.z == b.z && hold.base.gone == b.gone) "changed retained tapes"
+        check (arc == 2*(p+2) && keys.node == p+2 && keys.source == Links.node p .source &&
+          keys.sink == Links.node p .sink && bank == r && budget == r &&
+          bits == Links.flat p (Reply.arcs es U q s r)) "incorrect launch"
+        casesRun := casesRun+1
+        ticks := ticks+n
+  IO.println s!"PASS {casesRun} integrated preparations, {ticks} exact steps, all peaks and retained tapes"
+
+def packetRun {p w : Nat} (es : List (Row p w)) (tail : List Bool) :
+    IO (Nat × Nat × Nat × Nat × Nat × Nat) := do
+  let U := Labels.labels es
+  let d := U.length
+  let x := Preparation.file es U
+  let mut state := First.start (packet es ++ tail)
+  let mut n := 0
+  let mut offers := 0
+  let mut runs := 0
+  let mut ret := 0
+  let mut erased := 0
+  let mut resets := 0
+  let mut launch : Option (Terminals.Stack × Nat) := none
+  let mut selected : Option Terminals.Stack := none
+  let bound := First.time (packet es).length p es.length d (First.trials es)
+  for _ in [:min 12000000 bound+1] do
+    match state with
+    | .call _ (.search _ (.ready y v a)) =>
+      check (x == y) "source changed at resumption"
+      for c in [none,some true,some false] do
+        check (v.2 c == Limits.bank 1 v.1.stack c) "unrestored allowance"
+      offers := offers+Terminals.offers v.1
+      if Client.ask v then
+        check launch.isNone "two launches"
+        launch := some (v.1.stack,(v.2 none).1)
+        runs := runs+1
+      if let some b := a then
+        check (b == Attempt.receipt es U 4 v.1.stack (v.2 none).1) "bad recovery input"
+        selected := some v.1.stack
+    | .call _ (.search _ (.active _ (.clear _ _ _ _ j))) =>
+      if j != Scratch.empty then erased := erased+1
+    | .call _ (.search _ (.active _ (.done y s r o))) =>
+      check (x == y && launch == some (s,r) && o == Attempt.result es U 4 s r) "dirty return"
+      launch := none
+      ret := ret+1
+    | .call _ (.reset _ _ _ j) => if (Reset.step j).isSome then resets := resets+1
+    | _ => pure ()
+    let some next := First.step state | break
+    n := n+1
+    state := next
+  let .call a (.done k y out) := state | throw (IO.userError "root did not halt")
+  check (k == 1 && y == x && a == First.parked es tail && (First.step state).isNone &&
+    n ≤ bound && ret == runs && launch.isNone && offers == First.trials es && resets > 0)
+    "packet framing, count, cleanup or halt"
+  if d ≤ 4 then
+    check (out == .leaf && selected.isNone) "wrong leaf"
+  else
+    match (First.response es).2 with
+    | none => check (out == .failed && selected.isNone) "expected failure"
+    | some (del,f) =>
+      let some s := selected | throw (IO.userError "missing choice")
+      let .found z g count v bits := out | throw (IO.userError "missing answer")
+      let V := Reply.live U 4 s
+      let Z := Survivors.gone U (U.take 4) s
+      check (z == Z.length && g == Dict.file Z && count == V.length && v == Dict.file V &&
+        Reply.ids Z ++ Recover.decode (Reply.ids V) bits == del &&
+        bits.map Prod.snd == (Reply.ids V).map f) "wrong ordered separator or side"
+  return (n,offers,runs,erased,resets,if selected.isSome then 1 else 0)
+
+def main : IO Unit := do
+  launches
+  let _ ← packetRun (p := 0) (w := 0) [] []
+  let loop : Row 0 2 := ((0,0),true,false,5)
+  let _ ← packetRun [loop,loop] [true,false,true]
+  let mut total := 0
+  let mut offers := 0
+  let mut launches := 0
+  let mut erased := 0
+  let mut resets := 0
+  let mut hits := 0
+  for mask in [0,1,5,7,37,72,128,576,1023] do
+    let U := (List.range 5).map (BitVec.ofNat 3)
+    let es : List (Row 3 2) := U.flatMap fun x =>
+      (U.filter fun y => x == y || (x.toNat < y.toNat &&
+        mask.testBit (y.toNat*(y.toNat-1)/2+x.toNat))).map fun y =>
+          ((x,y),x == y,x != y,BitVec.ofNat 3 (mask+x.toNat))
+    let (n,c,r,e,b,h) ← packetRun es [false,true,true,false]
+    total := total+n
+    offers := offers+c
+    launches := launches+r
+    erased := erased+e
+    resets := resets+b
+    hits := hits+h
+  check (hits > 0 && hits < 9 && launches > hits && offers > launches && erased > 0) "root coverage"
+  IO.println s!"PASS 2 packet leaves and 9 nonleaves, nonleaf totals {total} steps, {offers} offers, {launches} launches and clean returns, {erased} scratch pops, {resets} reset pops, {hits} answers"
+LEAN
+check_lean "$out/Separate.log" --run "$out/Separate.lean"
 cat > "$out/Residual.lean" <<'LEAN'
 import URMPostorderGraphCut
 open URMBitRun.Graph URMSeparator.VertexCut
