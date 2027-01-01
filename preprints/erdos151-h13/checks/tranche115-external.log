@@ -1,0 +1,66 @@
+python3 -IB catalog115.py
+distinct 67 cuts, graphs at 129, 130, 131 5 1 3 7
+graphs, cuts, cumulative layouts 1 12 2
+graphs, cuts, cumulative layouts 13 120 11
+graphs, cuts, cumulative layouts 66 420 29
+graphs, cuts, cumulative layouts 166 348 29
+graphs, cuts, cumulative layouts 2 8 31
+25/67: 5 cuts, 9 packs, reject / regular / exception 1 8 0
+25/68: 31 cuts, 92 packs, reject / regular / exception 30 58 4
+RamseyCatalogData115.lean a04bc9a184f5181230a683ad7a90300b1d6ddb8b0d59dc1a011e5a2144af88ea
+python3 -IB catalog69_115.py
+edges, matchings, retained, models, roots, tables 131 66 0 0 0 0
+edges, matchings, retained, models, roots, tables 132 166 14 6 166 19
+25/69: 19 cuts, packs by length [(55, 330), (56, 35051)]
+57 surviving packs map to all 30 targets
+RamseyCatalogHigh115.lean 5e7aaccca4d37d8b5413da5c9b23fd226740dadc67486c21ac8863d374eed766
+python3 -IB roots115.py
+edges, matchings, floor 69, graph types 131 66 0 0
+removable internal edges to rooted cuts []
+critical cuts to matchings []
+noncritical / critical / shared cut types 0 0 0
+edges, matchings, floor 69, graph types 132 166 14 6
+removable internal edges to rooted cuts [(0, 12), (1, 42), (2, 84), (3, 28)]
+critical cuts to matchings [(0, 8), (2, 6)]
+noncritical / critical / shared cut types 19 1 1
+python3 -IB joins115.py SCRATCH
+triple graphs by x=12..18 [2, 48, 504, 3036, 11568, 29004, 48278]
+records by gap [(0, 100), (1, 2664), (2, 31332)] distinct pocket graphs after renaming [222, 6552, 54462]
+79 {'joins': 133765, 'matched': 115589, 'triangle_free': 9272, 'degrees': 9272, 'pre': 12170}
+80 {'joins': 746781, 'matched': 641818, 'triangle_free': 48668, 'missed': 47431, 'degrees': 47431, 'pre': 47431}
+79 sorted outsiders SHA-256 57c661c03c09d042ae57a61cc25af7ef6946ebc7b302d4c13b171d0ba1849f0b
+79 candidates, eights rejected, survivors, batches, different witnesses 12170 12152 18 339 331
+80 sorted outsiders SHA-256 47d904e42c7d9ddcd20321622a4e593b3159a35b8ea6fc33b78c9cbf443efd2b
+80 candidates, eights rejected, survivors, batches, different witnesses 47431 47431 0 794 734
+negative pages, positive permutations 22 18
+python3 -IB pocket115.py SCRATCH
+limit 79 input 12170 first rejection or retained {'floor': 2, 'retained': 12168}
+raw first failed size 0..6 [6483, 2771, 1017, 1759, 122, 0, 0] pass through 3 140 pass through 6 18
+after restrictions first failed size 0..6 [6481, 2771, 1017, 1759, 122, 0, 0] pass through 3 140 pass through 6 18
+limit 80 input 47431 first rejection or retained {'floor': 18, 'retained': 47413}
+raw first failed size 0..6 [33255, 7628, 2446, 3758, 344, 0, 0] pass through 3 344 pass through 6 0
+after restrictions first failed size 0..6 [33237, 7628, 2446, 3758, 344, 0, 0] pass through 3 344 pass through 6 0
+python3 -IB misses115.py SCRATCH
+edges, matchings, retained, models, roots, tables 131 66 0 0 0 0
+edges, matchings, retained, models, roots, tables 132 166 14 6 166 19
+0 0 []
+1 0 []
+2 1 [(6, 2)]
+3 0 []
+4 0 []
+5 1 [(5, 4)]
+6 0 []
+7 0 []
+8 49 [(6, 24779)]
+9 4 [(5, 2), (6, 10)]
+10 1 [(5, 2)]
+11 0 []
+12 1 [(6, 1)]
+13 1 [(6, 1)]
+14 0 []
+15 0 []
+16 52 [(6, 10520)]
+17 0 []
+18 2 [(6, 3)]
+length and size of witness (zero for survivor) [((55, 6), 330), ((56, 0), 57), ((56, 5), 8), ((56, 6), 34986)]
+distinct certificates, blocks, pages 112 188 12
