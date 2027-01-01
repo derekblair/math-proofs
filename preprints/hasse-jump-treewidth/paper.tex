@@ -312,7 +312,10 @@ reconstructed trees and splits with several exceptions.
 
 Tranche 106 studies the cost of changing a mask, recovery
 of the first successful rules and composition with a prescribed
-root. Sections~\ref{sec:nested-price} and~\ref{sec:many-ports}
+root. All 25 new modules compiled on bakkie. The focused
+audit returned 226 axiom reports using only the three standard
+axioms and passed three executable checks.
+Sections~\ref{sec:nested-price} and~\ref{sec:many-ports}
 give two further sufficient conditions for the sharper bound.
 The unrestricted bound remains open.
 
@@ -18849,6 +18852,8 @@ derivation at the specified inputs survives, with its rounds
 and labels unchanged, by induction as in
 Section~\ref{sec:first-read}. The reverse inclusion uses this
 particular list (\lean{Edit.transfer}, \lean{Edit.solve\_eq}).
+This preserves the given derivation. The first successful
+round in a different list can be earlier.
 In particular the output factor costs
 $O((a+1)^2(\mu+\log(a+2)))$ bits. The time estimate for
 generating the list is a written argument.
@@ -18878,8 +18883,8 @@ whereas a failed row writes nothing. By induction the choices
 are those of the first derivation in Section~\ref{sec:first-read}.
 The journal is computable on the tree machine in polynomial
 time in the coded table size (\lean{Numbered.journal\_time}).
-On $37\,680$ finite tables including repeated identifiers the
-replay also tested missing addresses and alternative order,
+On $37\,680$ finite tables, including repeated identifiers,
+the Python replay also tested missing addresses and alternative order,
 including $3\,072$ writes with more than one enabled choice.
 The edit enumeration agreed with an independent direct count
 on 51 small instances with $32\,560$ entries before removing
@@ -18958,6 +18963,12 @@ the labels, ordered as second only, both, first only. The
 minimizers for one edge are therefore closed under meet.
 Choose their least element $(A_e,B_e)$. By
 Lemma~\ref{lem:forced-trial} it remains a separation of $G_w$.
+The vertices reachable in the final residual network give the
+least minimum source shore. Reading the two copies of each
+vertex gives precisely this least pair, including when an
+endpoint is deleted (\lean{Nested.choose\_first}). If the
+minimum is at most $w$, the least pair and its cost are
+unchanged by improvement (\lean{Nested.choose\_improve}).
 
 If $e$ is below $f$ then $L_e\subseteq L_f$ and $R_f\subseteq R_e$.
 Thus the meet of the chosen separations is feasible at $e$ and
@@ -18980,8 +18991,9 @@ vertices.
 
 Transport the contracted guide through the splits. The proof
 in Theorem~\ref{thm:abundant} that the two properties persist
-uses neither bag size nor degree. It applies at every remaining
-edge. Thus no such edge separates two open vertices of the
+uses neither bag size nor degree. It applies at every unmarked
+edge, even if its adhesion shrinks to size at most $a$.
+Thus no such edge separates two open vertices of the
 final piece. Its occurrence subtrees meet pairwise and have a
 common node. Let $T$ be the connected set of original guide
 nodes contracted to this common host.
@@ -19092,7 +19104,8 @@ Lemma~\ref{lem:layout-limit} illustrates this. We give a
 different sufficient condition which covers that family.
 
 \begin{lemma}\label{lem:many-ports}
-For a supplied rooted guide allow any number of children.
+For a supplied rooted guide with $b$ nodes allow any number
+of children.
 Write $a_e$ for the adhesion size on edge $e$. With
 \[
         J=\max_v\left(|U_v|+\sum_{e\ni v}(a_e+1)^3\right),
@@ -19101,8 +19114,8 @@ width decision with reconstruction takes
 $2^{O(J+1)}(n+b+1)^{O(1)}$ time.
 \end{lemma}
 \begin{proof}
-Use the local construction of Lemma~\ref{lem:port-closure}
-with one slot per child. The candidate decomposition still
+Cap the width budget at $n$ and use the local construction
+of Lemma~\ref{lem:port-closure} with one slot per child. The candidate decomposition still
 has at most two successors at a position. For each slot
 separately apply the active-edge, mask and successor tests.
 At a bag $W$ of the linked optimum use the strict-majority
@@ -19128,8 +19141,11 @@ and the excess over one in the maximum block length is
 at most the sum of the individual excesses. Thus the same
 additive reconstruction estimate holds over the entire guide.
 
-By Lemma~\ref{lem:edits} the records of edge $e$, including
-partial outputs, have at most $2^{O((a_e+1)^3)}$ possibilities
+Retain one witness per distinct outgoing profile. The edit
+argument uses only the output boundary and the two possible
+successors in the candidate tree, independently of the number
+of guide children. By Lemma~\ref{lem:edits} the records of
+edge $e$, including partial outputs, have at most $2^{O((a_e+1)^3)}$ possibilities
 with polynomially many positions in $a_e+1$ per record.
 For a leaf one may use the same local scan with zero inputs.
 At a bag take the product over its incident edges, including
@@ -19197,6 +19213,12 @@ remaining arm has a layout in layer order with constant
 block and crossing bounds, and just six neighbours in $P$.
 The sum in the exponent is $O(k)$, so the sharper bound
 holds even in this regime with exponentially long arms.
+
+The Python replay checked $147\,420$ simultaneous allowance
+inequalities. It also tried the exact width and the preceding
+budget on $136$ graphs with three, four or six inputs at the
+centre. All $272$ answers agreed with elimination and all $136$
+positive answers gave valid trees.
 
 \subsection{Verification scope}
 
