@@ -1,5 +1,54 @@
 # Independent finite checks
 
+## Replaying tranche 105
+
+[Verification](../../../VERIFY-179.md#tranche-105-2026-12-31) · [Kernel log](tranche105-lean.log) · [Map counts](tranche105-stream.log) · [Three-blank comparison](tranche105-linked.log)
+
+Run commands from this directory. For an isolated Lean replay supply the existing pinned executable, the manifest dependencies alone on `LEAN_PATH` and an unused absolute scratch path outside the checkout.
+
+```bash
+export LEAN=/absolute/path/to/lean
+export LEAN_PATH=/path/to/mathlib/.lake/build/lib/lean:...
+bash replay105.sh "$fresh"
+```
+
+[replay105.sh](replay105.sh) regenerates the five isolated prerequisites with [scope104.py](scope104.py), the previous reductions with [four104.py](four104.py) and the new applications with [four105.py](four105.py), [ledger105.py](ledger105.py) and [reduced105.py](reduced105.py). These isolated files redeclare names and must be kept separate from the original chains. The driver builds the complete 202-module local closure in dependency order with one worker, `-M24576`, trust zero and warnings as errors, then checks axioms. The recorded incremental run used 173 matching dependencies and 29 fresh builds. The drivers require assertions. No 25/67 graph stream is needed for these conditional implications.
+
+### Second comparison on the copy stream
+
+Use the streams in `$prior` from [replay99.sh](replay99.sh) and the files `14.g` and `layouts` in `$original` from [replay100.sh](replay100.sh). The paths below are absolute, with a fresh private `$ties` outside the checkout. Do not mix the two code families. The default stream retains its original digest.
+
+```bash
+set -euo pipefail
+umask 077
+mkdir "$ties"
+export TMPDIR="$ties" OMP_NUM_THREADS=1
+g++ -O3 -std=c++17 -march=native -fopenmp -Wall -Wextra -Werror maps100.cpp -o "$ties/maps"
+g++ -O3 -std=c++17 -march=native -Wall -Wextra -Werror decode100.cpp -o "$ties/decode"
+cp "$original/14.g" "$ties/14.g"
+for n in 19 25; do
+    "$ties/maps" "$n" "$prior/67.in" "$ties/14.g" "$prior/1940.cores" "$prior/67.g" --ties \
+        < "$original/layouts" > "$ties/$n.codes"
+done
+python3 -IB stream100.py "$ties" "$prior" --ties
+python3 -IB decode100.py "$ties" "$prior" --ties | "$ties/decode" --ties
+python3 -IB decode100.py "$original" "$prior" | "$ties/decode"
+```
+
+[maps100.cpp](maps100.cpp) retains all cheapest ties at the original minimum. [stream100.py](stream100.py) generates sources in memory by default. The [extractor](decode100.py) and [decoder](decode100.cpp) read the emitted literals, recover the rows by inverse permutation, check both scores in tied mode, verify interval boundaries, strict list order and target coverage, and compare branch counts. This checks the recorded maps externally. It cannot establish that every completion passing the comparisons was recorded. The revised stream's 36,530 modules have no full kernel replay.
+
+### Comparing the 25-vertex placements
+
+With an existing private `$scratch` outside the checkout, use the same `$prior/67.g` as above. The 66-edge tables come from [linked104.py](linked104.py).
+
+```bash
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -mpopcnt linked104.cpp -o "$scratch/linked104"
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -mpopcnt -mavx2 linked105.cpp -o "$scratch/linked105"
+python3 -IB linked105.py "$scratch/linked105" "$scratch/linked104" "$prior/67.g"
+```
+
+[linked105.py](linked105.py) explains the assumptions and equations in §§914–915. It checks both placement digests, reconstructs the earlier projected records and compares the hashes of the two inputs to §903. [linked105.cpp](linked105.cpp) keeps all permutations of tied groups. The row search admits a table conservatively on a compatible diagonal or after 4,500 recursive calls. Each surviving placement needs sufficient compatible savings and a feasible private-edge interval. Pass the strengthened bounds through [linked104.cpp](linked104.cpp) and expect zero survivors for each profile. These are external necessary-condition checks under the preceding cut, numbering and placement assumptions.
+
 ## Replaying tranche 104
 
 [Verification](../../../VERIFY-179.md#tranche-104-2026-12-31) · [Kernel log](tranche104-lean.log) · [External log](tranche104-linked.log)

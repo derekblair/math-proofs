@@ -1,10 +1,16 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 457 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-104-2026-12-31)
+[Manuscript, 465 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-105-2026-12-31)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §895. The TeX supplement has 225 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §916. The TeX supplement has 237 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 105 · Two starting floors and a weighted deletion count
+
+**PARTIAL.** Sections 907–916 reduce the 129-edge uniqueness argument and the low end of the short contact test to floors at degrees seven and eight. At 131 edges the upper comparison follows from the graph constraints and the lower one follows from a single aggregate gain bound. Under the 132-edge endpoint hypotheses the uniform alternative is impossible. At least two of eighteen specified deletions leave 68 or 69 edges.
+
+The [Lean audit](checks/tranche105-lean.log) covers 202 modules and 5,672 constants. The [alternative copy stream](checks/tranche105-stream.log) reduces the number of packed maps from 2,746,530 to 1,435,241. The [external search](checks/tranche105-linked.log) excludes both three-blank profiles left in §903 under the preceding assumptions. Nine profiles remain externally at 131. All [four formal tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-105) remain open. The full copy, bridge, contact and endpoint chains are **UNVERIFIED**. General Erdős #151 remains open. [Replay instructions](checks/README.md#replaying-tranche-105)
 
 ## Tranche 104 · A partial colouring and tight deletions
 

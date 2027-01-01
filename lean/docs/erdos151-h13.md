@@ -1,6 +1,25 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §906](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-104-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §916](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-105-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 105 · Two starting floors and the endpoint comparisons
+
+**PARTIAL.** [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-105) · [Kernel log](../../preprints/erdos151-h13/checks/tranche105-lean.log) · [Stream](../../preprints/erdos151-h13/checks/tranche105-stream.log) · [Inventory search](../../preprints/erdos151-h13/checks/tranche105-linked.log)
+
+[RamseyTie105](../MathProofs/Erdos151/RamseyTie105.lean) transports the second price in §907 through every slot and chooses a cheapest root among eligible minima. [RamseyBand105](../MathProofs/Erdos151/RamseyBand105.lean) gives the interval and join proofs for this predicate. The hypothesis `Tied105` in [four105.py](../../preprints/erdos151-h13/checks/four105.py) requires all ten 25/67 branches, including the inputs built via the nine 19/40 branches. It implies `Copy67`. The revised 565 and 4,703 interval pages, all required raw maps, cut decisions and joins still need a complete kernel replay. An empty image list is also a proof obligation.
+
+[RamseyLoads105](../MathProofs/Erdos151/RamseyLoads105.lean) forces four or five sixes if a 129-edge graph has the two starting floors and lacks a 67-edge deletion. No six can see a six or seven. [RamseyBridge105](../MathProofs/Erdos151/RamseyBridge105.lean) finds adjacent sevens with disjoint neighborhoods inside the sevens. This forces four sixes. [RamseyFans105](../MathProofs/Erdos151/RamseyFans105.lean) gives the independent nine. Hence `Loads105.tight67` needs just 76 at degree seven and 67 at degree eight. With `Tied105`, [unique105](../../preprints/erdos151-h13/checks/reduced105.py) proves isomorphism at 129 edges by equality of arc counts. This skips the degree-six floor at equality. The separate lower bound on graphs below 129 in the earlier general census is unchanged.
+
+### Four Lean hypotheses after tranche 105
+
+| Open hypothesis | Checked reduction and outstanding inputs |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | [Contact105.two_floors](../../preprints/erdos151-h13/checks/reduced105.py) uses the two floors only on copy-free residuals with 129–130 edges, `Tied105`, `Next 54` and five tests at 131–135. [RamseyContact105](../MathProofs/Erdos151/RamseyContact105.lean) adds §910 to each test. It resolves every disjoint pair covering at least four centers at 135, and every such pair in an 80-edge deletion at 134 or 135. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | `sparse105` requires just `Tied105` and `Next 54`. Each `Next t` still needs the thirteen 25/68 branches of [RamseyStages104](../MathProofs/Erdos151/RamseyStages104.lean) at budget t. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | [endpoint131_total](../../preprints/erdos151-h13/checks/ledger105.py) requires 84 at degree six, `Tied105`, `Next 55`, the total gain of §872 for four profiles and the tests on four others and eleven remaining. [Loss](../MathProofs/Erdos151/RamseyLoss105.lean), [spares](../MathProofs/Erdos151/RamseySpare105.lean) and [upper bounds](../MathProofs/Erdos151/RamseyUpper105.lean) supply the upper comparison. The ledger derives the lower comparison from a gain of 29 or 43 − p. The new external exclusions affect two of the eleven and supply no Lean proof. |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | [RamseyHot105](../MathProofs/Erdos151/RamseyHot105.lean) excludes the rigid alternative under the endpoint hypotheses. `endpoint132_105` needs only `Last104 Hot105.Many`, with 2N(68) + N(69) ≥ 4 on eighteen eights. Alternatively `endpoint132_four` needs `Next 56` and `Last104 Four69`. The latter keeps at least four 69-edge deletions among the eighteen and no 68-edge deletion at any eight. |
+
+The audit covers 202 modules and 5,672 constants. The isolated applications reuse declarations from the original definitions in a separate build. The full `RamseyCopy100`, `RamseyCopy67Bridge`, `RamseyContact100` and `RamseyEndpoint100` are **UNVERIFIED**. General Erdős #151 remains open.
 
 ## Tranche 104 · Ordinary cut and conditional tests
 

@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–895 sharpen the 131-edge filter and separate checked implications from the remaining finite tests. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–916 give a two-floor argument at 129, exclude two further profiles externally at 131 and force several tight deletions at 132. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
 
 ### 1   From a free set to a transversal
 
@@ -10009,6 +10009,148 @@ Take S(0) as the empty product. Compute the 25 columns S(2^j) for j from 0 to 24
 Page 25553 in the zero-based stream has indices 613272 through 613284. Its 7,464 maximal rows give 148 nodes, 25,837 colour entries, 75,357 filter tests and 555,500 within-class pairs. All thirteen tables pass the column and colouring proofs. The page retains the original graph literals and declaration names.
 
 The isolated replay also checks the reductions in §§896–900. The audit covers 211 modules and 5,844 constants and uses only propositional extensionality, classical choice and quotient soundness. The other 25,553 cut pages and the full copy, bridge, contact and endpoint chains remain unverified. The four tests of §169 and general Erdős #151 remain open.
+
+---
+## Ties in the copy test
+
+### 907   A second comparison on the same slots
+
+Write d(x) for degree, s(x) for the sum of neighbor degrees and c(x) for the edge count after deleting the closed neighborhood. Minimize 2c + 2d² − ad as before. Among the minimizers whose pairs (d,c) lie in the prescribed window minimize a second quantity
+
+> P(x) = B(n,d(x)) + Σ over neighbors y of (64d(y) + s(y))².
+
+Here B is zero at d = floor((n + 1)/5) and 4194304(d + 1) elsewhere. The choices of constants affect the search size. Soundness uses only that this is an invariant. The first minimum has a representative in the window. Its eligible set is finite, so a second minimum exists. Degrees and neighbor sums agree on every restored slot. Thus a completion at this root passes both comparisons. Keep every tie at the second step.
+
+The external reconstruction gives these counts of packed maps. Targets are unchanged.
+
+| Order | Targets | Original | Revised |
+| 19 | 172,534 | 964,629 | 605,969 |
+| 25 | 613,285 | 1,781,901 | 829,272 |
+
+The two lists now require 565 and 4,703 interval pages. At 13/16 and 18/32 no image is requested. Even there one still has to certify that no completion passes. The kernel checked transport, interval assembly and the implication to a spanning copy given the stages. The new stream of 36,530 modules is an external calculation.
+
+---
+## Two starting floors at 129 edges
+
+### 908   Two weights on the same neighbors
+
+Consider a triangle-free graph of order 34, independence cap eight and 129 edges. Assume the deletions at sevens and eights leave at least 76 and 67 edges respectively. Suppose no eight leaves exactly 67. Let L(x) sum 8 − d over the neighbors of x. The deletion at x leaves 129 − 8d(x) + L(x) edges. Thus each seven and eight needs L at least three.
+
+Let a count degrees below six and b count sixes. The total deficit is 14. Summing d(8 − d) gives
+
+> 3(34 − a − b) ≤ Σ L ≤ 98 − 6a − 2b.
+
+So b ≥ 4 + 3a and 3a + 2b ≤ 14. Hence a = 0. Now there are 14 − 2b sevens. Reweight sixes by three, sevens by two and eights by zero. Every seven and eight receives at least five since twice each new weight is at least three times the old weight. Consequently
+
+> 5(34 − b) ≤ 18b + 14(14 − 2b) = 196 − 10b.
+
+Thus b is four or five. At five at most one unit remains for the sixes. At four the first inequality is tight. In both cases every neighbor of a six is an eight.
+
+### 909   Two disjoint triples
+
+Each seven sees at least three sevens. Choose adjacent sevens. Their neighborhoods among the sevens are disjoint independent sets of size at least three. Thus b = 4. Each neighbor of a fixed six sees just that six and one seven by equality in §908. At least three of its six neighbors miss the same one of the two sets. They join that set and the three other sixes to give nine independent vertices, impossible. A 67-edge deletion therefore exists.
+
+---
+## Disjoint contacts at the upper end
+
+### 910   Both endpoints pay
+
+In §898 let x and y be noncenters whose contact sets on B are disjoint and together cover at least four centers. Call the pair resolved if xy is an edge or if precisely one center is missing and x and y have a common neighbor private to that center.
+
+If x has degree eight and xy is absent, x survives the deletion at y. Its new degree is at most seven. Thus x and y have a common neighbor w. Disjointness puts w outside B, and triangle-freeness prevents w from seeing any covered center. Since B dominates, w is private to the sole missing center. Either endpoint of an unresolved pair therefore has degree at most seven.
+
+Count each endpoint of an unresolved pair just once. Let u count those among the seven neighbors of z and v those in the other 22 noncenters. With M the total degree sum, C the degree sum internal to the deletion at z and D the degree sum on B, §898 sharpens to
+
+> M + 2u ≤ C + 112,     M + C + 2v ≤ 2D + 352,
+
+> M + u + v ≤ D + 232.
+
+At 135 edges D ≤ 39 gives u + v ≤ 1. Every pair in question is resolved, so disjoint contacts covering all five centers force adjacency. At 134 or 135 edges with C = 160 we have v ≤ 1. This resolves all such pairs in the deletion. In particular, complementary pairs of contacts on the four other centers in an independent seven must share a neighbor private to z.
+
+The 129-edge case now uses §909 and the 25/67 copy test. At 130 use §896 and the next test with budget 54. Only the two starting floors of §908 are needed at these levels. The five higher contact tests remain open.
+
+---
+## The comparison at forty incidences
+
+### 911   One input on fifteen restorations
+
+At 131 edges take the four profiles of §872. Use the floors 84, 76 and 69 at degrees six through eight. As in §899, every degree is at least six and at most two are six. For T the vertices below eight, m its internal degree sum, b the number of sixes and k their links into T, the kernel verifies all four inequalities of §873. Indeed each vertex sees T and each eight needs at least two units of deficit. Total neighbor deficit is 70 − 2b. The part in T is m + k.
+
+For labels of sizes i,j across an edge put C(i) = choose(6 − i, 2), A(i) = i(9 − i)/2, q(i) = max(i − 1, 0) and z(i) = 1 for a blank and zero otherwise. Disjointness gives i + j ≤ 6. The identity used on each directed edge is
+
+> C(i+j) + A(i) + A(j) + z(i)q(j) + z(j)q(i) = 14 + q(i)q(j) + z(i)z(j).
+
+Let n and e denote the order and edge count of a restoration. A vertex occurs C(i) times and an edge C(i+j) times. Sum over all fifteen pairs. If Σ(e − 9n + 160) ≥ F, the identity and the spare count give
+
+> H + J + 4a + 7r ≥ F − 8 at t = 2, and ≥ F + 2p − 50 at t = 3.
+
+The letters here follow §874. Each triple and each spare on a double uses a distinct six. The upper estimates and contact corrections of §§874–875 now give a contradiction for F = 29 or 43 − p respectively. The kernel checks both comparisons. The total gain required from §872 remains an input.
+
+---
+## The uniform alternative cannot occur
+
+### 912   A restoration of order 26
+
+Keep the 132-edge endpoint hypotheses of §900. A good row has length six and meets every row of length eight. There are at least two. Each has four private vertices and two doubles. No double label repeats since the private groups are full. Thus each of the five other rows overlaps a good row in at most one vertex.
+
+The five union sizes are between 11 and 13 and sum to 5 · 6 + 34 − 2 = 62. At least one must be twelve. For a union of size u the restoration has order 38 − u and 172 − 9u plus the internal edge count of the union in edges. This follows from saturation. The pair floors give at least 9n − 160 + 1 edges at these orders n. At order 26 the six-row floor gives 76. Hence there are at least eleven links to each other row and at least twelve for one. The five link counts sum to at least 56.
+
+### 913   Eighteen eights
+
+A good row has degree sum 46. Counting links to other rows counts a neighbor on a double twice and a blank zero times. Each blank sees the private group. Thus at least twelve links go to doubles.
+
+Let D be the ordered internal degree sum of the eight doubles. The two doubles in the row are independent, so together they contribute at most D/2 to these links. Two distinct good rows therefore use at least 24 − D units of L on their disjoint private groups. The doubles use D. Of the 56 units in §900 at most 32 remain for the other eighteen eights.
+
+Let N(j) count deletions leaving j edges among those eighteen. Since each leaves 68 + L, we have 2N(68) + N(69) ≥ 4. This eliminates the uniform alternative. If the next stage at budget 56 excludes 68, at least four of the eighteen leave 69.
+
+---
+## The two profiles with three blanks
+
+### 914   Restoring the second mark
+
+At 131 edges keep the external cut, numbering, placement and common-neighbor assumptions of §§876–903. Take 41 incidences, three blanks and p = 21 or 22 private vertices. Consider a pair of marks giving order 25. The shorter row has length f = 6 or 7 in the remaining inventories. Delete that mark first as in §164. This leaves 39 − f vertices with independence cap eight since the mark can be adjoined.
+
+The second mark now has 13 − f independent neighbors. Enlarge their neighborhoods on the surviving table to maximal independent rows. No j rows can miss a common independent set of size 9 − j. Otherwise that set and the j neighbors violate the cap even before enlargement.
+
+Join two rows when no independent seven misses both. For r more rows remove up to r − 1 independent classes. Any solution needs a row outside them. Branch on its first such row, keeping the classes available. Check all larger subsets at completion. Search for six rows before seven. Allow both targets if a row can repeat in the pair test or the searches together exceed 4,500 calls.
+
+| Edges | Records | Allow six | Allow seven |
+| 66 | 875 | 5 | 4 |
+| 67 | 100,381 | 1,513 | 674 |
+
+These counts precede permutations of equal group sizes. Record the six private edge counts between surviving groups and blank contacts per positive label, summing repeated doubles. Both deletions preserve these data on common groups and labels. A surviving triple must have t blank contacts.
+
+---
+## Comparing overlapping restorations
+
+### 915   An interval for the omitted pair
+
+For marks i,j let E count edges between their private groups, T all private edges and B those among the four surviving groups. Put b = p − 21, δ = h + 2t − 6 and K = B + 6(g(i) + g(j)) − c(i) − c(j). The private degree sum at i,j counts E twice and crossing edges once. Thus by §903
+
+> E = K − T + v(i) + v(j) − e(i) − e(j).
+
+Bounding the two sums by their respective totals V and W gives
+
+> K − 65 − 4b − d + t + H ≤ E ≤ K − 43 − 2b − d − δ − H.
+
+Start order-25 floors at 68. A placement saves 68 less its edge count. Credit its saving and each other pair’s greatest saving agreeing with it on shared data. Use the resulting lower bound on H in the interval, rejecting bounds above eleven. Also E cannot exceed thirteen less the saving by §192.
+
+Try each possible blank contact count on doubles ij. Raise the lower endpoint to the §902 price if larger. Check both upper bounds. Add B and the minimum crossing cost for the remaining contacts. The sum cannot exceed (6p − Σ c + 5b − t)/2 since V ≤ 5b − t. Repeat until stable. Actual placements retain their partners throughout.
+
+The alternatives for d, t and the six c counts fall from 84,927 to 4,998 and from 109,185 to 514 respectively. Using the best remaining savings separately, the §902 row bounds exclude all 308 + 175 inventories of §903. Nine profiles remain externally at 131. This exclusion is outside Lean.
+
+---
+## What remains to be checked
+
+### 916   Scope of the reductions
+
+The isolated replay checks the two comparisons in §907, the 129-edge argument, the contact bounds and the implications in §§911–913. Its audit covers 202 modules and 5,672 constants. The only axioms used are propositional extensionality, classical choice and quotient soundness.
+
+At 129 edges the two starting floors and the tied copy stage suffice for uniqueness by §909 and equality of edge counts. The sparse test uses that stage and the 68-edge stage at budget 54. For short contacts one still needs the starting floors, these two stages and the five exact sizes in §910.
+
+At 131 the six floor, the copy stage and budget 55 raise the deletion bounds for the comparison. The gain of §911 and the other fifteen profiles remain formal obligations. At 132 the weighted count of §913 is a necessary condition. The argument with four 69-edge deletions additionally assumes the stage at budget 56.
+
+The full generated proof and the original bridge, contact and endpoint chains remain unverified. The external exclusions of §§914–915 do not settle their formal counterparts. All four tests in §169 remain open in Lean, as does general Erdős #151.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

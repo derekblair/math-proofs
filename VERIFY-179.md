@@ -1,5 +1,7 @@
 # PR #179 · Erdős #151 at H = 13
 
+**Tranche 105 · PARTIAL.** The [serial replay](#tranche-105-2026-12-31) drops one starting floor at 129 and for short contacts, derives both 131 comparisons given the aggregate gain and rules out the uniform 132 alternative. The [audit](preprints/erdos151-h13/checks/tranche105-lean.log) covers 202 modules and 5,672 constants. Two profiles are excluded externally. The full chains remain UNVERIFIED. The [four formal tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-105) and general Erdős #151 remain open. Both PDFs reach §916.
+
 **Tranche 104 · PARTIAL.** The [serial replay](#tranche-104-2026-12-31) checks the final 25/67 cut page and one further ordinary table. The [audit](preprints/erdos151-h13/checks/tranche104-lean.log) covers 211 modules and 5,844 constants. The full generated proof and original bridge, contact and endpoint chains remain UNVERIFIED. The [four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-104) and general Erdős #151 remain open. Both PDFs reach §906.
 
 **Tranche 103 · PARTIAL.** The [bounded replay](#tranche-103-2026-12-31) completes the outstanding 30 framework builds, checks all five positive layouts, proves the independent domination number is seven and checks 72 integer certificates. The [audit](preprints/erdos151-h13/checks/tranche103-lean.log) covers 227 modules and 7,626 constants. The full generated copy proof and original bridge, contact and endpoint chains remain UNVERIFIED. All four separate tests and general Erdős #151 are open. Both PDFs reach §895.
@@ -8,7 +10,44 @@
 
 **Tranche 101, previous · Copy framework and 19/40 tables verified in Lean · certificates measured · PARTIAL.** The hand-written modules of tranches 99 and 100 pass the pinned Lean 4.35.0 at trust level 0: [Guard100.copy](lean/MathProofs/Erdos151/RamseyGuard100.lean) turns the stages at 25/67 into `Copy67`, [Seed100.of_images](lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) turns the 19/40 images into a known family, and the slope-two 14/23 cover and the 172,534 numbered 19/40 tables are complete. The [build log and axiom audit](preprints/erdos151-h13/checks/tranche101-lean.log) cover 380 modules and 7,683 constants with the standard axioms only. The 19/40 interval pages, the whole 25/67 stage and [the four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101) remain UNVERIFIED or open; one page of each certificate kind was measured. General Erdős #151 is open.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-104) · [Build log, tranche 104](preprints/erdos151-h13/checks/tranche104-lean.log) · [Build log, tranche 103](preprints/erdos151-h13/checks/tranche103-lean.log) · [Build log, tranche 102](preprints/erdos151-h13/checks/tranche102-lean.log) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-105) · [Build log, tranche 105](preprints/erdos151-h13/checks/tranche105-lean.log) · [Build log, tranche 104](preprints/erdos151-h13/checks/tranche104-lean.log) · [Build log, tranche 103](preprints/erdos151-h13/checks/tranche103-lean.log) · [Build log, tranche 102](preprints/erdos151-h13/checks/tranche102-lean.log) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 105 (2026-12-31)
+
+**PARTIAL.** Started clean on nibbles at fetched draft head `70c62bdf8db516c2b07a1e9e3abda34884eb218b`. Three CI builds were queued at entry. Reused the predecessor worktree on `lane/math-formalize105-179`.
+
+[Replay](preprints/erdos151-h13/checks/README.md#replaying-tranche-105) · [Kernel log](preprints/erdos151-h13/checks/tranche105-lean.log) · [Proof map and open inputs](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-105)
+
+### What the kernel checked
+
+* [The root comparison](lean/MathProofs/Erdos151/RamseyTie105.lean) minimizes the second price within the eligible first minima. It proves transport to slots, assembly, the 19/40 implication to a known family, and the 25/67 implication to a spanning copy. [The interval proofs](lean/MathProofs/Erdos151/RamseyBand105.lean) check the same condition. Both exhaustive stages are explicit inputs to the reductions.
+* [The two neighbor counts](lean/MathProofs/Erdos151/RamseyLoads105.lean) and [independent nine](lean/MathProofs/Erdos151/RamseyFans105.lean) prove [a 67-edge cut at 129](lean/MathProofs/Erdos151/RamseyBridge105.lean) from just 76 at degree seven and 67 at degree eight. The [applications](preprints/erdos151-h13/checks/reduced105.py) drop the degree-six input at equality and for short contacts. At 129 the tied stage and the two floors suffice for uniqueness. At 130 add `Next 54`. Below 129 the earlier general lower-bound argument is unchanged.
+* [Disjoint contacts](lean/MathProofs/Erdos151/RamseyContact105.lean) charge both endpoints of each unresolved pair. At 135 all eligible pairs are resolved. At 134 or 135 every eligible pair in the 80-edge deletion is resolved. The five short tests at 131–135 remain. [The sparse reduction](preprints/erdos151-h13/checks/four105.py) uses only `Tied105` and `Next 54`.
+* At 131, [neighbor loss](lean/MathProofs/Erdos151/RamseyLoss105.lean), [blank contacts](lean/MathProofs/Erdos151/RamseySpare105.lean) and [triple weights](lean/MathProofs/Erdos151/RamseyUpper105.lean) give the upper comparison within the endpoint hypotheses. [The ledger](preprints/erdos151-h13/checks/ledger105.py) derives the lower comparison from the aggregate gain of §872 over fifteen restorations. This gain remains open. The reduction also needs the degree-six floor of 84, `Tied105`, `Next 55` and the tests on the other fifteen profiles.
+* At 132, [the two good rows](lean/MathProofs/Erdos151/RamseyHot105.lean) rule out the uniform alternative. In the remaining eighteen eights the deletion counts satisfy 2N(68) + N(69) ≥ 4. Under `Next 56` there must be four or more 69-edge deletions. The last endpoint test remains open with the strengthened restrictions.
+
+### Build and audit
+
+The incremental run matched 173 dependency sources to successful records from tranche 103 by SHA-256. It built 29 modules freshly, including the ten new checked-in Lean files and the isolated applications. The replay driver regenerates all nine isolated sources byte for byte and lists the same 202 modules. These applications share names with original declarations and use their own import closure.
+
+Every invocation used Lean 4.35.0 with `-M24576 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false`, one at a time in this lane. The matching mathlib revision was `56a005855ea17e0b0958f73ec801ae140b0a1679`. The cgroup limit was 12,884,901,888 bytes. Peak fresh build RSS was 5,319,200 KiB. The cgroup recorded no limit hits or OOM events. No installations or lower caps were used.
+
+All 202 sources had zero `sorry`, `sorryAx`, `admit` and `native_decide` tokens. All 58 named `#print axioms` checks passed. The 5,672-constant transitive audit used only `propext`, `Classical.choice` and `Quot.sound`. This is a separate scope from the literal cut-page audit in tranche 104.
+
+### External evidence and remaining work
+
+The [two map streams](preprints/erdos151-h13/checks/tranche105-stream.log) have the same 172,534 and 613,285 targets. The original digest is unchanged. In tied mode the source digest is `8b0f3d7540117a5f073101bb74ae1489813a9df47cdae98ae51730ed0aae69bb` over 36,530 modules and 361,762,627 bytes. Reading the literals back independently recovers 605,969 and 829,272 maps and checks the scores and interval boundaries. The new 565 middle and 4,703 outer interval pages still require kernel proofs, including the empty lists. The 925 raw modules, 25,554 cut pages and joins still require a complete replay. The original final-page evidence is preserved.
+
+The [placement search](preprints/erdos151-h13/checks/tranche105-linked.log) in §§914–915 uses the earlier numbering, floor and placement assumptions. It retains unresolved row searches conservatively. The full combined rerun reproduced the staged output byte for byte. Overlap consistency and the private-edge bounds reduce the alternatives to 4,998 and 514. The row bounds then exclude both three-blank profiles with 41 incidences. This removes the 308 and 175 inventories left in §903, leaving nine profiles externally at 131. These exclusions are outside Lean.
+
+The full generated `RamseyCopy100` and original `RamseyCopy67Bridge`, `RamseyContact100` and `RamseyEndpoint100` chains are **UNVERIFIED**. All four formal tests and general Erdős #151 are open. The order-free result of tranche 98 is unchanged.
+
+The [main paper](preprints/erdos151-h13/paper.pdf) and [supplement](preprints/erdos151-h13/active-transfers.pdf) reach §916. Pycairo completed glyph and bounds checks on 465 pages. Cached Tectonic produced 237 pages with no missing glyphs or overfull or underfull boxes.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.pdf` | `d35eff5072cdd5141112dadddf11ba3436fd2e01e22b0e52a967cf2e7d3d0cf3` |
+| `active-transfers.pdf` | `7e64b1330bdb8eade414f3940bed01030418e261a8472f42266f0f682bfa4331` |
 
 ## Tranche 104 (2026-12-31)
 
