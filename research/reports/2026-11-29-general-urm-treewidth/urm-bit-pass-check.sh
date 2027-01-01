@@ -185,6 +185,7 @@ modules=(
     URMPostorderGraphSignedRows
     URMPostorderGraphSignedPlan
     URMPostorderGraphSignedPacket
+    URMPostorderGraphDuel
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -319,6 +320,7 @@ roots=(
     URMPostorderGraphSignedRows
     URMPostorderGraphSignedPlan
     URMPostorderGraphSignedPacket
+    URMPostorderGraphDuel
 )
 
 check_lean() {
@@ -489,6 +491,7 @@ import URMPostorderGraphExactRows
 import URMPostorderGraphSignedRows
 import URMPostorderGraphSignedPlan
 import URMPostorderGraphSignedPacket
+import URMPostorderGraphDuel
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
 open Lean
@@ -509,7 +512,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 196 do throwError "unexpected module count"
+  unless nmods == 197 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -3222,3 +3225,191 @@ def main : IO Unit := do
   IO.println s!"{files} signed optima, {absent} infeasible, {negative} negative, {blocked} feasible only as ordinary matchings"
 LEAN
 check_lean "$out/Optimum.log" -DwarningAsError=true --run "$out/Optimum.lean"
+cat > "$out/PendingTest.lean" <<'LEAN'
+import URMPostorderGraphPendingCost
+import URMPostorderGraphPendingFuel
+open URMBitRun URMBitRun.Graph
+
+def check {p w : Nat} (es : List (Row p w)) (tail : Trial.Word) : IO (Nat × Nat × Nat) := do
+  let r := Release.start es tail
+  let o := Trim.output es
+  let mut z : Pending.State := .input r o
+  let mut ticks := 0
+  let mut fuel := 0
+  let mut peak := 0
+  let B := Gathered.length es.length+1
+  for _ in [:4*es.length+6] do
+    unless Pending.pending z ≤ B do throw (IO.userError "pending file potential")
+    peak := max peak (RouteFields.charge Pending.traversal z)
+    let some u := Pending.step z | break
+    let charge := Pending.Fuel.bill z
+    unless charge+Pending.Fuel.saved u ≤ Pending.Fuel.per r B+Pending.Fuel.saved z do
+      throw (IO.userError "deferred edits")
+    fuel := fuel+charge
+    z := u
+    ticks := ticks+1
+  let .done saved file desc := z | throw (IO.userError "incomplete descriptor")
+  unless saved == r && file == o && desc == RouteFields.goal es &&
+      ticks == Pending.duration es && ticks ≤ 4*es.length+5 &&
+      fuel ≤ Pending.Fuel.allowance es.length p && peak == Pending.reserve es tail do
+    throw (IO.userError "duration, peak, routing or descriptor mismatch")
+  let mut st := Handoff.Stage.masks r (Owners.output es)
+  let mut steps := 0
+  let bound := Pipeline.time es (Pending.time es)
+  let space := Pipeline.space es tail (Pending.space es tail)
+  for _ in [:bound+1] do
+    unless Handoff.charge Pending.writer st ≤ space do throw (IO.userError "writer storage")
+    let some u := Pending.writer.move st | break
+    st := u
+    steps := steps+1
+  let .done saved result := st | throw (IO.userError "incomplete writer")
+  unless steps ≤ bound && saved == r && result == Serial.preorder (tree es) &&
+      (Pending.writer.move st).isNone do throw (IO.userError "writer result")
+  return (ticks,fuel,steps)
+
+def main : IO Unit := do
+  let mut num := 0
+  let mut pops := 0
+  let mut fuel := 0
+  let mut moves := 0
+  for p in [0,1,2,4] do
+    for w in [0,7,67] do
+      for m in [:7] do
+        for k in [:4] do
+          let es : List (Row p w) := (List.range m).map fun i =>
+            let x := if k == 0 then i else if k == 1 then 2*i else 0
+            let y := if k == 3 then 0 else i*(k+1)+1
+            ((BitVec.ofNat p x,BitVec.ofNat p y),i.testBit 0,i.testBit 1,
+              BitVec.ofInt (w+1) ((i : Int)-3))
+          let (n,b,q) ← check es [m.testBit 0,true,k.testBit 1]
+          num := num+1
+          pops := pops+n
+          fuel := fuel+b
+          moves := moves+q
+  IO.println s!"PASS {num} descriptors in {pops} transitions, {fuel} subroutine fuel, {moves} writer transitions"
+LEAN
+check_lean "$out/PendingTest.log" -DwarningAsError=true --run "$out/PendingTest.lean"
+cat > "$out/ProfilesTest.lean" <<'LEAN'
+import URMPostorderGraphSignedPacket
+open URMBitRun URMBitRun.Graph
+
+def pairs : List (Nat × Nat) := [(0,1),(2,3),(0,2),(1,3),(0,3),(1,2)]
+
+def file (g req allow : Nat) (flip : Bool) : List (Row 2 96) :=
+  let weights : List Int := [-(2^96),-11,0,0,2^96-1,2^96-1]
+  let edges := (List.range 6).filter (fun i => g.testBit i)
+  (if flip then edges.reverse else edges).map fun i =>
+    let (u,v) := pairs[i]?.getD (0,0)
+    let (x,y) := if flip then (v,u) else (u,v)
+    ((BitVec.ofNat 2 x,BitVec.ofNat 2 y),req.testBit i,allow.testBit i,
+      BitVec.ofInt 97 (weights[i]?.getD 0))
+
+-- With all four vertices covered, exactly one of the three partitions
+-- into opposite edges must be present. Count forbidden rivals too.
+def oracle (g req allow : Nat) : Option Int :=
+  let wt : List Int := [-(2^96),-11,0,0,2^96-1,2^96-1]
+  let present := fun i => g.testBit i
+  let edges := (List.range 6).filter present
+  let full := [[0,1],[2,3],[4,5]].filter fun xs => xs.all present
+  let choices := [] :: (edges.map (fun i => [i]) ++ if full.length == 1 then full else [])
+  let ok := fun xs : List Nat => xs.all (fun i => allow.testBit i) &&
+    edges.all (fun i => !req.testBit i || xs.contains i)
+  ((choices.filter ok).map fun xs => (xs.map (fun i => wt[i]?.getD 0)).sum).max?
+
+def check (g req allow : Nat) (flip : Bool) : IO (Option Int × Work.Counts) := do
+  let es := file g req allow flip
+  let d := tree es
+  let t := width es
+  let s := Bitmap.width es.length 96
+  let x := Work.run (Profiles.alg t) d
+  let z := Typed.probe (Profiles.initial t) x.rows
+  let want := oracle g req allow
+  let tail := [true,false,false,true]
+  let result := Bitmap.evaluate false (packet es ++ tail)
+  unless z == want && result == some (tail,want) do
+    throw (IO.userError s!"wrong output {g} {req} {allow} {flip} {z} {result} {want}")
+  let rows := Typed.solve (Bitmap.packed t s) d
+  unless rows == x.rows.map (Bitmap.store s) &&
+      x.cost.hits+x.cost.saved == x.cost.offers && x.cost.offers ≤ 2*x.cost.requests &&
+      x.cost.products ≤ 2*x.cost.offers do throw (IO.userError "row order or work counts")
+  for y in x.rows do
+    unless Bitmap.decode (Bitmap.encode y.1) == y.1 &&
+        (BitVec.ofInt s y.2).toInt == y.2 do throw (IO.userError "lost row")
+  let v := PacketReply.field es
+  let branch := SignedPacket.family s v t
+  let answer := Readout.answer (Bitmap.compete s v) branch 1 0 v d
+  unless answer.length == v+1 && Bitmap.unpack s answer == want do
+    throw (IO.userError "controller format")
+  return (z,x.cost)
+
+def main : IO Unit := do
+  let mut total := Work.zero
+  let mut files := 0
+  let mut absent := 0
+  let mut neg := 0
+  let mut large := 0
+  for g in [:64] do
+    for (req,allow) in [(0,63),(1,63),(3,3),(5,63),(16,15),(g,g),(0,0),(48,63)] do
+      for flip in [false,true] do
+        let (z,c) ← check g req allow flip
+        files := files+1
+        absent := absent+z.isNone.toNat
+        neg := neg+(decide (z.getD 0 < 0)).toNat
+        large := large+(decide ((z.getD 0).natAbs > 2^96)).toNat
+        total := Work.add total c
+  unless large > 0 && neg > 0 && total.hits > 0 do throw (IO.userError "missing cases")
+  IO.println s!"PASS {files} signed files, {absent} absent, {neg} negative, {large} beyond one input word"
+  IO.println s!"requests {total.requests}, offers {total.offers}, products {total.products}, tests {total.tests}, hits {total.hits}, saved {total.saved}"
+LEAN
+check_lean "$out/ProfilesTest.log" -DwarningAsError=true --run "$out/ProfilesTest.lean"
+cat > "$out/DuelTest.lean" <<'LEAN'
+import URMPostorderGraphDuel
+open URMBitRun URMBitRun.Graph
+
+def check (n r i j : Nat) : IO (Nat × Bool) := do
+  let x := BitVec.ofNat (n+1) i
+  let y := BitVec.ofNat (n+1) j
+  let a := Bitmap.pad r x
+  let b := Bitmap.pad r y
+  let mut z := Duel.start n a b
+  let mut ticks := 0
+  for _ in [:Duel.time r+1] do
+    unless Duel.cells z ≤ Duel.space n r do throw (IO.userError "competition peak")
+    let some v := Duel.step z | break
+    z := v
+    ticks := ticks+1
+  let .done out := z | throw (IO.userError "unfinished competition")
+  let want := if x.toInt < y.toInt then b else a
+  unless out == want && ticks == 2*r+2 && out == Bitmap.compete (n+1) r a b do
+    throw (IO.userError "wrong winner or time")
+  return (ticks,x.toInt < y.toInt)
+
+def main : IO Unit := do
+  let mut trials := 0
+  let mut right := 0
+  let mut ticks := 0
+  for n in [0,1,2,3,4,5,96] do
+    let xs := if n == 96 then [0,1,2^96-1,2^96,2^96+1,2^97-1] else List.range (2^(n+1))
+    for i in xs do
+      for j in xs do
+        for r in [n+1,n+6] do
+          let (t,lt) ← check n r i j
+          trials := trials+1
+          right := right+lt.toNat
+          ticks := ticks+t
+  IO.println s!"PASS {trials} competitions, {right} right winners, {ticks} transitions"
+LEAN
+check_lean "$out/DuelTest.log" -DwarningAsError=true --run "$out/DuelTest.lean"
+cat > "$out/GridTest.lean" <<'LEAN'
+import URMPostorderGraphSignedPlan
+open URMBitRun URMBitRun.Graph
+
+def main : IO Unit := do
+  for w in [0,3,96] do
+    let file : List (Row 0 w) := []
+    let suffix := [true,false,true]
+    let got := Bitmap.evaluate true (packet file ++ suffix)
+    unless got == some (suffix,some 0) do throw (IO.userError "padded empty graph")
+  IO.println "PASS 3 complete empty-graph grids of 2048 events with suffixes"
+LEAN
+check_lean "$out/GridTest.log" -DwarningAsError=true --run "$out/GridTest.lean"
