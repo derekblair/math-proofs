@@ -2252,7 +2252,7 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 ## Tranche 101
 
-The [leaf search](../../preprints/hasse-jump-treewidth/paper.pdf#page=222) now returns the expanded target, the retained bags and the full tree. There are two ways to compute the accepted keys. The first keeps all partial unions and supports backtracking. The second stores one message per attainable bag and tests omitted components separately. The two return the same set of roots at each target. All declarations below are in `HasseJump.Frontier.Detour.Leaf`, with the last seven modules in its `Direction` namespace.
+The [leaf search](../../preprints/hasse-jump-treewidth/paper.pdf#page=222) now returns the expanded target, the retained bags and the full tree. There are two ways to compute the accepted keys. The first keeps all partial unions and supports backtracking. The second stores one message per attainable bag and tests omitted components separately. The two return the same set of roots at each target. All declarations below are in `HasseJump.Frontier.Detour.Leaf`, with the last eight modules in its `Direction` namespace.
 
 ### Witnesses for the direct test
 

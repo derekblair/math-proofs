@@ -16651,6 +16651,19 @@ the two iterations stabilize at different rounds
 with $F=U$ (\lean{Direction.solve\_eq}).
 \end{proof}
 
+For example, take the path $0,1,2,3,4$ at width one, with
+$A=\{0\}$. Try a fork with empty mask and load two, a left tip
+with mask $\{0\}$ and load one, and an empty right tip of load
+zero. Prescribe $B=\{2\}$. With just one fork copy, the left
+subtree must cover the edge $0$--$1$ and hence $1$--$2$ as well,
+since $1$ is absent from the fork. Its root would have to contain both $0$
+and $2$, completing a triangle at width one. With a repetition,
+use bags $\{2\},\{1,2\},\{0,1\}$ down the left path and empty
+right tips. Now the message at $B$ gives $D_B=\{0,1,2\}$.
+The only other possible union is the whole path. Attach bags
+$\{2,3\},\{3,4\}$ at $B$ to obtain it. Adding either of $3,4$
+alone would split a component off $B$.
+
 \paragraph{Answering the unrestricted queries.}
 The directional scan accepts any correct unrestricted query
 procedure. Here is an implementation avoiding the ternary

@@ -201,6 +201,23 @@ def nested_forks():
     print('nested forks on five vertices', dict(sorted(stats.items())))
 
 
+def prescribed_path():
+    # The left component is forced and the right one is optional.
+    adj = adjacency(5, [(0, 1), (1, 2), (2, 3), (3, 4)])
+    tip, segment, _, _ = directions(adj, 1, 2)
+    fixed = segment(0, (2,), tip(1, 1), tip(0, 0), repeat=False)
+    bag = 1 << 2
+    assert all(b != bag for b, _ in fixed)
+
+    leaf, fork, roots, finish = comparison(adj, 1, 2, Counter())
+    pair = fork(0, (2,), leaf(1, 1), leaf(0, 0))
+    assert {d for b, d in pair[0] if b == bag} == {0b00111}
+    assert {f for b, f in pair[1] if b == bag} == {0b00111, 0b11111}
+    assert bag in roots(pair)
+    finish()
+    print('prescribed path root requires repetition, one message restores both rows')
+
+
 def paths():
     stats = Counter()
     for n in range(5, 9):
@@ -224,4 +241,5 @@ if __name__ == '__main__':
         raise RuntimeError('Enable assertions')
     through_four()
     nested_forks()
+    prescribed_path()
     paths()
