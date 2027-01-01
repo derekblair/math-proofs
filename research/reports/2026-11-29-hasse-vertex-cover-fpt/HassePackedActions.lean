@@ -21,10 +21,10 @@ theorem inspect_eq (q : Code K L) (s : Memory K) : inspect q s = actions q (unpa
   induction q generalizing s with
   | jump | halt => rfl
   | put k b q ih =>
-    rw [inspect, actions, ih, unpack_write] <;> rfl
+    rw [inspect, actions, ih, unpack_write]; rfl
   | take k f ih =>
     simp only [inspect, actions, ih, unpack_write, (pop_spec (s k)).1, (pop_spec (s k)).2]
-    <;> rfl
+    rfl
 
 def actionWord (q : Code K L) (s : Memory K) :=
   number ((inspect q s).map Prod.snd).reverse
@@ -63,7 +63,7 @@ theorem check_words_iff {P : Program K L} {pc : Option L} {s : Memory K}
       have dst : e.2 = cfg u.1 (unpack u.2) := (Option.some.inj step).symm
       rw [dst] at more
       have head : edgeStamp P e = actionWord (P i) s := by
-        rw [action_word, edgeStamp, src] <;> rfl
+        rw [action_word, edgeStamp, src]; rfl
       cases zs with
       | nil => exact iff_of_true rfl ⟨_, rfl⟩
       | cons z zs =>

@@ -21,7 +21,7 @@ private theorem sentinel (ds : List (Fin 5)) : 0 < number ds := by
 private theorem decode (b : Bool) (ds : List (Fin 5)) :
     net b (number ds) = (ds.map fun d => changeAt b d.val).sum := by
   induction ds with
-  | nil => rw [number,net,ite_eq_left (by decide)] <;> rfl
+  | nil => rw [number,net,ite_eq_left (by decide)]; rfl
   | cons d ds ih =>
     have pos := sentinel ds
     rw [number,net,ite_eq_right (by omega),show (5*number ds + d.val) % 5 = d.val by omega,
@@ -53,7 +53,7 @@ private theorem raw (b : Bool) (q : Code K L) (s : Store K) :
     rw [execute,← ih,write_stock,actions,List.map_cons,List.map_cons,List.sum_cons]
     have diff : (((a :: s k).count b : ℤ) - ((s k).count b : ℤ)) =
         changeAt b (if a then (4 : Fin 5) else 3).val := by
-      cases a <;> cases b <;> simp [List.count_cons,changeAt,bit] <;> omega
+      cases a <;> cases b <;> simp [changeAt,bit] <;> omega
     rw [diff,add_assoc]
   | take k f ih =>
     rw [execute,← ih,write_stock,actions,List.map_cons,List.map_cons,List.sum_cons]
@@ -61,7 +61,7 @@ private theorem raw (b : Bool) (q : Code K L) (s : Store K) :
         changeAt b (popDigit (s k).head?).val := by
       cases s k with
       | nil => cases b <;> decide
-      | cons a xs => cases a <;> cases b <;> simp [List.count_cons,changeAt,popDigit,bit] <;> omega
+      | cons a xs => cases a <;> cases b <;> simp [changeAt,popDigit,bit] <;> omega
     rw [diff,add_assoc]
 
 theorem net_step (b : Bool) (q : Code K L) (s : Store K) :

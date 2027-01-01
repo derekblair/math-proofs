@@ -80,6 +80,6 @@ def marks (s : Memory K) (k : K) (n : ℕ) : Memory K :=
 
 theorem unpack_marks (s : Memory K) (k : K) (n : ℕ) :
     unpack (marks s k n) = Function.update (unpack s) k (unary n) := by
-  rw [marks, unpack_write, expand_block] <;> rfl
+  rw [marks, unpack_write, expand_block]; rfl
 
 end HasseCounting.Stack.Packed
