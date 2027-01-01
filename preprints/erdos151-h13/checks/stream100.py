@@ -106,15 +106,25 @@ def numbered (i : ℕ) : Good Mid := by
 
 
 def color_page(i, g):
-    """The three declarations of table i in the colour-bounded form."""
+    """The declarations of table i in the colour-bounded form: the maximal
+rows, their signatures, the equation with `spokeSignatures 7 g`, the search
+on the explicit signatures, and the certificate of `Settled`."""
     ts = list_rows(g)
     xs = [signature_at(7, z[0], ts) for z in ts]
     assert all(x != 0 for x in xs)
     graph = '[' + ','.join(map(str, g)) + ']'
+    rows = '[' + ','.join(f'({a},{s})' for a, s in ts) + ']'
     text = '[' + ','.join(map(str, xs)) + ']'
-    return (f'def sig{i} : List ℕ := {text}\n\n'
-            f'theorem sigs{i} : spokeSignatures 7 {graph} = sig{i} := by\n'
+    return (f'def ts{i} : List (ℕ × ℕ) := {rows}\n\n'
+            f'theorem rows{i} : rows {graph} = ts{i} := by\n'
             '  decide +kernel\n\n'
+            f'def sig{i} : List ℕ := {text}\n\n'
+            f'theorem map{i} : ts{i}.map (fun z => signatureAt 7 z.1 ts{i}) = sig{i} := by\n'
+            '  decide +kernel\n\n'
+            f'theorem sigs{i} : spokeSignatures 7 {graph} = sig{i} := by\n'
+            f'  show (rows {graph}).map (fun z => signatureAt 7 z.1 (rows {graph})) = sig{i}\n'
+            f'  rw [rows{i}]\n'
+            f'  exact map{i}\n\n'
             f'theorem check{i} : Color103.listCheck 8 sig{i} = true := by\n'
             '  decide +kernel\n\n'
             f'def cut{i} : Good Settled :=\n'
