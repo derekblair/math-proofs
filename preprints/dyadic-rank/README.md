@@ -2,6 +2,12 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
+**PARTIAL · [Tranche 118 on nibbles](../../VERIFY-182.md#tranche-118-on-nibbles).** [Sections 646–657](paper.pdf#page=649) prove what the modular selector computes. At any prime its source recursion selects a basis of original rows. The maximum number of identifiers selected in that recursion is exactly the panel rank. A [final scan](../../lean/MathProofs/DyadicRank/StoredFastLoopFactor.lean) on the $d$ selected rows emits $d$ records of $d+1$ words. Replaying the records expresses every original row in the selected order, including when the rank drops.
+
+For $n$ vertices, $e$ input arc occurrences and rational sibling rank at most $r\ge1$ in both directions, the [selection allowance](../../lean/MathProofs/DyadicRank/StoredFastLoopAllowance.lean) is at most $172(re+(n+1)r^2)\lambda^3$, where $\lambda=2+\beta(n+e+1)+\beta(M)$, $\beta$ denotes binary length and $M$ bounds weight magnitudes. [Doubling](../../lean/MathProofs/DyadicRank/StoredFastLoopDouble.lean) uses $2n,e+2n$ with the same $r$. For $a$ candidates and $m$ hits the sorted pass fits six disjoint arrays occupying $m+2a^2+4a$ words, plus $m$ for the spare sort buffer. The stream cursor bound, packed loop implementations and general doubled compiler and caller remain open.
+
+The [scoped audit and replay](../../VERIFY-182.md#tranche-118-evidence) cover all 22 additions. [Five checks](../../VERIFY-182.md#tranche-118-checks) include comparison of 265,025 individual Lean and Python requests and an independent check of 23,904 doubled port pairs. Two renders of the [660-page paper](paper.pdf) matched. The full family at this revision is **UNVERIFIED**.
+
 **PARTIAL · [Tranche 117 on nibbles](../../VERIFY-182.md#tranche-117-on-nibbles).** [Sections 634–645](paper.pdf#page=637) replace the occurrence lists in the direct file reader with packed links. For $n$ vertices and $e$ input arc occurrences the [reader](../../lean/MathProofs/DyadicRank/StoredBucketCost.lean) uses $(n+2e)\beta(n+e)$ scratch bits, where $\beta$ is binary length. It saves three setup transfers per vertex and preserves all signed pins and the total for valid files at positive arity. The bound still depends on the number of two-edge walks.
 
 The [modular selector](../../lean/MathProofs/DyadicRank/StoredFastLoopSelect.lean) generates its batches from ordered rows. Its transfer allowance uses the largest observed selection. The [reusable machine](../../lean/MathProofs/DyadicRank/StoredReuseRound.lean) installs a supplied legal body once and restores its links after each forward and reverse sweep on the same bank. The [screened bound](../../lean/MathProofs/DyadicRank/StoredReuseObserved.lean) assumes a fitted body per prime. Proving the rank bound, generating that body and accounting for every physical loop remain open.
@@ -517,8 +523,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 645) | `fce3b25755cef102c1b96b3ebba1f6bec63c1abd0d8a7450e18b4a9b0e330eb1` |
-| [paper.pdf](paper.pdf) (Section 645) | `16f67aea3343a56f32192bf79a80e32c6e236aa6d2e6a1d6456796d2e13970f2` |
+| [paper.tex](paper.tex) (Section 657) | `10214cfb405dc50015fb3aa93f5f431f415fc5af2e26c35c7e2e9e604e85eee6` |
+| [paper.pdf](paper.pdf) (Section 657) | `9e9166a1ac475313b5d8d374960cbaacfae5c709e14211baa4131b9736478a35` |
 
 ## Citation
 
