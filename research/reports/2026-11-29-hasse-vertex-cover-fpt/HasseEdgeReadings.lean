@@ -152,4 +152,40 @@ theorem edge_clock_test (b : ℕ → Bool) : LowReadings b ↔
   exact ⟨(rows.1 (b 0)).2.2, (rows.2.1 (b 1)).2.2,
     (rows.2.2.1 (b 2)).2.2, (rows.2.2.2 (b 3)).2.2⟩
 
+/-- The low words have lengths 49, 22, 22, 24. The remaining twelve
+positions all belong to the same three-label reading as the first word. -/
+def SplitReadings (b : ℕ → Bool) : Prop :=
+  UpperSample (reading 0 (b 0) % 2^69) ∧
+  reading 0 (b 0) % 2^49 = 467048821110136 + (if b 0 then 11 else 0) ∧
+  reading 1 (b 1) % 2^22 = 644843 + (if b 1 then 11 else 0) ∧
+  reading 2 (b 2) % 2^22 = 972468 + (if b 2 then 11 else 0) ∧
+  reading 3 (b 3) % 2^24 = 1608056 + (if b 3 then 11 else 0)
+
+set_option exponentiation.threshold 3500 in
+/-- Test 129 selected bits, with an independent choice of controller
+at each size. This equivalence does not assert any observed reading. -/
+theorem edge_split_clock_test (b : ℕ → Bool) : SplitReadings b ↔
+    EdgeBudgets 0 (edgeTime 0 4810 710165170465262000532056530098754 (replayBase 0)) ∧
+    EdgeBudgets 1 (edgeTime 1 9323 710165205647893852300841982062874 (replayBase 1)) ∧
+    EdgeBudgets 2 (edgeTime 2 18074 710165240830526866069319012620044 (replayBase 2)) ∧
+    EdgeBudgets 3 (edgeTime 3 34024 710165276013161041837506810872637 (replayBase 3)) := by
+  let k := if b 0 then 11 else 0
+  have hk : k ≤ 11 := by unfold k; split <;> decide
+  have upper : reading 0 (b 0) % 2^69 =
+      (575682377083207414028 + Layout.gridInspections 2 3 + k) % 2^69 := by
+    rw [from_budget three_budgets]
+    have fixed : Nat.ModEq (2^69) threeFixed 575682377083207414028 := by
+      change threeFixed % 2^69 = 575682377083207414028 % 2^69
+      decide +kernel
+    exact (fixed.add_right (Layout.gridInspections 2 3)).add_right k
+  have six : Row 3 (edgeTime 3 34024 710165276013161041837506810872637 (replayBase 3))
+      24 1608056 5393456 :=
+    row (i := 319706348108312103984) edge_outside_prices.2.2.2 edge_fixed_6 edge_unit_price_6
+      (by decide) (by decide +kernel) (by decide +kernel) (by decide) (by decide)
+  rw [← edge_clock_test b, edge_readings_iff, edge_split_windows k hk]
+  unfold SplitReadings
+  rw [upper]
+  exact and_congr Iff.rfl (and_congr (rows.1 (b 0)).2.1
+    (and_congr (rows.2.1 (b 1)).2.1 (and_congr (rows.2.2.1 (b 2)).2.1 (six (b 3)).2.1)))
+
 end HasseCounting.Stack.SampleSweep.Segment

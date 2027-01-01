@@ -4,8 +4,9 @@ from io import StringIO
 import json
 from unittest import TestCase, main
 
-from check_edge_allocations import (EARLY, HIGH, LOW, POINTS, TARGET, VISITS, agrees,
-                                    allocations, alternative, classify, lifts, validate)
+from check_edge_allocations import (EARLY, HIGH, LOW, POINTS, STEADY, TARGET, VISITS,
+                                    WIDTH, agrees, allocations, alternative, classify,
+                                    lifts, validate)
 from check_edge_bounds import HERE, check_amounts, check_clocks, extrema, ranges
 from check_edge_thresholds import threshold
 from check_edge_windows import GRID_BITS, candidates, grid_decode, window
@@ -160,6 +161,100 @@ class WindowTests(TestCase):
         for t in (a-1, b+1):
             with self.assertRaises(AssertionError):
                 window(a, b, t)
+
+
+class SplitReadingTests(TestCase):
+    """Alternative tuples witness ambiguity of the bounds only."""
+    widths = (49, 22, 22, 24)
+    positions = (*range(50, 58), 59, 63, 66, 68)
+    upper = sum(1 << b for b in positions)
+
+    @classmethod
+    def setUpClass(cls):
+        rows = json.loads((HERE/"clock-predictions.json").read_text())["one_edge"]
+        cls.paired = tuple(int(row["paired"]) for row in rows)
+        cls.adaptive = tuple(int(row["adaptive"]) for row in rows)
+
+    def test_controller_choices(self):
+        from itertools import product
+        self.assertEqual(sum(self.widths)+self.upper.bit_count(), 129)
+        self.assertEqual(self.upper, (255 << 50) | (1314 << 58))
+        lows = (467048821110136, 644843, 972468, 1608056)
+        for shifts in product((0, 11), repeat=4):
+            readings = [self.adaptive[i] if k else self.paired[i] for i, k in enumerate(shifts)]
+            self.assertEqual(readings[0] & self.upper, (128 << 50) | (1058 << 58))
+            for i, (k, width) in enumerate(zip(shifts, self.widths, strict=True)):
+                self.assertEqual(readings[i], self.paired[i]+k)
+                self.assertEqual(readings[i] % (1 << width), lows[i]+k)
+
+    def completions(self, steady, residues, values=(), lo=0, hi=EARLY):
+        """Lift each cost and intersect the allowed intervals for the same early count."""
+        i = len(values)
+        if i == 4:
+            validate(values, lo, steady)
+            validate(values, hi, steady)
+            yield values, lo, hi
+            return
+        if i:
+            base = values[-1]+(STEADY[i]-STEADY[i-1])*steady
+            scale, size = 11, 1
+        else:
+            base = STEADY[0]*steady
+            scale, size = WIDTH[0], POINTS
+        for x in lifts(base+scale*lo+size*LOW, base+scale*hi+size*HIGH,
+                       residues[i], self.widths[i]):
+            lower = max(lo, (x-base-size*HIGH+scale-1)//scale)
+            upper = min(hi, (x-base-size*LOW)//scale)
+            if lower <= upper:
+                yield from self.completions(steady, residues, values+(x,), lower, upper)
+
+    def test_split_uniqueness_and_upper_deletions(self):
+        # Enumerate the steady count directly, independently of the Lean block index.
+        for clock in (self.paired[0], self.adaptive[0]):
+            seen, first, matches, omitted = 0, [], [], set()
+            for steady in range(VISITS+1):
+                base = STEADY[0]*steady
+                for x in lifts(base+POINTS*LOW, base+WIDTH[0]*EARLY+POINTS*HIGH,
+                               TARGET[0], self.widths[0]):
+                    seen += 1
+                    diff = ((clock-TARGET[0]+x) ^ clock) & self.upper
+                    if diff.bit_count() > 1:
+                        continue
+                    if not diff:
+                        first.append((x, steady))
+                    for values, lo, hi in self.completions(steady, TARGET):
+                        if values[0] != x:
+                            continue
+                        self.assertTrue(agrees(values, self.widths))
+                        if diff:
+                            omitted.add(diff.bit_length()-1)
+                        else:
+                            matches.append((values, steady, lo, hi))
+            self.assertEqual(seen, 39343)
+            self.assertEqual(first, [(TARGET[0], 7926)])
+            self.assertEqual(matches, [(TARGET, 7926, 0, 442263)])
+            self.assertEqual(omitted, set(self.positions))
+
+    def test_low_deletions(self):
+        # For each omitted low bit, flip just that bit of the observed clock.
+        # Even keeping the steady count fixed admits an alternative tuple.
+        masks = [(1 << width)-1 for width in self.widths]
+        masks[0] |= self.upper
+
+        def differences(clocks, values):
+            return [((clock-target+value) ^ clock) & mask
+                    for clock, target, value, mask in zip(clocks, TARGET, values, masks, strict=True)]
+
+        for clocks in (self.paired, self.adaptive):
+            for i, width in enumerate(self.widths):
+                for bit in range(width):
+                    residues = list(TARGET)
+                    residues[i] += (clocks[i] ^ (1 << bit))-clocks[i]
+                    choices = self.completions(7926, residues)
+                    expected = [0]*4
+                    expected[i] = 1 << bit
+                    self.assertTrue(any(differences(clocks, values) == expected
+                                        for values, _, _ in choices), (i, bit))
 
 
 class ThresholdTests(TestCase):

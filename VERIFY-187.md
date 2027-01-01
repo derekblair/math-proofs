@@ -476,6 +476,61 @@ table definitions. It excludes the group 15 proofs.
 | Foundation driver | `7b16caded656c95dc68736c057440714877786d7efdf6f9862cb8bb45a530382` |
 | Lean output | `54637d83b9d0f627e6215087256d53bac086f0a23d8edcd34a93fa5832337ea7` |
 
+### Selecting 129 clock bits
+
+The [previous test](#low-bits-of-the-actual-halt-times) used 133 low
+bits. Its [minimality calculation](#testing-every-distribution-of-132-bits)
+allowed one low word per clock. Reading some higher positions of the
+three-label clock lets us shorten the last word by 16 bits and add just
+12 positions elsewhere. Choose either controller at each size, and
+number bits from zero. In the table $k$ is 11 for the adaptive controller
+and zero for the paired controller, independently in each row.
+
+| Labels | Low bits | Required low word | Other observations |
+| ---: | ---: | ---: | --- |
+| 3 | 49 | $467048821110136+k$ | Bits 50 through 57 form 128. Bits 59, 63, 66 and 68 are 1, 1, 0 and 1. |
+| 4 | 22 | $644843+k$ | |
+| 5 | 22 | $972468+k$ | |
+| 6 | 24 | $1608056+k$ | |
+
+The [inspection proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeWindows.lean)
+writes the first sum as $x=40336363898526800s+r$, where $s$ counts
+negatives per point from point 21 onward. The short inspection sum
+and early sign extensions together give
+$1575950849700 \le r \le 852589683991200$. The fixed charge modulo
+$2^{69}$ is $575682377083207414028$. Add $x+k$ to that charge and
+divide by $2^{58}$, keeping the quotient $q$. The bound on $s$ gives
+$q<6144$. The four individual bits test the mask 1314 on the low
+eleven bits of $q$. Each surviving $q$ allows two reconstructions,
+according to the skipped bit 49. The bound on $x$ and the interval
+for its remainder leave only $x=319706316430859650156$.
+
+It follows that $s=7926$ and the number of negative visits over
+the first twenty points is at most 442,263. Each successive
+inspection sum can increase by less than two units of $2^{22}$
+above its predicted increment. Thus the two middle residues bound
+the overshoots by one unit and two units respectively. The last
+overshoot is less than four units. The lower bound on the three
+increments excludes an undershoot of four units. The 24-bit
+residue therefore fixes the last inspection sum. This recovers
+the previous four tests.
+
+The [clock statement](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReadings.lean)
+is `edge_split_clock_test`. At this checkpoint the new Lean proofs
+are **UNVERIFIED**. The actual bit matches remain open.
+
+The [independent enumeration](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_bounds.py)
+starts from each of the 26,026 possible steady counts. Of 39,343
+first sums with the right low 49 bits, exactly one passes the upper
+sample. Propagating the interval for the early count one step at a
+time leaves the four predicted inspection sums and the interval
+$[0,442263]$. Each of the 129 single-bit deletions allows at least
+one other tuple under these inequalities. This is a property of
+this selection and the bounding model. It gives no alternative
+machine execution and no global minimum over all selections.
+All three tests in `python3 -B -m unittest test_edge_bounds.SplitReadingTests`
+passed.
+
 ### Probe 125 and restart 94
 
 Job 93 checked the second rewind in sample 31 in 5m52.725s. The caller used

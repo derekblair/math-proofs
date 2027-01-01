@@ -256,6 +256,144 @@ private theorem recover : GridResidues →
     (t := Layout.gridInspections 2 6) ab bc cd fx fy fz ft x t ry rz
   exact ⟨x, y, z, t⟩
 
+/-- Positions 50 through 57, then 59, 63, 66 and 68, numbered from zero.
+The caller supplies the low 69 bits of its three-label clock. -/
+def UpperSample (u : ℕ) : Prop :=
+  u / 1125899906842624 % 256 = 128 ∧ (u / 288230376151711744) &&& 1314 = 1058
+
+-- q counts blocks of 2^58 after reducing the fixed charge modulo 2^69.
+-- j is the skipped bit 49. The controller surcharge cancels in the low word.
+private def candidate (q j : ℕ) :=
+  q*288230376151711744 + 128*1125899906842624 + j*562949953421312 +
+    467048821110136 - 575682377083207414028
+
+private abbrev feasible (x : ℕ) : Prop :=
+  x ≤ 1049754723048843961200 ∧
+  1575950849700 ≤ x % 40336363898526800 ∧ x % 40336363898526800 ≤ 852589683991200
+
+private def checkUpper (q : ℕ) : Bool :=
+  if (q % 2048) &&& 1314 = 1058 then
+    (List.range 2).all fun j =>
+      let x := candidate q j
+      decide (feasible x → x = 319706316430859650156)
+  else true
+
+private theorem upperBlocks (i : Fin 24) :
+    ((List.range 256).all fun j => checkUpper (256*i.val+j)) = true := by
+  fin_cases i <;> decide +kernel
+
+private theorem decode_first {x k e s a : ℕ} (hk : k ≤ 11) (he : e ≤ 520500)
+    (hs : s ≤ 26025) (ha : 1575950849700 ≤ a ∧ a ≤ 505880222753700)
+    (fx : x = a + 666108475 * (e + 60555248*s))
+    (low : x % 562949953421312 = 282483455509612)
+    (upper : UpperSample ((575682377083207414028+x+k) % 590295810358705651712)) :
+    x = 319706316430859650156 ∧ s = 7926 ∧ e ≤ 442263 := by
+  let u := 575682377083207414028+x+k
+  let q := u / 288230376151711744
+  let j := u / 562949953421312 % 2
+  have small : q < 6144 := by unfold q u; omega
+  have hj : j < 2 := Nat.mod_lt _ (by decide)
+  obtain ⟨middle, top⟩ := upper
+  have same : (u % 590295810358705651712) / 288230376151711744 = q % 2048 := by
+    exact Nat.mod_mul_right_div_self u 288230376151711744 2048
+  change ((u % 590295810358705651712) / 288230376151711744) &&& 1314 = 1058 at top
+  rw [same] at top
+  have chk : checkUpper q = true := by
+    have h := List.all_eq_true.mp (upperBlocks ⟨q/256, by omega⟩)
+      (q%256) (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
+    change checkUpper (256*(q/256)+q%256) = true at h
+    rwa [Nat.div_add_mod] at h
+  rw [checkUpper, if_pos top] at chk
+  have test : feasible (candidate q j) → candidate q j = 319706316430859650156 :=
+    of_decide_eq_true (List.all_eq_true.mp chk j (List.mem_range.mpr hj))
+  have key : candidate q j = x := by
+    have bot : u % 562949953421312 = 467048821110136+k := by unfold u; omega
+    change (u % (1125899906842624 * 524288)) / 1125899906842624 % 256 = 128 at middle
+    rw [Nat.mod_mul_right_div_self, Nat.mod_mod_of_dvd _ (by decide : 256 ∣ 524288)] at middle
+    have high := Nat.mod_add_div (u / 1125899906842624) 256
+    rw [middle, Nat.div_div_eq_div_mul] at high
+    change 128 + 256*q = u / 1125899906842624 at high
+    have bit := Nat.mod_add_div (u / 562949953421312) 2
+    rw [Nat.div_div_eq_div_mul] at bit
+    change j + 2*(u / 1125899906842624) = u / 562949953421312 at bit
+    have allBits := Nat.mod_add_div u 562949953421312
+    rw [bot, ← bit, ← high] at allBits
+    unfold candidate
+    omega
+  rw [key] at test
+  have fit : feasible x := by
+    have rem : x % 40336363898526800 = a + 666108475*e := by
+      rw [show x = a + 666108475*e + 40336363898526800*s by omega,
+        Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+    unfold feasible
+    rw [rem]
+    omega
+  have found := test fit
+  omega
+
+private theorem decode_last {e a b c d y z t : ℕ}
+    (he : e ≤ 442263) (hab : a + 26025 ≤ b ∧ b ≤ a + 8354025)
+    (hbc : b + 26025 ≤ c ∧ c ≤ b + 8354025) (hcd : c + 26025 ≤ d ∧ d ≤ c + 8354025)
+    (fx : 319706316430859650156 = a + 666108475 * (e + 60555248*7926))
+    (fy : y = b + 666108486 * (e + 60555249*7926))
+    (fz : z = c + 666108497 * (e + 60555250*7926))
+    (ft : t = d + 666108508 * (e + 60555251*7926))
+    (ry : y % 4194304 = 3258275) (rz : z % 4194304 = 2130672)
+    (rt : t % 16777216 = 5393456) : t = 319706348108312103984 := by
+  have hy := Nat.mod_add_div y 4194304
+  have hz := Nat.mod_add_div z 4194304
+  have ht := Nat.mod_add_div t 16777216
+  rw [ry] at hy
+  rw [rz] at hz
+  rw [rt] at ht
+  -- Each increment can overshoot by less than two units of 2^22.
+  have byOne : y / 4194304 ≤ 76223928210737 + 1 := by omega
+  have byTwo : z / 4194304 ≤ 76223930728235 + 2 := by omega
+  have eq : t / 16777216 = 19055983311433 := by omega
+  omega
+
+/-- Once the first clock is sampled at twelve additional positions, the
+last inspection sum needs only 24 low bits. The middle tests stay fixed. -/
+theorem edge_split_windows (k : ℕ) (hk : k ≤ 11) :
+    GridResidues ↔
+      UpperSample ((575682377083207414028 + Layout.gridInspections 2 3 + k) % 2^69) ∧
+      Layout.gridInspections 2 3 % 2^49 = 282483455509612 ∧
+      Layout.gridInspections 2 4 % 2^22 = 3258275 ∧
+      Layout.gridInspections 2 5 % 2^22 = 2130672 ∧
+      Layout.gridInspections 2 6 % 2^24 = 5393456 := by
+  constructor
+  · intro h
+    obtain ⟨x, _, _, t⟩ := recover h
+    refine ⟨?_, h.1, h.2.1, h.2.2.1, ?_⟩
+    · rw [x]
+      have rem : (575682377083207414028 + 319706316430859650156 + k) % 2^69 =
+          305092883155361412472 + k := by
+        rw [show (2:ℕ)^69 = 590295810358705651712 by decide]
+        omega
+      rw [rem]
+      unfold UpperSample
+      rw [show (305092883155361412472+k)/288230376151711744 = 1058 by omega]
+      exact ⟨by omega, by decide⟩
+    · rw [t]
+      decide
+  rintro ⟨top, rx, ry, rz, rt⟩
+  refine ⟨rx, ry, rz, ?_⟩
+  have fx := coordinates 3 (by decide)
+  have fy := coordinates 4 (by decide)
+  have fz := coordinates 5 (by decide)
+  have ft := coordinates 6 (by decide)
+  have hs : steadyNeg ≤ 26025 := negative_limit 21
+  obtain ⟨x, s, e⟩ := decode_first (x := Layout.gridInspections 2 3) hk early_limit
+    hs initial_bounds fx rx top
+  rw [s, x] at fx
+  rw [s] at fy fz ft
+  have last := decode_last (a := shortSum 3) (b := shortSum 4) (c := shortSum 5)
+    (d := shortSum 6) (y := Layout.gridInspections 2 4) (z := Layout.gridInspections 2 5)
+    (t := Layout.gridInspections 2 6) e (short_step 3) (short_step 4) (short_step 5)
+    fx fy fz ft ry rz rt
+  rw [last]
+  decide
+
 namespace SampleSweep.Segment
 
 theorem edge_grid_windows : GridResidues ↔

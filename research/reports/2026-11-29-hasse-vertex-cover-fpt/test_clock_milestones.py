@@ -177,7 +177,7 @@ class MilestoneTests(TestCase):
         checks = {"HasseEdgeVisitChecks", "HasseEdgeTailChecks"}
         ready = [p for p in self.early.files if checks.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
         self.assertEqual(before.files, ready)
-        self.assertEqual((len(ready), len(before.names), before.minimum), (824, 4574, 4210))
+        self.assertEqual((len(ready), len(before.names), before.minimum), (824, 4576, 4212))
         self.assertIn("HasseEdgeCertificates", {p.stem for p in ready})
         self.assertEqual(len(re.findall(r"^example\b", before.source, re.M)), 8)
         for name in ("edge_pass", "edge_nodes", "edge_det_negative", "edge_system_signs",
@@ -195,7 +195,8 @@ class MilestoneTests(TestCase):
         self.assertTrue(checks.isdisjoint(windows))
         readings = DRIVER["dependency_closure"](graph, ["HasseEdgeReadings"])
         self.assertEqual(readings, windows | {"HasseEdgeReadings"})
-        for proof in ("edge_inspection_limit", "edge_high_digits", "edge_readings_iff", "edge_clock_test"):
+        for proof in ("edge_inspection_limit", "edge_high_digits", "edge_readings_iff", "edge_clock_test",
+                      "edge_split_clock_test"):
             self.assertIn("HasseCounting.Stack.SampleSweep.Segment."+proof, before.names)
         self.assertIn(":= edge_grid_windows", before.source)
         self.assertIn("HasseCounting.Stack.SampleSweep.Segment.edge_budgets_of_windows", before.names)
@@ -205,7 +206,7 @@ class MilestoneTests(TestCase):
         later = [p for p in self.early.files if "HasseEdgeTailChecks" in
                  DRIVER["dependency_closure"](graph, [p.stem])]
         self.assertEqual(visits.files, ready + [p for p in self.early.files if p not in ready_set and p not in later])
-        self.assertEqual((len(visits.files), len(visits.names), visits.minimum), (831, 4623, 4259))
+        self.assertEqual((len(visits.files), len(visits.names), visits.minimum), (831, 4625, 4261))
         self.assertEqual(len(re.findall(r"^example\b", visits.source, re.M)), 27)
         self.assertIn(":= edge_residues_49", visits.source)
         self.assertIn(":= edge_first_window", visits.source)
@@ -274,8 +275,8 @@ class MilestoneTests(TestCase):
         self.assertEqual([k for k, _ in stages],
                          ["BeforeBatchesAudit", "CountAuditpositive", "BeforeTailsAudit", "CompleteAudit"])
         tail = "HasseEdgeTailChecks"
-        for (_, audit), avoid, expected in ((stages[1], {tail, "HasseEdgeVisitChecks"}, (889, 4639, 4275)),
-                                           (stages[2], {tail}, (896, 4688, 4324))):
+        for (_, audit), avoid, expected in ((stages[1], {tail, "HasseEdgeVisitChecks"}, (889, 4641, 4277)),
+                                           (stages[2], {tail}, (896, 4690, 4326))):
             files = [p for p in paths if avoid.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
             self.assertEqual(set(files), set(audit.files))
             self.assertEqual((len(files), len(audit.names), audit.minimum), expected)
@@ -347,7 +348,7 @@ class MilestoneTests(TestCase):
                           "IndependentAudit", "CompleteAudit"])
         _, graph, _ = self.plan
         previous = set()
-        for (_, audit), n, requests in zip(stages[:3], (265,621,724), (2682,4006,4313), strict=True):
+        for (_, audit), n, requests in zip(stages[:3], (265,621,724), (2682,4006,4315), strict=True):
             self.assertEqual(audit.files, self.early.files[:n])
             roots = re.findall(r"^import (\w+)$", audit.source, re.M)
             self.assertEqual(DRIVER["dependency_closure"](graph, roots), {p.stem for p in audit.files})
