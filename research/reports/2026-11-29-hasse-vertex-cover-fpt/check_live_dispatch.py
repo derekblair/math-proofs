@@ -7,6 +7,7 @@ With --initial or --native, advance selected probes from logged returns.
 The logs must contain whole probes in order. Check each transfer on the
 live tapes and carry the returned state into the next instruction.
 With --point, split the first move on its logged cuts before later calls.
+With --copy, follow the next fork and restores after a complete point log.
 With --run-probe, dispatch one later probe from its live entry.
 With --jobs 1 every native request uses the preceding return. With
 multiple jobs the slices use calculated offsets within the scan.
@@ -28,6 +29,7 @@ from check_paired_full import Paired, reconstruction
 from check_paired_samples import sweep
 from check_paired_tape import tape
 from check_probe_slices import address, cuts
+import check_point_copy as point_copy
 import check_point_move as point_move
 from check_width import primitive
 
@@ -266,15 +268,50 @@ class PointLive(Live):
         return super().issue(tree, n) if n else branch
 
 
-def replay(native=None, launch=None, point=None):
+class CopyLive(PointLive):
+    """Follow copyWord from the last live moveWord return, including buried ones."""
+
+    def __init__(self, initial, hist, native, launch, point, copy, *, width=W):
+        super().__init__(initial, hist, native, launch, point, width=width)
+        assert self.stop == 2*width+3
+        self.copy_stop, _ = point_copy.receipts(copy, width)
+        self.copy_rows = deque(tuple(map(int, row.split()[1:])) for row in copy)
+
+    def issue(self, tree, n=1):
+        if self.pending or not self.copy_rows:
+            return super().issue(tree, n)
+        while n and self.copy_rows:
+            left, right, word, *returned = self.copy_rows.popleft()
+            pos = left-point_copy.START
+            assert self.clock() == point_move.START+self.stop+pos and 0 < right-left <= n
+            assert tree == point_copy.instructions()[pos//(self.width+1)]
+            point_copy.check(self, self.width, pos)
+            count = self.hist[word]
+            branch = super().issue(tree, right-left)
+            assert branch is (word != 5) and self.hist[word]-count == right-left
+            assert [self.size(k) for k in point_copy.KEYS] == returned
+            assert self.s["a"] == [(0, self.width)]
+            point_copy.check(self, self.width, right-point_copy.START)
+            n -= right-left
+        return super().issue(tree, n) if n else branch
+
+
+def replay(native=None, launch=None, point=None, copy=None):
     if not __debug__:
         raise RuntimeError("enable assertions")
     hist, initial, finish = front()
     if launch:
         assert 0 <= launch.probe < 196 and launch.probe % 4 and launch.probe not in (native or {})
-    machine = (Live(initial, hist, native, launch) if point is None
-               else PointLive(initial, hist, native, launch, point))
+    if copy is not None:
+        assert point is not None
+        machine = CopyLive(initial, hist, native, launch, point, copy)
+    elif point is not None:
+        machine = PointLive(initial, hist, native, launch, point)
+    else:
+        machine = Live(initial, hist, native, launch)
     sweep(machine)
+    if copy is not None:
+        assert not machine.copy_rows
     if point is not None:
         assert not machine.pending
     assert len(machine.calls) == 49 and len(machine.records) == 9800
@@ -289,6 +326,7 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--save", type=Path, help="new file for live return records")
     parser.add_argument("--point", type=Path, help="serial log from check_point_move.py")
+    parser.add_argument("--copy", type=Path, help="copyWord log after the complete point move")
     parser.add_argument("--initial", type=Path, nargs="+", help="logs of complete first probes")
     parser.add_argument("--native", type=Path, nargs="+", help="logs of complete later probes")
     parser.add_argument("--run-probe", type=int, help="execute one later global probe from the live caller")
@@ -317,7 +355,12 @@ if __name__ == "__main__":
     elif args.exe or args.log or args.jobs != 1 or args.after_prefix:
         parser.error("--exe, --log, --after-prefix and --jobs require --run-probe")
     point = args.point.read_bytes().splitlines(keepends=True) if args.point else None
-    m = replay(native, launch, point)
+    if args.copy and not point:
+        parser.error("--copy requires a completed --point log")
+    copy = args.copy.read_bytes().splitlines(keepends=True) if args.copy else None
+    m = replay(native, launch, point, copy)
+    if copy:
+        print("Checked", len(copy), "copy rows through", point_copy.START+m.copy_stop, "exclusive")
     if point:
         print("Checked", len(point), "point rows through", point_move.START+m.stop, "exclusive")
     if launch:

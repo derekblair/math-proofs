@@ -536,6 +536,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_edge_orbits.c", driver["REPORT"] / "check_edge_low128.c",
                      driver["REPORT"] / "check_edge_low256.c",
                      driver["REPORT"] / "check_zero_union.py", driver["REPORT"] / "check_point_move.py",
+                     driver["REPORT"] / "check_point_copy.py",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",
                      driver["REPORT"] / "check_cube_rows.py", driver["REPORT"] / "check_cube_rows.c",
                      driver["REPORT"] / "check_word_runs.py", driver["REPORT"] / "check_word_path.py",

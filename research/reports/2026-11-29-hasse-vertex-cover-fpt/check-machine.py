@@ -1478,7 +1478,7 @@ def source_state():
         "check_width_ledger.py", "check_width_stream.py", "check_width_stream.js", "check_width_packets.py",
         "check_guide_files.py", "check_double_lanes.py", "check_zero_prefix.py", "check_zero_prefix.c",
         "check_zero_pairs.py", "check_zero_pairs.c", "check_clock_lean.py", "check_clock_queue.py",
-        "check_zero_restore.c", "check_zero_finish.py", "check_zero_union.py", "check_point_move.py",
+        "check_zero_restore.c", "check_zero_finish.py", "check_zero_union.py", "check_point_move.py", "check_point_copy.py",
         "check_cube_rows.py", "check_cube_rows.c", "check_width_polynomials.py",
         "check_double_steps.py", "check_double_steps.c",
         "check_live_dispatch.py", "check_probe_slices.py", "check_probe_replay.py", "check_probe_resume.py", "check_probe_checkpoint.py", "check_probe_history.py", "check_probe_lean.py", "check_order_tables.py",

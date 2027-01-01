@@ -35,7 +35,7 @@ def instructions():
     return reader, transfer, sample[1], head[:7], loop[1], (first[1], second[1])
 
 
-def enter():
+def entry_tapes():
     """Recover the pre-test tapes by executing grouped instructions up to the cut."""
     reader, transfer, test, head, point, _ = instructions()
     hist, state, _ = front()
@@ -54,6 +54,11 @@ def enter():
     assert m.issue(point)
     assert m.hist == {39: 1} and m.s["point"] == [(1, 48)] and m.s["save"] == [(1, 1)]
     assert m.s["z"] == [(0, W)] and not m.s["tmp"] and not m.s["a"]
+    return m
+
+
+def enter():
+    m = entry_tapes()
     return tuple(m.size(k) for k in KEYS)
 
 
