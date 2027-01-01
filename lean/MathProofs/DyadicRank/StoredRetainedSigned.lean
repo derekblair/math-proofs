@@ -14,13 +14,15 @@ theorem certificate (h : x.Valid r s.digits) (hp : 3 ≤ s.p) :
     certified (x.family (s := s)) z (x.allocate (s := s)) (x.word (s := s)) x.G := by
   intro q hq
   obtain ⟨ha,hg,hb⟩ := s.screened_fit hq
-  letI : Fact q.Prime := ⟨ha⟩
+  let : Fact q.Prime := ⟨ha⟩
   obtain ⟨_,_,_,hs,hu,_⟩ := x.compile_spec h hp hb.le (odd hg) z
   have ht := x.measured hq
   refine ⟨?_,?_,ht.trans_lt ((Batch.lt_two_pow _).trans_le
     (Nat.pow_le_pow_right (by decide) (le_max_right _ _))),?_⟩
   · rw [family_at]; exact hs
-  · rw [family_at]; exact hu
+  · change StoredLift.grouped (Lower.plan q x.a (x.selected (s := s) q)) x.G z
+    rw [selected,dite_eq_left ha]
+    exact hu
   · exact (Nat.mul_le_mul_right _ ht).trans_eq (by rw [allocate,Array.size_replicate])
 
 theorem signed (h : x.Valid r s.digits) (hp : 3 ≤ s.p)

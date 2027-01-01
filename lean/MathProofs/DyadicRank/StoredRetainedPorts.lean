@@ -18,7 +18,7 @@ def sites (p n : ℕ) (m : ℕ → PairMod q) : Site (n+n) p → Coeff q
 theorem sites_terms (m : ℕ → PairMod q) (G : Route.Input (n+n)) (x y : Fin (n+n)) :
     terms G (sites p n m) x y = pairValue m p G x y := by
   simp only [terms,StoredJet.ends,sites,pairValue,StoredBuild.walk,Hier.kernel,
-    List.finRange,List.map_ofFn,Function.comp_id,Fin.prod_ofFn,ite_mul,zero_mul]
+    List.finRange,List.map_ofFn,Function.comp_apply,Fin.prod_ofFn,ite_mul,zero_mul]
 
 variable [Fact q.Prime] {G : Route.Input (n+n)} {o : Order (Fin (n+n))}
     {A : Hier.Store (Fin (n+n)) (ZMod q) (depth o)}

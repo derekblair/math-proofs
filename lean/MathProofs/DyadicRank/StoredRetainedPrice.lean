@@ -11,7 +11,7 @@ open StoredBody (moves copies wide finish finish_spec)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
 variable {s : Shape} (x : Input s.n) {r q : ℕ} (z : Pattern.Weight s.p s.n)
 
-def perPrime := (1+6*s.p.factorial)*x.reserve (s := s)+copies s.p s.n
+def perPrime := (1+6*s.p.factorial)*x.reserve (s := s)+StoredBody.copies s.p s.n
 
 def fields (q : ℕ) :=
   (partitions s.p).length * (6*(Stream.records (instanceAt (x.family (s := s)) q).body).length)
@@ -19,7 +19,7 @@ def fields (q : ℕ) :=
 theorem moves_le (h : x.Valid r s.digits) (hp : 3 ≤ s.p) (hq : q ∈ s.screened) :
     moves (instanceAt (x.family (s := s)) q) (weights q z) (x.allocate (s := s))
       (x.word (s := s)) + x.fields (s := s) q ≤ x.perPrime (s := s) := by
-  letI : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
+  let : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
   let c := instanceAt (x.family (s := s)) q
   let v := weights q z
   let b := x.allocate (s := s)
@@ -31,10 +31,10 @@ theorem moves_le (h : x.Valid r s.digits) (hp : 3 ≤ s.p) (hq : q ∈ s.screene
   have hu := (finish_spec c v b hs hw hc hb).2.1
   have ht : moves c v b w + x.fields (s := s) q =
       StoredReuse.Machine.charge (schedule c v) b w + (finish c v b w).2 := by
-    unfold moves StoredReuse.Machine.charge fields
+    unfold StoredBody.moves StoredReuse.Machine.charge fields
     simp only [schedule,List.length_map]
-    change 4*c.body.length + _ + _ + _ = 4*c.body.length + (_ + _) + _
     rw [Nat.add_right_comm _ (finish c v b w).2,Nat.add_assoc (4*_)]
+    rfl
   exact ht.trans_le (Nat.add_le_add
     (ha.trans (Nat.mul_le_mul_left _ (x.measured hq))) hu.le)
 
@@ -69,9 +69,9 @@ def scanCost :=
 theorem scan_le (h : x.Valid r s.digits) (hp : 3 ≤ s.p) :
     x.scanCost (s := s) z ≤ 32*((s.p+2)*s.n+1+1)*s.precision^4 := by
   have hc := x.certificate (s := s) z h hp
-  have he := StoredBody.chain_eq (x.family (s := s)) z _ _ x.G (le_max_left ..) hc
+  have he := StoredBody.chain_eq (x.family (s := s)) z (x.allocate (s := s)) (x.word (s := s)) x.G (le_max_left ..) hc
     s.screened (fun _ hu => hu)
-  unfold scanCost serve
+  dsimp only [scanCost,serve]
   rw [he.2.1]
   exact StoredBody.scanPrice_le s _ _
 

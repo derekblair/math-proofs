@@ -18,13 +18,13 @@ theorem costs_at (h : x.Valid r s.digits) (hp : 3 ≤ s.p) (hq : q ∈ s.screene
     (x.front q).probes ≤ budget s.n x.e x.base x.w r ∧
       x.names (s := s) q ≤ x.nameBound (s := s) r := by
   obtain ⟨ha,hg,hb⟩ := s.screened_fit hq
-  letI : Fact q.Prime := ⟨ha⟩
+  let : Fact q.Prime := ⟨ha⟩
   obtain ⟨hf,hl,hk,_⟩ := x.compile_spec h hp hb.le (odd hg) (fun _ => 0)
   refine ⟨hf,?_⟩
   rw [names,selected,dite_eq_left ha]
   refine (Lower.plan_size q x.a (x.compile s.p s.digits q)).2.2.2.trans ?_
   exact (Nat.succ_le_succ (Nat.add_le_add (Nat.add_le_add_left hk (width s.p s.n))
-    (Nat.mul_le_mul_left 3 hl))).trans_eq (by unfold nameBound; ring)
+    (Nat.mul_le_mul_left 3 hl))).trans_eq (by unfold nameBound; omega)
 
 theorem sum_bound (f : ℕ → ℕ) (C : ℕ) (hf : ∀ q ∈ s.screened, f q ≤ C) :
     (s.screened.map f).sum ≤ s.count*C := by

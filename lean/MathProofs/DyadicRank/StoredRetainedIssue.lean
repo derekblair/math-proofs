@@ -45,7 +45,7 @@ theorem issue_count (q : ℕ) (hq : q ∈ s.screened)
     (h : x.Valid r s.digits) (hp : 3 ≤ s.p) :
     (x.issue (s := s) q).plan.body.length ≤ x.limit r s.p s.digits+1 := by
   obtain ⟨ha,hg,hb⟩ := s.screened_fit hq
-  letI : Fact q.Prime := ⟨ha⟩
+  let : Fact q.Prime := ⟨ha⟩
   rw [issue_plan,family_at]
   have hl := (x.compile_spec h hp hb.le (odd hg) (fun _ => 0)).2.1
   exact (Lower.plan_size q x.a (x.compile s.p s.digits q)).2.1.trans_le (Nat.succ_le_succ hl)

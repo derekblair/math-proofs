@@ -27,8 +27,8 @@ theorem answers_eq (hr : 1 ≤ r) (hp : 3 ≤ p) (hn : ∀ x, x ∉ N x)
     let s := shape N p M
     let x := fromLists N o ⟨0,h⟩ r s.digits
     have hx : x.Valid r s.digits := (ready N o _ _ hr hn hb).1
-    dsimp only
-    rw [Input.deliver_eq]
+    refine Eq.trans (congrArg (fun t : StoredBody.State (StoredBody.wide s) =>
+      (Pins.read s.radius t.result (position j)).1) (Input.deliver_eq (s := s) z x)) ?_
     exact congrArg Prod.fst (x.signed (s := s) z hx hp hz j)
   · rename_i h
     have he : Raw.maps (Pattern.edges p) N true = ∅ := by

@@ -58,7 +58,7 @@ theorem odd [Fact q.Prime] (hg : q.Coprime 2) : (16 : ZMod q) ≠ 0 := by
 theorem extent_le (h : x.Valid r s.digits) (hp : 3 ≤ s.p) (hq : q ∈ s.screened) :
     x.extent (s := s) q ≤ x.capacity r s.p s.digits := by
   obtain ⟨ha,hg,hb⟩ := s.screened_fit hq
-  letI : Fact q.Prime := ⟨ha⟩
+  let : Fact q.Prime := ⟨ha⟩
   rw [extent,x.family_at]
   exact (x.compile_spec h hp hb.le (odd hg) (fun _ => 0)).2.2.2.2.2
 
