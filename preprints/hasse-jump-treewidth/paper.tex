@@ -213,7 +213,8 @@ occurred. The kernel then replayed every object of the library, the
 companion modules and the three audit roots over the imported external
 base of the second fresh replay of tranche 95: 30,371 constants
 including 21,582 theorems, of which 30,077 were checked by the kernel
-and 122 were repeated theorem entries. The fresh replay from an empty
+and 122 were repeated theorem entries. The replay excluded 172 unsafe
+or partial constants. The fresh replay from an empty
 environment was not repeated. The modules prove the recovery of a
 usable guide tree from a tree of calls that confines its leaves, and
 that the search from a layout produces such a tree
@@ -15786,8 +15787,8 @@ next paragraph; the enumeration of the colourings and cuts of the first
 test and the running time remain written.
 
 \paragraph{Verified pieces (tranche 97).}
-The recovery is proved in Lean, in two further modules of
-\lean{Detour.Guide}. A \lean{GuideTree} is a rooted binary tree of bags;
+Two further modules of \lean{Detour.Guide} prove existence of a guide
+for a symmetric graph. A \lean{GuideTree} is a rooted binary tree of bags;
 a fork of larger degree is a chain of forks sharing their bag, as in
 Section~\ref{sec:profiles}. \lean{Covers} states that every edge of the
 graph between two names of the tree lies in a bag, \lean{Linked} that a
@@ -15804,9 +15805,11 @@ of calls confines its leaves (\lean{Call.Confined}) when every residual
 component that a call does not recurse into has at most $p$ vertices and
 lies inside the current set. \lean{Call.exists\_confined} shows that the
 search from a layout produces such a tree, the components meeting the
-protected marks being the confined leaves; the call now also records
-that its set has at most $t$ names inside the current set.
-\lean{Call.recover} builds the guide tree of a confined tree: a terminal
+protected marks being the confined leaves. A split records $S\subseteq U$
+and $|S|\le t$ separately from the proposition that a test succeeds.
+The recovery needs no identification of $S$ with the test witness.
+\lean{Call.recover} proves existence of a guide with $B\cap U$ in
+the root bag: a terminal
 call is one ordinary leaf, and a nonterminal call is a chain of forks
 with the bag $W\cup S$ and one child per residual component of $S$ at a
 name of $U$ off $S$, the guide tree of the child call or an additional
@@ -15817,7 +15820,7 @@ distinct residual components are disjoint (\lean{sideOf\_eq\_of\_mem}). A
 child on the component $D$ shares exactly its boundary $(D\cap W)\cup S$
 with the bag above, which links the occurrences.
 \lean{GuideTree.exists\_of\_layout} gives a usable guide tree on all
-names from a layout. The recovery of a layout with $5t+1$ in place of
+names from a layout. This argument uses choice. The recovery of a layout with $5t+1$ in place of
 $t$, the enumeration of the colourings and cuts of the first test and
 the running time remain written.
 
@@ -16181,10 +16184,13 @@ graphs. In $132$ rejections both leaves were individually
 feasible. The larger joins rooted the candidate at a prescribed
 boundary name, which is safe for that final join. These
 comparisons do not verify arbitrary guide compositions. The recovered
-guide trees passed on $56\,464$ calls of the search on $46\,590$
-layouts through six vertices, with $2\,826$ additional leaves, and on
-all labelled graphs through five vertices with every deletion set,
-$83\,506$ edges with both ends off the deletions.
+guide trees passed on $56\,464$ calls from $46\,590$ layout cases through
+six vertices, counting $2\,826$ occurrences of leaves above ordinary
+size. A separate component check on all labelled graphs on one to five
+vertices with every deletion set examined $83\,506$ oriented edges
+with both ends off the deletions.
+
+
 \section{Scope of verification and open problems}\label{sec:open}
 
 The following distinctions matter when applying the results.

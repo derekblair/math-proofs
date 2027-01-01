@@ -4,9 +4,10 @@ Finite checks for the two Lean modules of tranche 97.
 
 Part one runs the guide search of tranche 96 as a tree of calls from the empty
 boundary, with the first padding of the boundary and the deterministic tests of
-that replay, on every graph through five vertices that has a layout with blocks
-of size at most ``p`` and, once per graph with a layout, through six vertices at
-budget one with single blocks and at budget zero with blocks of three names. Each
+that replay. Through five vertices we use the block order of the partition
+generator and all binary tree shapes on that order. At six vertices we take
+one case per graph with a layout found at budget one in singleton order, and
+one for each graph with components of size at most three at budget zero. Each
 tree confines its leaves: every component it leaves has at most ``p`` vertices
 inside the current set. The guide tree is then recovered as in ``Call.recover``:
 a terminal call is one leaf with its bag, a nonterminal call is a chain of forks
@@ -21,13 +22,12 @@ parent lacks the name is the highest occurrence), that every name has a highest
 occurrence, that every node is ordinary or an additional leaf with at most ``p``
 private names, and that a child shares exactly its boundary with the bag above.
 
-Part two shows that confinement is needed: dropping a recursed component with more
+Part two shows what can go wrong without confinement: dropping a recursed component with more
 than ``p`` names off the marks and a bag above the ordinary size as a leaf, which a
 tree of calls that does not confine its leaves allows, gives a guide tree that still
 covers the edges and links the occurrences but has an additional leaf with more than
 ``p`` private names. The paths on nine through twelve vertices at budget one with
-blocks of one or two names supply such components; a cycle has no layout at budget
-one, since every cut of a cycle has two crossing edges without a common end.
+blocks of one or two names supply examples.
 
 Part three checks the residual components on all labelled graphs through five
 vertices with every deletion set: the component of a name off the deletions is a
@@ -44,7 +44,7 @@ from jump_guide_search_replay import (all_subsets, layouts, trees, build, induce
                                       side, first_test, second_test)
 
 
-def call_tree(adj, n, region, boundary, t, p, stats):
+def call_tree(adj, n, region, boundary, t, p):
     """The tree of calls for the first padding of the boundary: ``('single', U)`` or
     ``('split', U, marks, deletion, y, children, leaves)`` with one child tree per
     component recursed into and the components left as leaves."""
@@ -76,7 +76,7 @@ def call_tree(adj, n, region, boundary, t, p, stats):
             continue
         assert ((part & marks) | deletion).bit_count() <= 4*t
         children.append((part, call_tree(adj, n, part | deletion, (part & marks) | deletion,
-                                         t, p, stats)))
+                                         t, p)))
     return ('split', region, marks, deletion, y, children, leaves)
 
 
@@ -87,7 +87,7 @@ def residual(adj, region, deletion):
     return sorted({side(graph, allowed, v) for v in bits(allowed)})
 
 
-def recover(adj, tree, parent):
+def recover(adj, tree):
     """The guide tree of a tree of calls, as nested tuples with positions."""
     if tree[0] == 'single':
         return ('tip', tree[1])
@@ -97,7 +97,8 @@ def recover(adj, tree, parent):
     kids = {part: None for part in parts}
     for part, child in children:
         assert kids[part] is None
-        kids[part] = recover(adj, child, bag)
+        kids[part] = recover(adj, child)
+    assert sorted(leaves) == [part for part in parts if kids[part] is None]
     for part in parts:
         if kids[part] is None:
             kids[part] = ('tip', part | deletion)
@@ -132,12 +133,18 @@ def names(tree):
     return tree[1] | names(tree[2]) | names(tree[3])
 
 
+def subset(a, b):
+    return not (a & ~b)
+
+
 def linked(tree):
     if tree[0] == 'tip':
         return True
     _, above, left, right = tree
-    return linked(left) and linked(right) and above & names(left) <= bag(left) \
-        and above & names(right) <= bag(right) and names(left) & names(right) <= above
+    return (linked(left) and linked(right)
+            and subset(above & names(left), bag(left))
+            and subset(above & names(right), bag(right))
+            and subset(names(left) & names(right), above))
 
 
 def covers(adj, tree):
@@ -194,7 +201,8 @@ def spine_children(tree):
 
 def check_guide(adj, tree, region, boundary, t, p, stats):
     assert names(tree) == region
-    assert boundary & region <= bag(tree) and bag(tree).bit_count() <= 5*t+1
+    assert subset(boundary, region) and subset(boundary, bag(tree))
+    assert bag(tree).bit_count() <= 5*t+1
     assert linked(tree) and covers(adj, tree) and sized(tree, t, p, 0) \
         and connected(tree) and highest(tree)
     stats['guides'] += 1
@@ -207,14 +215,15 @@ def check_guide(adj, tree, region, boundary, t, p, stats):
 def check_tree(adj, tree, boundary, t, p, stats):
     """Recover the guide tree of the call and of every call below it."""
     region = tree[1]
-    guide = recover(adj, tree, 0)
+    guide = recover(adj, tree)
     check_guide(adj, guide, region, boundary, t, p, stats)
     if tree[0] == 'split':
         _, region, marks, deletion, y, children, leaves = tree
         above = marks | deletion
-        assert boundary <= bag(guide)
+        assert subset(boundary, marks) and subset(marks, region)
+        assert marks.bit_count() == 4*t+1 and bag(guide) == above
         parts = residual(adj, region, deletion)
-        for part, kid in zip(parts, spine_children(guide)):
+        for part, kid in zip(parts, spine_children(guide), strict=True):
             # a child shares exactly its boundary with the bag above
             assert names(kid) == part | deletion
             assert above & names(kid) == ((part & marks) | deletion)
@@ -265,7 +274,7 @@ def recovery_checks(stats):
                     found = []
                 for _ in found:
                     stats['layouts'] += 1
-                    tree = call_tree(adj, n, full, 0, t, p, stats)
+                    tree = call_tree(adj, n, full, 0, t, p)
                     check_tree(adj, tree, 0, t, p, stats)
 
 
@@ -286,7 +295,7 @@ def residual_checks(stats):
                 for u in bits(allowed):
                     for v in bits(adj[u] & allowed):
                         assert side(adj, allowed, v) == side(adj, allowed, u)
-                        stats['edges off the deletions'] += 1
+                        stats['oriented edges off the deletions'] += 1
                 for a, b in combinations(parts, 2):
                     assert not a & b
                     stats['pairs of components'] += 1
@@ -297,27 +306,32 @@ def control_checks(stats):
     on nine through twelve vertices at budget one with blocks of one or two names,
     with one recursed component of more than ``p`` names off the marks and a bag
     above the ordinary size left as a leaf."""
+    # Integer order would wrongly accept 0b01 as a subset of 0b10.
+    assert not subset(1, 2)
+    assert not linked(('fork', 2, ('tip', 1), ('tip', 1)))
+    gap = ('fork', 2, ('tip', 1), ('tip', 0))
+    assert not linked(('fork', 1, gap, ('tip', 0)))
+    assert not linked(('fork', 1, ('tip', 0), gap))
     for n in range(9, 13):
-        for shape in ('path',):
-            edges = [(i, i+1) for i in range(n-1)]
-            adj = adjacency(n, edges)
-            for t, p in ((1, 1), (1, 2)):
-                tree = call_tree(adj, n, (1 << n) - 1, 0, t, p, stats)
-                check_tree(adj, tree, 0, t, p, stats)
-                loose = unconfined(adj, tree, t, p)
-                if loose is None:
-                    continue
-                stats['unconfined trees'] += 1
-                guide = recover(adj, loose, 0)
-                assert linked(guide) and covers(adj, guide) and connected(guide)
-                assert not sized(guide, t, p, 0)
-                stats['dropped leaves'] += 1
+        edges = [(i, i+1) for i in range(n-1)]
+        adj = adjacency(n, edges)
+        for t, p in ((1, 1), (1, 2)):
+            tree = call_tree(adj, n, (1 << n) - 1, 0, t, p)
+            check_tree(adj, tree, 0, t, p, stats)
+            loose = unconfined(adj, tree, t, p)
+            if loose is None:
+                continue
+            stats['unconfined trees'] += 1
+            guide = recover(adj, loose)
+            assert linked(guide) and covers(adj, guide) and connected(guide)
+            assert not sized(guide, t, p, 0)
+            stats['dropped leaves'] += 1
 
 
 def main():
     stats = Counter()
     residual_checks(stats)
-    assert stats['edges off the deletions'] and stats['pairs of components']
+    assert stats['oriented edges off the deletions'] and stats['pairs of components']
     print('residual components through five vertices', dict(sorted(stats.items())))
     stats = Counter()
     recovery_checks(stats)
