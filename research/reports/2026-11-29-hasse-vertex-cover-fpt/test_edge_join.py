@@ -1,12 +1,45 @@
 """Check the signed batch calculation independently of submitted prices."""
 from collections import Counter
+from itertools import product
 from unittest import TestCase
 from unittest.mock import patch
 
-from check_edge_join import BASE, END, N, at, negate, normalized, price, signed_rows, visits
+from check_edge_join import (BASE, END, N, at, cancel, check_cancellation, negate,
+                             normalized, price, signed_depth, signed_rows, visits)
 
 
 class JoinTests(TestCase):
+    def test_take_first_in_suffix(self):
+        codes = [-7, 7, 10, 7]
+        self.assertEqual(cancel(codes, False), ([-7], [10, 7], 4))
+        self.assertEqual(cancel(codes, True), ([-7], [10, 7], 1))
+
+    def test_arbitrary_order_preserves_prices(self):
+        # The two policies need not partition unrelated inputs identically.
+        self.assertNotEqual(cancel([7, -7], True)[:2], cancel([7, -7], False)[:2])
+        for codes in product((-2, -1, 0, 1, 2), repeat=5):
+            pairs, singles, _ = cancel(codes, True)
+            self.assertEqual(Counter(codes), Counter(singles) + Counter(pairs)
+                             + Counter(-x for x in pairs))
+
+    def test_reject_changed_orientation(self):
+        # Opposite orientations give the same depth and charge.
+        x = BASE**2+1
+        with patch("check_edge_join.mask_batches", return_value=[[x, -x]]), \
+                self.assertRaises(AssertionError):
+            check_cancellation([[]], [[1, N//2, 0]])
+
+    def test_signed_carry_and_height(self):
+        # Decode the last carry as -1. Only even inputs have depth one.
+        self.assertEqual(signed_depth(-(BASE**5+2)), (N+1)//2)
+        for x in (BASE**6, -(1 << 318)):
+            with self.assertRaises(AssertionError):
+                signed_depth(x)
+
+    def test_reject_wrong_clipped_result(self):
+        with patch("check_edge_join.dyadic", return_value=1), self.assertRaises(AssertionError):
+            signed_depth(-(BASE**2+1))
+
     def test_orientations(self):
         rows = signed_rows()
         self.assertEqual(len(rows), 256)

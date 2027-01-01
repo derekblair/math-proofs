@@ -13,9 +13,9 @@ import json
 
 from check_edge_bounds import baselines
 from check_edge_certificates import compare, ordered, read
-from check_edge_inspections import BASE, bit_sum, cost, table, visits
+from check_edge_inspections import BASE, affine, bit_sum, cost, table, visits
 from check_edge_scalar import differences
-from check_edge_tails import END, HERE, N, decode, normalized
+from check_edge_tails import END, HERE, N, decode, dyadic, normalized, shift
 from check_grid import valuation_sum
 from check_grid_growth import fixed
 from check_grid_setup import dimensions
@@ -76,6 +76,88 @@ def signed_rows():
     return batches
 
 
+def mask_batches():
+    """Consume the last-column expansions in batchCodes order, without sorting."""
+    codes = {}
+    for qs, ps, p in signed_visits():
+        assert (qs, ps) not in codes
+        codes[qs, ps] = at(p, BASE)
+
+    def picks(mask, n):
+        return tuple(i for i in range(n) if mask & (1 << i))
+
+    for b in range(256):
+        batch = []
+        for column in range(4*b, 4*b+4):
+            ps = picks(column, 10)
+            for row in range(64):
+                qs = picks(row, 6)
+                if len(qs) != len(ps):
+                    continue
+                tests = [(qs, ps)] if ps else []
+                tests.extend((qs+(i,), ps+(None,)) for i in range(6) if i not in qs)
+                for rows, cols in tests:
+                    x = codes.pop((rows, cols))
+                    if not affine(x, cols)[0]:
+                        batch.append(x)
+        yield batch
+    assert not codes
+
+
+def cancel(codes, guarded):
+    """Apply takeOne to the first opposite in the surviving suffix."""
+    pairs, singles = [], []
+    comparisons = 0
+    for x in reversed(codes):
+        if guarded and x > 0:
+            singles.insert(0, x)
+            continue
+        for i, y in enumerate(singles):
+            comparisons += 1
+            if y == -x:
+                pairs.insert(0, x)
+                singles.pop(i)
+                break
+        else:
+            singles.insert(0, x)
+    return pairs, singles, comparisons
+
+
+def signed_depth(x):
+    """Five balanced digits and the final signed carry in Dyadic.decode."""
+    carry = x
+    digits = []
+    for _ in range(5):
+        carry, r = divmod(carry+BASE//2, BASE)
+        digits.append(r-BASE//2)
+    p = (*digits, carry)
+    assert at(p, BASE) == x and at(tuple(map(abs, p)), END) < 2**318
+    clipped = dyadic(shift(shift(p)), N)
+    assert clipped == valuation_sum(decode(x), 2, END)
+    return clipped
+
+
+def check_cancellation(jobs, tail_data):
+    before = after = negative = depth = 0
+    digest = sha256()
+    for b, (xs, js, data) in enumerate(zip(mask_batches(), jobs, tail_data, strict=True)):
+        old_pairs, old_singles, old_cost = cancel(xs, False)
+        pairs, singles, new_cost = cancel(xs, True)
+        assert (pairs, singles) == (old_pairs, old_singles), b
+        assert all(x < 0 for x in pairs) and all(x > 0 for x in singles)
+        assert [normalized(decode(x)) for x in singles] == js, b
+        depths = [signed_depth(x) for x in pairs]
+        assert [len(pairs), sum(depths), len(singles)] == data[:3], b
+        digest.update((repr((b, pairs, depths, singles))+"\n").encode("ascii"))
+        before += old_cost
+        after += new_cost
+        negative += len(pairs)
+        depth += sum(depths)
+    print("Negative representatives", negative, "clipped depth", depth,
+          "takeOne comparisons", before, "to", after)
+    print("Ordered partition SHA-256", digest.hexdigest())
+
+
 def price(row, jobs, amounts):
     """Count both signs before cancellation, then match singles within this row."""
     visit = [0]*10
@@ -131,6 +213,7 @@ def check():
     compare(jobs, amounts)
     ledger = [price(row, js, amounts) for row, js in zip(rows, jobs, strict=True)]
     visits_data, tail_data, positive, totals = zip(*ledger, strict=True)
+    check_cancellation(jobs, tail_data)
     assert table(visits_data) in (HERE / "HasseEdgeVisitData.lean").read_text()
     tail_table = '[\n' + ',\n'.join('    ' + ', '.join(map(str, tail_data[i:i+4]))
                                       for i in range(0, len(rows), 4)) + ']'

@@ -1,9 +1,9 @@
 import HasseEdgeLines
 
 /-! Cancel opposite signed codes within each batch after removing the
-affine visits. Each cancellation consumes exactly one occurrence. The
-decomposition holds for an arbitrary price, even if some negative codes
-have no partner. -/
+affine visits. A nonpositive code can consume one opposite occurrence
+from its suffix. A positive code stays available to earlier entries.
+The sum identity needs no hypothesis on the order or the signs. -/
 namespace HasseCounting.Stack.Minor.Residue
 set_option maxHeartbeats 1000000
 
@@ -36,9 +36,10 @@ def cancel : List ℤ → List ℤ × List ℤ
   | x :: xs =>
     let rest := cancel xs
     if Affine.selected x then rest else
-      match takeOne (-x) rest.2 with
-      | some ys => (x :: rest.1, ys)
-      | none => (rest.1, x :: rest.2)
+      if 0 < x then (rest.1, x :: rest.2) else
+        match takeOne (-x) rest.2 with
+        | some ys => (x :: rest.1, ys)
+        | none => (rest.1, x :: rest.2)
 
 theorem cancel_sum (f : ℤ → ℕ) (xs : List ℤ) :
     (xs.map (fun x => if Affine.selected x then 0 else f x)).sum =
@@ -50,6 +51,10 @@ theorem cancel_sum (f : ℤ → ℕ) (xs : List ℤ) :
     by_cases line : Affine.selected x = true
     · simp only [ite_eq_left line, Nat.zero_add]
     simp only [ite_eq_right line]
+    by_cases pos : 0 < x
+    · simp only [ite_eq_left pos, List.map_cons, List.sum_cons]
+      omega
+    simp only [ite_eq_right pos]
     cases h : takeOne (-x) (cancel xs).2 with
     | none =>
       simp only [List.map_cons, List.sum_cons]
