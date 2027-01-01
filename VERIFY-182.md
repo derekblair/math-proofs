@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 113 on nibbles](#tranche-113-on-nibbles).** Sections 597–603 add twelve modules and two finite checks. The new Lean sources are **UNVERIFIED** while awaiting the serial build. The four checks passed and two renders of the [606-page paper](preprints/dyadic-rank/paper.pdf) matched. The preceding full-family audit applies to tranche 112.
+**PARTIAL · [Tranche 113 on nibbles](#tranche-113-on-nibbles).** Sections 597–604 add thirteen modules. All thirteen compiled. The first twelve passed the scoped audit and replay. The extended audit is pending. All five checks passed and two renders of the [607-page paper](preprints/dyadic-rank/paper.pdf) matched. Full implementation time remains open.
 
 **PARTIAL · [Tranche 112 on nibbles](#tranche-112-on-nibbles).** The serial build passed for all 2,145 family modules, the umbrella and the audit. Kernel replay covered all 20,851 theorems. The 34,533 declarations used only the three standard axioms. Both Section 596 checks reproduced their digests. The full implementation bound remains open. Earlier entries describe their own checkpoints.
 
@@ -2271,35 +2271,42 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 ## Tranche 113 on nibbles
 
-**PARTIAL.** Started on the clean fetched head `a8efbe4fe2ff` of draft PR 182. All three checks were queued. The [proof map](lean/docs/dyadic-rank.md) lists the twelve additions by section. The preceding [full audit and replay](#tranche-112-on-nibbles) are for the earlier sources.
+**PARTIAL.** Started on the clean fetched head `a8efbe4fe2ff` of draft PR 182. All three checks were queued. The [proof map](lean/docs/dyadic-rank.md) lists the thirteen additions by section. The preceding [full audit and replay](#tranche-112-on-nibbles) are for the earlier sources.
 
 ### Tranche 113 verification boundary
 
-**UNVERIFIED.** The first serial pass built 17 dependency modules under the strict flags. The first attempt at `StoredBitPartitions` failed on an unused simp argument. That argument was removed. After the runner paused before `Composite`, 18 matching dependency objects and records were retained from the tranche 110 scratch build. The new sources, umbrella and audit await verification. No new axiom or replay result is claimed here.
+**Scoped build.** Lean 4.35.0 compiled all thirteen additions at `732a25f3ea698f8d1874c9c03f7f30b06f8a6969`. Family tree `6536e74c6a3a2b1ede897e06500d698b7468059f`, umbrella blob `8cebc78f667b49d2a3e12466738fa1e30cdc4100`, audit blob `a7534c2310783de9c8a562dc33b80d8d58ee9352`. The [serial driver](preprints/dyadic-rank/build_serial.py) used the shared build lock, 100 GiB disk floor, 16 GiB available-memory floor, zero other Lean processes at launch and the 10.5 GiB anonymous-memory watchdog under the 12 GiB cgroup. On resume the private driver checked availability every half second. The compiler flags were `lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true` with `LEAN_NUM_THREADS=1`. No lower compiler cap was used.
+
+The final import closure has 50 modules. This run compiled 32 of them, including every addition. The other 18 are unchanged dependency objects retained from tranche 110. All 50 exit codes, source hashes, dependency traces, log digests, flags and object paths were checked. The strict build had no warnings or errors on the final inputs. An unchanged dependency, `StoredBitKeys`, printed two informational tactic suggestions. Four earlier failures were repaired in `StoredBitPartitions`, `StoredBitWalk`, `StoredBitHeap` and `StoredBitTraffic`. No compiler hit the watchdog or the timeout. Some driver starts ended at the availability gate before launching Lean.
+
+**Audit checkpoints.** The first scoped run through `StoredBitDelivery` matched all 57 named queries. It checked 1,662 declarations in 46 modules and replayed all 955 theorems. The initial replay used the default sysroot lookup, which ran an implicit `lean --print-prefix` without the cap and selected an incompatible Lean 4.34.1 library. It stopped before replay. Setting `LEAN_SYSROOT` explicitly to the 4.35.0 toolchain fixed this. The compiler, audit and replay commands used `-M24576`.
+
+**Current scope.** The final module `StoredBitGrouped` compiled. Its extended audit and replay are pending. The umbrella and full audit are **UNVERIFIED** at this revision. The serial order contains each of the 2,158 family modules exactly once and all 3,279 internal import edges point backwards. The 2,050 direct umbrella imports reach the entire family. The audit has 7,158 queries for 7,124 different names. The family, umbrella, audit and research copy had no whole-word hits for `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp`.
 
 **Scope.** [StoredBitDelivery](lean/MathProofs/DyadicRank/StoredBitDelivery.lean) defines one job per selected prime. Given an input layout and live operands, the emitter supplies the freshness and tangent recurrence required by the earlier sweep. It reserves arbitrary gaps, writes a predecessor and reads that chain in reverse. The output can be any live value. The header, values and adjoints occupy separate views. `recover_eq` additionally assumes the marked output tangents are residues of one integer within the radius.
 
-For time, the numerical ledger at rank at most n+1 and scale at most r^p supplies a ceiling for bit addresses. The width calculation includes the one-past-end bit cursor and the CRT product. [StoredBitMarking](lean/MathProofs/DyadicRank/StoredBitMarking.lean) charges the columns returned by the direct prime search. [StoredBitRounds](lean/MathProofs/DyadicRank/StoredBitRounds.lean) uses this same list and the reversed restricted growth words. `linked_bits` pays the record reads and writes from a cursor bound. The remaining grouped costs have an explicit local hypothesis. The resulting bit expression is conditional.
+For time, the numerical ledger at rank at most n+1 and scale at most r^p supplies a ceiling for bit addresses. The width calculation includes the one-past-end bit cursor and the CRT product. [StoredBitMarking](lean/MathProofs/DyadicRank/StoredBitMarking.lean) charges the columns returned by the direct prime search. [StoredBitRounds](lean/MathProofs/DyadicRank/StoredBitRounds.lean) uses this same list and the reversed restricted growth words. `linked_bits` pays the record reads and writes from a cursor bound. [StoredBitGrouped](lean/MathProofs/DyadicRank/StoredBitGrouped.lean) specializes the local charge to the column allowance and merge moves. With the Section 592 group sizes and Q at least n+1, e, re and r²n, the charge is at most 9Qλ³ per traversal. The resulting bit expression is conditional.
 
 **Remaining work.** Derive the jobs from the interleaved file, including the grouped multipliers, factor and contraction loops. Prove their legal operands, cursor bound and marked semantics. Refine the separate views to bit storage, including constants allocated between operations. Charge the other arrays, file preparation, control and stacks, pin scaling and the physical CRT pass. Establish the local cost hypotheses for this execution. The doubled compiler still needs its own integrated proof. No unrestricted bit-time claim follows.
 
 ### Tranche 113 checks
 
-Run each named script with `python3 -B` in [the paper directory](preprints/dyadic-rank/). The first two are new. The last two reproduce the [Section 596 digests](#tranche-110-checks).
+Run each named script with `python3 -B` in [the paper directory](preprints/dyadic-rank/). The first three are new. The last two reproduce the [Section 596 digests](#tranche-110-checks).
 
 | Script | SHA-256 of script | SHA-256 of stdout |
 |---|---|---|
 | [check_cut_bit_rounds.py](preprints/dyadic-rank/check_cut_bit_rounds.py) | `e750637117935931a0fdeeeacbf4d8c27bd0b43fd74449100e42db5f7c513794` | `4a75a3f6219af1753d4a318034dcb3fdff3e8925baed2ecb85ac96fbd217a114` |
 | [check_cut_bit_links.py](preprints/dyadic-rank/check_cut_bit_links.py) | `e0bf9db6723c0e44c8ef85a3f47ef53f0dfef07b382315566744720e28a86990` | `5993c16ac1973765180d91bb6323c85e835a29ce59e696aff3db21fe9fdaa870` |
+| [check_cut_bit_groups.py](preprints/dyadic-rank/check_cut_bit_groups.py) | `d39130fb838c045c006b1ce4d32ba00fa207548fa7a1a410cbee6cfb5c7dfb41` | `7318e505cefd2e98d4b9eb70d9f09defaf8cb4ad48e27a3f92bc882463e5460f` |
 | [check_cut_bit_words.py](preprints/dyadic-rank/check_cut_bit_words.py) | `eb9c66f5ba945a472fa4a292ffc1e0158d1386d2d3790745816b2f5d85747d9a` | `5030a8d1cf0f13caada2791c3be19732ebf7b29719c53a09fad6b03e73408b14` |
 | [check_cut_bit_steps.py](preprints/dyadic-rank/check_cut_bit_steps.py) | `263b1646e2c205c6a259a1447f4aa77ce39de3f26417806fb525f5a74b572846` | `0339503b66d660dc829f045a3846cef907bd6c01749ba465c7134ff02d8c15b6` |
 
-The grouped check covered 5,296 words and 46,234 permutations through eight roles. It compared the signed cycle multiplicities with the grouped multipliers, 293,354 calls over 437 primes and 1,311 CRT prefix updates. The linked check covered 960 shapes and 576 physical programs. It compared all 2,592 input adjoints with forward derivatives, including 5,249 equal-parent records in 13,728 operations. The reruns covered 11,511,152 columns and 38,880 batches over 12,150 directed cuts. These are bounded tests.
+The grouped check covered 5,296 words and 46,234 permutations through eight roles. It compared the signed cycle multiplicities with the grouped multipliers, 293,354 calls over 437 primes and 1,311 CRT prefix updates. The linked check covered 960 shapes and 576 physical programs. It compared all 2,592 input adjoints with forward derivatives, including 5,249 equal-parent records in 13,728 operations. The group check assigned every batch to one of 9,735 groups, including 12,150 final rescans. It matched 318,600 measured merge moves across 1,250 traversals with a column allowance of 365,265. The reruns covered 11,511,152 columns and 38,880 batches over 12,150 directed cuts. These are bounded tests.
 
-**Paper.** Two fresh offline Tectonic runs using the [reproduction recipe](preprints/dyadic-rank/README.md#reproduction) and `SOURCE_DATE_EPOCH=1797292800` yielded identical PDFs of 606 pages and 1,716,869 bytes. All 24 fonts are embedded. The logs had no box or missing-glyph diagnostics. Both copies passed the installed libqpdf check. Pages 602 and 605 were inspected after rasterization. The new section headings run from 597 on page 600 to 603 on page 606.
+**Paper.** Two fresh offline Tectonic runs using the [reproduction recipe](preprints/dyadic-rank/README.md#reproduction) and `SOURCE_DATE_EPOCH=1797292800` yielded identical PDFs of 607 pages and 1,719,465 bytes. All 24 fonts are embedded. The logs had no box or missing-glyph diagnostics. Both copies and the checked-in file passed the installed libqpdf check. Pages 602, 605 and 607 were inspected after rasterization. The new section headings run from 597 on page 600 to 604 on page 607.
 
-- [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `99c37c14d7ed24df80ee8aa654d3bf714cf89ea7eb0e3085c21bf6662ca55573`
-- [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `6e65a435d54b2cfefcbee6a17c9cefd3dada9bfc90201984e4f3602a022eb814`
+- [paper.tex](preprints/dyadic-rank/paper.tex) SHA-256 `0bbafae1a80ce94552f2b90d428e0f595c6da7bcf3828e95eed400ba22e45e5f`
+- [paper.pdf](preprints/dyadic-rank/paper.pdf) SHA-256 `a6e37cecb3d24712c08adeac3795e11c0a0daf7ad4f3047b5805977d1341d1b7`
 
 ## Tranche 112 on nibbles
 

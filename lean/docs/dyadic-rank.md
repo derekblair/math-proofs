@@ -4,7 +4,7 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open in Lean. The reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee. Sections 580–586 give a separate written argument using modular pivots.
 
-**PARTIAL · [Tranche 113 on nibbles](../../VERIFY-182.md#tranche-113-on-nibbles).** Sections 597–603 add 12 modules and 57 named theorem queries. The program interface separates legal operands, cursor capacity and correctness of the marked tangent. The group charge still needs a proof for the emitted graph computation. The previous full-family replay predates these sources.
+**PARTIAL · [Tranche 113 on nibbles](../../VERIFY-182.md#tranche-113-on-nibbles).** Sections 597–604 add 13 modules and 60 named theorem queries. The program interface separates legal operands, cursor capacity and correctness of the marked tangent. Group sizes now pay for the column allowance and sort moves. Deriving those groups from the graph remains open. The previous full-family replay predates these sources.
 
 | Section | Tranche 113 sources | What the statements require and supply |
 |---|---|---|
@@ -15,6 +15,7 @@
 | 601 | [StoredBitLinks](../MathProofs/DyadicRank/StoredBitLinks.lean), [StoredBitWalk](../MathProofs/DyadicRank/StoredBitWalk.lean), [StoredBitDelivery](../MathProofs/DyadicRank/StoredBitDelivery.lean) | `emit_links` and `walk_spec` relate pointer playback to list reversal in separate memory views. `backward_pin` accepts any live seed. `recover_eq` needs its marked tangent to represent the target integer at each prime. |
 | 602 | [StoredBitRounds](../MathProofs/DyadicRank/StoredBitRounds.lean), [StoredBitTraffic](../MathProofs/DyadicRank/StoredBitTraffic.lean), [StoredBitDelivery](../MathProofs/DyadicRank/StoredBitDelivery.lean) | `budget_bits` sums variable charges over the generated lists. `linked_bits` pays record traffic from the cursor bound. Gap traffic, the remaining local costs and control still need implementation proofs. |
 | 603 | [check_cut_bit_rounds.py](../../preprints/dyadic-rank/check_cut_bit_rounds.py), [check_cut_bit_links.py](../../preprints/dyadic-rank/check_cut_bit_links.py) | Independent cycle signs, injections, CRT prefixes, width checks and six-word heap tests. |
+| 604 | [StoredBitGrouped](../MathProofs/DyadicRank/StoredBitGrouped.lean), [check_cut_bit_groups.py](../../preprints/dyadic-rank/check_cut_bit_groups.py) | `grouped_le` bounds the column allowance and merge moves by 9Qλ³ per call. `grouped_bits` sums these with record traffic and screening columns under group size and cursor bounds. |
 
 **[Tranche 112 on nibbles](../../VERIFY-182.md#tranche-112-on-nibbles).** Lean checked all 2,145 family modules, including the twelve bit-cost modules, and the umbrella. The audit found only the three standard axioms across 34,533 declarations. Kernel replay covered all 20,851 theorems. Both [Section 596 checks](../../VERIFY-182.md#tranche-110-checks) reproduced their recorded results.
 

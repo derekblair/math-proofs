@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–603. [Tranche 113](../VERIFY-182.md#tranche-113-on-nibbles) adds twelve modules and 57 theorem queries. [StoredBitDelivery](MathProofs/DyadicRank/StoredBitDelivery.lean) connects linked playback to signed CRT and a conditional bit budget across the screened primes. The programs and their capacity and graph semantics remain hypotheses. [Tranche 112](../VERIFY-182.md#tranche-112-on-nibbles) records the preceding full build and replay.
+For PR #182 the [dyadic rank proof map](docs/dyadic-rank.md) covers Sections 1–604. [Tranche 113](../VERIFY-182.md#tranche-113-on-nibbles) adds thirteen modules and 60 theorem queries. [StoredBitDelivery](MathProofs/DyadicRank/StoredBitDelivery.lean) connects linked playback to signed CRT and a conditional bit budget across the screened primes. [StoredBitGrouped](MathProofs/DyadicRank/StoredBitGrouped.lean) bounds the batch column and merge charges from group sizes. The programs and their capacity and graph semantics remain hypotheses. [Tranche 112](../VERIFY-182.md#tranche-112-on-nibbles) records the preceding full build and replay.
 
 ## Building the Lean library
 

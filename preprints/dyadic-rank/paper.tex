@@ -27740,4 +27740,45 @@ model against the six-word layout. Neither test checks the
 production of a complete graph program at arbitrary size.
 \endgroup
 
+\page{Paying for grouped batches}
+\begingroup\normalsize
+\head{One component of the local cost.}
+For each selected prime and each word of Section 597, supply a
+grid of lists as in Section 592. In each of the $H^2$ lists assume
+at most $n$ batches $(a,m)$, each with $a\le2r$, and totals
+$\sum a\le n$, $\sum m\le e$. Charge this list
+\[
+ \sum_{(a,m)}
+ \left(1+am+a^3+\code{moves}(\beta(m),1,m)\right).
+\]
+Here $m$ counts the batch hits. The first three terms are the
+column-loop allowance. The last counts moves by the recursive
+two-buffer rule. Summing \code{moves\_clog} and using
+$\beta(m)\le\beta(e)$ gives at most $2e\beta(e)$ moves per list.
+
+\head{Across primes and words.}
+Assume $Q\ge n+1,e,re,r^2n$. The column terms cost at most
+$n+2re+4r^2n\le7Q$ per list. As $H,\beta(e)\le\lambda$ the
+grid costs at most
+\[
+        H^2(7Q+2Q\lambda)\le9Q\lambda^3.
+\]
+Thus \code{grouped\_bits} instantiates Section 602 with
+$a=1+4J$ and $b_0=9$ for $p\ge1$. The cost includes screening
+columns, record traffic, batch column allowances and merge moves.
+Only the cursor and grouping bounds are needed for these charges.
+The construction of the groups, the realization of the column
+allowance and the other loops of Section 602 remain open.
+
+\head{Checking the grouping.}
+Run \code{check\_cut\_bit\_groups.py} on the seven interleaved
+files of Section 596. Put the final root scan of each directed
+factor at merge depth $H-1$. Compare the multiset of recorded
+batches with the union of the groups. The 9,735 groups contain
+all 38,880 batches, including 12,150 final scans. In 1,250
+traversals the column allowance sums to 365,265. The 318,600
+moves agree traversal by traversal with the instrumented sorts.
+The separate sort of the original edges is excluded.
+\endgroup
+
 \end{document}
