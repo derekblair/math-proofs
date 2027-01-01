@@ -65,7 +65,7 @@ struct Numeral {
 };
 
 Rows recover(const Graph& core, const Graph& target, Numeral& code,
-             int n, int e, int a, int q, int c) {
+             int n, int e, int a, int q, int c, bool ties) {
     Graph slot{}, g{};
     Mask used=0;
     for (int i=0; i<n; ++i) {
@@ -88,15 +88,31 @@ Rows recover(const Graph& core, const Graph& target, Numeral& code,
         rows[i]=g[q+i]&inner;
         if (i) assert(std::make_pair(pop(rows[i-1]),rows[i-1])<=std::make_pair(pop(rows[i]),rows[i]));
     }
+    Graph degree{}, neighborSum{};
+    for (int i=0; i<n; ++i) degree[i]=pop(g[i]);
+    for (int i=0; i<n; ++i)
+        for (int j=0; j<n; ++j) if (g[i]>>j&1) neighborSum[i]+=degree[j];
+    auto price = [&](int i) {
+        unsigned v=degree[i]==unsigned((n+1)/5) ? 0 : (degree[i]+1)<<22;
+        for (int j=0; j<n; ++j) if (g[i]>>j&1) {
+            unsigned w=64*degree[j]+neighborSum[j];
+            v+=w*w;
+        }
+        return v;
+    };
+    assert(degree[n-1]==unsigned(d) && neighborSum[n-1]==unsigned(e-c));
     for (int i=0; i<n; ++i) {
-        int deg=pop(g[i]), sum=0;
-        for (Mask m=g[i]; m; m&=m-1) sum+=pop(g[__builtin_ctz(m)]);
-        assert(2*c+2*d*d+a*deg+2*sum<=2*e+2*deg*deg+a*d);
+        int deg=degree[i], sum=neighborSum[i];
+        int diff=2*e+2*deg*deg+a*d - (2*c+2*d*d+a*deg+2*sum);
+        assert(diff>=0);
+        if (ties && diff==0) assert(price(n-1)<=price(i));
     }
     return rows;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    bool ties=argc==2 && std::string(argv[1])=="--ties";
+    assert(argc==1 || ties);
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     for (int n : {19,25}) {
@@ -137,7 +153,7 @@ int main() {
                         assert(std::cin);
                         int id=local.at(code.get(10));
                         used[id]=true;
-                        Rows now=recover(core,targets[id],code,n,e,k,q,c);
+                        Rows now=recover(core,targets[id],code,n,e,k,q,c,ties);
                         auto key=(std::uint64_t(now[0])<<21)+now[1];
                         assert(key>=lo && (!hi || key<hi));
                         assert(first || prev<now);
@@ -153,7 +169,7 @@ int main() {
             std::cout<<q<<'/'<<c<<" decoded "<<got<<std::endl;
         }
         assert(std::all_of(used.begin(),used.end(),[](bool x){return x;}));
-        assert(total==(n==19 ? 964629 : 1781901));
+        assert(total==(ties ? (n==19 ? 605969 : 829272) : (n==19 ? 964629 : 1781901)));
         std::cout<<n<<" sources "<<sources<<" intervals "<<bands
                  <<" lists "<<total<<" targets "<<count<<std::endl;
     }

@@ -47,3 +47,49 @@ targets 172534 codes 605969
 20/45 inputs 479 used 161 roots 1225 codes 1533
 20/46 inputs 10119 used 7 roots 25 codes 14
 targets 613285 codes 829272
+
+Read the generated source literals back through decode100.py and decode100.cpp.
+Both decoders ran with --ties. Exit 0.
+13/15 decoded 23460
+13/16 decoded 0
+14/20 decoded 77848
+14/21 decoded 352549
+14/22 decoded 106685
+14/23 decoded 408
+15/25 decoded 18280
+15/26 decoded 26385
+15/27 decoded 354
+19 sources 1896 intervals 8336 lists 605969 targets 172534
+18/30 decoded 1224
+18/31 decoded 188
+18/32 decoded 0
+19/37 decoded 86471
+19/38 decoded 514342
+19/39 decoded 192977
+19/40 decoded 1021
+20/44 decoded 31502
+20/45 decoded 1533
+20/46 decoded 14
+25 sources 194420 intervals 202070 lists 829272 targets 613285
+Default generator and decoders without --ties. Exit 0.
+13/15 decoded 38900
+13/16 decoded 456
+14/20 decoded 80656
+14/21 decoded 484631
+14/22 decoded 310482
+14/23 decoded 1587
+15/25 decoded 18280
+15/26 decoded 29056
+15/27 decoded 581
+19 sources 1896 intervals 12217 lists 964629 targets 172534
+18/30 decoded 1536
+18/31 decoded 14714
+18/32 decoded 1076
+19/37 decoded 89452
+19/38 decoded 769301
+19/39 decoded 658569
+19/40 decoded 6083
+20/44 decoded 118842
+20/45 decoded 121235
+20/46 decoded 1093
+25 sources 194420 intervals 210119 lists 1781901 targets 613285
