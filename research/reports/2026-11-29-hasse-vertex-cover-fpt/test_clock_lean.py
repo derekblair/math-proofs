@@ -167,6 +167,32 @@ end X.Y"""
             with self.assertRaisesRegex(ValueError, "changed source"):
                 verify(log.replace("[] B.f", "[propext] B.f"), history)
 
+    def test_recursive_companion_and_original(self):
+        check = clock.DRIVER["check_audit"]
+        files = [Path("A.lean"), Path("B.lean")]
+        log = ("Owned A true [propext] x\nOwned B false [] f\n"
+               "Owned B false [] f._unsafe_rec\nReplay companion B f._unsafe_rec\n"
+               "2 modules, 3 stored entries, 3 declarations, 1 theorem entries\n"
+               "Replay scope 2 eligible, 1 recursive companions\nAxiom union [propext]\n"
+               "'x' depends on axioms: [propext]\n")
+
+        def verify(text):
+            return check(text, ["x"], {"A", "B"}, files=files)
+
+        with patch.dict(check.__globals__, source_owners=lambda _: {"x": ("A", True)}), \
+                redirect_stdout(StringIO()):
+            self.assertEqual(verify(log), {("B", "f._unsafe_rec")})
+            for bad in (log.replace("companion B f", "companion  B fake"),
+                        log.replace("companion B f", "companion B  f"),
+                        log.replace("companion B", "companion A"),
+                        log.replace("[] f\n", "[] g\n"),
+                        log.replace("B false [] f\n", "A false [] f\n"),
+                        log.replace("B false [] f\n", "B true [] f\n").replace("1 theorem", "2 theorem"),
+                        log.replace("[] f._unsafe_rec", "[] g._unsafe_rec"),
+                        log+"Replay companion B f._unsafe_rec\n"):
+                with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "recursive"):
+                    verify(bad)
+
     def test_synthetic_log(self):
         audit = self.small
         lines = ["1 modules, 8 stored entries, 8 declarations, 5 theorem entries",

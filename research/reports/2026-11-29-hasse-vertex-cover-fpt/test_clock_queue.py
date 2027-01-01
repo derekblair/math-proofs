@@ -188,10 +188,11 @@ class QueueTests(TestCase):
             self.produce(*args)
             if self.calls[-1] == "Full":
                 log = args[2] / "lean.log"
-                log.write_text(log.read_text().replace("Owned B false [] y", "Owned B false [] y\nOwned A false [] a._unsafe_rec")
-                    .replace("2 stored entries, 2 declarations", "3 stored entries, 3 declarations")
+                log.write_text(log.read_text().replace("Owned B false [] y",
+                    "Owned B false [] y\nOwned A false [] a\nOwned A false [] a._unsafe_rec")
+                    .replace("2 stored entries, 2 declarations", "4 stored entries, 4 declarations")
                     .replace("2 eligible, 0 recursive companions",
-                    "2 eligible, 1 recursive companions\nReplay companion A a._unsafe_rec"))
+                    "3 eligible, 1 recursive companions\nReplay companion A a._unsafe_rec"))
         with self.assertRaisesRegex(ValueError, "changed recursive companions"):
             self.build(writer=extra)
         self.assertFalse((self.work / "done/Full").exists())

@@ -811,12 +811,15 @@ def check_summary(output, requests, owners):
     eligible, skipped = map(int, scope[0])
     if eligible + skipped != declarations or eligible < theorems:
         raise ValueError("inconsistent declaration eligibility")
-    companions = [line.split(maxsplit=3) for line in output.splitlines()
-                  if line.startswith("Replay companion ")]
-    if (len(companions) != skipped or
-            any(len(r) != 4 or r[2] not in owners or not r[3].endswith("._unsafe_rec")
-                for r in companions) or
-            len({r[3] for r in companions}) != skipped):
+    companions = {}
+    for line in output.splitlines():
+        if not line.startswith("Replay companion"):
+            continue
+        match = re.fullmatch(r"Replay companion (\w+) (\S+\._unsafe_rec)", line)
+        if not match or match[1] not in owners or match[2] in companions:
+            raise ValueError(f"malformed or repeated recursive companion {line}")
+        companions[match[2]] = match[1]
+    if len(companions) != skipped:
         raise ValueError("missing, malformed or repeated recursive companion")
     used = check_named_axioms(output, requests)
     union = re.findall(r"^Axiom union \[([^]]*)\]$", output, re.M)
@@ -826,7 +829,7 @@ def check_summary(output, requests, owners):
     if not used <= all_used <= STANDARD:
         raise ValueError(f"inconsistent axiom sets: named {used}, combined {all_used}")
     print(f"Matched {len(requests)} axiom reports and checked the combined axiom union.", flush=True)
-    return {(owner, name) for _, _, owner, name in companions}
+    return {(owner, name) for name, owner in companions.items()}
 
 
 def source_owners(files):
@@ -842,7 +845,7 @@ def source_owners(files):
     return expected
 
 
-def check_ownership(output, files, previous=None):
+def check_ownership(output, files, companions, previous=None):
     """Reconcile every owned constant with the totals and the named source subset.
 
     Generated constants can move between owners as imports grow. Compare
@@ -879,9 +882,12 @@ def check_ownership(output, files, previous=None):
     for name, deps in axiom_rows(output):
         if name not in expected or rows[name][2] != {a.strip() for a in deps.split(",") if a.strip()}:
             raise ValueError(f"named dependencies disagree with owner for {name}")
-    for owner, name in re.findall(r"^Replay companion (\w+) (.+)$", output, re.M):
-        if name not in rows or rows[name][:2] != (owner, False):
-            raise ValueError(f"missing or misattributed recursive companion {name}")
+    for owner, name in companions:
+        # The driver checks the original definition's safety. Its log
+        # also lets us verify both names have the same non-theorem owner.
+        for key in (name, name.removesuffix("._unsafe_rec")):
+            if key not in rows or rows[key][:2] != (owner, False):
+                raise ValueError(f"missing or misattributed recursive declaration {key}")
     if previous is not None:
         if any(rows.get(name) != entry for name, entry in previous.items()):
             raise ValueError("changed source declaration dependencies")
@@ -890,7 +896,7 @@ def check_ownership(output, files, previous=None):
 
 def check_audit(output, requests, owners, *, files=None, previous=None):
     companions = check_summary(output, requests, owners)
-    check_ownership(output, scope_files(owners) if files is None else files, previous)
+    check_ownership(output, scope_files(owners) if files is None else files, companions, previous)
     return companions
 
 
