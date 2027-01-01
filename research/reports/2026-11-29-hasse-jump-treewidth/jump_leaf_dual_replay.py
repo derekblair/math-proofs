@@ -9,7 +9,7 @@ next guide node. Witnesses are checked independently against the graph.
 """
 
 from collections import Counter, defaultdict
-from functools import lru_cache
+from functools import lru_cache, partial
 from itertools import combinations, product
 
 from jump_leaf_guide_replay import allows, check, guides, pairs, width
@@ -105,7 +105,11 @@ def index(table):
     return {k: tuple(sorted(v)) for k, v in choices.items()}
 
 
-def realize(steps, top, incoming, outgoing, counts):
+def keep_load(mask, load):
+    return load
+
+
+def realize(steps, top, incoming, outgoing, counts, round_load=keep_load):
     """Expand the local derivation, reading child blocks in path order."""
     def build(state, available):
         b, _, ports, profile = state
@@ -153,7 +157,10 @@ def realize(steps, top, incoming, outgoing, counts):
                 extras += tuple(hidden)
             block.append((bag, extras))
         cost = (b & ~outgoing).bit_count() + sum(p[1][0] for p in ports if p)
-        p, proof = pack(b & outgoing, cost, tuple(retained), tuple(block), tuple(proofs))
+        bound = round_load(b & outgoing, cost)
+        if bound > cost:
+            counts['rounded witness steps'] += 1
+        p, proof = pack(b & outgoing, bound, tuple(retained), tuple(block), tuple(proofs))
         assert p == profile
         return proof
 
@@ -164,7 +171,7 @@ def dominates(p, q):
     return below(p[1], q[1]) and all(dominates(x, y) for x, y in zip(p[2], q[2]))
 
 
-def closure(u, edges, cap, outgoing, cuts, tables, counts):
+def closure(u, edges, cap, outgoing, cuts, tables, counts, round_load=keep_load):
     """Least fixed point, with a derivation for the first visit to each key."""
     indices = tuple(map(index, tables))
     bags = [b for b in subsets(u, 0) if b.bit_count() <= cap]
@@ -191,10 +198,14 @@ def closure(u, edges, cap, outgoing, cuts, tables, counts):
             if b.bit_count() + load > cap:
                 continue
             cost = (b & ~outgoing).bit_count() + load
-            p = pack(b & outgoing, cost, retained)
+            bound = round_load(b & outgoing, cost)
+            assert cost <= bound <= cap - (b & outgoing).bit_count()
+            p = pack(b & outgoing, bound, retained)
             state = b, seen, ports, p
             if state in steps:
                 continue
+            if bound > cost:
+                counts['rounded first derivations'] += 1
             steps[state] = children
             queue.append(state)
             if seen == u and all(x in tbl for x, tbl in zip(ports, tables)):
@@ -227,7 +238,7 @@ def closure(u, edges, cap, outgoing, cuts, tables, counts):
     counts['closures'] += 1
     counts['states'] += len(steps)
     counts['peak states'] = max(counts['peak states'], len(steps))
-    return {p: realize(steps, row, tables, outgoing, counts)
+    return {p: realize(steps, row, tables, outgoing, counts, round_load)
             for group in results.values() for p, row in group.items()}
 
 
@@ -259,8 +270,8 @@ def induced(edges, u):
     return frozenset(e for e in edges if not e & ~u)
 
 
-def solver(stats):
-    """Cache equal subinstances across trials, without comparing witnesses."""
+def solver(stats, round_load=None):
+    """Optionally round each output by a deterministic (cap, mask, load) rule."""
     @lru_cache(maxsize=1024)
     def visit(t, edges, cap, outgoing):
         u = t[0]
@@ -269,7 +280,8 @@ def solver(stats):
                        for c, s in zip(t[1:], cuts))
         if not all(tables):
             return {}
-        out = closure(u, induced(edges, u), cap, outgoing, cuts, tables, stats)
+        rule = keep_load if round_load is None else partial(round_load, cap)
+        out = closure(u, induced(edges, u), cap, outgoing, cuts, tables, stats, rule)
         for p, w in out.items():
             validate(p, w, outgoing, cap, stats)
             check(binary(materialize(w)), vertices(t), edges, cap)

@@ -28,48 +28,63 @@ theorem Joined.hidden_right {z : GuideTree n} {d : ℕ} (p : Joined k d g h z)
   rw [inter_comm]
   exact (inter_subset_inter subset_rfl second_sub).trans share
 
-theorem Mate.fixed (m : Mate k s t) (a : Fixed U A k s g) (b : Fixed V A k t h)
+theorem zip_fixed {s t : Target n} {g h : GuideTree n} (m : Mate k s t) (a : Fixed U A k s g) (b : Fixed V A k t h)
     (left : g.Linked) (right : h.Linked) (share : g.names ∩ h.names ⊆ A) :
     ∃ z, Joined k (volume s) g h z := by
-  cases a with
-  | hide f sm off =>
-    obtain ⟨_,p⟩ := Mate.fixed m f b left.1 right
-      ((inter_subset_inter first_sub subset_rfl).trans share)
-    exact ⟨_,p.hide left sm off ((inter_subset_inter second_sub subset_rfl).trans share)⟩
-  | @tip W _ _ f =>
+  let fuel := forks g + forks h
+  have room : forks g + forks h ≤ fuel := le_rfl
+  clear_value fuel
+  induction fuel generalizing s t g h with
+  | zero =>
+    cases a <;> cases b <;> try (simp only [forks] at room; omega)
     cases m with
-    | tip cap =>
-      cases b with
-      | @tip D _ _ q =>
-        refine ⟨.tip (W ∪ D),rfl,rfl,trivial,small_tip.mpr (joint_cap f q cap),?_,?_,rfl⟩
-        · intro X i
+    | @tip C i j cap =>
+      rename_i B f D q
+      refine ⟨.tip (B ∪ D),rfl,rfl,trivial,small_tip.mpr (joint_cap f q cap),?_,?_,rfl⟩
+      · intro X p
+        rw [mem_singleton.mp p]
+        exact ⟨_,mem_singleton_self _,subset_union_left⟩
+      intro X p
+      rw [mem_singleton.mp p]
+      exact ⟨_,mem_singleton_self _,subset_union_right⟩
+  | succ fuel ih =>
+    cases a with
+    | hide f sm off =>
+      obtain ⟨_,p⟩ := ih m f b left.1 right
+        ((inter_subset_inter first_sub subset_rfl).trans share) (by simp only [forks] at room ⊢; omega)
+      exact ⟨_,p.hide left sm off ((inter_subset_inter second_sub subset_rfl).trans share)⟩
+    | @tip W _ _ f =>
+      cases m with
+      | tip cap =>
+        cases b with
+        | @tip D _ _ q =>
+          refine ⟨.tip (W ∪ D),rfl,rfl,trivial,small_tip.mpr (joint_cap f q cap),?_,?_,rfl⟩
+          · intro X i
+            rw [mem_singleton.mp i]
+            exact ⟨_,mem_singleton_self _,subset_union_left⟩
+          intro X i
           rw [mem_singleton.mp i]
-          exact ⟨_,mem_singleton_self _,subset_union_left⟩
-        intro X i
-        rw [mem_singleton.mp i]
-        exact ⟨_,mem_singleton_self _,subset_union_right⟩
-      | hide base sm off =>
-        obtain ⟨_,p⟩ := Mate.fixed (.tip cap) (.tip f) base left right.1
-          ((inter_subset_inter subset_rfl first_sub).trans share)
-        exact ⟨_,p.hidden_right right sm off share⟩
-  | fork f fl fr =>
-    cases m with
-    | fork cap ml mr =>
-      cases b with
-      | fork q ql qr =>
-        obtain ⟨_,p⟩ := Mate.fixed ml fl ql left.1 right.1
-          ((inter_subset_inter first_sub first_sub).trans share)
-        obtain ⟨_,z⟩ := Mate.fixed mr fr qr left.2.1 right.2.1
-          ((inter_subset_inter second_sub second_sub).trans share)
-        exact ⟨_,p.fork z left right share
-          ((mem_filter.mp f).2.1.trans (mem_filter.mp q).2.1.symm)
-          (boundary_eq ml fl ql) (boundary_eq mr fr qr) (joint_cap f q cap)⟩
-      | hide base sm off =>
-        obtain ⟨_,p⟩ := Mate.fixed (.fork cap ml mr) (.fork f fl fr) base left right.1
-          ((inter_subset_inter subset_rfl first_sub).trans share)
-        exact ⟨_,p.hidden_right right sm off share⟩
-termination_by forks g + forks h
-decreasing_by all_goals simp only [forks]; omega
+          exact ⟨_,mem_singleton_self _,subset_union_right⟩
+        | hide base sm off =>
+          obtain ⟨_,p⟩ := ih (.tip cap) (.tip f) base left right.1
+            ((inter_subset_inter subset_rfl first_sub).trans share) (by simp only [forks] at room ⊢; omega)
+          exact ⟨_,p.hidden_right right sm off share⟩
+    | fork f fl fr =>
+      cases m with
+      | fork cap ml mr =>
+        cases b with
+        | fork q ql qr =>
+          obtain ⟨_,p⟩ := ih ml fl ql left.1 right.1
+            ((inter_subset_inter first_sub first_sub).trans share) (by simp only [forks] at room ⊢; omega)
+          obtain ⟨_,z⟩ := ih mr fr qr left.2.1 right.2.1
+            ((inter_subset_inter second_sub second_sub).trans share) (by simp only [forks] at room ⊢; omega)
+          exact ⟨_,p.fork z left right share
+            ((mem_filter.mp f).2.1.trans (mem_filter.mp q).2.1.symm)
+            (boundary_eq ml fl ql) (boundary_eq mr fr qr) (joint_cap f q cap)⟩
+        | hide base sm off =>
+          obtain ⟨_,p⟩ := ih (.fork cap ml mr) (.fork f fl fr) base left right.1
+            ((inter_subset_inter subset_rfl first_sub).trans share) (by simp only [forks] at room ⊢; omega)
+          exact ⟨_,p.hidden_right right sm off share⟩
 
 /-- After alignment the net saving is at least one fork per
 nonterminal position of the original proposal. -/
@@ -80,10 +95,10 @@ theorem Mate.synchronize (m : Mate k s t) (a : Realizes U A k s g) (b : Realizes
       forks z + volume s ≤ forks g + forks h := by
   obtain ⟨_,el,fl⟩ := a
   obtain ⟨_,er,fr⟩ := b
-  obtain ⟨_,_,eu,ev,p,bound⟩ := m.align el er
+  obtain ⟨_,_,eu,ev,p,bound⟩ := align m el er
   obtain ⟨x,fx,hx,cx⟩ := lift_fixed eu fl left
   obtain ⟨y,fy,hy,cy⟩ := lift_fixed ev fr right
-  obtain ⟨z,j⟩ := p.fixed fx fy hx.linked hy.linked (by rw [hx.names,hy.names]; exact share)
+  obtain ⟨z,j⟩ := zip_fixed p fx fy hx.linked hy.linked (by rw [hx.names,hy.names]; exact share)
   refine ⟨z,by rw [j.root,hx.root,hy.root],by rw [j.names,hx.names,hy.names],
     j.linked,j.small,hx.keeps.trans j.first,hy.keeps.trans j.second,?_⟩
   have := j.count

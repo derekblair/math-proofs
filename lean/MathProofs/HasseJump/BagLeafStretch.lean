@@ -58,28 +58,35 @@ theorem Lift.more (p : Lift g h) : Lift g (.fork h.bag h (.tip ∅)) := by
   obtain ⟨D,d,i⟩ := p.keeps W m
   exact ⟨D,mem_insert_of_mem (mem_union_left _ d),i⟩
 
-theorem lift_fixed (e : Expansion s t) (f : Fixed U A k s g) (link : g.Linked) :
+theorem lift_fixed {s t : Target n} {g : GuideTree n} (e : Expansion s t) (f : Fixed U A k s g) (link : g.Linked) :
     ∃ h, Fixed U A k t h ∧ Lift g h ∧ forks h + volume s = forks g + volume t := by
-  cases e with
-  | tip => exact ⟨g,f,⟨rfl,rfl,link,.refl _⟩,rfl⟩
-  | @more C i a b u z =>
-    obtain ⟨h,fit,p,c⟩ := lift_fixed z f link
-    have choice : h.bag ∈ choices U A k C i := by rw [p.root]; exact f.root
-    exact ⟨_,.fork choice fit (.tip (by simp [choices])),p.more,
-      by simp only [forks,volume] at c ⊢; omega⟩
-  | fork el er =>
-    cases f with
-    | fork m fl fr =>
-      obtain ⟨_,fa,a,ca⟩ := lift_fixed el fl link.1
-      obtain ⟨_,fb,b,cb⟩ := lift_fixed er fr link.2.1
-      exact ⟨_,.fork m fa fb,.fork link a b,by simp only [forks,volume]; omega⟩
-    | @hide _ w z base sm off =>
-      obtain ⟨h,fit,p,c⟩ := lift_fixed (.fork el er) base link.1
-      have mask : z.names ∩ A ⊆ h.bag := by rw [p.root]; exact off
-      refine ⟨_,.hide fit sm mask,?_,by simp only [forks]; omega⟩
-      rw [p.root]
-      exact .fork link p ⟨rfl,rfl,link.2.1,.refl _⟩
-termination_by volume t + forks g
-decreasing_by all_goals simp only [volume,forks]; omega
+  let fuel := volume t + forks g
+  have room : volume t + forks g ≤ fuel := le_rfl
+  clear_value fuel
+  induction fuel generalizing s t g with
+  | zero =>
+    cases e with
+    | tip => exact ⟨g,f,⟨rfl,rfl,link,.refl _⟩,rfl⟩
+    | fork | more => simp only [volume] at room; omega
+  | succ fuel ih =>
+    cases e with
+    | tip => exact ⟨g,f,⟨rfl,rfl,link,.refl _⟩,rfl⟩
+    | @more C i a b u z =>
+      obtain ⟨h,fit,p,c⟩ := ih z f link (by simp only [volume,forks] at room ⊢; omega)
+      have choice : h.bag ∈ choices U A k C i := by rw [p.root]; exact f.root
+      exact ⟨_,.fork choice fit (.tip (by simp [choices])),p.more,
+        by simp only [forks,volume] at c ⊢; omega⟩
+    | fork el er =>
+      cases f with
+      | fork m fl fr =>
+        obtain ⟨_,fa,a,ca⟩ := ih el fl link.1 (by simp only [volume,forks] at room ⊢; omega)
+        obtain ⟨_,fb,b,cb⟩ := ih er fr link.2.1 (by simp only [volume,forks] at room ⊢; omega)
+        exact ⟨_,.fork m fa fb,.fork link a b,by simp only [forks,volume]; omega⟩
+      | @hide _ w z base sm off =>
+        obtain ⟨h,fit,p,c⟩ := ih (.fork el er) base link.1 (by simp only [volume,forks] at room ⊢; omega)
+        have mask : z.names ∩ A ⊆ h.bag := by rw [p.root]; exact off
+        refine ⟨_,.hide fit sm mask,?_,by simp only [forks]; omega⟩
+        rw [p.root]
+        exact .fork link p ⟨rfl,rfl,link.2.1,.refl _⟩
 
 end HasseJump.Frontier.Detour.Leaf.Port

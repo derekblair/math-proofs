@@ -38,32 +38,42 @@ theorem Mate.pad (k : ℕ) : Mate (n := n) k (.tip ∅ 0) (.tip ∅ 0) := .tip (
 
 /-- Each original fork is paid for once, even if both witnesses
 repeat that position. No terminal needs another copy. -/
-theorem Mate.align (m : Mate k s t) (l : Expansion s a) (r : Expansion t b) :
+theorem align {s t a b : Target n} (m : Mate k s t) (l : Expansion s a) (r : Expansion t b) :
     ∃ u v, Expansion a u ∧ Expansion b v ∧ Mate k u v ∧
       volume u + volume s ≤ volume a + volume b := by
-  cases m with
-  | tip h =>
-    cases l
-    cases r
-    exact ⟨_,_,.tip _ _,.tip _ _,.tip h,le_rfl⟩
-  | fork h x y =>
-    cases l with
-    | fork la lb =>
-      cases r with
-      | fork ra rb =>
-        obtain ⟨_,_,l₁,r₁,m₁,c₁⟩ := Mate.align x la ra
-        obtain ⟨_,_,l₂,r₂,m₂,c₂⟩ := Mate.align y lb rb
-        exact ⟨_,_,.fork l₁ l₂,.fork r₁ r₂,.fork h m₁ m₂,by simp only [volume]; omega⟩
-      | more rr =>
-        obtain ⟨_,_,lu,rv,m',c⟩ := Mate.align (.fork h x y) (.fork la lb) rr
-        exact ⟨_,_,.more lu,.fork rv (.tip _ _),.fork h m' (.pad _),
-          by simp only [volume] at c ⊢; omega⟩
-    | more ll =>
-      obtain ⟨_,_,lu,rv,m',c⟩ := Mate.align (.fork h x y) ll r
-      cases r <;>
-        exact ⟨_,_,.fork lu (.tip _ _),.more rv,.fork h m' (.pad _),
-          by simp only [volume] at c ⊢; omega⟩
-termination_by volume a + volume b
-decreasing_by all_goals simp only [volume]; omega
+  let fuel := volume a + volume b
+  have room : volume a + volume b ≤ fuel := le_rfl
+  clear_value fuel
+  induction fuel generalizing s t a b with
+  | zero =>
+    cases m with
+    | tip h =>
+      cases l
+      cases r
+      exact ⟨_,_,.tip _ _,.tip _ _,.tip h,le_rfl⟩
+    | fork => cases l <;> simp only [volume] at room <;> omega
+  | succ fuel ih =>
+    cases m with
+    | tip h =>
+      cases l
+      cases r
+      exact ⟨_,_,.tip _ _,.tip _ _,.tip h,le_rfl⟩
+    | fork h x y =>
+      cases l with
+      | fork la lb =>
+        cases r with
+        | fork ra rb =>
+          obtain ⟨_,_,l₁,r₁,m₁,c₁⟩ := ih x la ra (by simp only [volume] at room ⊢; omega)
+          obtain ⟨_,_,l₂,r₂,m₂,c₂⟩ := ih y lb rb (by simp only [volume] at room ⊢; omega)
+          exact ⟨_,_,.fork l₁ l₂,.fork r₁ r₂,.fork h m₁ m₂,by simp only [volume]; omega⟩
+        | more rr =>
+          obtain ⟨_,_,lu,rv,m',c⟩ := ih (.fork h x y) (.fork la lb) rr (by simp only [volume] at room ⊢; omega)
+          exact ⟨_,_,.more lu,.fork rv (.tip _ _),.fork h m' (.pad _),
+            by simp only [volume] at c ⊢; omega⟩
+      | more ll =>
+        obtain ⟨_,_,lu,rv,m',c⟩ := ih (.fork h x y) ll r (by simp only [volume] at room ⊢; omega)
+        cases r <;>
+          exact ⟨_,_,.fork lu (.tip _ _),.more rv,.fork h m' (.pad _),
+            by simp only [volume] at c ⊢; omega⟩
 
 end HasseJump.Frontier.Detour.Leaf.Port
