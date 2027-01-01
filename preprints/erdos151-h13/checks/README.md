@@ -1,6 +1,42 @@
 # Independent finite checks
 
+## Replaying tranche 111
+
+[Verification](../../../VERIFY-179.md#tranche-111-2027-01-01) · [External record](tranche111-external.log) · [Source inspection](tranche111-static.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-111)
+
+Run from this directory. Give each mode its own unused absolute directory in private scratch outside the checkout. The driver uses the existing Python, C++17 compiler and OpenMP. Assertions must be enabled. By default three threads share the core lists within a branch. Set `OMP_NUM_THREADS=1` for a serial external search. Neither external mode runs Lean.
+
+```bash
+set -euo pipefail
+umask 077
+sed -n '3,23p' tranche111-external.log | sha256sum -c -
+bash replay111.sh "$quick" --quick | cmp - <(sed -n '24,45p;48,53p' tranche111-external.log)
+bash replay111.sh "$full" | cmp - <(tail -n+24 tranche111-external.log)
+```
+
+* [blank111.py](blank111.py) needs the §966 inequalities. It independently tests nonpositive gaps, the selection condition at gap zero and all 13 surviving tuples. [four111.py](four111.py) uses the two matchings on each pair at blank degree four. The latter proof of 86 also uses the earlier cover through 80. See [tranche 110](#replaying-tranche-110) for that separate computation.
+* [separation111.py](separation111.py) checks all choices of five distinct labels, internal edges and degree assignments at 132. Its negative control drops the complementary label from separation. [tie111.py](tie111.py) checks the costs and possible neighbor sums used in §§1007–1008.
+* [quiet111.py](quiet111.py) reads the numbered cores. The digest on line 45 covers its complete standard output in both modes. Each block starts with order, edges and number of tables. Each table is a line of decimal adjacency masks, with bit zero indicating the first vertex. The last five columns of [quiet111.cpp](quiet111.cpp) count compatible five-row choices with the degree-seven column restriction, compatible short pairs after partial degree checks, completed column degrees, both load tests and all common misses. Counts include multiplicity across inner lists. The cap-six input coverage and outer exclusions need separate formal proofs.
+* Quick mode runs the first five branches. Full mode adds 18/32, 19/38 and 20/45. It also runs [direct111.cpp](direct111.cpp) on 18/30 and 18/31 before the eight-branch search. This shares the inner restoration and uses a second enumeration of sixes and sevens and an explicit partner graph. Its final column tests only the one-low-column rule. All candidates already fail there.
+
+### Isolated source check for tranche 111
+
+**UNVERIFIED.** [apply111.py](apply111.py) imports the isolated cover and includes the body of `RamseyBlank111` once. Importing its full predecessor directly would duplicate declarations from `RamseyCover110`. The selector generates 55 files and inspects the 273-module closure rooted at `RamseyApply111`. Compare both the source record and the unchanged sparse catalogue.
+
+```bash
+ERDOS151_TRANCHE=111 bash replay106.sh "$sources" --sources 2>&1 | cmp - <(tail -n+9 tranche111-static.log)
+cmp "$sources/sparse.out" <(sed -n '64,102p' tranche110-external.log)
+```
+
+With adequate memory, cgroup and disk allowance and the existing pinned dependencies on `LEAN_PATH`, the separate fresh mode uses a single worker, `-M24576`, trust zero, warnings as errors and the named and transitive axiom checks. It did not run for this tranche.
+
+```bash
+ERDOS151_TRANCHE=111 bash replay106.sh "$fresh"
+```
+
 ## Replaying tranche 110
+
+**Historical hashes.** Use commit `1be62bee3a02` for the recorded checksum of `replay106.sh`. Tranche 111 adds another source selector.
 
 [Verification](../../../VERIFY-179.md#tranche-110-2027-01-01) · [External record](tranche110-external.log) · [Source inspection](tranche110-static.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-110)
 

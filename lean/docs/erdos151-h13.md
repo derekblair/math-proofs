@@ -1,6 +1,37 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §992](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-110-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §1010](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-111-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 111 · The choice of a vertex at 131 edges
+
+**PARTIAL. New Lean is UNVERIFIED.** [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-111) · [Source inspection](../../preprints/erdos151-h13/checks/tranche111-static.log) · [External checks](../../preprints/erdos151-h13/checks/tranche111-external.log)
+
+### Four Lean hypotheses after tranche 111
+
+| Open hypothesis | Proposed reduction and remaining inputs |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | The short test still needs the two clauses of `Contact109.Cover` or the common numbering through 80 in [cover110.py](../../preprints/erdos151-h13/checks/cover110.py), with the corresponding kernel checks. The new degree-four test concerns a different deletion. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | Supply `Tied105` at 25/67 and `Sparse110.Checks` at 25/68 for [sparse110](../../preprints/erdos151-h13/checks/sparse110.py). Forward coverage remains open. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | [endpoint131_111](../../preprints/erdos151-h13/checks/apply111.py) uses both copy stages, `Strike108` at 26/76 and `Quiet111.Exclude` for each of `early` and `later`. The endpoint supplies `Cuts76` and `Cuts67`. Both exclusions are formal inputs. |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | [endpoint132_111](../../preprints/erdos151-h13/checks/apply111.py) needs `Local132_111`. Prove 67 and 77 through good sixes and construct [Separation111.Cut](../MathProofs/Erdos151/RamseySeparation111.lean) on the linked restoration. The §732 contact inequalities remain inputs. |
+
+**131 without the mark inventory.** Under `clean110`, [Quiet111.many and cut](../MathProofs/Erdos151/RamseyQuiet111.lean) give two possible roots with a 26/77 deletion. [Extension and extend](../MathProofs/Erdos151/RamseyWindow111.lean) record the two short rows, the restored degrees, the exact load on each row and the lower load bound on columns. [Quiet111.nonseven](../MathProofs/Erdos151/RamseyTie111.lean) changes a minimizing root in the inner graph when the minimum occurs at 18/33. The scalar cost sums to ten against at least sixteen required contacts.
+
+The Lean lists use **degree and remaining edges**, with degree equal to 25 minus the inner order. Here are the order/edge pairs for the next search.
+
+| Adjusted minimum | Externally tested on supplied tables | Still to test |
+| --- | --- | --- |
+| 86 | 19/37 | |
+| 88 | 18/30, 19/38, 20/44 | |
+| 90 | 18/31, 20/45 | 19/39 |
+| 92 | 18/32 | 19/40, 20/46 |
+| 94 | 21/51 | 19/41, 20/47 |
+
+Coverage of the core families and the two levels of restoration need proofs. The 18/33 change uses a tie and does not rule out that graph. The earlier marked route and its 42 inventories remain available.
+
+**Single blank.** [Blank111.four and price](../MathProofs/Erdos151/RamseyBlank111.lean) assume a blank missing all four marks and a `Contact109.Cut` after erasure. At most three private vertices per group can miss the blank. A price below 86 now requires either `Through80` or the degree-four exclusion, externally handled by [four111.py](../../preprints/erdos151-h13/checks/four111.py). An alternative [local calculation](../../preprints/erdos151-h13/checks/blank111.py) at 85 uses the §966 windows. Neither proof supplies the extraction or the other marked prices in `RowPrices110`.
+
+**Linked comparison.** [Separation111.degree_sum](../MathProofs/Erdos151/RamseySeparation111.lean) gives at least 20 plus the size of any independent subset of the five doubles. At degree four even a surviving complementary double has a mark after deletion. This removes the outsider constraints of §975. The conditional contradiction is again 109 versus 108.
 
 ## Tranche 110 · Two uses of the pocket cover
 

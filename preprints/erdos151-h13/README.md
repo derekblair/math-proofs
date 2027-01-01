@@ -1,10 +1,21 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 503 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-110-2027-01-01)
+[Manuscript, 512 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-111-2027-01-01)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §992. The TeX supplement has 270 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §1010. The TeX supplement has 278 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 111 · Two roots at 131 edges
+
+**PARTIAL. New Lean is UNVERIFIED.** Sections 993–1010 give an alternative to placing the six marks at 131. Under §§955–956 there are at least two degree-seven vertices whose own load and neighbors’ loads all equal two. Deleting either closed neighborhood leaves 26 vertices with 77 edges. The seven rows to restore are five sevens and two sixes. Each must meet exactly one of the seven low columns.
+
+The [eight external searches](checks/tranche111-external.log) retain 730,998 minimizing lists on the supplied cores. Just 401 extensions restore the column degrees and all fail the row condition. A second enumeration agrees on the two branches supplying them. A degree count lets us replace an 18/33 minimum by a tie. Assuming coverage, the five remaining order/edge pairs are **19/39, 19/40, 19/41, 20/46 and 20/47**. This route still needs the initial deletion and copy inputs. The earlier four marked profiles remain open.
+
+* **One blank at order 27.** The degree-four exclusion and the earlier cover through 80 give the price 86 without §966. Alternatively, under §966 a check on 100 local records and 13 numerical cases avoids the cover. Both require the marked structure of §993.
+* **132 edges.** Counting the complementary double in the separation argument gives the upper bound 108 against 109 without bounds on outsider degrees. The marked prices and the linked restoration still require proof.
+
+[Replay instructions](checks/README.md#replaying-tranche-111) · [Static inspection](checks/tranche111-static.log) · [Four open hypotheses](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-111). No new build or axiom audit ran. General Erdős #151 remains open.
 
 ## Tranche 110 · A common pocket cover and a corrected count
 
