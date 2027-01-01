@@ -54,20 +54,21 @@ def vertices (s : S (Aux α)) :=
   let q := s.2.2.2.2.payload.dict.2
   read s.1.p q.todo q.input
 
+theorem read_file (ds : List (BitVec p)) :
+    read p ds.length (Dict.file ds) = ds.map BitVec.toNat := by
+  induction ds with
+  | nil => rfl
+  | cons x ds ih =>
+    have one : top p ((Dict.entry x).map Prod.fst).reverse = x := by
+      simpa [Dict.entry,Dict.copy,Function.comp_def] using top_word x []
+    change read p (ds.length+1) (Dict.entry x ++ Dict.file ds) = _
+    rw [read,List.take_left' (Dict.length_entry x),List.drop_left' (Dict.length_entry x),
+      one,ih,List.map_cons]
+
 theorem recover (es : List (Row p w)) (tail : Word) (z : α) :
     vertices (indexed es tail z) = Build.labels names es := by
-  have all (ds : List (BitVec p)) :
-      read p ds.length (Dict.file ds) = ds.map BitVec.toNat := by
-    induction ds with
-    | nil => rfl
-    | cons x ds ih =>
-      have one : top p ((Dict.entry x).map Prod.fst).reverse = x := by
-        simpa [Dict.entry,Dict.copy,Function.comp_def] using top_word x []
-      change read p (ds.length+1) (Dict.entry x ++ Dict.file ds) = _
-      rw [read,List.take_left' (Dict.length_entry x),List.drop_left' (Dict.length_entry x),
-        one,ih,List.map_cons]
   rw [← Labels.eq_labels]
-  exact all _
+  exact read_file _
 
 /-- Substitution preserves both the successful guess and the entire
 search tree, with the incident list now read from the counted tape. -/
@@ -138,6 +139,7 @@ theorem front (call : Handler (Client (Data (Aux α)))) :
 end URMBitRun.Graph.Index
 
 #print axioms URMBitRun.Graph.Index.route
+#print axioms URMBitRun.Graph.Index.read_file
 #print axioms URMBitRun.Graph.Index.recover
 #print axioms URMBitRun.Graph.Index.search_eq
 #print axioms URMBitRun.Graph.Index.populate

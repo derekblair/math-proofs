@@ -82,7 +82,9 @@ def Correct (U : List (BitVec p)) (o : Output) (ans : Option (List Nat × (Nat �
   match ans with
   | none => o = .failed
   | some (del,f) => ∃ Z V : List (BitVec p), ∃ bits,
-      List.Sublist Z U ∧ List.Sublist V U ∧ o = .found Z.length (Dict.file Z) V.length (Dict.file V) bits ∧
+      List.Sublist Z U ∧ List.Sublist V U ∧
+      ids V = (ids U).filter (fun x => decide (x ∉ ids Z)) ∧
+      o = .found Z.length (Dict.file Z) V.length (Dict.file V) bits ∧
       ids Z ++ Recover.decode (ids V) bits = del ∧ bits.map Prod.snd = (ids V).map f
 
 theorem halt (k : Nat) (x : File) (o : Output) : step (.done k x o) = none := rfl
@@ -264,7 +266,11 @@ private theorem success {q : Nat} (es : List (Row p w)) (nd : (ids U).Nodup)
   refine ⟨n,_,?_,tr,f,?_⟩
   · unfold B at b
     unfold tailTime; omega
-  · exact ⟨Z,V,bits,sz,sv,rfl,del,side⟩
+  · refine ⟨Z,V,bits,sz,sv,?_,rfl,del,side⟩
+    obtain ⟨gone,live,_⟩ := Survivors.names U (U.take q) t.stack
+    unfold ids
+    rw [show Z.map BitVec.toNat = _ from gone]
+    exact live
 
 /-- Execute the nonleaf branch, including setup, failed launches,
 recovery on a hit and erasure of the last controller. -/

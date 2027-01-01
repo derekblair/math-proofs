@@ -233,6 +233,80 @@ theorem pass (es : List (Row p w)) (tail : Word) :
   have le := (all.run.split (halt es tail o) u).1
   exact ⟨le,all.prefixBound ⟨_,held,f⟩ u le⟩
 
+/-! ### What the retained columns determine
+
+The following are observers. They do not charge the physical production
+of either child file. Values outside the survivor file are irrelevant.
+-/
+def color : List Nat → List Bool → Nat → Bool
+  | y::ys, b::bs, x => if x = y then b else color ys bs x
+  | _, _, _ => false
+
+private theorem color_map (f : Nat → Bool) (V : List Nat) (x : Nat) (h : x ∈ V) :
+    color V (V.map f) x = f x := by
+  induction V with
+  | nil => contradiction
+  | cons y ys ih =>
+    rw [List.map_cons,color]
+    by_cases e : x = y
+    · subst y; simp
+    · rw [ite_eq_right e]
+      exact ih ((List.mem_cons.mp h).resolve_left e)
+
+structure Fork where
+  bag : List Nat
+  leftBorder : List Nat
+  leftInterior : List Nat
+  rightBorder : List Nat
+  rightInterior : List Nat
+  deriving DecidableEq
+
+def fork (U : List Nat) (q : Nat) (D : List Nat) (f : Nat → Bool) : Fork :=
+  let W := U.take q
+  let R := U.drop q
+  ⟨Build.top D W,Build.border D f true W,Build.slice D f true R,
+    Build.border D f false W,Build.slice D f false R⟩
+
+def observe (p : Nat) (U : List Nat) (q : Nat) : Separate.Output → Option Fork
+  | .found z gone n live bits =>
+    let V := Index.read p n live
+    let D := Index.read p z gone ++ Recover.decode V bits
+    some (fork U q D (color V (bits.map Prod.snd)))
+  | _ => none
+
+/-- Recover exactly the parent bag and both ordered border/interior
+pairs of Build.grow. In particular, default side bits cannot affect a child. -/
+theorem children {U : List (BitVec p)} {o : Separate.Output} {D : List Nat} {f : Nat → Bool}
+    (h : Separate.Correct U o (some (D,f))) (q : Nat) :
+    observe p (Reply.ids U) q o = some (fork (Reply.ids U) q D f) := by
+  obtain ⟨Z,V,bits,_,_,cover,rfl,del,side⟩ := h
+  let u := Reply.ids U
+  let v := Reply.ids V
+  let g := color v (v.map f)
+  have same (b : Bool) (Y : List Nat) (sub : Y ⊆ u) :
+      Build.slice D g b Y = Build.slice D f b Y := by
+    apply List.filter_congr
+    intro x hx
+    by_cases hd : x ∈ D
+    · simp [hd]
+    have nz : x ∉ Reply.ids Z := by
+      intro hz
+      apply hd
+      rw [← del]
+      exact List.mem_append_left _ hz
+    have mem : x ∈ v := by
+      rw [show v = _ from cover]
+      exact List.mem_filter.mpr ⟨sub hx,decide_eq_true nz⟩
+    have eq : g x = f x := color_map _ _ _ mem
+    rw [eq]
+  rw [observe,Index.read_file,Index.read_file]
+  change some (fork u q (Reply.ids Z ++ Recover.decode v bits) (color v (bits.map Prod.snd))) = _
+  rw [del,side]
+  change some (fork u q D g) = some (fork u q D f)
+  have left := (List.take_sublist q u).subset
+  have right := (List.drop_sublist q u).subset
+  simp only [fork,Build.border,same true _ left,same false _ left,same true _ right,same false _ right]
+
 end URMBitRun.Graph.First
 
 #print axioms URMBitRun.Graph.First.step
@@ -240,3 +314,4 @@ end URMBitRun.Graph.First
 #print axioms URMBitRun.Graph.First.Correct
 #print axioms URMBitRun.Graph.First.halt
 #print axioms URMBitRun.Graph.First.pass
+#print axioms URMBitRun.Graph.First.children
