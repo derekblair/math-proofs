@@ -6088,7 +6088,7 @@ I compiled the Git archive of `5814485b2c8e12aa5257a8360fbfd56277ad0f93` on nibb
 | Paper SHA-256 | `57bd7bf00681258076438b20c53e11e83851dd7472ad49ea6145e2ae26baf3d8` |
 | LaTeX SHA-256 | `2e77c5a53390f4782320ab5c8ac119b5cb30e4b0f6f295c447deb05613a929d6` |
 
-The [paper instructions](preprints/dyadic-rank/README.md) reproduce the PDF. Builds used the shared exclusive lock and a 100 GiB free-space floor. The following serial order includes all family sources through tranche 124. For the bounded driver and serial kernel replay used in tranche 112, follow the [current recipe](#tranche-112-kernel-replay). The commands use the nibbles cap and require a worker with sufficient memory for it under local rules. To reproduce the family check, let `S` be an empty absolute scratch directory and `PKGS` a directory holding the nine verified package checkouts at the pinned revisions, with their compiled libraries. Run from the repository root.
+The [paper instructions](preprints/dyadic-rank/README.md) reproduce the PDF. Builds used the shared exclusive lock and a 100 GiB free-space floor. The following serial order includes all family sources through tranche 124. For the actual ordering, flags and serial replay of tranche 124, follow the [evidence](#tranche-124-evidence). The explicit order here is an alternative topological sort. The commands use the bakkie cap. The [tranche 112 driver](#tranche-112-kernel-replay) is historical. To reproduce the family check, let `S` be an empty absolute scratch directory and `PKGS` a directory holding the nine verified package checkouts at the pinned revisions, with their compiled libraries. Set `LOCK` to the shared build lock. Run from the repository root.
 
 ```bash
 set -euo pipefail
@@ -6104,7 +6104,7 @@ export LEAN_NUM_THREADS=1 LEAN_PATH="$out"
 for lib in "$PKGS"/*/.lake/build/lib/lean; do
   LEAN_PATH="$LEAN_PATH:$lib"
 done
-exec 9> "$S/build.lock"
+exec 9> "$LOCK"
 flock -x 9
 disk_ok() { test "$(df -B1 --output=avail . | tail -1)" -ge 107374182400; }
 check_lean() { disk_ok && lean -M49152 -j1 -DElab.async=false --trust=0 -DwarningAsError=true "$@"; }
@@ -6135,11 +6135,12 @@ done
 check_lean DyadicRankAudit.lean
 export LEAN_NUM_THREADS=1
 disk_ok
-checker="$(lean -M49152 -j1 --print-prefix)/src/lean/LeanChecker.lean"
-if lean -M49152 -j1 --run "$checker" -v MathProofs.DyadicRank.DoesNotExist >missing.log 2>&1; then exit 1; fi
+export LEAN_SYSROOT="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+checker="$LEAN_SYSROOT/src/lean/LeanChecker.lean"
+if check_lean --run "$checker" -v MathProofs.DyadicRank.DoesNotExist >missing.log 2>&1; then exit 1; fi
 grep -F 'Could not find any oleans for: MathProofs.DyadicRank.DoesNotExist' missing.log
 disk_ok
-lean -M49152 -j1 --run "$checker" -v MathProofs.DyadicRank 2>&1 | tee replay.log
+check_lean --run "$checker" -v MathProofs.DyadicRank 2>&1 | tee replay.log
 find MathProofs -name '*.lean' | sed 's/\.lean$//;s,/,.,g' | sort > expected
 awk '/^replaying / {print $2}' replay.log | sort | diff -u expected -
 ```

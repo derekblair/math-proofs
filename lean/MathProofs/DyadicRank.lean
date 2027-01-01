@@ -2110,9 +2110,6 @@ import MathProofs.DyadicRank.StoredWalkRun
 import MathProofs.DyadicRank.StoredWalkBits
 import MathProofs.DyadicRank.StoredReuseLinks
 import MathProofs.DyadicRank.StoredReusePass
-
-/-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
-See docs/dyadic-rank.md for the remaining implementation obligations. -/
 import MathProofs.DyadicRank.StoredBucketChain
 import MathProofs.DyadicRank.StoredBucketTape
 import MathProofs.DyadicRank.StoredBucketVisit
@@ -2338,3 +2335,6 @@ import MathProofs.DyadicRank.StoredRetainedIssue
 import MathProofs.DyadicRank.StoredRetainedQueue
 import MathProofs.DyadicRank.StoredRetainedPlayback
 import MathProofs.DyadicRank.StoredRetainedSolve
+
+/-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
+See docs/dyadic-rank.md for the remaining implementation obligations. -/
