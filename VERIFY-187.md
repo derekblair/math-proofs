@@ -494,6 +494,41 @@ do not certify their entries.
 | Lean output | `35c7623209061c68f7c00b337122098d0ba1f2ef5d0457eaf1707c0d8a8521ad` |
 | Driver body and ordered inputs | `03557e586cb6657f99f9c29013e113fa16910c0fd3b3fff88c9a0ba8f65b3685` |
 
+To reproduce this scope from the report directory, take a new private
+`$work` and an empty `$work/lib`. Let `$compiler` be the pinned binary
+and `$packages` the colon-separated package library paths from the
+[package checks](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py).
+On bakkie check the 48 GiB limit before starting. The following is the
+from-source alternative to reusing the 488 matched objects.
+
+```bash
+set -euo pipefail
+export LEAN_PATH="$work/lib:$packages"
+flags=(-M49152 -j2 --trust=0 -DwarningAsError=true)
+roots=(
+  AuxiliaryLift BinaryTreeProductionSize BoundedFibreDegree
+  CartierDigitArithmetic CayleyCarry ClockBinomial CoMoMExactLoop
+  ExactBumpScore ExtensionFibre FacetDeficit HasseCommonTime
+  HasseDispatchPaired HasseDispatchRestore HasseDrainHalt
+  HasseEdgeCertificates HasseEdgeRange252 HasseEdgeReplay HasseEdgeTailData
+  HasseEdgeValue252 HasseEdgeVisitData HasseProbePrefix HasseSuffixCover
+  JumpMoments ModularJumpExchange ModularMarkerOrder ModularPrefix
+  ModularRankPolynomial VertexCoverGap
+)
+python3 -B check_clock_lean.py "${roots[@]}" --order > "$work/order"
+while IFS= read -r src; do
+  mod=$(basename "$src" .lean)
+  "$compiler" "${flags[@]}" --root="$PWD" -o "$work/lib/$mod.olean" \
+    "$src" > "$work/$mod.log" 2>&1
+done < "$work/order"
+python3 -B check_clock_lean.py "${roots[@]}" --driver > "$work/WindowAudit.lean"
+"$compiler" "${flags[@]}" --root="$work" "$work/WindowAudit.lean" > "$work/WindowAudit.log" 2>&1
+python3 -B check_clock_lean.py "${roots[@]}" --check "$work/WindowAudit.log"
+```
+
+Regenerating the driver matched its bytes and the standalone checker
+accepted the saved compiler output.
+
 ### Restart inputs for sample 29
 
 The [recovery tool](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_inputs.py)
@@ -523,6 +558,22 @@ added **990,145,178,721,358** distinct positions. Each source supplied
 | Probe-only, first halt, 173,682,223,075,562,576 positions, 72,894 gaps | `4a40673379592d89813625028004b54d98960cb0157ef9b193838c77f61509d8` |
 | With product, two terms, 196,551,725,753,717,091 positions, 6,695 gaps | `bba60ecae1d6aba64097297e83948d2a57774cb880ceb1fef4a10c042baa9830` |
 | With product, first halt, 201,677,147,097,029,043 positions, 72,890 gaps | `5b341574a7c1de57cadaed134058977a613f948be3b6fc79468b78b0ba45aae3` |
+
+### Probe 118 and restart 89
+
+Job 88 checked the subtraction in sample 29 in 21m44.213s. The caller used
+6,496 prior division returns and 56 new ones. The new interval
+$[642243934997598068624284836811393,642243934997598070196850264107124)$
+added **1,572,565,427,295,731** distinct positions. Each source supplied
+191,963,553,096 pages, 1,288 vectors and 3,571 individual bits.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 118 | `b55a7c65d50f55dd742a60c3a59bd9775518a6dbd4bdc2f4cb5c5e5437494e1a` |
+| Probe-only, two terms, 170,129,367,159,546,355 positions, 6,698 gaps | `bf5d063f1d97f3d3a3f17ad2b68e2f0f83cdba30806369312194b31bc414b73f` |
+| Probe-only, first halt, 175,254,788,502,858,307 positions, 72,893 gaps | `2067a4b443b90830afec9a2f15ee38094344163ad5cc5fa37faaa4026d51fd18` |
+| With product, two terms, 198,124,291,181,012,822 positions, 6,694 gaps | `f177f338a32cd51024d30030f7ec9fe3b804b0326d1438c8c791fe63ae92fa1a` |
+| With product, first halt, 203,249,712,524,324,774 positions, 72,889 gaps | `54d6d7584812f3c2c11e716098ca3c7a5684f0e0fd359cc490c8fc101df37dae` |
 
 ## Tranche 112 on nibbles
 
