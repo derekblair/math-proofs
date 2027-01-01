@@ -205,6 +205,7 @@ theorem Data.nine (h : Data G P) :
   have price := h.lower a ga b e.ne.symm
   dsimp only at price
   rw [if_pos e,gb.1] at price
+  have : 11 ≤ P a b := price.2.2 rfl
   omega
 
 /-- Data still needed from the actual restoration at a linked pair.

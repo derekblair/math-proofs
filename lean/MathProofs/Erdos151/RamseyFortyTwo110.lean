@@ -81,7 +81,7 @@ theorem forced (ok : layerTest 9 6 30 118 134 X L false = true)
   have bound := charge r ok low d s cost six (by omega)
   have cap : paid r.graph L a ≤ 2 := by
     rw [← Radius108.total h.thin m (fun x _ => need x)]
-    exact sum_le_sum_of_subset (subset_univ _)
+    exact sum_le_sum_of_subset (f := Radius108.expense r.graph) (subset_univ (row L a))
   let R := (univ.erase a).filter fun b => 0 < Gain106.overlap L {a,b}
   have size : 2 ≤ R.card := by
     have := Gain106.partners h a

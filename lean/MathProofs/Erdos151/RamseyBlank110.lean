@@ -58,7 +58,8 @@ theorem Data.tight (h : Data A S M z) (d4 : (neighborsIn A S z).card = 4)
     omega
   have point (x) (i : x ∈ S \ M) : debit (d x) (r x) ≤ credit (d x) (r x) ∧
       (r x = 1 → debit (d x) (r x) = credit (d x) (r x) → d x = 6) := by
-    apply rate _ (h.thin.deg (mem_sdiff.mp i).1) _ (card_le_card (filter_subset_filter _ h.sub))
+    have inc : neighborsIn A M x ⊆ neighborsIn A S x := filter_subset_filter _ h.sub
+    apply rate _ (h.thin.deg (mem_sdiff.mp i).1) _ (card_le_card inc)
     intro no
     have j : x ∈ group A S M 0 := mem_filter.mpr ⟨i,no⟩
     rw [h.blank,mem_singleton] at j

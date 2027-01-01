@@ -34,8 +34,8 @@ if [[ ${ERDOS151_TRANCHE-106} == 109 || ${ERDOS151_TRANCHE-106} == 110 ]]; then
     audit=Audit109
 fi
 if [[ ${ERDOS151_TRANCHE-106} == 110 ]]; then
-    drivers+=(endpoint132_110 apply110)
-    root=RamseyApply110
+    drivers+=(endpoint132_110 apply110 cover110)
+    root=RamseyCover110
     audit=Audit110
     python3 -IB "$checks/sparse110.py" --emit "$scratch/gen" > sparse.out
 fi
@@ -59,7 +59,7 @@ if [[ ${2-} == --sources ]]; then
         (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Contact,Holes,Linked,Pairs,Windows}109.lean)
     fi
     if [[ $audit == Audit110 ]]; then
-        (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Blank,Contact,FortyTwo,Linked,LinkedGraph,LinkedRows,PocketPrices,Sparse}110.lean)
+        (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Blank,Contact,FortyTwo,Linked,LinkedGraph,LinkedRows,PocketCover,PocketPrices,Sparse}110.lean)
     fi
     exit 0
 fi
@@ -112,6 +112,7 @@ if [[ $audit == Audit110 ]]; then
             Erdos151.MarkSums.Short108.row_upper
             Erdos151.MarkSums.FortyTwo110.{total,charge,forced,count}
             Erdos151.ActiveCuts.RowMasks.PocketPrices110.{upper,spoke}
+            Erdos151.PocketCover110.{no_blank,blank,contact,through,short,pass{0..30}}
             Erdos151.Contact110.{firstEq,firstCheck,left,secondEq,secondCheck,right,contact,contact258}
             Erdos151.Sparse110.{transfer,test,both}
             Erdos151.Linked110.{Labels.partners,fours,Labels.fan,Labels.lower,Labels.contacts,Labels.nine}
