@@ -1,10 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 478 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-107-2027-01-01)
+[Manuscript, 488 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-108-2027-01-01)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §942. The TeX supplement has 248 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §962. The TeX supplement has 259 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 108 · A deletion at seven and a row of length six
+
+**PARTIAL. New Lean is UNVERIFIED.** At 131 edges §§951–960 reduce the seven remaining external profiles to four under the stated numbering, cut and copy assumptions. The full 26/76 enumeration forces a seven to leave at least 77 edges when every eight leaves at least 69. A distance-two count then rules out degree six. One row of length six suffices for the five smaller profiles with only singleton and double nonempty labels.
+
+The remaining profiles are (0,24,44), (1,23,43), (1,24,42) and (2,22,42), in the order (blanks, private vertices, incidences). In §961 the separate **marked** price 77 applies only through a row of length six with at most two blanks. The joint expense test leaves 51 of 189 arrangements up to mark permutations. None of the four profiles is settled by this test.
+
+Sections 943–944 use the nine full placements at order 25 to give a second argument at 132 edges. Sections 945–950 weaken the assumptions on the two-blank comparison at 41 incidences and independently exclude (2,24,42) with the earlier degree-six floor. The four formal tests and general Erdős #151 remain open.
+
+[Replay instructions](checks/README.md#replaying-tranche-108) · [External checks](checks/tranche108-external.log) · [Source inspection](checks/tranche108-static.log) · [Four open tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-108)
 
 ## Tranche 107 · Counting losses outside three neighborhoods
 
