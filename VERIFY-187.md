@@ -701,11 +701,19 @@ was exactly `Classical.choice`, `Quot.sound` and `propext`.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | FirstExpansion | 614 | 3,963 | 3,599 | 21,761 | 21,645 | 14,198 | 21,456 | 189 |
 | SecondExpansion | 670 | 4,123 | 3,759 | 22,572 | 22,448 | 14,649 | 22,248 | 200 |
+| ThirdExpansion | 698 | 4,204 | 3,840 | 22,934 | 22,810 | 14,859 | 22,607 | 203 |
+| Retry | 702 | 4,214 | 3,850 | 22,994 | 22,869 | 14,900 | 22,665 | 204 |
+| Partial760 | 704 | 4,219 | 3,855 | 23,020 | 22,895 | 14,914 | 22,691 | 204 |
+| Latest | 711 | 4,239 | 3,875 | 23,110 | 22,985 | 14,979 | 22,778 | 207 |
 
 | Scope | Driver SHA-256 | Compiler log SHA-256 |
 | --- | --- | --- |
 | FirstExpansion | `69e0c4badf9698b287693c18f16f01e81f010b24ccaa37e31d869939a8496afa` | `1db677530a6e5e045e8549e336e452e7af0c4138d360f5010a9d4daf42199c5c` |
 | SecondExpansion | `e7dad523e5200ac4c36d53af047bb3d6a7fbab235aa7731ac00939dddd52b494` | `e160663d95537873d8986a865d326f678aa250d2099cfc98cbd0e7f2a6a099fe` |
+| ThirdExpansion | `74b52a8bb7f773ff120cb614563285bc6fcfd1bd6a22475ffe0f1dd09cd9b26a` | `197191b62c5339e443a6f615478ba26ae88f681b119e7103e2c34e7f1f51cb33` |
+| Retry | `0d0553bff34c4af7364b09664ec463a414ccc64ca7a32d46a12d587de63c2f9a` | `877a8c605cd69a0c1d76eb202846ee524254af594c19cf96afcfa717c667b978` |
+| Partial760 | `51184355d6757e352dfeb711c2529995a0fd388af406449f5ee98b0ddc8b8189` | `9e5ffaacf9f6906a0afacca936298f4927e31f94239d44994cbeb33f39b4c8d8` |
+| Latest | `0dfd06b1f611478339f06ec36c870ebe3955554f423143f9d58e72e8477d2022` | `640b1764cfc4e5d8321829555b5c1e9fba7c630afce7dbc0e21797fb46af582e` |
 
 The 614-module scope includes 126 fresh builds. With the seven
 previously verified groups it covers 621 distinct modules. In
@@ -726,6 +734,42 @@ had three open register cases after simplification. Splitting on
 each of the `qw`, `t1` and `pw` stacks gives
 definitional equality there. Every other stack is unchanged by
 the writes. This compiled on the next pass.
+
+For `ThirdExpansion` take the first 760 files, add group 15 and
+exclude the six modules below with all their importers. This omits
+63 modules in that prefix and includes the repaired restoration step.
+The `Retry` scope adds the first four modules in the table.
+
+| Module | Proof repair |
+| --- | --- |
+| [`HasseCopyActions`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCopyActions.lean) | After applying the zero test, close the equal widths by reflexivity. |
+| [`HasseWitnessChunks`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWitnessChunks.lean) | Use each direction of the induction hypothesis at the offset after the first chunk. |
+| [`HasseConstantSpan`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConstantSpan.lean) | Expose the local tile and simplify the dependent conditional with its checked premise. |
+| [`HassePairedSelect`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedSelect.lean) | Expose the tag equation under the existential predicate before rewriting it. |
+| [`HassePairedPackets`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedPackets.lean) | Match the active state in the theorem equations so the termination measure retains the current tally. |
+| [`HasseTandemHalt`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseTandemHalt.lean) | Use the live condition in the termination context directly. |
+
+The serial command ended with signal 143 while checking
+[`HasseCopyWitness`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCopyWitness.lean).
+There was no successful receipt for that attempt. No other module
+imports this file. We continued from the saved checksums. With the
+last two modules in the table and their importers still blocked,
+excluding `HasseCopyWitness` gave identical 704-module scopes at
+both 760 and 824 files. The two audit-only drivers ran sequentially
+with identical source and log hashes. The table counts that scope
+once as `Partial760`. Subsequent launches check for identical drivers.
+
+We proved the four-run list identity at abstract width before
+specializing it to the paired program. The new `HasseCopyWitness`
+compiled in 2.896 seconds. For `Latest` take the first 824 files and
+group 15, excluding `HasseGuidedViews`, `HasseTandemCheck` and their
+importers. The resulting 711-module audit includes every repair in
+the table and the specialized four-run proof. The
+[guided trace](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGuidedViews.lean)
+then compiled with the same measure repair as the packet producer.
+In the [tandem check](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseTandemCheck.lean)
+a failed comparison cannot equal a successful one. Explicit elimination
+of that contradiction closed the implication.
 
 ### Tranche 115 static checks
 

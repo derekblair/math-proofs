@@ -39,17 +39,15 @@ def sendViews (I : Input) (depth : ℕ) (see : A → PairedView → A) :
 termination_by s _ _ _ => (pairedLog I).length - s.acc.steps
 decreasing_by exact advance_less depth h
 
-theorem send_views (depth : ℕ) (see : A → PairedView → A)
-    (s : Active) (h : Aligned I s) (u : Option Active) (z : A) :
+theorem send_views (depth : ℕ) (see : A → PairedView → A) :
+    ∀ (s : Active) (h : Aligned I s) (u : Option Active) (z : A),
     sendViews I depth see s h u z =
       (sendPackets I depth s h u,
-       (driveViews pairedCode pairedMatch depth see z s.pc s.stacks h.counts.finishes).acc) := by
-  obtain ⟨pc,w,b⟩ := s
-  cases pc with
-  | none =>
+       (driveViews pairedCode pairedMatch depth see z s.pc s.stacks h.counts.finishes).acc)
+  | ⟨none,w,b⟩, h, u, z => by
     dsimp only
     rw [sendViews,sendPackets,driveViews]
-  | some j =>
+  | ⟨some j,w,b⟩, h, u, z => by
     let y := offer pairedCode pairedMatch depth j w
     let x := viewTile pairedCode pairedMatch j w y.2.2.2 y.1
     let next := Replay.Batch.deposit b y.2
@@ -57,7 +55,7 @@ theorem send_views (depth : ℕ) (see : A → PairedView → A)
     dsimp only
     rw [sendViews,sendPackets,driveViews]
     exact send_views depth see next (advance_aligned depth h) reader (see z x)
-termination_by (pairedLog I).length - s.acc.steps
+termination_by s _ _ _ => (pairedLog I).length - s.acc.steps
 decreasing_by exact advance_less depth h
 
 def guidedViews (I : Input) (depth : ℕ) (see : A → PairedView → A) (z : A) :=

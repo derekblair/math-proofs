@@ -66,9 +66,9 @@ theorem constant_of_many {p : Recorder I keep} {l : Label pairedBody.Lbl}
       subst r
       have ok : (Tile.mk [(⟨n,0⟩,z)] 1).quiet keep = true ∧ (Span.mk n 0).size 0 = n := by
         simp [Tile.quiet,quiet,Span.size,Span.val]
-      split
-      · exact ⟨_,rfl,rfl⟩
-      · contradiction
+      dsimp only
+      rw [dite_eq_left ok]
+      exact ⟨_,rfl,rfl⟩
 
 /-- Retain all low columns, the four highest columns in each
 direction and the two empty tests. The two middles are checked

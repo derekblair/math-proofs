@@ -50,7 +50,7 @@ theorem finish_spec (p : Tandem I) (depth : ℕ) (width : A → ℕ) (o : StepOb
     have step := finish_spec r.1 depth width o r.2
     exact ⟨step.1,step.2.trans (p.block_rest depth (width a+1) o a)⟩
 termination_by pairedTicks I - p.time
-decreasing_by exact fewer p depth (width a) o a live
+decreasing_by exact fewer p depth (width a) o a (by assumption)
 
 /-- Both cursors have reached the same first halt with the correct
 output. This applies at the header or after any sequence of handoffs. -/

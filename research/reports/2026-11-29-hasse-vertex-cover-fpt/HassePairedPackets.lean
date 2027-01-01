@@ -42,16 +42,14 @@ decreasing_by exact fewer depth h
 
 /-- The second execution agrees even on the compressed file and
 tally. This statement also applies to an already halted checkpoint. -/
-theorem send_packets (depth : ℕ) (s : Active) (h : Aligned I s) :
+theorem send_packets (depth : ℕ) : ∀ (s : Active) (h : Aligned I s),
     let r := sendPackets I depth s h (some s)
     r.1.pc = none ∧ r.2 = some r.1 ∧ Aligned I r.1 ∧
-      ∃ xs : List Packet, xs.foldl (acceptPacket pairedCode pairedMatch) (some s) = some r.1 := by
-  obtain ⟨pc,w,b⟩ := s
-  cases pc with
-  | none =>
+      ∃ xs : List Packet, xs.foldl (acceptPacket pairedCode pairedMatch) (some s) = some r.1
+  | ⟨none,w,b⟩, h => by
     rw [sendPackets]
     exact ⟨rfl,rfl,h,[],rfl⟩
-  | some j =>
+  | ⟨some j,w,b⟩, h => by
     let y := proposal depth j w
     let x : Packet := (y.1,y.2.2.2)
     let next := Replay.Batch.deposit b y.2
@@ -66,7 +64,7 @@ theorem send_packets (depth : ℕ) (s : Active) (h : Aligned I s) :
                 (some ⟨some j,w,b⟩) = some r.1)
     rw [step]
     exact ⟨halt,same,valid,x :: xs,by rw [List.foldl_cons,step]; exact pass⟩
-termination_by (pairedLog I).length - s.acc.steps
+termination_by s _ => (pairedLog I).length - s.acc.steps
 decreasing_by exact fewer depth h
 
 def guidedPair (I : Input) (depth : ℕ) :=

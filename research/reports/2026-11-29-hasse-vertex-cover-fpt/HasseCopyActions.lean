@@ -52,6 +52,7 @@ theorem copy_actions (I : Input) (h : (Exec.core I).length = 0)
       Packed.expand_block true (W-i)
     rw [fork_stamp site _ _ src]
     simp only [zero]
+    rfl
   · rw [allCodes, codes, List.getElem?_map, Nat.add_assoc, copy_edge I h (W+1+i) (by omega)]
     dsimp only [copyPoint]
     rw [ite_eq_right (show ¬ W+1+i ≤ W by omega), Nat.add_sub_cancel_left]
@@ -62,5 +63,6 @@ theorem copy_actions (I : Input) (h : (Exec.core I).length = 0)
       Packed.expand_block true (W-i)
     rw [move_stamp site _ _ src]
     simp only [zero]
+    rfl
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness

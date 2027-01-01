@@ -35,12 +35,16 @@ theorem copy_bands (I : Input) (h : (Exec.core I).length = 0) :
     let b := recordBoundary I.n
     (allCodes I).drop b = Replay.Projection.decode (copyRuns w) ++
       (allCodes I).drop (b+(2*w+2)) := by
-  let w := Reader.pairWidth 0 I.n
-  let b := recordBoundary I.n
-  have fork := band (allCodes I) b w 199 (fun i hi => (copy_actions I h i hi).1)
-  have move := band (allCodes I) (b+(w+1)) w 39 (fun i hi => (copy_actions I h i hi).2)
-  rw [move, show b+(w+1)+(w+1) = b+(2*w+2) by omega] at fork
-  simpa [Replay.Projection.decode, copyRuns, List.append_assoc, w, b] using fork
+  -- Normalize the four runs with the code stream and width still abstract.
+  have combine (zs : List ℕ) (b w : ℕ)
+      (hits : ∀ i ≤ w, zs[b+i]? = some (if i = w then 5 else 199) ∧
+        zs[b+(w+1)+i]? = some (if i = w then 5 else 39)) :
+      zs.drop b = Replay.Projection.decode (copyRuns w) ++ zs.drop (b+(2*w+2)) := by
+    have fork := band zs b w 199 (fun i hi => (hits i hi).1)
+    have move := band zs (b+(w+1)) w 39 (fun i hi => (hits i hi).2)
+    rw [move, show b+(w+1)+(w+1) = b+(2*w+2) by omega] at fork
+    simpa [Replay.Projection.decode, copyRuns, List.append_assoc] using fork
+  exact combine (allCodes I) (recordBoundary I.n) (Reader.pairWidth 0 I.n) (copy_actions I h)
 
 /-- The packed checker would accept the expansion at the absolute
 record boundary. The proof only evaluates the four block shapes. -/
@@ -50,6 +54,8 @@ theorem copy_window (I : Input) (h : (Exec.core I).length = 0) :
   have hit := (copy_actions I h 0 (Nat.zero_le _)).1
   have lt := (List.getElem?_eq_some_iff.mp hit).1
   rw [Nat.add_zero, (capture_all I).2] at lt
-  exact (window_iff I _ lt.le _).mpr ⟨_, copy_bands I h⟩
+  let runs := Replay.Projection.decode (copyRuns (Reader.pairWidth 0 I.n))
+  exact (window_iff I (recordBoundary I.n) lt.le runs).mpr
+    ⟨(allCodes I).drop (recordBoundary I.n + (2*Reader.pairWidth 0 I.n+2)), copy_bands I h⟩
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness

@@ -35,7 +35,8 @@ theorem pick_once (I : Input) (depth : ℕ) (f : PairedTag) (z pos : ℕ) :
     have mem := atPos.mpr ⟨code,by simp⟩
     obtain ⟨j,lt,hj⟩ := List.mem_iff_getElem.mp mem
     refine ⟨j,?_,?_⟩
-    · rw [pick_tag,occurrences,List.getElem?_eq_getElem lt,hj]
+    · change pickTag I depth f z j = some (pos,z)
+      rw [pick_tag,occurrences,List.getElem?_eq_getElem lt,hj]
     · intro k other
       rw [pick_tag,occurrences] at other
       obtain ⟨_,hk⟩ := List.getElem?_eq_some_iff.mp other

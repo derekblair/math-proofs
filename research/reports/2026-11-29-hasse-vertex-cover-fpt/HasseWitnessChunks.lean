@@ -32,17 +32,18 @@ theorem parts_iff (I : Input) (j : ℕ) (chunks : List (List ℕ)) :
       rw [List.length_drop, len, List.length_nil] at size
       omega
   | cons zs chunks ih =>
-    rw [parts, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, ih,
-      List.flatten_cons]
+    rw [parts, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, List.flatten_cons]
     constructor
-    · rintro ⟨⟨le, ok⟩, _, rest⟩
+    · rintro ⟨⟨le, ok⟩, passed⟩
+      obtain ⟨_, rest⟩ := (ih (j + zs.length)).mp passed
       obtain ⟨tail, eq⟩ := (window_iff I j le zs).mp ok
       rw [after_words eq] at rest
       exact ⟨le, by rw [eq, rest]⟩
     · rintro ⟨le, eq⟩
       have size := congrArg List.length eq
       rw [List.length_drop, len, List.length_append] at size
-      exact ⟨⟨le, (window_iff I j le zs).mpr ⟨_, eq⟩⟩, by omega, after_words eq⟩
+      refine ⟨⟨le, (window_iff I j le zs).mpr ⟨_, eq⟩⟩, (ih (j + zs.length)).mpr ?_⟩
+      exact ⟨by omega, after_words eq⟩
 
 def checkAll (I : Input) (y : List Bool) (xs : List Item) (chunks : List (List ℕ)) :=
   validate I y xs && parts I (ticks xs) 0 chunks

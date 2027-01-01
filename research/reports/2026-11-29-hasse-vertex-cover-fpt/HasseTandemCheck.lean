@@ -45,7 +45,7 @@ theorem check_block (p : Tandem I) (depth n : ℕ) (want : ℕ → ℕ) :
   · rw [bad]
     constructor
     · intro eq
-      exact Bool.false_ne_true (congrArg Prod.snd eq)
+      exact (Bool.false_ne_true (congrArg Prod.snd eq)).elim
     · rintro ⟨_,ok⟩
       have hj : j < n := by omega
       exact (miss ((atPos j hj).trans (ok j hj))).elim
