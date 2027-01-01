@@ -24,11 +24,12 @@ reaches **191,251,609,354,534,079** positions with **72,897 gaps**.
 The [last combined audit](#tranche-97-verification-totals) covers
 488 modules. The full audit of 896 modules and exact one-edge
 clocks remain open. The proposed [doubling proof](#doubling-budgets-before-grid-reductions)
-now avoids both long grid reductions. Numerical checks matched
-[two projections](#two-projections-of-every-packed-slice) on
-159,520 distinct slices and [exact-width counts](#exact-packing-in-the-last-slice-of-every-job)
-on all 9,970 distinct final slices. Two builds of the
-[updated paper](#tranche-109-manuscript) gave identical PDFs.
+avoids both long grid reductions. Under the field-width bounds,
+[one predicted residue](#one-clock-residue-for-all-eight-predictions)
+modulo $2^{46}$ would determine all eight clocks. Numerical checks
+matched [exact-width counts](#exact-packing-across-all-slices) on
+all 159,520 distinct slices. Two builds of the
+[updated paper](#tranche-110-manuscript) gave identical PDFs.
 
 The [degree-six computation](#the-last-degree-six-job)
 proves a subtotal of 6,150,368,727 set bits. The
@@ -500,6 +501,57 @@ python3 -B -m unittest -v test_edge_bounds.WindowTests
 python3 -Bu check_edge_windows.py
 ```
 
+### Exact packing across all slices
+
+The [new computation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_sweep.py)
+covered the first fifteen slices of each of the 9,970 distinct jobs.
+It used the actual field widths with no padding. Each slice has
+231 blocks of 16,384 fields. In all, **149,550 distinct slices**
+contain **34,546,050 whole blocks**. With repeated jobs there are
+151,605 slices. The [terminal slices](#exact-packing-in-the-last-slice-of-every-job)
+were already checked in tranche 109 and were reused here.
+
+For a job of degree $d$, the binomial initializer gives the first
+$d+1$ packed blocks and hence their forward differences. The
+[sweep](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_sweep.c)
+counts the ones in the current block before each of 3,465 updates.
+It keeps one difference table across slice boundaries. Within each
+update the differences are added in increasing order, so the right
+operand still has its old value. Each tile of 256 limbs runs the
+same sequence. A carry from the low tile is saved separately for
+each update and each difference order. The next tile consumes those
+carries in order. The high tile must finish with no outgoing carry.
+This implements the wide additions without changing any field width.
+
+At the start of slice 16, before its possibly short block, the
+entire resulting row matched a fresh binomial initialization.
+The sweep checked each of the fifteen intervals against the job bounds.
+Only after all counts were available did the program compare them
+to the proposed amounts and regenerate all 65 Lean sources in memory.
+All matched. Four workers took one hour and 39 seconds.
+The ordered records of jobs, multiplicities and counts have SHA-256
+`3eeeb52d6139c582f29a3ee7da62ff7676324400caddb3835114762412e92816`.
+
+| Degree | Slices 1 through 15 | Slice 16 | All set bits with repetitions |
+| ---: | ---: | ---: | ---: |
+| 2 | 3,035,134,014,755 | 211,271,863,865 | 3,246,405,878,620 |
+| 3 | 6,773,703,188,923 | 471,801,060,420 | 7,245,504,249,343 |
+| 4 | 16,768,575,509,251 | 1,167,738,431,986 | 17,936,313,941,237 |
+| 5 | 7,104,673,737,878 | 494,963,996,551 | 7,599,637,734,429 |
+| 6 | 1,169,230,203,347 | 81,497,553,869 | 1,250,727,757,216 |
+| **All** | **34,851,316,654,154** | **2,427,272,906,691** | **37,278,589,560,845** |
+
+Together these two runs check the packed counts on **159,520 distinct
+slices**, or **161,712** with repetitions. This numerical result
+agrees with the [scalar count](#direct-signed-inspection-count).
+It gives no Lean reduction of a certificate group or either grid.
+
+```bash
+cc -O3 -std=c11 -Wall -Wextra -Werror -fPIC -shared check_edge_sweep.c -lgmp -o "$work/sweep.so"
+HASSE_SWEEP_LIB="$work/sweep.so" python3 -B -m unittest -v test_edge_sweep
+nice -n 8 python3 -Bu check_edge_sweep.py "$work/sweep.so" --processes 4
+```
+
 ### Tranche 110 static checks
 
 The [source scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
@@ -786,7 +838,41 @@ For a live run, append `"$t110"/probe{105,106,107}.log` to the
 restart 78 division inputs. Keep the point and copy logs, add
 `--product "$t110"/product{196,197}.log`, use `--run-probe 109 --jobs 1`
 and supply fresh output paths. Keep the probe-only restart separate
-from all four additions to its coverage.
+from the zero words, point move, copy and product scans.
+
+### Reverse audit through restart 81
+
+The [reverse check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+reconstructed 6,104 sample returns and 224 final division returns.
+The grouped run matched the first halt and the original digest of
+all 9,800 records. Restoring the gaps in reverse order recovered
+both stops of all 76 published restarts and both original orders.
+The check matched 16 named division receipts and 32 combined stops
+from restart 66 onward. It also matched the two additional stops
+for the copy at restart 78 and four for the product scans at
+restarts 79 and 81. These checks add no new physical observations.
+
+### Tranche 110 manuscript
+
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[paper](preprints/hasse-vertex-cover-fpt/paper.pdf) now report
+the five additional intervals in the coverage total and the
+exact-width numerical count across all slices. The final note
+separates the earlier Lean subtotal from the remaining grid and
+certificate proofs.
+
+Two cached Tectonic builds in separate private directories with
+`SOURCE_DATE_EPOCH=1797292800` and `--only-cached --untrusted --keep-logs`
+gave byte-identical 58,297-byte PDFs and identical layout text.
+Both PDFs have four US Letter pages with all 14 fonts embedded.
+Neither log reported warnings, errors or bad boxes. Pages 1 through
+3 matched the preceding paper at 90 dpi. Page 4 was inspected after
+rendering.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `d03fa3e66480f3bb852f978ab65acc965491802aa03ee5cb467a5c8bca0657e2` |
+| `paper.pdf` | `4b0721d2cdc3ab792acd1a8afcd8c27025c0c298e5f5eb641e778ff68f444582` |
 
 ## Tranche 109 on nibbles
 

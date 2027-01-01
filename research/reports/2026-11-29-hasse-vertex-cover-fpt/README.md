@@ -298,7 +298,12 @@ These sums test field placement independently of the bit counts.
 The [terminal slice](../../../VERIFY-187.md#exact-packing-in-the-last-slice-of-every-job)
 of each job was also recomputed at its exact field width. Its
 9,917 short blocks and 2,302,925 whole blocks account for
-2,427,272,906,691 of the set bits with repetitions. The
+2,427,272,906,691 of the set bits with repetitions. A [continuous
+difference table](check_edge_sweep.py) across the first fifteen slices
+of each job gave 34,851,316,654,154 more bits. The [GMP loop](check_edge_sweep.c)
+passes each addition's carry to the next tile and checks the complete
+final row against a fresh initialization. The [two runs together](../../../VERIFY-187.md#exact-packing-across-all-slices)
+match every proposed slice count at the exact field widths. The
 [signed comparison](check_edge_join.py) matched all 26,025 ordered
 minors by expanding along the last column and decoding a first-row
 expansion. Using the submitted amounts in all five degrees reproduced

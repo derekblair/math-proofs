@@ -63,6 +63,8 @@ closed the remaining scheduled interiors in sample 26. The
 used the recovered operands and clock to check a forward scan and
 a rewind after 49 divisions. [Coverage at restart 81](../../VERIFY-187.md#coverage-and-next-job-after-restart-81)
 reaches 191,251,609,354,534,079 positions with 72,897 gaps.
+The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-81)
+matched both stops of all 76 published restarts and both original orders.
 
 ## One edge
 
@@ -120,6 +122,11 @@ radix and checked the results by summing even and odd indices separately.
 For [the final slice of every job](../../VERIFY-187.md#exact-packing-in-the-last-slice-of-every-job)
 a binomial expansion at the exact field widths reproduced all proposed
 counts. Those slices give 2,427,272,906,691 bits with repetitions.
+The [remaining 149,550 distinct slices](../../VERIFY-187.md#exact-packing-across-all-slices)
+gave 34,851,316,654,154 more bits. The [packed computation](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_sweep.py)
+uses one forward difference table per job across fifteen slices.
+All 65 generated Lean sources matched. Kernel verification of the
+64 groups remains open.
 
 The [signed batch check](../../VERIFY-187.md#signed-batches-and-the-one-edge-predictions)
 expands the last column of each minor and matches the signs and
