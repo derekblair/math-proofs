@@ -584,6 +584,72 @@ the original text repeated in a comment. They also checked multiplicity
 on all 3,125 lists of length five over $\{-2,-1,0,1,2\}$.
 These comparisons do not elaborate any proof.
 
+### Backward counts for the middle degrees
+
+The [native recurrence](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_low256.c)
+can use two or three words when the higher words of every starting
+difference are zero. Each subtraction records its outgoing borrow.
+If no borrow occurs, the omitted words remain zero by induction.
+If **any** row borrows at any step, the program discards the counts,
+sums and differences of that attempt and starts again in four words
+from the unchanged inputs. The full recurrence wraps modulo $2^{256}$.
+
+At [every cut](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_low256.py)
+the final table matched the backward differences at the left end.
+The sum of all values, recovered from the four word sums, agreed
+with the [Newton calculation](#counting-at-individual-slice-boundaries).
+Each job then had to match the proposed popcount in each of its 16
+slices, in order. The argument and bit totals include repeated jobs.
+
+| Degree | Distinct jobs | Distinct slices | Weighted slices | Arguments | Set bits |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 2,378 | 38,048 | 38,400 | 145,332,640,790 | 7,245,504,249,343 |
+| 4 | 4,410 | 70,560 | 70,560 | 267,048,725,727 | 17,936,313,941,237 |
+
+| Degree | SHA-256 of ordered jobs, multiplicities, word counts and sums |
+| ---: | --- |
+| 3 | `92e31b86f3149f74f7bfe6dfde72a95619523ee6b3685f5675cce54f63d3e641` |
+| 4 | `3f0e2f5e9848204919bc815ca488f17640ee26f45b8b9aa88d50d758ec89c3d3` |
+
+The degree-three and degree-four runs took 15 minutes 39 seconds
+and 24 minutes 36 seconds respectively. In the report directory
+with a private `work`, run
+
+```bash
+set -euo pipefail
+cc -O3 -mpopcnt -std=c11 -Wall -Wextra -Werror -fPIC -shared \
+  -o "$work/tops256.so" check_edge_low256.c
+python3 -B check_edge_low256.py "$work/tops256.so" --slices 3 --workers 4
+python3 -B check_edge_low256.py "$work/tops256.so" --slices 4 --workers 8
+python3 -B check_edge_join.py
+```
+
+### Tranche 108 focused checks
+
+**237 distinct tests passed without skips.** These were 100 phase
+and receipt tests, 41 driver and queue tests, 60 numerical tests,
+18 live-return and point tests, seven reverse and destination checks
+and 11 zero-word tests. The last group ran separately after an
+interruption. Both shell drivers passed `bash -n`. The time-bound
+calculation checked 94 size bindings and fields, 229 definitions and
+50 polynomial differences with 11,316 nonzero coefficients.
+All 17 [word tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_low256.py)
+also passed on a separate compilation with the x86 intrinsic disabled.
+The tests include a borrow from a higher difference, nonzero high
+words away from the value row, wraparound, and every native output word.
+
+The [lead test](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_verify_phases.py)
+is separate. After a signal 15 interruption, four workers ran the
+[literal replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_scan_replay.py)
+on all 10,098 distinct windows. The 600 short inputs equalled the
+first 600 long inputs. A local harness saved each probe and run-length
+encoded window with the exact inputs and a checksum. It supplied
+these results to the [coverage check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_paired_scans.py)
+and verified the multiplicities of all 10,698 requests. The test
+matched the short prefix and counted **2,304,000** lead positions
+at two terms and **38,776,320** through first halt. These windows
+are already included in the historical coverage.
+
 ### Tranche 108 static checks
 
 The [source scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
