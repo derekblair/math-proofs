@@ -948,8 +948,12 @@ fits at every slot count. It retains both endpoint coordinates and
 all ranks. [Rank enumeration](URMPostorderGraphForestPins.lean) visits
 each assignment once in radix order. [ForestTrial.run](URMPostorderGraphForestTrial.lean)
 executes supplied bounded lists with modular addition and signed
-comparison. Correct transitions, the score range and the cost of
-forming those lists still need proofs for this representation.
+comparison. A [Mathlib proof](URMForestPacket.lean) identifies these
+fields with [finite rows](URMRows.lean). On numbered pins the two
+visible comparison tests retain exactly the [refinement set](URMCells.lean),
+without duplicate codes. Outputs of a supplied function occur in radix
+order and correspond to rational witnesses. Correct transitions, the
+score range and the cost of forming these lists remain open.
 
 The [slot audit](urm-routed-audit.py) decodes the emitted script,
 uses live slot numbers to run signed tables and checks the optimum

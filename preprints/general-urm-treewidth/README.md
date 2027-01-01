@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 149-page PDF gives the terminal comparison on pages 14–17,
+The 150-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–67](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–68](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -157,7 +157,7 @@ enumerates all subfiles for each role and returns the exact signed
 maximum under this record criterion, or absence. Its exponential
 dependence on the number of records makes it useful for specification.
 
-[Pages 64–67](paper.pdf#page=64) give a [pending stack](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPending.lean)
+[Pages 64–68](paper.pdf#page=64) give a [pending stack](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPending.lean)
 for each descriptor walk. The proofs bound accumulated [subroutine allowances](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingFuel.lean)
 and [storage at job boundaries](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingSpace.lean).
 For simple packets the [signed recurrence](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOptimal.lean)
@@ -183,8 +183,10 @@ table and its counting laws remain open.
 At every slot count the [numbered forest row](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestKey.lean)
 and [rank proposals](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestPins.lean)
 fit the physical fields. The [simulation](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestTrial.lean)
-uses supplied lists and modular addition. Its application to the
-graph problem needs correct forest rules and a score range proof.
+uses supplied lists and modular addition. [Filtering the rank codes](../../research/reports/2026-11-29-general-urm-treewidth/URMForestPacket.lean)
+gives exactly the finite table's simultaneous refinements and preserves
+radix order. The graph problem still needs correct forest rules and a
+score range proof.
 
 At the list level the computed tree has width $w\le4(t+1)$.
 For loopless inputs with distinct unordered edge keys, Lean verifies

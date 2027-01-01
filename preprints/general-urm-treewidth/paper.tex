@@ -4699,7 +4699,7 @@ open. The rival representation still has doubly exponentially many
 keys and gives neither the smaller forest recurrence nor its
 histogram and overall bit bounds.
 
-\paragraph{Numbered forest fields and rank proposals.}\label{sec:foresttrial}
+\paragraph{Numbered forest fields and rank proposals.}
 Consider the separate numbered row type, without assuming that a
 row describes a valid forest. Write $n,e\le 3b$ for the two
 dimensions and $d=\lfloor\log_2(b+1)\rfloor+3$. Then
@@ -4733,6 +4733,27 @@ It still charges a single call for an indexed proposal. To
 deduce a graph optimum one must supply the forest transitions,
 prove their correspondence with the numbered solver and exclude
 overflow. The enumeration alone establishes none of these laws.
+
+\paragraph{Filtering two comparison constraints.}
+The numbered rows of the finite table use the cardinality of
+the token type in the rank field. Rewriting that cardinality as
+$b+e$ gives the equivalence with the packet layout. Thus
+\texttt{Packet.represents} also applies to rational ranks:
+replace each value by the number of strictly smaller tokens,
+including multiplicities. This preserves every weak comparison.
+
+Number a finite set of $a$ pins by $0,\ldots,a-1$. At each
+radix visit, retain the assignment precisely when its ranks
+already equal these counts and the two supplied comparison
+tables agree with it on their respective visible pairs.
+The filtered list has no duplicate code and its underlying
+set is exactly the simultaneous refinement set. With a supplied
+partial output function, \texttt{Packet.ordered} preserves the
+order of successful visits. By \texttt{Packet.emitted},\label{sec:foresttrial} a
+row and score occur exactly when some rational assignment
+satisfies both comparisons and its indexed ranks yield this
+output. Distinct codes may still give the same output. This
+test does not check incidence or perform recompression.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set

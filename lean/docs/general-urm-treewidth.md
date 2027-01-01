@@ -665,7 +665,7 @@ single transitions and their internal storage is excluded.
 
 ### Pending jobs and signed optimization
 
-[Pages 64–67](../../preprints/general-urm-treewidth/paper.pdf#page=64)
+[Pages 64–68](../../preprints/general-urm-treewidth/paper.pdf#page=64)
 give the traversal and a signed alternative to the exhaustive
 reference. The latter uses $b$ slots and a catalogue of $L=2^{b+1}$
 possible pairs of a rival load vector and an agreement bit.
@@ -703,6 +703,14 @@ edge keys.
 | [ForestFields.Field.dependent](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestFields.lean) and [ForestKey.read](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestKey.lean) | Read the dimensions first. Recover the full numbered row in $J$ bits, including ordered endpoints and inactive ranks. The empty row encodes as zero. |
 | [ForestPins.exhaustive and accepts](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestPins.lean) | Visit every rank assignment exactly once. Include an optional inactive choice and retain the successful proposals in order. |
 | [ForestTrial.capacity and run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestTrial.lean) | At every slot count the forest limit $1+(7b+2)^{7b+1}$ fits the proposal field. Execute supplied bounded rules on numbered rows with the measured controller. Products add modulo $2^R$. |
+
+The separate [Mathlib connection](../../research/reports/2026-11-29-general-urm-treewidth/URMForestPacket.lean)
+identifies these row fields with [the finite table](../../research/reports/2026-11-29-general-urm-treewidth/URMRows.lean)
+after evaluating the token cardinality. `Packet.selected` filters the
+radix list without repetition to exactly the [simultaneous refinements](../../research/reports/2026-11-29-general-urm-treewidth/URMCells.lean).
+`Packet.ordered` preserves their enumeration order. `Packet.emitted`
+characterizes each output by rational ranks satisfying both sets of
+visible comparisons and a supplied partial output function.
 
 **Remaining formal work.** Route the pending files and counted name
 tapes, form inherited requests and count temporary space within jobs.
