@@ -85,3 +85,48 @@ class PackedTests(TestCase):
             with self.subTest(module=module, before=before), patch.object(Path, "read_text", alter), \
                     self.assertRaises(AssertionError):
                 packed.check_sources()
+
+
+class TerminalTests(TestCase):
+    def test_binomial_recurrence(self):
+        import check_edge_last as last
+        # Basis terms can exceed a single field. Equality holds for the
+        # unsigned weighted sum even when extracting fields would fail.
+        for p in ((7,), (1, -3, -2, 9), (-8, -2, 3, 0, 0, -2, 1)):
+            for width in (1, 7, 33, 213):
+                for n in (1, 2, 7, 31):
+                    kernels = last.basis(width, n, len(p)-1)
+                    self.assertEqual(last.value(p, -4, kernels), full_geometric(p, -4, n, width))
+
+    def test_direct_odd_lengths(self):
+        from check_edge_last import direct
+        p = (13, 7, 2)
+        for length in range(1, 33):
+            expected = sum(at(p, i) << (13*i) for i in range(length))
+            self.assertEqual(direct(p, 0, 13, length), expected)
+        for p in ((-1,), (1 << 13,)):
+            with self.assertRaises(AssertionError):
+                direct(p, 0, 13, 1)
+
+    def test_last_word_is_required(self):
+        import check_edge_last as last
+        with patch.object(last, "gmp_sum", return_value=(8, 1)), self.assertRaises(AssertionError):
+            last.count((1,), 0, 8, 1, 4)
+        with patch.object(last, "value", return_value=3), self.assertRaises(AssertionError):
+            last.count((1,), 0, 3, 1, 4)
+
+    def test_unaligned_counts(self):
+        from check_edge_last import count
+        from check_grid_absolute import gmp_ops
+        try:
+            gmp_ops()
+        except (OSError, RuntimeError):
+            self.skipTest("requires Linux libgmp")
+        for p in ((1,), (0, 1), (11, -3, 2), (7, 0, 1, 0, 5, -4, 1)):
+            for block in (3, 8, 23):
+                for n in range(1, 4*block+1):
+                    values = [at(p, i) for i in range(4, 4+n)]
+                    width = max(values).bit_length()
+                    r = n % block
+                    expected = tuple(sum(v.bit_count() for v in part) for part in (values[:r], values[r:]))
+                    self.assertEqual(count(p, 4, 4+n, width, block), expected)
