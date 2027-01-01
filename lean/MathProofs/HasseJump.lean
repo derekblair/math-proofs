@@ -1171,3 +1171,8 @@ import MathProofs.HasseJump.BagGuideSearch
 import MathProofs.HasseJump.BagGuideTree
 import MathProofs.HasseJump.BagGuideRecover
 import MathProofs.HasseJump.BagGuideLayout
+import MathProofs.HasseJump.BagGuideFirst
+import MathProofs.HasseJump.BagGuideSplit
+import MathProofs.HasseJump.BagGuideWork
+import MathProofs.HasseJump.BagGuideSelect
+import MathProofs.HasseJump.BagSelectFatness
