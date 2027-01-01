@@ -250,6 +250,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphAttended \
         URMPostorderGraphCounters \
         URMPostorderGraphIntegrated \
+        URMPostorderGraphTyped \
+        URMPostorderGraphRefine \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
