@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 106)}
+\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 107)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -318,6 +318,13 @@ axioms and passed three executable checks.
 Sections~\ref{sec:nested-price} and~\ref{sec:many-ports}
 give two further sufficient conditions for the sharper bound.
 The unrestricted bound remains open.
+
+Tranche 107 treats direct joint reconstruction without the
+root filter and gives a sharp bound for local first reads
+(Sections~\ref{sec:weave} and~\ref{sec:local-tape}).
+The compact scan accepts exactly the finite certificates
+defined there. Deriving certificates from arbitrary feasible
+instances and charging the entire algorithm remain open in Lean.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -18925,9 +18932,9 @@ every fork. Given an accepted pair, \lean{Interior.readOffer}
 reruns the directional reader on the entire region with that
 target and root prescribed. It may change internal bags.
 This proves positive answers and gives a reference witness.
-A negative answer with this filter is inconclusive. Direct
-recovery from local attachments in the unrestricted scan
-remains a separate problem.
+A negative answer with this filter is inconclusive.
+Section~\ref{sec:weave} removes both containment tests and
+reads the joint realization directly from the local choices.
 
 \subsection{Choosing minimum cuts together}\label{sec:nested-price}
 
@@ -19220,6 +19227,320 @@ budget on $136$ graphs with three, four or six inputs at the
 centre. All $272$ answers agreed with elimination and all $136$
 positive answers gave valid trees.
 
+\subsection{Joint reconstruction without root containment}\label{sec:weave}
+
+Fix a linked binary guide covering the vertices and edges of a
+symmetric graph, with one local bag at each node. Continue to
+store a target and an actual root bag together. Use the full
+leaf catalogue with all its feasible roots. At a fork try all
+pairs of child offers. For each legal local root, return its
+outgoing target and the union of the local and two supplied
+root bags. In particular the local bag at that root need not
+contain either input intersection or the output intersection.
+
+Call a family of choices a \emph{certificate} if each leaf has
+a clean, typically labelled shape with a realization of the
+specified root covering its induced graph, and each fork has
+a finite tree of the local tests in Section~\ref{sec:first-read}.
+The seen set at the local root must be the entire guide bag.
+Both inputs are active there and agree with the selected child
+targets. The fork passes the offer just described. No directory
+or round limit occurs in this condition.
+
+\begin{lemma}\label{lem:joint-guide}
+For fixed mask prices, every offer found with any choice of local
+lists has a certificate. The compact lists of
+Section~\ref{sec:edits} find precisely the offers with
+certificates. From any accepted offer one can compute a single
+linked tree on the corresponding region, of width at most $k$,
+covering all its induced edges and realizing the stated target
+at the stated root. Every bag of the selected leaf trees and
+of the selected local first derivations is contained in a bag
+of that same tree.
+\end{lemma}
+\begin{proof}
+Each discovery gives a finite tree of successful tests by
+reading previous rounds. In the other direction, take the
+union of the labels of the given local test tree. Every list
+containing this finite set derives the root. Indeed the final
+set is closed, and any pair of child labels occurs as an
+alternative in the specified order. Transfer this derivation
+to the compact list using the two root targets
+(\lean{Weave.compact\_iff}). At a leaf, feasible roots are
+exactly those of the realized labels. Induction up the guide
+proves the assertions about certificates. One can therefore
+replace the witnessing test tree at each fork by the first
+read for its root. Its internal choices may differ.
+
+\paragraph{Fitting a supplied tree.}
+The following operation is useful both before and after joining.
+If a tree realizes $s$ and $s$ compares below $t$, fit the tree
+to $t$ while keeping its root, name set and every old bag.
+To recognize a realization on a given binary tree, try the
+hidden-branch case first. The left root must equal the parent
+bag, the left tree must pass for the same target and the right
+tree must fit the width with all its boundary names in that bag.
+Otherwise check the root mask and loads. At a fork either match
+the two prescribed subtargets, or repeat the current nonterminal
+on the left with the zero padding tip on the right. At a tip
+require a terminal. Induction on the tree and, conversely, on
+the realization proves this test exact.
+
+Try the tree unchanged, then a correction below the root and
+then a bare copy above the root. Below the root one may fit
+only the left child to the given target, preserving the right
+tree, or fit both children to the prescribed subtargets.
+A copy above the root fits the old tree to the left subtarget
+and uses a new empty tip on the right. Retain the first
+successful trial. With $p$ tree forks and $q$ target forks,
+$p+q+1$ levels of recursion suffice. Passing below a hidden
+branch or a repeated left position decreases $p$. Matching
+children decreases both counts and copying above consumes a
+target fork. Induction through the comparison, peeling off
+hidden branches and repetitions of the source at each step,
+gives a successful trial in these cases. Each trial preserves
+linkedness, and adding a copy repeats an existing bag. In a
+two-child trial the two budgets of target forks sum to $q-1$.
+Thus the result has between $p$ and $p+q$ forks, including
+when the first trial succeeds
+(\lean{Weave.fit\_realizes}, \lean{Weave.fit\_growth}).
+This bounds the size of the result, independently of how
+many trials are evaluated.
+
+\paragraph{One local position.}
+Fit each supplied realization to the expansion read on its
+own projection of the local derivation. Now process the two
+inputs in order. As long as the left tree still realizes the
+current target and the right tree sees no boundary name
+outside the current bag, set aside this right branch and move
+to the left. The realization test ensures that when this is
+impossible the remaining root is a terminal or the last
+copy at a genuine fork. A sole active right successor gets
+the left realization of the retained fork, with the padding
+realization sent the other way. A padding tree may itself have
+hidden branches. At an absent local successor its root and
+boundary are empty, so the two such trees can be attached
+at an empty bag.
+
+Recurse on the two common successor positions with the
+corresponding parts of both inputs. Write $B,F$ for the
+local bag and seen set and $D_i$ for child $i$'s region.
+In each part all names from $U$ belong to $F$, and all
+root names from $U$ belong to $B$. Indeed $D_i\cap U$
+lies in the input intersection. The projected mask gives
+the root assertion and the retained boundary gives the
+assertion for all names. Outside $U$ the two private sets
+$D_i\setminus U$ are disjoint. Consequently, for a name
+of $U$ the local tests give both parent-child and sibling
+connectedness. For every other name the tests on its own
+input tree give those two implications. The union bag
+adds at most the two incoming charges to $|B|$, and its
+private part outside $S_0$ costs at most
+$|B\setminus S_0|$ plus those charges. This fits the rounded
+output. A successor dropped on output sees only names of
+$S_0$ already at the union bag, so it can hang there.
+With just a right survivor put it on the left before
+attaching the dropped part.
+
+Restore the branches set aside, reversing the two descents.
+At each return replace just the corresponding input root in
+the union. The returning branch can meet the outgoing boundary
+only through its old attachment. Its private names meet
+the retained tree only through that input. A repeated output
+fork uses a bare copy with empty padding, and a terminal can
+hide the previous tree in full. This restores all covering
+bags up to enlargement. Finally fit the raw output to its
+shortened target by the outgoing comparison. This is a single
+construction with both inputs present
+(\lean{Weave.fire}, \lean{Weave.together}).
+
+\paragraph{Reading down the guide.}
+Choose the first compatible child pair in a fixed order of
+root bags and target encodings, then the first matching cell
+in the supplied list. At leaves invoke the directional
+reader with the prescribed root. At forks use the two
+recursive results in the preceding construction. Linkedness
+of the guide places every induced edge in a child region
+or in the local graph. Containment of covering bags composes
+over all levels (\lean{Weave.solve\_origin}). The computation
+uses no new width query on a whole internal region.
+\end{proof}
+
+For example, take one isolated vertex, capacity one and two
+successive binary guide forks with that singleton $U$ at every
+node. Offer both children the target with empty root, one child
+bearing $U$ and one padding tip, all loads zero. Supply local
+lists only for this pair, with an empty root above the singleton.
+At the inner fork both the second and outgoing intersections
+are $U$. The earlier filter rejects the root. With zero prices
+the new reader returns an empty root and covers the vertex,
+as checked in the Lean audit. A second test uses $U=\{0,1\}$
+and capacity two. The first input continues at $0$ with
+private name $2$ and the second at $1$ with private name $3$.
+The assembled root is $\{2,3\}$. The hidden bags $\{2,4\}$
+and $\{3,5\}$ both survive, and the outgoing fork retains
+the two children in order.
+
+The executable \lean{Weave.search} instantiates the lemma with
+the computed minimum prices and compact lists. Its failure
+excludes certificates for these tests. Proving that a suitable
+global optimum always induces such a certificate still requires
+the converse projection and comparison argument. The lemma
+makes no running-time claim for the fitting trials or the
+recursive search.
+
+\subsection{One position per distinct local state}\label{sec:local-tape}
+
+\begin{lemma}\label{lem:local-tape}
+In Lemma~\ref{lem:first-read} the first derivation of any
+successful key has at most $D$ positions, excluding padding.
+Given the compiled table and a first list index, the tree machine
+decides membership and returns the first derivation as a postorder
+list of index and arity pairs, or the empty list on failure.
+Its time is polynomial in the coded input size.
+\end{lemma}
+\begin{proof}
+Write $B_x,V_x$ for the bag and seen set at position $x$.
+Every proper descendant $z$ of $x$ satisfies
+$V_z\subseteq V_x$ and $V_z\not\subseteq B_x$.
+For an immediate child $y$ these are the union and productivity
+tests. For $z$ strictly below $y$ use induction and
+$B_x\cap V_y\subseteq B_y$. A name of $V_z$ outside $B_y$
+is then also outside $B_x$.
+
+If two positions in separate child subtrees of $x$ had the
+same label, their common seen set would lie in the intersection
+of the two child seen sets and hence in $B_x$, a contradiction.
+Along each path the discovery rounds strictly decrease. Thus each
+position uses a distinct state (\lean{Interior.positions\_pool}).
+
+Compute the journal of Section~\ref{sec:edits} and test for
+the requested index among its keys. On success start a stack
+with that index. Pop an index, look up its first record and
+prepend the index and its number of children to the output.
+Put the children on the stack with the right child on top
+at a fork. Inductively, processing a subtree restores the
+pending stack below it and prefixes its postorder list to
+the old output. Indeed the right subtree prefixes its list
+to the parent record and the left subtree prefixes its own
+list to both. The $M$ rows supply enough iterations since
+$D\le M$. An empty stack stays fixed.
+
+Let $J$ be the coded size of the flattened journal.
+Even for arbitrary tables, taking an empty child list on a
+missing lookup, each step increases the combined coded size
+of stack and output by at most $2J+1$. The popped index
+moves to the output, the new stack entries cost at most $J$
+and the arity is bounded by the length of the copied list.
+Thus a polynomial bound holds for every intermediate state.
+The list operations and the bounded fold give the machine
+claim (\lean{Trace.recover\_eq}, \lean{Trace.recover\_time}).
+This charge starts with the numbered rules and ends with
+the local tape.
+\end{proof}
+
+The bound is attained. On $r\ge2$ isolated names take capacity
+one, empty interfaces and inactive inputs. Use singleton bags
+seeing just themselves and empty bags seeing the first $j$
+names for $2\le j\le r$. Give each state the terminal output
+with its bag size as load. To discover a prefix for the first
+time one must join the preceding prefix and the last singleton,
+starting with two singletons. The final prefix uses all $2r-1$
+states. Arbitrary numbered rules can request the
+same terminal twice and require three positions from two rows.
+The replay checked $3\,721$ local derivations on $109$ tables,
+including equality for $2\le r\le16$.
+
+\paragraph{Producing the table.}
+There is also a conditional machine bound starting one step
+earlier. Supply an ordered list of coded cells, the requested
+cell and the local data. Suppose equality on these cells and
+the local test on a cell and a list of up to two children
+are implemented by polynomial-time, polynomial-output programs
+on the tree machine. Generate the empty list, every singleton,
+then every ordered pair by a nested list traversal. For each
+cell filter this list by its test before converting each child
+to its first index. To compute an index, map the comparison
+against the list to zeroes and ones and find the first one,
+using the length if absent. Give the row itself its first
+index too. Induction through the filter, using correctness of
+the tests on the issued candidates, gives exactly the compiled
+table, including duplicate rows. Composing the list programs
+and Lemma~\ref{lem:local-tape} now produces the first tape in
+polynomial time in the coded input size
+(\lean{Program.lookup\_eq}, \lean{Program.lookup\_time}).
+Implementing the cell primitives for the profile encoding
+and generating the initial list still require separate bounds.
+
+To recover the labels, map each index back to its cell in
+the ordered list, retaining the arity. Every position of a
+first derivation belongs to that list, so the first-index
+lookup is exact even with duplicates. This map preserves
+the polynomial bound (\lean{Program.render\_time}). To read
+the tape, push a terminal, replace the top tree by its unary
+extension or pop the right and then the left tree to make
+a binary node. Induction on the derivation shows that its
+tape adds exactly that tree above any previous stack.
+In particular the decoded tree is the one used in the joint
+construction (\lean{Program.decode\_recover}). The time
+bound here ends at the labelled tape.
+
+\subsection{Two steps towards the sufficient conditions}\label{sec:layout-steps}
+
+\paragraph{Locating a piece in the original guide.}
+The Lean argument for Theorem~\ref{thm:nested-price} finds the
+host by descent. Let $U$ be the vertices of a piece with a minor
+map $f$ from $G_w$, and assume each vertex of $U$ has a representative
+in the guide. At an unmarked edge let $D$ be the names below the
+edge and $B$ the parent bag. The hypothesis is that
+$U\cap f(D)\subseteq f(B)$ or $U\subseteq f(D)$.
+Starting at any node, collect the bags reachable downwards along
+marked edges. Either their images contain every piece vertex seen
+in the subtree, or a collection rooted further down hosts all of
+$U$. Indeed, a vertex missing from the collection but seen below
+must lie beyond an unmarked edge. At the first such edge where it
+is absent from the parent bag image, the second alternative applies.
+This induction gives the address of a host
+(\lean{Nested.Undivided.host}).
+
+Choose representatives in that collection. At a bag missing a
+representative, follow its unique branch of occurrence. At a bag
+containing it, descend only if the representative lies in the strict
+descendant side of a chosen cut. Nesting propagates such demands
+upwards and rules out competing demands from siblings. With
+$a\le w$ and original bag sizes at most $m$, the fibre and crossing
+arguments then give a layout with parameters $3a,m$
+(\lean{Nested.Undivided.layout}). The proof assumes the minor map
+and the condition at unmarked edges. Deriving both through the
+sequence of splits remains a written argument.
+
+\paragraph{Local bounds for many inputs.}
+For Lemma~\ref{lem:many-ports}, \lean{Many.simultaneous}
+gives one feasible decomposition whose bags satisfy the rounding
+step at every finite family of child regions disjoint outside
+the local bag $U$. Each edge can use the minimum price of its own
+mask. The incoming charges may be anywhere below their respective
+allowances, including zero. For supplied blocks with interval
+occurrences and a common local bag choice, repeating the last bag
+of each shorter block preserves intervals and covers every input
+bag up to enlargement. Each
+merged bag fits the tested capacity and its private part fits
+the rounded charge. The excess length over one is at most the sum
+of the input excesses.
+
+Write $a_0$ for the outgoing adhesion size and $a_i$ for the
+incoming sizes. When each price is at most the corresponding
+adhesion size, \lean{Many.directory\_bound} bounds the number
+of choices by
+\[
+  2^{90\left(|U|+(a_0+1)^3+\sum_{i=1}^m(a_i+1)^3\right)} .
+\]
+This counts both local subsets, one generated output and each
+incoming record with its slot, including inactive slots and
+duplicate scripts. The bound concerns list sizes before testing.
+The full many-input scan, attachment of hidden branches across
+blocks and the machine time of the algorithm remain unproved in Lean.
+
 \subsection{Verification scope}
 
 The initial \lean{Detour.Select} modules prove hereditary coverage,
@@ -19264,12 +19585,15 @@ of the multiway deletion given suitable representatives.
 Tranche 106 addresses the compact list and its length,
 the search for the least minimum separation, the first
 predecessor lists and joint recovery under a root restriction.
-The machine argument starts with the encoded rule table.
-Generating and testing the rules in that model, proving the
-unrestricted guide invariant and reading the merged tree
-directly from its attachments remain open. The split search,
-the passage from nested cuts to a layout and the guide with
-arbitrarily many children are written arguments.
+Tranche 107 proves Lemmas~\ref{lem:joint-guide}
+and~\ref{lem:local-tape}. The machine proof includes rule
+enumeration given coded cell comparisons and tests of the stated
+cost. Section~\ref{sec:layout-steps} gives the precise hypotheses
+for extracting the layout and the local many-input bounds.
+The general completeness argument for the binary scan, the
+split algorithm producing those layout hypotheses, full
+many-input composition and the end-to-end machine bounds
+for search and both optima remain to be formalized.
 The unrestricted sharper simultaneous bound remains open.
 
 In finite tests the hereditary search matched both minima and
