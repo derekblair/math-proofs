@@ -31,7 +31,13 @@ from check_clock_lean import (DRIVER, count_stages, counts_first_scopes, deferre
 
 
 LEAN = DRIVER["LEAN"]
-FLAGS = ["-M24576", "-j2", "--trust=0", "-DwarningAsError=true"]
+
+
+def memory_mb(host):
+    return 49152 if host.split(".")[0] == "bakkie" else 24576
+
+
+FLAGS = [f"-M{memory_mb(socket.gethostname())}", "-j2", "--trust=0", "-DwarningAsError=true"]
 
 
 def cgroup_limit(membership, root):
@@ -52,10 +58,13 @@ def cgroup_limit(membership, root):
 
 
 def guard():
-    if socket.gethostname().split(".")[0] == "nibbles":
+    host = socket.gethostname().split(".")[0]
+    if host in ("bakkie", "nibbles"):
+        cap = memory_mb(host)
         limit = cgroup_limit(Path("/proc/self/cgroup").read_text(), Path("/sys/fs/cgroup"))
-        if limit is not None and limit < 24576*1024**2:
-            raise RuntimeError(f"cgroup limit {limit} bytes is below -M24576")
+        if limit is not None and limit < cap*1024**2:
+            raise RuntimeError(f"cgroup limit {limit} bytes is below -M{cap}")
+    if host == "nibbles":
         mem = {k.rstrip(":"): int(v) for k, v, *_ in
                (line.split() for line in Path("/proc/meminfo").read_text().splitlines())}
         if mem["MemTotal"] < 2*24576*1024 or mem["MemAvailable"] < (24576+4096)*1024:

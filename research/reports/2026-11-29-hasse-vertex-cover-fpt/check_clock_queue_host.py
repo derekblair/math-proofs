@@ -9,11 +9,14 @@ in the usual way and earns no receipt. Pass the queue's own arguments.
 """
 import sys
 from pathlib import Path
+import socket
 
 import check_clock_queue as queue
 
 
 def main():
+    if socket.gethostname().split(".")[0] != "nibbles":
+        raise RuntimeError("the historical guard override is specific to nibbles")
     calls = 0
 
     def recorder():

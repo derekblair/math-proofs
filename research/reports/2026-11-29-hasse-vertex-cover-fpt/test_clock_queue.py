@@ -31,7 +31,7 @@ class QueueTests(TestCase):
     def produce(self, command, env, out, fd):
         name = Path(command[-1]).stem
         self.calls.append(name)
-        self.assertEqual(command[:5], ["fixture", "-M24576", "-j2", "--trust=0",
+        self.assertEqual(command[:5], ["fixture", f"-M{queue.memory_mb(queue.socket.gethostname())}", "-j2", "--trust=0",
                                        "-DwarningAsError=true"])
         objects = sorted(p.stem for p in Path(env["LEAN_PATH"]).glob("*.olean"))
         expected = {"A": [], "Early": ["A"], "B": ["A"], "Full": ["A", "B"]}
@@ -258,6 +258,20 @@ class QueueTests(TestCase):
                 patch.object(queue, "cgroup_limit", return_value=12 << 30):
             with self.assertRaisesRegex(RuntimeError, "cgroup limit"):
                 queue.guard()
+
+    def test_bakkie_scope(self):
+        from check_clock_queue_host import main as historical
+        self.assertEqual(queue.memory_mb("nibbles"), 24576)
+        for host in ("bakkie", "bakkie.local"):
+            self.assertEqual(queue.memory_mb(host), 49152)
+            with patch("socket.gethostname", return_value=host):
+                with self.assertRaisesRegex(RuntimeError, "specific to nibbles"):
+                    historical()
+                with patch.object(queue, "cgroup_limit", return_value=(48 << 30)-1), \
+                        self.assertRaisesRegex(RuntimeError, "below -M49152"):
+                    queue.guard()
+                with patch.object(queue, "cgroup_limit", return_value=48 << 30):
+                    queue.guard()
 
     def test_host_guard(self):
         with patch("socket.gethostname", return_value="nibbles"):
