@@ -346,10 +346,75 @@ visits the right subtree first, combines both subtrees at a fork,
 and unpairs the endpoints to recover the original records. Replacing
 trial counts by zero leaves every coverage decision unchanged.
 Grouping and numbering therefore give exactly the existing plan.
-Physical frame consumption for grouping, slot assignment, writing
-the numbered preorder and releasing the retained planner data remain
-open. The [serial pass](URMPostorderGraphSerial.lean) takes that
-numbered file to the reverse script and unary slot count. The
+
+## From bags to record positions
+
+[Allocate.pass](URMPostorderGraphAllocate.lean) continues directly
+from the successful bag search. The result has the packet stacks
+of `Release.start` and a tape of arities and occurrence masks.
+Each mask has one position per original record. No endpoint test
+is needed to interpret a position. Equal records remain distinct.
+
+1. [Restore.pass](URMPostorderGraphRestore.lean) erases the accepted
+   guess and the backup dictionary. Turn the paired column onto a
+   spare stack and split each cell on return. These operations cost
+   $R=j+d+dp+2mp+3$ steps. The remaining fields stay parked.
+2. Pop one frame with $a$ names. [Mask.one](URMPostorderGraphMask.lean)
+   moves the two endpoint words onto return stacks while pushing
+   duplicated query bits. Both queries have their low bit on top.
+   Each probe restores the bag dictionary. Popping both queries
+   restores the clock. If $P(a)=a(3p+4)+3$, the two probes and
+   transfers take $2p+2P(a)+5$ steps per row.
+3. [Mask.pass](URMPostorderGraphCensus.lean) rewinds the columns and
+   restores the count. The exact cost, including the row passes, is
+   $C(a)=m(2p+2P(a)+5)+mp+m+3$. Reading the newest occurrence first
+   puts the first answer on top. The unary row count still drives
+   the tests at $p=0$.
+4. [Coverage.pass](URMPostorderGraphCoverage.lean) writes the header
+   and clears the dictionary. A frame of $z=1+a(1+p)$ symbols costs
+   $2z+1+C(a)$ steps including the scan. The output is in preorder.
+5. [Claim.pass](URMPostorderGraphClaim.lean) exchanges the row marks
+   for live bits, all initially true. For live bit $x$ and coverage
+   bit $y$, write $x\land y$ and rewind $x\land\neg y$ for the next
+   bag. Exchange the bits for row marks at the end. This costs
+   $(k+1)(2m+3)$ steps for $k$ bags. The final file has $k(m+1)$
+   symbols, last bag first.
+
+**Identification.** At entry to a subtree let $A$ be the live
+occurrences. That subtree takes exactly the members of $A$ it
+covers. Its own hits form a chain in file order. Its left child
+sees the remainder, and its right child sees what the left did
+not cover. This is the split in `Shape.assign`. The induction in
+[Owners.identify](URMPostorderGraphOwners.lean) permits any incoming
+live predicate. At the root all occurrences are covered. Thus
+reading the output positions recovers the exact trimmed shape,
+including orientation, masks and signed payloads. Applying the
+list numbering gives `Graph.plan` with the same suffix.
+
+**Bound.** [Volume.boundFile](URMPostorderGraphVolume.lean) uses
+at most $2d+1$ bags of at most $4j+1$ names. Put
+
+$$
+L=(2d+1)(1+(4j+1)(1+p)),\qquad
+A=R+L(C(L)+3)+(L+1)(2m+3)+3.
+$$
+
+The successful file has at most $L$ symbols. Each bag uses at
+least one, and $C(L)$ bounds a scan. The last three steps in $A$
+connect the phases in [Groups.pass](URMPostorderGraphGroups.lean).
+If $T,B$ bound the time and space of the bag search, the full run
+takes at most $T+A+1$ steps. The extra step enters restoration.
+Reserve four query bits per clock tick. The new phase starts with
+at most $4B+11$ units and grows by at most one per transition.
+Including the outer control gives $4B+A+12$ three-bit units at
+every prefix.
+
+The charged output is the positional grouping. The trimmed tree
+and its numbered plan are list interpretations. The remaining
+planner work is to consume the masks, form the trimmed junctions,
+assign slots and write numbered preorder with the required client
+and empty scratch. The [serial pass](URMPostorderGraphSerial.lean)
+takes that file to the reverse script and unary slot count. The
 [clock passes](URMPostorderGraphClocks.lean) start there.
 
 ## Reference implementation and written bound

@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [113-module check](urm-bit-pass-check.sh) starts with
+The separate [122-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -851,6 +851,14 @@ first successful guess and retains its reversed preorder of bags.
 The [decoder](URMPostorderGraphUnpack.lean) recovers the numbered
 plan by list operations on those frames and the preserved columns.
 
+The [next machine](URMPostorderGraphAllocate.lean) consumes the frames,
+releases the saved root and guess, and restores all five columns.
+It writes one bit per occurrence per bag. The first covering bag in
+preorder gets the record, including its original orientation and
+payload. The [output interpretation](URMPostorderGraphOwners.lean)
+recovers the exact trimmed tree and numbered plan. See the
+[post-search costs](SEPARATORS.md#from-bags-to-record-positions).
+
 The [independent audit](urm-residual-audit.py) compares minimum cuts, returned bits and
 step counts on directed multigraphs. [The separator report](SEPARATORS.md) gives the costs.
 
@@ -863,11 +871,11 @@ clear the reader, turn the reverse script and build both clocks from
 the unary slot count and script alone. [Clocks.produce](URMPostorderGraphClocks.lean)
 charges the serial pass at $3N+s+2C+2b+X+30$ bits with no planner step.
 
-[Pages 41–55](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+[Pages 41–56](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
 give the bounds. The [machine theorem](URMPostorderGraphRun.lean)
-still needs physical passes to group records using the bag stack,
-assign slots, emit the numbered preorder file and release the
-dictionary and other planner data. It also needs an
+still needs physical passes to consume the masks, form trimmed
+junctions, assign slots, emit the numbered preorder file and
+clear the remaining scratch. It also needs an
 event service. The [edge alternatives](URMPostorderTrialBranches.lean)
 preserve skip and select order given the finished branch results.
 The separate [table switch](URMPostorderTrialClose.lean) starts after

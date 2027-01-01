@@ -29,8 +29,8 @@ A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
 numbered recurrence. Lean verifies the construction of a numbered
 plan from packet bits and its evaluation for parameterized row rules.
-A checked machine constructs a bag tree from packet bits, including
-recursive calls and failed guesses. A separate pass switches tables. The full time and space theorem remains conditional.
+A checked machine constructs bags from packet bits, retries failed
+guesses and assigns records to bags. A separate pass switches tables. The full time and space theorem remains conditional.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -2960,8 +2960,9 @@ the reversed row-major table and \texttt{Sweep.answer\_eq} identifies
 each answer with the adapter of the checked search. A source shorter
 than its count stalls in the move and unequal registers stall in the
 formation. The sweep hands the search a materialized adjacency table.
-Its traversal is charged on page~\pageref{sec:matrix}. Grouping,
-slot assignment and numbered preorder emission remain uncharged.
+Its traversal is charged on page~\pageref{sec:matrix} and record
+assignment on page~\pageref{sec:owners}. Slot numbering and
+preorder emission remain uncharged.
 
 \paragraph{The symmetrized table.}
 \label{sec:matrix}
@@ -3494,8 +3495,79 @@ preserves coverage and hence the first covering bag for every
 record. Unpair the endpoint columns and restore the mask and score
 fields. \texttt{Unpack.fromPacket} proves that grouping these rows
 and numbering the result gives exactly \texttt{Graph.plan}, suffix
-included. This final interpretation uses lists. The measured
-transitions stop at the bag stack.
+included. This interpretation uses lists.
+
+\paragraph{Physical grouping by occurrence.}
+\label{sec:owners}
+The next machine consumes those frames. It records a position in
+the original file for each edge of the grouping. Thus two records
+with equal endpoints retain their individual flags and signed
+words, even if the complete records coincide.
+
+First erase the $j$ guess marks and the saved dictionary of
+$d$ names. Turn the paired endpoints onto a spare stack, then
+return each pair to the two separate columns. Including control
+transfers, \texttt{Restore.pass} takes
+$R=j+d+dp+2mp+3$ steps. The suffix and the other fields stay parked.
+
+Pop one frame. For its $a$ names, probe both endpoints of each
+record separately. On $p$ ticks move both columns onto their
+return stacks and push a doubled copy of each bit onto the
+corresponding query stack. This changes high-bit-first input to
+low-bit-first queries. After the first probe, exchange the roles
+of the query stacks. Both probes restore the dictionary. Push the
+conjunction of the answers, then pop both queries together to
+restore the clock. A unary record count controls
+the loop, including at $p=0$. Rewind the columns and the count.
+The probe time $P(a)=a(3p+4)+3$ gives the exact scan time
+\[
+ C(a)=m\bigl(2p+2P(a)+5\bigr)+mp+m+3 .
+\]
+The input columns give the newest row first. Pushing the answers
+therefore restores file order. Push the arity bit above them and
+erase the dictionary. Reading the frames in reverse preorder puts
+the first bag on top. For a frame of $z=1+a(1+p)$ symbols the
+whole transfer costs $2z+1+C(a)$ steps.
+
+Replace the $m$ row marks by live bits, all initially set. At a
+bag, let $x$ be the old live bit and $y$ the coverage bit. Write
+$x\land y$ and retain $x\land\neg y$ for the next bag. Rewind
+the retained bits after each bag, then restore the row marks at
+the end. For $k$ bags this costs $(k+1)(2m+3)$ steps. The output
+is a reversed preorder of arities and occurrence masks. All five
+columns, the packet dimensions, stride and suffix are restored.
+
+To see why this implements \texttt{Shape.assign}, suppose a
+subtree receives the still live occurrences $A$. It claims exactly
+the members of $A$ covered in that subtree. The root claims its
+hits, the left subtree gets the remainder, and the right gets what
+the left did not claim. Induction identifies the chain of root
+hits and the two ordered children, including the suppression of
+empty groups. At the overall root every occurrence is covered.
+This proves \texttt{Owners.agree}. Reading the masks with the
+restored columns and applying the list numbering gives exactly
+\texttt{Graph.plan}. The assignment bits are physical. Forming
+a trimmed tree from them and numbering it here are interpretations.
+
+For a packet bound let $B$ and $T$ denote the previous storage
+and time bounds of \texttt{Planner.pass}. Each split consumes an
+interior name, giving at most $2d+1$ bags. Hence the total input
+frame length is at most
+\[
+ L=(2d+1)\bigl(1+(4j+1)(1+p)\bigr).
+\]
+Every bag consumes at least one symbol, so a conservative allowance
+including the three phase changes is
+\[
+ A=R+L\bigl(C(L)+3\bigr)+(L+1)(2m+3)+3 .
+\]
+Here $C(L)$ deliberately bounds a scan by the entire file length.
+The grouped pass starts with at most $4B+11$ units, reserving four
+query bits per clock tick, and grows by at most one unit per step.
+With one outer control unit and one transition into this pass,
+\texttt{Allocate.pass} gives $T+A+1$ steps and $4B+A+12$ three-bit
+units at every prefix. The maxima and file bounds are used only
+in the proof.
 
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
@@ -3652,9 +3724,9 @@ faithful size measure. Keyed insertion alone is a list computation.
 
 \paragraph{Producing the reverse script from a preorder file.}
 \label{sec:serial}
-The bag stack on page~\pageref{sec:repeat} gives the input to
-grouping. To complete setup the planner must leave the restored
-reader and columns, the preorder file of
+The occurrence masks on page~\pageref{sec:owners} encode the
+grouping. To complete setup the planner must consume them and
+leave the restored reader and columns, the preorder file of
 the numbered tree on the script stack, no slot marks and a client
 representing empty tables. The file has a unary header of $b$ marks
 and then one node per command of the postorder script, each carrying
@@ -3816,8 +3888,8 @@ and two bits per remaining script symbol including the current
 command. The local theorem \texttt{Close.transfer} combines these
 bounds independently of the row values.
 
-The open bit costs include reading the bag frames for grouping, slot
-assignment, numbered preorder emission and planner cleanup. Further
+The open bit costs include consuming the occurrence masks, forming
+trimmed junctions, assigning slots and emitting numbered preorder. Further
 costs include deriving row layouts, branch generation,
 forest and canonical tests, arithmetic, insertion and the reply. The local
 handoff still needs integration with the event service. Identifying
@@ -9899,8 +9971,10 @@ give the link writer, parallel copies and terminal controller.
 Page~\pageref{sec:limits} includes the size tests.
 Pages~\pageref{sec:cutclient}--\pageref{sec:firstcall} charge
 preparation, cut search and cleanup through the first local call.
-The recursive planner and the remaining local operations still
-require bit bounds.
+Pages~\pageref{sec:repeat}--\pageref{sec:checkedgroup} charge retries,
+recursive planning and assignment of records to bags. Slot numbering,
+numbered preorder and the remaining local operations still require
+bit bounds.
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
 register programs, direct assembly, serialization,

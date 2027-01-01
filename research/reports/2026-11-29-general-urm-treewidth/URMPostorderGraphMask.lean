@@ -2,7 +2,7 @@ import URMPostorderGraphRestore
 
 /-!
 One bag against every occurrence in the restored columns. Push queries
-low bit first on the same p ticks. After both membership tests, erase
+high bit first on those p ticks. After both membership tests, erase
 the queries together, returning the ticks. The row count controls the
 loop even when a name has no bits.
 -/
