@@ -46,8 +46,8 @@ def step (best : Keyed.Best) (s : State) : Option State :=
     | [] => some {s with pc := .restore a}
     | k::ks => match s.row with
       | [] => none
-      | x::xs => some {s with pc := .test (a && decide (k = x)),
-                             key := ks, back := k::s.back, row := xs}
+      | x::xs =>
+        some {s with pc := .test (a && decide (k = x)), key := ks, back := k::s.back, row := xs}
   | .restore a => match s.back with
     | [] => if a then some {s with pc := .compete}
             else some {s with pc := .drain, saved := none::s.saved}
@@ -87,7 +87,7 @@ private theorem growth (s t : State) (e : checked best s = some t) :
     step best s = some t ∧ cells t ≤ cells s + 2 := by
   have fit : s.pc = .compete → (best s.payload s.row).length = s.payload.length := by
     intro h
-    rw [checked,h] at e
+    simp only [checked,h] at e
     split at e <;> first | assumption | contradiction
   have a : step best s = some t := by
     unfold checked at e
@@ -295,7 +295,8 @@ theorem pass (lim : Ledger.Limited best branch R) (ok : Ledger.Packed j R x)
   change (tape xs).length ≤ Ledger.frame j R at size
   have small : n ≤ time j R := by unfold time; simp only [List.length_nil] at le; omega
   refine ⟨n,small,bounded best r ?_,rfl⟩
-  simp only [cells,space,List.length_nil,length_word,len]
+  unfold tape at size
+  simp only [start,cells,space,List.length_nil,length_word,len]
   omega
 
 end URMBitRun.Graph.Splice

@@ -112,6 +112,7 @@ theorem root (es : List (Row p w)) :
   have eq (pick : Choice p w) (x : Nat) :
       degree pick (Build.group names es).2.2.rows x = degree pick es x :=
     (perm.map fun e => hits (pick e) (names e).1 (names e).2 x).sum_nat
+  unfold tree
   constructor
   · simpa [OpenEq,Slots.mem,eq] using compare f g ok
   · simpa only [perm.mem_iff] using equal f g ok

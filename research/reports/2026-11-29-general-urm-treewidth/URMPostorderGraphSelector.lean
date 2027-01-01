@@ -204,12 +204,17 @@ theorem pass (xs ys : List (BitVec p)) :
   rw [show time p xs.length ys.length =
     xs.length*p+1+(xs.length*fee p ys.length+(xs.length+1+1)) by unfold time; omega]
   exact bound r (by
-    simp only [credit,space,Probe.cells,Dict.idle,Probe.start,List.length_nil,Dict.length_file]
+    simp only [credit,start,space,Probe.cells,Dict.idle,Probe.start,List.length_nil,Dict.length_file]
     omega)
 
 theorem absent (xs ys : List (BitVec p)) :
     flags xs ys = (xs.map BitVec.toNat).map fun x => decide (x ∉ ys.map BitVec.toNat) := by
-  simp [flags,List.map_map,Function.comp_def,List.mem_map,BitVec.toNat_inj]
+  rw [flags,List.map_map]
+  apply List.map_congr_left
+  intro x _
+  have h : x.toNat ∈ ys.map BitVec.toNat ↔ x ∈ ys := by
+    simp [List.mem_map,BitVec.toNat_inj]
+  simp only [Function.comp_apply,h]
 
 /-- The returned name tapes and their counters stay live throughout
 the edit sweep. The flags change owners at the handoff. -/

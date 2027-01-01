@@ -7,7 +7,7 @@ again. The payload of the ticket is the original low field, even on a
 miss in one or both operand tables.
 -/
 set_option autoImplicit false
-namespace URMBitRun.Graph.Ticket
+namespace URMBitRun.Graph.OfferTicket
 open Trial
 
 inductive State where
@@ -66,10 +66,10 @@ theorem call (j h : Nat) (xs ys : List Word) (w : Word)
   · change cells (answer xs ys f) ≤ _
     simp only [last,Gate.need,cap] at final
     unfold a; omega
-  simp only [last,Fields.bits,List.length_nil,hl,hr,fit.2.1,fit.2.2,a]
+  simp only [Fields.bits,List.length_nil,hl,hr,fit.2.1,fit.2.2,a]
   omega
 
-end URMBitRun.Graph.Ticket
+end URMBitRun.Graph.OfferTicket
 
-#print axioms URMBitRun.Graph.Ticket.work
-#print axioms URMBitRun.Graph.Ticket.call
+#print axioms URMBitRun.Graph.OfferTicket.work
+#print axioms URMBitRun.Graph.OfferTicket.call

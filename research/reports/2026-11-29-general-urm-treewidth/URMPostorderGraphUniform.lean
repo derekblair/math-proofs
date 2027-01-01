@@ -34,12 +34,12 @@ theorem compiled (f : Family) (t : Nat) : Implements (compile f) (f t) := by
 
 inductive State where
   | fetch (s : Switch.State) (x : Issue.Stage)
-  | parse (s : Switch.State) (r : Ticket.State) (x : Opcode.State)
+  | parse (s : Switch.State) (r : OfferTicket.State) (x : Opcode.State)
   | write (s : Switch.State) (zero : Bool) (x : Splice.State)
 
 def cells : State → Nat
   | .fetch s a => 3+Switch.credit s+Issue.cells ([],a)
-  | .parse s r x => 3+Switch.credit s+Ticket.cells r+Opcode.cells x
+  | .parse s r x => 3+Switch.credit s+OfferTicket.cells r+Opcode.cells x
   | .write s _ x => 3+Switch.credit s+Splice.cells x
 
 abbrev Port := Dispatch.Port State
@@ -47,7 +47,7 @@ abbrev Port := Dispatch.Port State
 def fetch (cs : Lookup.Tape) (s : Switch.State) (x : Issue.State) : Port :=
   (x.1,⟨cs,0,some (.worker (.fetch s x.2))⟩)
 
-def parse (u : Word) (b : Nat) (s : Switch.State) (r : Ticket.State)
+def parse (u : Word) (b : Nat) (s : Switch.State) (r : OfferTicket.State)
     (x : Opcode.State) : Port :=
   (u,⟨[],b,some (.worker (.parse s r x))⟩)
 
@@ -102,7 +102,7 @@ def space (t R D C : Nat) :=
 def park (e : Env t) (x : Table) := {Commit.bank e x with l := [],r := []}
 
 def ticket (e : Env t) (u : Word) :=
-  Ticket.answer (args e).1 (args e).2.1 (Fields.read (key (t+1)) (proposal (t+1)) u)
+  OfferTicket.answer (args e).1 (args e).2.1 (Fields.read (key (t+1)) (proposal (t+1)) u)
 
 def opened (w : Nat) (e : Env t) (x : Table) (u : Word) (o : Opcode.Op) :=
   parse u (t+1) (park e x) (ticket e u) (Opcode.finish (Trial.Cursor.file w e.1) o)
@@ -155,7 +155,7 @@ theorem prepare (best : Keyed.Best) (g : Rule)
           List.length_nil,B,space] at h ⊢ <;> omega)
     (by rintro ⟨v,y⟩ z h; simp only [step,Dispatch.step,worker,fetch,h])
   have cap := run.bound run.run (Nat.le_refl _)
-  change u.length+2+(t+1)+0+2*0+Ticket.cells (ticket e u) ≤ _ at cap
+  change u.length+2+(t+1)+0+2*0+OfferTicket.cells (ticket e u) ≤ _ at cap
   have next := read.lift (g := step best g) (space := cost) (limit := B)
     (parse u (t+1) (park e x) (ticket e u))
     (by

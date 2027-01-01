@@ -97,8 +97,8 @@ theorem plus (x : Nat) :
 /-- A conflict across two pieces can only occur at a live name. -/
 theorem Exact.merge (l : Exact pick xs r b s) (q : Exact pick ys r b u)
     (cross : ∀ x, degree pick xs x ≠ 0 → degree pick ys x ≠ 0 → b x) :
-    Exact pick (xs ++ ys) r b (merge s u) := by
-  have tr : Tracks pick (xs ++ ys) r b (merge s u) := by
+    Exact pick (xs ++ ys) r b (Degree.merge s u) := by
+  have tr : Tracks pick (xs ++ ys) r b (Degree.merge s u) := by
     constructor
     · intro x hx
       change s.load (r x) + u.load (r x) = _
@@ -109,7 +109,7 @@ theorem Exact.merge (l : Exact pick xs r b s) (q : Exact pick ys r b u)
       · exact q.used i (by omega)
       exact l.used i zero
   refine ⟨tr,?_,?_⟩
-  · change (s.ok && u.ok && bounded (merge s u).load) = true ↔ _
+  · change (s.ok && u.ok && bounded (Degree.merge s u).load) = true ↔ _
     rw [Bool.and_eq_true,Bool.and_eq_true,l.test,q.test,tr.bound]
     constructor
     · rintro ⟨⟨⟨mx,dx⟩,⟨my,dy⟩⟩,live⟩
@@ -224,7 +224,7 @@ theorem exact_run (pick : Choice p w) {d : Script.Code p w t}
       change (if r x = i then 0 else (run pick d).load i) ≠ 0 at hi
       by_cases eq : r x = i
       · simp [eq] at hi
-      rw [if_neg eq] at hi
+      rw [ite_eq_right eq] at hi
       obtain ⟨y,hy,ey⟩ := ih.used i hi
       exact ⟨y,⟨hy,fun same => eq ((congrArg r same.symm).trans ey)⟩,ey⟩
   | edge e a c h ih =>

@@ -25,7 +25,7 @@ def read (k : Key t) : State t := ⟨fun i => (k.getLsbD i.val).toNat,true,0⟩
 private theorem bit (f : Fin (t+1) → Nat) (i : Fin (t+1)) :
     (pack f).getLsbD i.val = decide (f i = 1) := by
   rw [pack,BitVec.getLsbD_cast,BitVec.getLsbD_ofBoolListLE]
-  simp [List.getD_eq_getElem?_getD]
+  rw [List.getD_eq_getElem?_getD,List.getElem?_ofFn,dite_eq_left i.isLt,Option.getD_some]
 
 theorem recover {f : Fin (t+1) → Nat} (le : ∀ i, f i ≤ 1) :
     (read (pack f)).load = f := by
@@ -40,8 +40,8 @@ theorem recover {f : Fin (t+1) → Nat} (le : ∀ i, f i ≤ 1) :
 theorem empty_key (t : Nat) : pack (fun _ : Fin (t+1) => 0) = 0 := by
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
-  rw [bit (fun _ : Fin (t+1) => 0) ⟨i,hi⟩,BitVec.getLsbD_zero]
-  <;> rfl
+  rw [bit (fun _ : Fin (t+1) => 0) ⟨i,hi⟩]
+  exact (BitVec.getLsbD_zero (w := t+1) (i := i)).symm
 
 def project (s : State t) : Rows (Key t) Unit :=
   if s.ok then [(pack s.load,())] else []
@@ -184,7 +184,7 @@ theorem answer (es : List (Row p w)) (R : Nat) :
     tables (Slots.number_ok names (Build.group names es).2.2)
   have load := funext (Degree.root required es).2.2
   rw [a,project,load,empty_key,accepts]
-  cases (Degree.run required (tree es)).ok <;> simp [probe,Readout.reply,Readout.payload,codec]
+  cases (Degree.run required (tree es)).ok <;> simp [probe,Readout.reply,Readout.payload,codec,width]
 
 /-- No assumptions on simplicity, masks, row rules, codecs or alternatives.
 The payload is all zeros even on success. Only the leading bit matters. -/

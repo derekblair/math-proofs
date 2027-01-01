@@ -38,11 +38,11 @@ theorem meaning (w : Nat) (c : Cmd t) :
     cmd t (fields w c) = Tape.read w t (Tape.write w c) := by
   have endSlot (i : Fin (t+1)) : (Tape.takeSlot t (Tape.slot i)).1 = i := by
     simpa using congrArg Prod.fst (Tape.get i [])
-  have ix (i : Fin (t+1)) : index t i.val = i := dif_pos i.isLt
+  have ix (i : Fin (t+1)) : index t i.val = i := dite_eq_left i.isLt
   cases c with
   | leaf | join => rfl
   | one u => cases u <;>
-      simp only [cmd,fields,Tape.read,Tape.write,ix,endSlot,Tape.get,length_word]
+      simp only [cmd,fields,Tape.read,Tape.write,ix,endSlot,Tape.get] <;> rw [length_word]
 
 inductive Phase where
   | scan (x back : Word)
@@ -60,24 +60,25 @@ inductive Phase where
 
 abbrev State := Lookup.Tape × Phase
 
-def step : State → Option State
-  | (some c::s,.scan x y) => some (s,.scan (c::x) (c::y))
-  | (none::s,.scan x y) => some (none::s,.undo x y)
-  | (s,.undo x (c::y)) => some (some c::s,.undo x y)
-  | (s,.undo x []) => some (s,.first x)
-  | (s,.first (u::x)) => some (s,.second u x)
-  | (s,.second false [u]) => some (s,.done (if u then .join else .leaf))
-  | (s,.second true (u::x)) => some (s,if u then .mask x else .edit x)
-  | (s,.edit (d::x)) => some (s,.slot d 0 x)
-  | (s,.mask (r::x)) => some (s,.allow r x)
-  | (s,.allow r (a::x)) => some (s,.left r a 0 x)
-  | (s,.slot d i (true::x)) => some (s,.slot d (i+1) x)
-  | (s,.slot d i [false]) => some (s,.done (.edit d i))
-  | (s,.left r a i (true::x)) => some (s,.left r a (i+1) x)
-  | (s,.left r a i (false::x)) => some (s,.right r a i 0 x)
-  | (s,.right r a i j (true::x)) => some (s,.right r a i (j+1) x)
-  | (s,.right r a i j (false::x)) => some (s,.done (.edge r a i j x))
-  | _ => none
+def step (s : State) : Option State :=
+  match s.2,s.1 with
+  | .scan x y,some c::s => some (s,.scan (c::x) (c::y))
+  | .scan x y,none::s => some (none::s,.undo x y)
+  | .undo x (c::y),s => some (some c::s,.undo x y)
+  | .undo x [],s => some (s,.first x)
+  | .first (u::x),s => some (s,.second u x)
+  | .second false [u],s => some (s,.done (if u then .join else .leaf))
+  | .second true (u::x),s => some (s,if u then .mask x else .edit x)
+  | .edit (d::x),s => some (s,.slot d 0 x)
+  | .mask (r::x),s => some (s,.allow r x)
+  | .allow r (a::x),s => some (s,.left r a 0 x)
+  | .slot d i (true::x),s => some (s,.slot d (i+1) x)
+  | .slot d i [false],s => some (s,.done (.edit d i))
+  | .left r a i (true::x),s => some (s,.left r a (i+1) x)
+  | .left r a i (false::x),s => some (s,.right r a i 0 x)
+  | .right r a i j (true::x),s => some (s,.right r a i (j+1) x)
+  | .right r a i j (false::x),s => some (s,.done (.edge r a i j x))
+  | _,_ => none
 
 def bits : Phase → Nat
   | .scan x y | .undo x y => x.length+y.length
@@ -91,9 +92,9 @@ def cells (s : State) := 6+2*s.1.length+bits s.2
 
 theorem growth (s z : State) (e : step s = some z) : cells z ≤ cells s + 1 := by
   obtain ⟨s,p⟩ := s
-  unfold step at e
+  simp only [step] at e
   split at e <;> repeat' split at e
-  all_goals first | contradiction | (cases e; simp only [cells,bits,List.length_cons]; omega)
+  all_goals first | contradiction | (cases e; subst_vars; simp only [cells,bits,List.length_cons,List.length_nil, *]; omega)
 
 private theorem scan (s : Lookup.Tape) (x y : Word) :
     Run step (x.map some ++ none::s,.scan y y) (x.length+1)
