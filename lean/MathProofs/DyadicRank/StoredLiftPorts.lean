@@ -33,7 +33,7 @@ theorem ports_read (v : ℕ → ZMod q) {i r : ℕ} (hi : i < r) :
     by_cases he : i = r
     · simp [ports,live,values,dst,eval,(ports_spec v r).1,he]
     obtain ⟨hl,hv⟩ := ih (by omega)
-    exact ⟨Finset.mem_insert_of_mem hl, (old_value hl _).trans hv⟩
+    exact ⟨Finset.mem_insert_of_mem hl, (old_value hl (.leaf 0 (v r))).trans hv⟩
 
 theorem ports_live (v u : ℕ → ZMod q) (r : ℕ) :
     live (ports v r) = live (ports u r) := by

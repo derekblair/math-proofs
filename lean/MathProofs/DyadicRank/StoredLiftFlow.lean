@@ -56,7 +56,9 @@ theorem flow_leaf (d : ℕ → K) {t : Code K} {j : ℕ} (hj : j ∈ leaves t) :
 theorem flow_pair {t : Code K} {k : ℕ} (h : legal t) (hk : k ∈ live t) (d : ℕ → K) :
     pair (leaves t) d (sweep (values t) (records t) (seed k K)) = flow d t k := by
   refine Eq.trans ?_ (sweep_spec (flow_valid h d) hk)
-  exact Finset.sum_congr rfl fun _ hi => congrArg (· * _) (flow_leaf d hi).symm
+  unfold pair
+  refine Finset.sum_congr rfl fun j hi => ?_
+  rw [flow_leaf d hi]
 
 theorem skip_literals {q : ℕ} (p t : Code (ZMod q)) (d g : ℕ → ZMod q)
     (hd : ∀ j, cursor p ≤ j → d j = 0) :

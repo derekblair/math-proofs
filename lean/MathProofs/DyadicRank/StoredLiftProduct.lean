@@ -40,7 +40,9 @@ theorem apply_append (d : Weight q) (us vs : Updates q) :
     applyTo d (us ++ vs) = applyTo d us + applyTo d vs := by
   induction us with
   | nil => simp [applyTo]
-  | cons a us ih => simp [applyTo,ih,add_assoc]
+  | cons a us ih =>
+    rcases a with ⟨i,g⟩
+    rw [List.cons_append,applyTo,ih,applyTo,add_assoc]
 
 theorem scatter_spec (v d : Weight q) (as : List Site) (g : ZMod q) :
     applyTo d (scatter v as g) = changeBy v d as * g := by

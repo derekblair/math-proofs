@@ -44,7 +44,7 @@ theorem query_length (n rows : ℕ) : (query n (rows*(2*n))).length = rows*n := 
           omega
         · rw [h (by omega)]
           omega
-    rw [Nat.succ_mul,Nat.succ_mul,step _ le_rfl,min_eq_right (by omega)]
+    rw [Nat.succ_mul rows (2*n),Nat.succ_mul rows n,step _ le_rfl,min_eq_right (by omega)]
 
 def dot (d : ℕ → ZMod q) : List ℕ → List (ZMod q) → ZMod q
   | i :: is, z :: zs => d i * z + dot d is zs

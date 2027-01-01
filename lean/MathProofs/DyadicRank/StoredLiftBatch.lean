@@ -31,7 +31,7 @@ theorem packet_spec (h : supplied c) (v : Weight q) (u : List ℕ) :
   have hv := ports_spec (assign c.n c.anchor.val u v) (count c)
   obtain ⟨hl,he⟩ := substitute (assign c.n c.anchor.val u v)
     (fun _ => (0 : ZMod q)) (count c) c.body h.1
-  refine ⟨hv.1.trans (ports_spec _ _).1.symm,hv.2.1,hl,?_,fun _ hj => query_live _ hj⟩
+  refine ⟨hv.1.trans (ports_spec (fun _ => (0 : ZMod q)) (count c)).1.symm,hv.2.1,hl,?_,fun _ hj => query_live _ hj⟩
   rw [show live (c.body ++ packet c v u) = live (c.body ++ blank c) from he]
   exact h.2.2
 
@@ -40,13 +40,13 @@ theorem fits (h : supplied c) (v : Weight q) :
   refine ⟨h.1,h.2.1,?_,?_,?_⟩
   · change (query c.n ((c.p+2)*(2*c.n))).length ≤ cursor (c.body ++ blank c)
     rw [query_length]
-    apply le_trans _ (cursor_le _ _)
+    refine le_trans ?_ (cursor_le _ _)
     unfold blank
     rw [(ports_spec _ _).1]
     unfold count address
     rw [show (c.p+2)*(2*c.n) = 2*((c.p+2)*c.n) by ring]
     omega
-  · change ((partitions c.p).map _).length ≤ _
+  · change ((partitions c.p).map (packet c v)).length ≤ _
     rw [List.length_map]
     exact partitions_le _
   · intro a ha
