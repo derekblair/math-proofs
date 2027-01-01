@@ -34,7 +34,7 @@ private theorem literal_from (I : Input) (y : List Bool)
         Option.some.inj (step.symm.trans (issue_step l v))
       rw [dst] at more
       have head : edgeStamp pairedCode e = stamp (pairedCode l) (Replay.store v) := by
-        rw [edgeStamp, src] <;> rfl
+        rw [edgeStamp, src]; rfl
       cases zs with
       | nil => simp [checkFrom, Replay.accepts_iff, codes]
       | cons z zs =>

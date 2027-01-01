@@ -51,7 +51,7 @@ def restoreLog (bs : Blocks Event) : Option (List PairedEdge) :=
 
 theorem restore_log (I : Input) : restoreLog (pairedBlocks I) = some (pairedLog I) := by
   obtain ⟨w, eq, _⟩ := stream_blocks I Replay.recordEdge []
-  rw [restoreLog, eq] <;> rfl
+  rw [restoreLog, eq]; rfl
 
 /-- The stored object has 160 entries. Its expansion, if executed,
 would issue all hidden instructions and return the full log. -/

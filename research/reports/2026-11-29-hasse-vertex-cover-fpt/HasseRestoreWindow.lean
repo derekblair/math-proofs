@@ -25,7 +25,7 @@ private theorem empty_fork (I : Input) :
     simp only [restoreMemory, forkMemory, W, Nat.sub_zero, Nat.sub_self]
   have empty : s (lag .pw) = [] := by
     change Packed.expand (Packed.block true (W-W)) = []
-    rw [Nat.sub_self] <;> rfl
+    rw [Nat.sub_self]; rfl
   have stop : execute (forkCode (lag .pw) (lag .t1) (lag .qw)) s = (some false,s) := by
     simp only [forkCode, execute, empty, List.head?_nil, List.tail_nil]
     rw [← empty, Function.update_eq_self]
@@ -49,13 +49,13 @@ private theorem restore_step (s : Store Bus) (W i : ℕ) (hi : i < W) :
   congr 1
   unfold returning
   funext x
-  chain_at x [lag .qw, lag .t1, lag .pw]
+  chain_at x [lag .qw, lag .t1, lag .pw] <;> rfl
 
 def restoreBoundary (n : ℕ) := recordBoundary n + Reader.pairWidth 0 n + 1
 
 theorem restore_trace (I : Input) (h : (Exec.core I).length = 0)
     (i : ℕ) (hi : i ≤ Reader.pairWidth 0 I.n) :
-    Trace pairedCode (some .header) (slots (encodeInput I) [] [] [])
+    Trace pairedCode (some .header) (slots (encodeInput I) List.nil List.nil List.nil)
       (some restoreLabel) (Packed.unpack (restoreMemory I i)) (restoreBoundary I.n + i) := by
   induction i with
   | zero =>

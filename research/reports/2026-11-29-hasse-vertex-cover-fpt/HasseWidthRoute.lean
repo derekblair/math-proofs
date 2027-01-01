@@ -54,7 +54,7 @@ theorem width_route_ticks (m n : ℕ) (rest : Store Reg) :
 
 private theorem read_marks {s : Memory Reg} {k : Reg} {n : ℕ}
     (h : s k = block true n) : unpack s k = unary n := by
-  rw [unpack, h, expand_block] <;> rfl
+  rw [unpack, h, expand_block]; rfl
 
 theorem width_route_valid (m n : ℕ) (rest : Store Reg) :
     (widthRoute m n rest).Valid (widthSeed m n rest) := by

@@ -43,7 +43,7 @@ theorem Located.log {I : Input} {rank : ℕ} {r : Cursor} (loc : Located I rank 
     rw [pc] at tr
     have len : (pairedLog I).length ≤ rank :=
       (paired_log I).2.le.trans ((tr.halt_length (paired_exact I)).symm.le.trans le)
-    rw [List.getElem?_eq_none len, cursorEdge, pc] <;> rfl
+    rw [List.getElem?_eq_none len, cursorEdge, pc]; rfl
   | some l =>
     have same := spent (by rw [pc]; simp)
     rw [same, pc] at tr

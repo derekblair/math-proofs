@@ -42,9 +42,9 @@ theorem compact_zero :
   let I := Points.antichain 0
   have h := (emptyCore_iff I).mpr (Points.antichain_cover 0)
   obtain ⟨ok, size⟩ := compact_valid I
-  rw [zero_outside I h, zero_indices I h] at size
+  rw [zero_outside I h, zero_indices I h, show I.n = 0 from rfl] at size
   rw [emptyCore_count I h] at ok
   have time := (validate_exact ok).2.1.trans ((paired_minimum I).2.mpr rfl)
-  exact ⟨size, ok, time, (validate_iff _ _ _).mp ok⟩
+  exact ⟨size.trans (by decide), ok, time, (validate_iff _ _ _).mp ok⟩
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness

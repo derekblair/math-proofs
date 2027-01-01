@@ -19,8 +19,10 @@ theorem width_cursor (I : Input) (h : (Exec.core I).length = 0) (j : ℕ) :
   let i := min j (finishCost 66283 I.n - 1)
   have le : i ≤ j := min_le_left _ _
   have bound : i < finishCost 66283 I.n := by
-    have pos : 0 < finishCost 66283 I.n := by unfold finishCost; omega
-    exact lt_of_le_of_lt (min_le_right _ _) (by omega)
+    have pos : 0 < finishCost 66283 I.n := by
+      unfold finishCost
+      exact Nat.add_pos_right _ (Nat.zero_lt_succ 66283)
+    exact lt_of_le_of_lt (min_le_right _ _) (Nat.sub_lt pos Nat.zero_lt_one)
   have front := width_trace I h i bound
   obtain ⟨a, limit, tail, spent⟩ := Packed.advance_trace pairedCode (j-i)
     (some (widthPoint I i).1) (widthPoint I i).2

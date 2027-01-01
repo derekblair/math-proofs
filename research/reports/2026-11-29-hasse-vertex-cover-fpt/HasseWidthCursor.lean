@@ -28,7 +28,7 @@ private theorem width_rest (I : Input) (h : (Exec.core I).length = 0) :
   dsimp only [widthRest]
   rw [run]
   change Replay.store u (wire.map k) = _
-  rw [store, Rename.embed_map] <;> rfl
+  rw [store, Rename.embed_map]
 
 def packWidth (rest : Store Bus) (v : Packed.Memory Reg) : Packed.Memory Bus :=
   fun k => match wire.inv k with

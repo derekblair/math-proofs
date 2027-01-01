@@ -9,7 +9,8 @@ open HasseVertexCoverFPT Replay.Batch
 set_option maxRecDepth 8000
 set_option maxHeartbeats 4000000
 
-theorem boot_finishes (I : Input) : Finishes pairedCode (some .header) (boot I) := by
+theorem boot_finishes (I : Input) :
+    Replay.Batch.Finishes pairedCode (some .header) (boot I) := by
   have full := (paired_log I).1
   rw [← boot_eq I] at full
   exact ⟨_,_,full⟩
