@@ -11,6 +11,8 @@ product receipts include the named multiplication probes. After
 restart 81 both product scans are part of every combined stop.
 With --initial or --native, check the supplied bytes against the
 digest-matched predictions and use those returns in the grouped run.
+With --final-logs, check all three final division logs and their
+scalar suffixes against both the tape replay and the indexed words.
 For a combined restart, --point, --copy and --product accept the
 caller's saved logs for the corresponding operations. Each supplied
 operation must cover exactly the scans published by that checkpoint.
@@ -27,6 +29,7 @@ import check_product_probe as product
 from check_div_gaps import record
 from check_final_order import ENTRY, FINAL, clipped
 from check_final_probes import PARTS, probe
+from check_final_receipts import validate as validate_final
 from check_live_dispatch import native_rows, replay
 from check_paired_index import paired_index
 from check_point_copy import completed_copy, receipts as copy_receipts
@@ -196,6 +199,21 @@ def final_interiors(hashes):
         assert digest.hexdigest() in hashes, group
 
 
+def logged_final(paths, hashes, predicted):
+    """Recheck the four final interiors in the original two, one, one grouping."""
+    lines = []
+    for path, size in zip(paths, (2, 1, 1), strict=True):
+        data = path.read_bytes()
+        rows = data.decode("ascii").splitlines()
+        assert len(rows) == size*(PARTS+1) and data == ("\n".join(rows)+"\n").encode("ascii")
+        assert sha256(data).hexdigest() in hashes, path
+        lines.extend(rows)
+    _, removed, counts = validate_final(lines, 4)
+    final = [(a, b, list(runs)) for (a, b), runs in removed.items()]
+    assert final == predicted, "final division logs differ from indexed words"
+    return final, counts[-1]
+
+
 def bounds(row):
     a, b, _ = row.split(b" ", 2)
     return int(a), int(b)
@@ -281,7 +299,7 @@ def point_logs(end, *, point=None, copy=None, products=None):
 
 
 def check(path, end, *, combined=False, initial=None, later=None, point_log=None,
-          copy_log=None, product_logs=None):
+          copy_log=None, product_logs=None, final_logs=None):
     if not __debug__:
         raise RuntimeError("enable assertions")
     assert end in BASES
@@ -292,6 +310,9 @@ def check(path, end, *, combined=False, initial=None, later=None, point_log=None
     final = list(final_interiors(hashes))
     print("Digest-matched predictions for", sum(map(len, replies.values())), "sample slices and",
           len(final)*PARTS, "final slices.", flush=True)
+    if final_logs is not None:
+        final, issued = logged_final(final_logs, hashes, final)
+        print("Matched", len(final)*PARTS, "saved final returns and", issued, "suffix words", flush=True)
     if initial or later:
         logged = logged_samples(replies, initial, initial=True) if initial else {}
         if later:
@@ -351,6 +372,8 @@ if __name__ == "__main__":
     parser.add_argument("--initial", type=Path, nargs="+", help="logs for all 49 initial probes")
     parser.add_argument("--native", type=Path, nargs="+",
                         help="ordered later logs including the last probe of this checkpoint")
+    parser.add_argument("--final-logs", type=Path, nargs=3, metavar=("FIRST_TWO", "THIRD", "FOURTH"),
+                        help="three native final division logs in their published grouping")
     parser.add_argument("--point", type=Path, help="complete first move log")
     parser.add_argument("--copy", type=Path, help="complete first copy log")
     parser.add_argument("--product", type=Path, nargs="+", help="all product logs at this restart")
@@ -360,4 +383,4 @@ if __name__ == "__main__":
     if (args.point or args.copy or args.product) and not args.combined:
         parser.error("point, copy and product logs require --combined")
     check(args.stream, args.checkpoint, combined=args.combined, initial=args.initial, later=args.native,
-          point_log=args.point, copy_log=args.copy, product_logs=args.product)
+          point_log=args.point, copy_log=args.copy, product_logs=args.product, final_logs=args.final_logs)

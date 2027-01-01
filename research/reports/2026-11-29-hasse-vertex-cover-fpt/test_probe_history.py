@@ -268,6 +268,47 @@ class HistoryTests(TestCase):
         with patch.object(history, "cuts", change), self.assertRaises(AssertionError):
             history.samples(12, history.published())
 
+    @staticmethod
+    def final_logs():
+        parts = []
+        for group in ((0, 1), (2,), (3,)):
+            lines = []
+            for k in group:
+                r = history.probe(k)
+                for j in range(history.PARTS):
+                    a, b = r.cut(j), r.cut(j+1)
+                    lines.append(history.record((r.p, j, a, b), (b-a, r.scan, 793, *r.shape(b))))
+                offset = (r.split-history.ENTRY) % history.FINAL.stride
+                tail = history.clipped(offset, r.right-r.split) if r.split < r.right else ()
+                words = [w for w, n in tail for _ in range(n)]
+                lines.append(" ".join(map(str, ("Suffix", r.p, r.split, r.right, *words))))
+            parts.append(Mock(read_bytes=Mock(return_value=("\n".join(lines)+"\n").encode("ascii"))))
+        return parts
+
+    def test_saved_final(self):
+        hashes = history.published()
+        expected = list(history.final_interiors(hashes))
+        paths = self.final_logs()
+        self.assertEqual(history.logged_final(paths, hashes, expected), (expected, 8638))
+        damaged = paths[2].read_bytes()[:-4]+b"999\n"
+        paths[2].read_bytes.return_value = damaged
+        with self.assertRaises(AssertionError):
+            history.logged_final(paths, hashes | {sha256(damaged).hexdigest()}, expected)
+
+    def test_final_file_boundaries(self):
+        hashes = history.published()
+        paths = self.final_logs()
+        with self.assertRaises(ValueError):
+            history.logged_final(paths[:-1], hashes, [])
+        with self.assertRaises(AssertionError):
+            history.logged_final(paths[::-1], hashes, [])
+        with self.assertRaises(AssertionError):
+            history.logged_final(paths, set(), [])
+        for wrong in (paths[0].read_bytes().rstrip(), paths[0].read_bytes().replace(b"\n", b"\r\n")):
+            paths[0].read_bytes.return_value = wrong
+            with self.assertRaises(AssertionError):
+                history.logged_final(paths, hashes | {sha256(wrong).hexdigest()}, [])
+
     def test_final_runs(self):
         hashes = history.published()
         final = list(history.final_interiors(hashes))
