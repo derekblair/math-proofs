@@ -46,22 +46,43 @@ def family : Family s :=
   let t := generate s.p N a
   ⟨a,fun q => lower q t.1,fun _ => t.2⟩
 
+def bits (s : Shape) (W : ℕ) := max s.digits (Batch.bits (capacity s.p s.n W))
+
+theorem bits_le (he : raw N = s.e) :
+    bits s (walks N) ≤ s.unitSize := by
+  apply max_le
+  · have := s.unit_le.2.2.2
+    omega
+  · exact (Batch.bits_mono (capacity_le s N he)).trans s.cells_digits
+
 def allocate (s : Shape) (W : ℕ) : Bank :=
-  Array.replicate (capacity s.p s.n W*s.machine.word) 0
+  Array.replicate (capacity s.p s.n W * bits s W) 0
 
-def output := frame (family s N a) z (allocate s (walks N))
+theorem addressable (he : raw N = s.e) :
+    (allocate s (walks N)).size < 2 ^ s.machine.address := by
+  rw [allocate,Array.size_replicate]
+  have h : bits s (walks N) ≤ s.machine.word := by
+    apply le_trans (bits_le s N he)
+    change s.unitSize ≤ s.precision ^ 2
+    rw [sq]
+    exact le_trans (by unfold Shape.precision; omega)
+      (Nat.le_mul_of_pos_right _ s.precision_pos)
+  exact (Nat.mul_le_mul (capacity_le s N he) h).trans_lt s.bit_cursor
 
-theorem certificate (hp : 0 < s.p) (he : raw N = s.e) :
-    certified (family s N a) z (allocate s (walks N)) N := by
+def output := frame (family s N a) z (allocate s (walks N)) (bits s (walks N))
+
+theorem certificate (hp : 0 < s.p) :
+    certified (family s N a) z (allocate s (walks N)) (bits s (walks N)) N := by
   intro q _
+  have h := (program_cursor q s.p N a).trans_le (cells_le s.p N)
   refine ⟨supplied_program q s.p N a,grouped_program N a z hp,?_,?_⟩
-  · exact (program_cursor q s.p N a).trans_le ((cells_le s.p N).trans (capacity_le s N he))
-  · exact (Nat.mul_le_mul_right s.machine.word
-      ((program_cursor q s.p N a).trans_le (cells_le s.p N))).trans_eq Array.size_replicate.symm
+  · exact h.trans_lt ((Batch.lt_two_pow _).trans_le
+      (Nat.pow_le_pow_right (by decide) (le_max_right _ _)))
+  · exact (Nat.mul_le_mul_right _ h).trans_eq (by rw [allocate,Array.size_replicate])
 
-theorem output_spec (hp : 0 < s.p) (he : raw N = s.e) (hN : ∀ x, x ∉ N x)
+theorem output_spec (hp : 0 < s.p) (hN : ∀ x, x ∉ N x)
     (hz : ∀ j, (z j).natAbs ≤ s.M) (j : Request s.p s.n) :
-    Pins.read s.radius (output s N a z) (position j) = (target N z j,s.machine.word) :=
-  frame_spec _ _ _ _ hN hz (certificate s N a z hp he) j
+    Pins.read s.radius (output s N a z) (position j) = (target N z j,wide s) :=
+  frame_spec _ _ _ _ _ hN hz (le_max_left _ _) (certificate s N a z hp) j
 
 end DyadicRank.StoredBody

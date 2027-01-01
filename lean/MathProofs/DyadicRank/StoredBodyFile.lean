@@ -7,16 +7,19 @@ and the total is zero for an empty host. -/
 noncomputable section
 namespace DyadicRank.StoredBody
 open StoredBit StoredLift
-open StoredWalk (Graph Stamp.recover)
+open StoredWalk (Graph)
+open StoredWalk.Stamp (recover)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
 namespace Input
-open StoredWalk (Bucket.rows Bucket.span File.shape File.weight)
+open StoredWalk.Bucket (rows span)
+open StoredWalk.File (shape weight)
 variable {p n M : ℕ} {u b : Bank} {N : Graph n} {z : Pattern.Weight p n}
 
 def run (p n M : ℕ) (u b : Bank) (a : Fin n) :=
   let s := shape p n M u
   let t := (rows p n M u b).1
-  frame (family s (recover t) a) (weight M u) (allocate s (StoredWalk.Stamp.measure t).1)
+  let W := (StoredWalk.Stamp.measure t).1
+  frame (family s (recover t) a) (weight M u) (allocate s W) (bits s W)
 
 def answer (p n M : ℕ) (u b : Bank) (j : Request p n) : ℤ :=
   if hn : 0 < n then
@@ -40,7 +43,7 @@ theorem answer_eq (h : StoredWalk.File.Valid M u N z) (hb : span (shape p n M u)
   unfold answer
   split
   · rename_i hn
-    rw [run_eq h hb,output_spec (shape p n M u) N ⟨0,hn⟩ z hp h.edge_count h.read.2.2.1 h.bound]
+    rw [run_eq h hb,output_spec (shape p n M u) N ⟨0,hn⟩ z hp h.read.2.2.1 h.bound]
   · rename_i hn
     have he : Raw.maps (Pattern.edges p) N true = ∅ := by
       apply Finset.eq_empty_of_forall_notMem
