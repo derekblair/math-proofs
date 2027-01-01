@@ -8,7 +8,7 @@ list of integer summands, but all sites share the same grouped code. -/
 noncomputable section
 namespace DyadicRank.StoredBit.Shape
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
-open Stream
+open DyadicRank.StoredBit.Stream
 
 structure Plan where
   body : (q : ℕ) → Code (ZMod q)
@@ -48,7 +48,7 @@ theorem pairs_eq {ts : ℕ → Mix.Terms} {i n q : ℕ} (hi : i < n)
     (hq : q ∈ s.screened) (h : s.realizes f ts n q)
     (hc : s.need f q ≤ s.cells) (hb : s.need f q * s.machine.word ≤ b.size) :
     Pins.scaled (s.pairs f b) i q = (Mix.distinctSum (ts i) : ZMod q) := by
-  letI : NeZero q := (s.screened_fit hq).1.ne_zero
+  let : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
   obtain ⟨hl, hm, ho, hd⟩ := total_distinct (f.body q) (f.source q) s.p (f.site q i)
     (ts i) ht h.1 (h.2 i hi).1 (h.2 i hi).2
   have he : cursor (s.program f q).code = s.need f q := total_cost ..

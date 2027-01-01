@@ -24,7 +24,7 @@ theorem price_le (t : Code K) : price t ≤ 5 * cursor t := by
     cases u with
     | leaf g z => simp only [forward, records, cursor, dst]; omega
     | gate a =>
-      have h : access a.coeff ≤ 11 := by cases a.coeff <;> decide
+      have h : access a.coeff ≤ 11 := by cases a.coeff <;> simp [access]
       simp only [forward, records, List.length_cons, cursor, dst, reverseAccesses, recOf]
       omega
 

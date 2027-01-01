@@ -57,8 +57,8 @@ theorem back_spec [NeZero q] (hq : q < 2 ^ w) (h : legal t)
         show cursor t + a.gap + 4 - 3 = cursor t + a.gap + 1 by omega,
         show cursor t + a.gap + 4 - 2 = cursor t + a.gap + 2 by omega,
         show cursor t + a.gap + 4 - 1 = cursor t + a.gap + 3 by omega,
-        hh.1, hh.2.1, hh.2.2.1, hh.2.2.2, decode_tag, sweep, reverseAccesses, Nat.add_assoc]
-      exact ⟨hx, hy, congrArg (access a.coeff + ·) hz⟩
+        hh.1, hh.2.1, hh.2.2.1, hh.2.2.2, decode_tag, sweep, reverseAccesses]
+      exact ⟨hx, hy, (Nat.add_assoc (access a.coeff) _ 1).trans (congrArg (access a.coeff + ·) hz)⟩
 
 def play (w : ℕ) (b : Bank) (t : Code (ZMod q)) (k : ℕ) :=
   let s := fill w b t
