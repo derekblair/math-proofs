@@ -9073,6 +9073,69 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.consecutive
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.slice_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.call_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.word_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.copy_probes
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.copy_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.packed
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.read
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.search
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.matches_copy
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.matrix_copy
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.packet_length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.line_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.keys_end
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.save_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.valid
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.ids_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.raw_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.dir_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.size
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Ready.keep
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Ready.bounds
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.issue_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.run_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.halves_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.shore_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.cuts_count
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.safe_cuts
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.price_cuts
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.space_cuts
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.count
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.enough
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.all_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.old_pos
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.extra_pos
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.first_cons
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.source_cons
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.front_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.fan_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.second_cons
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.back_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.serial_append
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.split_file
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.source_size
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.entries
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.file_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.twin_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.order_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Double.build_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.raw_stop
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.ids_raw
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.host_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.plan_size
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.plan_dir
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.double_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.width_bounds
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.fits
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.scan_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Stored.scan_end
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.multiply
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.query_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.locate_packet
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.reserve_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.capacity_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Plan.charge_le
 
 open Lean
 
@@ -9095,7 +9158,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2351 && checked > 0 do
+  unless modules == 2371 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

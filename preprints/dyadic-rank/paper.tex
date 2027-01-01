@@ -31490,4 +31490,521 @@ These finite tests do not establish the physical cost
 of compiling or running the grouped program.
 \endgroup
 
+\page{All sibling factors on one bank}
+\begingroup\normalsize
+Section 695 sums allowances for local calls. Reusing a
+call area raises a separate question. Where are the first
+factors when the last call finishes? We now save both
+factors of every directed sibling panel in a single file.
+We also construct the doubled input of Section 697.
+
+\head{Statement.}
+Fix a prime $q$ and a host with $m$ vertices, $v$ target
+occurrences and rational sibling ranks at most $r\ge1$.
+Use the given permutation. Let
+\[
+ H=\lceil\log_2 m\rceil,\qquad
+ L=2+\beta(m+v+1),\qquad Q=rv+(m+1)r^2,
+\]
+with $H=0$ at $m=0$ and $\beta(0)=0$.
+For word width $w$ as in Section 701, the prepared
+host yields a file of at most
+\[
+             R=H\bigl((2+r)m+v\bigr)
+\]
+words with at most $231wQL^3$ bit probes. It contains
+one packet for each of the $2\max(0,m-1)$ directions.
+For its panel $A$, the packet gives a matrix $C$ and
+an index for the entries of $B$ with
+\[
+                CB=A,\qquad
+                \#\text{rows of } B=\rk_{\mathbb F_q} A .
+\]
+Both the rank and the stored length may depend on $q$.
+
+\head{Starting from the original lists.}
+For $n$ vertices and $e$ occurrences, take $(m,v)=(n,e)$
+and add at most $w(16n+6e)$ probes for preparation.
+For the double, take $(m,v)=(2n,e+2n)$ and add at most
+$w(52n+8e)$ probes including construction, given an anchor
+in the original host. These charges count reads and writes
+on the bit bank. Section 708 specifies what remains open.
+\endgroup
+
+\page{Constructing both halves of the row file}
+\begingroup\normalsize
+Let $G_x$ be the input list at original vertex $x$, in
+its supplied order, and take $0\le a<n$. The anchor
+is a vertex number before applying the permutation.
+Write $n+a$ for its extra copy. The required rows,
+in increasing vertex number, are
+\[
+ G'_x=[n+a]\mathbin{+\!+}G_x,\qquad
+ G'_{n+x}=
+ \begin{cases}
+ [0,1,\ldots,n-1]&x=a,\\
+ [\,]&x\ne a.
+ \end{cases}
+\]
+Here $+\!+$ denotes list concatenation. The equivalence
+used to define the doubled vertex type sends the old
+vertex to $x$ and the extra one to $n+x$. Thus the
+display is an equality of lists, including repetitions.
+
+\head{First pass.}
+At an input header $k$ write $k+1$ and $n+a$.
+Use the merge of Section 673 with an empty right run
+to copy the next $k$ words. The one-sided case fetches
+a single head at each step. Induction on $k$ gives
+exactly $2wk$ probes in the copy. Advance the input by
+$1+k$ words and the output by $2+k$. Both advances use
+the fetched header. The input ends before the output
+starts, so the suffix of the input survives these writes.
+
+\head{Second pass.}
+Start at the returned output cursor. For successive
+$x=0,\ldots,n-1$, write a length of $n$ at $x=a$ and
+zero elsewhere. Follow the header by that many consecutive
+numbers starting at zero. The extra half uses $2n$ writes.
+The two passes together read $n+e$ words and write $4n+e$.
+The resulting file is exactly the serialization of
+$G'$ on the full range of $2n$ vertices. No compaction
+takes place here.
+\endgroup
+
+\page{Writing the order twice}
+\begingroup\normalsize
+Let the permutation be $x_0,\ldots,x_{n-1}$.
+For each $i$ write $x_i$ at output index $i$
+and $n+x_i$ at index $n+i$. The two writes share one
+read of $x_i$. This produces the order on the two
+copies used in the sibling-rank argument.
+
+\head{Two live intervals.}
+For a suffix of $k$ entries let the two destinations
+start at bit addresses $l$ and $s$, with $l+wk\le s$.
+The recursive procedure fills the suffix of length $k-1$
+first at $l+w$ and $s+w$. Its whole write window lies
+above the input. Fetch the current entry, then fill the
+two leading locations. The write at $l$ precedes both
+suffixes. The write at $s$ follows the first suffix and
+precedes the second. These inequalities prove the two
+packed-list assertions simultaneously. For $k=0$ both
+assertions are empty.
+
+\head{Constructor cost.}
+The row file and the order therefore cost exactly
+\[
+   w\bigl((n+e)+(4n+e)+3n\bigr)=w(8n+2e)
+\]
+probes. The extra output has $6n+e$ words. One may
+leave a gap between files. Both original files remain
+readable. The proof permits arbitrary previous contents
+in the destination.
+
+\head{Width at this stage.}
+Require $2n\le 2^w$ and $|G_x|+1<2^w$ for every $x$.
+In particular, the original header fitting in a word
+does not imply that its increment fits. The extra header
+$n$ fits since $n>0$ and $2n\le2^w$. These conditions
+suffice before building directories. The constructor alone
+works even with $2n=2^w$.
+\endgroup
+
+\page{A fixed layout for every source interval}
+\begingroup\normalsize
+Measure word offsets from the start of the consecutive
+names, after the input files. Denote that start in bits
+by $b$. An offset $j$ means bit address $b+wj$.
+\[
+\begin{array}{l|r}
+\text{Region}&\text{Words}\\ \hline
+\text{Names, first directory, inverse map}&3m\\
+\text{Positioned file, second directory}&2m+v\\ \hline
+\text{Extracted file}&m+v\\
+\text{Compaction with spare}&m+2v\\
+\text{Local directory, selected identifiers}&2m\\
+\text{Gather buffer}&m+v\\
+\text{Selector and coefficient area}&3v+3m^2+4m
+\end{array}
+\]
+The archive starts at offset $14m+8v+3m^2$.
+The local directory begins at $7m+4v$. Require
+\[
+ w>0,\quad m,v<2^w,\quad q,m^2\le2^w,\quad
+                 b+w(7m+4v)\le2^w.
+\]
+The last inequality covers the earlier directories too.
+Their stored pointers refer to row starts strictly below
+the respective directory. Capacity through the end of
+the archive is a separate requirement.
+
+\head{Restriction.}
+An interval with $x$ names has raw volume $u\le v$
+by inclusion of distinct source names. Both the input
+and gather files need at most $x+u$ words. The compaction
+limit is $x+2u$ and the final area uses at most
+$3u+3x^2+4x$. The target endpoint times $x$ is at most
+$m^2$. Thus the inequalities for Section 691 follow
+for every interval. The quadratic reservation is a
+space allowance. The procedure does not clear all
+reserved words before a call.
+\endgroup
+
+\page{Saving just the two factors}
+\begingroup\normalsize
+For one direction write $x$ for the source length.
+The factor call reports a rank $d$, a full hit count $f$
+and a selected hit count $k$. From the start of the final
+area in Section 701, the selected keys begin at word $f$.
+The coefficient matrix begins at
+\[
+                         f+k+2d^2+4d .
+\]
+This follows by expanding the length of the selector
+frame with $d$ candidates and $k$ hits. The two offsets
+can be computed from returned values alone.
+
+\head{Packet.}
+Starting at the current archive cursor, write $d$ and
+$k$. Copy the $k$ selected keys and then the $dx$
+coefficient words in row order. Each key $jd+i$
+records the entry one at row $i$, column $j$ of $B$.
+The sort buffer, pivot records, full hit file and
+temporary identifiers may be reused immediately.
+The length and the exact transfer count of the save are
+\[
+            2+k+dx,\qquad w\bigl(2+2k+2dx\bigr).
+\]
+The call and its save do not overlap. Section 692 puts
+the end of the coefficient array below or at the initial
+archive cursor. The support file ends no later than the
+coefficient array. The save uses two one-sided copies.
+Each sees the same source words as on return from the call.
+
+\head{Capacity of a single packet.}
+The selected names form a subset without repetitions.
+Their compacted volume is bounded by the original raw
+volume $u$ of the source interval. Consequently $k\le u$
+and $d\le x$. The width conditions of Section 701 cover
+both counts. A rank-zero panel still contributes its two
+header words. The reader needs no special end marker.
+\endgroup
+
+\page{Why relocation preserves the product}
+\begingroup\normalsize
+For a region of length $t$ starting at bit address $p$,
+let $W(p,t)$ denote the list of values read at
+$p+wi$ for $0\le i<t$. This is a proof device. No
+additional snapshot of the bank is taken at run time.
+
+\head{Support.}
+Suppose another bank contains $W(p,k)$ at $s$. Compare
+binary searches on the two files at the same key,
+fuel and active interval $[l,h)$ with $h\le k$.
+An empty interval or exhausted fuel gives the same
+answer. Otherwise the common midpoint lies below $k$,
+so the fetched words agree. Both comparisons agree
+and induction on the remaining fuel proves equality
+of the result and probe count. This proves the entry
+specification for the relocated support index, even
+when $k=0$.
+
+\head{Coefficients.}
+For $i<x$ and $j<d$, the index $di+j$ is below $dx$.
+The word at that index of the second copy agrees with
+the coefficient fetched in the original frame.
+Casting to the prime field gives exactly the old
+matrix. There is no requirement that the two banks
+agree away from the packet.
+
+\head{Packet invariant.}
+In any bank containing the packet, the two header
+reads give the panel rank and the selected support
+length. They locate the two copies and the next packet.
+The support queries represent some $B$ and the
+coefficient matrix satisfies $CB=A$ for the original
+indicator panel. Section 691 supplies the product
+before relocation. Equalities of the two reads transfer
+it to every copy. The invariant therefore survives all
+subsequent writes outside the packet.
+\endgroup
+
+\page{Generating the requests}
+\begingroup\normalsize
+A request consists of a first source position, a
+source length and a half-open target interval. Start
+at $(0,m)$ with depth $H$. At depth zero or length
+less than two, stop. Otherwise, for first position $i$,
+length $a$ and $t=\lfloor a/2\rfloor$, issue
+\[
+\begin{array}{cc|c}
+ \text{First}&\text{Length}&\text{Target}\\ \hline
+ i&t &[i+t,i+a)\\
+ i+t&a-t &[i,i+t)
+\end{array}
+\]
+and descend first into $(i,t)$ and then into
+$(i+t,a-t)$, decreasing the depth. Every local source
+merge uses the fixed original depth $H$. The request
+generator itself reads no graph data.
+
+\head{Coverage.}
+Taking and dropping $t$ elements from the consecutive
+range gives exactly these halves. Both are nonempty
+at a split, so each interval computed from its head and
+length agrees with its target in the table. If $a\le2^h$,
+then both children have length at most $2^{h-1}$ when
+$h>0$. Induction gives $2\max(0,a-1)$ requests. At the
+root $m\le2^H$, including the empty case.
+
+\head{Peak and price.}
+The peak in the selection tree bounds both local
+selections and the two child peaks. Hence every request
+lies in the host and has source-merge peak at most $r$
+by the sibling bound of Section 695. Expanding the
+recursion for the sum of local prices gives exactly
+the sum there. The generated order fixes which packet
+corresponds to each direction. The list of requests is
+a control object in the present model. Its physical
+representation is outside the bank count.
+\endgroup
+
+\page{Sharing scratch and retaining the output}
+\begingroup\normalsize
+Maintain a cursor $s$ at the end of the saved packets.
+Below scratch, keep the consecutive names and positioned
+directory. Between the end of scratch and $s$, preserve
+every packed list already written. For the next request
+call Section 691, then save Section 702 and advance $s$
+by the returned length times $w$.
+
+\head{Induction.}
+The call only changes scratch. The save writes at or
+above $s$. Together they preserve the preparation and
+every preceding packet. The induction hypothesis on
+the remaining requests now protects this packet too.
+Concatenating the two packed lists yields a tape whose
+length is the returned word count. The write window
+ends at the actual final cursor. A new prime can use
+the same preparation, overwriting the used prefix of
+the archive. After a shorter run the old suffix may
+still be present. Only the newly returned prefix counts.
+
+\head{Reserve.}
+At a split the two packet lengths sum to at most
+$4+u+ra$, where $a$ and $u$ are the parent length and
+raw volume. Since $a\ge2$, this is at most $(2+r)a+u$.
+The latter expression is additive over the two children.
+Induction on the remaining depth proves the bound $R$
+in Section 698.
+
+\head{Price.}
+Saving uses at most $2wR$ bit probes. For $r\ge1$,
+\[
+ (2+r)m+v\le3Q,\qquad H\le L,\qquad R\le3QL .
+\]
+Adding $2wR$ to $225wQL^3$ gives at most $231wQL^3$.
+This accounts for the actual sequence of calls on
+one bank and the retained output of that prime.
+\endgroup
+
+\page{Reading an archived entry}
+\begingroup\normalsize
+At the start $s$ of a packet for $x$ sources, read
+$d$ and $k$. In bit addresses the support file, coefficient
+file and next packet begin at
+\[
+       p=s+2w,\qquad t=p+wk,\qquad s'=t+wdx .
+\]
+The induction of Section 705 allows these reads in the
+final bank. Iterating over a prefix of $j$ requests takes
+exactly $2wj$ probes and lands at the corresponding
+packet boundary. Scanning the full list costs
+$4w\max(0,m-1)$ probes and ends at the initial archive
+address plus $w$ times the returned word count.
+
+\head{Single entry.}
+Given a local source row $i<x$ and a host column $y<m$,
+fetch the coefficient at $t+w(di+l)$ for each $0\le l<d$.
+Search for $yd+l$ in the support index. Multiply the
+residue by the resulting bit and sum modulo $q$.
+The packet invariant makes this the $(i,y)$ entry of
+$CB$, hence of $A$. An empty sum returns zero.
+A column outside the target interval simply has no hits.
+
+Including the packet header, the query costs at most
+\[
+               2w+dw(2+\lfloor\log_2 k\rfloor)
+\]
+bit probes with the logarithm term taken as zero at $k=0$.
+The two factors of the product are accessed in different
+ways. The left factor uses one direct read per summand.
+The right factor uses at most $1+\lfloor\log_2 k\rfloor$
+reads per summand. This gives a way to consume the
+completed file without reconstructing the selection tree.
+Prefix scans are charged separately.
+\endgroup
+
+\page{From the original file to the doubled archive}
+\begingroup\normalsize
+Place the original rows at bit address $b_0$. Let the
+original permutation, enlarged rows, enlarged permutation
+and consecutive names follow without gaps. Relative to
+$b_0$ their word offsets are
+\[
+      n+e,\quad 2n+e,\quad 6n+2e,\quad 8n+2e .
+\]
+Section 701 with $m=2n$ and $v=e+2n$ puts the local
+directory and the archive at offsets
+\[
+             30n+6e,\qquad 52n+10e+12n^2 .
+\]
+Reserve $R$ further words, using the enlarged parameters.
+The anchor guarantees $n>0$. The old hierarchy lies in
+the left child of the enlarged root. The two cross
+panels have rank one and the extra subtree has rank zero.
+Thus $r\ge1$ works unchanged. The probe allowance for
+getting the host ready is
+\[
+ w(8n+2e)+w\bigl(16(2n)+6(e+2n)\bigr)=w(52n+8e).
+\]
+The names and directory still satisfy the input
+conditions of the next sweep upon return.
+
+\head{An explicit width.}
+Put $u=n+e+b_0+q+1$ and $w=2(6+\beta(u))$.
+Then $w\le14u$ and $2^w\ge4096u^2$. In particular
+\[
+ b_0+w(30n+6e)\le421u^2 .
+\]
+The remaining width requirements follow from
+$2n,e+2n\le2u$ and $(2n)^2\le4u^2$. Even the enlarged
+old headers fit because every original degree is at
+most $e$. The width proof concerns values actually
+stored in the bank. General cursor arithmetic is still
+modeled with natural numbers.
+\endgroup
+
+\page{What the factor file supplies}
+\begingroup\normalsize
+The file is an interface between selection and later
+uses of a sibling panel. Neither the selector transcript
+nor a list of chosen names is needed to evaluate a
+matrix entry. The two directions can have different
+ranks and different numbers of support keys. A common
+rank estimate is used only to prove a space and probe
+bound. The program receives the host dimensions,
+offsets, width and prime. Doubling also uses the anchor.
+The control list depends only on the vertex count.
+
+\head{What is priced.}
+Construction of the extra rows and order, preparation
+of the directories, all local calls and the final file
+writes are included. The scan and query costs of
+Section 706 apply when those operations are requested.
+No input assumption of clean scratch is needed.
+The archive bound is per prime. Simultaneous retention
+of multiple archives would require separate space.
+
+\head{Remaining work.}
+The file is only the adjacency part of the doubled
+construction. The signed weight ports and the calls
+to a grouped body require their own integration.
+The product identity provides access to the factors
+but does not generate the grouped arithmetic records
+or prove the scalar and tangent identities for such
+a generated body. Repeated entry queries alone give
+no fast contraction bound.
+
+A physical implementation must account for the control
+of the recursion, addresses, arithmetic, storage and
+movement outside the charged bank operations. Even
+the scratch reservation above is quadratic in the
+vertex count. No fast initialization of that entire
+region is assumed. An unrestricted fast bit-time bound
+for the original problem remains open.
+\endgroup
+
+\page{Tests of the doubled construction}
+\begingroup\normalsize
+The reference in \code{check\_cut\_bank\_double.py}
+loads only the original rows and permutation. Its
+first three cases use zero-filled destinations and
+reach $2n=2^w$. A single empty row at width one and
+two width-two examples with a repeated target exercise
+the largest representable enlarged header. These
+cases stop after construction.
+
+\head{Preparing and calling.}
+The other eighteen inputs start with one bits outside
+the supplied files. For $1\le n\le5$ they include
+every anchor. The order lists odd vertices in increasing
+order followed by even vertices in decreasing order.
+Two further hosts have old sibling panels $J-I$ of
+size $q+1$ at $q=2,3$, giving a rank drop modulo $q$
+in each orientation. The final case uses seven
+vertices with no original arcs.
+
+\head{Reference counts.}
+The $21$ inputs have $381$ original target occurrences.
+The $268$ directed calls include $140$ of rank zero
+and four rank drops. The test checks the two cross
+ranks, the old subtree and the extra subtree separately.
+\[
+\begin{array}{l|r}
+\text{Operation}&\text{Bit probes}\\ \hline
+\text{Construction}&16{,}766\\
+\text{Preparation}&60{,}075\\
+\text{Extraction}&73{,}186\\
+\text{Compaction}&362{,}954\\
+\text{Remaining factor work}&684{,}970\\ \hline
+\text{Total}&1{,}197{,}951
+\end{array}
+\]
+The comparison mode checks $307$ complete bank images
+with $3{,}120{,}958$ bits, including guard intervals.
+\endgroup
+
+\page{Three primes on one prepared host}
+\begingroup\normalsize
+The test \code{check\_cut\_bank\_archive.py} supplies
+no split list to the Lean traversal. It prepares each
+of $40$ hosts once, including $19$ doubles. It runs
+primes $5,3,2$ in that order on the returned banks.
+The cases include the empty host, singletons, a single
+undirected edge and an asymmetric input with repeated
+targets. A fresh prime inherits all previous scratch.
+
+\head{Reading back.}
+From the completed archive alone, Python decodes the
+two headers per packet, checks sorted distinct keys,
+forms the two matrices and compares every entry of the
+product against the original lists in the given order.
+The comparison mode also requests the final scan
+cursor, the scan price and individual Lean entry
+values and prices.
+
+\head{Reference counts.}
+The $120$ sweeps produce $1{,}236$ packets including
+$528$ of rank zero and eight rank drops. They use
+$5{,}628$ of $18{,}510$ reserved words in aggregate,
+including $1{,}336$ keys and $1{,}820$ coefficients.
+Six nonempty outputs fill the reserve. Four runs leave
+a shorter output than the preceding prime.
+\[
+\begin{array}{l|r}
+\text{Operation}&\text{Bit probes}\\ \hline
+\text{Setup, calls and saves}&5{,}392{,}715\\
+\text{Of which saves}&104{,}494\\
+\text{Separate header scans}&29{,}196\\
+\text{Separate queries of }19{,}335\text{ entries}&997{,}846
+\end{array}
+\]
+The comparison covers $160$ images containing
+$1{,}202{,}100$ bits. The verification record identifies
+the comparisons actually run. The finite checks do not
+establish the open bounds of Section 708.
+\endgroup
+
 \end{document}

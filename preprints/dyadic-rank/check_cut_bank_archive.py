@@ -11,6 +11,7 @@ from pathlib import Path
 
 from check_cut_bank_double import cases
 from check_cut_bank_order import cuts, stream
+from check_cut_bank_factor import comparisons
 from check_cut_bank_pool import factor
 from check_cut_bank_raw import compact
 from check_cut_pivot import depth, rank
@@ -51,8 +52,7 @@ def layouts():
 
 
 def emit():
-    print('''import MathProofs.DyadicRank.StoredArchiveCuts
-import MathProofs.DyadicRank.StoredDoubleStart
+    print('''import MathProofs.DyadicRank.StoredArchivePrice
 open DyadicRank
 open DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab
 open DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine
@@ -75,12 +75,21 @@ def checkArchive (lines : List String) : IO Unit := do
       IO.println s!"{t.2} {u.2} {p.top}"
       let mut bank := u.1
       IO.println (bank.toList.map Fin.val)
-      let h := Nat.clog 2 p.n
       for q in '''+str(PRIMES)+''' do
-        let z := Archive.run p q h (Archive.cuts h 0 p.n) p.top bank
+        let z := Archive.all p q bank
         IO.println s!"{q} {z.count} {z.probes}"
         bank := z.bank
         IO.println (bank.toList.map Fin.val)
+        let zscan := Archive.scan w bank p.jobs p.top
+        let mut reads := #[zscan.1,zscan.2]
+        let mut s := p.top
+        for j in p.jobs do
+          for i in [:j.size] do
+            for y in [:p.n] do
+              let ans := Archive.query q s w j.size i y bank
+              reads := (reads.push ans.1).push ans.2
+          s := (Archive.header s w j.size bank).next
+        IO.println reads.toList
     | _ => throw (IO.userError "malformed archive input")
 
 #eval checkArchive [''')
@@ -88,9 +97,12 @@ def checkArchive (lines : List String) : IO Unit := do
                      for args, rows, order, _ in layouts())+']')
 
 
-def readback(words, q, rows, order, stats):
+def readback(words, q, rows, order, stats, w, start):
     """Use only the permanent output, input graph and order. Scratch is unavailable."""
     m, cursor = len(rows), 0
+    reads = [start+w*len(words), 4*w*max(0, m-1)]
+    stats.update(scan_probes=reads[1])
+    searches = Counter()
     for i, size, lo, hi in cuts(0, m):
         d, k = words[cursor:cursor+2]
         cursor += 2
@@ -112,8 +124,14 @@ def readback(words, q, rows, order, stats):
             assert len(c) == d and all(0 <= z < q for z in c)
             for j in range(m):
                 assert sum(z for z, b in zip(c, basis) if j in b) % q == int(j in row)
+                lookups = sum(comparisons(keys, j*d+t, searches) for t in range(d))
+                probes = w*(2+d+lookups)
+                assert probes <= w*(2+d*(1+max(1, k.bit_length())))
+                reads.extend((int(j in row), probes))
+                stats.update(query_probes=probes)
         stats.update(packets=1, keys=k, products=size*m, coefficients_read=size*d)
     assert cursor == len(words)
+    return reads
 
 
 def check(lines=None):
@@ -196,7 +214,9 @@ def check(lines=None):
             assert saved == 2*w*(count-2*max(m-1, 0)) <= 2*w*capacity
             assert probes <= 225*w*(r*v+(m+1)*r*r)*(2+(m+v+1).bit_length())**3
             compare([q, count, probes+saved])
-            readback(bank[top:cursor], q, rows, order, stats)
+            reads = readback(bank[top:cursor], q, rows, order, stats, w, base+w*top)
+            if lines is not None:
+                assert json.loads(next(lines)) == reads, (stats['images'], q)
             stats.update(sweeps=1, words=count, capacity=capacity, save=saved,
                          full=0 < count == capacity, shorter=count < previous, total=probes+saved)
             previous = count
