@@ -8,7 +8,7 @@ namespace DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
 open Site Action Code
 
-def initialize (a : ℕ) := loop (fun k =>
+def initSquare (a : ℕ) := loop (fun k =>
   write (mat k) (if k/a = k%a then 1 else 0) (done ())) (List.range (a*a))
 
 def startup (a : ℕ) := (List.range (a*a)).map fun k => wr (mat k)
@@ -19,9 +19,9 @@ theorem startup_safe (a m : ℕ) : Safe a m (startup a) := by
   exact List.mem_range.mp hk
 
 theorem initialize_spec {w : ℕ} (hw : 1 < 2^w) (a : ℕ) (h : Store) :
-    ∃ g, Steps w (initialize a) h () g (startup a) ∧
+    ∃ g, Steps w (initSquare a) h () g (startup a) ∧
       Square a g (identity a) ∧ (∀ s, (∀ j < a*a, s ≠ mat j) → g s = h s) := by
-  unfold initialize startup Square
+  unfold initSquare startup Square
   rw [List.map_eq_flatMap]
   refine sweep mat _ _ _ (fun _ _ e => Site.mat.inj e) ?_
   intro k hk u _
@@ -29,7 +29,7 @@ theorem initialize_spec {w : ℕ} (hw : 1 < 2^w) (a : ℕ) (h : Store) :
   refine .put ?_ .stop
   split <;> omega
 
-def launch (q a m : ℕ) := seq (fun _ => program q a m m 0 0) (initialize a)
+def launch (q a m : ℕ) := seq (fun _ => program q a m m 0 0) (initSquare a)
 
 def orderedKeys (ks : List ℕ) := ks.mergeSort (fun x y => x ≤ y)
 
@@ -59,8 +59,8 @@ theorem Output.readback {es : List Record} (ho : Output l.a h r xs es)
       have hl : (r+1)*(l.a+1) ≤ l.a*(l.a+1) := Nat.mul_le_mul_right _ (by omega)
       rw [Nat.succ_mul] at hl
       refine ⟨⟨(hi.view (idSlot r) (by unfold Fits; omega)).trans ho.1.name,
-        (hi.view (record _) (by unfold Fits; omega)).trans ho.1.target,
+        (hi.view (record (r*(l.a+1))) (by unfold Fits; omega)).trans ho.1.target,
         fun y hy => ?_⟩,ih ho.2 (by omega)⟩
-      exact (hi.view (record _) (by unfold Fits; omega)).trans (ho.1.normal y hy)
+      exact (hi.view (record (r*(l.a+1)+1+y)) (by unfold Fits; omega)).trans (ho.1.normal y hy)
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine

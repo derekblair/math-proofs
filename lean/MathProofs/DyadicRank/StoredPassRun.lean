@@ -41,7 +41,7 @@ theorem empty (q a w p r fuel : ℕ) (h : Store) :
     Steps w (program q a p fuel p r) h r h [] := by
   cases fuel with
   | zero => exact .stop
-  | succ fuel => rw [program,if_neg (lt_irrefl p)]; exact .stop
+  | succ fuel => rw [program,ite_eq_right (lt_irrefl p)]; exact .stop
 
 set_option maxHeartbeats 1200000 in
 theorem program_spec (hq : 0 < q) (hw : q ≤ 2^w) (hx : Names xs h w)
@@ -73,7 +73,7 @@ theorem program_spec (hq : 0 < q) (hw : q ≤ 2^w) (hx : Names xs h w)
       have hf' := hf.rest.copy (g := u) (hp.fixed r).keys
       have hx' := hx.copy (hp.fixed r)
       have hm' := hp.square hm
-      simp only [program,List.flatten_cons,List.length_append,if_pos
+      simp only [program,List.flatten_cons,List.length_append,ite_eq_left
         (show p < p+(c.length+cs.flatten.length) by omega),Nat.add_sub_cancel_left,
         trace,drive]
       rw [← Nat.add_assoc p c.length]
@@ -81,7 +81,7 @@ theorem program_spec (hq : 0 < q) (hw : q ≤ 2^w) (hx : Names xs h w)
       next he =>
         obtain ⟨g,hg,hr,ho⟩ := ih hx' hc.2.2.2 hf' hk' hm' ht' r
         refine ⟨g,?_,(hp.fixed r).join hr,ho⟩
-        rw [List.append_assoc]
+        simp only [he,List.append_assoc]
         apply hu.thenDo
         apply (no_pivot hv he).thenDo
         exact hg
@@ -92,8 +92,9 @@ theorem program_spec (hq : 0 < q) (hw : q ≤ 2^w) (hx : Names xs h w)
         obtain ⟨g,hg,hr,ho⟩ := ih (hx'.copy fb) hc.2.2.2 (hf'.copy fb.keys) hk' hb' ht' (r+1)
         rw [(hx' i hi).1] at eb
         refine ⟨g,?_,(hp.fixed r).join (fb.join hr.prev),eb.keep hr,ho⟩
-        rw [List.length_cons,show ∀ k, r+(k+1) = r+1+k by intros; omega,
-          List.append_assoc,List.append_assoc]
+        simp only [he,List.append_assoc,List.length_cons,clear_eq]
+        rw [Nat.add_comm (drive q xs cs (update q xs.length m
+          (sample q xs.length m c) i)).result.kept.length 1, ← Nat.add_assoc r 1]
         apply hu.thenDo
         apply (found hv he).thenDo
         apply hb.thenDo

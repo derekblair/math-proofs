@@ -59,7 +59,7 @@ theorem run_spec (hd : xs.Nodup) (hn : simple N xs) (hw : q ≤ 2^w)
   have hi : Image l (peek l b) b := ⟨hb.room,fun _ _ => rfl⟩
   have hrun := hu.thenDo (f := fun _ => program q a ks.length ks.length 0 0) hg
   obtain ⟨hv,ht,hc,hw',hi'⟩ := simulate hrun hi
-    (together (startup_safe ..) (traffic_safe (q := q) t hd hn))
+    (together (startup_safe l.a l.m) (traffic_safe (q := q) t hd hn))
   have hr : 0 + (batch q N t xs).result.kept.length ≤ l.a := by
     rw [Nat.zero_add,batch_eq hd hn]
     exact ((pick_selects q).smaller_pool N t xs ks).1
