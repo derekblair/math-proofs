@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 112 on nibbles](#tranche-112-on-nibbles).** At the handoff, 2,011 of the 2,145 family modules had successful build logs. Eleven failed and 123 awaited dependencies. The umbrella, audit and kernel replay remain **UNVERIFIED**.
+**PARTIAL · [Tranche 112 on nibbles](#tranche-112-on-nibbles).** The first two repair passes brought the total to 2,050 of 2,145 family builds. The other 95 sources, umbrella, audit and replay remain **UNVERIFIED**. Both Section 596 checks reproduced their digests.
 
 **PARTIAL · [Tranche 111 on nibbles](#tranche-111-on-nibbles).** The resumable serial driver resumed the tranche 110 checkpoint at `d248a18b334b` and compiled the next 121 family sources of the serial order cleanly with the required flags, without repair, in the memory windows that other lanes left. The first 430 modules of the serial order and the five tranche 110 additions now have clean build logs. The other 1,710 family sources, the seven remaining additions, the umbrella and the audit are **UNVERIFIED**, and nothing built on nibbles has an axiom report or kernel replay.
 
@@ -2268,6 +2268,21 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 **Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
 
 ## Tranche 112 on nibbles
+
+### Resumed build and paper
+
+At `2c16748f6347` both fetched branches and the clean worktree agreed. The incoming Lean checks were running with no reported failure. The [driver](preprints/dyadic-rank/build_serial.py) resumed the private snapshot with passes of at most 32 new builds, the shared lock, a 100 GiB free disk floor, at least 16 GiB available memory, no other lane running Lean at launch and a 3,600 second timeout per module. Each compile uses `LEAN_NUM_THREADS=1` and `lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true`. The 12 GiB cgroup and 10.5 GiB anonymous memory watchdog remain in force. The driver now reads the checkpoint after acquiring the lock. The watchdog and timeout target the timer and its Lean child together. Both paths passed simulated stop checks.
+
+All eleven failed modules from the handoff compiled after the repairs in `07dc240ba4`. The next 32 attempts produced 28 clean builds and four failures. This brought the count to 2,050, including the first 2,005 in order and ten of the twelve bit-cost modules. At this checkpoint the remaining 95 family sources, umbrella, audit and kernel replay are **UNVERIFIED**.
+
+**Paper and tests.** Section 590 now includes the final selection charge already in `StoredBit.add`. Sections 591 and 592 have separate headings on page 595 so the proof map and the printed section numbers agree through Section 596. Section 595 distinguishes the conditional product from the missing proof of the step count. The two [Section 596 checks](#tranche-110-checks) ran again with `python3 -B` and reproduced both script and stdout digests. The first covered 11,511,152 columns. The second checked 38,880 batches over 12,150 directed cuts.
+
+Two offline Tectonic 0.17.0 renders using the [recipe](preprints/dyadic-rank/README.md#reproduction) were byte-identical with no box warnings or missing characters. The PDF has 599 pages and 1,699,967 bytes. All 24 fonts are embedded. Pages 595, 598 and 599 were inspected. As at checkpoint 2, `qpdf` was unavailable. The checks used `pdfinfo`, `pdffonts`, `pdftotext` and `pdftoppm`.
+
+```text
+1159826c6b64a64200b51ae2a7d0011137409b44a8c280578e5bb16b282a7b85  paper.tex
+b178c3fe7bbe2a36951de41967ca2341d6de2e492ace249d0ad83c303f8e0687  paper.pdf
+```
 
 ### Handoff after checkpoint 2
 

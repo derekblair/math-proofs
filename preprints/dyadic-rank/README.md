@@ -2,15 +2,11 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
-**PARTIAL · [Tranche 112](../../VERIFY-182.md#tranche-112-on-nibbles).** The [599-page paper](paper.pdf) reaches Section 596; the Status of Section 595 and the Scope of Section 596 state the resumed serial build. On nibbles the first 1691 modules of the serial order and five of the twelve tranche 110 additions have clean build logs with the required flags; the other 449 family sources, seven additions, the umbrella and the audit are unbuilt, and nothing built here has an axiom report or kernel replay. The [last kernel replay](../../VERIFY-182.md#tranche-105-on-bakkie) covered tranche 105. Unrestricted bit time remains open.
-
-**PARTIAL · [Tranche 111](../../VERIFY-182.md#tranche-111-on-nibbles).** The [599-page paper](paper.pdf) reaches Section 596; the Status of Section 595 and the Scope of Section 596 state the resumed serial build. On nibbles the first 430 modules of the serial order and five of the twelve tranche 110 additions have clean build logs with the required flags; the other 1,710 family sources, seven additions, the umbrella and the audit are unbuilt, and nothing built here has an axiom report or kernel replay. The [last kernel replay](../../VERIFY-182.md#tranche-105-on-bakkie) covered tranche 105. Unrestricted bit time remains open.
-
-**PARTIAL · [Tranche 110](../../VERIFY-182.md#tranche-110-on-nibbles).** The [599-page paper](paper.pdf) reaches Section 596. [Two new checks and 15 reruns](../../VERIFY-182.md#tranche-110-checks) passed. A fresh serial build on nibbles compiled the first 309 modules of the serial order and five of the twelve additions cleanly with the required flags, after repairs. Three repaired additions and the four on the doubled route have no passing build yet, the other 1,824 family sources are unbuilt, and nothing built here has an axiom report or kernel replay. The [last kernel replay](../../VERIFY-182.md#tranche-105-on-bakkie) covered tranche 105. Unrestricted bit time remains open.
+**PARTIAL · [Tranche 112 on nibbles](../../VERIFY-182.md#tranche-112-on-nibbles).** The [599-page paper](paper.pdf) ends with the two tests in Section 596. The serial build has passed for 2,050 of 2,145 family sources, including ten of the twelve bit-cost modules. The other 95 sources, umbrella, audit and kernel replay are pending. Both [Section 596 checks](../../VERIFY-182.md#tranche-110-checks) reproduced their recorded results.
 
 **Sections 590–596 split the passage from word steps to bit steps.** The [machine model](../../lean/MathProofs/DyadicRank/StoredBitWords.lean) charges ripple addition, schoolbook multiplication, restoring division and powering per adder column, shift and selection at the column counts of Section 14, and bounds them by 56λ⁴, 124λ⁶, 52λ⁶ and 276λ⁷ at word width at most λ², address width at most λ and residue width at most λ. The [assembly](../../lean/MathProofs/DyadicRank/StoredBitTotal.lean) multiplies the step and bit bounds. The [reverse sweep](../../lean/MathProofs/DyadicRank/StoredBitRecords.lean) costs 1 + 9a + 2m accesses. One merge level of batches has Σa³ ≤ 4r²n, steps at most n + 2re + 4r²n and words at most 2e + (4r + 4)n; the [grid of depths](../../lean/MathProofs/DyadicRank/StoredBitLevels.lean) multiplies these by the number of depth pairs. Keys stay below n², merge passes below β(m), frames below ⌈log₂|X|⌉, and the [prefix](../../lean/MathProofs/DyadicRank/StoredBitPrefix.lean) fits 2 + 3n + 3e words. The [tile allowance](../../lean/MathProofs/DyadicRank/StoredBitGrid.lean) is below 4·64·10002, so the [reserve](../../lean/MathProofs/DyadicRank/StoredBitReserve.lean) fits p!·Q·10⁷(p + 1)H^(p + 2) inside its brackets. The trace construction, the loop refinements and the choice of widths remain open.
 
-**Sections 596 tests the model.** The [bit model](check_cut_bit_words.py) runs the four word routines on bit arrays behind an access meter: every value, every column count and every charged cost agrees with the Lean formulas, and the bounds hold at 168 width, address and λ triples. The [word steps](check_cut_bit_steps.py) instrument the joined computation: 38,887 merge sorts, 38,880 batches at 12,150 directed cuts, 6,390 depth groups with disjoint shores, and the explicit reserve after each of 112 primes.
+**Section 596 tests the model.** The [bit model](check_cut_bit_words.py) runs the four word routines on bit arrays behind an access meter: every value, every column count and every charged cost agrees with the Lean formulas, and the bounds hold at 168 width, address and λ triples. The [word steps](check_cut_bit_steps.py) instrument the joined computation: 38,887 merge sorts, 38,880 batches at 12,150 directed cuts, 6,390 depth groups with disjoint shores, and the explicit reserve after each of 112 primes.
 
 **PARTIAL · [Tranche 109](../../VERIFY-182.md#tranche-109-on-nibbles).** The [593-page paper](paper.pdf) reaches Section 589. [Six new checks and nine reruns](../../VERIFY-182.md#tranche-109-checks) passed. The 34 new Lean modules are **UNVERIFIED**. The required 24 GiB cap exceeds the lane's 12 GiB limit.
 
@@ -491,8 +487,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 596) | `17ac1d679c06df3b6a97cd3358b1143bb340584fa5c7858aa0b0195f0a335309` |
-| [paper.pdf](paper.pdf) (Section 596) | `79fcb6bc0c3ac6fbf159ace8a34fdf5b53bf62b1a1772965027253fc2435b33a` |
+| [paper.tex](paper.tex) (Section 596) | `1159826c6b64a64200b51ae2a7d0011137409b44a8c280578e5bb16b282a7b85` |
+| [paper.pdf](paper.pdf) (Section 596) | `b178c3fe7bbe2a36951de41967ca2341d6de2e492ace249d0ad83c303f8e0687` |
 
 ## Citation
 

@@ -24856,9 +24856,8 @@ time from the original lists remains open.
 \begingroup\normalsize
 \head{Status.}
 Sections 536--546 give bounds for additional interfaces.
-The new Lean sources cited here await compilation and kernel
-replay. The two iterative producers are written arguments with
-finite tests. The unrestricted time question remains open.
+Section 595 records the scope of the Lean checks. The two
+iterative producers are written arguments with finite tests. The unrestricted time question remains open.
 
 \head{Source contract.}
 Let $N$ have $n$ rows and $e$ occurrences before deduplication.
@@ -25768,7 +25767,7 @@ eight views one can reserve another $W$ bits, increasing
 the sufficient capacity to $\max(U,H+W)$. Apply Section 549
 to the extra three consecutive spans at base $H$. Their
 installation and subsequent writes miss all eight views.
-This is a written accounting result with unverified Lean sources.
+Combining the two storage accounts remains a written argument.
 \endgroup
 
 \page{Checking expansion, allocation and replay}
@@ -26486,8 +26485,7 @@ A full bit bound still needs a single implementation with
 sizing and allocation, all live compiler structures, list
 and index operations, remaining coefficient and operand
 sources, and control and traffic through reconstruction.
-The new Lean sources are unverified. Unrestricted bit time
-remains open.
+Unrestricted bit time remains open.
 \endgroup
 
 \page{Computing the two ceilings in the space bound}
@@ -26495,7 +26493,7 @@ remains open.
 Sections 574--579 continue the doubled construction. Sections
 580--586 give a separate written bit bound for a computation
 on the original host. Both concern the signed two-edge profile
-with $p\ge3$. The new Lean sources are unverified.
+with $p\ge3$. Section 595 records the scope of the Lean checks.
 
 \head{Integer tests.}
 Write $\beta(x)=\lceil\log_2(x+1)\rceil$. Two ceilings enter
@@ -27212,8 +27210,7 @@ a written argument for the machine of Section 586.
 Lean still needs a verified construction of this trace
 from the file and a proof that the full running time
 obeys the bound. The doubled compiler has its own
-remaining storage and control obligations. No new Lean
-source in these sections has been kernel-checked here.
+remaining storage and control obligations.
 \endgroup
 
 \page{From columns to bits}
@@ -27261,30 +27258,32 @@ A step that uses one of each obeys $\code{step\_le}$, at most
 $600\lambda^7$. The residue width enters only through $b\le\lambda$: a
 packed CRT word is wider than the residues it holds, and inversion never
 runs on the packed word. The model prices the stated operations only.
-Selection between the two sums of a modular addition, wiring of the
-complement, and the field comparison that selects a body are not
-charged here.
+The term $2(w+1)(1+A)$ charges the final selection in addition.
+The model omits the wiring of the complement and the field
+comparison that selects a body.
 \endgroup
 
-\page{Reverse accesses and one merge level}
+\page{Reverse accesses in the linked heap}
 \begingroup\normalsize
 \head{Reverse order.}
 For a record list $rs$ with $|rs|$ records, of which $m$ are products,
-the target \code{reverseAccesses\_eq} of \code{StoredBit} gives
+the theorem \code{StoredBit.reverseAccesses\_eq} gives
 $1+9|rs|+2m$ word accesses.
 Each record reads its own adjoint and the four preceding words and
-writes both parents once, even on coincident parents: nine accesses.
+performs two read-modify-writes, one for each parent, even if the
+parents coincide. This gives nine accesses.
 A product also reads both parent values. The seed writes once. The
-target counts accesses of the record list only; links are followed
-without search, as in Section 581. The joined check of Section 596
+count covers the record list alone. The sweep follows links without
+search as in Section 581. The joined check of Section 596
 asserts the same identity inside the reverse sweep of the linked heap.
 
-\head{One merge level.}
+\section{Work and storage across merge levels}
+\head{One level.}
 Take the batches of one merge level as a list of pairs $(a,m)$: $a$
 candidates and $m$ hits. The target \code{batch\_words} evaluates the
 Section 582 account,
 $a+2m+a^2+3a+a(a+1)=2m+2a^2+4a$. In \code{cube\_le}, $a\le2r$ gives
-$a^3\le(2r)^2a$. Hence \code{cubes\_le}: a list of batch sizes below
+$a^3\le(2r)^2a$. By \code{cubes\_le}, a list of batch sizes at most
 $2r$ with sum at most $n$ has $\sum a^3\le(2r)^2n$. In \code{hits\_le},
 $\sum am\le2r\sum m$. The target \code{split\_steps} separates the
 three sums, and \code{batches\_le} bounds one level by
@@ -27325,7 +27324,7 @@ $a>0$, and \code{same\_column} draws the conclusion of Section 582:
 equal quotients by the candidate count give the same active column.
 
 \head{Merge passes.}
-\code{StoredBitSort.passes} and \code{moves} count the passes and word
+\code{StoredBit.passes} and \code{moves} count the passes and word
 moves of the two-buffer merge at initial run width $w$, with fuel $L$.
 The targets \code{passes\_le} and \code{moves\_le} give at most $L$
 passes and $2mL$ moves whenever $1\le w$ and $m\le w2^L$.
@@ -27335,7 +27334,7 @@ $\beta(m)$ passes and $2m\beta(m)$ moves from width one. This is the
 $O(\lambda m)$ sort of Section 586 with $\lambda\ge\beta(m)$.
 
 \head{Frames.}
-\code{StoredBitFrames.frames} counts the live frames of a descent that
+\code{StoredBit.frames} counts the live frames of a descent that
 visits both halves of every interval of size at least two. The target
 \code{frames\_le} gives at most $L$ frames below the root whenever
 $hi-lo\le2^L$, and \code{root\_frames} applies it at the whole order.
@@ -27378,7 +27377,7 @@ $$
 $$
 The body term uses $2h(h+2)^p\,\code{rate}\le(h+2)^{p+2}(60(p+1)+10242048)$,
 and $139(p+1)+10242048\le10^7(p+1)$ already at $p=1$.
-\code{StoredBitReserve.reserve\_bound} combines this with
+\code{StoredBit.reserve\_bound} combines this with
 \code{StoredUniform.reserve\_le}:
 $$
  \code{reserve}\le2308+2(p+2)n+p!\,Q\cdot10^7(p+1)(h+2)^{p+2},
@@ -27393,27 +27392,24 @@ the ledger.
 \page{Assembly of the two bounds}
 \begingroup\normalsize
 \head{Product.}
-The target \code{StoredBitTotal.mul\_pow} evaluates
-$\bigl(c_1Q\lambda^{p+3}\bigr)\bigl(c_2\lambda^7\bigr)
-=c_1c_2\,Q\lambda^{p+10}$. The conditional target \code{total\_le}
-states: if the word steps are at most $c_1Q\lambda^{p+3}$ and each step
-costs at most $c_2\lambda^7$ bits, their product is at most
-$c_1c_2Q\lambda^{p+10}$. \code{step\_le} supplies the second hypothesis
-for a machine whose four operations each run once per step, with
-$c_2=600$.
+The exponent in Section 586 follows from \code{StoredBit.mul\_pow},
+$$
+ (c_1Q\lambda^{p+3})(c_2\lambda^7)=c_1c_2\,Q\lambda^{p+10}.
+$$
+The theorem \code{total\_le}
+assumes at most $c_1Q\lambda^{p+3}$ word steps and a charge of at most
+$c_2\lambda^7$ bits per step. It bounds their product by
+$c_1c_2Q\lambda^{p+10}$. Under the width assumptions of Section 590,
+\code{step\_le} supplies the second hypothesis for a step with one
+addition, one multiplication, one division and one inversion. Since
+$\lambda\ge1$, all four charges sum to at most
+$(56+124+52+276)\lambda^7=508\lambda^7$, so $c_2=600$ suffices.
 
 \head{Status.}
-Sections 590--595 give the word-step and bit-step pieces of Section 586
-as twelve source modules with 68 theorem statements. On nibbles, the
-five modules whose family imports have all compiled did so cleanly with
-\code{lean -M24576 -DElab.async=false --trust=0 -DwarningAsError=true}
-and one thread each, after repairs that followed a first compile. The
-resumable serial build has compiled the first 1691 modules of the serial
-order in the memory windows that other lanes left; see the
-verification record for the per-file logs. Three repaired modules
-and four that import unbuilt sources wait for their turn at the end
-of the order. None of the modules compiled on nibbles has an axiom
-report or a kernel replay yet. Still open in Lean: the
+Sections 590--595 split the cost argument into twelve Lean modules
+with 68 named theorems. The verification record for PR 182 lists the
+sources, build logs and scope of the checks. The hypothesis on the
+number of word steps in \code{total\_le} is essential. It requires the
 construction of a valid trace from the interleaved file, the refinement
 of every loop of Sections 581--585 to the stated step counts, the choice
 of widths from $n,e,M$ and $p$, the sum over the screened primes, and
@@ -27462,9 +27458,10 @@ $1+9a+2m$ inside the heap, as before.
 \head{Scope.}
 These runs use 64-bit heap cells, host arithmetic and control. They
 test particular traces and the constants of the model. They do not
-certify the asymptotic running time. The Lean statements above are
-separate targets: five compile, as do the first 1691 modules of the
-serial order; the rest await a build, and all await the kernel.
+certify the asymptotic running time. The reverse access count and
+the reserve bound apply under their stated hypotheses. A proof of
+the full bit bound still has to establish those hypotheses for the
+execution constructed from the input file.
 \endgroup
 
 \end{document}
