@@ -1,16 +1,26 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 496 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-109-2027-01-01)
+[Manuscript, 503 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-110-2027-01-01)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §978. The TeX supplement has 265 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §992. The TeX supplement has 270 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 110 · A common pocket cover and a corrected count
+
+**PARTIAL. New Lean is UNVERIFIED.** The load sum in §967 omitted the edges from deleted low vertices to deleted high vertices. Both texts now give the corrected identity. Sections 979–985 recover **42 of 189** inventories at 131 edges by a different argument. At 42 incidences every six-entry row must use a spare. The proof needs the marked prices, including 86 at order 27 for a single blank with four full private groups and six distinct pairs. All four profiles remain open.
+
+* **Short contacts.** Integer prices on independent sevens exclude seven rows on the two 79-edge layouts. The [full 80-edge join](checks/blank110.py) gives 281 outputs on 31 additional layouts. On the combined set of 33, every row misses a seven and no compatible six exists. This gives an external test for both the short contact and the single blank. Proving the cover in Lean remains necessary.
+* **132 edges.** Sections 986–988 extract a linked good pair on the six marks. The five surviving doubles have degree sum at least 24. The nine prices must total at least 109 but have room for at most 108. The reduction still needs the marked floors 67 and 77 and the linked restoration with its contact bounds.
+* **130 and 131 edges.** A separate [catalogue on 25 vertices](checks/sparse110.py) gives 92 compatible lists. Thirty fail a subset test, 58 force a reference copy and four exceed budget 55. These tables come from deleting vertices of known graphs. Forward coverage remains open, as does the tied 25/67 stage. The budget-56 counterexamples stand.
+
+[Replay instructions](checks/README.md#replaying-tranche-110) · [External calculations](checks/tranche110-external.log) · [Source inspection](checks/tranche110-static.log) · [Four open tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-110) · [Verification](../../VERIFY-179.md#tranche-110-2027-01-01)
 
 ## Tranche 109 · A minimum at 27 and two pocket layouts
 
 **PARTIAL. New Lean is UNVERIFIED.** Under the earlier cap-six covers and starting floors, §§963–966 raise the minimum edge count for a triangle-free graph on 27 vertices with independence cap seven to 85. The [explicit example](checks/cores109.py) attains it. All 21,492 inputs at 84 give zero exact extensions. The calculation at 85 treats eight selected deletion cases only.
 
-At 131 edges §§967–968 leave **42 of 189** inventories up to mark permutation, down from 51. The four profiles still have 7, 23, 5 and 7 survivors in the order listed in tranche 108. At 132 edges §§969–976 avoid the 25/67 placement test. With the new floor the five remaining doubles must be independent and need at least 14 contacts where at most 13 are available. A second proof keeps the earlier floor of 84. Both require the indicated marked prices and coverage.
+At 131 edges §§967–968, with the correction in tranche 110, leave **42 of 189** inventories up to mark permutation, down from 51. The four profiles still have 7, 23, 5 and 7 survivors in the order listed in tranche 108. At 132 edges §§969–976 avoid the 25/67 placement test. With the new floor the five remaining doubles must be independent and need at least 14 contacts where at most 13 are available. A second proof keeps the earlier floor of 84. Both require the indicated marked prices and coverage.
 
 In §§977–978 the eighteen ordinary pocket outputs reduce to two explicit graphs. Each permits at most five compatible rows, and the special 80-edge join is empty. The [contact reduction](../../lean/MathProofs/Erdos151/RamseyContact109.lean) asks for the two-layout cover, the special exclusion and two Boolean checks. All four formal tests and general Erdős #151 remain open.
 

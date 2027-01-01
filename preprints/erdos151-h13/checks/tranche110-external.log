@@ -1,0 +1,114 @@
+Tranche 110. External checks only. Assertions enabled. Exit status 0.
+Quick replay followed by the full pocket run in place of its final line. Lines 26 through 102 are common.
+d7e7af8aabd7b85d751220cad338a0cc8f61bcc8453b37a6afd6f223c1d5fe52  apply110.py
+5c4b28b7a7d1f7e686498fd968a5e84632bc62943432fa483df5a3dd4b8e6eb5  blank110.py
+44d30ed012fa4528194e35fd8a7918a9417ddda9c83a9859b598ddb70c2797a1  cover110.py
+87f3d77f20aba56ca7f226057bb41d45fdd90339456b5e1684a707ada9fd38df  eighty110.py
+0a892abf46e301a4bd16d8e6ef8e5f99d8da72f53fdb9d883fdf5c2ec1d012a0  endpoint132_110.py
+3eb5858b0dd73c45399be84da832edd5662c8997a740c6f7b791fd100a22b444  last110.py
+899c63c5ba7d466ce4f475cd696d3f415d05a14915ad93a6381c61379eb9a277  linked110.py
+9fca3e420c59206760edea52b5bea445ac2919b9ab612b28881d4a01efd61f56  linkedgraph110.py
+35f4e3c7e25396a06a96050b15d104a71c3e4c65c7245d5d893b8bbfd4efde2d  linkedrows110.py
+6acf7951b67d9f3da8f46b363223fd18473b73b09249fc3786b45697b619d010  pockets110.py
+7e4c13e81db3173ac699ed79b36e11f8becaf955af34a0396e50b4f2b161aa69  sparse110.py
+4f51235a924ca21c208521408b602665bbceed64ac4c2f83c3a8a2536626390d  eighty110.txt
+fb52672c35cb1aafce77b08d3e8b8dfdf5fdc6cb260386ecf54f3b3b5ddd08ee  replay106.sh
+11e695a7ead0edbdbc48613dc141c576a0c4ef55b0b62279b6a22349c898926c  replay110.sh
+ef82442d3231924f890254427210d51dd5249e16c9625e28067672a257344de4  short_pockets.py
+6fcf6bf91b0377fea08c1122510a7e9085447f87c1407abafe25cf9e4e35d24a  pockets109.py
+2d1922134b6600d5f4e7c72fc75386118f357fb4216c4ecfc9a8bf838d5b127e  last108.py
+11ab818de6bbf51aad52847bde0d94580eb73295f31769c153d9cecee619280f  last109.py
+dfadb71b7fb0c3c2a8bff91ae54b693b52afadd7cc194e0b9c6f483245ee35b1  positive97.py
+3f0e5d94d1c5d86931d11a8605cd58878cbadf18b25aea8d8c6a3d1697810256  seven66.py
+5be360357dbf157776ad34950ed1660d8a7cda04572267753c3eb9b5fff63403  seven_extensions.py
+99248cee6195ed5defd1c8723baf429b5b384b665954273fb1585f48ca05b69e  critical106.py
+cd5b281d5d0d965c9fd36dd1410c9953866557af80556bc0f8e5f3dd28d40b59  cover94.py
+layout rows weights total minimum seven-times-minimum tight all-independent
+first 546 23 118 17 119 71 10048
+second 544 19 55 8 56 67 10048
+degree assignments, pair passes, below 24 at pairs, separation passes 46656 5310 12 4932
+sum 24 after separation, degrees and multiplicities [((3, 3, 6, 6, 6), 12), ((4, 4, 5, 5, 6), 12)]
+upper by shared degree 0 through 5, required 104 105 106 107 108 108 109
+raw, labelled, good rows unlinked and linked, inventories with all good rows linked 6435 2625 4200 1440 360
+row layouts, good sixes, ordered restorations at 25,26,27 2625 5640 12720 14040 1440
+22/60 budget 21 excluded, degree and mark-count pairs 36
+unmarked orbits 7 labelled 1455
+t p s, at 108, fail blank 85 loss, survive no-six unlinked linked
+0 24 44 7 0 0 0 3 4 0
+unmarked orbits 23 labelled 1467
+t p s, at 108, fail blank 85 loss, survive no-six unlinked linked
+1 23 43 23 0 0 0 4 18 1
+unmarked orbits 11 labelled 2800
+t p s, at 108, fail blank 85 loss, survive no-six unlinked linked
+1 24 42 11 3 0 3 2 3 0
+unmarked orbits 14 labelled 857
+unmarked orbits 97 labelled 3075
+t p s, at 108, fail blank 85 loss, survive no-six unlinked linked
+2 22 42 10 0 3 0 7 0 0
+left 42
+tight (marks, degree) at blank degree four [(0, 4), (1, 6), (2, 7), (3, 7), (4, 7), (5, 7), (6, 7), (7, 7)]
+unmarked orbits 7 labelled 1455
+t p s all, spare blank, uncharged six, survive no-six unlinked linked
+0 24 44 7 0 0 3 4 0
+unmarked orbits 23 labelled 1467
+t p s all, spare blank, uncharged six, survive no-six unlinked linked
+1 23 43 23 0 0 4 18 1
+unmarked orbits 11 labelled 2800
+t p s all, spare blank, uncharged six, survive no-six unlinked linked
+1 24 42 48 11 32 2 3 0
+unmarked orbits 14 labelled 857
+unmarked orbits 97 labelled 3075
+t p s all, spare blank, uncharged six, survive no-six unlinked linked
+2 22 42 111 0 104 7 0 0
+ordered pairs through sixes at 42 by order [(24, 148), (25, 674), (26, 378), (27, 48), (28, 2)]
+graphs, cuts, cumulative layouts 1 12 2
+graphs, cuts, cumulative layouts 13 120 11
+graphs, cuts, cumulative layouts 66 420 29
+graphs, cuts, cumulative layouts 166 348 29
+graphs, cuts, cumulative layouts 2 8 31
+index rows sevens remaining pairs rejected forced53 forced54 forced55 forced56
+0 623 616 10 4 0 0 4 0 0
+1 639 634 10 4 0 0 4 0 0
+2 630 626 10 4 0 0 4 0 0
+3 624 614 12 5 3 0 2 0 0
+4 610 604 9 2 0 0 2 0 0
+5 641 634 9 2 0 0 2 0 0
+6 639 636 9 2 0 0 2 0 0
+7 586 566 9 2 1 0 0 1 0
+8 658 654 11 6 2 4 0 0 0
+9 582 566 9 2 1 0 0 1 0
+10 590 582 8 1 0 0 0 1 0
+11 630 626 10 4 0 0 4 0 0
+12 622 618 11 8 4 0 4 0 0
+13 589 580 8 1 0 0 0 1 0
+14 656 654 91 9 6 0 0 0 3
+15 654 654 101 12 4 8 0 0 0
+16 654 652 110 2 1 0 0 0 1
+17 586 566 9 2 1 0 0 1 0
+18 596 582 9 2 1 0 0 1 0
+19 580 566 8 1 0 0 0 1 0
+20 590 582 8 1 0 0 0 1 0
+21 589 574 9 2 1 0 0 1 0
+22 587 574 8 1 0 0 0 1 0
+23 602 594 8 1 0 0 0 1 0
+24 590 582 8 1 0 0 0 1 0
+25 599 582 9 2 1 0 0 1 0
+26 582 566 8 1 0 0 0 1 0
+27 591 574 10 4 3 0 0 1 0
+28 575 558 8 1 0 0 0 1 0
+29 589 574 8 1 0 0 0 1 0
+30 592 574 9 2 1 0 0 1 0
+totals {54: 28, 'sevens': 18564, 'rows': 18875, 'removed': 18319, 'remaining': 556, 'packs': 92, 'fail': 30, 55: 18, 53: 12, 56: 4}
+ordered source digest 32a38b436994ee0a627b2224fde43fa85b69f8f72d6278b6f95488abb3206f47
+triple graphs by x=12..18 [2, 48, 504, 3036, 11568, 29004, 48278]
+records by gap [(0, 100), (1, 2664), (2, 31332)] distinct pocket graphs after renaming [222, 6552, 54462]
+limit, cases, joins 79 9 133765
+limit, cases, joins 80 15 880546
+pair edges, triangle passes, degree passes, cuts, rows, extensions
+0 48668 48668 205 151700 0
+1 8314 8314 76 28650 0
+2 950 950 0 0 0
+3 8 8 0 0 0
+8089213a69b1e198cc8fdfa4daef2e4eb51c6d70e2d2383b2cffbdb00556dcd5  -
+cuts, layouts, multiplicities [(0, 205), (1, 76)] 31 [1, 1, 1, 1, 1, 2, 4, 4, 4, 4, 4, 4, 4, 6, 6, 6, 6, 6, 6, 6, 8, 8, 8, 10, 10, 26, 26, 26, 26, 26, 30]
+rows, sevens, largest compatible families 15856 15442 [(4, 8), (5, 23)]

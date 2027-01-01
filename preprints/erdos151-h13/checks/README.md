@@ -1,6 +1,45 @@
 # Independent finite checks
 
+## Replaying tranche 110
+
+[Verification](../../../VERIFY-179.md#tranche-110-2027-01-01) · [External record](tranche110-external.log) · [Source inspection](tranche110-static.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-110)
+
+Run from this directory. For `full`, `sources` and `fresh` use distinct unused absolute directory names in private scratch outside the checkout. The quick replay needs no scratch argument. The two external modes share 77 data lines. The last quick line checks the stored 80-edge layouts. The full mode regenerates the complete join before checking those layouts.
+
+```bash
+set -euo pipefail
+umask 077
+sed -n '3,25p' tranche110-external.log | sha256sum -c -
+bash replay110.sh --quick | cmp - <(sed -n '26,102p;$p' tranche110-external.log)
+bash replay110.sh "$full" | cmp - <(tail -n+26 tranche110-external.log)
+```
+
+* [pockets110.py](pockets110.py) reads both 79-edge adjacency lists, row lists and integer weights from Lean. It checks the two traversals, all subrows and six deliberately invalid price tests. The enumeration through 79 is recorded in [tranche 109](tranche109-external.log).
+* [blank110.py](blank110.py) uses the common triple join of [short_pockets.py](short_pockets.py) with a callback that retains every feasible number of complementary edges. Full mode writes `$full/cuts80`, one line per record, starting with the number of pair edges and followed by 26 adjacency masks. Bit zero is vertex zero. [eighty110.py](eighty110.py) checks the permutations on every adjacency bit, compares the representatives with [eighty110.txt](eighty110.txt) and searches for disjoint signatures. For the stored tables alone use `python3 -IB eighty110.py`.
+* [last109.py](last109.py) now uses the single-blank exclusion for the historical column labelled `loss`. The old subtraction omitted deleted low-to-high edges. [last110.py](last110.py) starts from all 189 orbits, independently of the expense placement filter. It checks the degree-four prices and the local gains at every ordered pair through a six at 42 incidences. Both calculations use the stated cut assumptions.
+* [linked110.py](linked110.py) checks the degree sum and nine-price bounds. [linkedrows110.py](linkedrows110.py) and [linkedgraph110.py](linkedgraph110.py) check all simple eight-edge inventories on the marks and reconstruct their rows. Neither enumerates residual graphs.
+* [sparse110.py](sparse110.py) with `--direct` repeats the search on all maximal rows before any removals. It checks each rejected pack, the forced bits and each exhibited reference permutation. The 31 layouts here have 25 vertices. They are independent of the 31 pocket layouts on 26 vertices. The deletion search does not establish forward coverage.
+
+### Isolated source check for tranche 110
+
+**UNVERIFIED.** Selector 110 generates 54 files. It scans the 268-module isolated closure rooted at `RamseyCover110`. The ordered digest of the 33 sparse modules includes the filename, a null byte and the binary SHA-256 of each body in emission order. The log records the individual source hashes as well.
+
+```bash
+ERDOS151_TRANCHE=110 bash replay106.sh "$sources" --sources 2>&1 | cmp - <(tail -n+9 tranche110-static.log)
+cmp "$sources/sparse.out" <(sed -n '64,102p' tranche110-external.log)
+```
+
+[endpoint132_110.py](endpoint132_110.py) supplies the 132-edge application. [apply110.py](apply110.py) isolates the weighted contact proof and the 131-edge reduction. [cover110.py](cover110.py) adds the single-blank application and the 33 numbered graphs. The generated files reuse definitions from isolated predecessors. Keep them separate from the ordinary full import chain.
+
+For a future build with sufficient memory, disk and cgroup allowance, set the existing pinned Lean 4.35.0 dependencies on `LEAN_PATH` as in tranche 106. The following mode uses one worker, `-M24576`, trust zero, warnings as errors and the extended named and transitive axiom audit. It did not run in tranche 110.
+
+```bash
+ERDOS151_TRANCHE=110 bash replay106.sh "$fresh"
+```
+
 ## Replaying tranche 109
+
+**Historical hashes.** Use commit `c421f8fdaf0e` for byte comparisons with the 109 records and earlier source logs. Tranche 110 corrects §967 in the paper and driver, generalizes the triple join, exposes two window lemmas and retains the local expense in the earlier row bound. The original §967 inference is withdrawn. Use the tranche 110 replay for the corrected count.
 
 [Verification](../../../VERIFY-179.md#tranche-109-2027-01-01) · [External record](tranche109-external.log) · [Source inspection](tranche109-static.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-109)
 
@@ -15,7 +54,7 @@ OMP_NUM_THREADS=3 bash replay109.sh "$full" | cmp - <(tail -n+21 tranche109-exte
 ```
 
 * [cores109.py](cores109.py) supplies the seven strict departures at 27/84, adds 21/52 for the **selected** 85-edge run and checks one explicit witness by a separate independent-set recurrence. [cut109.cpp](cut109.cpp) uses [replay74.cpp](replay74.cpp) for exact rows. It first discards tables with no maximal extension even without a budget. To repeat the slower 84-edge run without this optimization after either build, use `python3 -IB cores109.py | OMP_NUM_THREADS=3 "$quick/cut" --exact` and compare with lines 24–31. Zero exact lists means the minimum comparison did no additional pruning.
-* [last109.py](last109.py) repeats the four-group calculation of [last108.py](last108.py), checks the four-row exclusion at 22/60 through budget 21, then tests the blank, 85-edge and double-loss restrictions with both expense units placed simultaneously. The 42 survivors are inventories up to mark permutation.
+* [last109.py](last109.py) repeats the four-group calculation of [last108.py](last108.py), checks the four-row exclusion at 22/60 through budget 21, then tests the blank, 85-edge and corrected 86-edge restrictions with both expense units placed simultaneously. The 42 survivors are inventories up to mark permutation.
 * [linked109.py](linked109.py) checks all 2,625 labelled inventories by permutation orbits and gives the comparison using the four 21/51 tables and the 22/60 table. [elementary109.py](elementary109.py) checks the alternative using a cap-five minimum degree and the five independent rows. [pairs109.py](pairs109.py) checks the degree prices and the argument using the 85-edge floor. All three use the stated marked prices at 25 and 26.
 * [pockets109.py](pockets109.py) checks actual permutations from [pockets109.txt](pockets109.txt) to the two adjacency lists in [RamseyContact109](../../../lean/MathProofs/Erdos151/RamseyContact109.lean), counts every compatible family and optionally calls [short_pockets.py](short_pockets.py) with an output collector. Each line is a 26-entry adjacency list of bit masks, starting with bit zero. These counts test compatibility externally. The two Lean Boolean equalities are open.
 
