@@ -27,12 +27,12 @@ def remove : Counter → Counter
 def balance (limit used : Nat) : Counter := (limit-used,used-limit)
 
 theorem add_balance (l n : Nat) : add (balance l n) = balance l (n+1) := by
-  unfold balance add
-  split <;> apply Prod.ext <;> simp only <;> omega
+  unfold balance
+  cases h : l-n <;> simp only [add, Prod.mk.injEq] <;> omega
 
 theorem remove_balance (l n : Nat) : remove (balance l (n+1)) = balance l n := by
-  unfold balance remove
-  split <;> apply Prod.ext <;> simp only <;> omega
+  unfold balance
+  cases h : (n+1)-l <;> simp only [remove, Prod.mk.injEq] <;> omega
 
 def allowance (k : Nat) (c : Choice) := if c.isNone then k else 2*k
 
@@ -45,12 +45,12 @@ def pop (x : Choice) (b : Bank) : Bank := fun c => if x = c then remove (b c) el
 theorem push_bank (k : Nat) (x : Choice) (w : Stack) :
     push x (bank k w) = bank k (x :: w) := by
   funext c
-  by_cases h : x = c <;> simp [push, bank, List.count_cons, h, add_balance]
+  by_cases h : x = c <;> simp [push, bank, h, add_balance]
 
 theorem pop_bank (k : Nat) (x : Choice) (w : Stack) :
     pop x (bank k (x :: w)) = bank k w := by
   funext c
-  by_cases h : x = c <;> simp [pop, bank, List.count_cons, h, remove_balance]
+  by_cases h : x = c <;> simp [pop, bank, h, remove_balance]
 
 def update (s : State) (b : Bank) : Bank :=
   match s with
@@ -89,8 +89,8 @@ theorem bank_size (k : Nat) (w : Stack) :
     induction w with
     | nil => rfl
     | cons c w ih =>
-      rcases c with _ | (_ | _) <;> simp [List.count_cons] <;> omega
-  simp only [amount, bank, balance, allowance, Option.isNone, if_true, Bool.false_eq_true, if_false]
+      rcases c with _ | (_ | _) <;> simp <;> omega
+  simp only [amount, bank, balance, allowance, Option.isNone, ite_true, Bool.false_eq_true, ite_false]
   omega
 
 /-! ### Reading the marks back against the terminal list -/
@@ -104,7 +104,7 @@ private theorem paint_away (q : Mark) (W : List Nat) (cs : Stack) (x : Nat) (h :
     | nil => rfl
     | cons c cs =>
       obtain ⟨ne, away⟩ := List.ne_and_not_mem_of_not_mem_cons h
-      rw [paint, ih _ _ away, put, if_neg ne]
+      rw [paint, ih _ _ away, put, ite_eq_right ne]
 
 private theorem paint_map (q : Mark) (W : List Nat) (cs : Stack)
     (nd : W.Nodup) (len : cs.length = W.length) : W.map (paint W q cs) = cs := by
@@ -122,7 +122,7 @@ theorem count_marks (W : List Nat) (w : Stack) (nd : W.Nodup) (len : w.length = 
     (c : Choice) : (W.filter fun x => decide (decode W w x = c)).length = w.count c := by
   have h : W.map (decode W w) = w.reverse := paint_map _ W w.reverse nd (by simpa using len)
   rw [← List.count_reverse, ← h, List.count_eq_length_filter, List.filter_map, List.length_map]
-  simp [Function.comp_def]
+  simp only [Function.comp_def, Bool.beq_eq_decide_eq]
 
 def deleted (U : List Nat) (m : Mark) := U.filter fun x => (m x).isNone
 
@@ -172,7 +172,7 @@ theorem reply (hu : U.Nodup) (hw : W.Nodup) (sub : W ⊆ U) (w : Stack)
     rw [dz, da, dc]
     simp [allowed, bank, balance, allowance, Nat.sub_eq_zero_iff_le, and_assoc]
   have rem : (bank k w none).1 = k - Z.length := by rw [dz]; rfl
-  rw [rem, if_congr iff rfl rfl]
+  rw [rem, ite_cond_congr (propext iff)]
   change (if Z.length ≤ k ∧ A.length ≤ 2*k ∧ C.length ≤ 2*k then
       (VertexCut.search adj V A C (k-Z.length)).isSome else false) =
     (if Z.length ≤ k ∧ A.length ≤ 2*k ∧ C.length ≤ 2*k then
@@ -198,7 +198,8 @@ theorem advance (hu : U.Nodup) (hw : W.Nodup) (sub : W ⊆ U) {s t : State}
     obtain ⟨pc,n,w⟩ := s
     cases pc <;> cases n <;> try exact e
     have len : w.length = W.length := by simpa using size
-    simpa [offers, reply hu hw sub w len] using e
+    simp only [offers, beq_self_eq_true, Bool.true_and, reply hu hw sub w len]
+    exact e
   refine ⟨?_, (conservation _ _ _ eq).trans size⟩
   change (step yes s).map (fun t => (t, update s (bank k s.stack))) = _
   rw [eq, Option.map_some, update_bank k s t yes eq]

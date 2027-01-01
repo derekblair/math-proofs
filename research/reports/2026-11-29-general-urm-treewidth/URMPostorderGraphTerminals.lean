@@ -55,7 +55,7 @@ theorem conservation (b : Bool) (s t : State) (e : step b s = some t) :
     t.todo + t.stack.length = s.todo + s.stack.length := by
   unfold step at e
   split at e <;> simp only [Option.some.injEq, reduceCtorEq] at e
-  all_goals first | contradiction | (subst t; simp only [List.length_cons]; omega)
+  all_goals first | contradiction | (subst t; simp only [List.length_cons] <;> omega)
 
 variable {f : Stack → Option α} {s t u : State} {k l a b : Nat}
 
@@ -118,10 +118,10 @@ private def first (r : Nat × Option α) (s : Unit → Nat × Option α) : Nat �
 private theorem leaf (f : Stack → Option α) (w : Stack) : Result f 0 w (1, f w) := by
   cases h : f w with
   | none =>
-    refine ⟨1, ⟨.up, 0, w⟩, .one ?_, by decide, rfl, rfl, rfl⟩
+    refine ⟨1, ⟨.up, 0, w⟩, .one ?_, Nat.le_refl 3, rfl, rfl, rfl⟩
     simp [drive, h, step]
   | some z =>
-    refine ⟨1, ⟨.hit, 0, w⟩, .one ?_, by decide, w, rfl, h⟩
+    refine ⟨1, ⟨.hit, 0, w⟩, .one ?_, Nat.le_refl 3, w, rfl, h⟩
     simp [drive, h, step]
 
 private theorem fork {n : Nat} {w : Stack} {x y z : Nat × Option α}
