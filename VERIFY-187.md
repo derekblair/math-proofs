@@ -11,20 +11,14 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 107](#tranche-107-on-nibbles) added an [audit order](#running-both-grid-reductions-last)
-with 883 modules before the visit reduction and 891 before the tail
-reduction. **New Lean work UNVERIFIED.** The 12 GiB cgroup blocked
-`-M24576`. The [last combined audit](#tranche-97-verification-totals)
-covers 488 modules. The full 896-module audit and the exact one-edge
-clocks remain open. The [numerical checks](#signed-batches-and-the-one-edge-predictions)
-matched all 26,025 signed visits and [recounted](#counting-at-individual-slice-boundaries)
-26,720 distinct slices of degrees two and six.
+[Tranche 108](#tranche-108-on-nibbles) closed the [subtraction in
+sample 24](#probe-97-and-restart-73). With the earlier zero words and
+completed point move, physical replay covers **168,731,052,181,556,746**
+positions with **72,908 gaps**. **New Lean work UNVERIFIED.** The
+12 GiB cgroup blocked `-M24576`. The [last combined audit](#tranche-97-verification-totals)
+covers 488 modules. The full 896-module audit and exact one-edge
+clocks remain open.
 
-[Probes 93 through 95](#probe-95-and-restart-72) closed the remaining
-division interiors in sample 23. Including the earlier zero words and
-completed point move, physical replay covers **167,740,907,002,835,859**
-positions with **72,909 gaps**. Two builds of the
-[updated paper](#tranche-107-manuscript) matched byte for byte.
 The [degree-six computation](#the-last-degree-six-job)
 proves a subtotal of 6,150,368,727 set bits. The
 [direct scalar count](#direct-signed-inspection-count) and a
@@ -37,7 +31,7 @@ is $2^{2472}$ for both machines.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 107. Earlier
+`sorryAx`. This receipt precedes tranches 89 through 108. Earlier
 status statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -425,6 +419,95 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 108 on nibbles
+
+**PARTIAL. New Lean work UNVERIFIED.** The clean checkout, fetched PR
+branch and draft PR started at `92f17591369d634597f8393ac30817fcce82be42`.
+All three checks were queued. The [serial guard](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+reported `cgroup limit 12884901888 bytes is below -M24576`. The host had
+32,386,544 KiB of physical memory and 19,657,528 KiB available at
+preflight. No Lean process started and no lower cap was used. Free
+space was below 100 GB, so the native builds and comparison files used
+private memory-backed scratch. No Lean build tree was created.
+
+### Probe 97 and restart 73
+
+Job 72 closed the subtraction interior in sample 24. The
+[live caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+supplied the tapes at entry and each later slice used the preceding
+return. All 56 serial slices ran in 9 minutes 8 seconds with 12
+OpenMP threads. On **each** source the [native check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_div_gap.c)
+read 120,867,331,368 pages of 8,192 bits, 560 vectors of 256 bits
+and 10,871 single bits. The two sources cover the same interval
+$[528268250758587707232803247541057,528268250758587708222948426261944)$,
+adding **990,145,178,720,887** positions once.
+
+The [incremental update](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+from restart 72 and [reconstruction](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py)
+from the tranche 90 ordered stream matched at both stops. The two
+restart files agreed byte for byte. The 71,724,843-byte file has
+9,972 interiors and 46,759 ordered runs. Replaying 4,424 logged
+division returns and 2,123 point rows matched all 49 sample clocks
+and the 9,800 caller rows with SHA-256
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+For jobs 0 through 2 and 9 through 27 the caller uses calculated
+states. Coverage of those jobs comes from the previous checkpoint.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 97 | `176f8499ab82a5fde4f8911ae240eb872509413eec60214262e07772feb120bf` |
+| Probe-only, two terms, 144,968,320,322,818,292 positions, 6,714 gaps | `bf1be8637d40f743282325ae15a1f2c4e0a549252c049fd76de7c0ae367a826f` |
+| Probe-only, first halt, 150,093,741,666,130,244 positions, 72,909 gaps | `0cb2528e7c44d83ce9534ce26af101d019095650196ad8fc75c58e58264c18ea` |
+| Combined, two terms, 163,605,630,838,244,794 positions, 6,713 gaps | `8570b2ae661809edd108e0a4925eb079a2af6844127b8227c043c9c56e78d0c9` |
+| Combined, first halt, 168,731,052,181,556,746 positions, 72,908 gaps | `1e75d129853b41c7bf7fac43be671c53655fb9f68e9db5284f20d76bac77fe31` |
+
+The [union](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+includes both historical zero words and the completed point move,
+adding 18,637,310,515,426,502 positions. The first gap remains
+$[29412253309150451,36401296292042942)$. The 907 sample gaps consist
+of 588 padding gaps, 245 between windows and 74 later interiors.
+Final division has 12 padding gaps and five between windows. With
+grouped entry and shared control, **54,806,021,878,359,603,097,968,429,404,281,139**
+positions remain unchecked through first halt.
+
+### Reproducing restart 73
+
+Start in the report directory with fresh private `work`. Use the
+definitions of `base`, `first` and `later` from [restart 66](#reproducing-restart-66),
+then the `later+=` line from [restart 72](#reproducing-restarts-70-through-72).
+Let `t101` through `t107` denote the respective tranche directories
+and `ordered90` the original tranche 90 stream.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=12 OMP_WAIT_POLICY=PASSIVE
+later+=("$t107"/probe{93,94,95}.log)
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/check_div_gap" check_div_gap.c
+nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+  --point "$t102/point2.log" --run-probe 97 --exe "$work/check_div_gap" --jobs 1 \
+  --log "$work/probe97.log" --save "$work/live97.rows" > "$work/live97.log"
+cmp "$t102/live49.rows" "$work/live97.rows"
+sed -n 's/^ProbeReturn 97 /Division 97 /p' "$work/live97.rows" | cmp - "$work/probe97.log"
+python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" "$work/probe97.log" \
+  --point "$t102/point2.log" --save "$work/mixed73.rows" > "$work/mixed73.log"
+cmp "$work/live97.rows" "$work/mixed73.rows"
+tail -n+3 "$work/mixed73.log" | cmp - <(tail -n+4 "$work/live97.log")
+python3 -B check_probe_resume.py "$t107/direct72" "$work/probe97.log" --first 72 --end 73 --save "$work/direct73"
+python3 -B check_probe_checkpoint.py "$ordered90" --first 72 --end 73 --logs "$work/probe97.log" --save "$work/rebuilt73"
+cmp "$work/direct73" "$work/rebuilt73"
+python3 -B check_zero_union.py "$work/direct73" --checkpoint 73 --historical --completed-move
+python3 -B check_probe_history.py "$work/direct73" --checkpoint 73
+```
+
+On nibbles `t107` is `$base/math-formalize107-187.hzJMQsEa`.
+The new log, restart and `restart-sha256.txt` are in
+`$base/scratch/math-formalize108-187.9n3HptEn`. Resume from probe-only
+`direct73` with **job 73, probe 98**, the first rewind in sample 24.
+Include `probe97.log` in `later`, choose fresh output paths, use
+`--run-probe 98 --jobs 1` and update with `--first 73 --end 74`.
+The interval has 1,572,565,427,295,260 positions.
 
 ## Tranche 107 on nibbles
 
