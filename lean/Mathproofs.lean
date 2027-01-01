@@ -195,3 +195,6 @@ import MathProofs.C16Sharp
 
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth
+
+-- Counting minimum-jump extensions of height-two posets is W[1]-hard in the Hasse treedepth (PR #196).
+import MathProofs.HasseJump
