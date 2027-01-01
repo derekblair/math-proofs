@@ -342,17 +342,23 @@ open scoped Classical
 def Numbered (H : SimpleGraph P) (g : List ℕ) : Prop :=
   ∃ p : P ≃ P, ∀ a b, H.Adj (p a) (p b) ↔ bitGraph 34 g a b = true
 
+private theorem mask {a b i : ℕ} (eq : a &&& b = a) (h : a.testBit i = true) :
+    b.testBit i = true := by
+  have both : (a &&& b).testBit i = true := by rw [eq,h]
+  rw [Nat.testBit_and] at both
+  exact (Bool.and_eq_true_iff.mp both).2
+
+set_option maxHeartbeats 220000 in
 theorem enclosed {H : SimpleGraph P} {g : List ℕ} (mem : g ∈ good) (r : Numbered H g) :
     ∃ p : P ≃ P, ∀ x y, H.Adj (p x) (p y) → joins x y = true := by
   obtain ⟨p,e⟩ := r
   refine ⟨p,fun x y t => ?_⟩
-  have eq := of_decide_eq_true (List.all_eq_true.mp positive g mem) x
-  have pair := congrArg (fun z => Nat.testBit z y.val) eq
-  have h := (e x y).mp t
-  unfold bitGraph at h
-  dsimp only at pair
-  rw [Nat.testBit_and,h] at pair
-  exact (Bool.and_eq_true_iff.mp pair).2
+  have ok : within g = true := List.all_eq_true.mp positive g mem
+  unfold within at ok
+  have sub : ∀ a : P, g.getD a.val 0 &&& graph.getD a.val 0 = g.getD a.val 0 :=
+    of_decide_eq_true ok
+  exact mask (a := g.getD x.val 0) (b := graph.getD x.val 0) (i := y.val)
+    (sub x) ((e x y).mp t)
 
 theorem fixed {H : SimpleGraph P} {g : List ℕ} {ts}
     (mem : (g,ts) ∈ special) (r : Numbered H g) : ¬ Removable H := by

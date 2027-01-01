@@ -9,9 +9,11 @@ import replay112 as build
 from replay112 import LEAN, FLAGS, scope104
 
 ROOTS = [*build.ROOTS, 'RamseyMarked113', 'RamseyTrace113', 'RamseyUnmarked113', 'RamseyCompat113',
-         'RamseyIncidence113', 'RamseySix113', 'RamseyNine113', 'RamseyStrike113', 'RamseySelect113', 'RamseyPack113', 'RamseyEnvelope113', 'RamseyExpand113',
-         'RamseyCombined113', 'RamseySparse113']
-NAMED = [*build.NAMED,
+         'RamseyIncidence113', 'RamseySix113', 'RamseyNine113', 'RamseyStrike113',
+         'RamseySelect113', 'RamseyPack113', 'RamseyEnvelope113', 'RamseyExpand113',
+         'RamseyCombined113', 'RamseySparse113', 'RamseyCatalog113', 'RamseyPocket113',
+         'RamseyFour113']
+NAMED = [*build.NAMED, 'MarkSums.four113',
          'Placed112.Placement.incidence', 'Placed112.exclude',
          'MarkSums.local113', 'MarkSums.endpoint132_113',
          'Quiet111.Extension.low_count', 'Quiet111.Extension.missed_edge',
@@ -23,6 +25,9 @@ NAMED = [*build.NAMED,
          'Envelope113.removable', 'Envelope113.extend', 'Envelope113.at_cut',
          'MarkSums.placed113', 'MarkSums.fromMarks113', 'MarkSums.strike113',
          'MarkSums.copies113', 'MarkSums.fromCovers113', 'MarkSums.sparse113',
+         'Pocket113.gaps', 'Pocket113.through', 'Pocket113.contact',
+         'Catalog113.positive', 'Catalog113.negative', 'Catalog113.enclosed',
+         'Catalog113.fixed', 'Catalog113.expand',
          'Envelope113.checked', 'Envelope113.listed', 'Envelope113.allowed',
          'Envelope113.copy', 'Envelope113.iff_copy',
          'Pack113.checked', 'Pack113.hit', 'Pack113.impossible',

@@ -184,8 +184,29 @@ end Erdos151
 '''])
 
 
+def four():
+    return '''import MathProofs.Erdos151.RamseyCatalog113
+import MathProofs.Erdos151.RamseyPocket113
+import MathProofs.Erdos151.RamseySparse113
+import MathProofs.Erdos151.RamseyCombined113
+
+namespace Erdos151.MarkSums
+open Select113
+
+theorem four113 (floors : Floors) (pockets : Pocket113.Cover) (prices : Pocket113.Prices)
+    (catalogue : Catalog113.Cover) (small : Cover76) (large : Pack113.Cover77)
+    (lo : Marked 25 66 8 cuts66 []) (hi : Marked 26 76 10 cuts76 Trace113.records) :
+    PocketContactTest 258 ∧ Sparse94 ∧ Endpoint117 131 forty131 ∧ Endpoint117 132 only132 := by
+  have test : Envelope113.Expanded := Catalog113.expand catalogue
+  exact ⟨Pocket113.contact pockets prices, sparse113 test,
+    fromCovers113 floors test small large, fromMarks113 floors lo hi⟩
+
+end Erdos151.MarkSums
+'''
+
+
 def emit(folder):
     for stem, fn in [('Marked', marked), ('Unmarked', unmarked),
-                     ('Combined', combined), ('Sparse', sparse)]:
+                     ('Combined', combined), ('Sparse', sparse), ('Four', four)]:
         with (folder / f'Ramsey{stem}113.lean').open('x') as out:
             out.write(fn())
