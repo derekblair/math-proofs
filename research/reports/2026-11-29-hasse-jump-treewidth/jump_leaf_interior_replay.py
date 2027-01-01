@@ -59,12 +59,17 @@ def project(mask, load, children):
     return mask, (load,), children
 
 
+def allowance(a, region, boundary, mask):
+    """Use either the common adhesion bound or a local cut callback."""
+    return a(region, boundary, mask) if callable(a) else a
+
+
 def search(a, stats):
     """Store proofs as a DAG. No copying, padding or tree assembly here."""
     @lru_cache(maxsize=256)
     def visit(guide, edges, cap, boundary=0):
         u, *branches = guide
-        assert len(branches) <= 2 and boundary.bit_count() <= a
+        assert len(branches) <= 2 and (callable(a) or boundary.bit_count() <= a)
         local = induced(edges, u)
         children = tuple(visit(g, induced(edges, vertices(g)), cap, u & g[0])
                          for g in branches)
@@ -93,7 +98,8 @@ def search(a, stats):
                 size = b.bit_count() + sum(p[1][0] for p in ports if p)
                 if size > cap:
                     continue
-                high = upward(a, cap, mask, size - mask.bit_count())
+                limit = allowance(a, book.region, boundary, mask)
+                high = upward(limit, cap, mask, size - mask.bit_count())
                 out = project(mask, high, keep)
                 row = Row(b, seen, ports, out)
                 if row in known:
@@ -174,17 +180,18 @@ def positions(tree):
     return 1 + sum(map(positions, tree[1:]))
 
 
-def inspect(p, proof, a, cap, boundary):
+def inspect(p, proof, a, cap, boundary, region):
     mask, loads, children = p
     blocks, branches = proof
     assert len(blocks) == len(loads) and len(children) == len(branches)
     for load, block in zip(loads, blocks):
-        assert block and load in alphabet(a, cap - mask.bit_count())
+        assert block and load in alphabet(allowance(a, region, boundary, mask),
+                                          cap - mask.bit_count())
         for bag, hidden in block:
             assert bag & boundary == mask and (bag & ~boundary).bit_count() <= load
             assert all(not vertices(h) & boundary & ~mask for h in hidden)
     for q, w in zip(children, branches):
-        inspect(q, w, a, cap, boundary)
+        inspect(q, w, a, cap, boundary, region)
 
 
 def read(book, profile, a, cap, stats, *, start=None):
@@ -256,7 +263,8 @@ def read(book, profile, a, cap, stats, *, start=None):
         mask = row.bag & book.boundary
         load = (row.bag & ~book.boundary).bit_count() + sum(
             p[1][0] for p in row.inputs if p)
-        high = min(v for v in alphabet(a, cap-mask.bit_count()) if v >= load)
+        limit = allowance(a, book.region, book.boundary, mask)
+        high = min(v for v in alphabet(limit, cap-mask.bit_count()) if v >= load)
         assert project(mask, high, tuple(p for p, _ in kept)) == row.output
         if high > load:
             stats['rounded steps'] += 1
@@ -266,7 +274,7 @@ def read(book, profile, a, cap, stats, *, start=None):
 
     proof, size = unfold(start, supplies)
     assert uses == list(map(entries, root.inputs))
-    inspect(profile, proof, a, cap, book.boundary)
+    inspect(profile, proof, a, cap, book.boundary, book.region)
     tree = materialize(proof)
     # Every first input use contributes only the excess over a single bag.
     # When two blocks have excess, simultaneous padding saves the smaller.
