@@ -44,7 +44,7 @@ empty tests. [Probes 50 through 57](../../VERIFY-187.md#probes-50-51-53-54-55-an
 and [58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82, 83, 85, 86 and 87](../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-83-85-86-and-87)
 each passed the live tapes down all 56 slices. Entry was grouped and
 control shared. A continuous physical run remains open. The
-[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-114)
+[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-115)
 counts only observed positions. [Probe 89](../../VERIFY-187.md#probe-89-and-restart-67)
 closed the subtraction in sample 22. [Probe 90](../../VERIFY-187.md#probe-90-and-restart-68)
 and [probe 91](../../VERIFY-187.md#probe-91-and-restart-69) closed its first
@@ -67,11 +67,13 @@ closed the remaining scheduled interiors in sample 27.
 did the same for sample 28 and [117 through 119](../../VERIFY-187.md#reproducing-restarts-88-through-90)
 for sample 29. [Probes 121 through 123](../../VERIFY-187.md#reproducing-restarts-91-through-93)
 finished the scheduled interiors of sample 30.
-[Coverage at restart 93](../../VERIFY-187.md#coverage-and-next-job-after-restart-93)
-reaches 210,122,394,482,082,314 positions with 72,885 gaps.
-The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-93)
-used 168 new native sample returns and 6,608 reconstructed ones.
-Both stops at all 88 published restarts and both original orders
+[Probes 125–127, 129–131 and 133–135](../../VERIFY-187.md#reproducing-restarts-94-through-102)
+finished the scheduled interiors of samples 31, 32 and 33.
+[Coverage at restart 102](../../VERIFY-187.md#coverage-and-next-job-after-restart-102)
+reaches 224,275,483,327,745,939 positions with 72,876 gaps.
+The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-102)
+used 504 new native sample returns and 6,776 reconstructed ones.
+Both stops at all 97 published restarts and both original orders
 matched. Reconstructing earlier inputs adds no physical observations.
 
 ## One edge

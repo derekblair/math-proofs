@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **210,122,394,482,082,314** distinct positions on empty input.
-The **72,885** [remaining gaps](#individual-coverage-in-tranche-114)
-include 54 later sample interiors, 9,896 product interiors and 17 gaps
+Native checks cover **224,275,483,327,745,939** distinct positions on empty input.
+The **72,876** [remaining gaps](#individual-coverage-in-tranche-115)
+include 45 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
 The [tranche 113 audit](../../../VERIFY-187.md#batches-248-through-255)
 covers 512 modules and 3,662 named reports. It combines 24 fresh
@@ -4110,10 +4110,22 @@ matched both stops of all 88 published restarts. With calculated
 entries and shared control, coverage reaches **210,122,394,482,082,314**
 positions with **72,885 gaps**. Continuous physical replay remains open.
 
-Use [restart 93](../../../VERIFY-187.md#coverage-and-next-job-after-restart-93)
-for **job 93, probe 125**, the second rewind in sample 31.
-Probe 124 is already included. Advance `direct93` with
-`--first 93 --end 94` and just the new division log.
+### Individual coverage in tranche 115
+
+[Nine probes](../../../VERIFY-187.md#reproducing-restarts-94-through-102)
+finished the scheduled interiors in samples 31, 32 and 33. Each
+probe passed the live tapes down 56 successive slices. The 504 new
+returns added **14,153,088,845,663,625** distinct positions. The
+[reverse audit](../../../VERIFY-187.md#reverse-audit-through-restart-102)
+matched both stops of all 97 published restarts. Together with earlier
+observations, the coverage is **224,275,483,327,745,939 positions**
+with **72,876 gaps**. Entry states are calculated and control is shared.
+Continuous physical replay remains open.
+
+Use [restart 102](../../../VERIFY-187.md#coverage-and-next-job-after-restart-102)
+for **job 102, probe 137**, the subtraction in sample 34. Probe 136 is
+already counted. Advance `direct102` with `--first 102 --end 103`
+and only the new division log.
 
 ## Near-optimal jump score histograms
 
