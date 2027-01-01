@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--962}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--978}
 \author{Math Proofs project}
 \date{1 January 2027}
 
@@ -172,8 +172,9 @@ Sections 931--942 give a direct bound on sixes and exclude
 two more profiles externally at $131$, leaving seven.
 Sections 943--962 give a placement argument at $132$ and reduce
 the seven to four at $131$ under the indicated coverage and cut
-assumptions.
-All four formal tests remain open.
+assumptions. Sections 963--978 give the conditional minimum at
+order 27, an alternative count at $132$, and two layouts for the
+short contact test. The four formal tests remain open.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -15019,5 +15020,345 @@ numberings and bounds. The new Lean sources have no fresh kernel
 build or axiom audit. The full copy, bridge, contact and endpoint
 chains remain unverified. All four tests in Section 169 and
 general Erd\H{o}s \#151 remain open.
+
+\section*{A sharp conditional floor at 27 (Sections 963--966)}
+
+Write $d=d(x)$, $c=c(x)$ for degree and remaining edge count
+after closed deletion in a triangle-free graph $H$ at cap seven.
+The removed edges number $\sum_{y\sim x}d(y)$, since $N(x)$ is
+independent. On summing, the squares cancel. At order 27 with 84 edges,
+\[
+ \sum_x(2c+2d^2-12d)=15\cdot168<27\cdot94.
+\]
+For $d\le4$ the bound $c\ge84-7d$ gives a score at least 96.
+For $d=5,6,7$ intersect the strict score inequality with the cap-six
+floors $51,44,37$ on $26-d$ vertices. The first seven lines below
+are the resulting possibilities. Start with the floor of Sections
+574--575, using the earlier covers also for the lower edge counts.
+
+\[
+\begin{array}{rr|r|rr|r}
+q&c&\text{inputs}&\text{lists at 84}&\text{lists at 85}
+ &\text{four-sets at 85}\\\hline
+19&37&11&0&0&0\\
+19&38&417&0&0&0\\
+19&39&10447&0&0&0\\
+20&44&15&0&0&0\\
+20&45&479&0&8&25064\\
+20&46&10119&0&8&25064\\
+21&51&4&0&0&0\\
+21&52&70&\text{--}&8&25064
+\end{array}
+\]
+The inputs in \texttt{cores109.py} use the numbered tables of
+\texttt{cut75.py} and \texttt{cut83.py}. Check the length, edge
+count, absence of loops, symmetry and triangle condition. For
+each table and each subset $W$ compute the independence number
+by splitting at its first vertex $v$. Take the larger of the
+values on $W-\{v\}$ and on $W-N[v]$ plus one, with the extra
+one only on the second term. Check cap six. For target $e$ the
+$d$ rows on the table are independent sets of total size $e-c-d$.
+They are ordered with repetitions allowed. For any subset of $j$
+rows the table vertices avoiding their union must have cap $7-j$.
+The neighbors of the root are independent, so these tests are
+necessary. They are sufficient together with cap six on the
+table, by separating sets containing the root from all others.
+
+The accelerated search first allows each row to grow to a maximal
+independent set, dropping the size budget. A missed set can only
+shrink. If this succeeds, start again with all independent rows
+at the exact budget. The separate run without this preliminary
+step at 84 has identical counts. No list reaches the comparison
+with the other root scores. This proves the exclusion at 84
+conditional on coverage of the seven families and the starting
+bounds. The eight lines at 85 are selected deletions, with no
+assertion of coverage of all graphs at 85.
+
+For each resulting graph at 85 enumerate independent quadruples
+by increasing index. Subtract the size of the union of their open
+neighborhoods from 23. All $75192$ results are at least three.
+Multiplicity here includes the use of different roots and row lists.
+For a positive check take input 99 at $(20,45)$ starting at zero
+and the masks of Section 965, with bit zero at the first vertex.
+The six new vertices have just these neighbors on the table.
+Vertex 26 sees just the six. The independently checked graph
+has independence polynomial
+\[
+ 1+27X+266X^2+1257X^3+3133X^4+4195X^5+2833X^6+750X^7 .
+\]
+Its independent quadruples leave $5,6,7,8$ blanks respectively
+$189,1107,1308,529$ times. The explicit adjacency masks in
+\texttt{cores109.py} specify the example independently of any
+coverage assertion.
+
+Now suppose four independent marks of degree seven leave $t\le2$
+blanks at 85 edges. No deletion can yield one of the eight
+lines. At degree four use the unique $22/60$ table of Sections
+243--244 and repeat the Section 733 search through budget
+$85-60-4=21$. No four rows fit. Degree below four is impossible
+by Section 95. At degrees $4,5,6,7$ the prices are thus
+$61,53,47,40$. Put $w=7-d$, $r=|N(x)\cap M|$ where $M$
+is the set of marks and $R=\sum_{x\notin M,\ r=2} w(x)$.
+For $x\notin M$,
+\[
+ 4\le c+7d-85+[d=5]=\sum_{y\sim x}w(y)+[d=5].
+\]
+Reverse this sum over the 23 vertices. Marks have zero loss.
+For each other vertex the following inequality holds for all
+$0\le r\le d\le7$.
+\[
+ (d-r)w+[d=5]+[r=2]w\le5w+[r=0].
+\]
+Indeed $r\ge1$ leaves a coefficient of at most $d-1$ on the
+left, and the case $r=0$ allows one extra unit.
+Thus $92+R\le5(189-170)+t$.
+
+\section*{Expense on an eleven-vertex union (Sections 967--968)}
+
+Return to the $131$-edge case. Start with the 51 orbits from
+Section 961 using the marked price 77 through a six-entry row.
+Let $T$ be the ten vertices of degree seven. Every vertex sees
+two members of $T$ plus its expense. At $(1,24,42)$ a spare on
+the blank would put all ten vertices of $T$ among that blank
+and the nine doubles. Its six required private contacts and
+two low contacts would exceed its degree seven.
+
+For a linked pair of sixes with one blank, suppose the remaining
+six doubles give all pairs on four full private groups. The four
+surviving marks then have degree seven. Let $U$ be the union of
+the deleted rows, $e_U$ its expense and $a,b$ the counts of low
+vertices on these two rows. Their shared double has no neighbor
+within $U$. At most $(a-1)(b-1)$ edges lie within $T\cap U$.
+Let $j$ be one if there is a surviving spare, zero otherwise.
+With 85 edges the spare, if present, has at least four neighbors
+on the restoration. It started with seven and regains one mark,
+so at most four of its original edges went to $U$. On summing the
+loads on $U$, deduct twice the internal low edges, the possible
+spare contacts and two restored marks per surviving double. This gives
+\[
+ R\ge22+e_U-2(a-1)(b-1)-4j-12.
+\]
+When the right side exceeds four, Section 966 raises the price to
+86. At $(1,24,42)$ we have $(a,b)=(3,2)$ up to order for a
+deleted spare, and $(2,2)$ for a surviving one. At $(1,23,43)$
+the case with these six surviving doubles has $(3,2)$ and $j=0$.
+
+For each expense assignment of Section 961, use the actual floor
+$F$ at $n=32-|R_b|+z_{ab}$. Each pair through a six-entry row $R_a$
+contributes at least
+\[
+ F-131-s+9(38-n)-[v\in R_a\cup R_b]+z_{ab}
+\]
+to the sum of links and overlaps. Compare this sum with
+$16+s+\sum_{x\in R_a} e(x)$. Use $59,68,77,85,93$ at orders
+24 through 28, with the possible increase just described.
+The three middle columns give successive losses in the number of
+orbits. The final column splits survivors according as there is
+no six, there are sixes but none linked, or there is a linked pair.
+\[
+\begin{array}{c|r|rrr|c}
+(t,p,s)&\text{at Section 961}&\text{blank}&85&R&\text{survivors}\\\hline
+(0,24,44)&7&0&0&0&(3,4,0)\\
+(1,23,43)&23&0&0&0&(4,18,1)\\
+(1,24,42)&11&3&0&3&(2,3,0)\\
+(2,22,42)&10&0&3&0&(7,0,0)
+\end{array}
+\]
+Thus the necessary conditions leave 42 orbits. In particular
+both profiles at 42 incidences have lost all linked pairs.
+
+\section*{Forcing a linked pair (Sections 969--972)}
+
+Take the remaining $132$-edge inventory of Section 714. Each of
+the six marks has a private group of four. Eight distinct pairs
+label the doubles. Every double has degree seven in $Q$ and
+every other vertex has degree eight. Let $a$ be a six meeting
+every eight. Its five unions with other rows have sizes from
+eleven to thirteen and sum to $5\cdot6+34-2=62$. The price
+for $M(a,j)$ follows by subtracting $172-9|U|$ from the
+restoration floor. Use Sections 729 and 954 through this six
+and the older bound at 27. Thus the costs at orders $25,26,27$
+are $12,13,11$ respectively.
+
+For clarity, if $f$ is the sum of the two internal double degrees
+on $a$, Sections 714--715 give
+\[
+ \sum_{j\ne a} M(a,j)\le78+f-2u-E-h\le53+f
+\]
+with the notation of those sections. The two partners cost at least
+eight each by Section 66 and the other three private groups cost
+three each. Without a link to another six the orders must be
+$25,25,26,26,26$. Each double on $a$ then has at least four
+labels intersecting its own, including itself. Thus $f\le8$,
+whereas the five costs sum to 63.
+
+No six has two partners of length six. Otherwise the remaining
+three marks would require ten incidences on doubles and could
+supply at most six among themselves and two to the two partners.
+If there are two eights, any good six uses both of its partners
+on them. Otherwise at most three rows have length six. Their
+links form a matching, and at least two good sixes require a
+link, forcing two good sixes $a,b$ to be linked to each other.
+The permutation check in \texttt{linked109.py} counts 2265
+labelled exclusions and 360 remaining inventories.
+
+Let $z$ be their common double and $x,y$ their other doubles.
+In the restoration $H$ let $C$ be the five remaining doubles,
+$O$ the eighteen remaining private or blank vertices. Write
+$84+p$ for its number of edges. The orders seen from either
+six are $25,25,25,26,27$. Use $M(a,b)=11+p$. Keep $B,k,r,l,t,g$
+of Section 732, so
+\[
+ 35=r+B+2k+l+t.
+\]
+Here $B$ counts edges from $C$ to $O$, $k$ within $C$, and
+$r,l,t$ to the deleted private groups, to $\{x,y\}$ and to $z$
+respectively. Let $g=[x\sim y]$. With $u,v$ the blank contacts
+of the two deleted private groups, $E$ their mutual edges and $h$
+the blank degree of $z$, Section 732 now gives
+\[
+ 109+p=2(3\cdot12+13)+11+p
+ \le\sum M\le92-u-v-E-2h+r+2t+l+g .
+\]
+Section 66 gives $u+E+h\ge8$, and $v\ge2$.
+The disjoint pairs among the five labels on four marks form
+a matching, so $z$ misses at least $k$ members of $C$. Hence
+\[
+ B+2k+p\le8+t+g,\qquad B+3k+p\le14.
+\]
+Write $D=10+B+2k$ for the sum of degrees on $C$ in $H$.
+Each member of $C$ shares a mark with at least three others.
+Two such vertices are nonadjacent. Deleting both closed
+neighborhoods leaves at least $27-1-d_1-d_2$ vertices at cap
+five, hence $d_1+d_2\ge9$. A minimum degree $d$ on $C$ gives
+$D\ge\max(5d,27-d)\ge23$. Consequently $k+p\le1$.
+
+Assuming Section 964, $p\ge1$ and $(k,p,B)=(0,1,13)$.
+For each of the five independent fours in $C$, the missed
+vertices of $O$ and the omitted double have cap three by
+adjoining the four. There are at most eight such vertices in
+all. Each four must therefore meet at least eleven members of
+$O$, giving $4B\ge55$. This contradicts $B=13$.
+
+\section*{Counting the sole contacts (Sections 973--976)}
+
+To avoid the use of Section 964 take only $p\ge0$.
+For independent $C$ of size $m$ and cap $m+2$ on $C\cup O$,
+write $F$ for vertices of $O$ missing $C$ and $U_i$ for those
+meeting only $i\in C$. Let $f=|F|$, $u=\sum_i|U_i|$.
+The other vertices meet $C$ at least twice. Thus
+$2|O|\le2f+u+B$. The caps on $F$ and $F\cup U_i$ are two and
+three respectively. Triangle freedom makes $U_i$ independent.
+At size two it must see at least $f-2$ vertices of $F$. At size
+three the maximum independent set inequality gives at least
+$2f-3$ cross edges. For each size from zero to three these
+bounds give
+\[
+ e(F,U_i)\ge
+ \begin{cases}
+ 3|U_i|-4 & f=4,\\
+ 4|U_i|-5 & f=5 .
+ \end{cases}
+\]
+In particular $f\le5$. The minimum internal edge counts at
+$f=4,5$ are two and five.
+
+At order seventeen and cap five, degree below four would be
+three by the cap-four bound. Take its neighbors for $C$ and
+the thirteen others for $O$. The graph on $O$ is four-regular
+by the cap-three bound. Each vertex of $O$ then has at most one
+neighbor in $C$. Thus $f+u=13$ with $u\le9$. For $f=4,5$ the
+required cross counts are at least 15 and 17 against budgets
+12 and 10. This proves minimum degree four. At order 22 and
+cap six two vertices of degree four with a common neighbor
+are therefore impossible by one further deletion.
+
+In $H$ at $k=0$, take $m=5$. The degree within $O$ is at most
+six since each private sees a mark and each blank met both
+deleted private groups before deletion. Now $B\le14$, forcing
+$f\ge4$. At $f=4$ we have $u\ge14$, at $f=5$ we have $u\ge12$.
+The required cross counts are at least 22 and 23 against twenty
+in both cases.
+
+For $k=1$ we have $p=0$, $D=23$ and degrees $4,4,5,5,5$
+by the minimum argument. Each endpoint of the edge sees at most
+one vertex of $O$, because the other four doubles are independent
+and must see ten of $O$, while $B=11$. Thus both endpoints have
+degree four. Delete one together with its neighbors. At order
+22 and cap six each remaining degree is at least four. The
+three surviving doubles each lose a mark and have degree four.
+Two share one of the two surviving marks, which was just excluded.
+
+\paragraph{Alternative check by loss.}
+The following comparison in \texttt{linked109.py} uses additional
+small tables. At cap seven on 27 vertices every degree is at least
+four, and two fours cannot share a mark by the cap-five order
+bound on the double deletion. Thus at most two members of $C$
+are fours. Since $D\le24$ all five degrees are at most six.
+At degrees $4,5,6$ use deletion floors $60,52,44$. The middle
+floor follows by testing all four $21/51$ tables for five enlarged
+rows, without a budget. The sum of the neighbor losses $7-d$
+required at $C$ is at least $40-D-5p$. The marks supply four
+and the loss on $O$ totals $D-16-2p$ since the marks lose two.
+If $k=0$ at least thirteen vertices of $O$ see $C$ by cap two
+on the rest. Each repeated contact contributes at most three.
+For $23\le D=10+B\le24-p$,
+\[
+ 4+(D-16-2p)+3(B-13)<40-D-5p .
+\]
+For $k=1$ each endpoint uses one edge into $O$. The other four
+use ten and must see ten different vertices there. A repetition
+would therefore involve both endpoints, impossible by triangle
+freedom. The upper bound is now $4+7+6=17$, exactly the
+required sum. Equality forces the deletion at an endpoint to
+leave 60 edges. Its table has minimum degree five, but a surviving
+double drops to four. Both comparisons depend on the indicated
+numberings. Neither uses the placements at $25/67$.
+
+\section*{Two surviving layouts (Sections 977--978)}
+
+The cut hypothesis uses just the 26 vertices with cap seven,
+four independent centers of degree seven, one outsider per
+pair of centers, and one marked neighbor on each of the sixteen
+remaining outsiders. Each center therefore has four private
+neighbors. Repeat the joins of Section 255. Through 79 edges
+there are 133765 joins, 115589 passing the matching step and
+9272 passing the triangle and degree checks. Eighteen graphs
+reach the row check, all at 79. In the special case at 80 the
+six pair vertices lie in an independent seven avoiding the
+centers. The fifteen gap triples give 746781 joins, 641818
+passing the matching step, 48668 passing the triangle test and
+47431 passing the missed-vertex and degree requirements.
+None passes the remaining checks.
+
+For the first eighteen outputs, compare with outputs 0 and 10
+in \texttt{pockets109.txt}, numbering from zero. Refine colors
+by the multiset of neighbor colors, individualize a vertex of
+a repeated color and branch on each possible image of that color.
+Check each resulting permutation directly on all adjacency bits.
+The multiplicities are ten and eight. Let the signature of a maximal
+row be the set of independent sevens disjoint from it. The two
+tables each have 539 independent sevens and no empty signature.
+Search by taking one row at a time, retaining only later rows
+with disjoint signatures. The numbers of unordered families are
+\[
+\begin{array}{c|rrrrrrr}
+\text{layout}&0&1&2&3&4&5&6\\\hline
+0&1&546&26348&58426&8738&31&0\\
+1&1&544&26032&54013&8688&7&0
+\end{array}
+\]
+Two rows missing the same seven give an independent nine by
+adjoining the corresponding root neighbors. This also precludes
+repetitions. Enlarging the rows cannot introduce such a conflict.
+Thus even six root neighbors suffice for the contradiction.
+
+The new contact reduction takes a cover by the two explicit
+layouts through 79, the special exclusion at 80 and two
+Boolean decisions. It makes no assumption on the ambient
+edge count. These checks and the numbered searches above remain
+external. There is no fresh Lean build or axiom audit for these
+arguments. The bridges to the actual restorations, all four tests
+of Section 169 and general Erd\H{o}s \#151 remain open.
 
 \end{document}
