@@ -41,7 +41,7 @@ def critical(g):
     return tuple(rows)
 
 
-def run(tables, e, upper):
+def run(tables, e, upper, catalog=None):
     reference, base_order = canonical_order(BASE)
     exceptions = {canonical_order(build(TABLE, rows))[0] for rows in ROWS}
     assert len(exceptions) == 2
@@ -79,6 +79,10 @@ def run(tables, e, upper):
                 assert forced == 129
                 enclosed[size] += 1
                 images.add(canonical_order(g)[0])
+                if catalog is not None:
+                    numbered = tuple(sum(((g[x] >> y) & 1) << j for j,y in enumerate(permutation))
+                                     for x in permutation)
+                    catalog[canonical_order(g)[0]] = numbered
             else:
                 assert size == forced == 132 and key in exceptions, (e, index, rows, size, forced)
                 assert core == g
