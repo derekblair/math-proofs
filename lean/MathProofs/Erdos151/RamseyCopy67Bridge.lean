@@ -64,7 +64,7 @@ theorem Copy67.unique (test : Copy67) (r : ResidualGraph lo hi X)
   have sub : arcs (bitGraph 34 base34) ⊆ arcs (reindexed X p) := by
     rintro ⟨x,y⟩ i
     exact mem_arcs.mpr (decide_eq_true (h x y (mem_arcs.mp i)))
-  have eq := eq_of_subset_of_card_le sub (by rw [count_arcs,size,facts34.1] <;> decide)
+  have eq := eq_of_subset_of_card_le sub (by rw [count_arcs,size,facts34.1])
   refine ⟨p,fun x y => ⟨h x y,fun m => ?_⟩⟩
   have i : (x,y) ∈ arcs (reindexed X p) := mem_arcs.mpr (decide_eq_true m)
   exact mem_arcs.mp (eq.symm.subset i)
