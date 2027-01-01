@@ -18386,8 +18386,17 @@ decoding only after shortening. Since the rank map is strictly
 increasing and invertible on these letters, the comparisons
 go both ways, with the same two subtrees at the end. Otherwise
 use a singleton word. This accounts for the local comparisons
-of \lean{Interior.output\_spec}. The shape and realization
-invariants for complete guide tables also require the projection
+of \lean{Interior.output\_spec}.
+
+In fact leave all the rounded loads fixed and omit every
+shortening on this read. Against any symmetric test graph the
+result has precisely the same target rows as the final stored
+record (\lean{Interior.unshortened\_rows}). Indeed, equal
+child tables remain equal under a fork by monotonicity in
+both directions, also with a padding child. The two local
+comparisons then give equality after the last shortening.
+Induction and filtering recover every possible root. The shape
+and realization invariants for complete guide tables also require the projection
 and attachment arguments of Lemma~\ref{lem:port-closure}.
 
 \begin{lemma}\label{lem:first-read}

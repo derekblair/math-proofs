@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [twelve new modules](#tranche-105) address a supplied interior directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
+**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [thirteen new modules](#tranche-105) address a supplied interior directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
 **Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [30 new modules](#tranche-104) address the final join, the arrow equivalence and a smaller load alphabet. Individual builds passed for 29 modules. The last module and combined audit await a fresh run. See the [checks](../../VERIFY-196.md#tranche-104-checks).
 
@@ -2262,7 +2262,7 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 ## Tranche 105
 
-**PARTIAL · Lean UNVERIFIED.** These twelve modules live under `HasseJump.Frontier.Detour.Leaf.Port`. The [paper](../../preprints/hasse-jump-treewidth/paper.pdf#page=245) gives the mathematical arguments. The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) exercise complete nested joins, including attachments. See the [build and audit record](../../VERIFY-196.md#tranche-105-checks).
+**PARTIAL · Lean UNVERIFIED.** These thirteen modules live under `HasseJump.Frontier.Detour.Leaf.Port`. The [paper](../../preprints/hasse-jump-treewidth/paper.pdf#page=245) gives the mathematical arguments. The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) exercise complete nested joins, including attachments. See the [build and audit record](../../VERIFY-196.md#tranche-105-checks).
 
 ### Rounding and propagation
 
@@ -2280,6 +2280,7 @@ The first fresh compile of each module below failed. The repairs keep the statem
 | [BagLeafDiscovery](../MathProofs/HasseJump/BagLeafDiscovery.lean) | `Discovery.run` retains old reads at each scan. `read_builds` reads a labelled derivation and `mem_run` identifies the keys after $D$ rounds with all finite derivations for a system with $D$ distinct states. |
 | [BagLeafInterior](../MathProofs/HasseJump/BagLeafInterior.lean) | `Interior.test` uses the same ordered successors for the graph checks, both inputs and the outgoing record. `mem_roots` requires both input roots, including on empty adhesions. `output_spec` gives the two local comparisons at a successful rule. |
 | [BagLeafInteriorRead](../MathProofs/HasseJump/BagLeafInteriorRead.lean) | `Interior.replay` projects both actual expansions from the same selected read and establishes validity of the exposed output group. |
+| [BagLeafInteriorRows](../MathProofs/HasseJump/BagLeafInteriorRows.lean) | `unshortened_rows` compares the entire rounded output before any shortening with the stored record. For every symmetric test graph the full row sets coincide. `unshortened_roots` gives equality of all possible roots for the selected read. |
 | [BagLeafInteriorTree](../MathProofs/HasseJump/BagLeafInteriorTree.lean) | `Interior.first_of_build` supplies decreasing round indices for the earlier credit proof. `scan_bound` gives a linked tree covering the local graph within capacity and at most $D\max(1,|U|)$ positions before padding. |
 
 ### Cost of an explicit rule table

@@ -23663,6 +23663,30 @@ end Tranche104
 #check HasseJump.Frontier.Detour.Leaf.Port.Multiway.recover
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Multiway.recover
 
+-- BagLeafInteriorRows
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.SameRows
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.SameRows
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.SameRows.refl
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.SameRows.refl
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.SameRows.fork
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.SameRows.fork
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.place
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.place
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.place_rows
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.place_rows
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.rule_rows
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.rule_rows
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.label
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.label
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.label_eq
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.label_eq
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.unshortened
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.unshortened
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.unshortened_rows
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.unshortened_rows
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.unshortened_roots
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.unshortened_roots
+
 namespace Tranche105
 open Finset HasseJump HasseJump.Frontier.Detour Leaf Leaf.Port
 
@@ -23726,5 +23750,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1455 || decls == 0 then throwError "Expected 1455 project modules, found {mods}"
+  if mods != 1456 || decls == 0 then throwError "Expected 1456 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
