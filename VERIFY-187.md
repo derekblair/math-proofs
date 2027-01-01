@@ -20,8 +20,8 @@ The [reverse audit](#reverse-audit-through-restart-90) matched both stops
 of all 85 published restarts.
 
 [Tranche 113](#first-audit-on-bakkie-in-tranche-113) verified the four
-doubling thresholds on bakkie. The [combined audit](#certificate-group-63) covers
-**511 modules**, 23 fresh and 488 from matched earlier builds. Both machines first
+doubling thresholds on bakkie. The [combined audit](#batches-248-through-255) covers
+**512 modules**, 24 fresh and 488 from matched earlier builds. Both machines first
 succeed at powers of two with exponents **2472, 3468, 3470 and 3472**
 on three through six labels respectively. Exact one-edge halt clocks
 and the full audit remain open.
@@ -38,7 +38,9 @@ matched 5,725,672,701,952 selected set bits. The
 obligation. Two [paper builds](#tranche-113-manuscript) matched byte for byte.
 
 The [degree-six computation](#the-last-degree-six-job)
-proves a subtotal of 6,150,368,727 set bits. The
+proves a subtotal of 6,150,368,727 set bits. Including ten more
+jobs, [batches 248 through 255](#batches-248-through-255) now give
+**61,650,599,653** set bits in Lean. The
 [direct scalar count](#direct-signed-inspection-count) and a
 [256-bit residue count](#the-whole-positive-total-in-one-word)
 give **37,278,589,560,845** positive tail bits numerically and reproduce
@@ -624,6 +626,86 @@ exactly `Classical.choice`, `Quot.sound` and `propext`.
 | Lean output | `08dc6d0e4d133e52b6a21baf6a5ab4fe9326e61a4f0d1940987b7d62a5fb4fc5` |
 | Driver body and ordered inputs | `ddad82757bec45f2ae63ec63f3619a6e2f3a280136be825e5305d07df68b79f9` |
 
+### Batches 248 through 255
+
+[Group 62](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof62.lean)
+passed the kernel checks on all 160 slices of its ten jobs, including
+the fit and order checks on the uncancelled codes. It compiled in
+626.993 seconds with peak RSS 10,525,048 KiB and profiling at threshold
+4. The two verified groups now account for **61,650,599,653** set
+bits in 11 jobs. Their subtotal includes the job from group 63.
+
+| Batch | Jobs | Set bits |
+| ---: | ---: | ---: |
+| 248 | 8 | 43,101,564,125 |
+| 249 | 1 | 6,208,144,248 |
+| 250 | 1 | 6,190,522,553 |
+| 251 | 0 | 0 |
+| 252 | 1 | 6,150,368,727 |
+| 253–255 | 0 | 0 |
+
+The following separate driver joined the two groups. A direct
+application against a literal target hit the recursion limit.
+Normalizing the two additions in the hypothesis avoided evaluating
+the closed sum. The successful driver reported only standard axioms.
+
+```lean
+import HasseEdgeProof62
+import HasseEdgeProof63
+
+namespace HasseCounting.Stack.Minor.Tails
+theorem last_eight : Span 248 8 61650599653 := by
+  have h := Span.join span62 span63
+  rw [show (4:ℕ) + 4 = 8 by decide,
+    show (55500230926:ℕ) + 6150368727 = 61650599653 by decide] at h
+  exact h
+#print axioms last_eight
+end HasseCounting.Stack.Minor.Tails
+```
+
+The driver SHA-256 was `ac963c287c9c34c137049a59b46fbffd7d53565c99afc82b6bb3a8f56d66c9bd`.
+Its log SHA-256 was `b995707f61cff06a982f682ca50f5e30b8aba1eaaa924e6a143d343b0c5694c7`.
+
+The [counts-first drivers](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+were built with the same flags and objects. After the prerequisite
+driver, the next two also checked the exact types of the individual
+group statements. Run the generator with `--counts-first` and
+`--stage prerequisites`, `--groups 1` or `--groups 2` respectively.
+Use each selection with `--order`, `--driver` and `--check` as
+[above](#first-audit-on-bakkie-in-tranche-113). For the final combined
+driver insert `HasseEdgeProof62` immediately before `HasseEdgeProof63`
+in the [group 63 roots](#certificate-group-63).
+
+| Modules | Named reports | Public proofs | Theorem entries | Driver SHA-256 | Log SHA-256 |
+| ---: | ---: | ---: | ---: | --- | --- |
+| 363 | 3,130 | 2,782 | 9,242 | `effe484c35c922f65ac40039fd2c8c2cb7d086023ed2c8aa508be7895e4c66ba` | `245f60688c41c8b8b0ae03fd676d2d8ab877afeec047a55a879b6fdaa6bd0c3d` |
+| 364 | 3,131 | 2,783 | 9,252 | `5255db0ccd8cdfa20ea56a1dded653a02fc1bb14448004484d8f79c50f55e058` | `0bf700982ad2ee1ffad4c209e22fc716cd605c84b4a4208eaaceaef0fb9feddd` |
+| 365 | 3,132 | 2,784 | 9,424 | `7b2f4f96a3e5988422ffffa6647dcf2fc6ee988c9d82e7c14e76ff1db52ec31e` | `fef46b435918aa1ef45c23816e215888c48acd43d0a189a95e8b445882a3225e` |
+| 512 | 3,662 | 3,301 | 12,027 | `5b6fe44a26891d271b068dcd71efcd7a3f0a4efc16868dd666885681e6abf549` | `b5f1db7068bd5b5dc484af72cbc15a19436262ac0a8483108c8e0b9e091879bb` |
+
+The **512-module** scope used 24 fresh builds and 488 matched
+dependencies. It recorded 18,731 stored entries, 18,685 declarations,
+18,541 eligible for replay and 144 recursive companions. All four
+unions were exactly `Classical.choice`, `Quot.sound` and `propext`.
+The completion marker for the combined driver was
+`801935c2b7723c1293f1092f0b6dbd9e4f8f6167d18ae677b46b2476f1bec0ca`.
+The standalone generator and log checker matched all four. The
+declaration and axiom comparisons also agreed across the scopes of
+508, 510, 511 and 512 modules.
+
+The next group in the size order is
+[`HasseEdgeProof31`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof31.lean).
+The remaining **62 groups** contain 10,096 job occurrences and
+161,536 slice occurrences. The positive total, both full grid
+checks, the eight exact one-edge times and the complete audit are
+still open.
+
+Signal 15 interrupted attempts at the 512-module audit and the
+separate join, along with some repeat tests and a recovery run.
+The completed compiler logs for both drivers have exit code zero.
+The module builds were retained across retries. Only completed
+checks are counted.
+
 ### Tranche 113 static checks
 
 The [source scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
@@ -847,7 +929,9 @@ native receipts and 50 combined stops from restart 66 through 90.
 It matched both post-copy stops and the four product stops at
 restarts 79 and 81. Regenerating the six caller inputs at restart
 90 reproduced the mixed streams byte for byte. All eleven entries
-in the local checksum manifest passed. These checks add no coverage.
+in the local checksum manifest passed. Rebuilding restart 90 directly
+from the 49-probe order with `--save-base` matched the saved table
+byte for byte. These checks add no coverage.
 
 ### Tranche 113 manuscript
 

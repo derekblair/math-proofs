@@ -350,7 +350,7 @@ The 12 GiB lane limit blocked `-M24576`. The [898-module audit](../../VERIFY-187
 
 On one edge with three through six labels, Lean now proves the [first sufficient powers of two](../../VERIFY-187.md#first-audit-on-bakkie-in-tranche-113) for both machines. Their exponents are 2472, 3468, 3470 and 3472. The [reading proof](../../VERIFY-187.md#low-bits-of-the-actual-halt-times) verifies all but the last 22 decimal digits. Choose either machine at each size and test 49, 22, 22 and 40 low bits respectively. All four matches together are equivalent to the eight exact cutoffs. Proving the matches remains open.
 
-[Group 63](../../VERIFY-187.md#certificate-group-63) now connects the 6,150,368,727 set bits of the degree-six job to the actual visit list for batches 252 through 255. The full positive sum and both grid checks remain open.
+[Group 63](../../VERIFY-187.md#certificate-group-63) now connects the 6,150,368,727 set bits of the degree-six job to the actual visit list for batches 252 through 255. Lean verifies 55,500,230,926 more set bits from ten jobs in [group 62](../../VERIFY-187.md#batches-248-through-255). Their combined subtotal is **61,650,599,653**. The full positive sum and both grid checks remain open.
 
 [Probes 117, 118 and 119](../../VERIFY-187.md#reproducing-restarts-88-through-90) closed the remaining scheduled interiors in sample 29, adding 4,717,696,281,887,193 distinct positions. With calculated entries and shared control the total is 205,404,698,200,194,878 positions with 72,888 gaps. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-90) matched all 85 published restarts. Two [four-page builds](../../VERIFY-187.md#tranche-113-manuscript) matched byte for byte.
 

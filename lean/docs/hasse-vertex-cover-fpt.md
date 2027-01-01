@@ -133,6 +133,10 @@ matched. Reconstructing earlier inputs adds no physical observations.
   identifies that sum with `Job.count` on the singleton batch and
   supplies `Span 252 1 6150368727`. Joining the three empty batches
   gives [`span63`](../../VERIFY-187.md#certificate-group-63).
+* [`span62`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof62.lean)
+  checks 160 slices and gives another 55,500,230,926 set bits.
+  [Joining the two spans](../../VERIFY-187.md#batches-248-through-255)
+  gives 61,650,599,653 set bits across the last eight batches.
 * [`certify`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCertificates.lean)
   now checks the fit of the single codes in each ordinary row.
   This removes the visit and tail reductions from the imports of the
@@ -199,8 +203,8 @@ The [log check](../../VERIFY-187.md#matching-source-declarations-to-modules)
 compares 8,910 named source declarations with the owner, theorem status
 and axioms recorded for compiled constants. The
 [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
-was extended to [511 modules](../../VERIFY-187.md#certificate-group-63),
-with 3,661 named reports and only the three standard axioms. All three earlier
+was extended to [512 modules](../../VERIFY-187.md#batches-248-through-255),
+with 3,662 named reports and only the three standard axioms. All three earlier
 [fingerprints](../../VERIFY-187.md#rechecking-prior-receipts) match.
 The two tranche 104 queues chained 334 and 351 modules in overlapping
 orders. The 265-module driver reported only standard axioms. Its
@@ -231,6 +235,7 @@ include the four inspection tests and the 49-, 46- and 45-bit clock
 tests. Each order finishes with the same 899 modules and 49 typed examples.
 With `--milestones` the queue also checks typed `Span` examples after
 1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. The numerical
-check covers all 161,712 slice entries with repetitions. Group 63
-has passed Lean verification. The other 63 groups remain open. The order and restart
-tests use synthetic logs.
+check covers all 161,712 slice entries with repetitions. The first
+three counts-first audits passed on bakkie, covering 363 prerequisites
+and groups 63 and 62. The other 62 groups remain open. The order
+and restart tests use synthetic logs.

@@ -225,8 +225,8 @@ Native checks cover **205,404,698,200,194,878** distinct positions on empty inpu
 The **72,888** [remaining gaps](#individual-coverage-in-tranche-113)
 include 57 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
-The [combined audit](../../../VERIFY-187.md#certificate-group-63)
-covers 511 modules and 3,661 named reports. It combines 23 fresh
+The [combined audit](../../../VERIFY-187.md#batches-248-through-255)
+covers 512 modules and 3,662 named reports. It combines 24 fresh
 builds and 488 matched dependencies.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 [initial zero words](#the-first-gap-outside-division) and the
@@ -238,8 +238,9 @@ For one edge on three through six labels, Lean verifies the
 reads the low 49, 22, 22 and 40 bits respectively. Choose either
 machine at each size. All four [residue matches](../../../VERIFY-187.md#low-bits-of-the-actual-halt-times)
 together are equivalent to all eight predictions. Establishing the
-matches remains open. [Group 63](HasseEdgeProof63.lean) now joins
-the singleton count with the three empty batches through batch 255.
+matches remains open. [Group 62](HasseEdgeProof62.lean) adds
+55,500,230,926 set bits to the 6,150,368,727 in [group 63](HasseEdgeProof63.lean).
+The verified subtotal for batches 248 through 255 is **61,650,599,653**.
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
@@ -270,6 +271,8 @@ used `-M49152` in a 48 GiB user scope.
 To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks),
 start a new serial queue with `--counts-first --milestones`. The
 prerequisites end at module 363. Optional prefixes must end earlier.
+The [first three drivers](../../../VERIFY-187.md#batches-248-through-255)
+passed at 363, 364 and 365 modules. The next group is 31.
 The positive sum comes at 428 and the exact clocks at 497. The final
 driver retains all 899 modules and all 4,715 named requests. The
 ordering and restart tests passed with simulated compiler output.
@@ -1567,8 +1570,11 @@ and every slice with group 63 and checks that batches 253 through
 checks the singleton input and the packed total, then applies the
 block result to `Job.count`. This avoids repeating sixteen reductions.
 The [group audit](../../../VERIFY-187.md#certificate-group-63)
-verifies this join. The full proof still needs the remaining
-jobs and their connection to the grid visits.
+verifies this join. The next [ten jobs](HasseEdgeProof62.lean)
+use eight certificates in batch 248 and one each in 249 and 250.
+Batch 251 is empty. All 160 new slice equalities passed. Applying
+`Span.join` to the two groups gives [`Span 248 8 61650599653`](../../../VERIFY-187.md#batches-248-through-255).
+The full proof still needs 62 groups and the grid calculations.
 
 ### Literal replay budgets
 
