@@ -233,10 +233,10 @@ These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on nibbles.
 
-The [audit plan](check_clock_lean.py) has 4,629 named requests in
-the first 831 modules and 4,701 across all 897. These include every
+The [audit plan](check_clock_lean.py) has 4,638 named requests in
+the first 832 modules and 4,711 across all 898. These include every
 public proof identified by the source scan. The [declaration check](check-machine.py)
-also identifies 8,843 named declarations, including 1,093 private
+also identifies 8,899 named declarations, including 1,124 private
 proofs. It compares the module, theorem status and axiom dependencies
 of each against the compiled audit log when available. Each smaller
 driver now uses the public proof count of its actual imports.
@@ -258,16 +258,16 @@ that set. The 12 GiB lane limit prevented a fresh Lean build at `-M24576`.
 To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks),
 start a new serial queue with `--counts-first --milestones`. The
 prerequisites end at module 363. Optional prefixes must end earlier.
-The positive sum comes at 428 and the exact clocks at 494. The final
-driver retains all 897 modules and all 4,701 named requests. The
+The positive sum comes at 428 and the exact clocks at 497. The final
+driver retains all 898 modules and all 4,711 named requests. The
 ordering and restart tests passed with simulated compiler output.
 
 To [audit before each batch reduction](../../../VERIFY-187.md#audits-before-visits-and-before-tails),
 use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
 keeps the first 594 files in default order and schedules 820 modules
 before the visit check. The visit branch adds seven modules and
-allows 26 typed examples before the tail check. Four more modules
-restore the 831-module scope. The final 66 include all 64 certificate groups, the
+allows 27 typed examples before the tail check. Five more modules
+restore the 832-module scope. The final 66 include all 64 certificate groups, the
 positive sum and the exact clocks. Each order needs its own directory.
 
 To [check the largest scope before each grid reduction](../../../VERIFY-187.md#running-both-grid-reductions-last),
@@ -279,7 +279,7 @@ prerequisite examples, all 64 group statements and the joint sum.
 The [ownership check](../../../VERIFY-187.md#checking-the-recursive-exclusions)
 also requires both names of each recursive exclusion to occur as
 non-theorems in the same module of the log. See the [updated driver
-hashes](../../../VERIFY-187.md#tranche-111-static-checks) for the
+hashes](../../../VERIFY-187.md#tranche-112-static-checks) for the
 residue tests before either batch calculation and after each one.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
@@ -1446,7 +1446,7 @@ of 133 bits, only the stated split and its reversal use at most
 49 bits per observation.
 Those inequalities allow hypothetical counts. They give no lower
 bound for a different algorithm or for a test with stronger information.
-The residue premises remain open and the Lean implications are
+Verification of the residues remains open. The Lean implications are
 **UNVERIFIED**.
 
 #### Recovering a clock from its low bits
@@ -1465,6 +1465,47 @@ per clock using the proposed counts. The [24 results](../../../VERIFY-187.md#one
 agree. The new Lean statements `edge_residues_49` and `edge_residues_46`
 are conditional and **UNVERIFIED**. Neither statement supplies the
 missing clock residue.
+
+#### Pairing digits in eight progressions
+
+The [visit calculation](HasseEdgePrefixes.lean) also links the
+four earlier grid tests. After the visit table, the residue of
+the first inspection sum modulo $2^{49}$ identifies $S$. Thus
+the first test implies the other three. Their conjunction is
+equivalent to $R=186901709434827$. The [full certificate route](HasseEdgeExact.lean)
+would give all four from the exact positive sum.
+
+For a [stronger bound](HasseEdgeBalance.lean), take a positive job
+with polynomial $p$ and first argument $t$. Put $a=t+r$ for
+$r=0,\ldots,7$. Integer coefficients give
+
+$$p(a+8(i+u))-p(a+8i)=8u\bigl(p'(a)+8m\bigr)$$
+
+for some integer $m$. Write $d$ for the exponent of two in $p'(a)$,
+capped at three and set to three for zero. The bottom $3+d$ bits
+are fixed. If $d<3$, a shift by $u=2^h$ flips bit $3+d+h$ and
+preserves all lower bits. For $0\le h<20$, pair the two halves
+of every block of $2^{h+1}$ consecutive arguments in the progression.
+In $2^{20}$ terms, each of the twenty bits is set exactly half
+the time. For $d=3$ use only the six fixed bits.
+
+Seven full blocks on each progression cover the first 58,720,256
+values of every job. The [table](check_edge_balance.py) and an
+[independent scan](check_edge_balance.c) give **5,725,672,701,952**
+ones and **6,195,669,630,976** zeros with repetitions. This leaves
+66,041,383,666,462 possible positions for the other bits. The
+[proposed identity](../../../VERIFY-187.md#a-45-bit-test-from-balanced-digits)
+splits $Q$ at these bits. To obtain the four grid predictions, the
+higher bits of these values and all bits of the remaining suffixes
+must contribute exactly **31,552,916,858,893** ones.
+
+The resulting interval for $S$ is $[158310634457883,224352018124345]$.
+It fixes 1,030 of the 1,044 leading digits for each four-label
+prediction. Matching the low **45 bits** of any one clock would now
+suffice for all eight. This test and the proposed split need both
+grid reductions but none of the 64 certificate groups. They are
+**UNVERIFIED** in Lean. The [numerical checks](../../../VERIFY-187.md#checking-the-selected-bits)
+do not give an observed clock through halt.
 
 #### Direct count of signed words
 

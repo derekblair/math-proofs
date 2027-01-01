@@ -463,6 +463,159 @@ In the [full route](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdge
 certificate total. The numerical reconstruction matched all four
 grids and both clocks at each size. The kernel checks remain open.
 
+### A 45-bit test from balanced digits
+
+Use the [positive jobs](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSingleCosts.lean)
+with their normalized integer coefficients. Let $t$ be the first
+argument of a job $p$. The [proposed proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeBalance.lean)
+uses the eight progressions $a+8i$ starting at $a=t+r$ for
+$r=0,\ldots,7$. Expansion by Horner's rule gives
+
+$$p(a+8(i+u))-p(a+8i)=8u(p'(a)+8m)$$
+
+with $m$ integral. Set $d=\min(3,v_2(p'(a)))$, using $d=3$ for
+zero. The first $3+d$ bits are constant within the progression.
+For $d<3$, setting $u=2^h$ gives an odd multiple of $2^{3+d+h}$.
+Thus bit $3+d+h$ flips and the lower bits stay fixed. For every
+$h$ from zero to nineteen, pair the halves of each aligned block
+of $2^{h+1}$ terms. Each of these twenty bits occurs equally often
+as zero and one in a complete block of $2^{20}$ terms. When $d=3$
+use only the six fixed bits.
+
+Each job has room for $T=7\cdot2^{20}$ terms in each progression.
+The selected fields have widths 23, 24, 25 and 6 for the four
+depths. Job widths range from 52 to 218. In 10,107 job occurrences
+the numbers of progressions at the four depths are 32,632, 16,772,
+14,862 and 16,590. The selected bits contain exactly $780061T$
+ones and $844093T$ zeros. Of 77,962,725,999,390 positions in all
+fields, **66,041,383,666,462** remain outside this count.
+
+Write $Q$ for the positive bit sum and $U$ for the sum of the
+popcounts of the high parts above the selected widths plus those
+of all values from $t+8T$ to the end of each job. `count_split`
+would give $Q=5725672701952+U$ without using the proposed slice
+counts. By `edge_residual_iff` the four grid tests are equivalent
+to $U=31552916858893$. Allowing any values in the remaining
+positions gives
+
+$$5725672701952\le Q\le71767056368414,\qquad
+158310634457883\le S=152584961755931+Q\le224352018124345.$$
+
+The distances from the prediction to the endpoints are
+31,552,916,858,893 and 34,488,466,807,569. Both are less than
+$2^{45}$ and greater than $2^{44}$. For these bounds the smallest
+isolating modulus is 34,488,466,807,570. At 45 bits the test for
+$Q$ is the residue **2,094,217,472,013**, whose unique lift in the
+interval adds $2^{45}$. The neighboring lifts at 44 bits are still
+possible under these inequalities.
+
+Each time is its prediction plus $S-189863551316776$. Thus a
+match on any one of the following low words would recover all eight
+predictions. The endpoint comparison also fixes one more leading
+digit for both four-label times than the field-width argument alone.
+
+| Labels | Paired residue | Adaptive residue | Common leading digits per clock |
+| ---: | ---: | ---: | ---: |
+| 3 | 9,651,983,955,320 | 9,651,983,955,331 | 730 of 745 |
+| 4 | 34,693,903,406,827 | 34,693,903,406,838 | 1,030 of 1,044 |
+| 5 | 33,719,785,019,060 | 33,719,785,019,071 | 1,030 of 1,045 |
+| 6 | 26,948,555,803,000 | 26,948,555,803,011 | 1,030 of 1,046 |
+
+These are numerical comparisons with the predictions. The new
+Lean implications require the visit and tail checks. They do not
+assume a certificate group. No literal clock observation or fresh
+kernel reduction supplies the missing equality.
+
+### Checking the selected bits
+
+The [Python calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_balance.py)
+obtained the depth independently from the slope and the first
+difference divided by eight. It checked the bit changes at both ends
+for each shift, the ordered list of 256 pairs, the batch schedule,
+the interval endpoints, the four grid residues and all eight
+45-bit tests. The Python representation of the ordered pairs has
+SHA-256 `6f010f2810bdc2511547eb90c37ca91d3dccdb9a30cf2b25e8b018d5d99336e4`.
+
+The [native scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_balance.c)
+ran eight lanes of forward differences modulo $2^{32}$ with stride
+eight. It counted the selected bits of each value directly and kept
+one sum per lane per block. At the right endpoint the checker rebuilt
+all seven difference rows. All **558,320** sums matched on 9,970
+distinct jobs covering 585,440,952,320 values, or 593,485,627,392
+with repetitions. The ordered records including multiplicities have
+SHA-256 `2abecbb8127163dd70af5ad01957fde3a6ac9bcf5e7c947de21e139219dc8c50`.
+The run took 8 minutes 37.93 seconds with two workers. The numerical
+checks of the final Lean statements were repeated after adding
+`count_split` and `edge_residual_iff`.
+
+Run in the report directory with a private output directory `work`.
+
+```bash
+set -euo pipefail
+cc -std=c11 -O3 -mavx2 -Wall -Wextra -Werror -fPIC -shared check_edge_balance.c -o "$work/balance.so"
+python3 -Bu check_edge_balance.py --native "$work/balance.so" --workers 2
+```
+
+### Tranche 112 static checks
+
+The [source scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+checked 8,899 named declarations in 898 modules, including 1,124
+private proofs and 315 private definitions. It found no forbidden
+proof shortcuts. The three drivers passed static checks. The
+[full driver](lean/HasseCoverAudit.lean) requests 4,711 axiom reports
+including all 4,347 public proofs. The [comparison](#matching-the-earlier-audit-to-current-sources)
+matched all three fingerprints of the 488-module receipt.
+
+| Standalone module | Imports including root | Requests | Public proofs | Driver SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| `HasseEdgePrefixes` | 404 | 3,279 | 2,928 | `4ddb033d813d1826f7cb7ebf44e2768c47b2d1f0e05afd33488e9772c9cd0a36` |
+| `HasseEdgeBalance` | 422 | 3,334 | 2,982 | `9ba348f29cb3e9d22c30ef9f35a462c74141b5a8bcf58b72d4cbf86f080695ec` |
+| `HasseEdgeExact` | 497 | 3,447 | 3,086 | `ec9096ac29013496ddc0874458080e57d64dd1d805030aeb094a40e3e4dcef5f` |
+
+The default order has 4,638 requests in 832 modules before the
+certificate groups. With `--defer-batches` there are 4,615 requests
+in 827 modules before tails. With `--counts-first` the prerequisites,
+positive sum, exact clocks and complete audit come at 363, 428,
+497 and 898 modules. The [queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+and [standalone generator](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+gave identical drivers for all four `--grid-last` stages. The hashes
+below identify future build inputs. No new axiom report was produced.
+
+| Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Before batches | 820 | 4,566 | 4,202 | 8 | `51285368afa7109f89fb31e5fec3335d13ce14e013f6d1508eeadf9571693fe1` |
+| Positive sum | 885 | 4,631 | 4,267 | 73 | `900bfb79775cfa181e666c225cd0ec6657703a84cc9ee812fe60f7953d89b7e5` |
+| Before tails | 892 | 4,680 | 4,316 | 27 | `c08f72f47f58c7fdbb6c90af3a16e5860c8d110bf9e714232ae511e4efb8ef62` |
+| Complete | 898 | 4,711 | 4,347 | 49 | `68bb6d73f019063f0426836f3ca605e4056b6762c8f144518d453c82e3de8e75` |
+
+```bash
+set -euo pipefail
+python3 -B check-machine.py
+for mod in HasseEdgePrefixes HasseEdgeBalance HasseEdgeExact; do
+  python3 -B check_clock_lean.py "$mod" --driver | sha256sum
+done
+for stage in before-batches positive before-tails complete; do
+  python3 -B check_clock_lean.py --grid-last --stage "$stage" --driver | sha256sum
+done
+```
+
+### Sample 28 from the live caller
+
+Probe 112 was already included. The [caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+passed all six tapes between successive cuts. Each probe had 56
+serial requests with 12 OpenMP threads for the two source pages.
+The entry states were calculated and control was shared. The live
+run and the replay with saved logs must each match the 9,800 return
+rows of all 49 calls, SHA-256
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+
+The [incremental restart](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+reads the previous probe-only file. The [rebuild](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py)
+starts independently from the tranche 90 order. The [combined stops](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+include both zero words, move, copy and both first-product scans.
+These add 27,994,924,021,466,467 positions and remove four gaps at
+each stop. Elapsed times below are in minutes and seconds.
+
 ### Probe 113 and restart 85
 
 Job 84 closed the subtraction in sample 28. The run took 9:21.95
