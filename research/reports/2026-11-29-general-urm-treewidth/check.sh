@@ -283,12 +283,24 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphWork \
         URMPostorderGraphExtent \
         URMPostorderGraphBitmap \
+        URMPostorderGraphCompact \
+        URMPostorderGraphCompactBounds \
+        URMPostorderGraphBatchProbe \
+        URMPostorderGraphBatchFlags \
+        URMPostorderGraphBatchCosts \
         URMPostorderGraphPacked \
         URMPostorderGraphExactRows \
         URMPostorderGraphSignedRows \
         URMPostorderGraphSignedPlan \
         URMPostorderGraphSignedPacket \
         URMPostorderGraphDuel \
+        URMPostorderGraphRipple \
+        URMPostorderGraphFullScore \
+        URMPostorderGraphMeasure \
+        URMPostorderGraphFineInsert \
+        URMPostorderGraphFineWorker \
+        URMPostorderGraphFinePacket \
+        URMPostorderGraphOfferBudget \
         URMPostorderGraphPendingGrowth \
         URMPostorderGraphPendingSpace \
         URMRadixMap \

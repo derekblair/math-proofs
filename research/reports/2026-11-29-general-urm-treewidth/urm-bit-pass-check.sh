@@ -180,12 +180,24 @@ modules=(
     URMPostorderGraphWork
     URMPostorderGraphExtent
     URMPostorderGraphBitmap
+    URMPostorderGraphCompact
+    URMPostorderGraphCompactBounds
+    URMPostorderGraphBatchProbe
+    URMPostorderGraphBatchFlags
+    URMPostorderGraphBatchCosts
     URMPostorderGraphPacked
     URMPostorderGraphExactRows
     URMPostorderGraphSignedRows
     URMPostorderGraphSignedPlan
     URMPostorderGraphSignedPacket
     URMPostorderGraphDuel
+    URMPostorderGraphRipple
+    URMPostorderGraphFullScore
+    URMPostorderGraphMeasure
+    URMPostorderGraphFineInsert
+    URMPostorderGraphFineWorker
+    URMPostorderGraphFinePacket
+    URMPostorderGraphOfferBudget
     URMPostorderGraphPendingGrowth
     URMPostorderGraphPendingSpace
 )
@@ -317,12 +329,24 @@ roots=(
     URMPostorderGraphWork
     URMPostorderGraphExtent
     URMPostorderGraphBitmap
+    URMPostorderGraphCompact
+    URMPostorderGraphCompactBounds
+    URMPostorderGraphBatchProbe
+    URMPostorderGraphBatchFlags
+    URMPostorderGraphBatchCosts
     URMPostorderGraphPacked
     URMPostorderGraphExactRows
     URMPostorderGraphSignedRows
     URMPostorderGraphSignedPlan
     URMPostorderGraphSignedPacket
     URMPostorderGraphDuel
+    URMPostorderGraphRipple
+    URMPostorderGraphFullScore
+    URMPostorderGraphMeasure
+    URMPostorderGraphFineInsert
+    URMPostorderGraphFineWorker
+    URMPostorderGraphFinePacket
+    URMPostorderGraphOfferBudget
     URMPostorderGraphPendingGrowth
     URMPostorderGraphPendingSpace
 )
@@ -490,12 +514,24 @@ import URMPostorderGraphOptimal
 import URMPostorderGraphWork
 import URMPostorderGraphExtent
 import URMPostorderGraphBitmap
+import URMPostorderGraphCompact
+import URMPostorderGraphCompactBounds
+import URMPostorderGraphBatchProbe
+import URMPostorderGraphBatchFlags
+import URMPostorderGraphBatchCosts
 import URMPostorderGraphPacked
 import URMPostorderGraphExactRows
 import URMPostorderGraphSignedRows
 import URMPostorderGraphSignedPlan
 import URMPostorderGraphSignedPacket
 import URMPostorderGraphDuel
+import URMPostorderGraphRipple
+import URMPostorderGraphFullScore
+import URMPostorderGraphMeasure
+import URMPostorderGraphFineInsert
+import URMPostorderGraphFineWorker
+import URMPostorderGraphFinePacket
+import URMPostorderGraphOfferBudget
 import URMPostorderGraphPendingGrowth
 import URMPostorderGraphPendingSpace
 import URMPostorderGraphEdits
@@ -518,7 +554,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 199 do throwError "unexpected module count"
+  unless nmods == 211 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -3339,7 +3375,8 @@ def check (g req allow : Nat) (flip : Bool) : IO (Option Int × Work.Counts) := 
       x.cost.hits+x.cost.saved == x.cost.offers && x.cost.offers ≤ 2*x.cost.requests &&
       x.cost.products ≤ 2*x.cost.offers do throw (IO.userError "row order or work counts")
   for y in x.rows do
-    unless Bitmap.decode (Bitmap.encode y.1) == y.1 &&
+    unless Compact.decode (Compact.encode y.1) == y.1 &&
+        Bitmap.decode (Bitmap.encode y.1) == y.1 &&
         (BitVec.ofInt s y.2).toInt == y.2 do throw (IO.userError "lost row")
   let v := PacketReply.field es
   let branch := SignedPacket.family s v t
@@ -3416,6 +3453,143 @@ def main : IO Unit := do
     let suffix := [true,false,true]
     let got := Bitmap.evaluate true (packet file ++ suffix)
     unless got == some (suffix,some 0) do throw (IO.userError "padded empty graph")
-  IO.println "PASS 3 complete empty-graph grids of 2048 events with suffixes"
+  IO.println "PASS 3 complete empty-graph grids of 128 events with suffixes"
 LEAN
 check_lean "$out/GridTest.log" -DwarningAsError=true --run "$out/GridTest.lean"
+cat > "$out/FineTest.lean" <<'LEAN'
+import URMPostorderGraphFinePacket
+import URMPostorderGraphRipple
+open URMBitRun URMBitRun.Graph URMBitRun.Graph.Script
+
+def compete (r i j : Nat) : IO (Nat × Nat) := do
+  let x := BitVec.ofNat r i
+  let y := BitVec.ofNat r j
+  let mut add := Ripple.State.add false (word x) (word y) []
+  let mut count := 0
+  for _ in [:2*r+3] do
+    unless Ripple.cells add ≤ 3+2*r do throw (IO.userError "adder space")
+    let some z := Ripple.step add | break
+    add := z
+    count := count+1
+  unless add == .done (word (BitVec.ofInt r (x.toInt+y.toInt))) && count == 2*r+2 do
+    throw (IO.userError "adder")
+  let mut comp := Measure.start (word x) (word y)
+  let mut ticks := 0
+  for _ in [:4*r+5] do
+    unless Measure.cells comp ≤ 4+3*r do throw (IO.userError "measuring space")
+    let some z := Measure.step comp | break
+    comp := z
+    ticks := ticks+1
+  let winner := word (BitVec.ofInt r (max x.toInt y.toInt))
+  unless comp == Measure.finish winner && ticks == 4*r+4 do throw (IO.userError "winner")
+  return (count,ticks)
+
+def trial (r : Nat) (i j : Int) (key : Nat) : IO Nat := do
+  let score := fun v => word (BitVec.ofInt r v)
+  let row := fun k v => (BitVec.ofNat 2 k,score v)
+  let rows := [row 0 j,row 1 j,row 2 j]
+  let offer := row key i
+  let old := Trial.Lookup.encode (rows.map Keyed.pack)
+  let mut s := FineInsert.State.scan (Splice.start old (word offer.1) offer.2)
+  let mut n := 0
+  let mut d := 0
+  for _ in [:FineInsert.time 2 r+1] do
+    unless FineInsert.cells s ≤ FineInsert.space 2 r do throw (IO.userError "insertion space")
+    if let .duel .. := s then d := d+1
+    let some z := FineInsert.step s | break
+    s := z
+    n := n+1
+  let expected := if key == 3 then rows++[offer]
+    else rows.set key (row key (max (BitVec.ofInt r i).toInt (BitVec.ofInt r j).toInt))
+  let target := Trial.Lookup.encode (expected.map Keyed.pack)
+  let want := key*(13+3*r) + (if key == 3 then r+6 else 18+3*r+(4*r+5))
+  unless s == .scan (Splice.finish target) && n == want && d == (if key == 3 then 0 else 4*r+5) do
+    throw (IO.userError s!"insertion {r} {i} {j} {key} ticks {n} want {want}, duel {d}")
+  return n
+
+def main : IO Unit := do
+  let mut additions := 0
+  let mut duels := 0
+  let mut comparisons := 0
+  let mut insertions := 0
+  let mut ticks := 0
+  for r in [1,2,3,4,5,6,97] do
+    let xs := if r == 97 then [0,1,2^96-1,2^96,2^96+1,2^97-1] else List.range (2^r)
+    for i in xs do
+      for j in xs do
+        let (a,b) ← compete r i j
+        additions := additions+a
+        duels := duels+b
+        comparisons := comparisons+1
+    for i in [0,1,-1,2^96-1,-(2^96 : Int)] do
+      for j in [0,1,-1,2^96-1,-(2^96 : Int)] do
+        for k in [:4] do
+          ticks := ticks+(← trial r i j k)
+          insertions := insertions+1
+  IO.println s!"PASS {comparisons} pairs, {additions} adder steps, {duels} measured comparison steps"
+  IO.println s!"PASS {insertions} signed insertions, {ticks} steps"
+LEAN
+check_lean "$out/FineTest.log" -DwarningAsError=true --run "$out/FineTest.lean"
+cat > "$out/BatchTest.lean" <<'LEAN'
+import URMPostorderGraphBatchCosts
+open URMBitRun URMBitRun.Graph
+
+def route (p : Nat) (j out : List Nat) (drop : Bool) : IO Nat := do
+  let r : URMSeparator.Slots.Map 3 := fun x => ⟨x%4,by omega⟩
+  let f : Write.Fields := {tags := [.arc], scores := [true,false]}
+  let xs := BatchProbe.labels p j
+  let ys := BatchProbe.labels p out
+  let u := (Allot.words r j).reverse
+  let mut a := BatchProbe.Route.check drop u f (BatchProbe.start xs ys)
+  let cap := 2+BatchProbe.space j.length out.length p+(f.size+j.length*14+4)
+  let cost := BatchProbe.time j.length out.length p+Edits.time r j+1
+  let mut ticks := 0
+  for _ in [:cost+1] do
+    unless BatchProbe.bits a ≤ cap do throw (IO.userError "edit space")
+    let some z := BatchProbe.move a | break
+    a := z
+    ticks := ticks+1
+  let keep := fun x => decide (x ∉ out)
+  unless ticks == cost && a == .emit (Dict.idle ys) (Edits.finish drop r j keep f) do
+    throw (IO.userError "edit mismatch")
+  return ticks
+
+def flags (t : Nat) (xs : List (Profiles.Entry t)) : IO Nat := do
+  let queries := BatchProbe.dictionary (BatchProbe.tests t)
+  let table := BatchProbe.dictionary xs
+  let mut a := BatchProbe.start queries table
+  let cost := BatchProbe.fee xs
+  let mut ticks := 0
+  for _ in [:cost+1] do
+    unless BatchProbe.cells a ≤ BatchProbe.space (2^(t+1)) xs.length (t+3) do
+      throw (IO.userError "normalization space")
+    let some z := BatchProbe.step false a | break
+    a := z
+    ticks := ticks+1
+  let want := Compact.flags (Profiles.normal xs)
+  unless ticks == cost && a == .done (Dict.idle table) want do throw (IO.userError "flags")
+  return ticks
+
+def main : IO Unit := do
+  let mut steps := 0
+  let mut cases := 0
+  for p in [:5] do
+    let top := 2^p-1
+    let files := [[],[0],[top],[0,top],[top,0,top],[0,0,0,top]]
+    for j in files do
+      for out in files do
+        for b in [false,true] do
+          steps := steps+(← route p j out b)
+          cases := cases+1
+  IO.println s!"PASS {cases} edit batches, {steps} steps"
+  let mut total := 0
+  let mut jobs := 0
+  for t in [:4] do
+    let a := Profiles.catalog t
+    let overflow : Profiles.Entry t := (fun _ => 2,false)
+    for xs in [[],[overflow],a,a.reverse,a++a,overflow::a,Profiles.product a a] do
+      total := total+(← flags t xs)
+      jobs := jobs+1
+  IO.println s!"PASS {jobs} normalization batches, {total} steps"
+LEAN
+check_lean "$out/BatchTest.log" -DwarningAsError=true --run "$out/BatchTest.lean"
