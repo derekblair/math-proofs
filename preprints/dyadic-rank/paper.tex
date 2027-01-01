@@ -30432,4 +30432,500 @@ Fifteen runs had no keys. The comparison includes the
 initial square writes, and starts after sorting.
 \endgroup
 
+\page{From two row files to two factors}
+\begingroup\normalsize
+Fix a half-open target interval $[l,h)$ with $h\le n$.
+Let $X$ be a list of $x$ distinct source identifiers.
+Each source row is a list of distinct target positions.
+On the $n$ columns use its indicator restricted to the
+interval, with zeros elsewhere. Write $A$ for these
+rows over the field of prime order $q$.
+
+\head{Input contract.}
+Take the ordered list $Y$ of length $a$ returned by
+the source merge of Section 650 at this prime.
+Write $B$ for the corresponding panel. Supply three
+files on one bit bank. Two contain the rows of $X$
+and $Y$ in their respective orders. Each row has a
+length word followed by its targets, including misses.
+The third contains the names in $Y$. These files end
+before the first output bit $D$. Every input word fits
+in $w$ bits. Require $q,hx\le 2^w$.
+
+\head{Result.}
+Given the file starts, $x,a,l,h,n,q,w$ and $D$, the
+procedure constructs a row-major array $C$ and a sorted
+file representing $B$. They satisfy
+\[
+                  a=\rk A,\qquad CB=A.
+\]
+Every entry of $B$ can be queried on the resulting
+bank. The procedure computes both hit counts, all
+pivot records and every coefficient. Scratch space
+may be dirty.
+
+Sections 672--680 prove this statement and give the
+space and probe bounds. The separate selection call of
+Section 675 can also be used on each candidate pool.
+Forming the compacted rows and assembling successive
+pools on the bank remain separate tasks.
+\endgroup
+
+\page{Stable emission from length words}
+\begingroup\normalsize
+Consider either pool. Write $s$ for its length and $V$
+for the sum of the row lengths before the interval
+test. At row offset $i$, fetch the length $d$, then
+read exactly the next $d$ words. For every fetched
+target $j$ do the following.
+\[
+\begin{array}{c|l}
+ l\le j<h & \text{write } js+i\text{ and advance the output}\\
+ \text{otherwise}& \text{leave the output cursor fixed}
+\end{array}
+\]
+The input cursor advances once in either case. A hit
+satisfies $js+i<(j+1)s\le hs\le 2^w$ since $s\le x$.
+The inequality $s\le x$ follows for the selected pool
+from distinctness and inclusion.
+
+\head{Two inductions.}
+After any prefix of a row the output contains the
+mapped hits in occurrence order. The next write is
+after this prefix and after the whole input file,
+so the remaining payload is unchanged. At the row
+boundary the number of words consumed is $1+d$. Use
+the returned count of hits to find the next output
+position, then apply the same argument to the remaining
+rows at offset $i+1$. Concatenating the row outputs
+gives precisely the key list of the inspection loop.
+
+\head{Exact transfers.}
+With $m$ hits, there are $s+V$ reads and $m$ writes.
+The returned probe count is $w(s+V+m)$. The only
+changed bits are in the $wm$-bit output interval.
+The result includes empty rows, empty pools and
+intervals with no hits.
+\endgroup
+
+\page{A stable merge on the bank}
+\begingroup\normalsize
+Use two source runs with lengths $a_1,a_2$ and a
+disjoint output interval for $a_1+a_2$ words.
+Stop immediately at total length zero. Otherwise
+fetch only the available heads. When both exist choose
+the smaller word, taking the first run on a tie.
+Write the chosen word, advance the appropriate source
+and the destination by $w$ bits, and decrease that
+source length by one.
+
+\head{Invariant.}
+The remaining runs are packed at the new cursors.
+Both lie outside the entire destination, so fetching
+their heads on the updated bank returns the same words.
+The destination prefix agrees with the stable merge
+up to this point. The first word written is the head
+of the list merge, and that merge has the merge of the
+two remaining runs as its tail. This decreases the sum
+of lengths. Induction gives the whole output and shows
+that the later stores preserve its first word.
+
+\head{Copy.}
+An empty second run makes this same procedure copy the
+first run. This works with the destination on either
+side of the source. The second run then needs no
+addressable word. In particular a completed merge into
+a spare interval can be copied back over the two
+original runs.
+
+\head{Charge.}
+Each output costs at most two word reads and one
+write. We use the uniform bound $3w(a_1+a_2)$ probes
+even for a copy, which actually reads just one word per
+output. All later bounds count bit accesses to the
+bank. Computing addresses, comparisons, arithmetic
+and recursive control still need a separate account.
+\endgroup
+
+\page{Sorting with one spare interval}
+\begingroup\normalsize
+For $m$ keys at $D$ reserve $m$ spare words starting
+at $T\ge D+wm$. The recursion uses depth
+$\beta(m)=\lceil\log_2(m+1)\rceil$. Stop on zero or
+one word. Otherwise split into consecutive runs of
+lengths $\lceil m/2\rceil$ and $\lfloor m/2\rfloor$.
+Sort the first run, then the second, giving both the
+same spare start $T$. Merge into that spare and copy
+back by Section 673.
+
+\head{The gap matters.}
+A call on $k$ words at $P$ preserves every bit outside
+$[P,T+wk)$ and every packed file in the gap
+$[P+wk,T)$. The outer interval alone would allow the
+first call to damage the second input. The gap clause
+keeps that second run intact. The second call in turn
+preserves the sorted first run since it precedes its
+starting address. Both clauses compose over the two
+calls and the final merge and copy.
+
+\head{Correctness and cost.}
+With $d$ levels remaining require $m\le2^d$.
+At a nontrivial split each child length is at most
+$2^{d-1}$. The two sorted halves have equal lengths
+or the first has one more element. Their stable merge
+is therefore the list merge sort used by the selector.
+The children together use at most $6w(d-1)m$ probes
+and the merge and copy add at most $6wm$. This proves
+the bound $6wm\beta(m)$ from the initial depth.
+This implementation splits recursively. It has its own
+probe bound independent of the bottom-up pass count.
+\endgroup
+
+\page{A selector from compacted rows}
+\begingroup\normalsize
+Run Section 672 on a candidate pool of $s$ names.
+Let $m$ be its returned count, $D$ the output start,
+and $V$ the input volume. Set $T=D+wm$ and sort by
+Section 674. Now copy the resident names in order to
+$T$ from their input file below $D$. They may occupy
+more words than the spare, since the entire selector
+frame is reserved.
+
+\head{Layout.}
+The first $m$ words contain the sorted keys and the
+next $s$ words contain the names. The remaining
+selector arrays may contain old data. The end address
+required for the combined operation is
+\[
+        D+w\max\{2m,\ m+2s^2+4s\}.
+\]
+Copying names preserves all keys, even for $m=0$.
+This supplies the input predicate of Section 663.
+Start the selector with the observed $m$ and the
+original pool size. For distinct names and simple
+rows it returns a basis in pivot order with the
+transcript on the bank.
+
+\head{Charge and preservation.}
+Write $M(s,m)$ for the batch meter of Section 638 and
+put
+\[
+       E(s,V,m)=w(s+V+m)+6wm\beta(m).
+\]
+The whole call uses at most
+$E(s,V,m)+3ws+wM(s,m)$ probes. A safe execution
+preserves any cell absent from the write trace.
+Indeed, a different cell has a disjoint word interval
+and a read just chooses a continuation. The trace
+of the selector has no write to a key. Hence all $m$
+sorted keys remain available for the next step.
+\endgroup
+
+\page{Recovering support by binary search}
+\begingroup\normalsize
+For row $i<s$ and target $j<n$ search for
+$k=js+i$ in the $m$ sorted keys. At an active interval
+$[u,v)$ with $u<v$, fetch the word at
+$z=u+\lfloor(v-u)/2\rfloor$. On equality return one.
+If the word is less than $k$ continue on $[z+1,v)$.
+Otherwise continue on $[u,z)$. Return zero on the
+empty interval.
+
+\head{Invariant.}
+All occurrences of $k$ lie in the current interval.
+The stored order justifies dropping the midpoint and
+the discarded side after an unsuccessful comparison.
+If the interval length is less than $2^{d+1}$, both
+possible next lengths are less than $2^d$. Thus a
+fuel of $\lambda(m)=1+\lfloor\log_2 m\rfloor$ suffices
+for $m>0$. Set $\lambda(0)=1$. An empty file makes
+no read. The probe count is at most $w\lambda(m)$.
+
+\head{Identification.}
+The quotient and remainder of $k$ by $s$ recover
+$j,i$. During emission the suffix starting at row $p$
+contains only keys with remainder at least $p$.
+So a key of remainder $p$ can only come from the
+first row of that suffix. Induction identifies
+membership with the conjunction that the target is
+in the row and $l\le j<h$. Sorting preserves this
+membership. The word returned by the search is the
+canonical field representative of the panel entry.
+This particular test also works on repeated targets.
+The sampling argument of Section 648 still uses
+simple rows.
+\endgroup
+
+\page{Writing one coefficient correction}
+\begingroup\normalsize
+Let $m$ and $b$ now count the hits of $X$ and $Y$,
+respectively. Keep both sorted files, and run the
+selector on $Y$. Its $a$ records encode targets
+$j_r$ and normal rows $u_r$, in the order of the final
+scan. Reserve $a$ coefficient words for row $i$ of
+$X$, and set them all to zero.
+
+\head{Read before writing.}
+Fetch the target at record offset $r(a+1)$.
+For an in-range target $j$ search the original file
+for $jx+i$. For $k=0,\ldots,a-1$ read $c_k$ and
+search the selected file for $ja+k$. Accumulate their
+products modulo $q$. The difference word, computed
+by adding $q$ before subtracting and then reducing,
+represents
+\[
+                  d=A_{ij}-\sum_k c_k B_{kj}.
+\]
+The coefficient row stays fixed until this sum is
+complete. An out-of-range target would skip the
+correction, as in the decoder of Section 663.
+
+\head{Write in place.}
+Now walk the coefficient row from left to right.
+Fetch the old $c_k$ and the normal at offset
+$r(a+1)+1+k$. Store the canonical residue of
+$c_k+d(u_r)_k$. The preceding writes affect only
+smaller offsets in the same row. They cannot change
+this old value or any record. Each new value fits
+since $q\le 2^w$. The bank outside the row stays
+unchanged. This implements exactly one correction
+from Section 651 with no second coefficient array.
+\endgroup
+
+\page{The table in its final positions}
+\begingroup\normalsize
+Start the original sort at $D$. Place the selected
+sort at $P=D+wm$ using the returned count $m$.
+The latter sort may reuse the first spare buffer.
+Its returned count $b$ determines the position
+of the names. The end of the selector is
+\[
+              F=P+w(b+2a^2+4a).
+\]
+Put coefficient row $i$ at $F+wai$. The required
+exclusive end of the whole operation is
+\[
+          \max\{D+2wm,\ P+2wb,\ F+wax\}.
+\]
+All three input files precede $D$. Sorting may reach
+beyond the final table, accounting for the first two
+terms in this maximum.
+
+\head{Why the output factors the panel.}
+The selected list is a basis by Section 650.
+Rescanning that basis returns $a$ records. Use the
+count actually returned by the scan for each replay.
+After each correction the coefficient words agree
+with the decoder on the corresponding prefix, by
+Section 677. The two key files and every readable
+record lie below $F$ and remain unchanged through
+all the replays. A new row starts at the preceding
+row's exclusive end, preserving all completed rows.
+
+The resulting matrix therefore equals the mathematical
+coefficient matrix of Section 663. Its product with
+$B$ is $A$. The file at $P$ still answers all queries
+for $B$ by Section 676. Every bit before $D$ and every
+bit at or beyond the displayed maximum is unchanged.
+At rank zero no coefficient word or record is read.
+\endgroup
+
+\page{Probe bound for the two files}
+\begingroup\normalsize
+Let $V,U$ be the respective volumes of $X,Y$. Use
+$m,b$ for their hit counts as in Section 677. A replay
+on one row uses at most
+\[
+ R=w\bigl(a+a\{1+\lambda(m)+a[4+\lambda(b)]\}\bigr)
+\]
+probes. The first $a$ writes initialize the row.
+For each record, read its target once, then search
+$X$ once. Each coefficient contributes one read and
+one search of $Y$ to the dot product. Updating the
+row adds two reads and one write per coefficient.
+This bound includes searches that miss and records
+whose correction multiplier is zero.
+
+\head{Total.}
+The upper bound for Section 671 is
+\[
+ E(x,V,m)+E(a,U,b)+3wa+wM(a,b)+xR .
+\]
+The original file needs no name copy. Both key files
+are formed afresh in this bound. The final scan is
+charged once for all $x$ rows.
+
+\head{In terms of rank.}
+Suppose $1\le x$, $1\le r$, $a\le r$, $a\le x$,
+$U\le V$ and $\beta(V)\le L$. We have $m\le V$ and
+$b\le U$. Each search takes at most $1+L$ word
+reads. Hence $R\le w(8+2L)r^2$. The two emission
+and sort terms together with relocation take at most
+$w(5x+4V+12VL)$. The selector meter satisfies
+\[
+ M(a,b)\le18(1+rV+r^2x+2VL)+5V
+\]
+by the batch estimate, since $a^3\le r^2x$ and the
+move allowance is at most $2VL$. Using
+$18+5x\le23r^2x$ gives the additive form on the
+next page.
+\endgroup
+
+\page{Summing both directions of every split}
+\begingroup\normalsize
+Write
+\[
+ D(x,V)=w\bigl((49+2L)r^2x+(9+48L)V+18rV\bigr).
+\]
+Use one width $w$ and one value $L$ throughout.
+Take $H=\lceil\log_2 n\rceil$ for positive $n$ and
+zero for $n=0$. Let $e$ count the entries in the
+ordered simple rows. At $L=\beta(e)$ and rational
+sibling rank at most $r\ge1$, the sum of the budgets
+of Section 679 over all directed sibling panels is
+at most
+\[
+                          H D(n,e).
+\]
+
+\head{Proof.}
+Use the generated tree with source depth $H$.
+Its peak is at most $r$ by Section 653. At any split
+the two source lists are nonempty, and each has size
+at most $2^H$. The source merge returns at most $r$
+rows. Its output length and volume are bounded by
+those of the corresponding source list. These facts
+supply all the local hypotheses, including
+$\beta(V)\le L$ by monotonicity.
+
+At a node of size $x$ and volume $V$, the two
+orientations together cost at most $D(x,V)$, since
+the two sources partition both length and volume.
+For $d$ remaining levels the child sums together
+cost at most $(d-1)D(x,V)$ when a split occurs.
+A stopped node contributes zero. This proves the
+bound by induction.
+
+\head{Scope.}
+This sums the calls on supplied row files and merge
+outputs. It excludes construction of those inputs,
+the source merge itself, moment programs and all
+costs beyond bank probes. It is independent of the
+number of two-edge walks.
+\endgroup
+
+\page{Adding the prepared selection grid}
+\begingroup\normalsize
+For a host with $n$ vertices and $e$ raw entries put
+$Q=re+(n+1)r^2$ and $L_*=2+\beta(n+e+1)+\beta(M)$
+as in Section 654. Use $r\ge1$. For one prime, sum the
+allowances of Section 675 over the generated grid
+of selection pools. Add the budgets of Section 679
+over both directions of the sibling tree. The result
+is at most
+\[
+                         254wQ L_*^3 .
+\]
+
+\head{Grid.}
+In a cell, the candidate counts $s$ sum to at most $n$
+and the hits $m$ sum to at most $e$. The support term
+already pays $3s+V+m$ per batch in word units. To
+cover $E(s,V,m)+3ws$ it suffices to add
+$s+6m\beta(m)$ word units. Thus the increment per cell
+is at most $n+6eL_*\le7QL_*$. The old cell bound was
+$172QL_*$. There are at most $L_*^2$ cells, giving
+$179wQL_*^3$ probes.
+
+\head{Factors.}
+The simple volume is at most $e$. In Section 680
+we may bound $D(n,e)$ by $75wQL_*$ since
+$49+2L_*\le75L_*$ and
+$9+48L_*+18r\le75L_*r$. The height is at most
+$L_*$. Adding the two bounds gives the claim, even
+with the final rescans charged twice.
+
+The same argument applies to the doubled host with
+$n'=2n$, $e'=e+2n$ and unchanged $r$. Both statements
+price the generated calls on supplied compacted rows
+and names. Neither constructs those files from the
+original adjacency lists or prices a complete compiler.
+\endgroup
+
+\page{Testing the factor bank at two starting points}
+\begingroup\normalsize
+The test \code{check\_cut\_bank\_factor.py} selects
+a basis by an independent scan and runs two Lean
+programs on the same panels. One starts with the two
+sorted key files and the selected names. The second
+starts with length-prefixed rows and names. It reads
+targets in descending order, with an extra miss at
+each end of every row. The interval starts at two.
+Both runs start at a positive bit offset below the
+word width with all bits set before loading.
+
+\head{Cases.}
+At each of two, three and five take every binary
+panel with both dimensions from zero to three,
+the all-one $1\times15$ and $6\times15$ panels,
+$J_4-I_4$ and $J_6-I_6$. Add eleven panels of each
+shape $5\times8$ and $9\times7$, with entry one at
+zero-based $i,j$ when
+\[
+               (i+3)(j+1+s)\bmod 11<5,
+               \qquad 0\le s\le10.
+\]
+The all-one rectangles force the selected and original
+spare intervals respectively to reach past the final
+table. There are $2{,}145$ cases in each comparison,
+including 48 of rank zero and nine with rank below
+the rational rank.
+
+\head{Independent coefficient test.}
+Reduce $[B^\top\mid A^\top]$ to obtain
+$[I\mid C^\top]$ above zero rows. Check $CB=A$
+entry by entry. Compare all coefficient words and
+all other final bits, including the selector workspace,
+any remaining scratch tail and seven trailing guards.
+For the row input also check the two returned hit
+counts. The call receives no pivot transcript.
+\endgroup
+
+\page{Separating the probe counts in the comparison}
+\begingroup\normalsize
+The Python reference counts the transfers independently
+of the upper bounds. Each merge step charges for the
+heads present, plus the output write. A copy charges
+two words per entry. Each binary search stops on
+equality or exhaustion. The reference counts all
+normal reads and all coefficient writes, including
+those for zero corrections.
+
+\head{Reference totals.}
+Each mode covers $15{,}182$ coefficient words.
+The support searches return $35{,}120$ hits and
+$27{,}350$ misses. They account for $1{,}068{,}163$
+of the projection probes below.
+\[
+\begin{array}{l|r|r}
+ &\text{Sorted input}&\text{Row input}\\ \hline
+ \text{Emission}&0&362{,}682\\
+ \text{Sorting}&0&1{,}266{,}367\\
+ \text{Name copy}&0&46{,}570\\
+ \text{Selection}&1{,}851{,}341&1{,}851{,}341\\
+ \text{Projection}&2{,}303{,}431&2{,}303{,}431\\ \hline
+ \text{Probes}&4{,}154{,}772&5{,}830{,}391\\
+ \text{Final bits}&420{,}449&709{,}159
+\end{array}
+\]
+The row inputs produce $18{,}922$ keys and skip
+$21{,}906$ out-of-range targets. Both modes include
+$20{,}225$ guard bits. Every returned probe total and
+every final bit agreed with the reference. Both hit
+counts also agreed on every row input. The split
+into stages comes from the reference.
+These finite checks do not establish an unrestricted
+running time.
+\endgroup
+
 \end{document}
