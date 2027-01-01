@@ -3,8 +3,8 @@ Lean 4.35.0, mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
 lean -M24576 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false -R ROOT -o OBJECT SOURCE
 One process at a time in this lane. Elapsed seconds include any wait for host availability.
 Generated modules are isolated. Full copy, bridge, contact and endpoint chains UNVERIFIED.
-Scanned 197 sources. Zero sorry, sorryAx, admit or native_decide tokens.
-24 fresh builds / seconds / peak RSS KiB / exit / SHA-256
+Scanned 198 sources. Zero sorry, sorryAx, admit or native_decide tokens.
+25 fresh builds / seconds / peak RSS KiB / exit / SHA-256
 RamseyContact104.lean 49.523 2404912 0 01886429232571848a632aaa808ff3ab800aa772f4ed27029bb6ec187677126b
 RamseyMass103.lean 8.768 2303376 0 59eddd601fc33312a9db162e0d845272352fb04f540cc2d2eb32822a344668e8
 RamseyCuts104.lean 3.691 2311400 0 9dc3a714b1266a729d0ca979d72e6e4c59b3471fce6f90362cc4435d2a6f7d83
@@ -29,6 +29,7 @@ RamseyLoss105.lean 35.73 2317156 0 a16f9b7aeec49061db410fd89b2662e9954f30af8dc48
 RamseySpare105.lean 10.801 2319556 0 1160885d354f3c5c669aca3e6e879df29482417a9e166d3984d39262e2970f76
 RamseyUpper105.lean 9.792 2316168 0 7ba4544651330c7118ff3c38a4f1e463a0f04e3ca7030e07ef5f61053b182a37
 RamseyFour105.lean 7.946 2328456 0 813223a294688871b2a82145eb09579ff1f4a96e91f87f2ced4bc5679a0bbc47
+RamseyLedger105.lean 18.136 2335820 0 b9d3de5b4b7b010541a35d78021850e0097aba5f83e83077aade444dd338f524
 173 dependencies with successful build records and source hashes from tranche 103
 Graph.lean c4d55ef884079e95e66374eff9aece6ec030783e0e3660f79845b6e9a997596c
 Colors.lean affaa4d6197d238b9acf06de2d585bbe2d1775bd7c45162195ca7014ffcf54ca
@@ -203,7 +204,7 @@ RamseyRank99.lean eb1fe467052dbdba33d57b6317901a7e9a5e638dbacfbf2db2512bfc7a1cbb
 RamseyForcedScreen.lean 1eac625a82b6642f06801e7fbc382976cf0c4c3c7ec392687f4445dd8b4bb67f
 RamseyGuard100.lean cfb9c2b385d18ad35316a322b704c563a1f3595ea365a8300fce33e9cbea1d0c
 RamseyTwoMasks.lean 44f109fa70f072df1087655cc72d73636ff91683be84b11574a5f25c3b8993ff
-Named checks: 39
+Named checks: 45
 'Erdos151.Contact105.full' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.Contact105.both' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.Contact105.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -243,6 +244,12 @@ Named checks: 39
 'Erdos151.MarkSums.Endpoint100.upper105' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.MarkSums.endpoint131_105' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.MarkSums.endpoint132_105' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.Ledger105.additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.Ledger105.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.Ledger105.account' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.Ledger105.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.endpoint131_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.endpoint132_four' depends on axioms: [propext, Classical.choice, Quot.sound]
 MathProofs.Erdos151.Graph 19 constants #[propext, Classical.choice, Quot.sound]
 MathProofs.Erdos151.Colors 35 constants #[propext, Classical.choice, Quot.sound]
 MathProofs.Erdos151.Mixed 25 constants #[propext, Classical.choice, Quot.sound]
@@ -440,4 +447,5 @@ MathProofs.Erdos151.RamseyLoss105 38 constants #[propext, Classical.choice, Quot
 MathProofs.Erdos151.RamseySpare105 22 constants #[propext, Quot.sound, Classical.choice]
 MathProofs.Erdos151.RamseyUpper105 39 constants #[propext, Classical.choice, Quot.sound]
 MathProofs.Erdos151.RamseyFour105 28 constants #[propext, Classical.choice, Quot.sound]
-AUDITED 197 modules 5542 constants
+MathProofs.Erdos151.RamseyLedger105 46 constants #[propext, Classical.choice, Quot.sound]
+AUDITED 198 modules 5588 constants

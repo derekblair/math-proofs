@@ -35,7 +35,9 @@ def closure(folder):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
-    folder = parser.parse_args().folder
+    parser.add_argument('--roots', nargs='+', default=ROOTS)
+    args = parser.parse_args()
+    folder, ROOTS = args.folder, args.roots
     if not __debug__ or not folder.is_absolute() or folder.resolve().is_relative_to(LEAN.parents[2]):
         parser.error('require assertions and an absolute scratch path outside checkout')
     for stem, source in [('Bridge', bridge), ('Domination', domination), ('Contact', contact),
