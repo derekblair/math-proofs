@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–930 study the copy and endpoint tests, including a counterexample to the unrestricted budget 56 in §925. Sections 931–978 reduce the 131-edge calculation to four profiles under the stated assumptions, give a conditional floor at order 27 and treat the 132-edge comparison. Sections 979–992 correct the count in §967, give a common pocket cover and compare two budgets at 25/68. Sections 993–1010 revisit the single blank, the five doubles and the choice of a root at 131. Sections 1011–1020 derive the linked cut and give a new choice at a tie. The four tests of §169 and general Erdős #151 remain open.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–930 study the copy and endpoint tests, including a counterexample to the unrestricted budget 56 in §925. Sections 931–978 reduce the 131-edge calculation to four profiles under the stated assumptions, give a conditional floor at order 27 and treat the 132-edge comparison. Sections 979–992 correct the count in §967, give a common pocket cover and compare two budgets at 25/68. Sections 993–1010 revisit the single blank, the five doubles and the choice of a root at 131. Sections 1011–1022 derive the linked cut and give a new choice at a tie. The four tests of §169 and general Erdős #151 remain open.
 
 ### 1   From a free set to a transversal
 
@@ -11202,9 +11202,33 @@ Across 2,625 labelled layouts there are 360 unordered linked good pairs. Check t
 
 ### 1020   What the formal proofs use
 
-A fresh isolated Lean build and axiom audit covers 92 modules. At 132 it proves the endpoint conditional on the two local floors of §1014. At 131 it uses the copy implications for 25/67 and 25/68, the 26/76 implication, the three improved cap-six floors of §1016 and exclusions for the selected minima. The one-blank price needs coverage through 80 and the degree-four exclusion.
+A fresh isolated Lean build and axiom audit covers 94 modules. At 132 it proves the endpoint conditional on the two local floors of §1014. At 131 it uses the copy implications for 25/67 and 25/68, the 26/76 implication, the three improved cap-six floors of §1016 and exclusions for the selected minima. The one-blank price needs coverage through 80 and the degree-four exclusion.
 
 The full chains remain unverified. The four formal tests of §169 and general Erdős #151 remain open. The order-free result of §843 is unchanged.
+
+---
+# Three placements for the 132-edge endpoint
+
+## No residual labels in the remaining tests
+
+### 1021   Keeping the vertex before deletion
+
+Take a triangle-free graph on 33 vertices with cap eight and a vertex v. Remove v and its neighbors. In the remaining graph T seek four independent marks. Of the other vertices exactly two see no mark. For each mark exactly four see just that mark. All the rest see two marks each and give distinct pairs.
+
+It suffices to exclude these three cases.
+
+| Order of T | Edges of T | Degree of v |
+| 25 | 66 | 7 |
+| 26 | 75 | 6 |
+| 26 | 76 | 6 |
+
+Indeed start with the 132-edge profile of §1011 and a good six a. Keep all marks except a and all residual points outside its row. This gives 28 points and five marks, with cap eight by the layer test. Take v to be any of the other marks b. Removing it and its neighbors leaves exactly the points avoiding a and b together with the other four marks. All blanks and the four private points of each remaining mark keep their labels. The doubles that survive keep both marks. This is the required placement.
+
+### 1022   Why these edge counts suffice
+
+The original pair test adds one unit to 9n − 160 at orders n = 25 and 26 because one row has length six. The loss at 26 is zero since the two rows are not both tall. Thus the starting floors are 66 and 75. Excluding the three cases gives 67 and 77. Section 1014 applies.
+
+Lean checks this implication for arbitrary graphs of the indicated form. Sections 729, 936 and 954 supply earlier external evidence for the respective exclusions. Coverage and the three formal exclusions remain open. In particular the last case retains the six neighbors of v available in the ambient graph.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

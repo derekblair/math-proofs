@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1020}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1022}
 \author{Math Proofs project}
 \date{1 January 2027}
 
@@ -178,7 +178,7 @@ short contact test. Sections 979--992 correct the expense
 count, give a common pocket cover and test two budgets on
 the same 25-vertex layouts. Sections 993--1010 give two
 routes to the single-blank bound, separate the five doubles
-and select two roots at 131 edges. Sections 1011--1020
+and select two roots at 131 edges. Sections 1011--1022
 derive the linked cut and count the ties at 131.
 The four formal tests remain open.
 Section references below refer to the main manuscript.
@@ -16260,7 +16260,7 @@ a realizability assumption.
 \subsection*{Formal scope}
 
 The isolated build uses Lean 4.35.0 at trust level zero.
-It checks 92 modules with 2,582 constants, with only
+It checks 94 modules with 2,621 constants, with only
 propositional extensionality, classical choice and quotient
 soundness in the axiom audit. It extracts the endpoint
 predicates and the required earlier declarations separately
@@ -16285,5 +16285,57 @@ by the isolated build. The full certificate and reduction
 chains remain unverified. The four formal tests of Section 169
 and general Erd\H{o}s \#151 remain open. The order-free result
 of Section 843 is unchanged.
+
+\section*{Three placement tests (Sections 1021--1022)}
+
+For a graph on a set $S$ of size 33 with cap eight and no
+triangle, fix $v\in S$ and let $T=S\setminus N_S[v]$. A
+placement is an independent set $M$ of four vertices in $T$
+with the following properties on $T\setminus M$.
+Exactly two vertices have no neighbors in $M$. For every
+$a\in M$ exactly four have neighborhood $\{a\}$ in $M$.
+All remaining vertices see two marks each, with no repeated
+pair.
+
+\begin{proposition}
+The 132-edge endpoint follows if all three rows of this table
+are impossible for a placement.
+\[
+\begin{array}{c|ccc}
+ |T|&25&26&26\\
+ e(T)&66&75&76\\
+ d_S(v)&7&6&6
+\end{array}
+\]
+\end{proposition}
+
+\begin{proof}
+In the situation of Section 1011, let $a$ be any good six.
+Use the reconstruction restricted to the five marks other
+than $a$ and the $34-6=28$ points whose labels avoid $a$.
+The layer condition gives cap $3+5=8$. Take any other mark $b$
+for $v$. The deletion leaves precisely the lifted set on
+$K$ consisting of the four marks other than $a,b$. Indeed a
+point survives precisely when its label is contained in $K$,
+and the five marks are independent. For each $B\subseteq K$
+the surviving points whose mark neighborhood is the copy of
+$B$ are exactly the copies of points with original label $B$.
+Taking the empty set, singletons and pairs gives the placement.
+
+Write $n=|T|$. The mass of $T$ is the old mass on the surviving
+points plus twice the sum of their label sizes. For $n=25,26$
+the original pair inequality has bonus one, since $a$ has
+length six, and loss zero, since it is not tall. Thus
+$e(T)\ge9n-160+1$. This gives 66 and 75, respectively.
+Excluding the table gives at least 67 and 77. Apply the
+proposition of Sections 1011--1014.
+\end{proof}
+
+Sections 729 and 936 use the placement alone at the two lower
+edge counts. Section 954 also uses the six independent
+neighbors of $v$ at order 26 with 76 edges. The formal
+implication retains the surrounding graph in all three
+cases. The earlier external calculations still require
+coverage and a formal proof of each exclusion.
 
 \end{document}
