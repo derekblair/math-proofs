@@ -430,6 +430,143 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 110 on nibbles
+
+**PARTIAL. Fresh Lean work UNVERIFIED.** The reused checkout and
+fetched draft PR branch matched `5ffffabbb689c9209de64b60c2c4ed6ec7955edd`
+with a clean tree. All three CI jobs were queued. The project
+[guard](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+reported `cgroup limit 12884901888 bytes is below -M24576`. Physical
+RAM was 32,386,544 KiB with 20,381,904 KiB available. No Lean process
+started and the cap was unchanged. The last combined receipt covers
+488 modules. Native programs, intermediate restarts and paper builds
+used private tmpfs. The seven files in the restart 78 manifest matched
+their checksums.
+
+### One clock residue for all eight predictions
+
+Fix one of the four inputs and either controller. Let $p$ be the
+predicted halt time and $x$ the true halt time. The
+[adjusted budgets](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePredictions.lean)
+give the same discrepancy $x-p=S-189863551316776$ in all eight
+cases. Here $S$ is the common inspection sum. In particular, the
+adaptive offset of eleven cancels. If $L\le S\le H$ and the
+prediction for $S$ is $s$, a modulus $d$ isolates the prediction
+exactly when
+
+$$ d > \max(s-L,H-s). $$
+
+Indeed, with this strict inequality any two congruent candidates
+$x$ and $p$ at that distance coincide. If the inequality fails,
+one of $s-d$ and $s+d$ lies in the closed interval. This is sharp
+for the information in the bounds alone. It does not imply the
+machine can realize every integer between them.
+
+The proposed [visit proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
+uses the bounds $1{,}575{,}950{,}823{,}675$ and $505{,}880{,}214{,}399{,}675$.
+The first isolating modulus is **316,016,663,082,900**, so
+`edge_residues_49` asks for the low 49 bits. After the
+[field-width calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailBounds.lean),
+the endpoints are $152{,}584{,}961{,}755{,}931$ and $230{,}547{,}687{,}755{,}321$.
+The first modulus falls to **40,684,136,438,546**. The interval is
+wider than $2^{46}$, but neither endpoint is that far from $s$.
+Both $s-2^{45}$ and $s+2^{45}$ are inside. The proposed
+`edge_residues_46` makes agreement with **any one** entry below
+equivalent to $R=186901709434827$. The earlier
+`edge_absolute_predictions` would then give all eight budgets.
+
+| Labels | Paired mod $2^{46}$ | Adaptive mod $2^{46}$ | Least modulus before either grid check |
+| ---: | ---: | ---: | ---: |
+| 3 | 44,836,356,044,152 | 44,836,356,044,163 | 18,184,696,379,209,658,055,573 |
+| 4 | 34,693,903,406,827 | 34,693,903,406,838 | 18,184,696,979,807,609,112,670 |
+| 5 | 33,719,785,019,060 | 33,719,785,019,071 | 18,184,697,580,405,570,108,689 |
+| 6 | 62,132,927,891,832 | 62,132,927,891,843 | 18,184,698,181,003,541,001,169 |
+
+The [numerical check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_windows.py)
+first used the [fixed costs and per-mask bounds](#doubling-budgets-before-grid-reductions),
+which require 74 bits. It calculated the two tables of 256 batches
+and folded the submitted slice counts with multiplicities modulo
+each of the three powers of two. For each interval it located the
+first and last candidates in the residue class. They coincided
+with the prediction in all 24 cases. The ordered records gave
+SHA-256 `d203f8914d189d8b2656eb7b68e0958e4da8f3ff9ea04d61706204a8e8af2196`.
+This checks the arithmetic on the submitted data. It does not
+measure a clock. Both new equivalences are **UNVERIFIED** and
+the exact unconditional clocks remain open.
+
+```bash
+python3 -B -m unittest -v test_edge_bounds.WindowTests
+python3 -Bu check_edge_windows.py
+```
+
+### Tranche 110 static checks
+
+The [source scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+passed over 896 report modules and three drivers. There are 8,822
+named declarations, including 1,081 private proofs and 297 private
+definitions. It found no forbidden proof shortcuts. The
+[audit](lean/HasseCoverAudit.lean) requests 4,698 axiom reports,
+including all 4,334 public proofs. All three [earlier fingerprints](#matching-the-earlier-audit-to-current-sources)
+matched again. The new examples test the 49-bit statement before
+the tail calculation and the 46-bit statement after it. The
+default 830-module stage requests 4,626 reports. With
+`--defer-batches` the 826-module stage requests 4,610 reports.
+With `--counts-first` the stage sizes are 363, 428, 494 and 896.
+
+The [serial queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+and the stand-alone command produced these same four drivers for
+`--grid-last`. These hashes identify the inputs to a future build.
+There is no new kernel or axiom log.
+
+| Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Before batches | 819 | 4,563 | 4,199 | 7 | `dcbb077eaed3da212b00f04f6fe68c8d76f9771859875f36e803a30d3d62b8b9` |
+| Positive sum | 884 | 4,628 | 4,264 | 72 | `6893a95c269f69322b2437b26b9bf20fb490f1c12301d2df22d051575919f39c` |
+| Before tails | 891 | 4,675 | 4,311 | 25 | `9bed422778424c049efc3e7ef03668c217f7af496b5f32483d8044b5f759eb9b` |
+| Complete | 896 | 4,698 | 4,334 | 40 | `17e70eb374ea24f1720eb05cb2307f37ac2af8ff7c6a6f1453b961212986dae1` |
+
+```bash
+set -euo pipefail
+python3 -B check-machine.py
+for stage in before-batches positive before-tails complete; do
+  python3 -B check_clock_lean.py --grid-last --stage "$stage" --driver | sha256sum
+done
+```
+
+### Sample 26 from the live caller
+
+Probe 104 was already included. The remaining jobs start with the
+[restart 78 inputs](#coverage-and-next-job-after-restart-78), including
+the completed move and copy. The [live caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+carries all six tapes through 56 serial native returns per probe.
+The page, vector and bit counts below are per source. Times are in
+minutes and seconds. Each run uses 12 OpenMP threads for page reads.
+
+The return stream for a new probe and the stream on replay with
+its log must match the same 9,800 records through 49 sample calls,
+SHA-256 `f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+The independent reconstruction starts from the tranche 90 stream.
+Each table records the probe-only restart first. The rows marked
+“With copy” also include both zero words, the move and the copy.
+They exclude any subsequent multiplication reads.
+
+### Probe 105 and restart 79
+
+Job 78 closed the subtraction in sample 26. The run took 17:08.94
+and read 120,867,331,368 pages, 560 vectors and 11,073 individual bits per
+source on $[571687559040115463953367662501185,571687559040115464943512841222274)$.
+It added **990,145,178,721,089** distinct positions. The caller replay used
+4,760 logged division returns. Both reconstruction paths gave
+the same 71,724,185 bytes with 9,966 interiors and 46,753 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 105 | `b4277b4ec39a08f57ef40cf2b7d9d14a9f800ad647c4bd81ab5c2f6915bec3b6` |
+| Probe-only, two terms, 154,403,712,886,590,363 positions, 6,708 gaps | `0c7365b15120c75756c1aed4291f78dc8a2f8ace99f63c2e944dd462824c8df6` |
+| Probe-only, first halt, 159,529,134,229,902,315 positions, 72,903 gaps | `ea0afb38bc88d2d2e420b14d8731bb29af1592156913837b5e5f65ccf0dae28e` |
+| With copy, two terms, 180,030,066,384,909,356 positions, 6,706 gaps | `f044a6da463fcbdaed98b5581a85396170777e7156f60b1ea74c5d37d3fedf9b` |
+| With copy, first halt, 185,155,487,728,221,308 positions, 72,901 gaps | `1c1c3fe38ca283e86fcba21924a4126bac9683fec60c68c89d2f1aeaa2e64b5e` |
+
 ## Tranche 109 on nibbles
 
 **PARTIAL. Fresh Lean verification blocked.** The clean lane and

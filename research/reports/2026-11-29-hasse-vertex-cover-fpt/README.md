@@ -232,10 +232,10 @@ These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on nibbles.
 
-The [audit plan](check_clock_lean.py) has 4,623 named requests in
-the first 830 modules and 4,695 across all 896. These include every
+The [audit plan](check_clock_lean.py) has 4,626 named requests in
+the first 830 modules and 4,698 across all 896. These include every
 public proof identified by the source scan. The [declaration check](check-machine.py)
-also identifies 8,817 named declarations, including 1,080 private
+also identifies 8,822 named declarations, including 1,081 private
 proofs. It compares the module, theorem status and axiom dependencies
 of each against the compiled audit log when available. Each smaller
 driver now uses the public proof count of its actual imports.
@@ -258,14 +258,14 @@ To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-
 start a new serial queue with `--counts-first --milestones`. The
 prerequisites end at module 363. Optional prefixes must end earlier.
 The positive sum comes at 428 and the exact clocks at 494. The final
-driver retains all 896 modules and all 4,695 named requests. The
+driver retains all 896 modules and all 4,698 named requests. The
 ordering and restart tests passed with simulated compiler output.
 
 To [audit before each batch reduction](../../../VERIFY-187.md#audits-before-visits-and-before-tails),
 use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
 keeps the first 594 files in default order and schedules 819 modules
 before the visit check. The visit branch adds seven modules and
-allows 24 typed examples before the tail check. Four more modules
+allows 25 typed examples before the tail check. Four more modules
 restore the 830-module scope. The final 66 include all 64 certificate groups, the
 positive sum and the exact clocks. Each order needs its own directory.
 
@@ -278,8 +278,8 @@ prerequisite examples, all 64 group statements and the joint sum.
 The [ownership check](../../../VERIFY-187.md#checking-the-recursive-exclusions)
 also requires both names of each recursive exclusion to occur as
 non-theorems in the same module of the log. See the [updated driver
-hashes](../../../VERIFY-187.md#tranche-109-static-checks) after moving
-the [doubling budgets](#literal-replay-budgets) ahead of both grid checks.
+hashes](../../../VERIFY-187.md#tranche-110-static-checks) for the
+new residue tests before and after the tail calculation.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
@@ -1419,6 +1419,23 @@ The complete Lean reduction remains open. Independently, the
 [field widths](HasseEdgeTailBounds.lean) give
 $152584961755931\le S\le230547687755321$.
 
+#### Recovering a clock from its low bits
+
+For any of the eight predictions $p$, the corresponding time is
+$p+S-189863551316776$. Each [visit bound](HasseEdgePrefixes.lean)
+puts the prediction less than $2^{49}$ steps from the endpoints.
+The [field widths](HasseEdgeTailBounds.lean) reduce both distances
+below $2^{46}$. Even though the interval contains more than $2^{46}$
+integers, the predicted residue occurs exactly once. Both neighbors
+at distance $2^{45}$ are still inside. Knowing the low 46 bits of
+any one clock would therefore suffice to test all eight predictions.
+
+The [residue calculation](check_edge_windows.py) checked three bounds
+per clock using the proposed counts. The [24 results](../../../VERIFY-187.md#one-clock-residue-for-all-eight-predictions)
+agree. The new Lean statements `edge_residues_49` and `edge_residues_46`
+are conditional and **UNVERIFIED**. Neither statement supplies the
+missing clock residue.
+
 #### Direct count of signed words
 
 The [scalar check](check_edge_scalar.py) interpolates every oriented
@@ -1480,7 +1497,7 @@ In the proposed [uncut replay theorem](HasseEdgeReplay.lean), both
 programs remain live through $2^{k-1}$ transitions. Every budget at
 least $2^k$ returns the [encoded count](HasseEdgeOutputs.lean), the
 same duration for that program and an empty cut list. Replay also
-checks the halted store. Its [390-module scope](../../../VERIFY-187.md#tranche-109-static-checks)
+checks the halted store. Its [390-module scope](../../../VERIFY-187.md#tranche-110-static-checks)
 now excludes both long grid reductions and every positive group.
 For four to six labels the proof uses the unit price, the first
 advance and the sum of the later increments. The fixed paired cost

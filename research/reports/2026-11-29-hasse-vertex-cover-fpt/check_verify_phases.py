@@ -2554,7 +2554,10 @@ class ReceiptTests(TestCase):
                 (75, 101, 25, "second rewind", 990145178720990),
                 (76, 102, 25, "subtraction", 1572565427295363),
                 (77, 103, 25, "first rewind", 2154985675869736),
-                (78, 105, 26, "subtraction", 990145178721089)):
+                (78, 105, 26, "subtraction", 990145178721089),
+                (79, 106, 26, "first rewind", 1572565427295462),
+                (80, 107, 26, "comparison", 2154985675869835),
+                (81, 109, 27, "second rewind", 990145178721183)):
             self.assertEqual(next_job(job),
                              f"Next job {job}, probe {probe}, sample {sample}, {phase}, {length} positions.")
         self.assertEqual(next_job(len(LATER)), "All later sample probes complete.")
