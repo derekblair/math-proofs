@@ -47,7 +47,7 @@ theorem lower_read (v d : ℕ → ZMod q) (t : Code) (h : legal (address r) t) {
       cases g with
       | mk c x y =>
         cases c <;> simp [Stream.values,Stream.dst,Stream.eval,flow,Stream.recOf,
-          lower_cursor,opOf,Heap.result,differential,gains,read,combineJet,hx,hy,dx,dy]
+          lower_cursor,opOf,Heap.result,differential,gains,StoredWalk.read,combineJet,hx,hy,dx,dy]
     · have hl := lower_live q v t hj
       rw [Stream.old_value hl,flow_old hl,(prior combineJet (signal v d) hj g).2]
       exact ih h.1 hj

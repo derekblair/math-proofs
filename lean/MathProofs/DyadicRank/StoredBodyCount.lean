@@ -63,6 +63,6 @@ theorem size_le (p : Nat) (N : Graph n) : size p N ≤ (2*p+2)*walks N := by
   obtain ⟨ha, hu⟩ := survey N
   exact Nat.le_trans (Nat.add_le_add (Nat.mul_le_mul_left p hu)
     (Nat.mul_le_mul_left (p+2) (Nat.le_trans ha hu)))
-    (by rw [← Nat.add_mul, show p+(p+2) = 2*p+2 by omega])
+    (by rw [← Nat.add_mul, show p+(p+2) = 2*p+2 by omega]; exact Nat.le_refl _)
 
 end DyadicRank.StoredBody

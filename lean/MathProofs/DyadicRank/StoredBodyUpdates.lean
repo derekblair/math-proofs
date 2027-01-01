@@ -13,9 +13,9 @@ def inside (p n : ℕ) (s : Site) := s.1 < p+2 ∧ s.2 < n
 def bounded (p n : ℕ) (xs : Updates q) := ∀ t ∈ xs, inside p n t.1
 
 theorem factors_fit {u : List ℕ} (hu : u.length = p) (k : ℕ) :
-    ∀ s ∈ factors n u k, inside p n s := by
+    ∀ s ∈ StoredLift.factors n u k, inside p n s := by
   intro s hs
-  unfold factors at hs
+  simp only [StoredLift.factors] at hs
   split at hs
   · obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hs
     exact ⟨member_bound hu hi,by assumption⟩
@@ -60,8 +60,8 @@ theorem combined (c : Plan q) (v : Weight q) (us : List (List ℕ))
       · obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hm
         exact distribute_fit ((mem_partitions _ _).mp hu).1 v _ _ a ha
       · exact hb t hm
-    · rw [List.length_append,scale,List.length_map,hl,List.length_cons,Nat.succ_mul,
+    · rw [List.length_append,scale,List.length_map,hl,List.length_cons,Nat.succ_mul us.length,
         Nat.add_comm]
-      exact congrArg (_ + ·) (word_length (n := c.n) u hu v _)
+      exact congrArg (us.length*((c.p+2)*c.n) + ·) (word_length (n := c.n) u hu v _)
 
 end DyadicRank.StoredBody

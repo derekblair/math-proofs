@@ -28,10 +28,10 @@ theorem deposit_read [NeZero q] (hq : q < 2^w) {xs : Updates q} (h : bounded p n
     simp only [deposit,bump,he,applyTo,pick]
     by_cases e : y = x
     · subst y
-      rw [if_pos rfl,field,hv,ZMod.natCast_zmod_val,mul_add,add_assoc]
+      rw [ite_eq_left rfl,field,hv,ZMod.natCast_zmod_val,mul_add,add_assoc]
     · have hne : offset n x + 1 ≠ offset n y + 1 :=
         fun eq => e ((offset_eq hx hy).mp (Nat.succ.inj eq)).symm
-      rw [if_neg e,zero_mul,zero_add,field,ho _ hne]
+      rw [ite_eq_right e,zero_mul,zero_add,field,ho _ hne]
       rfl
 
 def pack (w p n : ℕ) (y : ZMod q × Updates q) (b : Bank) :=
@@ -63,7 +63,7 @@ theorem pack_spec [NeZero q] (hq : q < 2^w) (v : Weight q) (y : ZMod q × Update
     have hk := offset_lt hx
     have huv := deposit_read hq h hb' hx (v (key j))
     rw [show field q w (reset w ((p+2)*n) (set w b 0 y.1.val)) (offset n (key j)+1) = 0 by
-      rw [field,he,if_pos (by omega),Nat.cast_zero],mul_zero,zero_add] at huv
+      rw [field,he,ite_eq_left (by omega),Nat.cast_zero],mul_zero,zero_add] at huv
     exact huv
 
 end DyadicRank.StoredBody

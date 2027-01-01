@@ -28,13 +28,12 @@ theorem mark_at (i : Fin (p+2)) (x : Fin n) :
   have he : (i.val,x.val) = (number j.1,j.2.val) ↔ (i,x) = slot j := by
     simp only [slot, Prod.mk.injEq, Fin.ext_iff, number_inv]
   unfold direction
-  dsimp only
   split
   · rename_i h
     rw [← h,hw]
-    simp only [castJet,mark,Jet.mark,weights,if_pos (he.mp h)]
+    simp only [castJet,mark,Jet.mark,weights,ite_eq_left (he.mp h)]
   · rename_i h
-    simp only [hw,castJet,mark,Jet.mark,weights,if_neg (mt he.mpr h),Int.cast_zero]
+    simp only [hw,castJet,mark,Jet.mark,weights,ite_eq_right (mt he.mpr h),Int.cast_zero]
 
 theorem bundle_mark (x : Fin n) (is : List (Fin (p+2))) :
     bundle (StoredLift.weights q z) (direction (StoredLift.weights q z) j)
@@ -53,7 +52,7 @@ theorem bundle_mark (x : Fin n) (is : List (Fin (p+2))) :
 theorem endpoint_mark (a x : Fin n) (u : List ℕ) (i : Fin (p+2)) (hi : i.val < 2) :
     markedLoad q z j a u (loc n i.val x.val) = castJet q (mark z j (i,x)) := by
   unfold markedLoad
-  rw [load_original a u _ _ i.isLt (by omega) x,StoredLift.members,if_pos hi]
+  rw [load_original a u _ _ i.isLt (by omega) x,StoredLift.members,ite_eq_left hi]
   simpa [bundle,StoredLift.product,StoredLift.changeBy] using mark_at q z j i x
 
 theorem middle_mark (a x : Fin n) {u : List ℕ} (hu : u.length = p)

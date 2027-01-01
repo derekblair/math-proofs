@@ -31,7 +31,7 @@ theorem members_eq (hu : u.length = p) (j : ℕ) :
     funext i
     have hi : i.val < u.length := by rw [hu]; exact i.isLt
     simp [color, hi]
-  rw [StoredLift.members, if_neg (show ¬ j+2 < 2 by omega), Nat.add_sub_cancel,
-    hr, List.filter_map, he, List.map_map, fiber]
+  rw [StoredLift.members, ite_eq_right (show ¬ j+2 < 2 by omega), Nat.add_sub_cancel,
+    hr, List.filter_map, he, List.map_map, fiber, Function.comp_def]
 
 end DyadicRank.StoredBody

@@ -25,7 +25,7 @@ theorem fiber_sum {α : Type} (xs : List α) (f : α → ℕ) (h : ∀ x ∈ xs,
   | cons x xs ih =>
     have he (i : ℕ) : ((x :: xs).filter fun y => f y == i).length =
         (xs.filter fun y => f y == i).length + if f x = i then 1 else 0 := by
-      by_cases e : f x = i <;> simp [List.filter_cons,e]
+      by_cases e : f x = i <;> simp [e]
     simp only [he,sum_add_distrib,ih (fun y hy => h y (List.mem_cons_of_mem _ hy))]
     simp [h x List.mem_cons_self]
 

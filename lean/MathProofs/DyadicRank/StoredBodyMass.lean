@@ -25,12 +25,12 @@ theorem accepts_iff (N : Graph n) (a : List ℕ) (ha : a.length = p) (f : Patter
 
 theorem scalar_mass (hp : 0 < p) (N : Graph n) (a : List ℕ) (ha : a.length = p)
     (z : Pattern.Weight p n) (j : Pattern.Role p × Fin n) :
-    (Jet.sum (Jet.prod (Jet.mark (weights z) (slot j))) (StoredWalk.words N (decode p a))).1 =
+    (Jet.sum (Jet.prod (Jet.mark (weights z) (slot j))) (StoredWalk.words N (StoredWalk.decode p a))).1 =
       Raw.mass (Pattern.grouped (Pattern.loose p N) a) z := by
   rw [scalar_sum _ _ _ (word_nodup N (decode_nodup p a)),
     ← List.sum_toFinset _ (words_once N p a), Raw.mass]
   symm
-  apply Finset.sum_bij (fun f _ => encode (label f) (decode p a))
+  apply Finset.sum_bij (fun f _ => StoredWalk.encode (label f) (StoredWalk.decode p a))
   · intro f hf
     exact List.mem_toFinset.mpr ((label_iff hp N a _).mpr ((accepts_iff N a ha f).mp hf))
   · intro f _ g _ he
@@ -46,7 +46,7 @@ theorem scalar_mass (hp : 0 < p) (N : Graph n) (a : List ℕ) (ha : a.length = p
 
 theorem marked_mass (hp : 0 < p) (N : Graph n) (a : List ℕ) (ha : a.length = p)
     (z : Pattern.Weight p n) (j : Pattern.Role p × Fin n) :
-    (Jet.sum (Jet.prod (Jet.mark (weights z) (slot j))) (StoredWalk.words N (decode p a))).2 =
+    (Jet.sum (Jet.prod (Jet.mark (weights z) (slot j))) (StoredWalk.words N (StoredWalk.decode p a))).2 =
       Raw.mass (Pattern.grouped (Pattern.atSite N j) a) z :=
   (Jet.retain_sum (weights z) (slot j) _ (word_nodup N (decode_nodup p a))).trans
     (mass_eq hp N a ha z j)

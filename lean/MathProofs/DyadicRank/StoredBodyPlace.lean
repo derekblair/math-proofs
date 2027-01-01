@@ -45,7 +45,7 @@ theorem reset_spec (m : ℕ) (hb : (m+1)*w ≤ b.size) :
     let t := reset w m b
     t.size = b.size ∧ ∀ i, get w t i = if 0 < i ∧ i ≤ m then 0 else get w b i := by
   induction m generalizing b with
-  | zero => exact ⟨rfl,fun i => by rw [if_neg (by omega)]; rfl⟩
+  | zero => exact ⟨rfl,fun i => by rw [ite_eq_right (by omega)]; rfl⟩
   | succ m ih =>
     obtain ⟨hs,hv,ho⟩ := set_spec hb (Nat.two_pow_pos w)
     obtain ⟨hr,he⟩ := ih (((Nat.mul_le_mul_right w (Nat.le_succ _)).trans hb).trans_eq hs.symm)
@@ -53,7 +53,7 @@ theorem reset_spec (m : ℕ) (hb : (m+1)*w ≤ b.size) :
     rw [reset,he]
     by_cases h : i = m+1
     · subst i
-      rw [if_neg (by omega),if_pos (by omega),hv]
+      rw [ite_eq_right (by omega),ite_eq_left (by omega),hv]
     · rw [ho i h]
       split <;> split <;> first | rfl | omega
 

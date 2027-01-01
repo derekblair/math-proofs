@@ -11,10 +11,10 @@ variable {p n : ℕ} (q : ℕ) (z : Pattern.Weight p n) (j : Pattern.Role p × F
 theorem ends_eval (u : List ℕ) (t : Pair n) :
     eval combineJet (markedLoad q z j a u) (endpoints t) =
       castJet q (eval Jet.op (load (mark z j)) (ends p t)) := by
-  have h₀ := endpoint_mark q z j a t.1 u (left p) (by simp [left])
-  have h₁ := endpoint_mark q z j a t.2.1 u (right p) (by simp [right])
-  simp only [left] at h₀
-  simp only [right] at h₁
+  have h₀ := endpoint_mark q z j a t.1 u (StoredWalk.left p) (by simp [StoredWalk.left])
+  have h₁ := endpoint_mark q z j a t.2.1 u (StoredWalk.right p) (by simp [StoredWalk.right])
+  simp only [StoredWalk.left] at h₀
+  simp only [StoredWalk.right] at h₁
   simp only [endpoints,ends,eval,h₀,h₁,load_site,cast_op]
 
 theorem factor_open (hu : u.length = p) (i : Fin p) (hi : i.val < opened u)
@@ -25,7 +25,7 @@ theorem factor_open (hu : u.length = p) (i : Fin p) (hi : i.val < opened u)
   unfold factor
   induction zs with
   | nil =>
-    rw [chain,eval,Jet.sum,markedLoad,load_copy a u _ _ (by omega),if_pos (by omega)]
+    rw [chain,eval,Jet.sum,markedLoad,load_copy a u _ _ (by omega),ite_eq_left (by omega)]
   | cons x zs ih =>
     rw [chain,eval,eval,middle_mark q z j a x hu i hi,ih,cast_op,Jet.sum]
     rfl
@@ -34,7 +34,7 @@ theorem factor_shut (i : Fin p) (hi : opened u ≤ i.val) (zs : List (Fin n)) :
     eval combineJet (markedLoad q z j a u) (factor a zs i) = castJet q Jet.one := by
   unfold factor
   induction zs with
-  | nil => rw [chain,eval,markedLoad,load_copy a u _ _ (by omega),if_neg (by omega)]
+  | nil => rw [chain,eval,markedLoad,load_copy a u _ _ (by omega),ite_eq_right (by omega)]
   | cons x zs ih =>
     have hx : markedLoad q z j a u (loc n (i.val+2) x.val) = castJet q Jet.zero :=
       load_unused a u _ _ (by omega) (by omega) x
