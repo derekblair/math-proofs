@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 112 on nibbles](#tranche-112-on-nibbles).** The tranche 111 driver, found alive after the gate reopened at 18:32Z, compiled `DestinationRecovery` through `MomentFastTable` (positions 431–609 of the serial order) before its pass limit ended it; the tranche 112 worker recorded that harvest and resumed the same driver on the same checkpoint. The first 1691 modules of the serial order and the five tranche 110 additions now have clean build logs with the required flags. The other 449 family sources, the seven remaining additions, the umbrella and the audit are **UNVERIFIED**, and nothing built on nibbles has an axiom report or kernel replay.
+**PARTIAL · [Tranche 112 on nibbles](#tranche-112-on-nibbles).** At the handoff, 2,011 of the 2,145 family modules had successful build logs. Eleven failed and 123 awaited dependencies. The umbrella, audit and kernel replay remain **UNVERIFIED**.
 
 **PARTIAL · [Tranche 111 on nibbles](#tranche-111-on-nibbles).** The resumable serial driver resumed the tranche 110 checkpoint at `d248a18b334b` and compiled the next 121 family sources of the serial order cleanly with the required flags, without repair, in the memory windows that other lanes left. The first 430 modules of the serial order and the five tranche 110 additions now have clean build logs. The other 1,710 family sources, the seven remaining additions, the umbrella and the audit are **UNVERIFIED**, and nothing built on nibbles has an axiom report or kernel replay.
 
@@ -2268,6 +2268,19 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 **Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
 
 ## Tranche 112 on nibbles
+
+### Handoff after checkpoint 2
+
+At clean draft head `2c16748f6347` the scratch family, umbrella and audit still matched the worktree byte for byte. The predecessor had advanced from 1,696 to 2,011 successful family builds, including `StoredBitLevels`. The first 1,982 entries now compiled. Another 29 compiled independently of the first failure. The completed pass at 01:27:12 UTC on 2027-01-01 recorded 11 failures and 125 skips including the umbrella and audit. The loop retried unchanged failures. It was stopped during its next pass, after which the lock was free and no child remained. All 2,011 success records matched the driver traces and their log digests, with exit zero and the required flags. No axiom or replay claim follows from these builds.
+
+The failing modules were `StoredLinkedRow`, `StoredLayerCursor`, `StoredReservePlan`, `StoredChoiceLoop`, `StoredCoeffHalf`, `StoredTransitAddress`, `StoredCapacitySearch`, `StoredBitPrefix`, `StoredBitRecords`, `StoredBitGrid` and `StoredBitTotal`. The private handoff snapshot in `resume112/` has these SHA-256 digests.
+
+```text
+a92d630bbe311948319cb5aeca734a9cf989c9fa5451ed57a1ab2b3e6bd6a946  state.json
+3ce2559d2e901395b482cfb5e248fb2798c993385e037270547967aad1c221fb  build.log
+```
+
+### Checkpoint 2
 
 **PARTIAL · resumed serial build on nibbles: the first 1691 family modules of the serial order and five additions compile.** Started on 2026-12-31 at clean fetched draft head `7bcc612ee5fd`; both incoming build checks were queued and none had failed. No Lean source or test changed in this tranche; the paper only states the compile results. Three tokens that the tranche 111 record left unfilled — the module count in the status bullet of the root `README.md` and the two digests in the reproduction table of the [preprint README](preprints/dyadic-rank/README.md#reproduction) — are filled.
 
