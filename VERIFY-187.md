@@ -668,6 +668,75 @@ the same 71,724,404 bytes with 9,968 interiors and 46,755 runs.
 | Combined, two terms, 169,895,892,547,426,040 positions, 6,709 gaps | `b560940b0af7e3d22617ab3dda14eec8386b61fbe2469b8785e4e65f76221510` |
 | Combined, first halt, 175,021,313,890,737,992 positions, 72,904 gaps | `cce38273e16b5b5fd3e1d338ef495f2d33f6d5abf12801b1bfed4bb0e45e9150` |
 
+### Probe 103 and restart 78
+
+Job 77 closed the first rewind in sample 25. The run took 17:50.52
+and read 263,059,774,880 pages, 168 vectors and 9,768 individual bits per
+source on $[560832731969733524773226558761153,560832731969733526928212234630889)$.
+It added **2,154,985,675,869,736** distinct positions. The caller replay used
+4,704 logged division returns. Both reconstruction paths gave
+the same 71,724,294 bytes with 9,967 interiors and 46,754 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 103 | `152ea69e0efb1075537483a7bda5d163035d3bc241463e1876395b5be340f3bb` |
+| Probe-only, two terms, 153,413,567,707,869,274 positions, 6,709 gaps | `7bdc65ec4fe75aac2b37e7d894826ac131d28459452f583099d94ef425357864` |
+| Probe-only, first halt, 158,538,989,051,181,226 positions, 72,904 gaps | `ea10baf9ce74657a64bd8068ad4e7ab0eaf0ef7feb64d6115e40579a94c39cf2` |
+| Combined, two terms, 172,050,878,223,295,776 positions, 6,708 gaps | `baf4ab67905b827897af29f21edd282a732193de4ed072c4e9d0869801437fbc` |
+| Combined, first halt, 177,176,299,566,607,728 positions, 72,903 gaps | `489c80aa5132674b081253b2621ffec938ad9f64b356bdca557e867976e65f6c` |
+
+### Reproducing restarts 76 through 78
+
+In the report directory, use fresh private `work` and set `base`,
+`first`, `later` and `ordered90` as for [restart 73](#reproducing-restart-73).
+Include the `t107` logs for probes 93 through 95 once. Set `t102` to the
+tranche 102 directory. Each input file below was checked before use.
+The command sequence shows the dependencies. The independent rebuild
+and the next probe can overlap.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=12 OMP_WAIT_POLICY=PASSIVE
+t108="$base/scratch/math-formalize108-187.9n3HptEn"
+later+=("$t108"/probe{97,98,99}.log)
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/check_div_gap" check_div_gap.c
+src="$t108/direct75"
+for p in 101 102 103; do
+  start=$((p-26))
+  end=$((start+1))
+  nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --run-probe "$p" --exe "$work/check_div_gap" --jobs 1 \
+    --log "$work/probe$p.log" --save "$work/live$p.rows" > "$work/live$p.log"
+  cmp "$t102/live49.rows" "$work/live$p.rows"
+  sed -n "s/^ProbeReturn $p /Division $p /p" "$work/live$p.rows" | cmp - "$work/probe$p.log"
+  later+=("$work/probe$p.log")
+  python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --save "$work/mixed$p.rows" > "$work/mixed$p.log"
+  cmp "$work/live$p.rows" "$work/mixed$p.rows"
+  tail -n+3 "$work/mixed$p.log" | cmp - <(tail -n+4 "$work/live$p.log")
+  python3 -B check_probe_resume.py "$src" "$work/probe$p.log" \
+    --first "$start" --end "$end" --save "$work/direct$end"
+  python3 -B check_probe_checkpoint.py "$ordered90" --first "$start" --end "$end" \
+    --logs "$work/probe$p.log" --save "$work/rebuilt$end"
+  src="$work/direct$end"
+  cmp "$src" "$work/rebuilt$end"
+  python3 -B check_zero_union.py "$src" --checkpoint "$end" --historical --completed-move
+  python3 -B check_probe_history.py "$src" --checkpoint "$end" --combined
+done
+```
+
+Advancing all three probes at once also reproduced `direct78`
+byte for byte. The three runs read 575,890,659,344 complete pages,
+2,016 vectors and 23,945 individual bits per source. To compare the
+one-step and three-step results, use
+
+```bash
+python3 -B check_probe_resume.py "$t108/direct75" "$work"/probe{101,102,103}.log \
+  --first 75 --end 78 --save "$work/multi78"
+cmp "$work/multi78" "$work/direct78"
+```
+
 ## Tranche 108 on nibbles
 
 **PARTIAL. New Lean work UNVERIFIED.** The clean checkout, fetched PR
