@@ -1,5 +1,4 @@
 import URMPostorderGraphExtent
-import URMPostorderGraphFeasible
 
 /-!
 Serialize a candidate key by its occupancy and the characteristic

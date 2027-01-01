@@ -1,5 +1,6 @@
+/- Reuse the equation lemmas compiled by the earlier typed instantiation. -/
 import URMPostorderGraphTariff
-import URMPostorderGraphSimple
+import URMPostorderGraphFeasible
 
 /-!
 Count local work in one postorder evaluation of the typed algebra.

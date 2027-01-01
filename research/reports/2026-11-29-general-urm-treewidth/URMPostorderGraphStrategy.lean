@@ -1,5 +1,7 @@
+/- Reuse the equation lemmas compiled by the earlier typed instantiation. -/
 import URMPostorderGraphWitnesses
 import URMPostorderGraphWinners
+import URMPostorderGraphFeasible
 
 /-!
 A signed algebra for Typed.solve. The candidate contributes one
