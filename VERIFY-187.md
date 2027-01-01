@@ -471,6 +471,12 @@ Final division has 12 padding gaps and five between windows. With
 grouped entry and shared control, **54,806,021,878,359,603,097,968,429,404,281,139**
 positions remain unchecked through first halt.
 
+The [reverse audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+matched the published log digests by predicting 5,656 sample slices
+and 224 final slices. It reproduced the caller digest and first halt,
+then checked both stops of all **68** published restarts and both
+original orders. This adds no physical observations.
+
 ### Reproducing restart 73
 
 Start in the report directory with fresh private `work`. Use the
@@ -508,6 +514,89 @@ The new log, restart and `restart-sha256.txt` are in
 Include `probe97.log` in `later`, choose fresh output paths, use
 `--run-probe 98 --jobs 1` and update with `--first 73 --end 74`.
 The interval has 1,572,565,427,295,260 positions.
+
+### Signed representatives in mask order
+
+In the proposed [Lean cancellation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCancellation.lean)
+a positive code now goes directly onto the list of unpaired codes.
+Only a nonpositive code searches that list for its opposite. The
+algorithm processes the suffix first. On an arbitrary list, the
+partition can change. For example, $[7,-7]$ now leaves two singles.
+The proposed proof of `cancel_sum` uses only additivity in the new
+branch. A pair still consumes one occurrence of each sign. No
+assumption about sign order occurs in the sum identity.
+
+To check the actual order, the [Python comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_join.py)
+indexes the last-column expansions by their row and column tuples.
+It consumes them by increasing ten-bit column mask, then increasing
+six-bit row mask, taking the ordinary test first when present and
+then the augmentations in increasing free-row order. Each code must
+pass the same affine selection test as in [the earlier comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_inspections.py).
+This path does not sort the input tuples. Both cancellation rules
+gave identical lists of representatives and singles, in order, in
+**all 256 batches**. The comparison count in `takeOne` fell from
+677,278 to 43,782. These are counts in the Python model. The change
+has no measured Lean running time.
+
+The [earlier dyadic calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_tails.py)
+used a positive representative. All **7,776** representatives in the
+ordered lists are negative. For each, the new comparison extracts
+five balanced base-$2^{328}$ digits and takes the final signed carry
+as the sixth coefficient. It checks exact re-encoding and the
+[height bound](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePairCodes.lean)
+below $2^{318}$. The clipped recursion on the twice-shifted polynomial
+matched the separate valuation sum over $[2,60555268]$ for every pair.
+All **10,107** single codes were positive and gave the ordered jobs of
+the [certificate generator](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_certificates.py).
+The SHA-256 of the batch numbers, representatives, depths and singles
+in order was `0c7b4fb3700d96a1dfe78692ceca9f764cc005a31433d39ce4a2dc90753218fa`.
+
+The resulting depth sum of 1,999,517,823,491 leaves
+$7776\cdot322\cdot60555267-1999517823491=149623119670333$ inspections.
+Across the unpaired jobs 2,074 exceptional arguments cost another
+203,649 inspections. Removing these arguments leaves
+$10107\cdot60555267-2074=612032081495$ polynomial evaluations.
+Together the pairs, exceptional arguments, positive counts and
+2,961,841,881,949 affine inspections give 189,863,551,316,776.
+The 256-row digest matched [tranche 107](#signed-batches-and-the-one-edge-predictions).
+All four grids and eight numerical predictions agreed.
+
+The comparison also reads the two data definitions after removing
+comments and strings. It checks both group schedules, the column
+indices and the named conclusions for the ten [visit columns](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeVisitChecks.lean)
+including [both signs](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSigns.lean),
+the six [tail columns](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailChecks.lean)
+and the [intermediate costs](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRemainder.lean).
+The [tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_join.py)
+rejected changed group numbers, indices, signs and totals even with
+the original text repeated in a comment. They also checked multiplicity
+on all 3,125 lists of length five over $\{-2,-1,0,1,2\}$.
+These comparisons do not elaborate any proof.
+
+### Tranche 108 static checks
+
+The [source scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+covered 896 modules and three drivers, with 8,815 names including
+1,079 private proofs and 296 private definitions. No forbidden proof
+shortcuts were found. The edited module lies outside the
+[488-module audit](#matching-the-earlier-audit-to-current-sources).
+All three fingerprints matched. New driver digests include the
+changed cancellation source. For each of `--grid-last`,
+`--defer-batches` and `--counts-first`, the four main stage drivers
+passed the source and named request checks. The `--grid-last`
+driver hashes agreed between the queue and the command line.
+
+| Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Before batches | 818 | 4,562 | 4,198 | 6 | `2175eb6a4b8a17c3d0b79f9c2e77b906069fd52206ac05be146bde10a09417ce` |
+| Positive sum | 883 | 4,627 | 4,263 | 71 | `22b5a4941cba1e204b1e9ee764479d0ae31b751fffe8bb76b8d55d29ef994141` |
+| Before tails | 891 | 4,673 | 4,309 | 24 | `01b33a7ce36ac3d614a2c268bb9b91e851643227d36b658642ed331de1701e3b` |
+| Complete | 896 | 4,695 | 4,331 | 38 | `b4b11a92c4b82e3a14943bcba720a2205c94b89330811260593891489fdff187` |
+
+Use the [driver commands](#running-both-grid-reductions-last) in
+the report directory. The complete Lean audit, both grid reductions
+and the 64 positive groups remain open. The [serial queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+requires a fresh directory when source inputs change.
 
 ## Tranche 107 on nibbles
 

@@ -1,4 +1,5 @@
 """Check 256-bit truncated backward differences and rounding against direct evaluation."""
+import ctypes as c
 import os
 from pathlib import Path
 from unittest import TestCase, skipUnless
@@ -95,6 +96,28 @@ class NativeTests(TestCase):
         high = sum((v >> 256).bit_count() for v in values)
         self.assertTrue(lo <= high <= hi)
         return counts
+
+    def test_full_native_return(self):
+        # Compare all twelve output words separately. Shifting one carry
+        # from word i into i+1 could preserve the weighted value sum.
+        # The last polynomial crosses zero and wraps strictly inside
+        # the slice. The left and right endpoint values are positive.
+        legacy = c.CDLL(str(Path(os.environ["HASSE_LOW256_LIB"]).resolve())).low256
+        legacy.argtypes, legacy.restype = self.scan.argtypes, None
+        for d in range(2, 7):
+            for m in (1 << 63, 1 << 127, 1 << 191, MOD):
+                for p in ((m-1, 1)+(0,)*(d-2)+(1,), (m, -5*m, m)+(0,)*(d-2)):
+                    n = 31
+                    xs = [words(at(p, t)) for t in range(n)]
+                    columns = list(zip(*xs, strict=True))
+                    counts = [sum(x.bit_count() for x in col) for col in columns]
+                    sums = [v for col in columns for v in words(sum(col))[:2]]
+                    for scan, want in ((self.scan, counts+sums), (legacy, counts+sums[-2:])):
+                        table = (c.c_uint64*(LIMBS*len(p)))(*backward(p, n))
+                        out = (c.c_uint64*len(want))(*([123]*len(want)))
+                        scan(d, n, table, out)
+                        self.assertEqual(list(table), list(backward(p, 0)))
+                        self.assertEqual(list(out), want)
 
     def test_large_carries(self):
         for d in range(2, 7):
