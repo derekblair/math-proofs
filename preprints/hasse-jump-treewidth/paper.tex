@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 105)}
+\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 106)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -309,6 +309,12 @@ and skipped 241 unsafe or partial entries.
 Sections~\ref{sec:mask-price}--\ref{sec:abundant} give the
 written arguments for mask-dependent prices, the size of
 reconstructed trees and splits with several exceptions.
+
+Tranche 106 studies the cost of changing a mask, recovery
+of the first successful rules and composition with a prescribed
+root. Sections~\ref{sec:nested-price} and~\ref{sec:many-ports}
+give two further sufficient conditions for the sharper bound.
+The unrestricted bound remains open.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -18760,6 +18766,260 @@ Four layers of three with the extra vertices gave width five
 before adding the biclique of width nine. For the bridge
 example at $d=2$ the width rose from three to four.
 
+\subsection{Generating by mask changes}\label{sec:edits}
+
+The full product in Section~\ref{sec:first-read} budgets the depth
+of the output but spends that budget independently below both
+children. We give an alternative that divides a single budget at
+every binary group. It also avoids enumerating a new subset of
+the boundary at every step.
+
+\begin{lemma}\label{lem:edits}
+Fix a local bag $U$, two input targets $s,t$, and an output
+boundary $S$ of size $a$. Suppose the mask prices are at most
+$\mu$. Write $p_s,p_t$ for the numbers of input positions,
+counting repetitions in the representation and padding.
+There is an explicit list of at most
+\[
+ 4^{|U|}(1+p_s)(1+p_t)\,b^D
+ \quad\text{states},\qquad
+ D=\max(1,a)(4a+2)+a,
+\]
+where
+\[
+ b=2(\mu+1)+2a+(2\mu+2)4^{2\mu+2}(1+D).
+\]
+It gives the same root states as the union over all finite
+lists. The count includes duplicate entries. The list can
+be generated in time polynomial in this bound and the input
+length, given a table of the prices and unary budgets.
+\end{lemma}
+\begin{proof}
+Start with the empty mask. Spend one unit to insert or erase
+one boundary name, to write a terminal load, or to write an
+entire nonterminal word together with its arity. A sole child
+takes the remaining budget and starts at the current mask.
+Its padding is implicit and free. For two children try every
+split of the remaining budget and start both at the current
+mask. Unused budget at terminals is permitted.
+
+At a successful position write $B$ for the bag, $X$ for the
+seen names in $S$, $Y=X\setminus B$ and $C=B\cap S=X\setminus Y$.
+Put $h=|X|+|Y|$ and $f=\max(1,|Y|)$. For a successor use
+primes. Since $X'\subseteq X$ and $Y'\subseteq Y$, we have
+\[
+ |C\setminus C'|+|C'\setminus C|\le h-h'.
+\]
+Indeed a lost name leaves $X$ and a gained name leaves $Y$.
+For an active successor $f'\le |X'\setminus B|$, since this
+last set is nonempty and contains $Y'$. The sets charged by
+two active successors are disjoint subsets of $Y$.
+
+Starting at its own mask, the record costs at most $f(2h+2)$.
+A terminal costs one. On a strict level drop the edits and
+one parent symbol cost at most $2(h-h')$. Thus that child
+and these charges together cost at most $f'(2h+2)$.
+At a genuine split both drops are strict and we can even
+charge for the parent twice. At equality the sole active
+child has the same mask. A nonterminal changes its first word
+in place, using the same sparse alphabet. A terminal and the
+new unary group together cost two. This proves the bound by
+induction. Initializing the mask costs at most $a$ further
+edits, so $D$ suffices (\lean{Edit.pack}, \lean{Edit.mem\_heads}).
+
+With $d+1\le D$ units available, each edit or unary choice
+leaves at most $b^d$ outputs. Each binary split $j,d-j$ gives
+at most $b^j b^{d-j}=b^d$. There are at most $D$ splits per
+word. Counting the terminal letters, edit choices and words
+by Lemma~\ref{lem:slack} proves the claimed bound by induction
+(\lean{Edit.heads\_bound}). For the work bound, generate the two
+lists of a split once before forming their product. Even empty
+lists cost work. The recursion for calls has at most $2a$
+edit calls, one unary call and $2D$ child calls per word at
+each step, hence at most $(3b)^{D+1}$ calls. The alphabet
+construction by extending typical suffixes, sorting, equality
+tests and list operations at a call all take polynomial time
+in the stated bound and input length. This includes expanding
+the stored words of length at most $4\mu+3$.
+
+Use subsets of $U$ for the two local sets, and inactivity
+or a rooted subtree for each input. Discard failures of
+containment, capacity or the exposed mask test. Every finite
+derivation at the specified inputs survives, with its rounds
+and labels unchanged, by induction as in
+Section~\ref{sec:first-read}. The reverse inclusion uses this
+particular list (\lean{Edit.transfer}, \lean{Edit.solve\_eq}).
+In particular the output factor costs
+$O((a+1)^2(\mu+\log(a+2)))$ bits. The time estimate for
+generating the list is a written argument.
+\end{proof}
+
+\paragraph{From prices to first predecessors.}
+For a guide edge compute the residual search separately at
+each of the $2^a$ masks. The search of \lean{Price.optimum}
+uses unit arcs even at the endpoints and returns a minimum
+additional deletion. With $\mu$ the price of the empty mask,
+the sum of inspections and unwinds is at most
+\[
+  2^a(\mu+1)(2n+1)\big((2n+n^2)(n+1)+n+1\big)
+\]
+by \lean{Price.table\_work}. This counts neither network
+construction nor lookup. The strict-majority calculation
+with these computed prices holds simultaneously on the guide
+(\lean{Price.simultaneous}).
+
+On the numbered table use its length as the round bound.
+Before each round recompute the keys already known and
+record the first enabled alternative of each newly successful
+row. Recomputing prefixes costs only a polynomial factor.
+A duplicate identifier in a compiled table can only repeat
+the same first choice. A terminal writes the empty list,
+whereas a failed row writes nothing. By induction the choices
+are those of the first derivation in Section~\ref{sec:first-read}.
+The journal is computable on the tree machine in polynomial
+time in the coded table size (\lean{Numbered.journal\_time}).
+On $37\,680$ finite tables including repeated identifiers the
+replay also tested missing addresses and alternative order,
+including $3\,072$ writes with more than one enabled choice.
+The edit enumeration agreed with an independent direct count
+on 51 small instances with $32\,560$ entries before removing
+duplicates. All $3\,163$ partial rows in a separate scan obeyed
+the edit bound, including 608 with two output children.
+
+\paragraph{What can already be joined.}
+For each active input expand the local projection from a
+single read. Give the complementary side the actual local
+private size at each position. The capacity test makes the
+two charges compatible. Attach every inactive successor
+using its whole hidden row. In the case of a sole active
+right successor it occupies the left position of the retained
+fork. This proves both complementary row assertions, and the
+local graph also realizes the shortened output at the same
+root bag (\lean{Interior.projected\_roots}).
+For either input one can take an arbitrary supplied realization,
+refine its repetitions against the projection, then synchronize
+with the complementary side. The common refinement of two
+expansions of one target uses at most the sum of their fork
+counts less the number of target forks. At a repeated position
+advance just one expansion, and at a genuine fork advance both.
+This gives \lean{Interior.synchronize\_supply}. Applying this
+separately to two inputs need not give one common realization.
+
+There is a sound joint rule when $S_2\cup S_0\subseteq B$.
+First join the unrestricted input to the local graph. The
+second input has all of $S_2$ at its root. Join there using
+the union of all three root bags, which fits by the original
+test. Its private size satisfies the rounded outgoing charge.
+All of $S_0$ is present, so the outgoing target is a terminal
+and the whole joined tree can hang below it. Both supplied
+trees keep their covering bags up to enlargement
+(\lean{Interior.relay\_fork}). Store the resulting root bag
+as well as the output target. Induction from the leaf catalogues
+proves soundness on any binary guide with this filter at
+every fork. Given an accepted pair, \lean{Interior.readOffer}
+reruns the directional reader on the entire region with that
+target and root prescribed. It may change internal bags.
+This proves positive answers and gives a reference witness.
+A negative answer with this filter is inconclusive. Direct
+recovery from local attachments in the unrestricted scan
+remains a separate problem.
+
+\subsection{Choosing minimum cuts together}\label{sec:nested-price}
+
+\begin{theorem}\label{thm:nested-price}
+In Theorem~\ref{thm:abundant} it suffices that each guide edge
+have empty-mask price at most $a$ in $G$, or that its adhesion
+be an almost-clique or eligible in $G_w$. The same simultaneous
+time bound holds without the guide or the parameters.
+\end{theorem}
+\begin{proof}
+Use the algorithm of Theorem~\ref{thm:abundant}, including its
+rule for choosing a split. We change the analysis for the guess
+$w$, assuming $a\le w$ as before. Mark every edge satisfying
+the price condition. In particular this marks every edge of
+adhesion size at most $a$.
+
+\paragraph{Nested cuts.}
+At marked edge $e$ denote the two open sides by $L_e,R_e$,
+with the descendant side first. Use separations $(A,B)$ of $G$
+with $A\cup B=V$, no edge from $A\setminus B$ to $B\setminus A$,
+and $L_e\subseteq A$, $R_e\subseteq B$. The minimum order
+$|A\cap B|$ equals the empty-mask price. A separation supplies
+the deletion. Conversely put each surviving component on the
+side of its surviving terminals, choosing either side if there
+are none, and include the deleted vertices on both sides.
+
+Order the pairs by increasing $A$ and decreasing $B$.
+The meet takes the intersection of first sets and the union
+of second sets. The join does the reverse. Both are separations,
+and their orders sum to the two original orders. Indeed the
+minimum and maximum of the two labels at a vertex just permute
+the labels, ordered as second only, both, first only. The
+minimizers for one edge are therefore closed under meet.
+Choose their least element $(A_e,B_e)$. By
+Lemma~\ref{lem:forced-trial} it remains a separation of $G_w$.
+
+If $e$ is below $f$ then $L_e\subseteq L_f$ and $R_f\subseteq R_e$.
+Thus the meet of the chosen separations is feasible at $e$ and
+the join at $f$. Both must be minima. Leastness at $e$ gives
+$(A_e,B_e)\le(A_f,B_f)$. For incomparable edges use the same
+argument with the sides at $f$ reversed. The reversed choice
+need only be minimum. We obtain $(A_e,B_e)\le(B_f,A_f)$.
+These are \lean{Nested.First.nested} and
+\lean{Nested.First.opposite}.
+
+\paragraph{Contracting the marked guide edges.}
+Contract them in the guide tree, taking bag unions. Every
+remaining edge retains its adhesion and both open sides.
+The resulting guide covers $G_w$ by the open-side argument
+of Theorem~\ref{thm:abundant}. This need not hold for the
+original guide. In $K_{2,3}$ take two bags each containing
+the larger shore and a different vertex of the smaller shore.
+The price is one, but improvement at two joins the two open
+vertices.
+
+Transport the contracted guide through the splits. The proof
+in Theorem~\ref{thm:abundant} that the two properties persist
+uses neither bag size nor degree. It applies at every remaining
+edge. Thus no such edge separates two open vertices of the
+final piece. Its occurrence subtrees meet pairwise and have a
+common node. Let $T$ be the connected set of original guide
+nodes contracted to this common host.
+
+\paragraph{Returning to the original bags.}
+The piece is a minor of $G_w$ with disjoint connected fibres.
+For each piece vertex choose a representative in its fibre
+with an original occurrence in $T$. Such a representative
+exists by the definition of the transported bags. For every
+edge $e$ internal to $T$ require placement on the descendant
+side if the representative is in $A_e\setminus B_e$, and on
+the other side if in $B_e\setminus A_e$. The two nesting
+relations show that these required half-trees meet pairwise.
+Each meets $T$. Each meets the original occurrence subtree of
+the representative by feasibility of the separation. That
+subtree also meets $T$. The subtree intersection property now
+gives an original occurrence in $T$ satisfying all requirements.
+Distinct representatives give blocks of size at most $m$.
+
+At $e$ the piece vertices whose fibres meet $A_e\cap B_e$
+give a crossing cover of size at most $a$. Indeed two avoiding
+fibres placed across the edge lie entirely on opposite strict
+sides by connectedness. They can have no edge between them
+in $G_w$. The tree $T$ has degree at most three. Combining the
+block at each node with its child regions uses the union of
+the incident covers, giving a layout with parameters
+$3a,\max(1,m)$. Corollary~\ref{cor:slack-layout} finishes the
+proof.
+\end{proof}
+
+The finite comparison on $68\,459$ guide and graph pairs
+computed $193\,326$ minimum cuts, including $69\,597$ ties.
+There were $56\,408$ checks at nested edges and $153\,071$
+at incomparable edges. Among $552\,505$ placements in original
+and projected layouts, $83\,954$ moved a representative away
+from its highest occurrence. The comparison included $2\,762$
+final pieces with contractions.
+
 \subsection{Examples and limits}\label{sec:layout-examples}
 
 The two parallel-arm examples of Sections~\ref{sec:detour}
@@ -18824,6 +19084,120 @@ of the selected set. If $t<r$ this contradicts
 sufficient conditions, without a lower bound on width decision.
 \end{proof}
 
+\subsection{Many small intersections at one bag}\label{sec:many-ports}
+
+When one bag sees many branches the cost of replacing it by a
+binary guide can be substantial. The second family in
+Lemma~\ref{lem:layout-limit} illustrates this. We give a
+different sufficient condition which covers that family.
+
+\begin{lemma}\label{lem:many-ports}
+For a supplied rooted guide allow any number of children.
+Write $a_e$ for the adhesion size on edge $e$. With
+\[
+        J=\max_v\left(|U_v|+\sum_{e\ni v}(a_e+1)^3\right),
+\]
+width decision with reconstruction takes
+$2^{O(J+1)}(n+b+1)^{O(1)}$ time.
+\end{lemma}
+\begin{proof}
+Use the local construction of Lemma~\ref{lem:port-closure}
+with one slot per child. The candidate decomposition still
+has at most two successors at a position. For each slot
+separately apply the active-edge, mask and successor tests.
+At a bag $W$ of the linked optimum use the strict-majority
+rule of Lemma~\ref{lem:mask-price} with the common price
+$a_e$ for all masks of each edge $e$. This is allowed since
+deleting the adhesion suffices. For distinct children
+$i,j$ the private sets are disjoint and $p_i\le q_j$.
+Consequently at most one child can have $p_i>q_i$, and
+this implies $p_0>q_0$ at the parent. Since
+$p_0=|B\setminus S_0|+\sum_i p_i$, the sum of the incoming
+allowances plus the local private size fits the outgoing
+allowance. At the top use the empty boundary.
+
+In the completeness proof take the maximum length of all
+the required runs at the position. Pad shorter runs by
+their last position as before, retaining a terminal only
+at the first copy. Each alignment test sees only its own
+slot and the common local tree. For realization take the
+maximum of the active block lengths and use their final
+bags for padding. Disjoint private parts and the single
+capacity test suffice. A hidden branch is attached once,
+and the excess over one in the maximum block length is
+at most the sum of the individual excesses. Thus the same
+additive reconstruction estimate holds over the entire guide.
+
+By Lemma~\ref{lem:edits} the records of edge $e$, including
+partial outputs, have at most $2^{O((a_e+1)^3)}$ possibilities
+with polynomially many positions in $a_e+1$ per record.
+For a leaf one may use the same local scan with zero inputs.
+At a bag take the product over its incident edges, including
+the choices of entire input records and their slots. The
+local pair contributes at most $4^{|U_v|}$, and all scans
+and ordered successor trials are polynomial in these list
+sizes and the input length. This proves the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:many-ports}
+Improve at the true width $w$ and repeatedly remove a
+simplicial vertex, taking the first in the fixed numbering.
+In the remaining graph $H$ let $P$ be the vertices of degree
+greater than a threshold $h$. Let $\mathcal A$ be the
+\emph{distinct} neighbourhoods in $P$ of components of $H-P$.
+Suppose each such component has a layout with parameters $t,p$.
+Then both optima and the tape can be found without any of
+these parameters in time
+\[
+ 2^{O\left((w+1)\log(w+2)+|P|+p+(t+1)^3+
+             \sum_{A\in\mathcal A}(|A|+1)^3\right)}(n+1)^{O(1)} .
+\]
+\end{corollary}
+\begin{proof}
+Try guesses of width, threshold and layout parameters,
+interleaving the trials. For a simplicial deletion remember
+the size of the remaining neighbourhood as a lower bound.
+When restoring, attach the closed neighbourhood at a host of
+the remaining clique. This preserves the maximum of the
+residual width and the remembered bounds, with zero allowed
+for an empty graph.
+
+Use $P$ as the root bag. For each component construct the
+guide of Lemma~\ref{lem:layout-guide}, abandoning a failed
+trial. Make it binary by copying ordinary bags. Add its
+neighbourhood $A$ to all its bags. Group all components
+having the same $A$ under one binary tree of copies of $A$,
+whose root attaches to $P$. This covers every edge and keeps
+occurrences connected. Off the root the degrees are bounded,
+bag sizes are at most $p+5t+1+|A|$ and intersections at most
+$5t+1+|A|$. At the root each distinct $A$ costs just once.
+Apply Lemma~\ref{lem:many-ports}. The guide search cost fits
+since $(t+1)\log(p+2)=O(p+(t+1)^2)$.
+
+As in Theorem~\ref{thm:almost-ports} test all budgets through
+the guessed width in increasing order, respecting the
+remembered bounds. Improvement preserves every such decision.
+Thus the first completed successful trial returns the true
+width. The correct guesses occur in polynomial ranges, and
+the extraction of the extension and tape has the stated cost
+by Theorem~\ref{thm:profile-tape}.
+\end{proof}
+
+In the second family of Lemma~\ref{lem:layout-limit}, take
+$k$ sufficiently large. Improvement at $k$ completes the two
+small shores. No internal arm vertex acquires an edge since
+its degree is six. The large-shore vertices have degree $k$,
+and opposite small shores are separated by $3r\le k$ vertices
+of the arms. Thus there are no further additions. Simplicial
+deletion removes the large shores and all unused small-shore
+names. The terminal triples remain in two cliques of size
+$3r$, and no arm vertex or terminal is simplicial. At
+$h=9$ the set $P$ consists of the $6r$ terminals. Each
+remaining arm has a layout in layer order with constant
+block and crossing bounds, and just six neighbours in $P$.
+The sum in the exponent is $O(k)$, so the sharper bound
+holds even in this regime with exponentially long arms.
+
 \subsection{Verification scope}
 
 The initial \lean{Detour.Select} modules prove hereditary coverage,
@@ -18865,11 +19239,15 @@ Tranche 105 adds the bound from an auxiliary cut, the sparse
 prefix operation, the interior scan and its local witness on
 a given or exhaustively generated directory, and uniqueness
 of the multiway deletion given suitable representatives.
-The machine argument for numbered rules starts with the encoded
-table. Generating the smaller directories efficiently,
-proving the full two-way invariant at every guide node, reading
-the merged trees with attachments in Lean, proving the split
-search and charging all operations still require further work.
+Tranche 106 addresses the compact list and its length,
+the search for the least minimum separation, the first
+predecessor lists and joint recovery under a root restriction.
+The machine argument starts with the encoded rule table.
+Generating and testing the rules in that model, proving the
+unrestricted guide invariant and reading the merged tree
+directly from its attachments remain open. The split search,
+the passage from nested cuts to a layout and the guide with
+arbitrarily many children are written arguments.
 The unrestricted sharper simultaneous bound remains open.
 
 In finite tests the hereditary search matched both minima and
@@ -19049,6 +19427,11 @@ dependence on the small intersection bound in the exponent.
 Lemma~\ref{lem:mask-price} improves this for a supplied guide
 with small cuts between open sides. Theorem~\ref{thm:abundant}
 also handles several exceptions with enough full components.
+Theorem~\ref{thm:nested-price} allows large intersections with
+small empty-mask prices without a supplied guide.
+Corollary~\ref{cor:many-ports} gives a separate criterion using
+distinct neighbourhoods and covers the second family of
+Lemma~\ref{lem:layout-limit}.
 The unrestricted sharper bound and formalization of the entire
 decision procedure and its cost remain open here.
 
