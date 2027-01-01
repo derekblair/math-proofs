@@ -1,10 +1,11 @@
 Tranche 106. External evidence only. All assertions enabled. Exit status 0.
-branch96 18/30, critical106, prices106, loss106, few106. Commands in README.md.
+branch96 18/30, critical106, prices106, loss106, few106, charge106. Commands in README.md.
 99248cee6195ed5defd1c8723baf429b5b384b665954273fb1585f48ca05b69e  critical106.py
 efd97c8c5d9b58b773b56f7fc639f3c486a0f9074d4c7490b4bbac7519cb6a62  prices106.py
 a823046ab4b1296765a04f502999928b7d0f0c614b3172d99c6214a2d4fa7bc6  loss106.py
 2c698b13379bafeedbb30d369dc831e1c2bf1a2b10ae7524e82f5f94483aa930  few106.cpp
 6bea1ba5726325a1faf30700965573ed20b8ad0d02ecbb5ae29275492f3c1470  few106.py
+fa9cf57a0406fd8d9b77b8fa460174b07d992bf5501b725472402144dbfcf92b  charge106.py
 Python 3.12.3
 g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
 tables, with cliques, cliques, lists 1244 12 55 67
@@ -66,3 +67,10 @@ full 98310 maximal sevens packs6 packs7 583 564 0 0
 full 98310 maximal sevens packs6 packs7 583 564 0 0
 group sizes [((2, 3, 4, 4), 21), ((2, 4, 4, 4), 35), ((3, 3, 4, 4), 84), ((3, 4, 4, 4), 169), ((4, 4, 4, 4), 9)]
 graphs labelled second-largest 75636 19271400 8
+neighbor multisets 24307 low degree patterns before parity 1
+triangle-free labeled graphs on six vertices with an independent triple 5789
+scalar tuples 241 all rounded bounds pass
+profile (2, 24, 40) bounds 986 least doubled gap 2
+profile (3, 22, 40) bounds 595 least doubled gap 2
+profile (3, 23, 40) bounds 263 least doubled gap 4
+profile (3, 24, 40) bounds 74 least doubled gap 8

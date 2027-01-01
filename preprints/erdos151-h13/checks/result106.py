@@ -15,7 +15,8 @@ noncomputable section
 open Finset
 open scoped Classical
 namespace Erdos151
-open Frozen CutFloor104
+open Frozen
+open CutFloor104 (Next next_cut)
 
 theorem census106 (floors : Census106.BySize) (base : Tied105) (more : Next 54) :
     Census34 :=
