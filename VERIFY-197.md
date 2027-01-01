@@ -10,6 +10,167 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Nibbles math-formalize98-197
+
+**PARTIAL, 1 January 2027.** [Response.typed](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphResponse.lean)
+uses the same controller for every width. It depends on two local
+rules and their laws. [Decision.run](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDecision.lean)
+supplies concrete rules for ordinary matching feasibility.
+[Reference.optimum](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReference.lean)
+computes the signed optimum for the record definition of unique
+restriction by exhaustive search. The efficient signed recurrence
+and its overall bit bound remain open in this development.
+
+I fetched and confirmed the reused checkout was clean at
+`22917838d46991f9f125a8107971be844bf0e27e` on draft PR 197.
+GitHub reported three queued checks. Checkpoints went to both
+`research/general-urm-treewidth-ethtight` and `lane/math-formalize98-197`.
+I used the installed toolchain and private memory-backed output
+in the existing checkout. No installations, new worktrees, staging
+checkouts or project build trees were needed.
+
+### From local tape operations to matching tests
+
+* `faa3a17049`, `bd1b220593` and `903dd2ea36` generate the three
+  clocks from the slot register. [Issue.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIssue.lean)
+  keeps the gate's proposal and zero test through both operand
+  reads, disposes of the addresses and clears the clocks.
+  [Opcode.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOpcode.lean)
+  restores the script while reading the current command without
+  width parameters. [Splice.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSplice.lean)
+  competes once on the first hit or appends on a miss, then
+  restores skipped rows. The time allowance is $6F+J+V+4$.
+* `903dd2ea36` and `143e05dee6` connect the [ordered absence flags](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSelector.lean)
+  to the actual edit writer and compute a [junction](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphJunction.lean)
+  from four counted files. The order agrees with keeping the
+  last occurrence of each surviving name. The passes handle
+  zero-bit names. The surrounding descriptor walks still use lists.
+* `143e05dee6` and `12761c1fe1` use the [physical worker](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOperate.lean)
+  in the packet-to-reply proof. [Degree.root](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDegree.lean)
+  relates slot counts, masks and signed score to the original
+  records. Required edges suffice for ordinary feasibility.
+  [Feasible.packet](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFeasible.lean)
+  gives a padded answer. The single decision program uses empty
+  payloads and observes a saved delimiter at halt.
+* `17942a9422` and `766a2f1208` compare two choices' loads at
+  drops. [Rival.certificate](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRival.lean)
+  includes rivals that violate the masks. The exhaustive reference
+  ranges over $2^m$ subfiles for each role. Filtering by a choice
+  witnesses completeness, even for repeated records. The proof
+  gives infeasibility or an attained maximum, including negative
+  scores. It gives no multiplicity result. Two opposite required
+  edges of a four-cycle can pass the ordinary test and fail this one.
+
+### Reproduction and verification
+
+From the repository root use a new absolute private output path
+for `out`. The [Init driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+also includes the runtime suites of earlier tranches.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+tc="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$tc" "$out"
+python3 -B "$d/urm-repair-log.py" --self-test
+~~~
+
+I ran the checks in stages, starting with an empty object directory.
+A lock serialized the local checks. The runner waited for other
+Lean work on the host to clear. All local Lean invocations used
+`-M24576 -j1 --trust=0`, with warnings fatal for module builds and
+the five new runtime checks. I retained successful source hashes
+and compiled only missing, failed, changed or dependent modules.
+`a3c1af1ac0` and `f056d74faf` correct development diagnostics,
+including an imported namespace collision in the gate proof.
+The first combined replays detected duplicate Lean-generated
+equations for `Dispatch.step` and `Dispatch.cost`. One wrapper
+exited with status 143 while waiting. I checked that the lock
+was free before resuming. `b87157e80e` and `a4373a05c8` use direct
+equalities in the worker proofs and fix a deprecated rewrite in
+the reference solver. I rebuilt the affected modules and their
+dependents. The final replay retained the duplicate check.
+
+* All 179 Init modules compiled fresh, with 250 ordered local
+  imports. All 118 root checks passed. The 962 distinct axiom
+  reports matched in order, 889 with dependencies and 73
+  without. There were no occurrences of `sorry`, `sorryAx`, `admit`,
+  `native_decide`, `axiom` or `unsafe` in these sources.
+* Kernel replay on Init checked 18,762 declarations and skipped
+  108 generated unsafe or partial declarations. The separate axiom audit
+  covered all 18,870 declarations, including 1,491 in the 14 new
+  modules. Both inventories agreed per module. The only dependencies
+  were `propext`, `Classical.choice` and `Quot.sound`. All source and
+  object hashes checked.
+* Both drivers passed `bash -n`. All 123 Python files parsed.
+  The log self-test covered 6,660 queries with eight acceptances
+  and 110 rejections. The Mathlib driver lists 1,642 distinct
+  modules and 2,314 ordered local imports. It was **not run**.
+  This checkout lacks a Mathlib build tree and the disk constraint
+  rules out creating one.
+
+### Runtime evidence
+
+These are the five new checks. Earlier signed-table experiments
+were left at their recorded results. I checked the executed scripts
+against the driver text and recomputed the case totals independently.
+
+| Check | Observed result |
+|---|---|
+| `Banks` | 1,902 selectors in 160,032 steps, 3,804 linked edits in 397,708 steps and 4,189 junctions in 1,032,077 steps. The final tapes, restored counts, ordering, exact times and peak allowances agreed. |
+| `SpliceTest` | 5,819 insertions in 210,104 steps, including 1,533 with repeated keys and 2,702 hits. The tests check competition order, call count, frame contents, first hit, storage growth and duration. |
+| `OffersTest` | 1,260 offers in 3,693,060 steps with 126 zero flags, 189 competitions, 279 new rows and 792 misses. The physical worker preserved the word and script and returned the expected bank at slot counts 1, 2 and 4 and score widths 0, 3 and 67 before the sign. |
+| `Guards` | 140 files and replies, 271 joins, 1,141 record choices and 12,857 profile comparisons. Direct endpoint and integer checks found 87 legal ordinary matchings, 43 with negative scores, and five distinct rivals to legal candidates. There were 90 infeasible files and ten files with tied ordinary optima. |
+| `Optimum` | All 64 simple four-vertex graphs with six mask settings each. Among 384 comparisons, 109 were infeasible and 92 had negative optima. In seven cases ordinary feasibility held but unique restriction failed. The oracle uses the three possible disjoint pairs, including forbidden competitors. |
+
+The offer harness uses synthetic rules and selected indices.
+The ordinary probe uses one branch and a three-bit payload on
+files with at least two edges. These checks do not run a complete
+$2^{2J+H}$ trial grid on a signed graph packet.
+
+**Paper.** `1b57b20380` and `8e7d08cf01` update the [proof map](lean/docs/general-urm-treewidth.md#the-controller-and-the-matching-tests),
+[resource account](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#the-width-independent-controller)
+and [pages 62–64](preprints/general-urm-treewidth/paper.pdf#page=62).
+Two final [cached Tectonic builds](preprints/general-urm-treewidth/README.md#rebuild)
+with `SOURCE_DATE_EPOCH=1798632000` produced identical 146-page
+PDFs, TeX logs and extracted text. No TeX warnings, missing
+glyphs, undefined references or overfull or underfull boxes
+appeared. I inspected pages 1, 62–64 and 145–146. The PDF SHA-256 is
+`5101579513f5521ff0a92b7057e80fa3b1c1190f35b139dae68ea3117208cd65`.
+
+**Evidence on nibbles.** The private directory
+`~/projects/math/math-formalize98-197.iiYhw9iU/` retains the
+logs, scripts, source and object hashes. All 287 manifest entries
+verified. The 12 GiB cgroup recorded no memory-limit or OOM
+events. I removed the 183 MiB private memory-backed build and
+render directory. Relative links in seven documents and the catalogue
+entry resolved. The diff from `22917838d469` passed `git diff --check`.
+
+| File | SHA-256 |
+|---|---|
+| `evidence/sources.sha256` | `4ede36507d5fbcda83c281f98b865ba61e589cc54c70d2bc3e9f4c5a6f118aab` |
+| `evidence/objects.sha256` | `eafa49ed7d8571995f20c6463dcea832a0a8d63c4af1d4d050eaf5622741a407` |
+| `evidence/checked.log` | `1ada5320ac3aee34039c4bb990f46992e01009281afe33d1f9c1e9bfbc8e6cd7` |
+| `evidence/Replay.log` | `16978b5a1daf7b66e27b54cef36c89777b30bf71d10909078045f14aba90b4cd` |
+| `evidence/Audit.log` | `61512ac76d123701bc6c074fe27e7ae7c67f60d1e0867a74a56dd4c63c376d73` |
+| `evidence/Banks.log` | `7706b20363fff67cb58a33f40ebfd942973fdd763966db466f2217361a1293eb` |
+| `evidence/SpliceTest.log` | `3b36741732ffb7438600367b3db9b629d675f7674c615bfd1f61b6d8567da15f` |
+| `evidence/Guards.log` | `3d154acc194f8dede9e3c864fc4de6ef773748e2c0b1c8a441a9da38e38e3c94` |
+| `evidence/OffersTest.log` | `52505f51a17583faf513fec97420f61ab33a9df95497d6f8963dc8d152daf339` |
+| `evidence/Optimum.log` | `cfafa6cf4f2e839ea144ccfc409b1819cdf8a2266ea62146bcedaeebb3c33172` |
+| `validate.log` | `fb5d07b3253df20eb303ae1832f90a0521da17ec301b57cf3c4e4b4654b20a2e` |
+| `SHA256SUMS` | `32981cec98040ac51ce10fe99bb9d66cdbfdbfce319816d3d34d87912bed6fd9` |
+
+**Remaining work.** Implement both descriptor walks with measured
+width, pending stack, routing of counted name files, inherited
+requests and per-child slot maps. Supply bounded signed matching
+formats and prove ordered enumeration, competition and readout for
+the efficient typed rules on this tree. Charge the internal costs
+of proposal generation and competition, including classification,
+forest and canonical tests, arithmetic and their working stacks.
+Relate the result to the matching solver and the simultaneous
+space bound. The record reference is exponential in file length.
+The separate exact-width search retains its factorial cost.
+
 ## Nibbles math-formalize97-197
 
 **PARTIAL, 1 January 2027.** [PacketReply.run](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPacketReply.lean)
