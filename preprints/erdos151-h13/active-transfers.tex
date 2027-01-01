@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--942}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--962}
 \author{Math Proofs project}
 \date{1 January 2027}
 
@@ -170,6 +170,9 @@ Sections 914--915 exclude two three-blank profiles. Section 925
 refutes the unrestricted budget-56 premise at $132$ edges.
 Sections 931--942 give a direct bound on sixes and exclude
 two more profiles externally at $131$, leaving seven.
+Sections 943--962 give a placement argument at $132$ and reduce
+the seven to four at $131$ under the indicated coverage and cut
+assumptions.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -14471,5 +14474,550 @@ The finite searches above are external. The earlier numbering,
 cut and copy inputs still require formal proofs. The new Lean
 sources have no kernel build or axiom audit. The four formal
 tests of Section 169 and general Erd\H{o}s \#151 remain open.
+
+\section*{Four contacts on three doubles (Sections 943--944)}
+
+Use the saturated layout of Sections 912 and 926 at 132 edges.
+For a pair of marks through a good six with union size thirteen,
+call the pair deficient when fewer than 68 edges remain. The
+ordinary price is 66. Use the same numbered families as in
+Section 926. Count quadruples of independent marks in each table.
+A blank is a vertex off the quadruple missing it. The size of a
+private group is the number of vertices meeting the quadruple in
+that mark alone. The row deletion has removed every vertex with
+a mark in the deleted pair, so these are the original four private
+groups.
+\[
+\begin{array}{r|r|r|rrr|r}
+\text{edges}&\text{tables}&\text{quadruples}&t=0&t=1&t=2&
+ t=2,\ \text{all full}\\\hline
+66&21493&56589545&0&0&0&0\\
+67&613285&1574090642&0&0&318&9
+\end{array}
+\]
+The last column uses \texttt{partner108.py} on the output of
+\texttt{few106.cpp}. Numbering the 67-edge stream from zero, the
+indices are $236398$, $532643$ through $532647$, $611175$,
+$611176$ and $611178$. Compute for each surviving double $uv$
+the number $h$ of its blank neighbors and the number $E$ of edges
+between the private groups of $u,v$. The multiset in every case is
+\[
+ \{(h,E)\}=\{(1,7),(1,7),(2,4)\}.
+\]
+Each surviving mark occurs in just one pair with $(1,7)$. Each
+blank has exactly one neighbor in each surviving private group.
+
+Each blank also meets each of the two deleted groups in the
+original layer by Section 35. Thus the four surviving contacts
+with doubles and the twelve required private contacts exhaust
+the sixteen available degrees. All doubles through either deleted
+mark miss both blanks. This consequence holds for \emph{every}
+deficient pair.
+
+If such a pair exists, let $b$ be another good six as in Section 912.
+It survives since the union of two sixes has size at most twelve.
+It occurs on one of the two outer doubles. In particular a double
+through $b$ meets a blank. It follows that no deficient pair
+passes through $b$. The union sizes of the five pairs through $b$
+are, up to order,
+\[
+ (11,12,13,13,13)\qquad\text{or}\qquad(12,12,12,13,13).
+\]
+The floors $84,76,68$ for unions of size $11,12,13$ bound the
+links below by the respective union sizes as in Section 928.
+The sum is at least 62. The outer partner now costs at least
+$2+7+1=10$ in the notation of Section 715. The other costs at
+least eight. The sum of internal degrees of the two doubles is
+at most ten by Section 929. We obtain
+\[
+ 62\le\sum M\le78+10-(10+8+3\cdot3)=61 .
+\]
+If no deficient pair exists, Sections 928--929 apply directly.
+This version needs only the placement information at order 25,
+independently of the extension test of Section 927.
+
+\section*{The two deletion floors (Sections 945--946)}
+
+At 131 edges keep the order prices of Section 936 for the two
+profiles at 41 incidences with two blanks. The assumptions on
+deletions in $Q$ are now just 76 at seven and 69 at eight.
+Sections 919--921 and 932 give minimum degree six and at most
+two sixes. A seven still needs a low neighbor. A six may be
+isolated in $T$. All terms in Sections 937--938 are unchanged.
+
+Run \texttt{rows107.cpp} with \texttt{--two-floors}. In the shorter
+run reserve one unit for each as yet isolated seven outside a tested
+row. This is a necessary expense on the final low graph. In both
+runs allow the row of a six to finish at internal degree zero.
+The counts in \texttt{weakrows108.py} on the same 1416 choices as
+in Section 939 are
+\[
+\begin{array}{c|c|r|r|r|r|r}
+p&i(v)&\text{shorter}&\text{full}&\text{first}&\text{signed}&
+  \text{witness}\\\hline
+23&0&135428&72080536&0&0&0\\
+23&1&5686621&140319272&39507&0&0\\
+23&2&105537&3117954&2346&38&0\\
+24&0&702&3382196&0&0&0\\
+24&1&133672&6863523&0&0&0\\
+24&2&1746&201788&0&0&0
+\end{array}
+\]
+The two runs agree on all 38 records, including the adjacency
+masks. Recompute the excess and the target set directly from each
+graph. For the spare double $v$ the triples
+$(d_T(v),E,|D|)$ are $(0,2,4)$ in 26 records and $(1,1,3)$ in
+twelve. This contradicts Section 940 in every case.
+
+For the four profiles with forty incidences in Section 872 the
+ordinary pair test gives $n\le28$ and independence gives $n\ge22$.
+For $t=2,3$, $6\le i\le j\le8$, $0\le z\le i$ retain
+$n=38+z-i-j$ in this interval. Compare each required price to
+the pair price including the loss for two tall rows. Of sixty
+cases, forty follow immediately and six use the price 76 at order
+26 through a six. Four require 58 at order 24 with two blanks.
+Ten require the price at order 25, namely 67 when $t=2$ or $i=6$
+and 66 otherwise. See \texttt{orders108.py}. This is a separate
+reduction from the one in Sections 957--960.
+
+\section*{Two triples with all groups full (Sections 947--948)}
+
+In $(t,p,s)=(2,24,42)$ all degree caps are attained. Here we
+retain the degree-six floor of Section 862. Label the two sixes
+$0,1$ and the six sevens $2,\ldots,7$. They constitute $T$.
+Each has a neighbor in $T$. Write $H$ for the 26 eights and
+$F_y=N(y)\cap T$ for $y\in H$. Every $F_y$ is independent.
+For $m=2e(T)$ and $k=d_T(0)+d_T(1)$ the excess is
+\[
+ E=\sum_{y\in H}(L(y)-2)=14-m-k.
+\]
+Indeed the total load is 66 and the part on $T$ is $m+k$.
+Thus $m\in\{8,10,12\}$.
+
+Charge $y$ if $|F_y|\ge2$ and $F_y$ meets $\{0,1\}$. Then
+\[
+ L(y)-2=|F_y|-2+|F_y\cap\{0,1\}|
+ \ge |F_y\cap\{0,1\}|.
+\]
+For each six $x$, an independent four exists in $T\setminus\{x\}$
+by direct enumeration on the low graphs below. All high vertices
+with $F_y=\{x\}$ are independent neighbors of $x$ and may join
+the four. Thus $x$ has at least $\max(0,2-d_T(x))$ charged
+neighbors. If $m\ge10$ the two demands add to at least
+$4-k\ge E$.
+
+For $m=8$, $T$ is a matching. A six $x$ has five high neighbors.
+Together with its mate they give six independent vertices. If
+the union of the other low contacts of those neighbors contained
+both ends of no remaining matching edge, one could choose an
+untouched end on each of the three edges and adjoin all three.
+So both ends of at least one edge occur, requiring two distinct
+charged neighbors. The total demand is then at least $4=E$.
+In either case equality is necessary. Each charged set has size
+two, and each uncharged high vertex sees exactly two units of loss.
+
+\section*{Low contacts and pair minima (Sections 949--950)}
+
+The enumeration in \texttt{twins108.py} starts with Section 183
+on two triples and six doubles. The 1400 inventories reduce to
+357 orbits. Enumerate triangle-free graphs on disjoint labels
+with no isolates, charging each edge $ij$ the cost $q(i)+q(j)$
+against fourteen. This gives 23128 cases. Enumerate the charged
+neighbors with the equality conditions above, counting a common
+one of the two sixes only once. When the sixes are nonadjacent,
+each seven is at distance at most two from at least one, since
+otherwise its neighborhood and the two sixes give nine. There
+are 23103 choices after this test.
+
+For $x\in T$ and an independent $I\subseteq T\setminus\{x\}$ put
+\[
+ J=\{y\in H:x\in F_y,\ F_y\cap I=\varnothing\}.
+\]
+Then $I\cup J$ is independent. Check both $|I|+|J|\le8$ and
+Section 35, initially allowing every mark outside the label of
+$x$ in the union of labels on $J$. For a six, $|J|$ is known
+from the charged sets and the degree. Testing the two sixes
+leaves 36 choices, all matchings.
+
+For a mark $a$ let $r_a$ be its row length and $T_a$ the low
+vertices there. As in Section 937 the required excess on its
+private group is at least
+\[
+ \sum_{b\ne a}(9+f_{ab})+
+ \sum_{x\in T_a}(q(x)-L(x))-8r_a-8+2 .
+\]
+Here $f_{ab}$ is the gain of Section 936. The shorter row length
+at order 25 is checked to be at most seven. Each charged vertex
+in these cases meets exactly one six and contributes one unit.
+It can pay only if both its low neighbors omit $a$. Check the
+individual demands and the sum of positive parts. One choice
+remains. Using bit zero for the first mark or low vertex as
+appropriate, the label masks, adjacency masks on $T$, and
+charged sets are
+\[
+\begin{gathered}
+ (7,25,3,34,12,36,24,48),\quad (64,8,32,2,128,4,1,16),\\
+ (6,17,34,129).
+\end{gathered}
+\]
+All row lengths are seven.
+
+There are three high vertices seeing each six alone. The
+remaining sets $F_y$ are pairs of nonadjacent sevens. For a pair
+$i,j$ of nonadjacent sevens both missing a six $x$, suppose
+at least one, say $i$, has no common high neighbor with $x$.
+There is no common low neighbor in the matching. If $i,j$ also
+have no common high neighbor, the seven neighbors of $i$ can
+be joined to $x,j$. Thus a pair $\{i,j\}$ is required. Twelve
+pairs are forced. Fill the remaining positions by multisets
+and check the exact degrees. Of sixteen lists, ten pass the
+tests on $I\cup J$ for all sevens.
+
+Assign a blank or an allowed singleton label to each $y$,
+sorting ties in $F_y$. Match the lists at the low vertices on
+the common high entries. Require two blanks and four private
+vertices per group. Apply Section 35 again with the actual
+labels. This gives 6291 assignments. For each group $P_a$ the
+degree sum remaining among high vertices is
+$\sum_{y\in P_a}(8-|F_y|)$. Allocate a possible blank edge
+and total blank contacts $c_a\ge2$ to each group, respecting
+the sum of the remaining blank degrees. For each pair of groups
+reserve the maximum of the following lower bounds.
+\begin{itemize}
+\item Three edges by the two-mark independence cap.
+\item The price $9+f_{ab}$ less the already known links touching
+a low vertex.
+\item For each double $ab$, the bound $8-\min(c_a,c_b)-h$
+from both orientations of Section 66, where $h$ counts its
+blank neighbors.
+\end{itemize}
+After subtracting the reservations and blank contacts, require
+all remaining group sums nonnegative, none larger than the sum
+of the others. There are 115 allocations.
+
+For each pair enumerate binary $4$ by $4$ adjacency matrices,
+forbidding entries between vertices sharing a low neighbor.
+Fix any independent low subset. Choose any compatible subset
+of the first group and take all compatible vertices of the
+second. Check the cap eight and Section 35, allowing both
+private marks even when absent. Use the minimum matrix weight
+passing all these conditions to raise the reservation, charging
+only increases. Twelve allocations survive. Repeat including the
+two blanks, trying all their contacts of the prescribed totals
+meeting both groups, forbidding triangles and allowing every
+independent subset of the blanks in the same checks. No allocation
+survives. This proof has no dependence on the next search.
+
+\section*{A cut at a seven (Sections 951--952)}
+
+The following two questions about 26 vertices are distinct.
+For a triangle-free graph $Q$ of order 34 with 131 edges and
+independence cap eight, does a degree-seven deletion leaving 76
+force some degree-eight deletion leaving at most 68? Separately,
+can an independent quadruple in a triangle-free graph of order 26
+with 76 edges and independence cap seven leave at most two blanks?
+The first question will be tested regardless of the existence of
+such a quadruple.
+
+Use a minimum of $2c+2d^2-10d$ on the 26 vertices, with $c$ the
+number of edges left by the closed deletion. Since neighborhoods
+are independent,
+\[
+ c(x)=76-\sum_{y\sim x}d(y),\qquad
+ \sum_x(2c(x)+2d(x)^2-10d(x))=16\cdot152<26\cdot94 .
+\]
+The residual order is $q=25-d$ with independence cap six. Use
+the floors $30,37,44,51,57,66$ starting at order eighteen,
+as in Section 680. The input of \texttt{cores108.py} consists
+of the earlier numbered families, including the stream on 19
+vertices with 40 edges of Sections 864--865 and the subsequent
+numbering. The digest is checked before use.
+
+At each input, \texttt{cut108.cpp} calls the exact list search of
+\texttt{replay74.cpp} with residual cap six, degree $d$ and
+entry sum $76-c-d$. The $d$ neighbors are independent, so their
+rows on the residual graph may be sorted, including repetitions.
+Each row is independent. For every $1\le j\le d$ require the
+absence of a common missed independent set of size $8-j$ on
+any $j$ rows. An independent eight not using the root would
+violate this test or the cap on the residual graph. An eight
+using the root is already impossible. Keep every completion
+where no vertex has smaller score than the chosen root.
+
+For each retained completion, enumerate independent quadruples in
+increasing order. At a partial choice with $k$ places left, stop
+if the covered neighborhood plus $7k$ has size below twenty.
+At completion the blank count is 22 minus the size of the union
+of the four neighborhoods.
+
+\section*{The exact 48 entries (Sections 953--954)}
+
+Let $G$ be any retained graph of order 26. At the original
+deleted seven, the neighborhoods of its seven neighbors on $G$
+are independent. Enlarge each separately to a maximal independent
+set. To enumerate these sets choose a pivot among possible and
+excluded vertices, and branch on each available vertex equal
+or adjacent to the pivot. Any maximal set must take such a vertex
+unless the pivot has already been dominated. The recursion keeps
+only vertices missing the current set, and moves each tried
+vertex to the excluded set. Accept when both sets are empty.
+
+If two enlarged rows were equal they would cover at most seven
+places. Deleting the two corresponding neighbors and both their
+neighborhoods in $Q$ leaves at least $34-3-7=24$ vertices with
+independence cap six, contrary to Section 704. Thus enlarge and
+choose seven \emph{distinct} sets. For each independent seven,
+necessarily maximal, forbid every pair missing it. Intersect
+the allowed later choices for the successive rows. At seven
+choices check the subsets of sizes $j=3,\ldots,7$ against
+independent sets of size $9-j$ missing their union. All tests
+are necessary since enlarging a row only adds edges.
+
+The target sum of row sizes is $131-76-7=48$. A smaller sum
+after enlargement cannot work. At 48 the rows are unchanged.
+At 49, the maximum, try deleting each one of the 49 contacts.
+In the enlarged graph any independent nine after this deletion
+must contain both ends of the removed edge. Conversely a seven
+missing both open neighborhoods in the enlarged graph gives
+just such a nine. The two endpoints themselves are excluded
+from the pool because they are adjacent before deletion.
+For each remaining image take the minimum edge count after
+a closed deletion at a vertex of degree eight.
+
+Here are the counts. A minimum includes ties. A pack is a set
+of seven rows passing the pair test. The last column counts
+quadruples leaving at most two blanks, independently of the packs.
+\[
+\begin{array}{rr|r|r|r|r|r}
+q&c&\text{inputs}&\text{lists}&\text{minima}&\text{packs}&
+ \text{quadruples}\\\hline
+18&30&1&32&32&256&0\\
+18&31&15&4&2&0&0\\
+18&32&382&11207&509&0&0\\
+19&37&11&382&382&0&0\\
+19&38&417&105608&105575&0&0\\
+19&39&10447&564371&392658&0&0\\
+19&40&172534&1307506&49898&0&0\\
+20&44&15&35748&35748&0&15\\
+20&45&479&222503&140436&0&0\\
+20&46&10119&535535&12662&0&0\\\hline
+&&194420&2782896&737902&256&15
+\end{array}
+\]
+All 256 packs pass the larger subsets. Each uses 49 entries.
+The one-edge removals give 768 images after the independent
+seven test. The minimum edge count at an eight is 67 for 288
+images and 68 for 480. These numbers include multiplicities.
+Thus, conditional on coverage, every 76-edge deletion at a seven
+forces an eight leaving at most 68 edges.
+
+All fifteen marked placements have two blanks. Eight have private
+sizes $2,3,4,4$ and seven have sizes $2,4,4,4$. To use these
+counts at a pair through a six, first delete that mark and its
+neighbors as in Section 935. There are 33 vertices left with
+independence cap eight. If deleting the second mark leaves 26,
+it has six neighbors at this point. On every one of the fifteen
+tables, each maximal independent set misses a seven, excluding
+repeats among the six enlarged rows. In \texttt{strike108.py}
+apply the pair test of Section 935, now on 26 vertices.
+No six distinct enlarged rows pass it. Thus for at most two
+blanks we may use 77 at order 26 \emph{through a six}, with
+Section 936 for the smaller edge counts. The placement count
+alone would not justify this step.
+
+\section*{The two units of expense (Sections 955--956)}
+
+Let $Q$ have order 34 and 131 edges, be triangle-free and have
+independence cap eight. Assume deletion of a closed neighborhood
+leaves at least 77 edges at degree seven and 69 at degree eight.
+Writing $q=8-d$ and $L(x)=\sum_{y\sim x}q(y)$, these two
+conditions give $L\ge2$ whenever $d\ge7$. Set
+\[
+ e(x)=L(x)+q(x)(q(x)-1)-2.
+\]
+This is nonnegative even for smaller degrees, and
+\[
+ \sum_x e(x)
+ =\sum_x\bigl(d(x)q(x)+q(x)(q(x)-1)\bigr)-68
+ =7\cdot10-68=2.
+\]
+In particular no vertex has loss three or more.
+
+Suppose $q(x)=2$. Let $N=N(x)$, let $B$ consist of vertices at
+distance two and put
+$F=\{z\notin N\cup B\cup\{x\}:q(z)>0\}$. Use $q(U)$ and $e(U)$
+for sums over a set. The following bounds keep the three charges
+on disjoint sets.
+\[
+ q(N)=e(x),\qquad q(B)\le e(N),\qquad q(F)\le 5+e(F).
+\]
+For the second bound, each $y\in N$ counts the two units at $x$
+in its load. Thus $e(y)$ pays for all losses in $N(y)\cap B$,
+and every vertex of $B$ is counted at least once. For the third
+bound, adjoining $N$ gives independence cap two on $F$, hence
+$|F|\le5$. Its isolates form an independent set. If one exists,
+the rest after deleting it have independence cap one and at
+most two vertices. Thus $|F|$ plus its number of isolates is
+at most five. For $z\in F$,
+\[
+ q(z)\le1+[z\text{ isolated in }F]+e(z)
+\]
+since a nonisolated six sees at least one unit of loss.
+Summing gives $10\le 2+5+2$, a contradiction. In particular this
+argument never invokes a deletion floor at degree six.
+
+The arithmetic check \texttt{ring108.py} uses 293 degree and load
+cases, all ten splits of up to two expense units among the three
+parts, and all labelled triangle-free graphs of cap two on up to
+six vertices, weighted by one or two at each vertex. The counts
+of weighted graphs at orders zero through six are
+$1,2,8,48,288,384,0$. For the last bound on $F$, the check uses
+only the expense of sixes from contacts inside $F$.
+
+\section*{An upper bound on a single row (Sections 957--958)}
+
+In the endpoint under the preceding assumptions, the degree
+budget forces label sizes at most two. Hence $s+2t+p=68$.
+The list of 22 in Section 863 reduces to
+\[
+\begin{gathered}
+ (0,24,44),\ (1,23,43),\ (1,24,42),\ (2,22,42),\\
+ (2,23,41),\ (2,24,40),\ (3,21,41),\ (3,22,40),\ (4,20,40).
+\end{gathered}
+\]
+For the last five take a row $R_a$ of length six. With
+$i(x)$ the label size, write
+$w(x)=9-d(x)-i(x)=1+q(x)-i(x)$. Thus $w\ge0$,
+$\sum w=44-s$. Write $M_{ab}$ for the number of links counted
+from $R_a$ to $R_b$ and $z_{ab}=|R_a\cap R_b|$.
+Independence of $R_a$ means the term with $b=a$ in the link
+count is zero. In the overlap count that term is six. Therefore
+\[
+ 6+\sum_{b\ne a}(M_{ab}+z_{ab})=
+ \sum_{x\in R_a}\left(i(x)+\sum_{y\sim x}i(y)\right).
+\]
+Each vertex outside $R_a$ has a neighbor there by the layer
+condition on missing marks. Replacing $i$ by $i+w$ on the right
+increases it by at least $44-s$. The result is at most
+\[
+ \sum_{x\in R_a}(1+q(x)+d(x)+L(x))
+ =\sum_{x\in R_a}(9+L(x))\le66+2 .
+\]
+This gives $\sum_{b\ne a}(M_{ab}+z_{ab})\le18+s$.
+
+\section*{The five pair prices (Sections 959--960)}
+
+Let $B=44-s-t$. The sum $k(a)=\sum_{x\in R_a}w(x)$ counts
+the spare units on the row. Doubles have $d=7$ and $w=0$.
+Thus $\sum_a k(a)\le B$. Choose the six-entry row with $k=k(a)$
+least. If $k>0$, then $|R_b|+k(b)\ge7$ for every $b\ne a$.
+Hence $41+k\le s+B=44-t$. This forces $t=2$ and $k=1$.
+For $s=41$ there are no spare units left for any other row,
+so all five other lengths must equal seven.
+
+For $j=|R_b|$ and $z=z_{ab}$ put $n=32-j+z$. Thus $24\le n\le28$.
+Use the price $9n-160+f$ with gains $2,1,1$ at orders $26,27,28$
+respectively. The ordinary pair test already gives gains 0 and 1
+at orders 24 and 25 through a six. For $(s,t)=(40,2),(41,3)$
+use 2 and 2 by Sections 872 and 876. For $(41,2)$ use 3 and 3
+by Sections 934--935. In particular the latter price at 25 needs
+only a pair through a six.
+
+The internal edges on $R_a\cup R_b$ are counted by $M_{ab}$.
+When calculating the edges of the restoration, the sum of degree
+and label size on this union is at least
+$9(38-n)-k(a)-k(b)$. Thus
+\[
+ 9n-160+f\le 131+s-9(38-n)+M_{ab}+k(a)+k(b).
+\]
+Add the five inequalities after adding $z$ to both sides and
+use the bound of Section 958. This gives
+\[
+ 255+\sum_{b\ne a}(f+z)\le6s+18+B+4k.
+\]
+The table gives lower bounds $r(j)$ for $f+z$, verified by the
+order formula. Compare the two sides using $\sum_{b\ne a}j=s-6$.
+The margin is twice the difference, minimized over the allowed
+$k$ in the line.
+\[
+\begin{array}{ccc|c|r}
+s&t&k&r(j)&\text{margin}\\\hline
+40&4&0&8-j&6\\
+40&3&0&8-j&4\\
+40&2&0,1&2&2\\
+41&3&0&2&2\\
+41&2&0&(j-2)/2&5\\
+41&2&1&3&2
+\end{array}
+\]
+In the last line $j\ge7$ is essential. The check
+\texttt{short108.py} also tries all ordered lengths six through
+eight of the specified total and all six nonnegative row charges
+of sum at most $B$, choosing the first minimizing row in a tie.
+The 4248 choices give 81720 checks of the other length and
+overlap after imposing $n\le28$. None meets the upper bound.
+
+\section*{Restricting the four remaining profiles (Sections 961--962)}
+
+The six-entry row estimate also applies separately to the four
+remaining profiles. Use the expense on each row in place of the
+total two in Section 958. All spare units, if any, are on a
+single blank or private vertex $v$. In Section 959 replace the
+two row charges by the actual spare count $u_{ab}$ on the union.
+For a six-entry row we obtain the necessary inequality
+\[
+ \sum_{b\ne a}(51-s+f_{ab}+z_{ab}-u_{ab})-(16+s)
+ \le \sum_{x\in R_a}e(x).
+\]
+For orders 24 and 25 use gain three by Sections 934 and 935.
+These exclusions also apply with zero or one blank since the
+smaller scans allowed up to two, and all 318 placements at
+67 edges have exactly two blanks. At orders 27 and 28 keep
+gain one. At order 26 compare the gains two and three separately.
+
+The ten low vertices are the doubles and the possible spare
+vertex. Since $q$ is one on the lows and zero elsewhere,
+$\sum_{x\in T}e(x)=2e(T)-20$ is even. Thus both units of
+expense must occur in the same part, low or high. Enumerate two
+labels from that part with replacement, allowing both units on
+one vertex. Test the displayed inequalities simultaneously.
+
+Use \texttt{last108.py} with the sorted private sizes of Section
+183. Verify coverage directly by taking subsets of the fifteen
+pairs, allowing a second copy only on two short groups, and
+checking all slot and length inequalities. The labelled counts
+before choosing a spare are 1455, 1467, 2800 and $857+3075$ in
+profile order. In the last case the short private sizes are
+either $2$ or $3,3$. Under permutations preserving private sizes
+there are $7,23,11,14+97$ orbits. In the third case distinguish
+a blank or one of the six groups for the spare and take orbits
+again, giving 48. The resulting counts by number of rows of
+length six are
+\[
+\begin{array}{c|r|rrrr|rrrr}
+ & &\multicolumn{4}{c|}{76}&\multicolumn{4}{c}{77}\\
+(t,p,s)&\text{start}&0&1&2&3&0&1&2&3\\\hline
+(0,24,44)&7&3&3&1&0&3&3&1&0\\
+(1,23,43)&23&4&13&6&0&4&13&6&0\\
+(1,24,42)&48&4&15&14&1&4&3&4&0\\
+(2,22,42)&111&7&12&7&0&7&0&3&0
+\end{array}
+\]
+In the final line at price 77 the three cases with two six-entry
+rows have full groups on both, a single shared double and both
+units of expense at that double. In particular it has four low
+neighbors. This does not assert existence of a graph for any
+surviving inventory.
+
+The second price at order 26 is used only through a six by
+Section 954. Under the stated assumptions the 189 orbits leave
+90 with the first price and 51 with the second. All four profiles
+remain open.
+
+All new finite calculations are external and depend on the stated
+numberings and bounds. The new Lean sources have no fresh kernel
+build or axiom audit. The full copy, bridge, contact and endpoint
+chains remain unverified. All four tests in Section 169 and
+general Erd\H{o}s \#151 remain open.
 
 \end{document}
