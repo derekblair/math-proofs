@@ -84,6 +84,8 @@ matched both stops of all 76 published restarts and both original orders.
   in total. `Segment.edge_budgets_of_windows` would give all eight
   budgets from that premise. The [width search](../../VERIFY-187.md#testing-every-distribution-of-132-bits)
   establishes minimality numerically for the pre-batch inequalities.
+  Of [34 minimum splits](../../VERIFY-187.md#all-minimum-width-allocations),
+  only two have every width at most 49.
   The residues remain unproved and the new module is **UNVERIFIED**.
 * The proposed [`edge_residues_49`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
   uses the visit bounds. [`edge_residues_46`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailBounds.lean)

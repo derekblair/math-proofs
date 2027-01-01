@@ -527,6 +527,19 @@ At $(49,22,22,40)$ and the reversed widths the search found no
 alternative. Removing one bit in any coordinate of either produced
 an explicit alternative.
 
+### All minimum-width allocations
+
+Of the 410,040 allocations with 133 bits, 410,006 admitted a second
+tuple and 34 isolated the predictions. Rerunning the lift for all 34
+without the two-coordinate filter tested every steady count from
+0 through 26,025. The ordered list of isolating allocations has SHA-256
+`f7df36a1db0cae7efcf9530d363980d62fef00f385fe0b507ba0956a32de6d5a`.
+In 32 of them each observation fits in a 64-bit word. Only
+$(49,22,22,40)$ and $(40,22,22,49)$ keep every width at most 49.
+Subtracting $2^{48}$ from every prediction gives a feasible tuple
+with $E=0$ and $S=7926$. Thus no allocation can succeed if each
+observation has at most 48 bits.
+
 ```bash
 python3 -B -m unittest -v test_edge_bounds.WindowTests test_edge_bounds.AllocationTests
 python3 -Bu check_edge_windows.py
@@ -545,7 +558,7 @@ reproduced all three fingerprints of the 488-module receipt.
 
 The standalone `HasseEdgeWindows` driver covers 392 modules and
 requests 3,218 reports including 2,868 public proofs. Its SHA-256 is
-`baa61f32990c82a27864205bef5ebfb28b977282a54bc7c13120abbc4833c1f5`.
+`f688ef8870ba004e598a247053357ea4178182bc906d85d7f422a9c1fd0d0307`.
 Its imports add only `HasseEdgeDrainBounds` and `HasseEdgeWindows` to
 the [doubling scope](#tranche-109-static-checks). The default order
 now reaches 831 modules with 4,629 requests before the certificate
@@ -562,10 +575,10 @@ No new kernel or axiom log was produced.
 
 | Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Before batches | 820 | 4,566 | 4,202 | 8 | `078301aaea8478d651c8bd58445378a3d737060a59a38cf8cd2a2fc4302138aa` |
-| Positive sum | 885 | 4,631 | 4,267 | 73 | `b44ca7f3007fdf98683778bf2ce56be5b5162ae386e904f658b28a39fea27fd1` |
-| Before tails | 892 | 4,678 | 4,314 | 26 | `ed2dfc61db4ee7b7a0cc3c0b3b861be189a9d6aa69b39a45e8bd35d7f58bb308` |
-| Complete | 897 | 4,701 | 4,337 | 41 | `8f3b5a09cd84a54b81702ae260a82bb21b489d2196a2d2f1bc101b3b90cd0dd4` |
+| Before batches | 820 | 4,566 | 4,202 | 8 | `51285368afa7109f89fb31e5fec3335d13ce14e013f6d1508eeadf9571693fe1` |
+| Positive sum | 885 | 4,631 | 4,267 | 73 | `900bfb79775cfa181e666c225cd0ec6657703a84cc9ee812fe60f7953d89b7e5` |
+| Before tails | 892 | 4,678 | 4,314 | 26 | `2227d31124ba68a12c7e0062df8f760d561891921628a7b2271fa432cd952aa2` |
+| Complete | 897 | 4,701 | 4,337 | 41 | `2abe4732bb677395a1dc68c172e22200fb1bc6941364c243e2f6d71c97eb8b31` |
 
 ```bash
 set -euo pipefail

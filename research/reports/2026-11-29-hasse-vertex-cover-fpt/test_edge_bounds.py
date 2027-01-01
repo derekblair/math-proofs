@@ -5,7 +5,7 @@ import json
 from unittest import TestCase, main
 
 from check_edge_allocations import (EARLY, HIGH, LOW, POINTS, TARGET, VISITS, agrees,
-                                    allocations, alternative, lifts, validate)
+                                    allocations, alternative, classify, lifts, validate)
 from check_edge_bounds import HERE, check_amounts, check_clocks, extrema, ranges
 from check_edge_thresholds import threshold
 from check_edge_windows import GRID_BITS, candidates, grid_decode, window
@@ -17,6 +17,23 @@ class AllocationTests(TestCase):
         for n in range(9):
             expected = [w for w in product(range(n+1), repeat=4) if sum(w) == n]
             self.assertEqual(list(allocations(n)), expected)
+
+    def test_classification(self):
+        witnesses = []
+        self.assertEqual(classify(3, witnesses), (20, []))
+        for witness in witnesses:
+            validate(*witness)
+            self.assertNotEqual(witness[0], TARGET)
+        for widths in allocations(3):
+            self.assertTrue(any(agrees(w[0], widths) for w in witnesses))
+
+    def test_unfiltered_search(self):
+        for widths in (GRID_BITS, (22, 22, 22, 66), (49, 22, 22, 39), (23, 23, 27, 60)):
+            full = alternative(widths, exhaustive=True)
+            self.assertEqual(alternative(widths), full)
+            if full:
+                validate(*full)
+                self.assertTrue(agrees(full[0], widths))
 
     def test_signed_lifts(self):
         for lo in range(-8, 9):

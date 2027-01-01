@@ -48,7 +48,7 @@ def possible(i, j, bits):
                      TARGET[j]-TARGET[i]-(STEADY[j]-STEADY[i])*s, bits)]
 
 
-def alternative(widths):
+def alternative(widths, *, exhaustive=False):
     """Lift the widest observation, then its neighbors in both directions.
 
     For fixed steady count, every lift restricts the early count to a
@@ -90,7 +90,8 @@ def alternative(widths):
         return None
 
     i, j = sorted((pivot, other))
-    for steady in possible(i, j, widths[other]):
+    candidates = range(VISITS+1) if exhaustive else possible(i, j, widths[other])
+    for steady in candidates:
         found = extend(0, 0, EARLY, steady)
         if found:
             return found
@@ -102,6 +103,25 @@ def allocations(n):
         for b in range(n-a+1):
             for c in range(n-a-b+1):
                 yield a, b, c, n-a-b-c
+
+
+def classify(n, witnesses):
+    """Test every split of n bits. A witness can rule out many splits."""
+    count = 0
+    unique = []
+    for widths in allocations(n):
+        count += 1
+        if any(agrees(values, widths) for values, _, _ in witnesses):
+            continue
+        witness = alternative(widths)
+        if witness is None:
+            unique.append(widths)
+            continue
+        validate(*witness)
+        assert witness[0] != TARGET and agrees(witness[0], widths)
+        witnesses.append(witness)
+    assert count == comb(n+3, 3) and len(set(witnesses)) == len(witnesses)
+    return count, unique
 
 
 def check():
@@ -124,20 +144,23 @@ def check():
     for witness in witnesses:
         validate(*witness)
         assert witness[0] != TARGET
-    count = 0
-    for widths in allocations(n):
-        count += 1
-        if any(agrees(values, widths) for values, _, _ in witnesses):
-            continue
-        witness = alternative(widths)
-        assert witness, widths
-        validate(*witness)
-        assert witness[0] != TARGET and agrees(witness[0], widths)
-        witnesses.append(witness)
-    assert count == comb(n+3, 3) and len(set(witnesses)) == len(witnesses)
+    count, unique = classify(n, witnesses)
+    assert not unique
     print("Unique inspection tuple at", GRID_BITS, "using", n+1, "bits")
     print("Ambiguous allocations at", n, "bits", count, "distinct witnesses", len(witnesses))
     print("Witness SHA-256", sha256(repr(witnesses).encode("ascii")).hexdigest())
+
+    count, unique = classify(n+1, witnesses)
+    assert len(unique) == 34 and sum(max(w) <= 64 for w in unique) == 32
+    assert {w for w in unique if max(w) <= 49} == {GRID_BITS, GRID_BITS[::-1]}
+    # Recheck every claim of uniqueness with no two-coordinate filter.
+    for widths in unique:
+        assert alternative(widths, exhaustive=True) is None, widths
+    print("At", n+1, "bits", count, "allocations,", count-len(unique), "ambiguous")
+    print("Isolating allocations", len(unique), "with", sum(max(w) <= 64 for w in unique),
+          "fitting four 64-bit words")
+    print("Smallest maximum width", min(map(max, unique)), "at", GRID_BITS, "and", GRID_BITS[::-1])
+    print("Allocation SHA-256", sha256(repr(unique).encode("ascii")).hexdigest())
 
 
 if __name__ == "__main__":

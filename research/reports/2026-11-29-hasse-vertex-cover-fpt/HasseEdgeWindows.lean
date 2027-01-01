@@ -39,9 +39,13 @@ ordinary determinant, but still has all six appended-row visits. -/
 theorem visits_per_point (t : ℕ) : edgeVisits t (fun _ => 1) = 26025 := by
   let P := Grid.pt (Grid.acceptZ 2) Grid.powerZ t
   let price := fun w => ((roundValues P 10 6 w).map (fun _ => (1:ℕ))).sum
+  have mask (w : List ℕ) :
+      ((roundValues (Grid.pt (Grid.acceptZ 2) Grid.powerZ t) 10 6 w).map
+        (fun _ => (1:ℕ))).sum = price w := rfl
   obtain ⟨N, sizeN⟩ : ∃ N, (2:ℕ)^(10+6) = N := ⟨_, rfl⟩
   rw [edgeVisits, visitsSum, sizeN,
-    Finset.sum_range_reflect (fun j => price (unrank 2 (10+6) j)) N, ← sizeN, mask_sum]
+    Finset.sum_congr rfl (fun j _ => mask (unrank 2 (10+6) (N-1-j))),
+    Finset.sum_range_reflect (fun j => price (unrank 2 (10+6) j)) N, ← sizeN, mask_sum price]
   have one (p : ℕ) : (∑ q ∈ Finset.range 64,
       price (unrank 2 10 p ++ unrank 2 6 q)) =
       bySize.getD (picks (unrank 2 10 p) 0 10).length 0 := by

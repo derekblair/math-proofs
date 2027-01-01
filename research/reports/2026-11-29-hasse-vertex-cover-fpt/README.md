@@ -1441,6 +1441,9 @@ The [decoder](check_edge_windows.py) recovered all eight predictions
 numerically. The [allocation check](check_edge_allocations.py) found
 a second feasible tuple for every one of the 400,995 ways to distribute
 132 bits. Thus 133 is [sharp for the stated inequalities](../../../VERIFY-187.md#testing-every-distribution-of-132-bits).
+Of the [34 sufficient splits](../../../VERIFY-187.md#all-minimum-width-allocations)
+of 133 bits, only the stated split and its reversal use at most
+49 bits per observation.
 Those inequalities allow hypothetical counts. They give no lower
 bound for a different algorithm or for a test with stronger information.
 The residue premises remain open and the Lean implications are
