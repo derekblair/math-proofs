@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 102 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 103 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [236-page paper](paper.pdf) gives [small-bag recovery, bounded prefix weights and two guide criteria](#tranche-102). The [checks](../../VERIFY-196.md#tranche-102-checks) cover 29 new modules, 71 finite replays and two byte-identical builds.
+**Tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [244-page paper](paper.pdf) gives [conditioned counts and ranks, guide composition and a criterion for large intersections](#tranche-103). The [checks](../../VERIFY-196.md#tranche-103-checks) cover 18 new modules, 75 finite replays and two byte-identical builds.
+
+**Historical checkpoint, tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [236-page paper](paper.pdf) gives [small-bag recovery, bounded prefix weights and two guide criteria](#tranche-102). The [checks](../../VERIFY-196.md#tranche-102-checks) cover 29 new modules, 71 finite replays and two byte-identical builds.
 
 **Historical checkpoint, tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [231-page paper](paper.pdf) now gives [executable leaf witnesses, a fixed-fork criterion and an alternative directional algorithm](#tranche-101). The [checks](../../VERIFY-196.md#tranche-101-checks) cover the new Lean proofs, finite comparisons and two byte-identical builds.
 
@@ -95,8 +97,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 102) | `0497f07d8262b3d503fcd49c23f5f08b3f1c70bf5c7062c54b86ae1477f4c689` |
-| [paper.pdf](paper.pdf) (tranche 102) | `9468be5cb5b73650be39296f7ea41e1d8335da000c8f4b454621661355897cd8` |
+| [paper.tex](paper.tex) (tranche 103) | `9d341992b11189ae035947b8267c48075df064c76d5bf50a41585cbefd246fab` |
+| [paper.pdf](paper.pdf) (tranche 103) | `808db2f29cbc249d8bdb4afe09849fd450f2564b7d0e82b394fcb051af8e897f` |
 
 ## Citation
 
@@ -105,7 +107,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2027},
-  note = {Preprint, 1 January 2027, tranche 102, math-proofs PR \#196},
+  note = {Preprint, 1 January 2027, tranche 103, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -831,6 +833,27 @@ For the time bound above, [§16.2](paper.pdf#page=213) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 103
+
+**[Conditioned counts](paper.pdf#page=232).** Each row counts assignments on a subtree. For each side of the separator it stores the boundary traces of closed subsets. One partition and two extra bits suffice to determine those traces. Join rows with matching colours, combine compatible traces and count common names only once. The separator may touch its two full components in different children. Prescribed bits on the two enlarged sides select exactly the requested ordered triples, even for conflicting requests. The blocks must be pairwise disjoint. Taking no blocks and $b=k$ gives the unrestricted count $c_k(U)$ of Section 15.1.
+
+There are at most $2\cdot8^a((n+1)2^a)^4(4(a+1)^a)^2$ stored rows for maximum bag size $a$. The [rank reader](../../lean/MathProofs/HasseJump/BagSelectUnrank.lean) counts the zero branch before choosing each successive bit. At most $2n+1$ counts suffice for one rank. [Projection](../../lean/MathProofs/HasseJump/BagSelectIndexed.lean) gives the same directory used to obtain both optima on a successful guide search. Large bags in that guide can make this expensive.
+
+**[Composition without completing the intersections](paper.pdf#page=234).** In the written algorithm a partial candidate on the current bag records a position in each active child profile. It simultaneously builds the outgoing profile. First derivations recover a tree if the test succeeds. No whole-graph fallback is needed on the given guide. With $K=k+1$, $b$ guide positions, maximum bag size $m$ and maximum intersection size $a$, the written time bound is
+
+$$2^{O((K+a)(a+1)^2+\min\{m,K\log(m+2)\})}(n+b+1)^{O(1)}.$$
+
+For two sides with a common mask, subtracting the first word from the remaining capacity gives a target for the second word. [Lean](../../lean/MathProofs/HasseJump/BagProfileDual.lean) covers this one-group comparison, shortening and reconstruction.
+
+**[Large intersections](paper.pdf#page=237).** The sharper bound for both optima follows if some binary guide has bag sizes polynomial in $w+2$ and every intersection larger than $a=O(\sqrt{\log(w+2)})$ is a clique after improvement at the optimum $w$. The algorithm needs neither the guide nor these parameters. Splitting the improved graph at clique separators leaves pieces with small crossing covers. On the bipartite example with two pendant edges, completing the remaining two-name intersection would increase the width.
+
+**Scope.** The [proof map](../../lean/docs/hasse-jump.md#tranche-103), [four finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-103-replays) and [checks](../../VERIFY-196.md#tranche-103-checks) separate the Lean results from the written algorithms. Full profile composition in Lean, the arrow formulation, complete machine-time proofs and the unrestricted sharper simultaneous bound remain open.
+
+| File | SHA-256 |
+|---|---|
+| [Source](paper.tex) | `9d341992b11189ae035947b8267c48075df064c76d5bf50a41585cbefd246fab` |
+| [Paper](paper.pdf) | `808db2f29cbc249d8bdb4afe09849fd450f2564b7d0e82b394fcb051af8e897f` |
 
 ## Tranche 102
 

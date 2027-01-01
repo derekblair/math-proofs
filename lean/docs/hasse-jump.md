@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [29 modules](#tranche-102) add 491 declarations and 321 theorems. They read leaf witnesses from small bags, compute bounded prefix weights and recover both optima by adaptive guide search. The [checks](../../VERIFY-196.md#tranche-102-checks) cover 9,050 axiom reports and a 1,457-module kernel replay over imported dependencies.
+**Tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [18 new modules](#tranche-103) add 361 declarations including 241 theorems. They count and read ordered triples by rank on a guide, bound the input products and reconstruct a joined block at complementary targets. The [checks](../../VERIFY-196.md#tranche-103-checks) cover 9,223 axiom reports and a 1,475-module kernel replay over imported dependencies.
+
+**Historical checkpoint, tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [29 modules](#tranche-102) add 491 declarations and 321 theorems. They read leaf witnesses from small bags, compute bounded prefix weights and recover both optima by adaptive guide search. The [checks](../../VERIFY-196.md#tranche-102-checks) cover 9,050 axiom reports and a 1,457-module kernel replay over imported dependencies.
 
 **Historical checkpoint, tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [twenty modules](#tranche-101) add 330 declarations and 197 theorems. They return leaf witnesses, characterize substitution at fixed guide forks and recover the same catalogue by a directional scan over small bags. The [checks](../../VERIFY-196.md#tranche-101-checks) cover all 8,829 axiom reports and a 1,428-module kernel replay over imported dependencies.
 

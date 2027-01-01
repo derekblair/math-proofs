@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [eight new replays](#tranche-102-replays) test prefix weights and ranks, leaf reconstruction, guide assembly, forced pairs, both optima and the one-bag criterion. See the [module map](../../../lean/docs/hasse-jump.md#tranche-102) and [verification record](../../../VERIFY-196.md#tranche-102-checks).
+**Tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-103-replays) compare partition counts and ranks, composition at every guide bag, outgoing targets and clique splitting after improvement. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-103) and [checks](../../../VERIFY-196.md#tranche-103-checks).
+
+**Historical checkpoint, tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [eight new replays](#tranche-102-replays) test prefix weights and ranks, leaf reconstruction, guide assembly, forced pairs, both optima and the one-bag criterion. See the [module map](../../../lean/docs/hasse-jump.md#tranche-102) and [verification record](../../../VERIFY-196.md#tranche-102-checks).
 
 **Historical checkpoint, tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-101-replays) check recovered trees, the effect of completing guide forks, restoration of every partial row from directional messages and 210,208 component queries. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-101) and [checks](../../../VERIFY-196.md#tranche-101-checks).
 
