@@ -54,6 +54,8 @@ theorem ripple_spec (n : ℕ) (x y : Bus n) (c : Bool) :
     have hi := ih (fun i => x i.succ) (fun i => y i.succ) (cell (x 0) (y 0) c).value.2
     simp only [number,ripple,Fin.cases_zero,Fin.cases_succ]
     rw [pow_succ',mul_assoc 2 (2^n)]
+    have eta (a : Bus n) : number n (fun i => a i) = number n a := rfl
+    rw [eta (ripple n (fun i => x i.succ) (fun i => y i.succ) (cell (x 0) (y 0) c).value.2).value.1]
     omega
 
 theorem ripple_gates (n : ℕ) (x y : Bus n) (c : Bool) :

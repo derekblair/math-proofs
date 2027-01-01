@@ -18,7 +18,7 @@ theorem split (B : ℕ) (S : Finset (Finset E)) (i : ℕ) :
   rcases lt_trichotomy M.card i with lt|eq|gt
   · simp [not_le.mpr lt,lt.ne,show ¬ i+1 ≤ M.card by omega]
   · simp [eq]
-  · rw [if_pos gt.le,if_neg gt.ne',if_pos (show i+1 ≤ M.card by omega),zero_add,
+  · rw [ite_eq_left gt.le,ite_eq_right gt.ne',ite_eq_left (show i+1 ≤ M.card by omega),zero_add,
       show M.card - i = M.card - (i+1) + 1 by omega,pow_succ']
 
 theorem quotient {B : ℕ} {S : Finset (Finset E)} (small : S.card < B) (i : ℕ) :
@@ -57,6 +57,7 @@ variable {V : Type} [LinearOrder V] [Fintype V] {G : SimpleGraph V} {t : ℕ} {t
 theorem family (h : td.RootValid G t) (a : Input V) (w : ℤ) :
     (uniqueAt G a w).card < base td.introEdges.card ∧
       ∀ M ∈ uniqueAt G a w, M.card ≤ td.introEdges.card := by
+  classical
   have sub : uniqueAt G a w ⊆ td.introEdges.powerset := by
     intro M hm
     obtain ⟨cand,_⟩ := mem_filter.mp hm

@@ -38,7 +38,7 @@ theorem change_put (k : K) (v : Value R) (xs : Rows K R) :
   | cons x xs ih =>
     obtain ⟨j,u⟩ := x
     by_cases h : k = j <;>
-      simp only [put,List.map_cons,changeRow,h,if_true,if_false,change_best,ih]
+      simp only [put,List.map_cons,changeRow,h,ite_true,ite_false,change_best,ih]
 
 theorem change_collect (xs : Rows K R) :
     (collect xs).map (changeRow f) = collect (xs.map (changeRow f)) := by
@@ -46,7 +46,7 @@ theorem change_collect (xs : Rows K R) :
   | nil => rfl
   | cons x xs ih =>
     obtain ⟨j,u⟩ := x
-    rw [collect,change_put,ih,List.map_cons] <;> rfl
+    rw [collect,change_put,ih,List.map_cons]; rfl
 
 theorem change_plus (a b : Option (Value R)) :
     (plus a b).map (changeValue f) =
@@ -88,7 +88,7 @@ theorem change_incoming (X : R) (t : Tree b) :
     rw [compile,compile,incoming,incoming,← change_from_incoming f X t ih]
     apply change_bind
     intro u
-    unfold introduce
+    simp only [introduce]
     split <;> simp [List.map_map,Function.comp_def,changeRow,changeValue]
   | drop x t ih =>
     rw [compile,compile,incoming,incoming,← change_from_incoming f X t ih]
@@ -99,7 +99,7 @@ theorem change_incoming (X : R) (t : Tree b) :
     rw [compile,compile,incoming,incoming,← change_from_incoming f X t ih]
     apply change_bind
     intro u
-    cases r <;> cases a <;> simp only [edge,Bool.false_eq_true,if_true,if_false,
+    cases r <;> cases a <;> simp only [edge,Bool.false_eq_true,ite_true,ite_false,
       List.map_append,List.map_nil,change_finish,map_one,map_neg]
   | join l r il ir =>
     rw [compile,compile,incoming,incoming,← change_from_incoming f X l il,
