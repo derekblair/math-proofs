@@ -9,7 +9,7 @@ from unittest import TestCase, main
 from unittest.mock import patch
 
 import check_clock_queue as queue
-from check_clock_lean import DRIVER, audit_tail, count_stages, prefix_stages, scope
+from check_clock_lean import DRIVER, audit_tail, count_stages, prefix_stages
 
 
 class MilestoneTests(TestCase):
@@ -116,7 +116,11 @@ class MilestoneTests(TestCase):
         self.assertEqual(before.files, ready)
         self.assertEqual((len(ready), len(before.names), before.minimum), (818, 4562, 4198))
         self.assertIn("HasseEdgeCertificates", {p.stem for p in ready})
-        self.assertNotIn("example :", before.source)
+        self.assertEqual(len(re.findall(r"^example\b", before.source, re.M)), 6)
+        for name in ("edge_pass", "edge_nodes", "edge_det_negative", "edge_system_signs",
+                     "det_formula", "edge_first"):
+            self.assertRegex(before.source, rf"(?m)^ *[^#\n]*\b{name}\b")
+        self.assertNotIn("edge_unsigned_4", before.source)
         ready_set = set(ready)
         key, visits = stages[3]
         self.assertEqual(key, "BeforeTailsAudit")
@@ -139,18 +143,43 @@ class MilestoneTests(TestCase):
             roots = DRIVER["imports"](DRIVER["cleaned"](Path(key+".lean"), audit.source))
             self.assertEqual(DRIVER["dependency_closure"](graph, roots), {p.stem for p in audit.files})
 
+    def test_grid_last(self):
+        _, graph, _ = self.plan
+        with redirect_stderr(StringIO()):
+            stages = queue.audit_stages(True, [265, 594], grid_last=True)
+        self.assertEqual([len(a.files) for _, a in stages],
+                         [265, 594, 818, 819, 820, 822, 826, 834, 850, 882, 883, 891, 896])
+        previous = []
+        for key, audit in stages:
+            self.assertEqual(audit.files[:len(previous)], previous)
+            roots = DRIVER["imports"](DRIVER["cleaned"](Path(key+".lean"), audit.source))
+            self.assertEqual(DRIVER["dependency_closure"](graph, roots), {p.stem for p in audit.files})
+            self.assertEqual(re.findall(r"^#print axioms (\S+)", audit.source, re.M), audit.names)
+            if key.startswith("CountAudit"):
+                self.assertEqual(audit.subtotal, dict(self.stages)[key].subtotal)
+            previous = audit.files
+        positive, visits, complete = [audit for _, audit in stages[-3:]]
+        self.assertEqual(len(re.findall(r"^example\b", positive.source, re.M)), 71)
+        self.assertIn("totalJobs Job.count = 37278589560845 := positive_bits", positive.source)
+        self.assertNotIn("edge_tail_split", positive.source)
+        self.assertEqual(len(re.findall(r"^example\b", visits.source, re.M)), 24)
+        self.assertIn("edge_absolute_predictions rest", visits.source)
+        self.assertNotIn("edge_tail_exact", visits.source)
+        self.assertEqual(set(complete.files), set(self.full.files))
+        self.assertEqual(complete.source.rsplit("#eval", 1)[0], self.full.source.rsplit("#eval", 1)[0])
+
     def test_positive_sum_without_grid_reductions(self):
         """The independent modules can be joined with all 64 groups before either grid."""
         paths, graph, _ = self.plan
+        with redirect_stderr(StringIO()):
+            stages = queue.audit_stages(False, grid_last=True)
+        self.assertEqual([k for k, _ in stages],
+                         ["BeforeBatchesAudit", "CountAuditpositive", "BeforeTailsAudit", "CompleteAudit"])
         tail = "HasseEdgeTailChecks"
-        for avoid, expected in (({tail, "HasseEdgeVisitChecks"}, (883, 4627, 4263)),
-                                ({tail}, (891, 4673, 4309))):
+        for (_, audit), avoid, expected in ((stages[1], {tail, "HasseEdgeVisitChecks"}, (883, 4627, 4263)),
+                                           (stages[2], {tail}, (891, 4673, 4309))):
             files = [p for p in paths if avoid.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
-            owners = {p.stem for p in files}
-            roots = sorted(owners - {dep for name in owners for dep in graph[name]})
-            with patch.dict(DRIVER, plan=lambda: self.plan):
-                audit = scope(roots)
-            self.assertEqual(files, audit.files)
+            self.assertEqual(set(files), set(audit.files))
             self.assertEqual((len(files), len(audit.names), audit.minimum), expected)
             self.assertIn("HasseCounting.Stack.Minor.Tails.positive_bits", audit.names)
             self.assertNotIn("HasseCounting.Stack.Minor.Tails.split_remainder", audit.names)
@@ -160,6 +189,9 @@ class MilestoneTests(TestCase):
         paths, graph, requests = self.plan
         with self.assertRaisesRegex(ValueError, "one audit order"):
             queue.audit_stages(False, counts_first=True, defer_batches=True)
+        for other in ("counts_first", "defer_batches"):
+            with self.assertRaisesRegex(ValueError, "one audit order"):
+                queue.audit_stages(False, grid_last=True, **{other: True})
         missing = {k: v for k, v in graph.items() if k != "HasseEdgeTailChecks"}
         with patch.dict(DRIVER, plan=lambda: (paths, missing, requests)):
             with self.assertRaisesRegex(ValueError, "missing grid batch checks"):
@@ -170,10 +202,21 @@ class MilestoneTests(TestCase):
         with redirect_stderr(StringIO()), self.assertRaisesRegex(ValueError, "before module 818"):
             queue.audit_stages(False, [818], defer_batches=True)
         text = DRIVER["AUDIT"].read_text()
-        for marker in ("-- Begin tail checks", "-- End tail checks"):
-            for replacement in ("", marker+"\n"+marker):
-                with self.assertRaisesRegex(ValueError, "invalid tail check markers"):
-                    audit_tail(text.replace(marker, replacement), [], "before-tails")
+        for block, stage in (("tail", "before-tails"), ("pre-grid", "before-batches"), ("exact count", "exact")):
+            for marker in (f"-- Begin {block} checks", f"-- End {block} checks"):
+                for replacement in ("", marker+"\n"+marker):
+                    with self.assertRaisesRegex(ValueError, f"invalid {block} check markers"):
+                        audit_tail(text.replace(marker, replacement), [], stage)
+
+    def test_grid_last_restart(self):
+        with redirect_stderr(StringIO()):
+            stages = queue.audit_stages(False, grid_last=True)
+        _, positive, visits, full = stages
+        first = [p.stem for p in visits[1].files[len(positive[1].files):]]
+        second = [p.stem for p in full[1].files[len(visits[1].files):]]
+        self.assertEqual([first[0], second[0]], ["HasseEdgeVisitChecks", "HasseEdgeTailChecks"])
+        self.check_restart(stages, [*first, visits[0], *second, full[0]], stop=first[0], completed=positive[0])
+        self.check_restart(stages, [*second, full[0]], stop=second[0], completed=visits[0])
 
     def test_deferred_restart(self):
         with redirect_stderr(StringIO()):

@@ -8,7 +8,8 @@ Repeated --prefix N arguments insert earlier audits before module 830.
 unrelated imports. Here prefixes must precede the prerequisite audit.
 --defer-batches keeps the bit counts last and audits the largest
 remaining prefix before each of the visit and tail checks. Prefixes
-then come before both additional audits.
+then come before both additional audits. --grid-last checks the groups
+and positive sum immediately after the first of these additional audits.
 Requires an installed compiler and prebuilt pinned dependencies.
 No Lake calls, package updates, kernel
 replay or controller execution. See check-machine.py for the other phases.
@@ -26,7 +27,7 @@ from tempfile import mkdtemp
 from time import monotonic
 
 from check_clock_lean import (DRIVER, count_stages, counts_first_scopes, deferred_scopes,
-                              prefix_stages, scope)
+                              grid_last_scopes, prefix_stages, scope)
 
 
 LEAN = DRIVER["LEAN"]
@@ -250,11 +251,13 @@ def queue(work, stages, state, env, fd, *, resume=False):
     return chain
 
 
-def audit_stages(milestones, prefixes=(), *, counts_first=False, defer_batches=False):
-    if counts_first and defer_batches:
+def audit_stages(milestones, prefixes=(), *, counts_first=False, defer_batches=False, grid_last=False):
+    if sum((counts_first, defer_batches, grid_last)) > 1:
         raise ValueError("choose only one audit order")
     if counts_first:
         early, exact, full = counts_first_scopes()
+    elif grid_last:
+        early, after_visits, full = grid_last_scopes()
     elif defer_batches:
         before, after_visits, early, full = deferred_scopes()
     else:
@@ -263,11 +266,15 @@ def audit_stages(milestones, prefixes=(), *, counts_first=False, defer_batches=F
     stages = [(f"PrefixAudit{len(a.files)}", a) for a in prefix_stages(first, prefixes)]
     if defer_batches:
         stages.extend([("BeforeBatchesAudit", before), ("BeforeTailsAudit", after_visits)])
-    stages.append(("PrerequisiteAudit" if counts_first else "IndependentAudit", early))
-    if milestones or counts_first:
+    first_name = "PrerequisiteAudit" if counts_first else "IndependentAudit"
+    stages.append(("BeforeBatchesAudit" if grid_last else first_name, early))
+    if milestones or counts_first or grid_last:
         points = [1, 2, 4, 8, 16, 32, 64, "positive"] if milestones else ["positive"]
-        audits = count_stages(early, exact if counts_first else full, points, counts_first=counts_first)
+        audits = count_stages(early, exact if counts_first else full, points,
+                              counts_first=counts_first, grid_last=grid_last)
         stages.extend((f"CountAudit{n}", audit) for n, audit in zip(points, audits, strict=True))
+    if grid_last:
+        stages.append(("BeforeTailsAudit", after_visits))
     if counts_first:
         stages.append(("ExactAudit", exact))
     stages.append(("CompleteAudit", full))
@@ -284,6 +291,7 @@ def main():
     order = parser.add_mutually_exclusive_group()
     order.add_argument("--counts-first", action="store_true", help="prioritize the bit total and exact clocks")
     order.add_argument("--defer-batches", action="store_true", help="audit unrelated work before grid checks")
+    order.add_argument("--grid-last", action="store_true", help="check all independent counts before visits")
     parser.add_argument("--prefix", type=int, action="append", default=[], metavar="N",
                         help="insert an earlier audit after N modules (repeat in increasing order)")
     args = parser.parse_args()
@@ -303,12 +311,14 @@ def main():
         if not version.startswith(f"Lean (version {pin},"):
             raise ValueError(f"wrong compiler version {version}")
         stages = audit_stages(args.milestones, args.prefix, counts_first=args.counts_first,
-                              defer_batches=args.defer_batches)
+                              defer_batches=args.defer_batches, grid_last=args.grid_last)
         inputs = dict(state, version=version, milestones=args.milestones, prefixes=args.prefix)
         if args.counts_first:
             inputs["counts_first"] = True
         if args.defer_batches:
             inputs["defer_batches"] = True
+        if args.grid_last:
+            inputs["grid_last"] = True
         chain = queue(work, stages, inputs, env, fd, resume=args.resume)
         if snapshot(compiler, args.packages) != state:
             raise ValueError("inputs changed during the audit")

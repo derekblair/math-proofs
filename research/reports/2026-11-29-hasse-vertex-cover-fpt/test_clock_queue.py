@@ -88,10 +88,10 @@ class QueueTests(TestCase):
             argv = ["check_clock_queue.py", str(work), "--compiler", str(compiler)]
             with patch("sys.argv", [*argv, "--defer-batches"]):
                 queue.main()
-            stages.assert_called_once_with(False, [], counts_first=False, defer_batches=True)
+            stages.assert_called_once_with(False, [], counts_first=False, defer_batches=True, grid_last=False)
             self.assertTrue(json.loads((work / "inputs.json").read_text())["defer_batches"])
             self.calls.clear()
-            for order in ([], ["--counts-first"]):
+            for order in ([], ["--counts-first"], ["--grid-last"]):
                 with patch("sys.argv", [*argv, "--resume", *order]), self.assertRaisesRegex(
                         ValueError, "changed inputs"):
                     queue.main()

@@ -4312,6 +4312,7 @@ open Lean
 #print axioms HasseCounting.Stack.Minor.edge_small_round
 #print axioms HasseCounting.Stack.Minor.edge_large_round
 -- Check that no certificate argument remains on the retention results.
+-- Begin pre-grid checks
 example : HasseCounting.Stack.EdgePass := HasseCounting.Stack.edge_pass
 example (n : ℕ) : HasseCounting.Stack.Reader.tableNodes 2 n =
     (List.range (n+60555264)).map (· + 2) := HasseCounting.Stack.Reader.edge_nodes n
@@ -4419,6 +4420,10 @@ example {m : ℕ} (hm : 0 < m) (w : ℕ) :
 section
 open HasseCounting.Stack.SampleSweep.Segment
 example (w : ℕ) : edgeAdvance w = edgeFirst (w+1) := edge_first w
+end
+-- End pre-grid checks
+section
+open HasseCounting.Stack.SampleSweep.Segment
 example : edgeUnsigned 1 = edgeBase4 := edge_unsigned_4
 example : edgeUnsigned 2 = edgeBase5 := edge_unsigned_5
 example : edgeUnsigned 3 = edgeBase6 := edge_unsigned_6

@@ -13,7 +13,8 @@ prerequisites, positive, exact and complete. Each is the smallest
 import closure for its target. --defer-batches adds a before-batches
 stage before the two long grid checks and a before-tails stage after
 the visit checks and their independent consequences. It retains all
-subsequent stages. This script never runs Lean.
+subsequent stages. --grid-last inserts the groups and their sum between
+before-batches and the first grid check. This script never runs Lean.
 """
 from argparse import ArgumentParser
 from contextlib import redirect_stdout
@@ -94,25 +95,33 @@ def stage_roots(paths, graph, stage):
     return sorted(owners - imported)
 
 
+def check_block(text, block):
+    begin, end = (f"-- {side} {block} checks\n" for side in ("Begin", "End"))
+    if text.count(begin) != 1 or text.count(end) != 1 or text.index(end) <= text.index(begin):
+        raise ValueError(f"invalid {block} check markers")
+    before, rest = text.split(begin)
+    checks, after = rest.split(end)
+    if not checks.strip():
+        raise ValueError(f"missing {block} checks")
+    return before, checks, after
+
+
 def audit_tail(text, names, stage):
     """Preserve the typed examples alongside the stage's named requests."""
     if stage is None:
         return "\n".join("#print axioms "+n for n in names)
+    if stage == "before-batches":
+        _, checks, _ = check_block(text, "pre-grid")
+        examples = [line for line in checks.splitlines() if not line.startswith("#print axioms ")]
+        return audit_tail(text, names, None)+"\n"+"\n".join(examples)
     if stage == "exact":
-        _, rest = text.split("-- Begin exact count checks\n")
-        checks, _ = rest.split("-- End exact count checks\n")
-        if not checks.strip():
-            raise ValueError("missing exact count checks")
+        _, checks, _ = check_block(text, "exact count")
         return (audit_tail(text, names, None)+"\nsection\n"
                 "open HasseCounting.Stack HasseCounting.Stack.SampleSweep.Segment\n"+checks+"end")
     tail = text[text.index("\n#print axioms ")+1:].rstrip()
     if stage in ("independent", "before-tails"):
         block = "tail" if stage == "before-tails" else "exact count"
-        begin, end = (f"-- {side} {block} checks\n" for side in ("Begin", "End"))
-        if tail.count(begin) != 1 or tail.count(end) != 1 or tail.index(end) <= tail.index(begin):
-            raise ValueError(f"invalid {block} check markers")
-        before, rest = tail.split(begin)
-        _, after = rest.split(end)
+        before, _, after = check_block(tail, block)
         wanted = set(names)
         tail = "\n".join(line for line in (before+after).splitlines()
                          if not line.startswith("#print axioms ") or line.removeprefix("#print axioms ") in wanted)
@@ -219,8 +228,22 @@ def deferred_scopes():
 
     early = stage("independent")
     cuts = [sum(v < i for v in phase.values()) for i in (1, 2)]
-    before, after_visits = prefix_stages(early, cuts, stages=[None, "before-tails"])
+    before, after_visits = prefix_stages(early, cuts, stages=["before-batches", "before-tails"])
     return before, after_visits, early, stage("complete")
+
+
+def grid_last_scopes():
+    """Move the 64 independent groups and their join ahead of both grid checks."""
+    before, visits, early, full = deferred_scopes()
+    counts = full.files[len(early.files):-1]
+    if len(counts) != 65 or full.files[-1].stem != "HasseEdgeExact":
+        raise ValueError("unexpected certificate suffix")
+    files = before.files + counts + early.files[len(before.files):] + full.files[-1:]
+    graph = {p.stem: DRIVER["imports"](DRIVER["source"](p)) for p in files}
+    roots = stage_roots(files, graph, "complete")
+    complete = render(roots, files, full.names, full.minimum, "complete")
+    after_visits, = prefix_stages(complete, [len(visits.files)+len(counts)], stages=["before-tails"])
+    return before, after_visits, complete
 
 
 def prefix_stages(early, counts, *, stages=None):
@@ -247,7 +270,7 @@ def prefix_stages(early, counts, *, stages=None):
         previous = n
 
 
-def count_stages(early, complete, counts, *, counts_first=False):
+def count_stages(early, complete, counts, *, counts_first=False, grid_last=False):
     """Check each selected group at its exact type, even before the final join.
 
     Reconstruct the job ordering, multiplicities and natural totals from
@@ -265,7 +288,7 @@ def count_stages(early, complete, counts, *, counts_first=False):
     first = len(early.files)
     rest = complete.files[first:]
     if (complete.files[:first] != early.files or len(rest) < 66
-            or (not counts_first and len(rest) != 66)
+            or (not (counts_first or grid_last) and len(rest) != 66)
             or {p.name for p in rest[:64]} != {cert.filename(g) for g in range(64)}
             or rest[64].stem != "HasseEdgePositiveTotal" or rest[-1].stem != "HasseEdgeExact"):
         raise ValueError("unexpected certificate queue")
@@ -301,8 +324,9 @@ def count_stages(early, complete, counts, *, counts_first=False):
             raise ValueError("missing certificate requests")
         subtotal = f"Groups {n}, jobs {jobs}, slices {jobs*cert.COUNT}, {bits} proposed bits"
         print(subtotal, file=sys.stderr)
+        stage = "before-batches" if grid_last else None if counts_first else "independent"
         yield render(roots+[p.stem for p in included], early.files+included, names,
-                     early.minimum+len(included), None if counts_first else "independent",
+                     early.minimum+len(included), stage,
                      "\n".join(checks)+"\n", subtotal)
 
 
@@ -311,6 +335,7 @@ if __name__ == "__main__":
     order = parser.add_mutually_exclusive_group()
     order.add_argument("--counts-first", action="store_true", help="prioritize the bit total and exact clocks")
     order.add_argument("--defer-batches", action="store_true", help="audit unrelated work before grid checks")
+    order.add_argument("--grid-last", action="store_true", help="check all independent counts before visits")
     stage = parser.add_mutually_exclusive_group()
     stage.add_argument("--stage", choices=("before-batches", "before-tails", "independent", "prerequisites",
                                            "positive", "exact", "complete"))
@@ -323,8 +348,8 @@ if __name__ == "__main__":
     action.add_argument("--check", type=Path, metavar="LOG", help="check the Lean audit output")
     args = parser.parse_args()
     try:
-        if args.stage in ("before-batches", "before-tails") and not args.defer_batches:
-            parser.error(f"{args.stage} requires --defer-batches")
+        if args.stage in ("before-batches", "before-tails") and not (args.defer_batches or args.grid_last):
+            parser.error(f"{args.stage} requires --defer-batches or --grid-last")
         if args.counts_first:
             if args.roots or (args.prefix is None and args.groups is None
                               and args.stage in (None, "independent")):
@@ -339,14 +364,21 @@ if __name__ == "__main__":
                 audit = {"prerequisites": early, "exact": exact, "complete": full}[args.stage]
         elif args.stage in ("prerequisites", "exact"):
             parser.error("this stage requires --counts-first")
-        elif args.defer_batches:
+        elif args.defer_batches or args.grid_last:
             if args.roots or (args.stage is None and args.prefix is None and args.groups is None):
-                parser.error("--defer-batches requires a stage, prefix or group count")
-            before, after_visits, early, full = deferred_scopes()
+                parser.error("choose a deferred stage, prefix or group count")
+            if args.grid_last:
+                if args.stage == "independent":
+                    parser.error("--grid-last checks the positive sum before either grid")
+                before, after_visits, full = grid_last_scopes()
+                early = before
+            else:
+                before, after_visits, early, full = deferred_scopes()
             if args.prefix is not None:
                 audit, = prefix_stages(before, [args.prefix])
             elif args.groups is not None or args.stage == "positive":
-                audit, = count_stages(early, full, [args.stage if args.groups is None else args.groups])
+                audit, = count_stages(early, full, [args.stage if args.groups is None else args.groups],
+                                      grid_last=args.grid_last)
             else:
                 audit = {"before-batches": before, "before-tails": after_visits,
                          "independent": early, "complete": full}[args.stage]
