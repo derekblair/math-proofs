@@ -1384,6 +1384,8 @@ import MathProofs.HasseJump.BagLeafTraceReplay
 import MathProofs.HasseJump.BagLeafTraceTime
 import MathProofs.HasseJump.BagLeafTraceCompile
 import MathProofs.HasseJump.BagLeafTracePipeline
+import MathProofs.HasseJump.BagLeafTraceDecode
+import MathProofs.HasseJump.BagLeafTraceLabels
 import MathProofs.HasseJump.BagLeafMany
 import MathProofs.HasseJump.BagLeafManySlots
 import MathProofs.HasseJump.BagLeafManySize

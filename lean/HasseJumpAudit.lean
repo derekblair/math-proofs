@@ -24791,6 +24791,44 @@ end Tranche106
 #check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.lookup_time
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.lookup_time
 
+-- BagLeafTraceDecode
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.labelTape
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.labelTape
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.renameTree
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.renameTree
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.push
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.push
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.unpack
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.unpack
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.fold_labelTape
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.fold_labelTape
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.unpack_eq
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.unpack_eq
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.rename_id
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.rename_id
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.fill
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.fill
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.at_index
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.at_index
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.fill_write
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.fill_write
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.decode_recover
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.decode_recover
+
+-- BagLeafTraceLabels
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.render
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.render
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.render_eq
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.render_eq
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.render_tree
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.render_tree
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.pts_fill
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.pts_fill
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.pts_render
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.pts_render
+#check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.render_time
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.Program.render_time
+
 -- BagLeafMany
 #check HasseJump.Frontier.Detour.Leaf.Port.Many.region
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Many.region
@@ -25024,7 +25062,10 @@ example {n : ℕ} {G : Fin n → Fin n → Bool} (k : ℕ)
   let q := (7,[7,8,7,9])
   unless read (q,7) == (true,[(1,0),(3,0),(0,2)]) && read (q,6) == (false,[]) do
     throw (IO.userError "wrong first indices or missing cell accepted")
-  IO.println "tranche 107 checked generation with duplicate cells"
+  let labels := Discovery.Numbered.Program.render same check 0 (q,7)
+  let some (.two 7 (.tip 8) (.tip 9)) := Discovery.Numbered.Program.unpack labels.2
+    | throw (IO.userError "labelled tape did not reconstruct the expected tree")
+  IO.println "tranche 107 checked generation and decoding with duplicate cells"
 
 #eval show IO Unit from do
   let U : Area 6 := {0,1}
@@ -25085,5 +25126,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1519 || decls == 0 then throwError "Expected 1519 project modules, found {mods}"
+  if mods != 1521 || decls == 0 then throwError "Expected 1521 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
