@@ -54,7 +54,8 @@ theorem cancel {N : Pattern.Host n} (hN : ∀ x, x ∉ N x)
     total (partitions p) f = (target N z j : ZMod q) := by
   have he : Mix.distinctSum (Pattern.terms (domain p N j) z) = target N z j := by
     cases j with
-    | none => exact (Pattern.distinct_mass (Pattern.loose p N) z).trans
+    | none =>
+      exact (Pattern.distinct_mass (Pattern.loose p N) z).trans
         (congrArg (fun A => Raw.mass A z) (Pattern.tighten hN p))
     | some j => exact Pattern.distinct_target hN z j
   rw [total,← he,← Mix.weighted_sum (ZMod q) p _ (Pattern.lengths _ _)]

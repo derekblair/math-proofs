@@ -37,7 +37,7 @@ theorem signed_spec (N : Pattern.Host s.n) (hN : ∀ x, x ∉ N x)
   refine signedCRT_exact _ _ (fun q hq => (s.screened_fit hq).1.ne_zero)
     _ s.screen_range.2.1 _ _ ha ?_
   intro q hq
-  letI : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
+  let : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
   obtain ⟨hs,hg,hw,hc,hb⟩ := h q hq
   exact graph (instanceAt f q) N hN z hs hg b hw hc hb j
 

@@ -37,9 +37,17 @@ def boundary (p : ℕ) (d : List ℕ) : List Action :=
 theorem next_hit (a p k : ℕ) (c : List ℕ) :
     hits a p (k :: c) =
       rd (key p) :: rd (key p) :: (addLog a k ++ hits a (p+1) c) := by
-  simp only [hits,List.zipIdx_cons,List.zipIdx_succ,List.flatMap_cons,List.flatMap_map,
-    Function.comp_def,Nat.add_zero,List.cons_append,List.nil_append,List.append_assoc,addLog,
-    show ∀ i, p+(i+1) = p+1+i by intros; omega]
+  rw [hits,List.zipIdx_cons,List.zipIdx_succ,List.flatMap_cons,List.flatMap_map]
+  simp only [hits,Nat.add_zero,List.cons_append,List.nil_append,addLog]
+  apply congrArg (List.cons _)
+  apply congrArg (List.cons _)
+  apply congrArg (_ ++ ·)
+  rw [List.flatMap_def,List.flatMap_def]
+  apply congrArg List.flatten
+  apply List.map_congr_left
+  rintro ⟨z,i⟩ _
+  dsimp only
+  rw [show p+(i+1) = p+1+i by omega]
 
 set_option maxHeartbeats 600000 in
 theorem consume_spec (hq : 0 < q) (hw : q ≤ 2^w) (hm : Square a h m)
@@ -57,7 +65,7 @@ theorem consume_spec (hq : 0 < q) (hw : q ≤ 2^w) (hm : Square a h m)
       have he : h (key p) / a ≠ j := by rw [hf.1]; exact (hd k List.mem_cons_self).ne'
       rw [List.length_nil,Nat.zero_add,List.length_cons,consume]
       refine .get ?_
-      rw [if_neg he]
+      rw [ite_eq_right he]
       exact .stop
   | cons k c ih =>
     have hk := hf.1
@@ -70,7 +78,7 @@ theorem consume_spec (hq : 0 < q) (hw : q ≤ 2^w) (hm : Square a h m)
     rw [List.length_cons,Nat.succ_add,consume,next_hit,List.cons_append,List.cons_append,
       List.append_assoc,show p+(c.length+1) = p+1+c.length by omega]
     refine .get ?_
-    rw [hk,if_pos (hc k List.mem_cons_self)]
+    rw [hk,ite_eq_left (hc k List.mem_cons_self)]
     refine .get ?_
     rw [hk]
     exact hu.thenDo (f := fun _ => consume q a j (c.length+d.length) (p+1)) hg

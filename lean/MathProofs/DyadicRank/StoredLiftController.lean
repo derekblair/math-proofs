@@ -20,7 +20,7 @@ theorem scale_spec (a : ZMod q) (s : Updates q) (d : Weight q) :
   | cons z s ih =>
     rcases z with ⟨j,g⟩
     change applyTo d ((j,a*g) :: scale a s) = _
-    rw [applyTo,applyTo d ((j,g) :: s),ih]
+    rw [applyTo,applyTo,ih]
     ring
 
 variable (c : Plan q) (v : Weight q)
@@ -60,7 +60,7 @@ theorem controller [NeZero q] (h : supplied c) (b : Bank) (hq : q < 2^w)
     (∀ d, applyTo d z.2 = total (partitions c.p) (deriv c v d)) ∧
     Ready w (run s b w).bank (blank c) c.body 0 ∧
     (run s b w).bank.size = b.size ∧
-    charge s b w ≤ (1 + 6*c.p.factorial)*cursor (c.body ++ blank c) := by
+    StoredReuse.Machine.charge s b w ≤ (1 + 6*c.p.factorial)*cursor (c.body ++ blank c) := by
   obtain ⟨ha,hr,hs,hb'⟩ := run_spec (schedule c v) b hq (fits c h v) hc hb
   have he : (run (schedule c v) b w).answers = (partitions c.p).map (answer c v) := by
     rw [ha]
