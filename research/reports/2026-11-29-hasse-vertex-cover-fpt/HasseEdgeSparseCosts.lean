@@ -2,7 +2,7 @@ import HasseEdgeSparseRows
 import HasseEdgeCertificates
 
 /-! Recover the short-width inspection cost on the common interval
-2 through 60,555,268 for each of the seven sparse groups. The extra
+2 through 60,555,268 for each of the eight selected groups. The extra
 cost beyond the unpaired bit certificate comes from opposite pairs
 and any initial exceptions. All table indices refer to the same batch. -/
 namespace HasseCounting.Stack.Minor.Sparse
@@ -48,7 +48,7 @@ def charge (b : ℕ) := ∑ i ∈ Finset.range 4, Residue.batch Dyadic.price (b+
 
 def overhead (b : ℕ) := ((List.range 4).map fun i => extra (b+i)).sum
 
-theorem charge_eq (g : Fin 7) {p : ℕ} (bits : Span (first g) 4 p) :
+theorem charge_eq (g : Fin 8) {p : ℕ} (bits : Span (first g) 4 p) :
     charge (first g) = overhead (first g) + p := by
   have row (i : ℕ) (hi : i ∈ Finset.range 4) :=
     (checked g ⟨i, Finset.mem_range.mp hi⟩).2

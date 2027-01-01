@@ -446,6 +446,36 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 115 on bakkie
+
+**PARTIAL.** The fetched PR branch and the clean lane both started at
+`99578a863236d6c5ad10acd1d9c203e6effce979`. The three hosted checks
+were queued. All eleven files in the restart 93 manifest matched before
+probe 125 began.
+
+### Certificate prerequisites for group 15
+
+The first audit combined 488 [matched dependencies](#first-audit-on-bakkie-in-tranche-113)
+with 12 fresh modules, using the installed Lean 4.35.0 compiler in a
+48 GiB user scope. The compiler ran under the worktree lock, one process
+at a time, with `-M49152 -j2 --trust=0 -DwarningAsError=true`. The nine
+package revisions matched the manifest. For the driver, take the roots
+of the 488-module scope and add `HasseEdgeCertificates`,
+`HasseEdgeTailData` and `HasseEdgeVisitData`. Retain only maximal roots
+in alphabetical order.
+
+The 500-module audit matched 3,640 named requests, including 3,279
+public proofs. It reported 17,876 stored entries, 17,830 declarations,
+11,211 theorem entries, 17,686 replay-eligible declarations and 144
+recursive companions. The axiom union was exactly `Classical.choice`,
+`Quot.sound` and `propext`. This scope checks the certificate rule and
+table definitions. It excludes the group 15 proofs.
+
+| File | SHA-256 |
+| --- | --- |
+| Foundation driver | `7b16caded656c95dc68736c057440714877786d7efdf6f9862cb8bb45a530382` |
+| Lean output | `54637d83b9d0f627e6215087256d53bac086f0a23d8edcd34a93fa5832337ea7` |
+
 ## Tranche 114 on bakkie
 
 **PARTIAL.** The clean lane and fetched draft head agreed at

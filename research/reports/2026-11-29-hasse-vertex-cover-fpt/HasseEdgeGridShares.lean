@@ -129,7 +129,7 @@ theorem grid_partition (k : ℕ) (hk : k < 4) :
 def correction (k b : ℕ) :=
   overhead b + ((List.range 4).map fun i => outside k (Residue.sample (b+i))).sum
 
-theorem portion_eq (k : ℕ) (hk : k < 4) (g : Fin 7) {r p : ℕ}
+theorem portion_eq (k : ℕ) (hk : k < 4) (g : Fin 8) {r p : ℕ}
     (start : 4*r = first g) (bits : Tails.Span (4*r) 4 p) :
     portion k r = p + correction k (4*r) := by
   have agree (i : ℕ) (hi : i ∈ Finset.range 4) :

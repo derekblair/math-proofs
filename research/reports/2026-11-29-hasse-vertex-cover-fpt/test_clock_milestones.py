@@ -85,6 +85,18 @@ class MilestoneTests(TestCase):
             with self.assertRaises(ValueError):
                 sparse_scope(bad)
 
+    def test_first_weight_four_group(self):
+        # Numeric order differs from the order in Sparse.first.
+        with redirect_stderr(StringIO()):
+            audit = sparse_scope([63, 15, 31])
+        self.assertIn("example : Span 60 4 237597514929 := span15", audit.source)
+        self.assertIn("Sparse.charge_eq 7 span15", audit.source)
+        self.assertIn("Sparse.portion_eq k.val k.isLt 7 (r := 15)", audit.source)
+        self.assertIn("jobs 62, slices 992", audit.subtotal)
+        for gap in ("0 60", "64 60", "128 124"):
+            self.assertIn(f"Span {gap} x", audit.source)
+        self.assertIn("814445105188 proposed inspections", audit.subtotal)
+
     def test_residual_moduli(self):
         # With zero visit columns the common cost is the entire known part.
         # Check the zero case and both 22-bit reductions.

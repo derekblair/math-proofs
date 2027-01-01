@@ -315,7 +315,8 @@ def residual_check(selected, bits):
     ]
 
 
-SPARSE = (31, 47, 55, 59, 61, 62, 63)
+# Keep the indices in Sparse.first stable as more groups are checked.
+SPARSE = (31, 47, 55, 59, 61, 62, 63, 15)
 
 
 def grid_check(groups, shared, visits):
