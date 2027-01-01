@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [three new replays](#tranche-100-replays) check hidden attachments against elimination, shortening on entire row sets and the exact roots of 2,313 catalogues. The [proof map](../../../lean/docs/hasse-jump.md#tranche-100) and [record](../../../VERIFY-196.md#tranche-100-checks) cover the first leaf decision.
+**Tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-101-replays) check recovered trees, the effect of completing guide forks, restoration of every partial row from directional messages and 210,208 component queries. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-101) and [checks](../../../VERIFY-196.md#tranche-101-checks).
+
+**Historical checkpoint, tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [three new replays](#tranche-100-replays) check hidden attachments against elimination, shortening on entire row sets and the exact roots of 2,313 catalogues. The [proof map](../../../lean/docs/hasse-jump.md#tranche-100) and [record](../../../VERIFY-196.md#tranche-100-checks) cover the first leaf decision.
 
 **Historical checkpoint, tranche 99 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-99-replays) check global descent, exact recovery, the two counters and retained trees with or without repetitions. See the [build and replay records](../../../VERIFY-196.md#tranche-99-checks).
 

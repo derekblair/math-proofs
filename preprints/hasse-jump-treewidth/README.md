@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 100 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 101 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [227-page paper](paper.pdf) gives [a direct leaf procedure](#tranche-100) deciding all proposed profiles and generating the complete catalogue of root bags. See the [checks](../../VERIFY-196.md#tranche-100-checks).
+**Tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [231-page paper](paper.pdf) now gives [executable leaf witnesses, a fixed-fork criterion and an alternative directional algorithm](#tranche-101). The [checks](../../VERIFY-196.md#tranche-101-checks) cover the new Lean proofs, finite comparisons and two byte-identical builds.
+
+**Historical checkpoint, tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [227-page paper](paper.pdf) gives [a direct leaf procedure](#tranche-100) deciding all proposed profiles and generating the complete catalogue of root bags. See the [checks](../../VERIFY-196.md#tranche-100-checks).
 
 **Historical checkpoint, tranche 99 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [225-page paper](paper.pdf) now includes the [global linked decomposition and selective recovery](#tranche-99), the two counters and a retained-tree test with arbitrary positive repetitions. See the [checks](../../VERIFY-196.md#tranche-99-checks).
 
@@ -91,8 +93,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 98) | `a08d58b3eaf3e6ce944802f6fe96522a9ca3a0edcd6e25954032df89f31c1b59` |
-| [paper.pdf](paper.pdf) (tranche 98) | `9bac94e48a9d539cdd3c60196849f01a157943b954bebf5cb22e432402ada982` |
+| [paper.tex](paper.tex) (tranche 101) | `c70c9ef5a90873a720299664007a8fd3c6a387d8db48ce219694d3688b3b3a75` |
+| [paper.pdf](paper.pdf) (tranche 101) | `ff2c563a16717435651e6124d9883fd3996da6498996df1fdac4bacc1662f18f` |
 
 ## Citation
 
@@ -100,8 +102,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 @misc{mathproofs2026minjumphard,
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
-  year = {2026},
-  note = {Preprint, 31 December 2026, tranche 98, math-proofs PR \#196},
+  year = {2027},
+  note = {Preprint, 1 January 2027, tranche 101, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -837,6 +839,13 @@ For the time bound above, [§16.2](paper.pdf#page=213) constructs a guide with o
 **[A directional test](paper.pdf#page=224).** The masks below a bag force entire components off that bag. Keep just the smallest union for each attainable bag. One query on the extra components then recovers any partial row. The [directory](paper.pdf#page=225) answers those queries using $|U|$ layers of at most $|U|(|U|+1)^{k+1}$ entries each. It gives the same profiles and roots as the direct algorithm. To get all roots together, query each small bag once on the whole leaf.
 
 **Scope.** This variant has a different proof from the arrow test. Witness reconstruction still uses the wide table. General profile operations through a guide, fast weighted prefix counts, end-to-end machine-time proofs and the unrestricted sharper bound for simultaneous recovery remain open. See the [module map](../../lean/docs/hasse-jump.md#tranche-101) and [four finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-101-replays).
+
+**Verification.** The twenty new modules add 330 declarations and 197 theorems. The [record](../../VERIFY-196.md#tranche-101-checks) includes 8,829 axiom reports, kernel replay over the imported base, 63 Python runs and two identical 231-page builds.
+
+| File | SHA-256 |
+|---|---|
+| [Source](paper.tex) | `c70c9ef5a90873a720299664007a8fd3c6a387d8db48ce219694d3688b3b3a75` |
+| [Paper](paper.pdf) | `ff2c563a16717435651e6124d9883fd3996da6498996df1fdac4bacc1662f18f` |
 
 ## Tranche 100
 

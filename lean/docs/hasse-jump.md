@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [sixteen modules](#tranche-100) add 420 declarations and 249 theorems. They prove the first leaf decision, including hidden branches, profile comparison, enumeration and the exact root projection. The [checks](../../VERIFY-196.md#tranche-100-checks) cover all 8,659 axiom reports and kernel replay over imported dependencies.
+**Tranche 101 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [twenty modules](#tranche-101) add 330 declarations and 197 theorems. They return leaf witnesses, characterize substitution at fixed guide forks and recover the same catalogue by a directional scan over small bags. The [checks](../../VERIFY-196.md#tranche-101-checks) cover all 8,829 axiom reports and a 1,428-module kernel replay over imported dependencies.
+
+**Historical checkpoint, tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [sixteen modules](#tranche-100) add 420 declarations and 249 theorems. They prove the first leaf decision, including hidden branches, profile comparison, enumeration and the exact root projection. The [checks](../../VERIFY-196.md#tranche-100-checks) cover all 8,659 axiom reports and kernel replay over imported dependencies.
 
 **Historical checkpoint, tranche 99 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [new proof](#tranche-99) obtains a linked decomposition at every feasible width. It discharges the extra premise for selective recovery and allows intersecting layouts. The [checks](../../VERIFY-196.md#tranche-99-checks) also cover two counters and the retained tree with positive repetitions. The full leaf and time bounds remain incomplete.
 
