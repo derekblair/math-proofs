@@ -1,4 +1,8 @@
-"""Revisit the four large profiles with the 27/85 bound."""
+"""Revisit the four large profiles with the 27/85 bound.
+
+After the correction to §967, the historical "loss" column uses the
+single-blank exclusion of tranche 110. See last110.py for a direct
+replay without the simultaneous expense filter."""
 from collections import Counter
 from itertools import combinations, combinations_with_replacement
 from pathlib import Path
@@ -55,21 +59,14 @@ def test(g,ds,v,t,s):
                     # A single shared double. The other four marks each
                     # have four private and three double neighbors.
                     u = a+b
-                    outside = [m for m in low if not u&m]
                     remaining = [m for m in ds if not u&m]
                     assert z == 1 and len(remaining) == 6
                     assert all(k == 4 and sum(bool(c&m) for m in remaining)==3
                                for c,k in zip(MARKS,g) if not c&u)
-                    # Sum loads on U. Subtract twice the possible internal
-                    # low edges, then contacts with the spare outside.
-                    rows = [sum(bool(c&m) for m in low) for c in (a,b)]
-                    internal = (rows[0]-1)*(rows[1]-1)
-                    extra = bool(x&u)+bool(y&u)
-                    assert len(outside)==6+int(spare and not v&u)
-                    charge = 4*(len(outside)-6)
-                    loss = 22+extra-2*internal-charge-2*6
-                    if loss > 3+t:
-                        floor = 86
+                    # At 85 the blank has degree at least five and
+                    # deleting it gives one of the excluded pockets.
+                    assert len(set(remaining)) == 6
+                    floor = 86
                 total += floor-131-s+9*(38-order)-int(bool(v&(a+b)))+z
             if total > 16+s+expense[a]:
                 return False

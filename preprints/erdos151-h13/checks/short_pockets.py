@@ -382,7 +382,7 @@ def size(row):
     return sum(map(int.bit_count, row))
 
 
-def join(tables, fixed, gaps, counts, limit):
+def join(tables, fixed, gaps, counts, limit, *, visit=combine):
     i, j, k = gaps
     slack = 2*(limit-76)-sum(gaps)
     first, second = tables[i], tables[j]
@@ -430,7 +430,7 @@ def join(tables, fixed, gaps, counts, limit):
                 if not s:
                     continue
                 counts['joins'] += 1
-                combine((ab, ac, ad, bc, bd, cd), (p, q, r, s), slack, counts, limit)
+                visit((ab, ac, ad, bc, bd, cd), (p, q, r, s), slack, counts, limit)
 
 
 def main():

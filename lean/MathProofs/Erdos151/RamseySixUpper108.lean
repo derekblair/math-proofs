@@ -65,13 +65,12 @@ private theorem estimate {A : SimpleGraph Point} {L : Point → Label}
 
 set_option synthInstance.maxSize 2048 in
 set_option maxHeartbeats 1000000 in
-theorem upper {X : Point → Finset Point} {L : Point → Label}
+theorem row_upper {X : Point → Finset Point} {L : Point → Label}
     (r : ResidualGraph 131 131 X) (ok : layerTest 9 6 30 118 134 X L false = true)
-    (need : ∀ y, 2 ≤ load r.graph y) {a : Fin 6} (six : (row L a).card = 6) :
+    {a : Fin 6} (six : (row L a).card = 6) :
     (∑ b ∈ univ.erase a, (links r.graph (row L a) (row L b) + Gain106.overlap L {b,a})) ≤
-      18 + ∑ x, (L x).card := by
+      16 + (∑ x, (L x).card) + ∑ y ∈ row L a, Radius108.expense r.graph y := by
   have h := of_layer r ok
-  have m : mass r.graph univ = 262 := r.mass_eq.trans (le_antisymm r.upper r.lower)
   let w := fun x => 9 - deg r.graph x - (L x).card
   have balance (x) : (L x).card + w x = 1 + loss r.graph x := by
     have cap : deg r.graph x + (L x).card ≤ 9 := h.degree x
@@ -88,13 +87,25 @@ theorem upper {X : Point → Finset Point} {L : Point → Label}
   have covered := collect r.graph (row L a) w hit
   have cost := sum_le_sum (s := row L a) fun x _ => estimate h w balance x
   simp only [sum_add_distrib,sum_const,smul_eq_mul,six] at cost
-  have budget := sum_le_sum_of_subset (f := Radius108.expense r.graph) (subset_univ (row L a))
-  rw [Radius108.total h.thin m (fun y _ => need y)] at budget
   have contacts := row_contacts r.graph L (row L a)
   rw [← add_sum_erase _ _ (mem_univ a),links_independent (h.row_ind a),zero_add] at contacts
   have shared := overlaps L a
   rw [six] at shared
   rw [sum_add_distrib,contacts]
+  omega
+
+set_option synthInstance.maxSize 2048 in
+set_option maxHeartbeats 1000000 in
+theorem upper {X : Point → Finset Point} {L : Point → Label}
+    (r : ResidualGraph 131 131 X) (ok : layerTest 9 6 30 118 134 X L false = true)
+    (need : ∀ y, 2 ≤ load r.graph y) {a : Fin 6} (six : (row L a).card = 6) :
+    (∑ b ∈ univ.erase a, (links r.graph (row L a) (row L b) + Gain106.overlap L {b,a})) ≤
+      18 + ∑ x, (L x).card := by
+  have h := of_layer r ok
+  have m : mass r.graph univ = 262 := r.mass_eq.trans (le_antisymm r.upper r.lower)
+  have budget := sum_le_sum_of_subset (f := Radius108.expense r.graph) (subset_univ (row L a))
+  rw [Radius108.total h.thin m (fun y _ => need y)] at budget
+  have := row_upper r ok six
   omega
 
 end Erdos151.MarkSums.Short108

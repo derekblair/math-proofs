@@ -61,7 +61,7 @@ def load (A : SimpleGraph V) (S : Finset V) (x : V) :=
   ∑ y ∈ neighborsIn A S x, loss A S y
 
 set_option maxHeartbeats 800000 in
-private theorem need [Fintype V] (h : Thin A S 7) (m : mass A S = 170)
+theorem need [Fintype V] (h : Thin A S 7) (m : mass A S = 170)
     (low : Cuts A S (S \ M) starts) (out : Cuts A S (S \ M) (fun d c => ¬ eight d c))
     (small : ∀ x ∈ S \ M, 4 ≤ (neighborsIn A S x).card ∧
       ((neighborsIn A S x).card = 4 → 122 ≤ mass A (dual A S x)))
@@ -83,7 +83,7 @@ private theorem need [Fintype V] (h : Thin A S 7) (m : mass A S = 170)
   unfold eight seven at b
   split <;> omega
 
-private theorem reverse (sub : M ⊆ S)
+theorem reverse (sub : M ⊆ S)
     (full : ∀ y ∈ M, (neighborsIn A S y).card = 7) :
     ∑ x ∈ S \ M, load A S x =
       ∑ y ∈ S \ M, (neighborsIn A (S \ M) y).card * loss A S y := by
