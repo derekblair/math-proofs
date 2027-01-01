@@ -77,11 +77,11 @@ theorem pair_total : (∑ b ∈ Finset.range 256, pairPrice b) = 149623119670333
 theorem split_remainder :
     edgeRemainder = 149623119873982 + totalJobs Job.count := by
   have term (b : ℕ) (hb : b ∈ Finset.range 256) :
-      batch (fun x => if Affine.selected x then 0 else Dyadic.price x) b =
+      Residue.batch (fun x => if Affine.selected x then 0 else Dyadic.price x) b =
         pairPrice b + (Tails.metric b 4 + ((singleCodes b).map fun x => (job x).count).sum) := by
     rewrite [batch_split, singles _ (Bool.and_eq_true_iff.mp (codes_valid b hb)).2]; rfl
   change (∑ b ∈ Finset.range 256,
-    batch (fun x => if Affine.selected x then 0 else Dyadic.price x) b) = _
+    Residue.batch (fun x => if Affine.selected x then 0 else Dyadic.price x) b) = _
   rewrite [Finset.sum_congr rfl term, Finset.sum_add_distrib, Finset.sum_add_distrib,
     pair_total, tail_totals.2.2.2.2, ← Nat.add_assoc]; rfl
 
