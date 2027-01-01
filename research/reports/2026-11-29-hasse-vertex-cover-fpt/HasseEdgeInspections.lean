@@ -16,19 +16,23 @@ theorem edge_tail_bounds : 1575950823675 ≤ edgeTail ∧ edgeTail ≤ 505880214
       edgeVisits (i+2) (inspection 320) ≤ 321 * 26025 := by
     rw [← visit_count]
     exact edge_short_point (i+2)
-  have lo := Finset.sum_le_sum (s := Finset.range 60555267) (fun i _ => (point i).1)
-  have hi := Finset.sum_le_sum (s := Finset.range 60555267) (fun i _ => (point i).2)
-  rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at lo hi
-  exact ⟨lo,hi⟩
+  have bounds (n : ℕ) (f : ℕ → ℕ) (h : ∀ i, 26025 ≤ f i ∧ f i ≤ 321 * 26025) :
+      n * 26025 ≤ ∑ i ∈ Finset.range n, f i ∧
+      (∑ i ∈ Finset.range n, f i) ≤ n * (321 * 26025) := by
+    have lo := Finset.sum_le_sum (s := Finset.range n) (fun i _ => (h i).1)
+    have hi := Finset.sum_le_sum (s := Finset.range n) (fun i _ => (h i).2)
+    rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at lo hi
+    exact ⟨lo,hi⟩
+  exact bounds 60555267 (fun i => edgeVisits (i+2) (inspection 320)) point
 
 /-- Integer remainders and byte counts suffice. No matrix determinants
 depend on the point index in the sum on the right. -/
 theorem edge_tail_residues :
     edgeTail = ∑ i ∈ Finset.range 60555267,
       Residue.total (fun x => fastInspection 320 (recover (i+2) x)) := by
-  refine Finset.sum_congr rfl fun i hi => ?_
-  have lt := Finset.mem_range.mp hi
-  exact short_total (by omega)
+  have point (i : ℕ) (hi : i ∈ Finset.range 60555267) :=
+    short_total (t := i+2) (by have := Finset.mem_range.mp hi; omega)
+  exact Finset.sum_congr rfl point
 
 /-- The remaining sum has 25,659 visits per point. Each discarded
 affine visit has already been charged on the entire retained interval. -/
@@ -37,7 +41,7 @@ def edgeRemainder :=
     ∑ i ∈ Finset.range 60555267, fastInspection 320 (recover (i+2) x)
 
 theorem edge_tail_split : edgeTail = 2961841881949 + edgeRemainder := by
-  rw [edge_tail_residues, ← affine_charge, edgeRemainder, ← total_add]
+  rewrite [edge_tail_residues, ← affine_charge, edgeRemainder, ← total_add]
   refine (total_sum 60555267 (fun i x => fastInspection 320 (recover (i+2) x))).trans ?_
   refine congrArg Residue.total ?_
   funext x
@@ -64,8 +68,14 @@ theorem edge_remaining_count :
 
 private theorem initial :
     Layout.gridVisits 2 3 (inspection 320) = 2848955 + edgeTail := by
-  change (∑ i ∈ Finset.range (60555267+1), edgeVisits (i+1) (inspection 320)) = _
-  rewrite [Finset.sum_range_succ', first_charge, Nat.add_comm]; rfl
+  -- Keep both the range and its total symbolic during the rewrite.
+  have split (n t : ℕ) (size : Layout.points 2 3 = n+1)
+      (rest : t = ∑ i ∈ Finset.range n, edgeVisits (i+2) (inspection 320)) :
+      Layout.gridVisits 2 3 (inspection 320) = 2848955 + t := by
+    unfold Layout.gridVisits
+    rewrite [size, Finset.sum_range_succ', Nat.add_comm, rest, ← first_charge]
+    rfl
+  exact split 60555267 edgeTail (by decide) rfl
 
 private theorem extend (n : ℕ) :
     Layout.gridVisits 2 (n+1) (inspection 320) =
@@ -75,36 +85,61 @@ private theorem extend (n : ℕ) :
 
 private theorem at_four :
     Layout.gridVisits 2 4 (inspection 320) = 6031413 + edgeTail := by
-  have endpt : edgeVisits (Layout.points 2 3+1) (inspection 320) = 3182458 := last_charge_4
-  rw [extend 3, initial, endpt]
-  omega
+  have step (t : ℕ) (prior : Layout.gridVisits 2 3 (inspection 320) = 2848955 + t) :
+      Layout.gridVisits 2 4 (inspection 320) = 6031413 + t := by
+    have endpt : edgeVisits (Layout.points 2 3+1) (inspection 320) = 3182458 := last_charge_4
+    rewrite [extend 3, prior, endpt, Nat.add_right_comm]
+    rfl
+  exact step edgeTail initial
 
 private theorem at_five :
     Layout.gridVisits 2 5 (inspection 320) = 9193121 + edgeTail := by
-  have endpt : edgeVisits (Layout.points 2 4+1) (inspection 320) = 3161708 := last_charge_5
-  rw [extend 4, at_four, endpt]
-  omega
+  have step (t : ℕ) (prior : Layout.gridVisits 2 4 (inspection 320) = 6031413 + t) :
+      Layout.gridVisits 2 5 (inspection 320) = 9193121 + t := by
+    have endpt : edgeVisits (Layout.points 2 4+1) (inspection 320) = 3161708 := last_charge_5
+    rewrite [extend 4, prior, endpt, Nat.add_right_comm]
+    rfl
+  exact step edgeTail at_four
 
 private theorem at_six :
     Layout.gridVisits 2 6 (inspection 320) = 12376540 + edgeTail := by
-  have endpt : edgeVisits (Layout.points 2 5+1) (inspection 320) = 3183419 := last_charge_6
-  rw [extend 5, at_five, endpt]
-  omega
+  have step (t : ℕ) (prior : Layout.gridVisits 2 5 (inspection 320) = 9193121 + t) :
+      Layout.gridVisits 2 6 (inspection 320) = 12376540 + t := by
+    have endpt : edgeVisits (Layout.points 2 5+1) (inspection 320) = 3183419 := last_charge_6
+    rewrite [extend 5, prior, endpt, Nat.add_right_comm]
+    rfl
+  exact step edgeTail at_five
 
 theorem edge_inspections_3 :
     Layout.gridInspections 2 3 = 319706126567308333380 + edgeTail := by
-  rewrite [edge_drain_split edge_signs 3 (by decide), initial, ← Nat.add_assoc]; rfl
+  have step (t : ℕ) (prior : Layout.gridVisits 2 3 (inspection 320) = 2848955 + t) :
+      Layout.gridInspections 2 3 = 319706126567308333380 + t := by
+    rewrite [edge_drain_split edge_signs 3 (by decide), prior, ← Nat.add_assoc]
+    rfl
+  exact step edgeTail initial
 
 theorem edge_inspections_4 :
     Layout.gridInspections 2 4 = 319706137126458983547 + edgeTail := by
-  rewrite [edge_drain_split edge_signs 4 (by decide), at_four, ← Nat.add_assoc]; rfl
+  have step (t : ℕ) (prior : Layout.gridVisits 2 4 (inspection 320) = 6031413 + t) :
+      Layout.gridInspections 2 4 = 319706137126458983547 + t := by
+    rewrite [edge_drain_split edge_signs 4 (by decide), prior, ← Nat.add_assoc]
+    rfl
+  exact step edgeTail at_four
 
 theorem edge_inspections_5 :
     Layout.gridInspections 2 5 = 319706147685609787336 + edgeTail := by
-  rewrite [edge_drain_split edge_signs 5 (by decide), at_five, ← Nat.add_assoc]; rfl
+  have step (t : ℕ) (prior : Layout.gridVisits 2 5 (inspection 320) = 9193121 + t) :
+      Layout.gridInspections 2 5 = 319706147685609787336 + t := by
+    rewrite [edge_drain_split edge_signs 5 (by decide), prior, ← Nat.add_assoc]
+    rfl
+  exact step edgeTail at_five
 
 theorem edge_inspections_6 :
     Layout.gridInspections 2 6 = 319706158244760787208 + edgeTail := by
-  rewrite [edge_drain_split edge_signs 6 (by decide), at_six, ← Nat.add_assoc]; rfl
+  have step (t : ℕ) (prior : Layout.gridVisits 2 6 (inspection 320) = 12376540 + t) :
+      Layout.gridInspections 2 6 = 319706158244760787208 + t := by
+    rewrite [edge_drain_split edge_signs 6 (by decide), prior, ← Nat.add_assoc]
+    rfl
+  exact step edgeTail at_six
 
 end HasseCounting.Stack

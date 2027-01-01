@@ -44,7 +44,7 @@ and **1,381,072,007,314 signed inspections** at 321 bits. There are
 56 groups, 224 tail batches and four remaining residue matches.
 The [joint audit](#auditing-all-824-modules-before-the-batch-checks)
 passed on **825 modules**. The [full visit table](#all-256-visit-batches)
-passed in the resumed build. Overlapping checks cover **833 of 902**.
+passed in the resumed build. Overlapping checks cover **835 of 902**.
 All [317 focused tests](#tranche-115-focused-checks) passed.
 
 The [direct scalar count](#direct-signed-inspection-count) and a
@@ -1004,15 +1004,33 @@ added axioms. The axiom union was exactly `Classical.choice`,
 | Scope | Modules | Requests | Public proofs | Stored entries | Declarations | Theorem entries | Replay eligible | Companions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Visits | 494 | 3,630 | 3,270 | 17,962 | 17,918 | 11,413 | 17,781 | 137 |
+| Totals | 496 | 3,643 | 3,283 | 17,986 | 17,942 | 11,435 | 17,805 | 137 |
 
 | Scope | Driver SHA-256 | Compiler log SHA-256 |
 | --- | --- | --- |
 | Visits | `15c47ea992bf5a66439efbc24fc60a82aa94cef558cb39bc4945e6de90bfc989` | `0f1f20a1461185d5c26c2d1964eb52194ead2ccefe2091cbae4e5c8254e175ed` |
+| Totals | `e48e49a04160c229643a316b7c43dab5562d32c4f0a71206084564a17bc47584` | `c179a7cbe3effbd886c98039201e364de02c77eb64787fa18d64824ccfd33453` |
 
-Comparing with the [earlier union](#auditing-all-824-modules-before-the-batch-checks)
+Comparing `Totals` with the [earlier union](#auditing-all-824-modules-before-the-batch-checks)
 matched all 6,284 names and 3,621 requests from 493 overlapping
-modules. Together the checks cover 833 distinct modules and 4,593
-requests, including 4,229 public proofs.
+modules. Together the checks cover **835 distinct modules**, 8,507
+names and 4,606 requests, including 4,242 public proofs.
+
+For `Totals`, add [the grid formulas](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeGridTotals.lean)
+and their imports. The same `edgeTail` enters each of the four
+grid clocks with coefficient one. Their successive differences are
+35,182,631,851,768,785,451,964,120, then 35,182,633,013,768,477,030,557,170,
+then 35,182,634,175,768,187,798,252,593. Absolute times still need the
+common sum on points 2 through 60,555,268.
+
+In [the inspection proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeInspections.lean)
+one attempt hit the recursion limit. We interrupted four others during
+large reductions as memory use grew. No interrupted attempt produced
+a successful receipt. We proved the range identity for a symbolic
+length and supplied the unknown sum as a variable during each endpoint
+and clock calculation. With `-DElab.async=false -Dprofiler=true
+-Dprofiler.threshold=1` the inspection and grid modules then compiled
+in 3.925 and 3.809 seconds respectively.
 
 ### Counting by determinant order
 
