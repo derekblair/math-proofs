@@ -42,10 +42,19 @@ def generate(path, folder, i):
     assert f'def sig{i} : List ℕ := [' + ','.join(map(str, xs)) + ']' in page
     prefix, tail = page.split(f'theorem check{i} :')
     emit(folder, 'RamseyRows104', ['RamseyGuard100', 'RamseyColor103'], prefix)
-    emit(folder, 'RamseyMasks104', ['RamseyRows104'], f"""def masks{i} : List ℕ := {mm}
+    blocks = [xs[j:j+24] for j in range(0, len(xs), 24)]
+    emit(folder, 'RamseyMasks104', ['RamseyRows104', 'RamseyBlocks104'], f"""def blocks{i} : List (List ℕ) := {blocks}
+
+def masks{i} : List ℕ := {mm}
+
+theorem inputs{i} : blocks{i}.flatten = sig{i} := by
+  decide +kernel
+
+theorem matrix{i} : (Color104.matrix blocks{i} == masks{i}) = true := by
+  decide +kernel
 
 theorem masks_ok{i} : Color103.maskList sig{i} sig{i} = masks{i} := by
-  decide +kernel""")
+  exact Color104.certify inputs{i} (eq_of_beq matrix{i})""")
     table = [mm[j:j+24] for j in range(0, len(mm), 24)]
     goal, cut = tail.split('  decide +kernel\n\n')
     emit(folder, 'RamseyDecision104', ['RamseyMasks104', 'RamseyColor104'], f"""def table{i} : List (List ℕ) := {table}
