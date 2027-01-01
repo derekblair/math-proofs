@@ -42,24 +42,24 @@ theorem region_room (new : v ∈ B) (miss : v ∉ A) {S : Finset (Cell n)}
   rw [← card_insert_of_notMem off]
   exact card_le_card (insert_subset (mem_filter.mpr ⟨new,Subset.rfl,.inl rfl⟩) below)
 
-theorem positions_region (key : v ∈ (run (system c L) d).keys) :
-    positions ((run (system c L) d).read v) ≤
-      (region (run (system c L) d).keys v).card := by
+theorem positions_region (key : v ∈ (Discovery.run (system c L) d).keys) :
+    positions ((Discovery.run (system c L) d).read v) ≤
+      (region (Discovery.run (system c L) d).keys v).card := by
   induction d generalizing v with
   | zero => exact (notMem_empty _ key).elim
   | succ d ih =>
     let R := system c L
-    let I := run R d
-    let B := (run R (d+1)).keys
+    let I := Discovery.run R d
+    let B := (Discovery.run R (d+1)).keys
     have le : I.keys ⊆ B := subset_union_left
-    change v ∈ I.keys ∪ add R I.keys at key
+    change v ∈ I.keys ∪ Discovery.add R I.keys at key
     change positions (if v ∈ I.keys then I.read v
-      else ((pick R I.keys v).getD .stop).assemble I.read v) ≤ (region B v).card
+      else ((Discovery.pick R I.keys v).getD .stop).assemble I.read v) ≤ (region B v).card
     split
     · exact (ih ‹v ∈ I.keys›).trans (card_le_card (filter_subset_filter _ le))
     rename_i miss
     obtain ⟨_,m⟩ := mem_filter.mp ((mem_union.mp key).resolve_left miss)
-    cases e : pick R I.keys v with
+    cases e : Discovery.pick R I.keys v with
     | none => simp [e] at m
     | some k =>
       have rule : k ∈ (system c L).rules v := List.mem_of_find?_eq_some e
@@ -84,7 +84,7 @@ theorem positions_region (key : v ∈ (run (system c L) d).keys) :
         obtain ⟨fl,fr⟩ : ¬ x.seen ⊆ v.bag ∧ ¬ y.seen ⊆ v.bag := of_decide_eq_true prod
         have dis : Disjoint (region I.keys x) (region I.keys y) := region_sep sep hl fl
         have sub := union_subset (region_sub le l hl fl) (region_sub le r hr fr)
-        have room := region_room key miss (union_subset (filter_subset _ _) (filter_subset _ _)) sub
+        have room := region_room (S := region I.keys x ∪ region I.keys y) key miss (union_subset (filter_subset _ _) (filter_subset _ _)) sub
         rw [card_union_of_disjoint dis] at room
         exact (Nat.add_le_add_right (Nat.add_le_add (ih a) (ih b)) 1).trans room
 
