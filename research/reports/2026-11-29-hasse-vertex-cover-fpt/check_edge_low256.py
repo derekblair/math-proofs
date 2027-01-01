@@ -3,7 +3,7 @@
 Every job polynomial is increasing on its interval and stays below 2^256,
 so no bit above the counted word exists. The counted ones are therefore the
 whole positive total and the interval for each job is a single point.
-With --slices DEGREE also compare each individual slice for that degree.
+With --slices DEGREE check just that degree, comparing each slice.
 Read submitted counts only after computing the selected results.
 Compile check_edge_low256.c with -O3 -mpopcnt -fPIC -shared.
 """

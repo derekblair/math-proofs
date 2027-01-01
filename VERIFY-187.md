@@ -509,9 +509,15 @@ This proof edit has only been reviewed statically.
 The [batch comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_join.py)
 expands polynomial determinants along the last column. For an
 augmented minor on $n+1$ sorted rows, moving row $i$ to the end
-contributes the sign $(-1)^{n-i}$ with zero-based indices. The check
-matches the signed multiplicities in **each** batch before cancelling
-opposite pairs. It checks the initial signs directly and uses the
+contributes the sign $(-1)^{n-i}$ with zero-based indices. For each
+ordered row and column tuple the check compares the last-column
+expansion with a [first-row expansion](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_grid_minors.py)
+at $2^{328}$. Decoding the latter must recover every coefficient.
+A [test](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_join.py)
+exchanges two opposite orientations within one batch. The exchange
+preserves every batch count and price but fails the tuple comparison.
+The calculation then groups the signed visits by batch before
+cancelling opposite pairs. It checks the initial signs directly and uses the
 signs of all forward differences at 21 thereafter. The paired
 charge subtracts the valuations from $322$ per point. The remaining
 polynomials must give exactly that batch's normalized jobs.
@@ -524,6 +530,55 @@ grid costs and all eight halt times before comparing with the saved
 clocks. Every digit matched. The 256 rows of visit metrics, tail
 metrics, positive bits and inspection charges have SHA-256
 `70e8e22c7221e9a6ef123acbe080a43df79185308c6b509f4d557f0a967bf0a0`.
+
+### Counting at individual slice boundaries
+
+The earlier [256-bit check](#the-whole-positive-total-in-one-word)
+compared each job with the sum of its 16 proposed counts. Two wrong
+slices could preserve that sum. The [new check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_low256.py)
+starts each slice $[a,b)$ with backward differences at $b$.
+The [native loop](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_low256.c)
+subtracts before counting, so it visits $b-1$ down through $a$.
+The final table must equal fresh differences at $a$. All four 64-bit
+words contribute separate popcounts and integer sums. Each word sum
+is less than $2^{96}$ because $b-a<2^{32}$.
+
+Let $S_i$ be the sum of word $i$, with word zero least significant.
+For each positive increasing polynomial $p$ of degree $d$, the check
+requires $p(\mathrm{end})<2^{256}$ and compares the weighted sum with
+a separate calculation from the **left** endpoint,
+
+$$
+\sum_{i=0}^{3}2^{64i}S_i =
+\sum_{j=0}^{d}\binom{b-a}{j+1}\Delta^j p(a).
+$$
+
+This follows by summing the Newton expansion from $0$ to $b-a-1$.
+It checks the sum of the values independently of the bit count.
+The program reads the proposed slice amounts only after counting
+all distinct jobs of the requested degree. It compares all 16 entries
+in order and requires identical entries for repeated jobs.
+
+For degree six all 3,360 slices of 210 jobs matched in 6 minutes
+2 seconds. The run counted **1,250,727,757,216** set bits in
+12,716,605,976 values. The digest of the ordered jobs, weights,
+per-word counts and value sums was
+`e14dab1a749a44bcab502e7f884f60698a641272331d5e98a5459f216d8e13e7`.
+The cut checks ran at each boundary in this run. The committed version
+checks all boundaries before starting the first slice of a job.
+
+The [tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_low256.py)
+reject a transfer of one bit between slices that leaves the job
+total unchanged. They also corrupt each half of each word sum
+separately. Run in the report directory with a private `work`.
+
+```bash
+set -euo pipefail
+cc -O3 -mpopcnt -std=c11 -Wall -Wextra -Werror -fPIC -shared \
+  -o "$work/sums.so" check_edge_low256.c
+python3 -B check_edge_low256.py "$work/sums.so" --slices 6 --workers 2
+python3 -B check_edge_join.py
+```
 
 ### Probe 93 and restart 70
 

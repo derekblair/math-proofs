@@ -15,7 +15,7 @@ from check_edge_bounds import baselines
 from check_edge_certificates import compare, ordered, read
 from check_edge_inspections import BASE, bit_sum, cost, table, visits
 from check_edge_scalar import differences
-from check_edge_tails import END, HERE, N, normalized
+from check_edge_tails import END, HERE, N, decode, normalized
 from check_grid import valuation_sum
 from check_grid_growth import fixed
 from check_grid_setup import dimensions
@@ -26,12 +26,11 @@ def negate(p):
     return tuple(-c for c in p)
 
 
-def signed_rows():
-    """Generate each orientation from a sorted row subset, with multiplicity."""
+def signed_visits():
+    """Generate each orientation from a sorted row subset, before grouping."""
     d, power = entries(2)
     rows = range(len(d))
     columns = range(len(d[0])-1)
-    batches = [Counter() for _ in range(256)]
 
     @cache
     def minor(qs, ps):
@@ -46,9 +45,9 @@ def signed_rows():
 
     for n in range(len(rows)+1):
         for ps in combinations(columns, n):
-            batch = batches[sum(1 << j for j in ps)//4]
             if n:
-                batch.update(minor(qs, ps) for qs in combinations(rows, n))
+                for qs in combinations(rows, n):
+                    yield qs, ps, minor(qs, ps)
             for qs in combinations(rows, n+1):
                 # Expanding the last (constant) column gives the sorted
                 # determinant. Moving row i to the end changes n-i signs.
@@ -56,8 +55,24 @@ def signed_rows():
                 p = tuple(sum((-1)**(n-i)*c for i, c in enumerate(coeffs))
                           for coeffs in zip(*terms, strict=True))
                 for i in range(n+1):
-                    batch[p if (n-i)%2 == 0 else negate(p)] += 1
+                    oriented = qs[:i]+qs[i+1:]+(qs[i],)
+                    yield oriented, ps+(None,), p if (n-i)%2 == 0 else negate(p)
     minor.cache_clear()
+
+
+def signed_rows():
+    """Check each ordered minor against its encoded first-row expansion."""
+    codes = {}
+    for qs, ps, x in visits(BASE):
+        assert (qs, ps) not in codes
+        codes[qs, ps] = x
+    batches = [Counter() for _ in range(256)]
+    for qs, ps, p in signed_visits():
+        x = codes.pop((qs, ps), None)
+        assert x == at(p, BASE) and decode(x) == p
+        batch = sum(1 << j for j in ps if j is not None)//4
+        batches[batch][p] += 1
+    assert not codes
     return batches
 
 
@@ -111,11 +126,6 @@ def check():
     if not __debug__:
         raise RuntimeError("enable assertions")
     rows = signed_rows()
-    encoded = [Counter() for _ in rows]
-    for _, cols, x in visits(BASE):
-        encoded[sum(1 << i for i in cols if i is not None)//4][x] += 1
-    for row, codes in zip(rows, encoded, strict=True):
-        assert Counter({at(p, BASE): k for p, k in row.items()}) == codes
     jobs = ordered()
     amounts = read(jobs)
     compare(jobs, amounts)

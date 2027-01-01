@@ -1,8 +1,9 @@
 """Check the signed batch calculation independently of submitted prices."""
 from collections import Counter
 from unittest import TestCase
+from unittest.mock import patch
 
-from check_edge_join import END, N, at, negate, normalized, price, signed_rows, visits
+from check_edge_join import BASE, END, N, at, negate, normalized, price, signed_rows, visits
 
 
 class JoinTests(TestCase):
@@ -17,6 +18,18 @@ class JoinTests(TestCase):
                 for p, copies in row.items():
                     computed[i, at(p, t)] += copies
             self.assertEqual(computed, observed)
+
+    def test_swapped_orientations_within_batch(self):
+        # Moving the augmented row reverses the sign. Swapping the two
+        # codes keeps every batch multiplicity and every price unchanged.
+        coded = {(qs, ps): x for qs, ps, x in visits(BASE)}
+        left, right = ((0, 1), (0, None)), ((1, 0), (0, None))
+        self.assertNotEqual(coded[left], 0)
+        self.assertEqual(coded[left], -coded[right])
+        coded[left], coded[right] = coded[right], coded[left]
+        bad = ((qs, ps, x) for (qs, ps), x in coded.items())
+        with patch("check_edge_join.visits", return_value=bad), self.assertRaises(AssertionError):
+            signed_rows()
 
     def test_signed_pair_and_repeated_job(self):
         # t²+1 has valuation one for odd t and zero for even t.
