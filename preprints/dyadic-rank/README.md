@@ -2,6 +2,12 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
+**PARTIAL · [Tranche 120 on nibbles](../../VERIFY-182.md#tranche-120-on-nibbles).** [Sections 671–683](paper.pdf#page=674) start with compacted rows in pool order. Each row gives its length and its targets. The [selector](../../lean/MathProofs/DyadicRank/StoredOrderPlace.lean) emits the interval hits, sorts them using one spare buffer, copies the identifiers and selects a basis. It needs no hit count as input.
+
+To [form both factors](../../lean/MathProofs/DyadicRank/StoredProjectRows.lean) of a panel $A$ at a prime, supply the original rows, the rows of the ordered merge basis $B$ and the identifiers for $B$. The program searches the sorted keys, reads its pivot records and writes $C$ in row order. The bank retains both $C$ and an index for entries of $B$, with $CB=A$. The [combined bound](../../lean/MathProofs/DyadicRank/StoredProjectHost.lean) per prime is $254w(re+(n+1)r^2)L^3$ bit probes for the selection and factor calls with those inputs, where $w$ is word width, $r\ge1$ bounds rational sibling rank, $e$ counts raw entries, and $L=2+\beta(n+e+1)+\beta(M)$ uses binary length and the weight bound $M$. For the doubled host use $2n,e+2n$. Permutation, compaction, transfer of child pools, construction of the grouped program and full bit time remain open.
+
+[Both comparison modes](check_cut_bank_factor.py) matched every final bit and probe total across 4,290 Lean runs. [Eight checks](../../VERIFY-182.md#tranche-120-checks) passed. The [scoped audit and replay](../../VERIFY-182.md#tranche-120-evidence) cover all 25 additions and 6,088 theorems in 297 modules. The two renders of the [686-page paper](paper.pdf) matched byte for byte. The enlarged full-family run remains **UNVERIFIED**.
+
 **PARTIAL · [Tranche 119 on nibbles](../../VERIFY-182.md#tranche-119-on-nibbles).** [Sections 658–670](paper.pdf#page=661) follow every word of the [sorted selection pass](../../lean/MathProofs/DyadicRank/StoredPassResult.lean). Start with $m$ sorted hit keys and $a$ distinct names on a bank with arbitrary remaining bits. At a prime $q\le 2^w$ the program initializes the square, finds the runs, selects a basis and saves the pivot records. It uses $w$ bit probes per request, including the $a^2$ initial writes, and preserves every bit outside the $w(m+2a^2+4a)$-bit interval.
 
 The [doubled controller](../../lean/MathProofs/DyadicRank/StoredLiftController.lean) loads one packet per restricted word, reads half the port adjoints and expands the product derivatives without division. [Signed answers](../../lean/MathProofs/DyadicRank/StoredLiftSigned.lean) require a supplied body at each prime with the grouped scalar and tangent identities. The [bank comparison](check_cut_bank_pass.py) matches 1,962 Lean runs to Python down to the last guard bit. The [single-heap check](check_cut_bank_unified.py) compares 89 signed pins and three totals with enumeration. General compilation, packed factor formation, complete physical costs and unrestricted fast bit time remain open. The [scoped audit](../../VERIFY-182.md#tranche-119-evidence) covered all 23 additions. Kernel replay passed 6,046 theorems in 288 modules. [Six checks](../../VERIFY-182.md#tranche-119-checks) passed. Both renders of the [673-page paper](paper.pdf) matched. The full-family run is **UNVERIFIED**.
@@ -527,8 +533,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 670) | `273041dc722b01a728d80ed53d9170fc3729a59c9d42da3b6e5666ad925ff983` |
-| [paper.pdf](paper.pdf) (Section 670) | `bd829db2869662b251b6874bb22d220d48f27ece9f2f357aaf9b9dc4eb2bf614` |
+| [paper.tex](paper.tex) (Section 683) | `c2ee5b90641bd9f899b2e94d405d51f33e49eb8f4dbaaed2bdc0eff1f5b648b8` |
+| [paper.pdf](paper.pdf) (Section 683) | `441ef85c9b7803fa936c4a6128c036593408d6910a66da080e961699ebd22546` |
 
 ## Citation
 
