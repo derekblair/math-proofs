@@ -8880,6 +8880,8 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.price
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.run_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.basis
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.recover_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.packed_factor
 #print axioms DyadicRank.StoredLift.flow_old
 #print axioms DyadicRank.StoredLift.flow_valid
 #print axioms DyadicRank.StoredLift.flow_leaf
@@ -8934,7 +8936,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2297 && checked > 0 do
+  unless modules == 2298 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

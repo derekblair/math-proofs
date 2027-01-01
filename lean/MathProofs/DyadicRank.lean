@@ -2180,6 +2180,7 @@ import MathProofs.DyadicRank.StoredPassRun
 import MathProofs.DyadicRank.StoredPassBank
 import MathProofs.DyadicRank.StoredPassStart
 import MathProofs.DyadicRank.StoredPassResult
+import MathProofs.DyadicRank.StoredPassFactor
 import MathProofs.DyadicRank.StoredLiftFlow
 import MathProofs.DyadicRank.StoredLiftPorts
 import MathProofs.DyadicRank.StoredLiftQuery
