@@ -16,7 +16,7 @@ def literals (I : Type) (b : ℕ) (a : Hier.Strip (Fin n) (ZMod q)) : Col n I :=
 
 theorem literals_fit (I : Type) (b : ℕ) (a : Hier.Strip (Fin n) (ZMod q)) :
     (literals I b a).length = a.length ∧ Fits (fun _ => 6*b+1) (literals I b a) := by
-  refine ⟨List.length_map,?_⟩
+  refine ⟨List.length_map _,?_⟩
   intro t ht x
   obtain ⟨u,_,rfl⟩ := List.mem_map.mp ht
   exact ⟨⟨StoredDigit.simple _ _,StoredBuild.digit_size _ _⟩,

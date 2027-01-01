@@ -1,5 +1,5 @@
 import MathProofs.DyadicRank.StoredRetainedLists
-import MathProofs.DyadicRank.StoredRetainedPrice
+import MathProofs.DyadicRank.StoredRetainedPassCost
 
 /-! A single result frame suffices for the injection total and all
 signed weighted pins. On an empty host no padding is needed. -/

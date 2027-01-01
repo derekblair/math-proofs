@@ -1,7 +1,7 @@
 import MathProofs.DyadicRank.StoredRetainedController
 
-/-! The field program and version table are generated once. Only the
-allocation bound uses a rank estimate. The graph and order views
+/-! The field program and version table do not depend on the weights.
+Only the allocation bound uses the rank estimate. The graph and order views
 must agree with the packed file used by the factor pass. -/
 noncomputable section
 namespace DyadicRank.StoredRetained

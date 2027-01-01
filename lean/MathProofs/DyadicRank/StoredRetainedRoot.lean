@@ -39,6 +39,6 @@ theorem root (hG : ∀ x, x ∉ G x) (hf : Inverse o f)
   unfold read
   rw [he,load_next]
   refine ⟨hs,congrArg Prod.fst hz.scan_end,hw.trans ?_⟩
-  exact Nat.add_le_add (by ring_nf; exact le_rfl) (Nat.mul_le_mul_right _ hs.words)
+  exact Nat.add_le_add (le_of_eq (by ring)) (Nat.mul_le_mul_right _ hs.words)
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained

@@ -17,6 +17,7 @@ theorem lowered (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0) (hr : 1 ≤ r) (hp :
     StoredLift.grouped (Lower.plan q a P) N z := by
   let P := emit p b o (hostList N a) A
   let c := Lower.plan q a P
+  change StoredLift.grouped c N z
   intro j u hu
   have h (i : Pattern.Role p × Fin n) :
       let v := weights q z
