@@ -1500,6 +1500,50 @@ python3 -B jump_width_disjoint_replay.py
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. It does not compute either count by the fast method, which remains on paper.
 
+## Tranche 102 replays
+
+Run these seven scripts from this directory with assertions enabled. The [proof map](../../../lean/docs/hasse-jump.md#tranche-102) and [verification record](../../../VERIFY-196.md#tranche-102-checks) distinguish these comparisons from formal results.
+
+```sh
+python3 -B jump_select_screen_replay.py
+python3 -B jump_select_partition_replay.py
+python3 -B jump_leaf_small_witness_replay.py
+python3 -B jump_leaf_adhesion_replay.py
+python3 -B jump_leaf_forced_replay.py
+python3 -B jump_leaf_adaptive_replay.py
+python3 -B jump_leaf_joint_replay.py
+```
+
+### Prefix weights
+
+[Direct screen](jump_select_screen_replay.py) generates the offers inside the prefix, counts full components and compares with connected sets grouped by their external neighbourhoods. The 44,290 queries include overlapping blocks. Membership checks rejected 2,205 substitutions preserving the total weight. Screened rows sufficed on all 1,100 labelled graphs through five names and on 692 shuffled orders through six.
+
+[Counting and random access](jump_select_partition_replay.py) uses a supplied ordinary guide. Each table records the two connectivity partitions, closed sides, contacts and the two size counters. Cumulative predecessor counts select a history by rank. At a join the two indices are the quotient and remainder. The small-cut pass and the passes for large cuts charged to individual blocks require disjoint blocks. Overlap is rejected. All 13,212 ranks, including 1,342 charged ranks, were checked against explicit ordered triples across 10,931 queries. Tests include all induced sets through four names and forced joins on seven and eight names.
+
+On 24 paths of eight edges, separating the blocks gives 1,848 triples. Bundling the common ends and all but two arms gives 383,162,462,761,132,830,650. The difference is twice $7^{24}$. Five ranks were read in the bundled table, including both sides of the boundary between the two contributions. This is a Python implementation of the partition algorithm. The Lean screen still lists offers.
+
+### Witnesses and guide trials
+
+[Reading small bags](jump_leaf_small_witness_replay.py) checks 123,168 unrestricted queries on induced sets through four names. Of the 28,205 returned trees, 12,582 attained the positive fork bound. It also compares partial and complete target tables for 145,524 cases through three names and twelve further controls. These include repeated copies with hidden grafts and invalid masks. The 24-name path produced 277 messages without the wide table.
+
+[Assembly](jump_leaf_adhesion_replay.py) compares the spliced trees with elimination on the adhesion completion. In 326,619 trials on 12,000 guides, 183,707 trees passed independent checks. Completing just the intersections recovered 39,171 successes lost by fixing every fork. It still lost 40,523 successes on the original graph. Five further guide–graph controls include paths and complete bipartite graphs.
+
+[Forcing pairs](jump_leaf_forced_replay.py) compares 33,707 protected flows with literal deletion and checks the component partitions before and after simultaneous improvement. Across 6,505 graph–budget pairs through five names, 1,560 rounds changed the graph. Above budget the width increased in 1,520 cases. The test includes every labelling of $K_{2,3}$ on five names with a covering fork, and a seven-name example requiring both a forced edge and separate contractions.
+
+[Adaptive decisions](jump_leaf_adaptive_replay.py) compare greedy proposals and the fallback with elimination on the original graph. Each returned tree is checked for width, coverage, linkedness and number of forks.
+
+| Outcome | Trials |
+|---|---:|
+| Local success | 183,707 |
+| Certified local rejection | 83,359 |
+| Whole-graph success | 40,523 |
+| Whole-graph rejection | 19,030 |
+| Total | 326,619 |
+
+For 8,128 of the certified rejections some other bag lacked a passing map. A single certified local failure suffices. The controls also reject a disconnected fibre and an uncovered edge.
+
+[Both optima](jump_leaf_joint_replay.py) runs increasing budgets on 5,232 shuffled orders through six names. It mixes computed guides, the single-bag default and supplied guides that can cause excess fill. The first success gave 1,457 locally assembled trees and 3,775 fallback trees. Their bag subsets sufficed for the independent tape computation. The replay checked the measured width and $2n+1$ records, then compared the tagged cover computation on the tape with every linear extension. In 1,427 searches all proposed maps passed at the optimum. Holding these maps fixed passed all 2,114 earlier trials.
+
 ## Tranche 101 replays
 
 Run these four scripts with assertions enabled in this directory. The [proof map](../../../lean/docs/hasse-jump.md#tranche-101) and [verification record](../../../VERIFY-196.md#tranche-101-checks) distinguish finite tests from formal results.
