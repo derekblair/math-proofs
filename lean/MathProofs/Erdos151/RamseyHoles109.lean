@@ -122,7 +122,8 @@ set_option maxHeartbeats 800000 in
 theorem obstruction (h : Thin A (C ∪ O) (C.card + 2)) (dis : Disjoint C O)
     (free : Independent A C) {r : ℕ}
     (deg : ∀ y ∈ O, (neighborsIn A O y).card ≤ r)
-    (sizes : (C.card = 3 ∧ O.card = 13 ∧ r = 4 ∧ links A O C ≤ 13) ∨
+    (sizes : (C.card = 3 ∧ O.card = 13 ∧ r = 4 ∧
+      links A O C + (emptyPart A C O).card ≤ 13) ∨
       (C.card = 5 ∧ O.card = 18 ∧ r = 6 ∧ links A O C ≤ 14)) : False := by
   let F := emptyPart A C O
   let P := group A C O
@@ -185,8 +186,19 @@ theorem seventeen {S : Finset V} {v : V} (h : Thin A S 5) (n : S.card = 17)
     change (neighborsIn A O y).card + (neighborsIn A C y).card =
       (neighborsIn A S y).card at split
     omega
-  have total := sum_le_sum line
-  rw [sum_const,smul_eq_mul,mul_one,o] at total
+  have slot (y) (j : y ∈ O) :
+      (neighborsIn A C y).card + (if y ∈ emptyPart A C O then 1 else 0) ≤ 1 := by
+    split
+    next e =>
+      have z : ¬ (neighborsIn A C y).Nonempty :=
+        fun m => (mem_sdiff.mp e).2 (mem_filter.mpr ⟨j,m⟩)
+      rw [not_nonempty_iff_eq_empty.mp z,card_empty]
+      exact le_rfl
+    simpa only [add_zero] using line y j
+  have total := sum_le_sum slot
+  rw [sum_add_distrib,← card_filter,filter_mem_eq_inter,
+    inter_eq_right.mpr (show emptyPart A C O ⊆ O from sdiff_subset),
+    sum_const,smul_eq_mul,mul_one,o] at total
   have all : Thin A (C ∪ O) (C.card + 2) := by
     rw [c]
     exact h.restrict (union_subset sub inc)
