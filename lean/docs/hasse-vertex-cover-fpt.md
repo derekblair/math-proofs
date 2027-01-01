@@ -44,14 +44,15 @@ empty tests. [Probes 50 through 57](../../VERIFY-187.md#probes-50-51-53-54-55-an
 and [58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82, 83, 85, 86 and 87](../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-83-85-86-and-87)
 each passed the live tapes down all 56 slices. Entry was grouped and
 control shared. A continuous physical run remains open. The
-[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-107)
+[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-108)
 counts only observed positions. [Probe 89](../../VERIFY-187.md#probe-89-and-restart-67)
 closed the subtraction in sample 22. [Probe 90](../../VERIFY-187.md#probe-90-and-restart-68)
 and [probe 91](../../VERIFY-187.md#probe-91-and-restart-69) closed its first
 rewind and comparison. [Probes 93 through 95](../../VERIFY-187.md#probe-95-and-restart-72)
-closed the remaining interiors in sample 23. Coverage reaches
-167,740,907,002,835,859 positions with 72,909 gaps. The [reverse check](../../VERIFY-187.md#probe-95-and-restart-72)
-matched both stops of all 67 published restarts.
+closed the remaining interiors in sample 23. [Probe 97](../../VERIFY-187.md#probe-97-and-restart-73)
+closed the subtraction in sample 24. Coverage reaches
+168,731,052,181,556,746 positions with 72,908 gaps. The [reverse check](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+matched both stops of all 68 published restarts.
 
 ## One edge
 
@@ -97,6 +98,16 @@ step [`edge_tail_split`](../../research/reports/2026-11-29-hasse-vertex-cover-fp
 applies the affine split to the left side only. The unchanged sum
 on the right still prices the nonlinear case.
 
+The proposed [`cancel_sum`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCancellation.lean)
+keeps a positive code available for earlier negative partners.
+Its proof needs only preservation of the total price. The
+[ordered check](../../VERIFY-187.md#signed-representatives-in-mask-order)
+confirmed the same pairs and singles on the actual batches. All
+7,776 signed representatives passed the numerical counterpart of
+[`Dyadic.valid`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePairCodes.lean).
+The clipped depths sum to 1,999,517,823,491, leaving 149,623,119,670,333
+inspections for the pairs. This change is **UNVERIFIED** in Lean.
+
 ## Declaration audit
 
 The [driver](../HasseCoverAudit.lean) requests 4,695 axiom reports,
@@ -131,7 +142,9 @@ The 12 GiB lane blocked a fresh `-M24576` build on resume.
 | [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 818 modules with six typed examples before the certificate groups | Positive sum at 883 with 71 examples, visit branch at 891 with 24 examples, exact clocks at 896 |
 | [`--counts-first`](../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks) | 363 prerequisites of the 64 groups | Positive sum at 428, exact clocks at 494 |
 
-Each order finishes with the same 896 modules and 38 typed examples.
+The [current driver hashes](../../VERIFY-187.md#tranche-108-static-checks)
+include the edited cancellation module. Each order finishes with
+the same 896 modules and 38 typed examples.
 With `--milestones` the queue also checks typed `Span` examples after
 1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. The numerical
 check covers all 161,712 slice entries with repetitions. The 64

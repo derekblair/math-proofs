@@ -17,7 +17,10 @@ completed point move, physical replay covers **168,731,052,181,556,746**
 positions with **72,908 gaps**. **New Lean work UNVERIFIED.** The
 12 GiB cgroup blocked `-M24576`. The [last combined audit](#tranche-97-verification-totals)
 covers 488 modules. The full 896-module audit and exact one-edge
-clocks remain open.
+clocks remain open. The [ordered cancellation check](#signed-representatives-in-mask-order)
+reproduced the signed representatives and valuation sums in every
+batch. Two builds of the [updated paper](#tranche-108-manuscript)
+gave identical PDFs.
 
 The [degree-six computation](#the-last-degree-six-job)
 proves a subtotal of 6,150,368,727 set bits. The
@@ -477,6 +480,14 @@ and 224 final slices. It reproduced the caller digest and first halt,
 then checked both stops of all **68** published restarts and both
 original orders. This adds no physical observations.
 
+Both forward checks now require the published gap count, position
+count and digest at **both** stops before saving a known destination.
+The [regression tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_probe_history.py)
+change each field, exchange stops and check for an unwanted output
+file after a rejection. With probes 93, 94, 95 and 97 together,
+advancing restart 69 and rebuilding from the original stream both
+reproduced the same restart 73 byte for byte.
+
 ### Reproducing restart 73
 
 Start in the report directory with fresh private `work`. Use the
@@ -597,6 +608,23 @@ Use the [driver commands](#running-both-grid-reductions-last) in
 the report directory. The complete Lean audit, both grid reductions
 and the 64 positive groups remain open. The [serial queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
 requires a fresh directory when source inputs change.
+
+### Tranche 108 manuscript
+
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[paper](preprints/hasse-vertex-cover-fpt/paper.pdf) report restart
+73 and the numerical price of the opposite pairs at 321 bits.
+Two isolated cached Tectonic builds with `SOURCE_DATE_EPOCH=1797292800`
+and `--only-cached --untrusted --keep-logs` produced byte-identical
+PDFs and identical layout text. Both logs were free of warnings,
+errors and overfull or underfull boxes. The four US Letter pages use
+14 embedded fonts. Pages 1 through 3 rendered identically at 90 dpi
+to the previous PDF. Page 4 was inspected after rendering.
+
+| File | SHA-256 |
+| --- | --- |
+| TeX | `2414c7b61a29ca5989a5e32fc70088d5dbe7927b4f0476ebaabfacdb8770ecd8` |
+| PDF, 58,275 bytes | `efbb989293d75ac02250ea25fe94f32e12c131dc239667727693a9dac1f23289` |
 
 ## Tranche 107 on nibbles
 

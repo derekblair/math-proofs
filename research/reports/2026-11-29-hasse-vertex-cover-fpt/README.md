@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **167,740,907,002,835,859** distinct positions on empty input.
-The **72,909** [remaining gaps](#individual-coverage-in-tranche-107)
-include 75 later sample interiors and 17 gaps in the final division.
+Native checks cover **168,731,052,181,556,746** distinct positions on empty input.
+The **72,908** [remaining gaps](#individual-coverage-in-tranche-108)
+include 74 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -277,7 +277,9 @@ and 891 before the tail check. The 883-module driver checks six
 prerequisite examples, all 64 group statements and the joint sum.
 The [ownership check](../../../VERIFY-187.md#checking-the-recursive-exclusions)
 also requires both names of each recursive exclusion to occur as
-non-theorems in the same module of the log.
+non-theorems in the same module of the log. See the [updated driver
+hashes](../../../VERIFY-187.md#tranche-108-static-checks) after the change
+to cancellation.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
@@ -289,7 +291,12 @@ counts and an independent sum of the polynomial values. The
 minors by expanding along the last column and decoding a first-row
 expansion. Using the submitted amounts in all five degrees reproduced
 the [eight one-edge predictions](../../../VERIFY-187.md#signed-batches-and-the-one-edge-predictions).
-The one-edge lower bound used for sharpness avoids those reductions.
+The [proposed cancellation](HasseEdgeCancellation.lean) searches
+only for a nonpositive code's opposite. The [ordered comparison](../../../VERIFY-187.md#signed-representatives-in-mask-order)
+checked the two lists in every batch and matched the clipped
+valuation sum on all 7,776 negative representatives. The change
+remains **UNVERIFIED** in Lean. The one-edge lower bound used for
+sharpness avoids those reductions.
 Historical tranche notes describe verification at the time of each run.
 
 - `HasseGapReconstruction.lean` proves that assembled allowed gap lists are
@@ -3796,6 +3803,23 @@ and `probe95.log` in the [preceding logs](../../../VERIFY-187.md#reproducing-res
 Use `--first 72 --end 73` for the [restart](check_probe_resume.py).
 The [union](check_zero_union.py) takes `--checkpoint 72 --historical
 --completed-move` to recover the combined total at this stop.
+
+### Individual coverage in tranche 108
+
+[Probe 97](../../../VERIFY-187.md#probe-97-and-restart-73) checked the
+subtraction in sample 24, reading **990,145,178,720,887** positions
+on each source. The tapes passed from the caller down all 56 slices.
+Replaying 4,424 logged division returns and 2,123 point rows reproduced
+all 9,800 caller rows and all 49 sample clocks. Coverage now totals
+**168,731,052,181,556,746** positions with **72,908 gaps**. Grouped entry
+and shared control leave continuous replay open.
+
+Resume with **job 73, probe 98**, the first rewind in sample 24.
+Use the probe-only `direct73` and include `probe97.log` in the
+[earlier logs](../../../VERIFY-187.md#reproducing-restart-73). Use
+`--first 73 --end 74` for the [restart](check_probe_resume.py).
+The [union](check_zero_union.py) recovers the combined total at this
+stop with `--checkpoint 73 --historical --completed-move`.
 
 ## Near-optimal jump score histograms
 
