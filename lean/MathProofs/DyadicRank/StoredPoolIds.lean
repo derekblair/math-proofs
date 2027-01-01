@@ -64,6 +64,7 @@ theorem relocate_spec [Fact q.Prime] (hd : xs.Nodup) (hn : simple N xs)
   have h₃ : out ≤ start l (.idSlot 0) := Nat.le_add_right ..
   obtain ⟨wu,pu,cu⟩ := Sort.copy_spec hy (dst := dst)
     (h₁.trans (h₂.trans (ht.trans_eq hw'.size.symm))) (.inr (h₁.trans h₃))
+  unfold layout at hv
   simp only [relocate,Sort.select,heq,hv]
   exact ⟨rfl,pu,(hw'.widen ((Nat.le_add_right ..).trans he) hr).trans
     (wu.widen le_rfl (h₁.trans h₂)),

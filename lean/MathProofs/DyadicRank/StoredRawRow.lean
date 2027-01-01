@@ -58,7 +58,7 @@ theorem row_spec (he : (fetch w src b).1.val = js.length) (hp : Packed (src+w) w
   obtain ⟨hv,hz⟩ := store_spec (a := u.bank) (k := dst) (narrow w (clean js).length)
     (by rw [show u.bank.size = b.size from hw.size]; omega)
   simp only [row,he,hc,fetch_probes,put_probes]
-  refine ⟨rfl,packed_cons.mpr ⟨(congrArg Fin.val hz).trans (narrow_ok _ _ hl),
+  refine ⟨trivial,packed_cons.mpr ⟨(congrArg Fin.val hz).trans (narrow_ok _ _ hl),
     hx.keep hv (.inr le_rfl)⟩,?_,?_⟩
   · exact (hw.widen (Nat.le_add_right ..) le_rfl).trans (hv.widen le_rfl (by omega))
   · exact (Nat.add_le_add_right (Nat.add_le_add_left hf w) w).trans_eq (by unfold fee; ring)

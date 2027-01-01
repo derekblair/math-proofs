@@ -51,7 +51,6 @@ theorem scan_spec {js : List ℕ} (hp : Packed src w b js) (hd : dst ≤ src)
     rw [Nat.mul_one] at hl
     have ht := hp'.keep hu.window (.inr (by omega))
     rw [List.length_cons,scan,sift,Nat.add_comm js.length 1]
-    dsimp only
     rw [he]
     refine hu.join (ih ht ?_ ?_ _)
     · rw [hu.count]

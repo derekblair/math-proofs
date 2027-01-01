@@ -42,12 +42,12 @@ theorem layers_join (w d : ℕ) (f g : ℕ → Level) :
     rw [layers,layers,layers,charge_join,ih (fun i => f (i+1)) (fun i => g (i+1))]
     omega
 
-theorem layers_empty (w d : ℕ) : layers w d (fun _ => empty) = 0 := by
+theorem layers_empty (w d : ℕ) : layers w d (fun _ => FastLoop.empty) = 0 := by
   induction d with
   | zero => rfl
   | succ d ih =>
     rw [layers,ih]
-    simp [charge,Project.selectorCost,gatherFee,empty]
+    simp [charge,Project.selectorCost,gatherFee,FastLoop.empty]
 
 structure Delivered (dst w top : ℕ) (b : Bank) (xs : List ℕ) (price : ℕ) (z : Emit.Sent) : Prop where
   count : z.count = xs.length
@@ -76,7 +76,7 @@ theorem node_spec (hd : xs.Nodup) (hn : simple N xs) (hq : q ≤ 2^w)
   have h₃ : out ≤ top := (Nat.le_add_right ..).trans hr.space
   obtain ⟨hu,pu,cu⟩ := gather_spec hi hp he (hl.trans h₁) (hr.file.trans (h₃.trans ht))
   obtain ⟨hv,pv,wv,cv⟩ := relocate_spec hd hn hq hw pu (hp.keep hu (.inl he))
-    hr.file (he.trans h₂) (hs.trans h₂) (hr.high hd) (ht.trans_eq hu.size.symm)
+    hr.file (he.trans h₂) (hs.trans h₂) hr.high (ht.trans_eq hu.size.symm)
   rw [charge_one]
   exact ⟨hv,pv,(hu.widen h₁ (hr.file.trans h₃)).trans wv,Nat.add_le_add cu cv⟩
 

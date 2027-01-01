@@ -37,7 +37,7 @@ theorem replace_spec (ht : Table o tab w b) (hp : Packed src w b (pos xs))
     refine ⟨(hu.widen le_rfl (Nat.le_add_right ..)).trans (hv.widen (Nat.le_add_right ..) le_rfl),
       Emit.packed_cons.mpr ⟨?_,pv⟩,?_⟩
     · exact (congrArg Fin.val ((hv.read (k := src) (w := w) (.inl le_rfl)).trans pu)).trans (ht x)
-    · rw [cv,Nat.succ_mul]
+    · erw [cv,Nat.succ_mul xs.length]
       omega
 
 def relabel (tab w : ℕ) : ℕ → ℕ → Bank → Bank × ℕ
