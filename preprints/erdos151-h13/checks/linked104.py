@@ -61,6 +61,31 @@ any row, so can raise its L_a by at most half the edge cost without a
 triple or two thirds with one. A future edge at the triple costs three.
 These optimistic bounds can only admit extra witnesses. Surviving counts
 are for necessary conditions, not realizations on 34 vertices.
+
+One common allocation at each completed graph
+---------------------------------------------
+Write V = 6b-t-tau for the sum of v_a. The total R of M_ij minus its
+pair floors is H-(F-27+2b+6+delta-d) by §193. Distribute h among all
+fifteen pairs, with 0 <= x_ij <= r_ij (3-[d>0]) for r_ij copies. Let
+u_a be the incident sum of x and p_ij the preceding price at x_ij.
+The private degree identity now fixes the total surplus over prices,
+
+    S = (6p - sum c + V - W)/2 - sum p_ij >= 0.
+
+Put U_a = 6g_a-c_a-sum_j p_aj and T_a = A_a+c_a+t_a+u_a-3-L_a.
+At most S extra private edges touch a. The actual incident pair surplus
+is e_a-T_a by counting neighbor labels in §194, and is between 0 and R.
+Therefore
+
+    U_a+v_a-S <= e_a <= U_a+v_a,   T_a <= e_a <= T_a+R.
+
+Let k_a be g_a off the triple and zero elsewhere, all zero without a
+triple. With l_a = max(0,T_a,U_a-S) and w_a = min(T_a+R,U_a+k_a),
+require l_a <= w_a. Their sums must enclose W and the §888 test applies
+with l_a in place of D_a. Likewise V must lie between the sums of
+max(0,l_a-U_a) and min(k_a,w_a+S-U_a). For pruning, use the minimum
+price on unassigned pairs, c_a+t_a+u_a >= 3 and -R <= T_a <= W.
+Stop at the first allocation passing these necessary conditions.
 """
 from collections import Counter
 from hashlib import sha256
@@ -183,8 +208,8 @@ def bounds(groups, labels, p, records):
 
 
 def search(engine, records):
-    print('private alternatives one-six two-sixes after §879 and after joint test')
-    for p, expected in ((21, (84927, 245, 324, 230, 171)), (22, (109185, 324, 174, 163, 47))):
+    print('private alternatives one-six two-sixes after §879, row bounds, common allocation')
+    for p, expected in ((21, (84927, 245, 324, 230, 171, 230, 78)), (22, (109185, 324, 174, 163, 47, 150, 25))):
         data = bytearray()
         alternatives = 0
         sizes = (3,)*(p-21)+(2,)*(52-2*p)

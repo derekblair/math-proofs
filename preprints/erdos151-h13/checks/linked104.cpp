@@ -91,14 +91,113 @@ void census(int edges) {
     cout << "counts " << tables << ' ' << quadruples << ' ' << triples << ' ' << records << '\n';
 }
 
+// A single allocation of the h double-to-blank contacts for all six rows.
+struct Joint {
+    struct Pair {
+        int i, j, limit, price[25]{};
+    } pairs[15]{};
+    int count = 0, h, base[6], target[6], hits[6], cap[6];
+    int later[16][6]{}, suffix[16][25]{};
+
+    void finish(int total, int t, int triple, const int g[], const int c[], const int A[]) {
+        h = total;
+        for (int a = 0; a < 6; ++a) {
+            base[a] = 6*g[a]-c[a];
+            hits[a] = c[a]+t*(triple>>a & 1);
+            target[a] = A[a]+hits[a]-3;
+            cap[a] = triple && !(triple>>a & 1) ? g[a] : 0;
+        }
+        // Cheapest remaining private edges, and a cap on the remaining
+        // number of blank contacts in each row.
+        fill(suffix[count]+1,suffix[count]+h+1,inf);
+        for (int k = count-1; k >= 0; --k) {
+            const Pair& p = pairs[k];
+            for (int a = 0; a < 6; ++a)
+                later[k][a] = later[k+1][a]+((a==p.i || a==p.j) ? p.limit : 0);
+            for (int u = 0; u <= h; ++u) {
+                int best = inf;
+                for (int x = 0; x <= min(u,p.limit); ++x)
+                    best = min(best,suffix[k+1][u-x]+p.price[x]);
+                suffix[k][u] = best;
+            }
+        }
+    }
+
+    struct Test {
+        int W, R, V, delta, lower[6], upper[6], fixed[6];
+        int missing[6], row[6]{}, residual[6];
+    };
+
+    bool allocate(Test& d, int k, int remaining, int edges) const {
+        if (suffix[k][remaining] > edges) return false;
+        if (k == count) {
+            // edges is the surplus S of private edges over the prices.
+            int low = 0, high = 0, vmin = 0, vmax = 0, needed = 0;
+            for (int a = 0; a < 6; ++a) {
+                int U = d.residual[a], T = d.fixed[a]+d.row[a];
+                // U+v_a-S <= e_a <= U+v_a and T <= e_a <= T+R.
+                int l = max({0,T,U-edges}), u = min(T+d.R,U+cap[a]);
+                if (l > u) return false;
+                low += l;
+                high += u;
+                vmin += max(0,l-U);
+                vmax += min(cap[a],u+edges-U);
+                needed += max(l,d.missing[a]);
+            }
+            return low <= d.W && d.W <= high && needed <= d.W+d.delta
+                && vmin <= d.V && d.V <= vmax;
+        }
+        const Pair& p = pairs[k];
+        int i = p.i, j = p.j;
+        int lo = max({0, d.lower[i]-d.row[i]-later[k+1][i],
+                        d.lower[j]-d.row[j]-later[k+1][j]});
+        int hi = min({remaining,p.limit,d.upper[i]-d.row[i],d.upper[j]-d.row[j]});
+        for (int x = lo; x <= hi; ++x) {
+            d.row[i] += x;
+            d.row[j] += x;
+            d.residual[i] -= p.price[x];
+            d.residual[j] -= p.price[x];
+            if (allocate(d,k+1,remaining-x,edges-p.price[x])) return true;
+            d.row[i] -= x;
+            d.row[j] -= x;
+            d.residual[i] += p.price[x];
+            d.residual[j] += p.price[x];
+        }
+        return false;
+    }
+
+    bool check(int W, int R, int V, int delta, const int load[], const int missed[]) const {
+        Test d{};
+        d.W = W;
+        d.R = R;
+        d.V = V;
+        d.delta = delta;
+        int twice = accumulate(base,base+6,0)+V-W;
+        assert(twice%2 == 0);
+        for (int a = 0; a < 6; ++a) {
+            d.residual[a] = base[a];
+            d.missing[a] = missed[a];
+            d.fixed[a] = target[a]-load[a];
+            // Each row meets each blank. Also 0 <= e_a <= W and
+            // 0 <= e_a - (fixed[a]+row[a]) <= R.
+            d.lower[a] = max({0,3-hits[a],-d.fixed[a]-R});
+            d.upper[a] = min(h,W-d.fixed[a]);
+            if (d.lower[a] > d.upper[a] || d.lower[a] > later[0][a]) return false;
+        }
+        return allocate(d,0,h,twice/2);
+    }
+};
+
 // One relaxation per choice of blank edges d, blank contacts c of the
 // private groups and blank contacts t of the triple. B excludes blank excess.
 struct Bound {
+    Joint joint;
     int B, delta, minH, t, cap;
     int row[6], partner[6];
 };
 
 struct Inventory {
+    bool preliminary = false;
     int n, b, g[6], label[10], q[10], length[6], six = 0;
     int order[10], fixedAt[6]{}, load[6]{};
     unsigned later[10]{}, adj[10]{};
@@ -144,6 +243,11 @@ struct Inventory {
             int limit = min(h, (3-(d>0))*r);
             int prices[25];
             for (int x = 0; x <= limit; ++x) prices[x] = price(i,j,r,x,d,c);
+            auto& pair = s.joint.pairs[s.joint.count++];
+            pair.i = i;
+            pair.j = j;
+            pair.limit = limit;
+            copy(prices,prices+limit+1,pair.price);
             for (int a : {i,j,6}) for (int u = h; u >= 0; --u) {
                 int best = inf;
                 for (int x = 0; x <= min(u,limit); ++x)
@@ -151,6 +255,7 @@ struct Inventory {
                 dp[a][u] = best;
             }
         }
+        s.joint.finish(h,s.t,b ? label[0] : 0,g,c,A);
         // The triple has at least b neighbors in Z. Deduct its additional
         // neighbors in Z from this private excess cap at the end of search.
         s.cap = 6*(21+b)-C+5*b-s.t-2*dp[6][h];
@@ -188,8 +293,8 @@ struct Inventory {
         if (2*s.minH > s.B+maxTau) return false;
         if (k == n) {
             if (paid+tau < 2*s.minH || left > s.cap-tau+b) return false;
+            int missed[6]{};
             if (b) {
-                int missed[6]{};
                 for (int i = 1; i < n; ++i)
                     if (!(label[i]&label[0]) && !(adj[0]>>i & 1) && !(adj[0]&adj[i]))
                         ++missed[countr_zero(unsigned(63^label[i]^label[0]))];
@@ -198,7 +303,9 @@ struct Inventory {
                 // With no blank contact at the triple, every witness is private.
                 if (total > left+(s.t ? s.delta : 0)) return false;
             }
-            return true;
+            preliminary = true;
+            return s.joint.check(left,(paid+tau)/2-s.minH,6*b-s.t-tau,
+                                 s.t ? s.delta : 0,load,missed);
         }
         int i = order[k];
         unsigned choices = later[i];
@@ -281,15 +388,17 @@ int main(int argc, char** argv) {
         census(stoi(mode));
     } else {
         assert(mode == "21" || mode == "22");
-        int count, good[3]{}, total[3]{};
+        int count, good[3]{}, first[3]{}, total[3]{};
         while (cin >> count) {
             Inventory candidate;
             bool witness = candidate.run(stoi(mode),count);
             assert(cin);
             ++total[candidate.six];
+            first[candidate.six] += candidate.preliminary;
             good[candidate.six] += witness;
         }
         assert(cin.eof());
-        cout << total[1] << ' ' << total[2] << ' ' << good[1] << ' ' << good[2] << '\n';
+        cout << total[1] << ' ' << total[2] << ' '
+             << first[1] << ' ' << first[2] << ' ' << good[1] << ' ' << good[2] << '\n';
     }
 }
