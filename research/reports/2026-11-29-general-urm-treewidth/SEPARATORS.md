@@ -767,6 +767,20 @@ $$
 This accounts for present operands. It excludes building and
 routing the raw tapes, vacant grid events and simultaneous storage.
 
+For the padded controller with $j\le J$, [Operands.candidate](URMPostorderGraphOperands.lean)
+matches both vacant and occupied positions. An occupied position
+delivers the two $R$-bit words back to back. [HalfSum.pass](URMPostorderGraphRippleWorker.lean)
+reverses the payload, making one unary mark per pair of bits, then
+restores each half separately and adds. This takes $6R+5$ steps and
+at most $4+3R$ bits without a supplied clock. Including the transfer
+to insertion, [RipplePacket.run](URMPostorderGraphRipplePacket.lean)
+increases the worker allowances over the measured version by $6R+6$
+steps and $5+3R$ bits. A vacant position skips the adder. The key
+and the operand pair, including rival normalization, still come
+from one call.
+
+### Ordered forest scores
+
 For the separate [numbered forest code](URMPostorderGraphForestKey.lean),
 write $d=\lfloor\log_2(b+1)\rfloor+3$. Two dimension fields of
 $d$ bits precede the arrays. With $e\le3b$ edges, the flags,
@@ -776,9 +790,37 @@ on $a\le7b+1$ pins costs $(a+1)^a$ visits before filtering. Allowing
 one inactive choice still gives at most $1+(7b+2)^{7b+1}\le2^H$
 offers. [ForestTrial.run](URMPostorderGraphForestTrial.lean) returns
 the zero-key result of any such supplied list recurrence with signed
-comparison and modular score addition. Its time charges one call per
-proposal. Forest validity, canonicalization, the score range and the
-histogram still require separate arguments.
+comparison and modular score addition.
+
+[Ordered.rules](URMForestOrdered.lean) exchanges the canonical root
+label with the empty key. It uses the numbered program's ordered
+lists, so no equality between radix order and comparison order is
+needed. On reachable inputs no list is truncated. With $n$ records
+of $u+1$ signed bits below a node, [Ordered.tables](URMForestTables.lean)
+bounds every proposed score in magnitude by $n2^u$, including scores
+lost at a collision. For a simple file of $m$ records, the packet
+field has room for $\lfloor\log_2 m\rfloor+u+2$ score bits, taking
+the logarithm as zero at $m=0$. [Ordered.execute](URMForestReadout.lean)
+therefore returns the exact optional score on the [numbered schedule](URMForestSchedule.lean)
+with the measured insertion bounds. Its local call still includes
+forest scans, canonicalization and score addition.
+
+[Ordered.Ripple.run](URMForestRipple.lean) moves the addition out
+of the proposal. A join uses the child words because every local
+join increment is zero. With $D$ nodes, $A=2J+H$ and $R$ payload bits,
+the [increase](URMForestBudget.lean) over the unit arithmetic bound
+is $D2^A(10R+11)$ steps and at most $6R+11$ extra bits at peak.
+This includes all vacant positions. For the time increment one may
+replace $b,D,R$ by $4(t+1)+1$, $(2m+1)(3b+2)$ and
+$u+1+(D+1)(A+2+DH)$ respectively.
+
+The [packed controller](URMForestExecute.lean) retains the tied
+residues, with arithmetic inside calls. For the separator tree the
+[graph theorem](URMForestHistogram.lean) gives exactly the optimum
+and counts by size, including infeasible masks. The [list implementation](URMForestDirect.lean)
+computes its dimensions from the packet. The scheduled theorem
+uses a family indexed by $m,u,R$. Neither theorem prices the
+generation of an ordered forest list inside the callback.
 
 ## Reference implementation and written bound
 

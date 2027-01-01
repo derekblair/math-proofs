@@ -27,15 +27,14 @@ exhaustive search and evaluates the same histogram using joins.
 This search takes factorially many trials in the edge count.
 A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
-numbered recurrence. Lean verifies the construction of a numbered
-plan from packet bits and its evaluation for parameterized row rules.
-A separate checked signed solver uses doubly exponentially many
-keys in the slot count on simple inputs. The sharper overall bit
+numbered recurrence. On simple edge packets Lean verifies the
+separator plan, ordered forest transitions, optimum and histogram
+at every slot count (page~\pageref{sec:packetdigits}). The controller
+still charges a single call for an indexed proposal. Its full bit
 bound remains a written result.
-Exclusion-first indexing remains a draft for this
-solver. Further drafts construct incidence maps
-throughout a chosen derivation and evaluate the signed scores and
-histogram residues on bounded binary words. For each such tree and
+The packed evaluator uses bounded signed scores and a single
+residue. Indexing from the packet and incidence maps throughout
+a chosen derivation remain drafts. For each such tree and
 weight width a further draft gives one fixed program for all masks
 and weights, with gate and register access bounds. A binary encoding
 of that program gives gate counts through both index maps for a
@@ -1808,7 +1807,7 @@ therefore gives a permutation of $\mathcal C(M)$, proving the length
 identity and hence $T_w=R_w$. The labelled lists are proof objects.
 The table never enumerates these lists.
 
-\paragraph{Conditioning the numbered solver (unverified Lean draft).}
+\paragraph{Conditioning the numbered solver.}
 Let $w$ be the original maximum for masks $R,A$. For a query with
 extra masks $Q,D$, use $R\cup Q$ and $A\cap D$. Return zero if a
 requirement is absent from the introduced edge list, the restricted
@@ -3753,8 +3752,16 @@ assignment to both children of a join. Indeed the order of drops
 on descent is the order in which the junction allocator encounters
 new names. At each insertion all smaller slots are occupied and
 subsequent insertions preserve that assignment. Induction gives
-\texttt{Graph.schedule\_eq} for the whole annotated tree. Translation
-to the finite-set solver and its matching recurrence remains open.
+\texttt{Graph.schedule\_eq} for the whole annotated tree. To pass
+to finite sets use the type of all $p$-bit words, including unused
+names. Each name in a bag lies in its subtree support, hence below
+$2^p$. Conversion to a word therefore preserves membership and
+intersection. Each unordered pair has at most one record, so the
+two flags and signed weight agree in either endpoint order. The
+edge set equals the introduced set and contains every requirement.
+A second induction tracks the least vacant slot and both child
+restrictions. Thus \texttt{PacketGraph.numbered} gives the very
+instructions of the finite solver on this valid nice tree.
 
 \emph{Postorder execution.}
 The checked command list evaluates the left subtree, then the right,
@@ -4673,6 +4680,24 @@ service. When $j\le J$, \texttt{FinePacket.run} uses only $R$ as
 a parameter and proves the halted reply, preserved suffix and bounds through
 dispatch and readout. The proposal call is still atomic.
 
+\paragraph{Routing the two summands.}
+For each padded position fetch the operands and select the indicated
+offer. A vacant operand or an absent alternative produces no addition.
+Otherwise return the key and two consecutive little-endian words.
+For a leaf the summands are zero. For a unary command use the child
+score and local increment. For a join the local increment is zero,
+so use the two child scores. These lists project in order to the
+original offers, including repeated keys.
+
+Reverse both words together, writing one unary mark per pair of bits.
+There are exactly $R$ marks. Reverse the second word against them
+and reverse the remaining first word against its end. The two heads
+are now at the low bits. Including the carry pass,
+\texttt{HalfSum.pass} takes $6R+5$ steps and uses at most $4+3R$
+bits, without receiving $R$ as a clock. The measured insertion
+follows. Under the same key room condition, \texttt{RipplePacket.run}
+includes these passes in the rival controller up to halt.
+
 \paragraph{Charges for the list evaluator.}
 Represent a proposed rival by $b$ occupancy bits, its agreement
 bit and a validity bit. An overloaded vector cannot match a valid
@@ -4693,11 +4718,10 @@ sum of normalization, addition and measured competition by
 Indeed $2F\le F^2$, the number of offers is at most $2DS^2$,
 and each offer causes at most one hit. This sum concerns the
 present operands. It does not charge vacant grid positions.
-Constructing the raw directories and tapes, linking proposal
-generation into dispatch, and bounding all live storage remain
-open. The rival representation still has doubly exponentially many
-keys and gives neither the smaller forest recurrence nor its
-histogram and overall bit bounds.
+The padded controller charges the split and addition separately.
+Constructing the raw directories and tapes, routing normalization
+through dispatch and bounding all live storage remain open. The
+rival representation still has doubly exponentially many keys.
 
 \paragraph{Numbered forest fields and rank proposals.}
 Consider the separate numbered row type, without assuming that a
@@ -4729,10 +4753,8 @@ implements the ordered recurrence from packet bits with the
 same time and peak bounds as the measured controller. The
 products add modulo $2^R$ and competition compares signed
 representatives. This simulation holds at every slot count.
-It still charges a single call for an indexed proposal. To
-deduce a graph optimum one must supply the forest transitions,
-prove their correspondence with the numbered solver and exclude
-overflow. The enumeration alone establishes none of these laws.
+It charges a single call for an indexed proposal. We first
+separate a rank enumeration lemma from the choice of local rules.
 
 \paragraph{Filtering two comparison constraints.}
 The numbered rows of the finite table use the cardinality of
@@ -4755,7 +4777,76 @@ satisfies both comparisons and its indexed ranks yield this
 output. Distinct codes may still give the same output. This
 test does not check incidence or perform recompression.
 
-\paragraph{One residue per entry (unverified Lean draft).}
+\paragraph{Ordered forest rules on the separator tree.}
+Use the comparison order of the numbered solver for each local list.
+In particular the preceding radix enumeration need not order these
+lists. Convert a bounded canonical row to the packet fields. Exchange
+the image of the canonical initial row with the distinguished empty
+key. Undoing the exchange and reading the fields recovers every good
+state, so equality tests agree and the root probe is zero.
+
+At the leaf emit the canonical initial state with score zero. Apply
+the numbered introduction, forget, masked edge and join operations
+to the recovered states. Projecting away the coefficient commutes
+with each list, since all guards and the order depend only on the
+keys and command. Good inputs yield good outputs within the proposal
+limit, so the total functions for arbitrary bit strings never use
+the fallback or truncate a reachable list.
+
+With $q$ records below a node every proposed score has magnitude at
+most $q2^u$. A selected edge adds at most $2^u$ in magnitude and
+the two disjoint children contribute their separate allowances.
+This holds also for the inner bind at a join. In a right-to-left
+collection the winning score comes from one of the two entries,
+including at a tie. Thus even before each comparison both signed
+representatives are exact at width $s$ or larger. Induction gives
+equality of the ordered lists before and after collection
+(\texttt{Ordered.tables}). Collected keys are distinct, so the
+single probe returns the same optional result as the numbered solver.
+
+For signed scores, \texttt{Ordered.Ripple.run} uses the same
+two-summand pass at every slot count. Put $A=2J+H$. Replacing
+the two unit arithmetic calls increases the time allowance by
+the first expression below and the peak by at most the second.
+\[
+ D2^A(10R+11)\qquad\text{and}\qquad 6R+11.
+\]
+Indeed the two passes with their transfers add $6R+6$ and $4R+5$
+per trial. Only the current trial needs the extra space. This
+allows both passes even at every vacant position. In the time
+increment one may substitute $b=4(t+1)+1$, $D=(2m+1)(3b+2)$ and
+$R=u+1+(D+1)(A+2+DH)$ by monotonicity. This bounds the increment
+in terms of the graph parameters. It does not price the rest of
+the proposal call.
+
+\paragraph{Packed forest reply.}\label{sec:packetdigits}
+For counting, retain an element of a commutative ring along with
+each signed objective. Both binds multiply the factors in the
+original order. Competition retains the larger score and adds
+both factors at equality. A zero sum remains a present row.
+The same induction applies to the pair. The number of introduced
+edges equals the packet length in records, by disjointness at joins
+and freshness at introductions. Put $k=(m+1)^2$. The reply field
+has room for the $s$ score bits and $k$ residue bits, since
+$m\le D$, $H\ge1$ and $A\ge1$. Pad the pair to $R$ bits and
+keep the presence bit separate.
+
+For the specialization below, \texttt{Residue.end\_to\_end}
+identifies two outputs. A list evaluator computes all dimensions
+from packet bits and visits present rows. A controller indexed by
+$m,u,R$ runs the padded schedule to halt. Both preserve the input
+suffix. Reading exactly $R+1$ reply bits leaves any further bits
+untouched. Absence means that no uniquely restricted matching obeys
+both masks. Otherwise the score is attained and maximal, and
+digit $i$ counts precisely the optimal matchings with $i$ edges.
+For example, two disjoint optional edges of weight zero give
+$1+2\cdot8+8^2=81$. This version charges a call for an indexed
+proposal and for competition, including arithmetic on the pair.
+The separate signed version measures addition and comparison
+but discards multiplicities.
+
+\paragraph{One residue per entry.}
+Here $R$ denotes the radix, independently of the reply width above.
 Let $m$ count introduced edges at the root. Set
 \[
   R=2^{m+1},\qquad k=(m+1)^2,\qquad R^{m+1}=2^k.
@@ -4789,7 +4880,7 @@ fields for the total. This also works at $m=0$. The same calculation
 at each conditioned call, comparing its score with the initial
 one, gives the same counts and both index maps.
 
-\paragraph{Combining work counts (unverified Lean draft).}
+\paragraph{Combining work counts.}
 Use the earlier $J,H$ and define
 \[
  A=2J+H,\quad T=(\lfloor\log_2(b+1)\rfloor+4)(21b+2),
@@ -4807,7 +4898,7 @@ $2^L$ per node and $qD2^L$ over any $q$ calls on the same
 decomposition, even if the masks depend on earlier results.
 These units count local operations.
 
-\paragraph{Residue gate counts (unverified Lean draft).}
+\paragraph{Residue gate counts.}
 Charge one per binary XOR, AND and OR gate, allowing free wires,
 constants and fan-out. For inputs $a,b$ and carry $c$ use
 $p=a\mathbin{\mathrm{xor}}b$, sum $p\mathbin{\mathrm{xor}}c$ and
@@ -4833,7 +4924,7 @@ This covers the residue arithmetic in the binds, local factors and
 collection. It excludes the circuits providing the score flags,
 control, addressing and the final lookup.
 
-\paragraph{Signed scores and ordered tables (unverified Lean draft).}
+\paragraph{Signed scores and ordered tables.}
 Let $h=\lfloor\log_2 m\rfloor+1+B$, with logarithm term zero at
 $m=0$, and $s=h+1$. Encode a signed objective $z$ as $z+2^h$ on
 $s$ bits. The sum of absolute weights in any subtree is less than
@@ -4871,6 +4962,17 @@ these fixed output fields. The gate count
 prices the value calls. Encoding the inputs, generating branches,
 processing keys, control, addressing and final lookup still require
 the implementation argument below.
+
+For simple separator packets take $B=u$. Each signed input is
+already in the required range, even at $-2^u$. By the edge and
+node counts of the decoded tree and equality of the instructions,
+both the local work estimate and this value gate estimate apply
+to the emitted numbered program. The biased objective decodes to
+the same integer as the signed packet field. Under the same
+presence flag, fixed wire slices give exactly the reply digits
+(\texttt{Residue.wired} and \texttt{Residue.fields}).
+The two estimates concern the computed lists. They do not count
+bit operations inside a padded controller call.
 
 \paragraph{One circuit for all masks and weights (unverified Lean draft).}
 Fix the supplied valid nice decomposition, its slots and the bound
@@ -10829,8 +10931,11 @@ Pages~\pageref{sec:allot}--\pageref{sec:ordinaryguard} cover slot assignment,
 writing, table service, the reply and ordinary matching guards.
 Pages~\pageref{sec:pendingjobs}--\pageref{sec:foresttrial}
 cover the job stack, the doubly exponential signed tables,
-measured competition and the forest fields. The ordered forest
-rules and full routing and proposal costs remain open.
+measured competition and the forest fields. The ordered rules and
+packed histogram on page~\pageref{sec:packetdigits} now apply to the
+separator tree. Routing pending jobs, producing the actual lists,
+canonicalizing keys, and accounting for arithmetic and temporary
+storage within the calls remain open at the elementary bit level.
 
 The indexing drafts still require checks of schedule-wide incidence maps,
 fixed circuits, register programs, direct assembly, serialization,

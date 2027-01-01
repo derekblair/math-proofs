@@ -348,8 +348,10 @@ build, axiom checks and kernel replay through
 [URMPostorderTreewidth](URMPostorderTreewidth.lean). The
 [verification record](../../../VERIFY-197.md) specifies the 247
 local modules in scope. This includes the optimum, the graph
-histogram and two input formats. The numbered indexing and circuit
-drafts below remain outside that build.
+histogram and two input formats. The later [separator packet theorem](URMForestHistogram.lean)
+uses the same graph specification. Its fresh build also covers
+[conditioned counts](URMRadixIndex.lean) and [value circuits](URMForestWires.lean).
+The full dossier and the overall bit bound remain partial.
 
 * `URMCanonical` minimizes over all numbered presentations with the same
   key and dimensions. Its join sums a function of the outputs over the
@@ -733,7 +735,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [215-module check](urm-bit-pass-check.sh) starts with
+The separate [218-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -933,15 +935,17 @@ all widths. The [controller field](URMPostorderGraphCompactBounds.lean)
 fits through nine slots. Its writer uses [explicit pending jobs](URMPostorderGraphPending.lean).
 The [signed controller](URMPostorderGraphFinePacket.lean) measures
 the sign position and compares at the first hit on the actual tape.
+The [ripple controller](URMPostorderGraphRipplePacket.lean) also
+splits and adds the two score words at each occupied position of
+the padded grid. It skips addition at a miss and restores the suffix.
 
 A [batch lookup](URMPostorderGraphBatchFlags.lean) forms the edit flags
 from supplied name tapes and passes them to the slot scanner. It also
 normalizes proposed rival lists. The [operation bounds](SEPARATORS.md#pending-jobs-and-signed-tables)
 include [a sum over actual offers](URMPostorderGraphOfferBudget.lean)
-for normalization, signed addition and comparison. The table bound
-is doubly exponential in $b$. Routing the job data, implementing
-the full proposal pass and connecting the smaller forest recurrence
-and histograms to this controller remain open.
+for normalization, signed addition and comparison. The rival table
+bound is doubly exponential in $b$. Constructing the operands and
+normalizing the rival list still use a single call in the controller.
 
 The separate [numbered forest representation](URMPostorderGraphForestKey.lean)
 fits at every slot count. It retains both endpoint coordinates and
@@ -952,8 +956,31 @@ comparison. A [Mathlib proof](URMForestPacket.lean) identifies these
 fields with [finite rows](URMRows.lean). On numbered pins the two
 visible comparison tests retain exactly the [refinement set](URMCells.lean),
 without duplicate codes. Outputs of a supplied function occur in radix
-order and correspond to rational witnesses. Correct transitions, the
-score range and the cost of forming these lists remain open.
+order and correspond to rational witnesses.
+
+The [concrete rules](URMForestOrdered.lean) use the numbered program's
+comparison order for introductions and joins. They also handle the
+leaf, forget and masked edge cases. [Table equality](URMForestTables.lean)
+includes proposal order and bounds the signed scores before collection.
+For simple files the [separator script](URMForestSchedule.lean) is the
+numbered schedule on a [valid nice decomposition](URMForestGraph.lean).
+[Ordered.execute](URMForestReadout.lean) returns the optional score of
+that program at every slot count. Its time bound charges a single call
+for each local proposal. Routing job data and charging the forest scan
+and canonicalization inside that call remain open.
+
+[Ordered.Ripple.run](URMForestRipple.lean) uses the actual summands
+and measured insertion at all widths. [The added cost](URMForestBudget.lean)
+covers every padded position, including misses. For counting, the
+[ring version](URMForestMass.lean) keeps a signed objective and
+a [packed residue](URMForestResidue.lean) in the same field budget.
+The [controller](URMForestExecute.lean) and [list evaluator](URMForestDirect.lean)
+return the same answer with arbitrary suffixes. The [digits](URMForestDigits.lean)
+recover all integer coefficients. [Residue.end_to_end](URMForestHistogram.lean)
+identifies absence with infeasibility and each digit with the number
+of optimal uniquely restricted matchings of that size. Its arithmetic
+is charged by calls. A [separate circuit count](URMForestWires.lean)
+applies to the values in the emitted numbered program.
 
 The [slot audit](urm-routed-audit.py) decodes the emitted script,
 uses live slot numbers to run signed tables and checks the optimum
@@ -1072,7 +1099,7 @@ the separate argument below.
 graph-edge requirements, the coefficient of degree $i$ in a
 present answer counts exactly the size-$i$ matchings attaining the
 maximum. With zero weights it counts the entire masked family by
-size. The unchecked [URMLevelIndex](URMLevelIndex.lean) draft uses the numbered table
+size. [URMLevelIndex](URMLevelIndex.lean) uses the numbered table
 to implement the exclusion counts in `table_indices`, with or
 without a size restriction. The earlier subset oracle is separate.
 

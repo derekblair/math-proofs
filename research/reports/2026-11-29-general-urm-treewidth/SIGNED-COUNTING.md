@@ -9,7 +9,9 @@ Its [equivalence theorem](URMPostorderGraphOptimal.lean) proves the
 optimum for simple files. The [compact representation](URMPostorderGraphCompact.lean)
 retains one bit for each possible disagreeing load. The [measured
 competition](URMPostorderGraphFinePacket.lean) returns a maximum even
-on ties. Neither result supplies multiplicities for indexing.
+on ties. The [ripple controller](URMPostorderGraphRipplePacket.lean)
+also performs the additions for occupied positions of the padded
+grid when the key fits. Both controllers discard multiplicities.
 
 ## 1. Tied cohorts are simultaneous bridges
 
@@ -487,9 +489,22 @@ compares degrees for two supplied choices. [Reference.optimum](URMPostorderGraph
 proves the signed maximum by testing every candidate against all
 subfiles. Duplicate choices do not affect the maximum. The reference
 gives no multiplicity theorem.
-Applying the typed construction to the signed solver
-still requires bounded encodings, ordered forest and canonical tests
-and signed arithmetic. See the [proof map](../../../lean/docs/general-urm-treewidth.md#the-controller-and-the-matching-tests).
+The [ordered forest rules](URMForestOrdered.lean) preserve keys and
+score increments when the coefficient ring changes. [Ordered.tables](URMForestTables.lean)
+then preserves whole tables in order. One instance keeps just the
+signed score. [Mass.model](URMForestMass.lean) instead carries a ring
+element, multiplying on extension and adding on tied scores. A zero
+sum at a present key still yields a present row. The [packet capacity](URMForestRoom.lean)
+allows $(m+1)^2$ bits beyond the score for $m$ records.
+[Residue.run](URMForestExecute.lean) uses them for a residue modulo
+$2^{(m+1)^2}$. The [packet reader](URMForestDirect.lean) preserves
+the unused suffix. [Residue.recover](URMForestDigits.lean) identifies
+its base-$2^{m+1}$ digits with the polynomial coefficients.
+[The graph specification](URMForestHistogram.lean) applies to both
+the packed result and the optional objective returned by the
+[measured signed controller](URMForestRipple.lean). Only the packed
+version gives multiplicities. Its arithmetic is still inside calls.
+See the [proof map](../../../lean/docs/general-urm-treewidth.md#pending-jobs-and-signed-optimization).
 
 ### Full endpoint cells and the solver
 
@@ -828,7 +843,7 @@ list covering $A\setminus R$, this inverts exclusion-first unranking.
 The draft in `URMBestOracle.lean` relates these counts to the bridge
 sum.
 
-### Queries using the numbered table (PARTIAL, Lean UNVERIFIED)
+### Queries using the numbered table
 
 [`tableCount`](URMLevelIndex.lean) uses the polynomial returned by
 the numbered solver. Fix the original masks $R,A$ and optimum $w$.
@@ -837,13 +852,13 @@ A requirement missing from the introduced edge set gives zero.
 An infeasible query or a smaller restricted optimum also gives zero.
 Otherwise use one coefficient for a prescribed size, or evaluate at
 one for all sizes. `tableCount_card` proves the corresponding fiber
-cardinality in draft whenever $w$ bounds all original feasible
+cardinality whenever $w$ bounds all original feasible
 weights. `table_indices` gets that bound from the original result
 and applies the exclusion-first bijection and both inverse laws.
 The Lean definition uses the noncomputable polynomial interface.
 It supplies no implementation cost or source of random bits.
 
-### Bounded residue queries (PARTIAL, Lean UNVERIFIED)
+### Bounded residue queries and value gates
 
 Fix $m$ introduced edges at the root and put $R=2^{m+1}$,
 $k=(m+1)^2$. [Radix.packed](URMRadixSolve.lean) runs the existing
@@ -901,7 +916,7 @@ $D2^{2J+H}(33k^2+7k)$ for residue arithmetic through collection,
 allowing an extra multiplier for each local factor. The budget
 excludes score computations, control, addressing and root lookup.
 
-### Signed wires and output fields (PARTIAL, Lean UNVERIFIED)
+### Signed wires and output fields
 
 For the entire tree take $h=\lfloor\log_2 m\rfloor+1+B$, counting
 the logarithm term as zero when $m=0$. Store score $z$ as $z+2^h$
@@ -944,6 +959,13 @@ counts the size-$i$ optima. Splitting a bus after $d$ bits gives
 the low value plus $2^d$ times the remaining value. Applying this
 twice proves the digit formula using fixed wiring.
 
+[Residue.wired and gates](URMForestWires.lean) specialize the
+value circuits and gate count to the emitted separator program.
+Each packet weight has magnitude at most $2^u$ directly from
+its $u+1$ signed bits. The biased objective on the wires and the
+two's-complement objective in the packet agree after decoding.
+The gate count excludes local list generation and routing.
+
 The [paper](../../../preprints/general-urm-treewidth/paper.tex)
 gives a written bit-time implementation on a supplied decomposition.
 It enumerates arrays directly in order, scans small arrays for
@@ -952,7 +974,7 @@ sequential insertion. Residue arithmetic needs at most $O(k^2)$
 bit operations per product by shifted additions. Even whole-memory
 scans for address access incur only a polynomial in the work and
 input sizes. This yields the claimed exponent for polynomially
-many calls. The Lean draft counts local work units. A refinement
+many calls. The Lean bound counts local work units. A refinement
 to these bit operations and their costs remains open.
 
 ### Fixed circuits for conditioned queries (PARTIAL, Lean UNVERIFIED)
