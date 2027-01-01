@@ -11,18 +11,20 @@ From this directory use a new absolute path outside the checkout for each scratc
 ```bash
 set -euo pipefail
 umask 077
-sha256sum {weakrows,orders,partner,twins,ring,short,last,cores,strike}108.py rows107.cpp few106.cpp cut108.cpp replay74.cpp replay108.sh
+sha256sum {weakrows,orders,partner,twins,ring,short,last,cores,strike}108.py rows107.cpp few106.cpp few106.py cut108.cpp replay74.cpp replay108.sh
 bash replay108.sh "$quick" "$prior" --quick
 OMP_NUM_THREADS=4 bash replay108.sh "$full" "$prior"
 ```
 
-[replay108.sh](replay108.sh) builds the small scanners serially. The OpenMP setting applies to [cut108.cpp](cut108.cpp) and defaults to one. The quick output is the first 75 data lines of the record. The full run also writes `counts` and `trace` in scratch. The order of trace rows can vary. [strike108.py](strike108.py) sorts the rows and normalizes whitespace before hashing. All counts include multiplicities. No Lean is invoked by this script.
+[replay108.sh](replay108.sh) builds the small scanners serially. The OpenMP setting applies to [cut108.cpp](cut108.cpp) and defaults to one. The quick output is lines 18–92 of the record. Compare the full output to lines 18–107. The full run also writes `counts` and `trace` in scratch. The order of trace rows can vary. [strike108.py](strike108.py) sorts the rows and normalizes whitespace before hashing. All counts include multiplicities. No Lean is invoked by this script.
 
 * [weakrows108.py](weakrows108.py) uses [rows107.cpp](rows107.cpp) with `--two-floors` and repeats the run with `--full` to disable the early test. The two sets of 38 candidates must agree entry for entry. The ordinary run of [rows107.py](rows107.py) is compared with the previous log before these checks.
 * [orders108.py](orders108.py) checks sixty pair cases. [partner108.py](partner108.py) uses [few106.cpp](few106.cpp) to recover the nine full placements and count every blank contact and private edge on their surviving doubles. It checks the arithmetic of the second good row at 132.
 * [twins108.py](twins108.py) tests the two triples with all private groups full under §§862 and 936, including the deletion floor at six. The graph of the low vertices, allocation of excess, assignment of high labels and private matrices are separate steps. This test uses neither of the conclusions sought at 26/76.
 * [ring108.py](ring108.py) checks the degree and load arithmetic, labelled graphs of independence cap two and the nine-profile filter. [short108.py](short108.py) enumerates row lengths, spare counts and overlaps for the five profiles with 40 or 41 incidences. [last108.py](last108.py) checks the remaining inventories against a separate subset enumeration and tests simultaneous demands on the two units of expense. Its two columns of outcomes use different marked prices at order 26.
-* [cores108.py](cores108.py) derives the ten branches at 26/76. The scanner retains ties, counts independent quadruples leaving at most two blanks, and separately tests seven enlarged rows on every minimum. The trace must contain every pack passing all subsets. To repeat only the final check use `python3 -IB strike108.py "$full/counts" < "$full/trace"`. It checks the ten input counts, reconstructs the branch of each trace row and compares multiplicities before testing the 48-entry budget. As in earlier replays, completeness of the numbered inputs is a separate mathematical obligation.
+* [cores108.py](cores108.py) derives the ten branches at 26/76. The scanner retains ties, counts independent quadruples leaving at most two blanks, and separately tests seven enlarged rows on every minimum. The trace must contain every pack passing all subsets and every independent quadruple leaving at most two blanks. To repeat only the final check use `python3 -IB strike108.py "$full/counts" < "$full/trace"`. It checks the ten input counts, reconstructs the branch of each trace row and compares multiplicities before testing the 48-entry budget. On the fifteen marked placements the same driver calls [check_rows](few106.py) for six enlarged rows back to order 33. None passes pairs. The marked price of 77 applies through a six. As in earlier replays, completeness of the numbered inputs is a separate mathematical obligation.
+
+The recorded ten-branch run counted packs and placements. Trace output was then added to the scanner. Only 18/30 and 20/44 contributed trace rows. Both were rerun with tracing and reproduced their counts. The current full command emits both kinds of record in one pass.
 
 ### Isolated Lean replay
 

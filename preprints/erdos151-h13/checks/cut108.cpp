@@ -28,7 +28,7 @@ struct Check {
     int n = 0;
 
     template<int left>
-    void marks(Mask pool, Mask covered) {
+    void marks(Mask pool, Mask covered, Mask selected) {
         while (pool) {
             int x = first(pool);
             pool &= pool-1;
@@ -36,9 +36,17 @@ struct Check {
             if constexpr (left == 1) {
                 int t = 22-size(next);
                 assert(t>=0);
-                if (t<=2) ++stats.places[t];
+                if (t<=2) {
+                    ++stats.places[t];
+                    #pragma omp critical(trace108)
+                    {
+                        std::cerr << "marks ";
+                        for (auto r : g) std::cerr << r << ' ';
+                        std::cerr << (selected | (1u<<x)) << '\n';
+                    }
+                }
             } else if (size(next)+7*(left-1)>=20) {
-                marks<left-1>(pool & ~g[x],next);
+                marks<left-1>(pool & ~g[x],next,selected | (1u<<x));
             }
         }
     }
@@ -110,7 +118,7 @@ struct Check {
     }
 
     void run() {
-        marks<4>(full,0);
+        marks<4>(full,0,0);
         maximal(0,full,0);
         int words = (n+63)/64;
         Set all{}, at[26]{};

@@ -4,6 +4,8 @@ For each enlarged pack test every possible shrinkage to 48 entries.
 A 49-entry pack needs just one edge removed. For each possible edge
 we may discard it if an independent seven misses both neighborhoods.
 All remaining order-34 images must have an eight leaving less than 69.
+Separately, on the marked placements test six enlarged rows back to
+order 33. This price applies only through a deleted row of length six.
 """
 from collections import Counter
 from hashlib import sha256
@@ -13,6 +15,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from floor_extensions import vertices, valid
 from tight_chain import build
+from few106 import check_rows
 
 
 def independent(g, pool, k):
@@ -36,29 +39,54 @@ def expected(path):
         q,c,n,lists,roots,t0,t1,t2,packs,extended = map(int,line.split())
         assert (q,c,n) == base and lists >= roots >= 0 and packs >= extended >= 0
         assert min(t0,t1,t2) >= 0
-        counts[q,c] = extended
-    assert counts[18,30] == 256
+        counts[q,c,7] = extended
+        for t, total in enumerate((t0,t1,t2)):
+            counts[q,c,t] = total
+    assert counts[18,30,7] == 256 and counts[20,44,2] == 15
     return counts
 
 
 def test(lines, counts):
     actual = Counter()
     digest = sha256()
+    placements, packs = [], []
     for raw in sorted(lines):
-        table = tuple(map(int,raw.split()[:26]))
+        marked = raw.startswith('marks ')
+        data = tuple(map(int,raw.removeprefix('marks ').split()))
+        table = data[:26]
         assert len(table) == 26 and sum(r.bit_count() for r in table) == 152
         q = 25-table[25].bit_count()
         assert 18 <= q <= 20 and table[25] == (1<<25)-(1<<q)
         mass = sum((r & ((1<<q)-1)).bit_count() for r in table[:q])
         assert mass % 2 == 0
-        actual[q,mass//2] += 1
+        if marked:
+            mask, = data[26:]
+            assert 0 <= mask < 1<<26 and mask.bit_count() == 4
+            assert not any(table[i] & mask for i in vertices(mask))
+            labels = [r & mask for i,r in enumerate(table) if not mask >> i & 1]
+            t = labels.count(0)
+            assert t <= 2
+            sizes = tuple(sorted(labels.count(1<<a) for a in vertices(mask)))
+            placements.append((t,sizes,table))
+        else:
+            assert len(data) == 33
+            packs.append(data)
+            t = 7
+        actual[q,mass//2,t] += 1
         digest.update((' '.join(raw.split())+'\n').encode())
     assert actual == counts
     print('trace rows', len(lines), 'normalized sorted sha256',digest.hexdigest())
+    summary = Counter()
+    for t,sizes,table in placements:
+        assert valid(table,7,76)
+        # check_rows rules out repeats via the missed sevens and checks
+        # all larger subsets if any six pass the pair test.
+        _,_,six,_ = check_rows(table)
+        summary[t,sizes,six] += 1
+    print('blanks, private sizes, six packs and multiplicities', sorted(summary.items()),flush=True)
     full = (1 << 34)-1
     sizes, cuts = Counter(), Counter()
-    for raw in lines:
-        data = tuple(map(int, raw.split()))
+    for data in packs:
         table, rows = data[:26], data[26:]
         assert len(rows) == 7
         size = sum(r.bit_count() for r in rows)

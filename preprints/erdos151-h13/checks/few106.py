@@ -23,7 +23,7 @@ def check_rows(graph):
     # independent set. Enlargement cannot create a missed independent set.
     levels = independent_sets(graph, 8)
     assert not levels[8]
-    full = (1 << 25)-1
+    full = (1 << len(graph))-1
     rows = [m for level in levels for m in level
             if all(m & graph[v] for v in vertices(full ^ m))]
     sig = [sum(1 << i for i, s in enumerate(levels[7]) if not s & m) for m in rows]
