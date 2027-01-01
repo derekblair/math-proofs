@@ -330,7 +330,7 @@ roots=(
 check_lean() {
     local log=$1
     shift
-    if ! "$toolchain/bin/lean" -M24576 -j1 --trust=0 "$@" > "$log" 2>&1; then
+    if ! "$toolchain/bin/lean" -M49152 -j1 --trust=0 "$@" > "$log" 2>&1; then
         cat "$log" >&2
         return 1
     fi

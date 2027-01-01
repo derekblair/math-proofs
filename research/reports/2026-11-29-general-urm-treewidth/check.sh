@@ -1478,7 +1478,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMDecisionSolver \
         URMSerialExact \
         URMBestOracle; do
-      lean --trust=0 -M 49152 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
+      lean --trust=0 -M49152 -j1 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
   ' _ "$olean_dir" "$dir"
 )
