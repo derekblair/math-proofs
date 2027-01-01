@@ -28516,4 +28516,454 @@ list, control and playback arithmetic. Extending this storage
 discipline to the fast doubled compiler remains open.
 \endgroup
 
+\page{Signed pins from an interleaved file}
+\begingroup\normalsize
+\head{The direct run.}
+Fix $p\ge1$. Write $s,t$ for the two endpoints and $r_i$ for
+middle role $i$, with $0\le i<p$. For a directed loopless host
+let $\mathcal I$ consist of the injective maps $f$ of these roles
+into the host such that $f(s)\to f(r_i)\to f(t)$ for every $i$.
+For integer weights $z$ of magnitude at most $M$, define
+\[
+ Z(f)=\prod_a z(a,f(a)),\qquad
+ P(a,v)=\sum_{\substack{f\in\mathcal I\\f(a)=v}} Z(f).
+\]
+The sum counts labeled injections. A role with zero weight at
+$v$ has zero pin there, even if its ordinary partial derivative
+is nonzero.
+
+\head{File theorem.}
+The procedure \code{File.run} takes $p,n,M$ and an array of
+bits. On any valid file it returns a common signed reconstruction
+frame. Reading the position of $(a,v)$ gives $P(a,v)$.
+For any fixed $a$ the sum over $v$ gives $\sum_{f\in\mathcal I} Z(f)$.
+The results in Lean are \code{File.Valid.pins} and
+\code{File.Valid.total}. No bound on cut ranks, degrees or the
+number of walks is required for correctness.
+
+In Section 612 the supplied prefix had to give a live source
+and the correct marked value for every partition. Sections
+624--627 discharge that condition for the direct construction.
+The order of the host plays no part in the answer. Validity includes a permutation in the order fields,
+so no test for repeated order entries is needed in this theorem.
+
+The bound in Sections 628--629 concerns specified operation
+counts. In particular the expansion of the two-edge walks
+can still be cubic at rank one. The unrestricted fast
+implementation problem remains open.
+\endgroup
+
+\page{Reading and compacting the occurrences}
+\begingroup\normalsize
+\head{File layout.}
+Set $S=(p+2)n$, $h=1+\beta(M)$ and $w=\beta(n)$, with
+$\beta(0)=0$. The first $Sh$ bits are role-major words
+$2|z|+[z<0]$, low bit first. Division by two and the low bit
+recover the signed value. Write $D_0$ for the file size in bits.
+The reader takes
+\[
+ k=\left\lfloor\frac{D_0-Sh}{\max(1,2w)}\right\rfloor
+ \qquad\text{pairs},\qquad e=k-n .
+\]
+Validity requires the exact size, $k=e+n$, and the indicated
+weights. Each pair is $(x,y)$ with $x\le n$, $y<n$ and $x\ne y$.
+The targets with $x=n$ form a permutation. For $x<n$ the
+targets in file order constitute the raw row of $x$.
+The empty file at $n=0$ gives zero pairs.
+
+Read both fields and prepend the target to the selected row
+when $x<n$. After any prefix the row consists of its selected
+targets in reverse order. The induction in \code{collect\_spec}
+also gives $2kw$ bit probes. Order entries consume both fields.
+
+\head{One stamp vector.}
+Start with $n$ zero stamps. Visit rows in increasing vertex
+order. For each target $y$ in the reversed list append $y$
+and write stamp $x+1$ exactly when this stamp is absent at $y$.
+Earlier rows could only have written smaller stamps. Within
+a row a target has stamp $x+1$ precisely after its first
+encounter. The resulting segment therefore consists of the
+last occurrences in reverse order.
+
+Let $d$ count distinct arcs. The compaction account charges
+$n+3e$ reads for heads, nodes and stamps, and $2n+1+2d$
+writes for initialization, all boundaries and the retained
+targets with their stamps. The vector of lists models linked
+heads. A physical packing of these nodes is a separate step.
+\endgroup
+
+\page{From compact segments to the grouped mass}
+\begingroup\normalsize
+\head{Offsets and sizing.}
+Suppose the retained targets of earlier rows form a prefix of
+length $a$. If the current row has $\ell$ distinct targets,
+the two entries at positions $x,x+1$ of the boundary array
+are $a,a+\ell$. This also holds at $\ell=0$. The terminal
+entry is $d$. Extract that half-open interval and reverse it
+to obtain exactly the last-occurrence list of Section 614.
+Another application of duplicate removal leaves it unchanged.
+Thus \code{build\_recover} gives equality of both the gate
+list and the directory after this change of representation.
+
+Sum the differences of adjacent boundaries indexed by all
+$d$ target entries. Reversing a segment preserves the sum of
+the outdegrees. The result is $W$ including returns, and the
+counter in \code{measure\_eq} is $3d$. This survey fixes the
+size of the trace before the first gate is issued.
+
+\head{Numbering.}
+Map the two endpoint roles to $0,1$ and middle role $i$ to
+$i+2$. For a length-$p$ partition word $a$, compatibility in
+Section 605 means that the list of middle images is obtained
+by applying a function to the entries of $a$. This is equivalent
+to equality of images at positions with equal entries.
+In the converse direction define the function at each used
+label by any one of its images and extend it elsewhere.
+Unequal labels need not have different images.
+
+The loose edge test is exactly the pair of directed steps for
+each middle role together with unequal endpoints. By Section
+617, the encoded assignments in the walk expansion correspond
+bijectively to these compatible maps. Positive arity ensures
+that an admissible endpoint pair is active. Filtering for a
+site commutes with this bijection. Each role occurs once, so
+reindexing its product preserves $Z(f)$. The target
+\code{mass\_eq} identifies the two pinned integer sums before
+any modular reduction.
+\endgroup
+
+\page{A common source table on the bit stream}
+\begingroup\normalsize
+\head{Leaf locations.}
+Leave word zero for null. Write the constants zero and one
+at $1,3$ and the weights at
+\[
+                       j=5+2(an+v)
+\]
+for numbered role $a$ and vertex $v$. Put an adjoint slot
+after every value. All odd slots below the first record have
+one of these forms. Indeed subtract five, divide by two,
+then divide with remainder by $n$ for the two indices.
+The existence of a nonconstant slot already forces $n>0$.
+Consequently the test for the marked site is equivalent to
+an address comparison. The initial cursor is $5+2S$.
+
+\head{Records.}
+A product becomes a gate with the product tag. For an addition
+use the affine gate with coefficient one. Leave both parent
+addresses unchanged and insert no gaps. If $c$ is the cursor,
+the destination is $c+4$ and the next cursor is $c+6$.
+Induction over the old suffix proves that earlier values remain
+live and every operand is available when used.
+
+At modulus $q$, cast the integer value and marked component
+of each input to the residue ring. At a fresh destination the
+two update rules are
+\[
+ (u,d)+(v,e)=(u+v,d+e),\qquad
+ (u,d)(v,e)=(uv,dv+eu).
+\]
+They agree with the stored operation and its differential,
+including coincident parents. Reduction of either component
+modulo $q$ at every step commutes with the cast. This proves
+\code{translate\_mod} at every live address.
+
+Look up the first directory entry with the decoded block list
+of the requested word. The directory contains such an entry
+and all matches have the same semantics. A completely empty
+branch can return address one. Thus \code{translate\_source}
+supplies one address independently of the mark and modulus.
+\endgroup
+
+\page{Closing the graph prefix condition}
+\begingroup\normalsize
+\head{Playback.}
+Use all the restricted growth words of Section 597 and let
+$L$ be their number. At a selected prime the preceding two
+sections give the equality of marked components
+\[
+ d_{a,v}(\text{source of }u)
+   =\sum_{\substack{f\ {\rm loose},\ f(a)=v\\
+                     f\ {\rm compatible\ with}\ u}} Z(f)
+       \pmod q .
+\]
+There is no assumption about the residues returned by a
+separate compiler. The left side comes from the actual
+translated prefix. In Lean this step is \code{plan\_prefix}.
+
+Append a fresh zero and the $L$ affine terms of Section 610.
+The partition sum cancels repeated middle images. Looplessness
+excludes equality of a middle image with either endpoint.
+The field result at a site is its value times its final
+adjoint, which is precisely the marked reply. No division
+by a site weight occurs.
+
+\head{Size of the bit bank.}
+Let $g$ count all gates including the affine terms. The final
+cursor is $7+2S+6g$. With $W$ from the survey it suffices to
+allocate
+\[
+             [7+2S+6L(1+(3p+2)W)]\,k_0
+\]
+bits for $k_0$-bit words. For the address proof apply the
+ledger of Section 614 to the actual cursor, with $F=p!$ and
+$Q'=e(n+1)+(n+1)^{p+1}$. This gives \code{plan\_cells}.
+The bank may have arbitrary old contents.
+
+By Section 612, one shared scan of the screened primes
+reconstructs the signed pins in range $(nM)^{p+2}$.
+Number the answer slots by $an+v$. The recovered frame is
+the same as the one for the original rows. Summing one role
+counts each assignment once, because it has one image for that
+role. This proves the file theorem of Section 623.
+\endgroup
+
+\page{Charging the translated program}
+\begingroup\normalsize
+\head{Exact record account.}
+Let $g$ be as in Section 627 and let $z_0$ be the number of
+products. Each of $S+3$ leaves takes two writes. Each gate
+uses two forward reads, six writes, nine reverse accesses
+and an allowance of six field operations. The reverse step
+reads two more values for a product. Include one seed write.
+Thus the stream price proved in \code{price\_eq} is
+\[
+                2(S+3)+1+23g+2z_0 .
+\]
+Add two units for the null slot and a total read, $2S$ for
+site reads, and the array allowances of Section 618.
+As $z_0\le g$, the resulting service price at each prime
+is at most
+\[
+          9+4S+L[3n+3d+29+(61+81p)W].
+\]
+The site reads also occur in the CRT account. Keeping both
+charges is a valid overestimate.
+
+\head{Large operations.}
+Put $D=1+n+e+W+S$ and $C_p=13+p!(96+81p)$.
+Since $L\le p!$, the displayed service price is at most $C_pD$.
+Write $\lambda=2+\beta(n+e+1)+\beta(M)$,
+$H_p=64+4p+\beta(p!)$ and $A=16H_p\lambda$.
+The word width is $k_0=A^2$ and the prime count $t$ is at
+most $A$. Both kinds of input field fit one word.
+
+Sum the service price over the actual prime list. Include
+preparation and the survey at $7n+12e+1$, two field loads
+per file pair and $S$ weight loads per prime. These terms
+total at most
+\[
+             21D+tS+tC_pD\le(22+C_p)DA .
+\]
+The full word tariff of Section 590 is at most $600A^7$.
+\endgroup
+
+\page{A smaller tariff for columns}
+\begingroup\normalsize
+\head{The prime and pin loops.}
+In the prime search the returned column count is at most
+$68(A/16)^4$. For the $S$ sites, the shared CRT scan counts
+common and individual columns, word accesses and the signed
+reads. Its account is at most $32(S+1)A^4$ by the digit fee
+bounds of Section 611. Here $t\le A$ and $b+1\le A$ for
+the common residue width $b=\beta(\code{limit})$, where
+\code{limit} is the screening bound. Together the two
+accounts cost at most $100DA^4$.
+
+For each unit allow both a column of width $k_0$ and a whole
+word transfer. With a bit transfer priced at $1+A$, their
+combined charge is
+\[
+  5(1+A)+(A^2+1)+A^2(1+A)
+      \le 12A^2+2A^3\le14A^3 .
+\]
+These counters already charge the individual columns of the
+arithmetic. This choice of rate avoids applying the inversion
+tariff to a single column.
+
+\head{The proved inequality.}
+Multiplying the two accounts by their respective rates gives
+\[
+ \begin{aligned}
+ \text{priced operations}
+  &\le 600(22+C_p)DA^8+1400DA^7\\
+  &\le [600(22+C_p)+1400](16H_p)^8D\lambda^8 .
+ \end{aligned}
+\]
+The target \code{File.Valid.result} pairs this inequality
+with correctness for the same instance.
+
+The service price still uses the stack and directory formulas
+of Section 618. A proof of physical time must implement those
+loops, the occurrence nodes and all remaining address and
+control steps, including the layouts for CRT and prime search.
+The inequality concerns counters and allowances. It does not
+price the evaluation of Lean lists, vector copying, or the
+lookup of a decoded list by a linear search.
+\endgroup
+
+\page{Checking the compact rows and source values}
+\begingroup\normalsize
+\head{Two independent comparisons.}
+The test \code{check\_cut\_bit\_stamps.py} gives the same
+ordered pairs to the Lean head vector and the Python file
+encoder. The first route prepends targets, visits each list,
+writes a stamp vector and appends the results to an array.
+The second reads the interleaved bits and follows the nodes
+in packed storage with 17-bit words. Compare every boundary
+and every target in storage order, before evaluating any
+polynomial. Check both stamp counters and the walk survey.
+
+The files include the empty and singleton hosts. For all
+64 loopless digraphs on three vertices, append the first
+target again in each nonempty row and insert order records
+in reverse vertex order. The last three cases have four to
+six vertices and two to four middle roles.
+\[
+\begin{array}{lr}
+ \text{Files} & 69\\
+ \text{Row boundaries including terminal entries} & 277\\
+ \text{Distinct targets within rows} & 210\\
+ \text{Repeated occurrences discarded} & 150\\
+ \text{Walks including returns} & 201
+\end{array}
+\]
+
+\head{Before cancellation.}
+For each partition use the recovered segments to compile the
+common gate list in Lean. Select the source by its decoded
+blocks and evaluate its marked component with integer remainders
+at $2,3,5,9$. The comparison enumerates loose assignments
+directly from the original rows with signed and zero weights.
+All 9,032 residues agreed. Of these comparisons, 1,080 had
+a negative integer reference value and 1,944 had nonzero
+residue. The case $q=9$ also tests a composite modulus.
+The signed recovery theorem uses the screened primes.
+
+This comparison exercises the executable row and marked
+gate definitions. The connection to the bit reader and the
+packed signed scan is supplied by the file theorem.
+\endgroup
+
+\page{Restoring the links of a reusable callee}
+\begingroup\normalsize
+\head{Stable result addresses.}
+In a second implementation of the doubled construction, keep
+a chain of descriptors in place for all calls at one prime.
+The link of a descriptor with result address $j$ occupies word
+$j-4$. It initially points to the next descriptor and is zero
+at the end. Assume distinct result addresses, each at least
+five, representable in a word of width $w$ and satisfying
+$(j+2)w\le B$ for a bank of $B$ bits.
+
+Keep two addresses, the next descriptor to visit and the
+previous one. At $j$ read its link before setting it to the
+previous address. The two new addresses are the saved link
+and $j$. Start with previous address zero. Stop after the
+descriptor count.
+
+\head{Invariant.}
+Write $X$ for the pending list and $Y$ for the list already
+reversed. Each is linked in its indicated order. Their heads
+are the next and previous addresses, using zero for an empty
+list. Moving the head $j$ of $X$ to the front of $Y$ modifies
+one word. Distinctness and $j\ge5$ ensure that all other link
+indices differ from $j-4$. The bit-array write therefore
+preserves the other links and the bank size.
+
+After all visits the second list is $\operatorname{rev}(X)Y$
+in terms of the starting lists. Apply this statement twice
+starting with $Y$ empty. Every descriptor then has its original
+successor, and all unrelated words are unchanged. The Lean
+theorem \code{StoredReuse.restored} also proves that the
+payload callbacks act in list order and then in reverse order.
+
+The theorem keeps payload state separate from the link bank.
+The following test interleaves both in a single heap. Its
+arithmetic callbacks and the separation of all their writes
+from links still need a joint proof.
+\endgroup
+
+\page{A fast doubled callee on a fixed heap}
+\begingroup\normalsize
+\head{Implementation tested.}
+The test \code{check\_cut\_bank\_fast.py} starts with a 174-bit
+file for six vertices and three middle roles. It expands the
+rows in the supplied order, adds a second copy of the vertex
+set and connects the anchor in both directions to every old
+vertex. The modular pivot and tiled moment compiler generates
+the independent-middle program once per selected prime.
+The doubled cut rank in this example is one.
+
+Each six-word descriptor holds a link, $x,y,c$, a value and
+an adjoint. A zero $x$ indicates a literal. Otherwise $c=q$
+selects a product and $c<q$ selects $x+c y$ in value notation.
+For $k$ live middle groups the caller builds their weights on
+a postfix stack, using $n(p-k)$ products. It pins unused
+middle roles to the anchor. After playback it differentiates
+the products in reverse order, so a zero factor causes no
+division. The collision instructions act on vectors containing
+the value and all original gradients.
+
+\head{Access identity.}
+Write $J$ for the descriptor count, $G$ for binary gates and
+$Z$ for products. Each use with link restoration costs
+\[
+ 6J+7G+2Z+1\quad\text{reads},\qquad
+ 4J+2G+1\quad\text{writes}.
+\]
+Indeed, evaluation reads four header words and writes the link,
+value and zero adjoint. The return pass reads at least the
+link and $x$ and restores the link. A gate adds two forward
+operand reads, five reverse reads and two adjoint writes.
+A product adds two reverse operand reads. The last units read
+the answer and seed its adjoint.
+
+Each prime used $J=142{,}956$, $G=142{,}831$, $Z=3{,}949$
+and 92 tensor tiles. The fixed heap uses 25-bit words.
+This route reuses stable addresses across calls. The separate
+relocation scheme of Section 622 remains a different program.
+\endgroup
+
+\page{Checking the doubled calls and signed recovery}
+\begingroup\normalsize
+\head{Before and after cancellation.}
+With $M=2$ the radius is $12^5$. Use the first prefix of
+the odd prime table whose product exceeds twice this radius.
+The seven primes from three through nineteen give product
+$4{,}849{,}845$. For each prime generate the descriptors, then
+run the six calls required by the collision tree. Compare each
+call with independent enumeration before combining the vectors.
+
+Across 42 calls the compiler issued 1,000,692 descriptors
+in seven programs. The caller visited 6,004,152 descriptors
+in each direction. All 1,260 grouped gradients and 210 modular
+injection gradients agreed. The example includes a zero input
+weight with nonzero derivative. Scaling the gradients and
+compacting the signed answers gave 30 correct pins including
+six negative values. The signed sum was $-4$.
+
+\head{Transfers.}
+The test checks the access identity at every playback and
+independently counts the caller operations from the collision
+tree. The heap peak was 874,522 words.
+\[
+\begin{array}{lrr}
+ &\text{reads}&\text{writes}\\ \hline
+ \text{Input and doubling}&143&169\\
+ \text{Compiler}&2{,}335{,}977&7{,}500{,}346\\
+ \text{Playback}&78{,}348{,}984&36{,}014{,}454\\
+ \text{Caller}&16{,}814&25{,}571\\ \hline
+ \text{Heap total}&80{,}701{,}918&43{,}540{,}540
+\end{array}
+\]
+The immutable file, collision digits, fixed tensor and final
+CRT spans are separate. Signed recovery charged 1,372,448
+adder columns. Control, index calculations and field arithmetic
+outside the recovery routine use Python. These are finite
+checks of a fast callee. A general proof still has to connect
+generation, the collision and gradient loops, all storage
+and the bit costs for the doubled host.
+\endgroup
+
 \end{document}
