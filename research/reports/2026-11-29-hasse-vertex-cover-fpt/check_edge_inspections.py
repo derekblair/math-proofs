@@ -4,7 +4,7 @@ This checks the batch data in HasseEdgeVisitData and the known terms in
 the four absolute clocks. It does not run either stack program.
 """
 import json
-from math import factorial
+from math import comb, factorial
 from os.path import commonprefix
 from pathlib import Path
 
@@ -28,6 +28,22 @@ def cost(x):
 def visits(t):
     D, B = entries(2)
     return oriented_minors(6, 10, lambda q, p: D[q][p] + t*B[q][p])
+
+
+def order_bound():
+    """Charge a sign extension or a large minor for each extra 54 bits."""
+    points = dimensions(2, 3)[3]
+    # The ordinary minor is absent for d = 0. Each unused row contributes
+    # one more determinant, with the appended column raising the order by one.
+    counts = [comb(10, d)*comb(6, d)*((d > 0) + 6-d) for d in range(7)]
+    cutoff = (factorial(5)*(1 + points*6**10)**5).bit_length()
+    assert cutoff == 266
+    wide = sum(counts[5:])
+    negatives = 159_595 + (points-20)*7_926
+    # Including negatives at the discarded point only increases this bound.
+    limit = ((cutoff+1)*sum(counts)*(points-1)
+             + (320-cutoff)*(wide*(points-1) + negatives))
+    return counts, limit
 
 
 def floors(n, m, a, b):
@@ -124,6 +140,9 @@ def check():
     drains = (HERE / 'HasseEdgeInspections.lean').read_text()
     fixed_prices = (HERE / 'HasseEdgeFixed.lean').read_text()
     prefixes = (HERE / 'HasseEdgePrefixes.lean').read_text()
+    counts, limit = order_bound()
+    assert sum(counts) == totals[0] and sum(counts[5:]) == 3_234
+    assert f'edgeTail ≤ {limit}' in prefixes
     cutoffs = (HERE / 'HasseEdgePredictions.lean').read_text()
     for row in saved['one_edge']:
         n = row['n']
@@ -136,6 +155,9 @@ def check():
             assert f"edgeRemainder = {tail-totals[9]}" in prefixes
             assert f"edgeTail = {totals[9]} + edgeRemainder" in drains
             lo, hi = (g-1)*26025, (g-1)*26025*321
+            assert lo <= tail <= limit < hi
+            assert max(tail-lo, limit-tail) < 2**48
+        assert f'EdgeResidues {n-3} edgePaired{n} (2^48)' in prefixes
         assert f"gridFixed 2 {n} = {fixed(2, n)}" in fixed_prices
         assert f"Layout.gridInspections 2 {n} = {known-fixed(2,n)} + edgeTail" in drains
         assert f"gridTicks 2 {n} = {known} + edgeTail" in grids

@@ -965,28 +965,69 @@ verified 94 size bindings and fields, analyzed 229 definitions and
 checked 50 polynomial differences with 11,316 nonzero coefficients.
 Both `check.sh` and `check-jump.sh` passed `bash -n`.
 
+### Counting by determinant order
+
+**PARTIAL, Lean UNVERIFIED.** The numerical checks passed. The [new Lean
+bound](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean) and the visit reduction still await a
+compiler receipt.
+
+A mask selects $d$ columns and the same number of rows. The ordinary
+minor contributes a visit unless $d=0$. Each unused row contributes
+an augmented minor of order $d+1$. There are consequently
+$\binom{10}{d}\binom{6}{d}([d>0]+6-d)$ visits with $d$ selected columns.
+
+| Selected columns | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Visits per point | 6 | 360 | 3,375 | 9,600 | 9,450 | 3,024 | 210 |
+
+For 22,791 visits the order is at most five. Write $G=60,555,268$.
+All entries have magnitude at most $1+G\cdot6^{10}$ and
+$5!(1+G\cdot6^{10})^5 < 2^{266}$. Each of these visits costs at
+most 267 short bits plus 54 copies of its sign. Charge the remaining
+3,234 visits all 321 bits. Bounding the negative count on the retained
+points by the count on the entire first grid gives
+
+$$
+(267\cdot26025+54\cdot3234)(G-1)+54(7926G+1075)
+=457271896512159.
+$$
+
+Both ends of $[1575950823675,457271896512159]$ lie strictly within
+$2^{48}$ of the predicted common sum 189,863,551,316,776. The sum is
+the only unknown term in the eight times after fixing the visit
+columns. This would allow a test of **48 low bits of any one clock**
+before checking the tail table. Matching those bits remains open.
+
+The [enumeration](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_inspections.py) matched all 256 rows
+and 624,600 oriented determinants. The [order and residue tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_bounds.py)
+counted the visits independently at point one and found just the
+prediction in each 48-bit class in the translated interval. The
+47-bit classes each also contain the prediction plus or minus
+$2^{47}$. These are alternatives allowed by this bound alone.
+The 46 clock and queue tests and 25 bound tests passed.
+
 ### Tranche 115 static checks
 
-The source check covers 902 modules and three drivers. It lists 8,936
-names, including 1,135 private proofs and 322 private definitions.
-The 4,721 named requests include all 4,357 public proofs, of which
-1,786 are sample proofs. The table identifies the generated plans.
+The source check covers 902 modules and three drivers. It lists 8,947
+names, including 1,141 private proofs and 325 private definitions.
+The 4,723 named requests include all 4,359 public proofs, of which
+1,788 are sample proofs. The table identifies the generated plans.
 A driver hash alone does not verify a plan.
 
 | Order | Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `--defer-batches` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `114ba138524050630688b8678568158cc03eb299f8853af4e0182abf6e251700` |
-| `--defer-batches` | BeforeTailsAudit | 831 | 4,625 | 4,261 | 27 | `ed7b42fbeb44e816a71063c869d0f0a85d92fc5928cd70ce9787af85cb3f8537` |
-| `--defer-batches` | IndependentAudit | 836 | 4,648 | 4,284 | 40 | `bdba3140d25f52f569764a0d69e2be1259f224cf2f0521b5590d53011b9c57be` |
-| `--defer-batches` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `a478133cf489d677b18ceb1c27e67c5c7fedcb7bc847dc3b87bda85fda2ea3ac` |
+| `--defer-batches` | BeforeTailsAudit | 831 | 4,627 | 4,263 | 29 | `453e61408349445a2862f7d166f3791be8f173d523c2e4bf57175040726f5ca4` |
+| `--defer-batches` | IndependentAudit | 836 | 4,650 | 4,286 | 42 | `250213be3a035249a0f193fbb5e282a9029d6df0322b55e8c118f070c7294544` |
+| `--defer-batches` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `5852a67ba2ba41b05efe738bf903430b8115478bf5a8a6491fe0603d86ab5554` |
 | `--grid-last` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `114ba138524050630688b8678568158cc03eb299f8853af4e0182abf6e251700` |
 | `--grid-last` | CountAuditpositive | 889 | 4,641 | 4,277 | 73 | `0659707978139a5d51828cc34591103b9cce8eedb13720785539725ba4e08e21` |
-| `--grid-last` | BeforeTailsAudit | 896 | 4,690 | 4,326 | 27 | `ff7af19d4a001cc393590a7ede2086ecd1976d32d29d83f1ae495800454e4824` |
-| `--grid-last` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `f8e97846388939809f2de8a4a35d550b3d01bc4f433c06a25b2a782d391d6a91` |
+| `--grid-last` | BeforeTailsAudit | 896 | 4,692 | 4,328 | 29 | `e63475ab39c7b62fb28f01a3bccf398729a88eb6c2d23793ae8670cf001db9cd` |
+| `--grid-last` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `868fbb336e168455aaa982c5836a125ddbd25c3a90b524cc8f378959fc990810` |
 | `--counts-first` | PrerequisiteAudit | 363 | 3,130 | 2,782 | 0 | `effe484c35c922f65ac40039fd2c8c2cb7d086023ed2c8aa508be7895e4c66ba` |
 | `--counts-first` | CountAuditpositive | 428 | 3,195 | 2,847 | 65 | `1e690811e63a82368134febf6251073923a57fa9c6e130b51efdbbdb4f08940b` |
-| `--counts-first` | ExactAudit | 497 | 3,448 | 3,087 | 9 | `96044513f32d954b57168ec1aa62f3f6ad2d828f4b1c9b14059b42ad21b8fb78` |
-| `--counts-first` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `c47d179515bf0a63726ca626e7964c851ebbb5172dd305dc09e7c6b16ededf93` |
+| `--counts-first` | ExactAudit | 497 | 3,450 | 3,089 | 9 | `b191c5edc479044977a2251d0dcb39217092b530c48c21cd933a854f4869c4ae` |
+| `--counts-first` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `f54b25a8bd80dec81d9d0abe48f63d4feb0a840040067135747aecd3ad9f8eca` |
 
 ### Probe 125 and restart 94
 

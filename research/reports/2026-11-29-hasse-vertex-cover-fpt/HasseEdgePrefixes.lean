@@ -130,6 +130,130 @@ theorem edge_residues_49 :
     EdgeResidues 2 edgePaired5 (2^49) ∧ EdgeResidues 3 edgePaired6 (2^49) :=
   edge_residues_of_bounds edge_tail_bounds (by decide) (by decide)
 
+/- Each of the 22,791 visits with at most four selected columns
+uses an ordinary or augmented determinant of order at most five.
+The top 54 bits at these visits only extend the sign. -/
+open Minor Grid Odometer
+
+private def longVisits (P : ℕ → ℕ → ℤ) (w : List ℕ) : ℕ :=
+  if (picks w 0 10).length ≤ 4 then 0 else (roundValues P 10 6 w).length
+
+private def longRows (d : ℕ) (v : List ℕ) : ℕ :=
+  if d ≤ 4 then 0 else if d = (picks v 0 6).length then
+    (if d = 0 then 0 else 1) + (skips v 0 6).length
+  else 0
+
+private def byColumns := [0,0,0,0,0,12,1,0,0,0,0]
+
+private theorem long_rows (d : Fin 11) :
+    (∑ q ∈ Finset.range 64, longRows d.val (unrank 2 6 q)) = byColumns.getD d.val 0 := by
+  rewrite [← sum_range_list]
+  fin_cases d <;> decide +kernel
+
+private theorem long_mask (P : ℕ → ℕ → ℤ) {u : List ℕ} (hu : u.length = 10)
+    (v : List ℕ) : longVisits P (u ++ v) = longRows (picks u 0 10).length v := by
+  by_cases h : (picks u 0 10).length ≤ 4
+  · simp only [longVisits, Fixed.col_mask hu, longRows, if_pos h]
+  simp only [longVisits, roundValues, longRows, Fixed.col_mask hu, Fixed.row_mask hu,
+    Fixed.free_mask hu, List.length_eq_zero_iff, if_neg h]
+  split_ifs <;> simp only [List.length_append, List.length_map, List.length_singleton,
+    List.length_nil]
+
+set_option maxHeartbeats 16000000 in
+private theorem long_count (P : ℕ → ℕ → ℤ) :
+    (∑ j ∈ Finset.range (2^(10+6)), longVisits P (unrank 2 (10+6) (2^(10+6)-1-j))) =
+      3234 := by
+  obtain ⟨N, size⟩ : ∃ N, 2^(10+6) = N := ⟨_, rfl⟩
+  rw [size, Finset.sum_range_reflect (fun j => longVisits P (unrank 2 (10+6) j)) N,
+    ← size, Fixed.mask_sum (longVisits P)]
+  have one (p : ℕ) : (∑ q ∈ Finset.range 64,
+      longVisits P (unrank 2 10 p ++ unrank 2 6 q)) =
+      byColumns.getD (picks (unrank 2 10 p) 0 10).length 0 := by
+    simp only [long_mask P (length_unrank 2 10 p)]
+    exact long_rows ⟨(picks (unrank 2 10 p) 0 10).length,
+      Nat.lt_succ_of_le (length_picks_le _ _ _)⟩
+  rewrite [Finset.sum_congr rfl (fun p _ => one p), ← sum_range_list]
+  decide +kernel
+
+private theorem cost_cap (W : ℕ) (hw : 1 ≤ W) (x : ℤ) :
+    inspection W x ≤ W+1 := by
+  have count := List.count_le_length (a := true) (l := enc (W+1) x)
+  rw [enc_length] at count
+  unfold inspection bad
+  split <;> omega
+
+private theorem cost_list (xs : List ℤ) (e : ℕ)
+    (fit : e = 0 → ∀ x ∈ xs, -(2:ℤ)^266 ≤ x ∧ x < 2^266) :
+    (xs.map (inspection 320)).sum ≤ 267 * xs.length +
+      54 * ((xs.map negative).sum + e * xs.length) := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    have step := ih (fun h y hy => fit h y (List.mem_cons_of_mem _ hy))
+    have one : inspection 320 x ≤ 267 + 54 * (negative x + e) := by
+      by_cases h : e = 0
+      · obtain ⟨lo, hi⟩ := fit h x List.mem_cons_self
+        have widen := inspection_widen lo hi 54
+        change inspection 320 x = inspection 266 x + 54 * negative x at widen
+        have := cost_cap 266 (by decide) x
+        omega
+      · have := cost_cap 320 (by decide) x
+        omega
+    simp only [List.length_cons, Nat.mul_succ, List.map_cons, List.sum_cons]
+    omega
+
+private theorem order_point (t : ℕ) (ht : t ≤ 60555268) :
+    edgeVisits t (inspection 320) ≤
+      267 * 26025 + 54 * (edgeVisits t negative + 3234) := by
+  let P := pt (acceptZ 2) powerZ t
+  have entries : ∀ q < 6, ∀ p < 10, |P q p| ≤ ((1 + 60555268 * 6^10 : ℕ) : ℤ) := by
+    intro q hq p hp
+    have mul := mul_le_mul (show (t : ℤ) ≤ ((60555268 : ℕ) : ℤ) by exact_mod_cast ht)
+      (powerZ_abs hq hp) (abs_nonneg _) (by positivity)
+    unfold P pt
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_of_nonneg (Int.natCast_nonneg t)]
+    push_cast at mul ⊢
+    exact add_le_add (acceptZ_abs 2 q p) mul
+  have mask (w : List ℕ) :
+      ((roundValues P 10 6 w).map (inspection 320)).sum ≤
+        267 * ((roundValues P 10 6 w).map (fun _ => (1:ℕ))).sum +
+        54 * (((roundValues P 10 6 w).map negative).sum + longVisits P w) := by
+    simp only [List.map_const', List.sum_replicate, smul_eq_mul, Nat.mul_one]
+    by_cases small : (picks w 0 10).length ≤ 4
+    · rw [longVisits, if_pos small]
+      have h := cost_list (roundValues P 10 6 w) 0 (fun _ =>
+        roundValues_range_of_size (u := 4) (W := 266) entries (by decide) (by decide) w
+          (fun _ => ⟨by omega, fun _ _ => by omega⟩))
+      simpa only [Nat.zero_mul] using h
+    · rw [longVisits, if_neg small]
+      simpa only [Nat.one_mul] using
+        cost_list (roundValues P 10 6 w) 1 (fun h => False.elim (by omega))
+  rw [← Fixed.visits_per_point t, ← long_count P]
+  obtain ⟨N, size⟩ : ∃ N, 2^(10+6) = N := ⟨_, rfl⟩
+  rw [edgeVisits, edgeVisits, edgeVisits, visitsSum, visitsSum, visitsSum, size,
+    ← Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun j _ => mask (unrank 2 (10+6) (N-1-j))
+
+/-- Use all the negatives of the first grid as an upper bound for
+those on its retained points. This needs no tail rows. -/
+theorem edge_tail_by_order : edgeTail ≤ 457271896512159 := by
+  have neg := Residue.edge_signs.negatives 3
+  change (∑ j ∈ Finset.range (60555267+1), edgeVisits (j+1) negative) = 479961055243 at neg
+  rewrite [Finset.sum_range_succ'] at neg
+  have point (i : ℕ) (hi : i ∈ Finset.range 60555267) :=
+    order_point (i+2) (by have := Finset.mem_range.mp hi; omega)
+  have bound := Finset.sum_le_sum point
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum _ _ (54 : ℕ), Finset.sum_add_distrib,
+    Finset.sum_const, Finset.sum_const, Finset.card_range, smul_eq_mul, smul_eq_mul] at bound
+  unfold edgeTail
+  omega
+
+theorem edge_residues_48 :
+    EdgeResidues 0 edgePaired3 (2^48) ∧ EdgeResidues 1 edgePaired4 (2^48) ∧
+    EdgeResidues 2 edgePaired5 (2^48) ∧ EdgeResidues 3 edgePaired6 (2^48) :=
+  edge_residues_of_bounds ⟨edge_tail_bounds.1, edge_tail_by_order⟩ (by decide) (by decide)
+
 /-- After the visit reduction the four grid tests all measure the same
 remaining sum. This direction needs neither tails nor slice counts. -/
 theorem edge_windows_iff : GridResidues ↔ edgeRemainder = 186901709434827 := by

@@ -1312,7 +1312,7 @@ open Lean
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Replay scope {checked-companions} eligible, {companions} recursive companions"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 4357 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 4359 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -4479,6 +4479,9 @@ example (rest : edgeRemainder = 186901709434827) :
   edge_absolute_predictions rest
 example : EdgeResidues 0 edgePaired3 (2^49) ∧ EdgeResidues 1 edgePaired4 (2^49) ∧
     EdgeResidues 2 edgePaired5 (2^49) ∧ EdgeResidues 3 edgePaired6 (2^49) := edge_residues_49
+example : edgeTail ≤ 457271896512159 := edge_tail_by_order
+example : EdgeResidues 0 edgePaired3 (2^48) ∧ EdgeResidues 1 edgePaired4 (2^48) ∧
+    EdgeResidues 2 edgePaired5 (2^48) ∧ EdgeResidues 3 edgePaired6 (2^48) := edge_residues_48
 example : Layout.gridInspections 2 3 % 2^49 = 282483455509612 ↔ GridResidues := edge_first_window
 example : edgeVisits 1 zeroVisit = 5 := Minor.Residue.first_zeros
 example : 1575950823675 ≤ edgeTail ∧ edgeTail ≤ 505880214399675 := edge_tail_bounds
@@ -4548,6 +4551,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_first_window
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_residues
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_residues_49
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_tail_by_order
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_residues_48
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unsigned_3
 #print axioms HasseCounting.Stack.Minor.one_bit
 #print axioms HasseCounting.Stack.Minor.split_bits

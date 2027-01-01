@@ -73,6 +73,34 @@ class AllocationTests(TestCase):
 
 
 class WindowTests(TestCase):
+    def test_determinant_orders(self):
+        from collections import Counter
+        from check_edge_inspections import order_bound, visits
+
+        counts, limit = order_bound()
+        actual = Counter(sum(c is not None for c in cols) for _, cols, _ in visits(1))
+        self.assertEqual([actual[d] for d in range(7)], counts)
+        self.assertEqual((sum(counts[:5]), sum(counts[5:])), (22_791, 3_234))
+        self.assertEqual(limit, 457_271_896_512_159)
+
+    def test_single_clock_window(self):
+        from check_edge_inspections import order_bound
+
+        low, high = 60_555_267*26_025, order_bound()[1]
+        tail = 189_863_551_316_776
+        rows = json.loads((HERE/"clock-predictions.json").read_text())["one_edge"]
+        for row in rows:
+            for machine in ("paired", "adaptive"):
+                target = int(row[machine])
+                delta = target-tail
+
+                def matches(width):
+                    return list(lifts(low+delta, high+delta, target % (1 << width), width))
+
+                self.assertEqual(matches(48), [target])
+                # Both aliases lie in the interval. Neither is an observed clock.
+                self.assertEqual(matches(47), [target-(1 << 47), target, target+(1 << 47)])
+
     def test_literal_readings(self):
         from itertools import product
         from check_edge_advance import read_prices

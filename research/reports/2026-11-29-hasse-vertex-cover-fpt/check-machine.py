@@ -108,6 +108,8 @@ COST_PROOFS = {
                "HasseCounting.Stack.SampleSweep.Segment.edge_first_window",
                "HasseCounting.Stack.SampleSweep.Segment.edge_grid_residues",
                "HasseCounting.Stack.SampleSweep.Segment.edge_residues_49",
+               "HasseCounting.Stack.SampleSweep.Segment.edge_tail_by_order",
+               "HasseCounting.Stack.SampleSweep.Segment.edge_residues_48",
                "HasseCounting.Stack.SampleSweep.Segment.edge_residues_46",
                "HasseCounting.Stack.Minor.Tails.Balance.count_split",
                "HasseCounting.Stack.SampleSweep.Segment.edge_residual_iff",

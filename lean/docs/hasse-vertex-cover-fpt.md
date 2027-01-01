@@ -225,10 +225,10 @@ the representatives still need Lean verification.
 
 ## Declaration audit
 
-The [driver](../HasseCoverAudit.lean) requests 4,721 axiom reports,
-including all 4,357 public proofs identified by the source scan.
+The [driver](../HasseCoverAudit.lean) requests 4,723 axiom reports,
+including all 4,359 public proofs identified by the source scan.
 The [log check](../../VERIFY-187.md#matching-source-declarations-to-modules)
-compares 8,936 named source declarations with the owner, theorem status
+compares 8,947 named source declarations with the owner, theorem status
 and axioms recorded for compiled constants. The
 [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
 was extended to [512 modules](../../VERIFY-187.md#batches-248-through-255),
@@ -254,13 +254,13 @@ The 12 GiB lane blocked a fresh `-M24576` build on resume.
 | [Serial queue](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py) order | First scheduled audit without optional prefixes | Later checks |
 | --- | --- | --- |
 | [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 836 modules before the 64 certificate groups | Positive sum at 901, exact clocks at 902 |
-| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 824 modules with 4,576 named requests before `HasseEdgeVisitChecks` | 831 modules with 4,625 requests and 27 typed examples before `HasseEdgeTailChecks`, then the default scope at 836 |
-| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 824 modules with eight typed examples before the certificate groups | Positive sum at 889 with 73 examples, visit branch at 896 with 27 examples, exact clocks at 902 |
+| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 824 modules with 4,576 named requests before `HasseEdgeVisitChecks` | 831 modules with 4,627 requests and 29 typed examples before `HasseEdgeTailChecks`, then the default scope at 836 |
+| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 824 modules with eight typed examples before the certificate groups | Positive sum at 889 with 73 examples, visit branch at 896 with 29 examples, exact clocks at 902 |
 | [`--counts-first`](../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks) | 363 prerequisites of the 64 groups | Positive sum at 428, exact clocks at 497 |
 
 The [current driver hashes](../../VERIFY-187.md#tranche-115-static-checks)
-include the four inspection tests and the 49-, 46- and 45-bit clock
-tests. Each order finishes with the same 902 modules and 49 typed examples.
+include the four inspection tests and the 49-, 48-, 46- and 45-bit clock
+tests. Each order finishes with the same 902 modules and 51 typed examples.
 With `--milestones` the queue also checks typed `Span` examples after
 1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. The numerical
 check covers all 161,712 slice entries with repetitions. The first

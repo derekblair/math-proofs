@@ -249,10 +249,10 @@ calculation uses seven previously verified spans as hypotheses.
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
-The [audit plan](check_clock_lean.py) has 4,648 named requests in
-the first 836 modules and 4,721 across all 902. These include every
+The [audit plan](check_clock_lean.py) has 4,650 named requests in
+the first 836 modules and 4,723 across all 902. These include every
 public proof identified by the source scan. The [declaration check](check-machine.py)
-also identifies 8,936 named declarations, including 1,135 private
+also identifies 8,947 named declarations, including 1,141 private
 proofs. It compares the module, theorem status and axiom dependencies
 of each against the compiled audit log when available. Each smaller
 driver now uses the public proof count of its actual imports.
@@ -283,7 +283,7 @@ prerequisites end at module 363. Optional prefixes must end earlier.
 The [first three drivers](../../../VERIFY-187.md#batches-248-through-255)
 passed at 363, 364 and 365 modules in tranche 113.
 The positive sum comes at 428 and the exact clocks at 497. The final
-driver retains all 902 modules and all 4,721 named requests. The
+driver retains all 902 modules and all 4,723 named requests. The
 ordering and restart tests passed with simulated compiler output.
 
 To check [selected groups](../../../VERIFY-187.md#from-positive-bits-to-signed-inspections),
@@ -300,7 +300,7 @@ To [audit before each batch reduction](../../../VERIFY-187.md#audits-before-visi
 use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
 keeps the first 594 files in default order and schedules 824 modules
 before the visit check. The visit branch adds seven modules and
-allows 27 typed examples before the tail check. Five more modules
+allows 29 typed examples before the tail check. Five more modules
 restore the 836-module scope. The final 66 include all 64 certificate groups, the
 positive sum and the exact clocks. Each order needs its own directory.
 
