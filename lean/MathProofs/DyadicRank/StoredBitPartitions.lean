@@ -75,7 +75,7 @@ theorem partitions_le (p : ℕ) : (partitions p).length ≤ p.factorial := by
     refine (charge_list _ _ (p + 1) ?_).trans (Nat.mul_le_mul_right _ ih)
     intro w hw
     obtain ⟨hl, hr⟩ := (mem_partitions p w).mp hw
-    simp only [Function.comp_apply, children, List.length_map, List.length_range]
+    simp only [children, List.length_map, List.length_range]
     exact Nat.succ_le_succ ((opened_le hr).trans_eq hl)
 
 end DyadicRank.StoredBit

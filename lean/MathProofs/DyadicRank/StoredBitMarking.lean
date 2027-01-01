@@ -11,7 +11,7 @@ theorem mark_width (s : Shape) : width s.limit ≤ s.unitSize := by
   have h₁ := (bits_mul 2 (s.limit + 1)).trans
     (Nat.add_le_add (digit_value 2) ((digit_sum s.limit 1).trans
       (Nat.add_le_add (le_refl s.digits) (digit_value 1))))
-  exact h₁.trans hd
+  exact h₁.trans (by omega)
 
 theorem mark_columns (s : Shape) :
     (PrimeTable.find 2 s.count).2 ≤ 68 * s.unitSize ^ 4 := by
