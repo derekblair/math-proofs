@@ -7,7 +7,8 @@ Repeated --prefix N arguments insert earlier audits before module 830.
 --counts-first instead audits the bit total and exact clocks before
 unrelated imports. Here prefixes must precede the prerequisite audit.
 --defer-batches instead audits all modules independent of the visit and
-tail checks first. Prefixes then come before that additional audit.
+tail checks first, then all work independent of the tail checks.
+Prefixes then come before both additional audits.
 Requires an installed compiler and prebuilt pinned dependencies.
 No Lake calls, package updates, kernel
 replay or controller execution. See check-machine.py for the other phases.
@@ -255,13 +256,13 @@ def audit_stages(milestones, prefixes=(), *, counts_first=False, defer_batches=F
     if counts_first:
         early, exact, full = counts_first_scopes()
     elif defer_batches:
-        before, early, full = deferred_scopes()
+        before, after_visits, early, full = deferred_scopes()
     else:
         early, full = scope([], stage="independent"), scope([], stage="complete")
     first = before if defer_batches else early
     stages = [(f"PrefixAudit{len(a.files)}", a) for a in prefix_stages(first, prefixes)]
     if defer_batches:
-        stages.append(("BeforeBatchesAudit", before))
+        stages.extend([("BeforeBatchesAudit", before), ("BeforeTailsAudit", after_visits)])
     stages.append(("PrerequisiteAudit" if counts_first else "IndependentAudit", early))
     if milestones or counts_first:
         points = [1, 2, 4, 8, 16, 32, 64, "positive"] if milestones else ["positive"]

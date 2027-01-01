@@ -11,8 +11,9 @@ first N groups in build order. --stage positive also checks the sum
 before the final clock module. With --counts-first the stages are
 prerequisites, positive, exact and complete. Each is the smallest
 import closure for its target. --defer-batches adds a before-batches
-stage covering every module independent of the two long grid checks.
-It retains all subsequent stages. This script never runs Lean.
+stage before the two long grid checks and a before-tails stage after
+the visit checks and their independent consequences. It retains all
+subsequent stages. This script never runs Lean.
 """
 from argparse import ArgumentParser
 from contextlib import redirect_stdout
@@ -105,9 +106,10 @@ def audit_tail(text, names, stage):
         return (audit_tail(text, names, None)+"\nsection\n"
                 "open HasseCounting.Stack HasseCounting.Stack.SampleSweep.Segment\n"+checks+"end")
     tail = text[text.index("\n#print axioms ")+1:].rstrip()
-    if stage == "independent":
-        before, rest = tail.split("-- Begin exact count checks\n")
-        _, after = rest.split("-- End exact count checks\n")
+    if stage in ("independent", "before-tails"):
+        block = "tail" if stage == "before-tails" else "exact count"
+        before, rest = tail.split(f"-- Begin {block} checks\n")
+        _, after = rest.split(f"-- End {block} checks\n")
         wanted = set(names)
         tail = "\n".join(line for line in (before+after).splitlines()
                          if not line.startswith("#print axioms ") or line.removeprefix("#print axioms ") in wanted)
@@ -185,18 +187,21 @@ def counts_first_scopes():
 
 
 def deferred_scopes():
-    """Audit all work outside the visit and tail reductions before starting either."""
+    """Audit the largest closed prefix before each of the two reductions."""
     with redirect_stdout(sys.stderr):
         paths, graph, requests = DRIVER["plan"]()
-    delayed = {"HasseEdgeVisitChecks", "HasseEdgeTailChecks"}
-    if not delayed <= graph.keys():
+    visits, tails = "HasseEdgeVisitChecks", "HasseEdgeTailChecks"
+    if not {visits, tails} <= graph.keys():
         raise ValueError("missing grid batch checks")
-    # The input is topological. A single pass marks every transitive importer.
+    # Propagate the latest prerequisite along each edge in topological order.
     stage_roots(paths, graph, "independent")
+    phase = {visits: 1, tails: 2}
     for path in paths:
-        if not delayed.isdisjoint(graph[path.stem]):
-            delayed.add(path.stem)
-    ordered = sorted(paths, key=lambda path: path.stem in delayed)
+        name = path.stem
+        phase[name] = max([phase.get(name, 0), *(phase[d] for d in graph[name])])
+    if phase[visits] != 1:
+        raise ValueError("visit checks depend on tail checks")
+    ordered = sorted(paths, key=lambda path: phase[path.stem])
 
     def stage(name):
         roots = stage_roots(ordered, graph, name)
@@ -208,14 +213,18 @@ def deferred_scopes():
         return render(roots, files, names, minimum, name)
 
     early = stage("independent")
-    before, = prefix_stages(early, [len(graph) - len(delayed)])
-    return before, early, stage("complete")
+    cuts = [sum(v < i for v in phase.values()) for i in (1, 2)]
+    before, after_visits = prefix_stages(early, cuts, stages=[None, "before-tails"])
+    return before, after_visits, early, stage("complete")
 
 
-def prefix_stages(early, counts):
+def prefix_stages(early, counts, *, stages=None):
     """Recover the exact roots of each requested initial segment, including isolated files."""
     previous = 0
-    for n in counts:
+    if stages is None:
+        counts = tuple(counts)
+        stages = [None] * len(counts)
+    for n, stage in zip(counts, stages, strict=True):
         if type(n) is not int or not previous < n < len(early.files):
             raise ValueError(f"prefix sizes must increase strictly before module {len(early.files)}")
         files = early.files[:n]
@@ -229,7 +238,7 @@ def prefix_stages(early, counts):
         names, minimum = targets(early.files, early.names, owners)
         if not minimum:
             raise ValueError("prefix has no public proofs")
-        yield render(sorted(owners-imported), files, names, minimum, None)
+        yield render(sorted(owners-imported), files, names, minimum, stage)
         previous = n
 
 
@@ -298,7 +307,7 @@ if __name__ == "__main__":
     order.add_argument("--counts-first", action="store_true", help="prioritize the bit total and exact clocks")
     order.add_argument("--defer-batches", action="store_true", help="audit unrelated work before grid checks")
     stage = parser.add_mutually_exclusive_group()
-    stage.add_argument("--stage", choices=("before-batches", "independent", "prerequisites",
+    stage.add_argument("--stage", choices=("before-batches", "before-tails", "independent", "prerequisites",
                                            "positive", "exact", "complete"))
     stage.add_argument("--prefix", type=int, metavar="N", help="audit a build prefix before long counts")
     stage.add_argument("--groups", type=int, metavar="N", help="include the first N certificate groups")
@@ -309,8 +318,8 @@ if __name__ == "__main__":
     action.add_argument("--check", type=Path, metavar="LOG", help="check the Lean audit output")
     args = parser.parse_args()
     try:
-        if args.stage == "before-batches" and not args.defer_batches:
-            parser.error("before-batches requires --defer-batches")
+        if args.stage in ("before-batches", "before-tails") and not args.defer_batches:
+            parser.error(f"{args.stage} requires --defer-batches")
         if args.counts_first:
             if args.roots or (args.prefix is None and args.groups is None
                               and args.stage in (None, "independent")):
@@ -328,13 +337,14 @@ if __name__ == "__main__":
         elif args.defer_batches:
             if args.roots or (args.stage is None and args.prefix is None and args.groups is None):
                 parser.error("--defer-batches requires a stage, prefix or group count")
-            before, early, full = deferred_scopes()
+            before, after_visits, early, full = deferred_scopes()
             if args.prefix is not None:
                 audit, = prefix_stages(before, [args.prefix])
             elif args.groups is not None or args.stage == "positive":
                 audit, = count_stages(early, full, [args.stage if args.groups is None else args.groups])
             else:
-                audit = {"before-batches": before, "independent": early, "complete": full}[args.stage]
+                audit = {"before-batches": before, "before-tails": after_visits,
+                         "independent": early, "complete": full}[args.stage]
         elif args.prefix is not None:
             if args.roots:
                 parser.error("choose either a build prefix or explicit roots")

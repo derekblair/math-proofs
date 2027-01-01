@@ -4533,6 +4533,7 @@ end
 
 section
 open HasseCounting.Stack HasseCounting.Stack.SampleSweep.Segment
+-- Begin tail checks
 example : (∑ b ∈ Finset.range 256, Minor.Tails.pairPrice b) = 149623119670333 :=
   Minor.Tails.pair_total
 example : Minor.Tails.totalJobs Minor.Tails.Job.size = 612032081495 := Minor.Tails.tail_size
@@ -4559,6 +4560,7 @@ example : EdgeDrain 0 edgePaired3 4810 ∧ EdgeDrain 1 edgePaired4 9323 ∧
 example : edgeBitTest 4096 = true ↔ edgeRemainder = 186901709434827 := edge_bit_test_iff _
 example : 152584961755931 ≤ edgeTail ∧ edgeTail ≤ 230547687755321 := edge_tail_tight
 example : Leading 0 edgePaired3 15 := edge_leading_3
+-- End tail checks
 example : EdgeReplay 0 2472 3 ∧ EdgeReplay 1 3468 12 ∧
     EdgeReplay 2 3470 60 ∧ EdgeReplay 3 3472 360 := edge_power_replays
 end
