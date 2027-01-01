@@ -51,9 +51,10 @@ theorem entry (q : ℕ) [hq : Fact q.Prime]
   have hs : (orderedKeys (keys N t xs)).Pairwise (· ≤ ·) :=
     List.pairwise_mergeSort' (r := (· ≤ ·)) _
   have h := query_spec hp hs (j.val*xs.length+i.val)
-  rw [key_hit i j.val,orderedKeys,List.length_mergeSort] at h
+  simp only [key_hit i j.val] at h
+  rw [orderedKeys,List.length_mergeSort] at h
   rw [h]
-  by_cases he : hit t (N (xs.get i)) j.val <;>
+  by_cases he : hit t (N xs[i.val]) j.val <;>
     simp [panel,StoredPivot.mat,supports,he,ZMod.val_one'' hq.out.ne_one]
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Lookup

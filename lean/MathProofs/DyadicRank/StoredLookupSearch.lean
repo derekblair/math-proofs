@@ -92,34 +92,35 @@ theorem search_spec (hp : Packed base w b ks) (hs : ks.Pairwise (· ≤ ·))
   induction fuel generalizing lo hi with
   | zero =>
     rw [pow_zero] at hf
-    rw [search,if_neg (absent hc (by omega))]
+    rw [search,ite_eq_right (absent hc (by omega))]
   | succ fuel ih =>
     rw [pow_succ] at hf
     by_cases h : lo < hi
     · let mid := lo + (hi-lo)/2
       have hm : mid < ks.length := by unfold mid; omega
       have hr := hp mid hm
+      unfold mid at hr
       simp only [search,h,ite_true,hr]
       by_cases he : ks[mid] = k
       · have hk : k ∈ ks := List.mem_iff_getElem.mpr ⟨mid,hm,he⟩
-        rw [if_pos he,if_pos hk]
-      rw [if_neg he]
+        rw [ite_eq_left he,ite_eq_left hk]
+      rw [ite_eq_right he]
       by_cases hl : ks[mid] < k
-      · rw [if_pos hl]
+      · rw [ite_eq_left hl]
         refine ih (lo := mid+1) hu (by unfold mid; omega) ?_
         intro i hi' he'
         refine ⟨?_,(hc i hi' he').2⟩
         by_contra! hle
         have hz := ordered hs hi' hm (by omega)
         omega
-      · rw [if_neg hl]
+      · rw [ite_eq_right hl]
         refine ih (lo := lo) (hi := mid) hm.le (by unfold mid; omega) ?_
         intro i hi' he'
         refine ⟨(hc i hi' he').1,?_⟩
         by_contra! hle
         have hz := ordered hs hm hi' hle
         omega
-    · rw [search,if_neg h,if_neg (absent hc (by omega))]
+    · rw [search,ite_eq_right h,ite_eq_right (absent hc (by omega))]
 
 theorem query_spec (hp : Packed base w b ks) (hs : ks.Pairwise (· ≤ ·)) (k : ℕ) :
     (query base w ks.length k b).1 = if k ∈ ks then 1 else 0 :=

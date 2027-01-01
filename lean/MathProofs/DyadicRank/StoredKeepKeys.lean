@@ -70,7 +70,7 @@ theorem kept_keys {q w base : ℕ} [Fact q.Prime] {xs : List ℕ} {N : Rows} {t 
     (run_spec hd hn hw hb).2.2.1
   have ht : Safe l.a l.m (run q l b).log := by
     rw [he]
-    exact together (startup_safe ..) (traffic_safe t hd hn)
+    exact together (startup_safe l.a l.m) (traffic_safe (q := q) t hd hn)
   have hk : wr (key i) ∉ (run q l b).log := by
     rw [he]
     intro h

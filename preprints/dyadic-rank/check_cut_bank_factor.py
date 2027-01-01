@@ -19,6 +19,9 @@ def panels():
         for mask in range(1 << (x*width)):
             yield width, [{2+j for j in range(width) if mask >> (i*width+j) & 1}
                           for i in range(x)]
+    # Force each spare buffer in turn to extend past the coefficient table.
+    for x in (1, 6):
+        yield 15, [set(range(2, 17)) for _ in range(x)]
     for x in (4, 6):
         yield x, [{2+j for j in range(x) if i != j} for i in range(x)]
     for x, width in ((5, 8), (9, 7)):
@@ -57,7 +60,10 @@ def emit(use_rows=False):
         let dst := names+w*a
         let l : Frame := ⟨a,hits,dst+w*m,w⟩
         let size := max (max (dst+2*w*m) (l.base+2*w*l.m)) (limit l+w*x*a)'''
-        call = '(Project.fromRows q n x a src basis names dst w (2,n-2) b).2.2'
+        call = '''Project.fromRows q n x a src basis names dst w (2,n-2) b
+        unless r.1 == m && r.2.1 == hits do
+          throw (IO.userError "wrong key counts")
+        let r := r.2.2'''
     else:
         module = 'StoredProjectResult'
         layout = 'let l : Frame := ⟨a,hits,base+w*m,w⟩'

@@ -42,15 +42,15 @@ theorem visit_spec (hw : t.2*a ≤ 2^w) (hi : i < a)
       have hu := (Nat.mul_le_mul_right a h.2).trans hw
       rw [Nat.succ_mul] at hu
       omega
-    simp only [chunk,if_pos h,List.length_singleton,Nat.mul_one] at hr
+    simp only [chunk,ite_eq_left h,List.length_singleton,Nat.mul_one] at hr
     obtain ⟨hu,hv⟩ := store_spec (narrow w (j*a+i)) hr
-    simp only [visit,he,fetch_probes,if_pos h,chunk]
+    simp only [visit,he,fetch_probes,ite_eq_left h,chunk]
     refine ⟨rfl,packed_cons.mpr ⟨(congrArg Fin.val hv).trans (narrow_ok _ _ hk),?_⟩,?_,?_⟩
     · simp [Packed]
     · rw [List.length_singleton,Nat.mul_one]
       exact hu
     · simp only [put_probes,List.length_singleton,Nat.mul_add,Nat.mul_one]
-  · simp only [visit,he,fetch_probes,if_neg h,chunk]
+  · simp only [visit,he,fetch_probes,ite_eq_right h,chunk]
     exact ⟨rfl,by simp [Packed],Window.refl ..,by simp⟩
 
 theorem row_spec {js : List ℕ} (hw : t.2*a ≤ 2^w) (hi : i < a)
