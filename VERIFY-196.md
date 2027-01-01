@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 97 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [checks](#tranche-97-checks) cover guide and layout recovery, first-test enumeration, the split-network cut criterion, trial and deletion-tree counts, and the numerical part of the linked-bag argument. The full audit swept 28,615 declarations in 1,303 project modules. The unrestricted sharper bound remains open.
+**Tranche 98 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [checks](#tranche-98-checks) cover the residual minimum-cut search, guide construction from the graph, bounds on specified operations and both copies at a deficient root. The fifteen new modules contribute 409 declarations and 270 theorems. Lean proofs are still incomplete for the global linked decomposition, full leaf algorithms, fast counts and end-to-end time bounds. The unrestricted sharper simultaneous bound remains open.
+
+**Historical checkpoint, tranche 97 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [checks](#tranche-97-checks) cover guide and layout recovery, first-test enumeration, the split-network cut criterion, trial and deletion-tree counts, and the numerical part of the linked-bag argument. The full audit swept 28,615 declarations in 1,303 project modules. The unrestricted sharper bound remains open.
 
 **Historical checkpoint, tranche 95 · PARTIAL · Lean verified on nibbles; kernel replay passed.** The three [new modules](#tranche-95) prove the centroid argument of the guide construction of [Section 16.2](preprints/hasse-jump-treewidth/paper.pdf#page=211), the separation of the two open sides of a covered cut and the branching rule of the second guide test. They compiled afresh with `-M24576` inside the lane's 12 GiB limit, as did the changed umbrella and the full audit, which swept 28,235 declarations with only the three standard axioms. The kernel replayed every object of the library, the companion modules and the three audit roots: once over the imported external base, and once from an empty environment through `Init`, `Lean` and Mathlib, 10,976 external modules with 798,311 constants. The last kernel replay before this tranche was the one of [tranche 87](#tranche-87-checks). The [checks](#tranche-95-checks) cover 46 regressions and two byte-identical builds of the [218-page paper](preprints/hasse-jump-treewidth/paper.pdf). The unrestricted sharper bound remains open.
 
@@ -5213,3 +5215,111 @@ The [proof map](lean/docs/hasse-jump.md#tranche-97) describes the additional res
 | `paper-release.log` | `7bb3e9c6d6e49e8a8b22b97a7386f97178a37cdddfa911d22b10339c7da8cd1b` |
 | `paper.tex` | `a5b696fe9d2669b9d42778fac6b6eaebb1b8bee5a6f2f4186f4638a497aa3b75` |
 | `paper.pdf` | `bf4520e06ddee1d6bc5df6f33ccd0c54c3e0e6ae8b508c28a2c4928d01c56b11` |
+
+## Tranche 98
+
+**PARTIAL.** The [proof map](lean/docs/hasse-jump.md#tranche-98) separates the minimum-cut computation, executable guide construction, operation counts and rooted decomposition step. For symmetric graphs and $p\ge1$, [guide](lean/MathProofs/HasseJump/BagGuideBuild.lean) takes the graph and the two budgets. Its success guarantee no longer requires supplied calls or confinement. On failure the claimed layout with parameters $t,p$ is impossible. A success outside that promise is allowed. The [work bound](lean/MathProofs/HasseJump/BagGuideAccount.lean) covers ternary assignments, unit arcs generated, arc inspections, discovery unwinds and deletion-tree visits. It leaves finite-set manipulation, ordering, growth and assembly unpriced. The faster adjacency-list implementation on paper is separate.
+
+The [root step](lean/MathProofs/HasseJump/BagSelectRoot.lean) uses minimum-separator exchange in place of the path witnesses for the local bag bounds. Both copies preserve the required size inequalities at every position and shrink the deficient root. Global minimization with rerooting at an arbitrary offending bag, the complete Section 16.3 leaf procedures, fast weighted counts and end-to-end time bounds still lack complete Lean proofs. The unrestricted sharper simultaneous bound remains open.
+
+### Tranche 98 checks
+
+**Start.** A fetch of `research/hasse-jump-treewidth` gave `279519ae6abd1837db01edd6e1ecb4ecc72b169d`, matching the clean reused worktree on `lane/math-formalize98-196` and the open draft [PR #196](https://github.com/derekblair/math-proofs/pull/196). All three reported jobs were queued. No remote pass is claimed.
+
+**Dependencies.** The prior verifier matched 1,353 source and object pairs. The four objects for calls, search, guide trees and recovery matched the tranche 97 records, as did their sources. I rebuilt six more dependencies from that tranche because their temporary object directory had been removed. The new private search root linked the unchanged objects individually. The solution and joint audit roots do not import this tranche and retain their earlier objects.
+
+**Lean build.** Lean 4.35.0 compiled all fifteen new modules, the umbrella, the [full audit](lean/HasseJumpAudit.lean) and the six dependencies above serially on nibbles. Each invocation used `-M24576 -j1`. Source builds and the focused audit treated warnings as errors. There were delays while other Lean jobs ran. No tool was installed, and no lower Lean cap was used. The lane's 12 GiB cgroup reported a peak of 9,665,757,184 bytes through replay, with 4,186 high-water events, 0 maximum events, 0 OOM events and 0 OOM kills.
+
+The five unsuccessful source attempts are preserved. The fixes replaced deprecated conditionals and removed redundant simplifier arguments in the scan and growth proofs, simplified the recursive equation in the augmentation proof, exposed the conditional and qualified the strict subset lemma in the split choice, and made the induced graph explicit and removed a redundant simplification in the charge proof. The table lists the successful attempts only. All 17 changed Lean sources match the checkpoint at `7d4e6e02a5` and their build hashes.
+
+| Source | Record stem | Peak RSS (KiB) |
+|---|---|---:|
+| [BagGuideLayout.lean](lean/MathProofs/HasseJump/BagGuideLayout.lean) | `Layout1` | 3,258,168 |
+| [BagGuideFirst.lean](lean/MathProofs/HasseJump/BagGuideFirst.lean) | `First1` | 3,321,708 |
+| [BagGuideSplit.lean](lean/MathProofs/HasseJump/BagGuideSplit.lean) | `Split1` | 3,314,824 |
+| [BagGuideWork.lean](lean/MathProofs/HasseJump/BagGuideWork.lean) | `Work1` | 3,324,448 |
+| [BagGuideResidual.lean](lean/MathProofs/HasseJump/BagGuideResidual.lean) | `Residual5` | 1,840,720 |
+| [BagGuideAugment.lean](lean/MathProofs/HasseJump/BagGuideAugment.lean) | `Augment6` | 1,854,596 |
+| [BagGuideFlow.lean](lean/MathProofs/HasseJump/BagGuideFlow.lean) | `Flow6` | 1,848,236 |
+| [BagGuideNetwork.lean](lean/MathProofs/HasseJump/BagGuideNetwork.lean) | `Network6` | 3,317,588 |
+| [BagGuideSelect.lean](lean/MathProofs/HasseJump/BagGuideSelect.lean) | `Select6` | 3,304,996 |
+| [BagSelectFatness.lean](lean/MathProofs/HasseJump/BagSelectFatness.lean) | `Fatness6` | 3,320,112 |
+| [BagGuideAssemble.lean](lean/MathProofs/HasseJump/BagGuideAssemble.lean) | `Assemble7` | 3,305,908 |
+| [BagGuideQuery.lean](lean/MathProofs/HasseJump/BagGuideQuery.lean) | `Query8` | 3,310,784 |
+| [BagGuideGrow.lean](lean/MathProofs/HasseJump/BagGuideGrow.lean) | `Grow8` | 3,316,380 |
+| [BagGuideOrder.lean](lean/MathProofs/HasseJump/BagGuideOrder.lean) | `Order8` | 3,322,720 |
+| [BagSelectExchange.lean](lean/MathProofs/HasseJump/BagSelectExchange.lean) | `Exchange8` | 3,324,524 |
+| [BagSelectMinimum.lean](lean/MathProofs/HasseJump/BagSelectMinimum.lean) | `Minimum8` | 3,324,444 |
+| [BagSelectCopies.lean](lean/MathProofs/HasseJump/BagSelectCopies.lean) | `Copies8` | 3,334,412 |
+| [BagSelectRoot.lean](lean/MathProofs/HasseJump/BagSelectRoot.lean) | `Root8` | 3,327,224 |
+| [BagGuideChoose.lean](lean/MathProofs/HasseJump/BagGuideChoose.lean) | `Choose10` | 3,324,164 |
+| [BagGuideBuild.lean](lean/MathProofs/HasseJump/BagGuideBuild.lean) | `Build10` | 3,336,556 |
+| [BagGuideAccount.lean](lean/MathProofs/HasseJump/BagGuideAccount.lean) | `Account11` | 3,334,120 |
+| [HasseJump.lean](lean/MathProofs/HasseJump.lean) | `umbrella11` | 3,548,164 |
+| [HasseJumpAudit.lean](lean/HasseJumpAudit.lean) | `audit12` | 4,673,240 |
+
+**Audit.** The focused check ran 123 new paired queries. The full sweep returned `modules=1318 declarations=29024 theorems=20483 axioms=#[propext, Classical.choice, Quot.sound]`. The fifteen new modules account for 409 declarations, including 270 theorems. All 8,416 axiom reports matched their queries in order. Only subsets of the three displayed axioms occurred. The full file also ran 7,396 name checks, 422 examples and 127 executable checks. The new examples include recovery of a layout with cover budget $5t+1$ from a successful guide and success under the original promise. The three executable checks exercise cancellation and rejection at the budget, induced networks, deletion and dead ends, private leaves, guide assembly, the recursive charge and both root copies.
+
+**Kernel replay.** The previous driver ran once over the imported external base at default trust. All 1,380 entries matched the plan in order, including the umbrella, companion modules and all three audit roots. The summary was `summary ok modules=1380 constants=30907 theorems=21943 eligible=30722 replayed=30597 repeated=125 excluded=185 axioms=0`. Of the 409 new declarations, 395 replayed directly, three were repeats and 11 were excluded. Repeated theorems are checked for equality. Unsafe and partial entries are excluded. The driver checks for missing eligible entries after replay. Its peak RSS was 8,232,628 KiB. The external base was not rechecked from an empty environment. Deprecation and unused-variable warnings from the unchanged scratch driver are outside the project build.
+
+**Static checks.** The [preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) and [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) passed with companion #194 pinned at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The import graph of 1,380 sources is acyclic, the delimiters balance and the marker scan is clean. The changed Lean files contain zero occurrences of `sorry`, `admit`, `sorryAx` or `native_decide`. The closing guard checks 1,318 project modules. `git diff --check` passed.
+
+**Finite checks.** All 49 earlier regression scripts and [three new Python replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-98-replays) passed with assertions enabled. The residual replay compared 232,881 budgeted runs on 77,627 ordered lists with exhaustive shore minima and checked 92 split networks and a cancellation case. Of 6,243 inputs to the deterministic guide, all 1,972 with a layout found by the independent oracle succeeded, as did 269 others. The remaining 4,002 failed. The zero-budget sample includes 183 calls propagating child failure. The exchange replay made 513,156 comparisons on small graphs and 30,096 more in two path controls. One control exhibits failure of both local bounds before minimization.
+
+**Paper.** Two offline builds with cached Tectonic 0.17.0 produced identical [PDFs](preprints/hasse-jump-treewidth/paper.pdf) (223 pages), TeX logs, extracted text and font reports. All 25 fonts are embedded and 4 lack Unicode maps. The only diagnostic grep match was the package banner for `infwarerr`. I checked the title, verification summary, Sections 16.1 and 16.2, and the closing scope and replay counts.
+
+**Pushed checkpoints.** These commits reached both `research/hasse-jump-treewidth` and `lane/math-formalize98-196`. PR #196 remains a draft.
+
+| Commit | Change |
+|---|---|
+| `c14bf9bb91` | Residual paths and cut potentials on small multigraphs |
+| `5680b9e500` | Crossing scan and arc inspections |
+| `1dfa79af0d` | Residual augmentations, budget and split capacities |
+| `a6b2ce0527` | Separator exchanges and controls before minimization |
+| `a42888da34` | Guide and split drafts, audit requests and provisional paper |
+| `099aebb25f` | Independent layout comparison and replay documentation |
+| `7d4e6e02a5` | Final split choice and recursive charge proofs |
+
+**Evidence on nibbles.** The records are in `/home/derekblair/projects/math/math-formalize98-196.8zJhIgGd`. Each source stem has its command and exit status (`.run`), timing (`.time`), output (`.log`) and source and object hashes (`.sha256`). The paths in the plan refer to objects at replay time. Temporary build and rendering directories for this tranche were removed after verification. The driver is in the [earlier checkpoint directory](#tranche-97-evidence). The last two digests refer to the preprint files in this branch.
+
+| Evidence | SHA-256 |
+|---|---|
+| `one.sh` | `a2b87ff89f488d5ebece0604dbe31f1679a9c67b92bf73ea83d4a22190b9cd14` |
+| `build` | `61456773184bfa032d49184878d4aa06eb24cc106f0b0d103b4e4e762b0fb257` |
+| `checklogs.py` | `747ef5e945f4385db7060ff4c7a8113f7f6edd75b320f86e5128e228bf51d3bc` |
+| `check-source.py` | `5205dab9db80d1687289421434e9ce8bdd997242428b002dae0616854519eeb8` |
+| `source-check.log` | `5271d35f06a53531bd14cd45f78c3cc524b4f281b40005aa742968f09d40cd4b` |
+| `verify-prior.log` | `646cd08fcb87d15c28f33587a74c785689604ca9027477ab731ba2cba5c4954d` |
+| `preflight-final.log` | `af08dc451b693a6d91cd659e3bbf5ed162f24127924fa97db3c11fb363a794f0` |
+| `star-final.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `build-table.log` | `8fcd95a316de71fed5483a11f41591b9a6d6fbcb16cf424a5fb8d9829c951fd9` |
+| `cgroup.log` | `a2401d6f4c22f2d190bbe647f30fab4d5c72ff0ea48a7bb942166dc1f97623fa` |
+| `AuditExtra.lean` | `b3e8f2f64e03c82eedd3fa4ebdaba01f3442f847fa7ce2d252c8f983d75772ef` |
+| `extra11.log` | `e08f22b76b6cf34d1a1afc98247b7bfc9671ef9e1b8abc9c09e7d140b7335e0d` |
+| `extra-axioms.log` | `db1aca3c5bc02c8353d13149c69999aee376ca50e2f76d850804d12b16dfd604` |
+| `audit12.run` | `72479985f031409e308cdd4927c8f60eafc03f8e15fc1c1684b8ae0251b8a37e` |
+| `audit12.time` | `675ab8f8340fa60ec83171cede20693074b252a8b732e18dc9ce28dfef756761` |
+| `audit12.log` | `c392f3e55c8bff2f88e720c8c60df056ef34c624afd803a17e3d96673a552f74` |
+| `check-axioms.py` | `c9bfa2bceaa92b1f954d803782488148f58e07022d0f5a3adbbb8f463b9e1118` |
+| `axioms.log` | `c20a36995c896f8a3668d954e43922644de5980e92563a16596dd28d7e3fa30e` |
+| `plan.py` | `4cc358b8d2ae0cf3ed7b4c7f2845a95d60c2be13d1aa557baa2148a67eb96c4e` |
+| `plan.tsv` | `f767f9763d25a92c0f67e5c62818ef9d58e33cad2413636e8f37a86ad2ddd90d` |
+| `kernel.run` | `35404c97edda0549a7a08b413229ed45dcdcb38a9e41066819e8c4ce27527479` |
+| `kernel.log` | `0d7c2481317051f30eb23d8682a620c729cae45319bc3e983bb9764a1e4f9a7c` |
+| `kernel.out` | `9af5014f751576fa786bd36a357937ab067b55aa0337821b775f3084610713eb` |
+| `kernel.time` | `922ed578f039ce891c9340f7516154bddd33be5797671ea8c2778627885c21eb` |
+| `verify-results.py` | `c4ccac43b6596098713266776909648670b47797f3e0f54962da9f4e2b8c7bf8` |
+| `verified.log` | `0d5348ee5d56cc63131e85f8de80d9e9f8eab0ca8573b85e00a633684e348edf` |
+| `regress.sh` | `46decc63ed482075b0b0143b50f2945a3bde1ae87704b162d3aefddfc203a3b8` |
+| `regressions.log` | `c14a08dfd40729b2901122fbcdfd77944ad60e70bab67a1d22551735ec3497d6` |
+| `residual.log` | `da2b7eb86f0f2f7b4a417e3918dd00b7b8be58c1a730fad438d80557e084bcd0` |
+| `exchange.log` | `ee951b0e52ab7a21a65b80990c99c1353073b8c502c4fb35fc162439ddf49329` |
+| `guide-final.log` | `e99430f17963a5ed28ff8d08ffd8f72bb4e83972f2ebaafb6ba454cb8feaa0dc` |
+| `render.sh` | `e9cb77947fe1e8d6299a8791d93ad6d03dbcfeba3e2fa38064c438b293df6820` |
+| `render.log` | `982974e5cd73e4a2b6b998027d01ce59de4a45a060edb83349485d89510e3748` |
+| `paper.log` | `75b5cbb178d96921a277f607c7f47991c79c921b71f12c0cfbbb5297ffa044c8` |
+| `fonts.log` | `4e4e71b5317759a52163c93360b1bfd3fad1cd09b88eb94e213231046490ca5a` |
+| `hashes.txt` | `7ded2478c5bb7039ccf9dd660d9a72027d39059b7f898463fd7f1db8833d2e55` |
+| `checkpoint/ReplayLibrary.lean` | `5cc53d9b282b719f927945ec815fccd3b3e8502ef69a744d3e07f81227b0a28f` |
+| `paper.tex` | `a08d58b3eaf3e6ce944802f6fe96522a9ca3a0edcd6e25954032df89f31c1b59` |
+| `paper.pdf` | `9bac94e48a9d539cdd3c60196849f01a157943b954bebf5cb22e432402ada982` |

@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 98 · PARTIAL.** The [new checks](#tranche-98-replays) compare unit augmentations with exhaustive shores, run the guide from the graph alone and test both separator exchanges. See the [verification record](../../../VERIFY-196.md#tranche-98-checks).
+**Tranche 98 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [new checks](#tranche-98-replays) compare unit augmentations with exhaustive shores, run the guide from the graph alone and test both separator exchanges. See the [verification record](../../../VERIFY-196.md#tranche-98-checks).
 
 **Historical checkpoint, tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [finite checks](#tranche-97-replays) recover 253,979 blocks from 56,464 guides and compare split-vertex flow with exhaustive cuts on 106,716 admissible colourings. See the [verification record](../../../VERIFY-196.md#tranche-97-checks) for the scope of the proofs.
 

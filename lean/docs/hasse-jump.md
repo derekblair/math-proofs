@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [proof map](#tranche-97) follows a tree of calls through guide recovery, disjoint layout blocks and the selective count. It also covers the two test enumerations, the split graph and the numerical descent in Section 16.1. See the [verification record](../../VERIFY-196.md#tranche-97-checks).
+**Tranche 98 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [new modules](#tranche-98) follow a minimum split cut through the recursive guide and use separator exchange to compare both copies at a deficient root. See the [checks](../../VERIFY-196.md#tranche-98-checks).
+
+**Historical checkpoint, tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [proof map](#tranche-97) follows a tree of calls through guide recovery, disjoint layout blocks and the selective count. It also covers the two test enumerations, the split graph and the numerical descent in Section 16.1. See the [verification record](../../VERIFY-196.md#tranche-97-checks).
 
 **Historical checkpoint, tranche 96 · PARTIAL · Lean verified on nibbles, kernel replay passed.** [Five new modules](#tranche-96) prove the two tests of the guide search and their success from a layout, the deletion tree of the second test with its node bound, the budget of the two tests, the call bound and the existence of a tree of calls from a layout. The kernel replayed every object of the library and of the three audit roots over the imported base. See the [checks](../../VERIFY-196.md#tranche-96-checks). The recovery of a usable guide from the tree of calls, the linked decomposition, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written, and the unrestricted sharper bound remains open.
 
@@ -2243,6 +2245,47 @@ The first fresh compile of each module below failed. The repairs keep the statem
 | ExpressionPendantRay, ExpressionPendantGrid, ExpressionPendantKernel | `Ray.strip` takes the length hypothesis once. Path positions compare by value. The constructor sets have fresh names and `Shortens.preserves` is renamed `shortens_preserves`. |
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
+
+## Tranche 98
+
+**PARTIAL.** See the [build and verification record](../../VERIFY-196.md#tranche-98-checks) and [three finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-98-replays). All fifteen modules are under `HasseJump.Frontier.Detour`. The first eleven use `Guide`, including the generic network routines in `Guide.Flow`. The final four use `Select.Fatness`.
+
+### From a residual list to a minimum vertex cut
+
+| Module | Result |
+|---|---|
+| [BagGuideResidual](../MathProofs/HasseJump/BagGuideResidual.lean) | `scan_spec` accounts for removing just one crossing entry on every shore. Distinct copies of the same directed edge and entries in opposite directions are allowed. |
+| [BagGuideAugment](../MathProofs/HasseJump/BagGuideAugment.lean) | `walk_spec` returns a closed set missing the sink or an updated list of equal length with a pending path starting in the original reached set. `restore_valid` telescopes the change in the outgoing count on every shore. The cost is the sum of entries inspected and discoveries unwound. |
+| [BagGuideFlow](../MathProofs/HasseJump/BagGuideFlow.lean) | `run_spec` at threshold $b+1$ returns a minimum source shore of capacity $j\le b$ after $j+1$ searches or excludes all such shores after $b+1$ augmentations. `run_cost` bounds the charge by $(b+1)(N-1)(m+1)$ for $N$ ports and $m$ unit arcs. |
+| [BagGuideNetwork](../MathProofs/HasseJump/BagGuideNetwork.lean) | `network_length` bounds the split list by $M=(3n+n^2)(t+1)+n$. All ports are retained, including isolated ones. `network_shore` decodes an affordable shore and `Shore.network_cut` encodes a feasible pair. In each direction the charge is exact. |
+| [BagGuideQuery](../MathProofs/HasseJump/BagGuideQuery.lean) | `flowExtra_spec` minimizes the extra deletion for one admissible colouring. `flowSets_subset` and `flowSets_iff` give inclusion in the reference enumeration and equivalence on nonemptiness for marks in the region. `arcWork_le` prices the inspections and unwinds over all queries. |
+
+### Executable recursion
+
+| Module | Result |
+|---|---|
+| [BagGuideGrow](../MathProofs/HasseJump/BagGuideGrow.lean) | `growFrom_spec` gives precisely the smaller of $p+1$ and the component size after $p$ steps from an undeleted vertex. At $n$ steps the whole component is obtained. `growFind_grows` instantiates the deletion tree for symmetric graphs and $p\ge1$, including an empty set of branches as a dead end. |
+| [BagGuideOrder](../MathProofs/HasseJump/BagGuideOrder.lean) | `padMarks_spec` takes the least unused names. `parts_eq` and `parts_nodup` give each component once. `pickPair` uses sorted lists as a lexicographic key. |
+| [BagGuideChoose](../MathProofs/HasseJump/BagGuideChoose.lean) | `chooseSplit_none` characterizes failure of both tests. `chooseSplit_ok` bounds the actual deletion and every residual component using its paired protected guess. `SplitOK.child` proves child boundary and strict size bounds. |
+| [BagGuideAssemble](../MathProofs/HasseJump/BagGuideAssemble.lean) | `assemble_spec` covers all edges and links every occurrence along a spine with one child per component in the supplied order. |
+| [BagGuideBuild](../MathProofs/HasseJump/BagGuideBuild.lean) | `gather` propagates child failure. `buildGuide_spec` holds with more levels than names in the current region. With $n+1$ levels, `guide_spec` takes only a symmetric graph and $t,p$ with $p\ge1$. Failure excludes every promised layout. Success yields a usable tree on all names, even if no promised layout exists. No confinement hypothesis is required. |
+| [BagGuideAccount](../MathProofs/HasseJump/BagGuideAccount.lean) | `charge_root` bounds assignments, generated arcs, inspections, unwinds and deletion-tree nodes by $n$ times `splitLimit`. It includes siblings after failures and the second forest on first-test success. `interiors_le` accounts for the disjoint child interiors. Set manipulation, sorting, component growth and assembly still need a machine cost. |
+
+With $M=(3n+n^2)(t+1)+n$ and $R=(2n+1)(M+1)$, the bound for these operations is
+
+$$
+n\left(3^{4t+1}\bigl(1+M+(t+1)R\bigr)+2^{4t+1}(t+1)(p+1)^t\right).
+$$
+
+The [audit](../HasseJumpAudit.lean) combines `guide_spec` and [GuideTree.Usable.layout](../MathProofs/HasseJump/BagGuideLayout.lean). Each returned guide gives a layout with cover budget $5t+1$ and the original block budget $p$. An input layout at budget $t$ with blocks of size at most $p$ forces success. The executable tests cover both outcomes of the residual search, a protected component at its size threshold, rejection and a successful first split on a star.
+
+### A separation at a deficient root
+
+[BagSelectMinimum](../MathProofs/HasseJump/BagSelectMinimum.lean) takes all open-side terminals of a failed inequality. `minimum_of_not_openLinked` minimizes the separator with the common names forced and establishes both strict terminal bounds. [BagSelectExchange](../MathProofs/HasseJump/BagSelectExchange.lean) supplies the local inequalities without a disjoint-path witness. Removing the additions from the separator and moving the region below the bag across the cut costs at most the open side of the bag. Reversing the cut gives the other bound. `Minimum.bounds` and `Minimum.root` connect this to the numerical comparisons of tranche 97.
+
+[BagSelectCopies](../MathProofs/HasseJump/BagSelectCopies.lean) restricts the original tree to each side and extends every separator occurrence to the copy root. `joined_spec` gives coverage and connected occurrences after joining to a separator bag. [BagSelectRoot](../MathProofs/HasseJump/BagSelectRoot.lean) supplies the region at every position by `below_root`. The theorem `split_root` constructs the joined tree, shrinks both root copies strictly and gives the size and tie comparisons for every old position.
+
+**Remaining work.** The root step does not yet establish the simultaneous property at every bag of some optimum. Rerooting with the appropriate occurrence counts and the choice of a globally minimal profile remain to be formalized. The adjacency-list time bound, complete leaf procedures of Section 16.3, fast weighted counts and end-to-end time bounds are also outstanding. The unrestricted sharper simultaneous bound remains open.
 
 ## Tranche 97
 

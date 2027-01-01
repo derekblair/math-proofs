@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 97 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 98 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [221-page paper](paper.pdf) includes [guide and layout recovery](#tranche-97), a count of the colourings and a characterization of affordable cuts. The [checks](../../VERIFY-196.md#tranche-97-checks) distinguish formal results, finite replays and remaining time bounds.
+**Tranche 98 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [223-page paper](paper.pdf) describes [a guide constructed from the graph](#tranche-98), a residual search with an explicit operation count and an exchange argument at a deficient bag. See the [checks](../../VERIFY-196.md#tranche-98-checks).
+
+**Historical checkpoint, tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [221-page paper](paper.pdf) includes [guide and layout recovery](#tranche-97), a count of the colourings and a characterization of affordable cuts. The [checks](../../VERIFY-196.md#tranche-97-checks) distinguish formal results, finite replays and remaining time bounds.
 
 **Historical checkpoint, tranche 96 · PARTIAL, Lean verified on nibbles, kernel replay passed.** [Five new modules](#tranche-96) prove the two tests of the guide search of [Section 16.2](paper.pdf#page=211) and their success from a layout, the deletion tree of the second test with its node bound, the budget of the two tests, the call bound and the existence of a tree of calls from a layout. The full audit swept 28,382 declarations in 1,295 project modules with only the three standard axioms, and the kernel replayed every object of the library and of the three audit roots over the imported base. The recovery of a usable guide, the linked decomposition, the complete leaf procedures and the end-to-end time bounds remain written arguments, and the unrestricted sharper bound remains open. See the [checks](../../VERIFY-196.md#tranche-96-checks).
 
@@ -86,8 +88,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 97) | `a5b696fe9d2669b9d42778fac6b6eaebb1b8bee5a6f2f4186f4638a497aa3b75` |
-| [paper.pdf](paper.pdf) (tranche 97) | `bf4520e06ddee1d6bc5df6f33ccd0c54c3e0e6ae8b508c28a2c4928d01c56b11` |
+| [paper.tex](paper.tex) (tranche 98) | `a08d58b3eaf3e6ce944802f6fe96522a9ca3a0edcd6e25954032df89f31c1b59` |
+| [paper.pdf](paper.pdf) (tranche 98) | `9bac94e48a9d539cdd3c60196849f01a157943b954bebf5cb22e432402ada982` |
 
 ## Citation
 
@@ -96,7 +98,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 31 December 2026, tranche 97, math-proofs PR \#196},
+  note = {Preprint, 31 December 2026, tranche 98, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -822,6 +824,16 @@ For the time bound above, [§16.2](paper.pdf#page=210) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 98
+
+In [Section 16.2](paper.pdf#page=216), the input to `guide` is a graph and the budgets $t,p$. For symmetric graphs with $p\ge1$, a returned tree covers every edge, connects occurrences of each name and has ordinary bags of at most $5t+1$ names and additional leaves with at most $p$ private names. Failure rules out a layout with crossing cover bound $t$ and block bound $p$. The search can succeed even when the promise fails. Whenever a guide is returned, it gives a layout at cover budget $5t+1$ and block budget $p$.
+
+The first test uses residual arcs to find a minimum additional cut for each admissible colouring or certify that none fits the budget. The second grows one vertex at a time and retains the protected marks with their deletion set. The recursive charge counts assignments, generated unit arcs, inspections, unwinds and deletion-tree visits. Machine costs for the whole program and the sharper adjacency-list bound remain separate.
+
+In [Section 16.1](paper.pdf#page=210) exchanging a region across a minimum separator pays for the added names on both sides of a bag. The construction treats a binary decomposition rooted at a deficient bag. The global choice of an optimum satisfying the separation inequality at all bags, the complete leaf algorithms, fast counts and end-to-end bounds remain outstanding. The unrestricted sharper simultaneous bound is open.
+
+See the [proof map](../../lean/docs/hasse-jump.md#tranche-98), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-98-replays) and [verification scope](../../VERIFY-196.md#tranche-98-checks).
 
 ## Tranche 97
 

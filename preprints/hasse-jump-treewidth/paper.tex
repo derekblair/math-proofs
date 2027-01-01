@@ -219,9 +219,16 @@ describe the numerical descent for the bag counts, the recovery of a
 guide and layout, the test enumerations, the split cut criterion and
 the search budgets.
 
-Tranche 98 adds fifteen modules on the rooted split and the
-executable guide. The new Lean proofs are UNVERIFIED pending
-the full build and audit. The project remains partial.
+The fifteen new modules of tranche 98, the umbrella and the full
+audit compiled afresh on nibbles with the same settings.
+The audit swept 29,024 declarations in 1,318 project modules,
+including 20,483 theorems, with only the same three axioms.
+Over the imported external base the kernel replay covered
+30,907 constants. It checked 30,597 entries, recognized 125 repeats
+and skipped 185 unsafe or partial entries.
+Section~\ref{sec:select} gives the rooted split by separator exchange.
+Section~\ref{sec:layout-guide} gives an executable guide with
+bounds for specified operations. The formalization remains partial.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -16012,9 +16019,11 @@ Thus \lean{guide\_spec} proves the output guarantee of
 Lemma~\ref{lem:layout-guide} for $p\ge1$ on symmetric graphs.
 Failure rules out the promised layout by restriction to the failed
 call. A returned tree is usable on all names even without the
-promise. This implementation takes the graph and the two budgets
-as input. It requires neither a witness layout nor a separate
-confinement hypothesis.
+promise. Applying \lean{GuideTree.Usable.layout} therefore yields
+a layout with cover budget $5t+1$ and block budget $p$ on every
+success. The implementation takes the graph and the two budgets as
+input. It requires neither a witness layout nor a separate confinement
+hypothesis.
 
 \paragraph{Operations counted.}
 On a list of $m$ entries a residual search inspects at most $m$
@@ -16410,6 +16419,10 @@ pairs on labelled graphs through five vertices, restricting the
 five-vertex test to positive outsider counts. On a path with eight
 vertices an unminimized separator of two vertices can require two
 additions at a bag with just one available name per side.
+An independent search over binary splits tested the layout promise
+on $6\,243$ instances. The Python replay of the guide succeeded on
+all $1\,972$ promised instances and $269$ others. It failed on the
+remaining $4\,002$.
 
 \section{Scope of verification and open problems}\label{sec:open}
 
