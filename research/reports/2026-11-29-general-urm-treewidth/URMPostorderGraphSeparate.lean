@@ -100,21 +100,26 @@ theorem positioned (nd : (ids U).Nodup) (q : Nat) (s : Terminals.Stack) :
       apply List.filter_eq_nil_iff.mpr
       intro x hx
       simp [Survivors.unmarked W s x (dis x hx)]
-    rw [← decomp,Survivors.gone,List.filter_append,show _ = [] from empty,List.append_nil]
-    rfl
+    unfold Survivors.gone at empty ⊢
+    rw [← decomp,List.filter_append,empty,List.append_nil]
   have live : Survivors.survivors U W s = Survivors.survivors W W s ++ R := by
     have full : Survivors.survivors R W s = R := by
       apply List.filter_eq_self.mpr
       intro x hx
       simp [Survivors.unmarked W s x (dis x hx)]
-    rw [← decomp,Survivors.survivors,List.filter_append,show _ = R from full]
-    rfl
+    unfold Survivors.survivors at full ⊢
+    rw [← decomp,List.filter_append,full]
   refine ⟨Survivors.survivors W W s,live,?_,?_⟩
   · rw [z]
     have len := (List.filter_append_perm (fun x => (Survivors.mark W s x.toNat).isNone) W).length_eq
     rw [List.length_append] at len
     rw [Nat.add_comm]
-    simpa [Survivors.survivors,Survivors.gone,Option.isNone_iff_eq_none] using len
+    have e : (fun x : BitVec p => !(Survivors.mark W s x.toNat).isNone) =
+        (fun x => decide (Survivors.mark W s x.toNat ≠ none)) := by
+      funext x
+      cases Survivors.mark W s x.toNat <;> simp
+    rw [e] at len
+    exact len
   · rw [z]
     obtain ⟨gone,ok,_⟩ := Survivors.names W W s
     unfold ids
