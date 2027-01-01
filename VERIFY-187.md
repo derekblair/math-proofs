@@ -494,6 +494,36 @@ do not certify their entries.
 | Lean output | `35c7623209061c68f7c00b337122098d0ba1f2ef5d0457eaf1707c0d8a8521ad` |
 | Driver body and ordered inputs | `03557e586cb6657f99f9c29013e113fa16910c0fd3b3fff88c9a0ba8f65b3685` |
 
+### Restart inputs for sample 29
+
+The [recovery tool](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_inputs.py)
+regenerated the caller inputs through restart 87. It checks the
+published digests for each individual probe and the original grouped
+records. Reconstructed rows are predictions and add no physical coverage.
+Each new probe below ran as 56 serial requests from the live six-tape
+caller with 12 OpenMP threads inside one request. The return fields
+were checked at both ends. Repeating the dispatch with the recorded
+returns reproduced the 9,800 grouped rows byte for byte (SHA-256
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`).
+The combined totals assume the published historical, move, copy
+and product records. They count a union of intervals.
+
+### Probe 117 and restart 88
+
+Job 87 checked the second rewind in sample 29 in 15m18.614s. The caller used
+6,440 prior division returns and 56 new ones. The new interval
+$[636816521462407099034214284941377,636816521462407100024359463662735)$
+added **990,145,178,721,358** distinct positions. Each source supplied
+120,867,331,368 pages, 560 vectors and 11,342 individual bits.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 117 | `881e23e932f3b95b594f6f7feb90bfcdc4911db868264df403de24a1033e964f` |
+| Probe-only, two terms, 168,556,801,732,250,624 positions, 6,699 gaps | `d63e36698561619d1175dbcf203e2bf14f372a3033fd0a17c7646567e1ff5a91` |
+| Probe-only, first halt, 173,682,223,075,562,576 positions, 72,894 gaps | `4a40673379592d89813625028004b54d98960cb0157ef9b193838c77f61509d8` |
+| With product, two terms, 196,551,725,753,717,091 positions, 6,695 gaps | `bba60ecae1d6aba64097297e83948d2a57774cb880ceb1fef4a10c042baa9830` |
+| With product, first halt, 201,677,147,097,029,043 positions, 72,890 gaps | `5b341574a7c1de57cadaed134058977a613f948be3b6fc79468b78b0ba45aae3` |
+
 ## Tranche 112 on nibbles
 
 **PARTIAL. Fresh Lean work UNVERIFIED.** The reused worktree was
