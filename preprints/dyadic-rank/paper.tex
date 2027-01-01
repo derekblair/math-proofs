@@ -28600,7 +28600,7 @@ length $a$. If the current row has $\ell$ distinct targets,
 the two entries at positions $x,x+1$ of the boundary array
 are $a,a+\ell$. This also holds at $\ell=0$. The terminal
 entry is $d$. Extract that half-open interval and reverse it
-to obtain exactly the last-occurrence list of Section 614.
+to obtain exactly the last-occurrence list of Section 615.
 Another application of duplicate removal leaves it unchanged.
 Thus \code{build\_recover} gives equality of both the gate
 list and the directory after this change of representation.
@@ -28884,7 +28884,7 @@ arithmetic callbacks and the separation of all their writes
 from links still need a joint proof.
 \endgroup
 
-\page{A fast doubled callee on a fixed heap}
+\page{A fast doubled callee with stable addresses}
 \begingroup\normalsize
 \head{Implementation tested.}
 The test \code{check\_cut\_bank\_fast.py} starts with a 174-bit
@@ -28893,7 +28893,8 @@ rows in the supplied order, adds a second copy of the vertex
 set and connects the anchor in both directions to every old
 vertex. The modular pivot and tiled moment compiler generates
 the independent-middle program once per selected prime.
-The doubled cut rank in this example is one.
+At every tested prime the maximum directed sibling rank
+of the doubled host was one.
 
 Each six-word descriptor holds a link, $x,y,c$, a value and
 an adjoint. A zero $x$ indicates a literal. Otherwise $c=q$
@@ -28920,8 +28921,9 @@ A product adds two reverse operand reads. The last units read
 the answer and seed its adjoint.
 
 Each prime used $J=142{,}956$, $G=142{,}831$, $Z=3{,}949$
-and 92 tensor tiles. The fixed heap uses 25-bit words.
-This route reuses stable addresses across calls. The separate
+and 92 tensor tiles. The heap grows as needed in blocks of
+4,096 bytes. Its 25-bit words keep their addresses across
+calls. The separate
 relocation scheme of Section 622 remains a different program.
 \endgroup
 
@@ -28957,8 +28959,9 @@ tree. The heap peak was 874,522 words.
  \text{Heap total}&80{,}701{,}918&43{,}540{,}540
 \end{array}
 \]
-The immutable file, collision digits, fixed tensor and final
-CRT spans are separate. Signed recovery charged 1,372,448
+The file, collision digits, integer tensor and final CRT spans
+are separate. The compiler stores the 2,304 reduced tensor
+coefficients in the heap. Signed recovery charged 1,372,448
 adder columns. Control, index calculations and field arithmetic
 outside the recovery routine use Python. These are finite
 checks of a fast callee. A general proof still has to connect
