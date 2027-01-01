@@ -249,5 +249,5 @@ int main(int argc,char** argv) {
     for (auto& [key,b] : branches) codes+=b.emit(key);
     std::cerr << "targets " << total << " codes " << codes << std::endl;
     std::cout.flush();
-    assert(std::cout && (ties || codes==(n==19 ? 964629 : 1781901)));
+    assert(std::cout && codes==(ties ? (n==19 ? 605969 : 829272) : (n==19 ? 964629 : 1781901)));
 }

@@ -9,6 +9,10 @@ establish that the filtered completions agree with the certificates.
 certificate of RamseyColor103. Each ordinary table uses separate kernel
 decisions for the rows, their signatures, and the check on the signatures.
 With --page N only cut page N is generated, using 67.g and guards100.txt.
+
+--ties reads the distinct pair of code streams from maps100 --ties. It
+replaces both interval stages and joins, reusing the original table and
+cut names. Keep this family separate from the default generated modules.
 """
 import argparse
 from collections import Counter
@@ -39,6 +43,14 @@ PAGED = {(14, 23): ('Seed100.table', 1588), (19, 40): ('middle', 172534),
          (20, 46): ('Raw100.table20_46', 10119), (19, 39): ('Raw100.table19_39', 10447),
          (18, 32): ('Raw100.table18_32', 382)}
 PRIOR = {(15, 25): '[tight15]', (14, 20): '[tight14]', (15, 26): 'group15_26'}
+DEFAULT_CODES = {
+    19: ('9c202aed5166f185c8563974a1bb64085b1002e365625b0b3edd629d020de401', 964629),
+    25: ('69bd6a23ca6086604623dd45b812db847e1c2c07fdadbcb94d32f7fb450677e0', 1781901),
+}
+TIE_CODES = {
+    19: ('1e80b2d7a0d35cbbe7e963ee561fa181ef87e5726469a28d7fbca30945f1ca0c', 605969),
+    25: ('ef6abb50d4669881389e53d016b0823fbdce38563752ecc10d93c5be3f54ddde', 829272),
+}
 
 
 def module(deps, body):
@@ -220,10 +232,15 @@ def inputs(q, c):
     return PRIOR.get(key, 'family'+label), None, list(source(q, c))
 
 
-def stage(emit, n, path, deps):
+def stage(emit, n, path, deps, ties=False):
     middle = n == 19
     keys = MIDDLE if middle else OUTER
     goal = 'Mid 5 19 5 40' if middle else 'Settled 6 25 6 67'
+    checker = 'Tie105' if ties else 'Map100'
+    prefix = 'Tie105.' if ties else ''
+    if ties:
+        deps = deps + ['RamseyBand105']
+        goal = ('Window94.middle ' if middle else 'Window94.outer ') + goal
     images = 172534 if middle else TABLES
     seen = bytearray(images)
     stats = Counter()
@@ -232,6 +249,7 @@ def stage(emit, n, path, deps):
         for q, c in sorted(keys):
             d = n-1-q
             spec = f'{goal} {d} {c}'
+            check = f'{prefix}Goal {spec}'
             start = f'RamseyVia100Q{q}E{c}'
             family, table, bases = inputs(q, c)
             chunks, groups = [], []
@@ -245,6 +263,8 @@ def stage(emit, n, path, deps):
                     return
                 stem = f'{start}P{index}N{len(pages)}'
                 emit(stem, module(deps, '\n\n'.join(chunk)))
+                if ties:
+                    stats['pages'] += 1
                 pages.append(stem)
                 chunk.clear()
                 width = 0
@@ -252,6 +272,8 @@ def stage(emit, n, path, deps):
             for index, base in enumerate(bases):
                 u, v, j, *values = next(stream).split()
                 assert (int(u), int(v), int(j)) == (q, c, index)
+                if ties and not values:
+                    stats['empty_inputs'] += 1
                 name = f'q{q}e{c}x{index}'
                 parts = []
                 for lo, hi, ids, codes in bands(values):
@@ -267,15 +289,15 @@ def stage(emit, n, path, deps):
                         flush()
                     tag = f'{name}p{len(parts)}'
                     parts.append(tag)
-                    chunk.append(f'theorem {tag} : Interval {spec} {base} {lo} {hi} := by\n'
-                                 f'  apply Map100.part (d := {d-1}) [{opts}] [{digits}]\n'
+                    chunk.append(f'theorem {tag} : {prefix}Interval {spec} {base} {lo} {hi} := by\n'
+                                 f'  apply {checker}.part (d := {d-1}) [{opts}] [{digits}]\n'
                                  '  decide +kernel')
                     width += len(codes)
                 # Earlier intervals may live in other files. Join only after all
                 # fragments of this input are available.
-                proof = f'(Map100.finish {combine("Map100.join", parts)})'
+                proof = f'({checker}.finish {combine(checker + ".join", parts)})'
                 if table:
-                    proof = (f'(Map100.single (Q := Goal {spec}) (table := {table}) '
+                    proof = (f'(Map100.single (Q := {check}) (table := {table}) '
                              f'(lo := {index}) {proof})')
                 groups.append(proof)
                 if len(groups) == 48 or index+1 == len(bases):
@@ -283,10 +305,10 @@ def stage(emit, n, path, deps):
                     lo = index+1-len(groups)
                     tag = f'part{q}e{c}x{lo}'
                     if table:
-                        typ = f'Span (Goal {spec}) {table} {lo} {index+1}'
+                        typ = f'Span ({check}) {table} {lo} {index+1}'
                         val = combine('Map100.merge', groups)
                     else:
-                        typ = f'Each (Goal {spec}) [{",".join(bases[lo:index+1])}]'
+                        typ = f'Each ({check}) [{",".join(bases[lo:index+1])}]'
                         val = ''.join(f'cons {x} (' for x in groups)+'nil'+')'*len(groups)
                     chunks.append((tag, lo, index+1))
                     fold(emit, f'{start}G{lo}', pages, f'theorem {tag} : {typ} :=\n  {val}')
@@ -301,7 +323,7 @@ def stage(emit, n, path, deps):
                 for batch in blocks(nodes, 64):
                     l, h = batch[0][2], batch[-1][3]
                     tag = f'span{q}e{c}k{layer}x{l}'
-                    typ = f'Span (Goal {spec}) {table} {l} {h}'
+                    typ = f'Span ({check}) {table} {l} {h}'
                     val = combine('Map100.merge', [b[1] for b in batch])
                     stem = f'{start}L{layer}G{l}'
                     emit(stem, module([b[0] for b in batch], f'theorem {tag} : {typ} :=\n  {val}'))
@@ -312,18 +334,19 @@ def stage(emit, n, path, deps):
             val = (f'Map100.each {combine("Map100.merge", vals)}' if table
                    else combine('append', vals))
             emit(start, module([b[0] for b in nodes],
-                               f'theorem via{q}e{c} : Each (Goal {spec}) {family} :=\n  {val}'))
+                               f'theorem via{q}e{c} : Each ({check}) {family} :=\n  {val}'))
             roots.append(start)
         assert not stream.read()
     assert all(seen)
-    assert (stats['inputs'], stats['codes']) == ((1896, 964629) if middle else (194420, 1781901))
+    assert stats['inputs'] == (1896 if middle else 194420)
+    assert stats['codes'] == (TIE_CODES if ties else DEFAULT_CODES)[n][1]
     print(n, dict(stats), 'targets', sum(seen), file=sys.stderr)
     return roots
 
 
-def split(window, keys, steps):
+def split(window, keys, steps, prepare=''):
     return f"""  intro z m
-  simp only [Window94.{window},List.mem_cons,List.not_mem_nil,or_false] at m
+{prepare}  simp only [Window94.{window},List.mem_cons,List.not_mem_nil,or_false] at m
   rcases m with {'|'.join(['rfl']*len(keys))}
 """ + '\n'.join('  · exact '+step for step in steps)
 
@@ -332,38 +355,53 @@ def special_in(special, lo, hi):
     return sorted(i for i in special if lo <= i < hi)
 
 
-def generate(emit, data, prior, color=False, page=None):
-    if page is not None:
-        assert color and 0 <= page * PAGE_SIZE < TABLES
-        return cut(emit, prior/'67.g', Path(__file__).with_name('guards100.txt'), True, page)
-    assert digest(data/'19.codes') == '9c202aed5166f185c8563974a1bb64085b1002e365625b0b3edd629d020de401'
-    assert digest(data/'25.codes') == '69bd6a23ca6086604623dd45b812db847e1c2c07fdadbcb94d32f7fb450677e0'
-    raw(emit)
-    mid = middle_tables(emit, prior/'1940.cores')
-    roots = stage(emit, 19, data/'19.codes', [mid, 'RamseySeed100Bridge'])
-    images = split('middle', MIDDLE, [f'via{q}e{c}' for q, c in MIDDLE])
-    emit('RamseyMiddle100', module(roots, f"""theorem images : Seed100.Images family19_40 := by
-{images}
+def middle_proof(ties):
+    steps = [f'via{q}e{c}' for q, c in MIDDLE]
+    if ties:
+        prepare = '  refine ⟨Seed100.inputs z,Seed100.known_inputs m,?_⟩\n'
+        return f"""theorem images {{V : Type}} [Fintype V] :
+    Tie105.Stages V 5 19 40 5 Window94.middle Mid := by
+{split('middle', MIDDLE, steps, prepare)}
 
 theorem covered19_40 {{V : Type}} [Fintype V] : Known V 6 19 40 family19_40 :=
-  Seed100.of_images images"""))
+  Tie105.middle_known (gs := family19_40) (images (V := V))"""
+    return f"""theorem images : Seed100.Images family19_40 := by
+{split('middle', MIDDLE, steps)}
+
+theorem covered19_40 {{V : Type}} [Fintype V] : Known V 6 19 40 family19_40 :=
+  Seed100.of_images images"""
+
+
+def generate(emit, data, prior, color=False, page=None, ties=False):
+    if page is not None:
+        assert color and not ties and 0 <= page * PAGE_SIZE < TABLES
+        return cut(emit, prior/'67.g', Path(__file__).with_name('guards100.txt'), True, page)
+    for n, (expected, _) in (TIE_CODES if ties else DEFAULT_CODES).items():
+        path = data/f'{n}.codes'
+        assert digest(path) == expected, f'wrong code stream {path} for ties={ties}'
+    raw(emit)
+    mid = middle_tables(emit, prior/'1940.cores')
+    roots = stage(emit, 19, data/'19.codes', [mid, 'RamseySeed100Bridge'], ties)
+    emit('RamseyMiddle100', module(roots, middle_proof(ties)))
     out = cut(emit, prior/'67.g', Path(__file__).with_name('guards100.txt'), color)
     deps = ['RamseyMiddle100', out, 'RamseyRaw100', 'RamseyPackTwenty',
             'RamseyPackNineteen', 'RamseyPackFirst', 'RamseyBudgetCatalogue']
-    roots = stage(emit, 25, data/'25.codes', deps)
+    roots = stage(emit, 25, data/'25.codes', deps, ties)
     steps = []
     for q, c in OUTER:
         prefix = 'Raw100.' if (q, c) in PAGED and (q, c) != (19, 40) else ''
         tag = f'{q}_{c}'
         steps.append(f'⟨{prefix}family{tag},{prefix}covered{tag},via{q}e{c}⟩')
     stages = split('outer', OUTER, steps)
+    rank = 'Tie105' if ties else 'Rank99'
+    guard = 'Tie105' if ties else 'Positive97.Guard100'
     emit('RamseyCopy100', module(roots+['RamseyCopy67Bridge'], f"""theorem stages :
-    Rank99.Stages (Fin 34) 6 25 67 6 Window94.outer Settled := by
+    {rank}.Stages (Fin 34) 6 25 67 6 Window94.outer Settled := by
 {stages}
 
 theorem copy67 : Erdos151.MarkSums.Copy67 := by
   intro lo hi X r v cut
-  exact Positive97.Guard100.copy stages r v cut"""))
+  exact {guard}.copy stages r v cut"""))
 
 
 def main():
@@ -378,9 +416,13 @@ def main():
     parser.add_argument('--color', action='store_true',
                         help='cut pages use the list-backed colour-bounded certificate (RamseyColor103)')
     parser.add_argument('--page', type=int, help='with --color, generate cut page N only')
+    parser.add_argument('--ties', action='store_true',
+                        help='use maps100 --ties codes and the Tie105 interval and stage proofs')
     args = parser.parse_args()
     if args.page is not None and not (args.color and 0 <= args.page * PAGE_SIZE < TABLES):
         parser.error('--page requires --color and a cut page from 0 through 25553')
+    if args.page is not None and args.ties:
+        parser.error('--ties applies only to the full stages, not to individual cut pages')
     if args.write:
         if not args.write.is_absolute() or args.write.resolve().is_relative_to(FAMILY.parents[2]):
             parser.error('use a new absolute scratch directory outside checkout')
@@ -409,7 +451,7 @@ def main():
         if name == args.module:
             sys.stdout.write(code)
 
-    generate(emit, args.data, args.prior, args.color, args.page)
+    generate(emit, args.data, args.prior, args.color, args.page, args.ties)
     assert args.module is None or args.module in seen
     print('modules', len(seen), 'bytes', size, 'sha256(stem+LF+source)', checksum.hexdigest(),
           file=sys.stderr)
