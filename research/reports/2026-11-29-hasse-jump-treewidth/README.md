@@ -1496,6 +1496,26 @@ python3 -B jump_width_disjoint_replay.py
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. It does not compute either count by the fast method, which remains on paper.
 
+## Tranche 100 replays
+
+Run the three scripts here with assertions enabled. They supplement the 56 earlier regressions. The [proof map](../../../lean/docs/hasse-jump.md#tranche-100) and [verification record](../../../VERIFY-196.md#tranche-100-checks) separate the mathematical tests from the Lean results.
+
+```sh
+python3 -B jump_leaf_hidden_replay.py
+python3 -B jump_leaf_segment_replay.py
+python3 -B jump_leaf_catalogue_replay.py
+```
+
+**[Hidden branches](jump_leaf_hidden_replay.py).** The direct table closes all small bags under joins, then attaches hidden branches with a boundary check. The component version guesses the retained names and completes each contact set on both sides. The oracle enumerates connected placements, eliminates hidden vertices first and rebuilds a tree in reverse order, checking connected occurrences, widths and every edge. All three agreed on the root sets of 11,877 targets before and after allowing repetitions. The component version and elimination agreed on 18,868 expanded pairs of retained set and root bag. Of these, 1,783 had multiple hidden components, 4,092 an empty contact set and 781 a nonedge to fill. These conditions can overlap.
+
+On the path $0,2,1$ with only the endpoints retained, separating the endpoints fails. Keeping them together succeeds at width two and fails at width one. On the path $0,2,3,4,1$, a root with mask $\{0\}$ precedes an empty-mask fork with tips of masks $\{1\}$ and $\varnothing$. Their four load bounds are $1,2,1,0$ respectively. One fork position fails at width one even with all choices of retained set. Copies carrying $\{2,3\}$ and $\{3,4\}$ suffice.
+
+**[Load comparison](jump_leaf_segment_replay.py).** The equality test compares every row before root projection, including the empty table and partial coverage. Padding tips may have hidden branches. On 11,121 settings, the 120 nonempty ternary words through length four gave 1,334,520 equalities after shortening. This included 1,056,495 changed words. There were 412,440 accepting tables, 92,760 with only partial rows and 829,320 empty tables. All 6,928,383 inclusions for comparable pairs through length three held, with 631,265 strict. Prepending letters and checking typicality matched exhaustive scans of 88,504 words through length $2c+2$ for $c=0,1,2,3$, giving 1, 6, 27 and 112 nonempty typical words respectively.
+
+**[All root bags](jump_leaf_catalogue_replay.py).** The shape generator tries every split of the group budget and checks closure once more with no restrictions on the child budgets. For boundary sizes zero, one and two it found 1, 2 and 22 shapes, with at most 1, 2 and 5 groups. The table computation coalesced load assignments only on equality of the entire row set, tracking multiplicities. It represented 11,485,249,274 assignments. This number counts assignments with multiplicity and does not measure running time or distinct profiles.
+
+On all 76 labelled graphs through four vertices, every boundary of size at most two and widths zero through two, the oracle tried each exact root bag by completing it to a clique and testing elimination width. The clique is necessary because the requested bag would cover every added edge. Conversely a clique lies together in some bag, where the requested subset can be attached as a new root. Of 2,313 catalogues, 1,050 were empty. Of 35,247 root tests, 14,903 succeeded and 1,055 failed despite fitting the capacity on a feasible graph. Every root set matched.
+
 ## Tranche 99 replays
 
 Run these in this directory with Python assertions enabled. The four runs supplement the 52 earlier scripts. The [proof map](../../../lean/docs/hasse-jump.md#tranche-99) gives the general statements and the [checks](../../../VERIFY-196.md#tranche-99-checks) record the builds.

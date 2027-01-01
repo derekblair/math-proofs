@@ -2248,6 +2248,33 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
 
+## Tranche 100
+
+**The leaf catalogue in Section 16.3.** For a symmetric Boolean graph on numbered names, a vertex set $U$, a boundary $A\subseteq U$ and a width $k$, the [catalogue](../MathProofs/HasseJump/BagLeafCatalogue.lean) computes accepted pairs of a pruned shape and a typical target. The [root projection](../MathProofs/HasseJump/BagLeafComplete.lean) recovers exactly the bags that can root a linked binary decomposition on $U$ at that width. For the whole graph and every boundary, `leafTest_width` identifies nonemptiness with `TreewidthLE` in the original forest model.
+
+The following results are in `HasseJump.Frontier.Detour.Leaf`. The [direct test](../../preprints/hasse-jump-treewidth/paper.tex) uses $U$ throughout, including the vertices that only occur in hidden branches. Thus hidden components and both clique completions need no separate inputs. The proof reuses the [partial edge invariant](../MathProofs/HasseJump/BagLeafTable.lean) and [finite iteration](../MathProofs/HasseJump/BagLeafRepeat.lean).
+
+| Module | Result |
+|---|---|
+| [BagLeafHidden](../MathProofs/HasseJump/BagLeafHidden.lean) | `mem_hidden` characterizes all unrestricted partial trees by closing the small tips under binary joins. `valid_card` bounds the union of rows from arbitrary shapes by $3^{|U|}$. |
+| [BagLeafMount](../MathProofs/HasseJump/BagLeafMount.lean) | `HasTrees.hang` builds witnesses when attaching a branch at a duplicate of the current root. `mount_add` proves closure under another attachment. |
+| [BagLeafFixed](../MathProofs/HasseJump/BagLeafFixed.lean) | `mem_fixedRows` gives the exact states of a fixed expansion, including any number of hidden branches at any position. |
+| [BagLeafExpand](../MathProofs/HasseJump/BagLeafExpand.lean) | `mem_fullRows` includes all positive repetitions of nonterminal loads. Even the empty padding child can have boundary-free hidden branches. |
+| [BagLeafDecision](../MathProofs/HasseJump/BagLeafDecision.lean) | `fixed_iff` separates the retained tree from its grafts. `Grafts.boundary` and `Grafts.root` preserve boundary names and the root bag. `passes_iff` characterizes success, and `passes_decomposition` gives an actual forest witness on the whole graph. |
+| [BagLeafMove](../MathProofs/HasseJump/BagLeafMove.lean) | `absorb` advances the actual word alone. `duplicate` advances the target alone, preserving both row coordinates. |
+| [BagLeafCompare](../MathProofs/HasseJump/BagLeafCompare.lean) | `actual` reads exact masks and loads. `roots_compare` characterizes a prescribed root using comparison of actual loads with the proposal, with no expansion in the statement. |
+| [BagLeafSegment](../MathProofs/HasseJump/BagLeafSegment.lean) | `segment_le` lifts the existing grid order `Profile.Below` on nonempty words. `segment_rows` proves equality of the entire table under shortening, before filtering on total coverage. |
+| [BagLeafWords](../MathProofs/HasseJump/BagLeafWords.lean) | `mem_words` generates exactly the nonempty typical words within capacity by extending suffixes. `stage_card` bounds nonempty survivors by $(c+1)4^{c+1}$ for maximum load $c$. |
+| [BagLeafShape](../MathProofs/HasseJump/BagLeafShape.lean) | `mem_accepted` gives the witness invariant. `Labels.recover` gives a generated target below the supplied loads with the same possible root bags. |
+| [BagLeafBudget](../MathProofs/HasseJump/BagLeafBudget.lean) | `Shape.groups_budget` proves the cutoff $\max(1,a)(2a+1)$ for $a=|A|$. Twice the subtree union size minus the mask size decreases along every genuine child edge. |
+| [BagLeafCatalogue](../MathProofs/HasseJump/BagLeafCatalogue.lean) | `Shape.mem_shapes` proves exact enumeration by splitting the budget. `catalogue_sound` and `catalogue_complete` include the shape conditions and both profile guarantees. |
+| [BagLeafPrune](../MathProofs/HasseJump/BagLeafPrune.lean) | `prune_tip` and `prune_one` move branches with no new boundary name off the retained tree, preserving the row. |
+| [BagLeafGroup](../MathProofs/HasseJump/BagLeafGroup.lean) | `group_one` merges a sole surviving child of unchanged mask. Freshness forces that child to have a nonterminal group. |
+| [BagLeafNormalize](../MathProofs/HasseJump/BagLeafNormalize.lean) | `normalize` works upwards from every width-bounded valid partial tree to a pruned shape and loads realizing its row. |
+| [BagLeafComplete](../MathProofs/HasseJump/BagLeafComplete.lean) | `root_of_candidate` preserves a candidate's root through pruning and shortening. `mem_outputBags`, `leafTest_iff` and `leafTest_width` close the decision argument. |
+
+**Scope.** The catalogue and root sets are executable. The reconstruction of a realizing tree is existential. This proof covers the first leaf decision by a direct table. The separate directional algorithm, witness backtracking, composition through arbitrary guides, fast weighted prefix totals and the full machine-time bounds still need work. See the [checks](../../VERIFY-196.md#tranche-100-checks) and [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-100-replays).
+
 ## Tranche 99
 
 **Global linked decomposition, Section 16.1.** Let $G$ be a symmetric Boolean graph on `Fin n`, and let $H$ be the relation it represents. At every feasible width $k$, `Select.Fatness.linked_decomposition` produces a `Decomposition H k` all of whose bags satisfy `OpenLinked G`. For every cut covered by $X$, the smaller number of bag members on the two open sides is at most the number of members of $X$ outside the bag. Taking $k$ to be the treewidth gives the optimal witness used by the selective search. The argument uses no layout hypothesis.
