@@ -126,7 +126,7 @@ private theorem indexed (es : List (Row p w)) (tail : Word) :
   apply decide_eq_true
   exact ⟨rfl,rfl,rfl⟩
 
-private theorem front (es : List (Row p w)) (tail : Word) :
+theorem front (es : List (Row p w)) (tail : Word) :
     let N := (packet es).length
     let U := Labels.labels es
     let b := space N tail.length p es.length U.length
@@ -313,5 +313,6 @@ end URMBitRun.Graph.First
 #print axioms URMBitRun.Graph.First.Fits
 #print axioms URMBitRun.Graph.First.Correct
 #print axioms URMBitRun.Graph.First.halt
+#print axioms URMBitRun.Graph.First.front
 #print axioms URMBitRun.Graph.First.pass
 #print axioms URMBitRun.Graph.First.children
