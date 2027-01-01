@@ -58,7 +58,7 @@ def borrow (s : StoreOf σ β) : First.Front :=
     blank (⟨a.pc,a.rx,a.ry,a.dict,()⟩ : Index.Aux Unit))
 
 def hold (x : Payload σ β) : StoreOf σ β :=
-  (Packet.start [],Trial.start 0 0,.done,{},blank {Index.init x with pc := .done})
+  (⟨.done,[],0,0,0,0,0,0,[],[]⟩,Trial.start 0 0,.done,{},blank {Index.init x with pc := .done})
 
 def search (a : Writer σ) (s : StoreOf σ β) : Option (StoreOf σ β) :=
   match s.2.2.2.2.payload.user with
@@ -92,7 +92,7 @@ theorem give (a : Writer σ) (r : Release.State) (file : Lookup.Tape)
 
 private theorem parked (a : Writer σ) (v : β → Nat) (x : Payload σ β) :
     live a v (hold x) = 29+cost a v x := by
-  simp only [live,hold,Index.used,Process.used,Packet.cells,Packet.start,Trial.live,Trial.cells,
+  simp only [live,hold,Index.used,Process.used,Packet.cells,Trial.live,Trial.cells,
     Trial.start,ones,Setup.size,Columns.bits,bits,blank,Index.init,Index.cost,Dict.credit,
     Probe.start,Probe.cells,List.length_replicate,List.length_nil]
   omega

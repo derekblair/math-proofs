@@ -93,7 +93,7 @@ private theorem mark (xs o d : Word) (used : List Nat) (i k n : Nat) (ok : i < n
         apply same
         intro v hv
         simp [show v ≠ k by omega]
-      rw [Nat.add_zero,bank,bank,e]
+      rw [Nat.add_zero k,bank,bank,e]
       have no : decide (k ∉ k::used) = false := by simp
       rw [no]
       exact .next rfl (.one rfl)
@@ -103,7 +103,7 @@ private theorem mark (xs o d : Word) (used : List Nat) (i k n : Nat) (ok : i < n
     | succ n =>
       have u := ih (true::o) (decide (k ∉ used)::d) (k+1) n (by omega)
       have keep : decide (k ∉ (k+(i+1))::used) = decide (k ∉ used) := by
-        simp [show k ≠ k+(i+1) by omega]
+        simp
       rw [bank,bank,keep,show k+(i+1) = k+1+i by omega,
         show Packet.unary (i+1) = true::Packet.unary i from rfl,
         List.reverse_cons,List.append_assoc,List.singleton_append,
@@ -134,14 +134,14 @@ private theorem prepare (j out : List Nat) (r : Map t) (used : List Nat) (o : Wo
       rw [Nat.zero_add] at a
       obtain ⟨m,b,u⟩ := ih ((r x).val::used) ((Tape.slot (r x)).reverse ++ true::o)
       rw [eq] at u
-      simp only [if_pos h,keep,List.reverse_cons,List.reverse_append,List.append_assoc,
+      simp only [ite_eq_left h,keep,List.reverse_cons,List.reverse_append,List.append_assoc,
         List.singleton_append]
       refine ⟨_,?_,.next rfl (a.append (.next rfl u))⟩
       have := (r x).isLt
       omega
     · have skip : inherited (x::xs) out r = inherited xs out r := by simp [inherited,h]
       obtain ⟨m,b,u⟩ := ih used (false::o)
-      rw [if_neg h,skip,List.reverse_cons,List.append_assoc,List.singleton_append]
+      rw [ite_eq_right h,skip,List.reverse_cons,List.append_assoc,List.singleton_append]
       exact ⟨m+1,by omega,.next rfl u⟩
 
 private theorem turn (o a xs : Word) :
@@ -189,7 +189,7 @@ theorem peak {j out : List Nat} {r : Map t} (nd : j.Nodup) (room : j.length ≤ 
   have c := u.growth cells growth
   simp only [start,cells,List.length_nil] at c
   have := Allot.size j out r
-  exact ⟨l,by omega⟩
+  exact ⟨l,Nat.le_trans c (by omega)⟩
 
 end URMBitRun.Graph.Occupy
 

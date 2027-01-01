@@ -44,7 +44,7 @@ theorem scan (xs : Word) (i : Nat) (t : Mask.Tape) (f : Word) (o : File) :
     rw [List.map_cons,List.reverse_cons,List.append_assoc,List.singleton_append,List.length_cons]
     refine (ih (i+1) _).append (.one ?_)
     cases b <;> simp only [step,chain,hits,Bool.false_eq_true,ite_false,ite_true,Shape.chain,
-      live_branch,live,Bool.false_or,Bool.true_or]
+      live_branch,show live (.edge i) = true from rfl,Bool.false_or,Bool.true_or]
 
 private theorem turn (u v : Word) (k : Nat) (t : Mask.Tape) (f : Word) (o : File) (z : Bool) :
     Run step ⟨.turn u v k,t,f,o,z⟩ (u.length+1)
@@ -85,7 +85,7 @@ private theorem hit (v : Word) (i : Nat) (q : Shape Nat) (t : Mask.Tape) (f : Wo
   rw [Nat.zero_add] at a
   have b := back v 0 i (live q) t f (List.replicate i (some true)++some false::(code q++o)) z
   rw [Nat.zero_add] at b
-  rw [code_branch,code,live,List.append_assoc,List.singleton_append,
+  rw [code_branch,code,show live (.edge i) = true from rfl,List.append_assoc,List.singleton_append,
     show 2*i+3 = i+1+(i+1)+1 by omega]
   exact .next rfl (a.append b)
 
@@ -101,7 +101,7 @@ theorem emit (xs v : Word) (i : Nat) (t : Mask.Tape) (f : Word) (o : File) (z : 
     cases b with
     | false => exact .one rfl
     | true =>
-      simp only [chain,hits,ite_true,Shape.chain,live_branch,live,Bool.true_or]
+      simp only [chain,hits,ite_true,Shape.chain,live_branch,show live (.edge i) = true from rfl,Bool.true_or]
       exact hit v i (chain (i+1) xs) t f o z
 
 theorem attach (xs : Word) (q : Shape Nat) (t : Mask.Tape) (f : Word) (o : File) :

@@ -99,7 +99,7 @@ theorem growth (s z : State) (e : step s = some z) : cells z ≤ cells s + 1 := 
   all_goals try contradiction
   all_goals
     cases e
-    simp only [cells,Fields.size,*,List.length_cons,List.length_nil]
+    simp only [cells,Fields.size, *,List.length_cons,List.length_nil]
     omega
 
 /-- Specification of the five stacks for a single command. -/
@@ -211,7 +211,7 @@ private theorem arc (i j : Fin (t+1)) (r a : Bool) (v : Int) (f : Fields)
     .next rfl (.next rfl (.next rfl (.one rfl)))
   have out : Serial.node w t c ++ o = some true::some true::some r::some a::s := by
     simp only [c,Serial.node,Tape.write,List.map_cons,List.map_append,
-      List.cons_append,List.append_assoc,List.singleton_append]
+      List.cons_append,List.append_assoc]
     rfl
   rw [out]
   have rest := (((first.append restore).append second).append last).append flags
@@ -227,12 +227,10 @@ theorem node (w b : Nat) (c : Cmd t) (f : Fields) (o : Serial.Tape) :
   | one op =>
     cases op with
     | add i =>
-      simp only [Serial.node,Tape.write,List.map_cons,List.cons_append,List.append_assoc,
-        List.singleton_append]
+      simp only [Serial.node,Tape.write,List.map_cons,List.cons_append,List.append_assoc]
       exact edit i false f w b o
     | drop i =>
-      simp only [Serial.node,Tape.write,List.map_cons,List.cons_append,List.append_assoc,
-        List.singleton_append]
+      simp only [Serial.node,Tape.write,List.map_cons,List.cons_append,List.append_assoc]
       exact edit i true f w b o
     | edge i j r a v => exact arc i j r a v f w b o
 
@@ -303,12 +301,14 @@ theorem bound (d : Code p w t) (f : Fields) :
     let c : Cmd t := .one (.add i)
     have := push_bound w c f
     have u := ih (push w c f)
+    unfold c at u this
     rw [feed,cost,Tree.nodes,Nat.succ_mul]
     omega
   | drop _ i d ih =>
     let c : Cmd t := .one (.drop i)
     have := push_bound w c f
     have u := ih (push w c f)
+    unfold c at u this
     rw [feed,cost,Tree.nodes,Nat.succ_mul]
     omega
   | edge e i j d ih =>
@@ -321,6 +321,7 @@ theorem bound (d : Code p w t) (f : Fields) :
     have small : g.size ≤ f.size + 3 ∧ 3 ≤ rate w t := push_bound w (.join : Cmd t) f
     have u := il g
     have v := ir (feed l g)
+    unfold g at u v small
     rw [feed,cost,Tree.nodes,Nat.succ_mul,Nat.add_mul]
     omega
 

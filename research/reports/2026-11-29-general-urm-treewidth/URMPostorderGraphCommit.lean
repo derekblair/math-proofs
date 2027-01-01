@@ -151,7 +151,7 @@ theorem event (w j h : Nat) (a : Rules t) (u : Word) (e : Env t) (acc : Table)
   · obtain ⟨n,c,l,code,_,r,stop⟩ := Close.transfer w e x ok live
     have z := flush f v u (t+1) r stop
     rw [code] at z
-    refine ⟨n+1,result w (Close.saved e x) [],by rw [if_pos zero]; omega,?_,?_⟩
+    refine ⟨n+1,result w (Close.saved e x) [],by rw [ite_eq_left zero]; omega,?_,?_⟩
     · refine .more (t := (u,flushing (t+1) (Close.start w e x))) pre ?_ ?_
       · change handle f (u,post w e x _) = (false,u,flushing (t+1) (Close.start w e x))
         rw [decide_eq_true zero]
@@ -159,13 +159,13 @@ theorem event (w j h : Nat) (a : Rules t) (u : Word) (e : Env t) (acc : Table)
       · unfold allowance
         rw [← Nat.add_assoc,← Nat.add_assoc]
         exact z
-    · rw [decoded _ _ (Close.advance e x ok) (suffix eq),Jobs.event,if_pos zero]
+    · rw [decoded _ _ (Close.advance e x ok) (suffix eq),Jobs.event,ite_eq_left zero]
       rfl
   · refine ⟨0,result w e x, Nat.zero_le _,.ret pre ?_,?_⟩
     · unfold d post
       rw [decide_eq_false zero]
       rfl
-    · rw [decoded _ _ ok eq,Jobs.event,if_neg zero]
+    · rw [decoded _ _ ok eq,Jobs.event,ite_eq_right zero]
 
 end URMBitRun.Graph.Commit
 

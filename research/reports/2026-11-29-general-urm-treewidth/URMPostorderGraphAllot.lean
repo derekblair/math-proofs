@@ -202,17 +202,17 @@ private theorem scan {j out todo seen : List Nat} (r : Map t) (o : Word) (k n : 
     have tail : xs ⊆ j := fun _ h => sub (List.mem_cons_of_mem _ h)
     have a := same x List.mem_cons_self
     have b (y) (hy : y ∈ xs) := same y (List.mem_cons_of_mem _ hy)
-    rw [List.length_cons,Nat.succ_mul,requests,← a,fill,words,List.flatMap_cons,
+    rw [List.length_cons,Nat.succ_mul,requests,fill,words,List.flatMap_cons,
       List.reverse_append,List.append_assoc]
     by_cases hx : x ∈ seen
-    · rw [if_pos hx,if_pos hx,keep xs seen r x hx]
+    · rw [ite_eq_left (a.mp hx),ite_eq_left hx,keep xs seen r x hx]
       have c := copy (requests out r xs) (bank (marks seen r) k n) o k (r x).val
       obtain ⟨m,le,u⟩ := ih r ((Tape.slot (r x)).reverse ++ o) k n total full nd' ns
         tail incl b
       refine ⟨_,?_,.next rfl (c.append u)⟩
       have := (r x).isLt
       omega
-    · rw [if_neg hx,if_neg hx,keep xs (x::seen) _ x List.mem_cons_self,
+    · rw [ite_eq_right (mt a.mpr hx),ite_eq_right hx,keep xs (x::seen) _ x List.mem_cons_self,
         show install r seen x x = fresh (seen.map r) by simp [install]]
       have ns' := List.nodup_cons.mpr ⟨hx,ns⟩
       have incl' : x::seen ⊆ j := List.cons_subset.mpr ⟨sub List.mem_cons_self,incl⟩
@@ -277,7 +277,7 @@ theorem peak {j out : List Nat} {r : Map t} (nd : j.Nodup) (room : j.length ≤ 
   have c := u.growth cells growth
   simp only [start,cells,bank_length,List.length_nil] at c
   have := size j out r
-  exact ⟨l,by omega⟩
+  exact ⟨l,Nat.le_trans c (by omega)⟩
 
 end URMBitRun.Graph.Allot
 

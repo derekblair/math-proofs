@@ -136,11 +136,11 @@ private theorem scan (drop : Bool) (r : Map t) (j used : List Nat) (d : Code p w
       List.singleton_append,Allot.words,List.flatMap_cons,List.reverse_append,List.append_assoc,chain]
     have lt := (r x).isLt
     by_cases hit : x ∉ used
-    · rw [if_pos hit]
+    · rw [ite_eq_left hit]
       rw [decide_eq_true hit] at u ⊢
       refine ⟨_,?_,u.append (one drop x (r x) _ m xs z h)⟩
       omega
-    · rw [if_neg hit]
+    · rw [ite_eq_right hit]
       have no := decide_eq_false hit
       rw [no] at u ⊢
       have v : Run (step drop) (.ask (false::m) ((Tape.slot (r x)).reverse ++ xs)
@@ -186,7 +186,7 @@ theorem peak {drop : Bool} {j out used : List Nat} {r : Map t} {d : Code p w t}
   simp only [start,cells,Occupy.start,Occupy.cells,select,List.length_map,List.length_reverse,
     List.length_append,List.length_nil] at c
   have := Allot.size j out r
-  exact ⟨l,by omega⟩
+  exact ⟨l,Nat.le_trans c (by omega)⟩
 
 end URMBitRun.Graph.Dress
 

@@ -55,7 +55,7 @@ theorem growth (s z : State) (e : step s = some z) : cells z ≤ cells s + 1 := 
   all_goals try contradiction
   all_goals
     cases e
-    simp only [cells,Fields.size,*,List.length_cons,List.length_nil]
+    simp only [cells,Fields.size, *,List.length_cons,List.length_nil]
     omega
 
 def put (d : Bool) (i : Fin (t+1)) (f : Fields) :=

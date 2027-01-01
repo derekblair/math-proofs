@@ -69,11 +69,11 @@ private theorem liftCall {x y : Word × Desk β}
   induction h with
   | ret ok e =>
     refine .ret ?_ ?_
-    · rw [room]; unfold allowance; omega
+    · simp only [room,allowance]; omega
     · simp only [handler,unpack,e]; rfl
   | more ok e _ ih =>
     refine .more ?_ ?_ ih
-    · rw [room]; unfold allowance; omega
+    · simp only [room,allowance]; omega
     · simp only [handler,unpack,e]; rfl
 
 theorem service (h : Service f (cells v) k P T good act) :

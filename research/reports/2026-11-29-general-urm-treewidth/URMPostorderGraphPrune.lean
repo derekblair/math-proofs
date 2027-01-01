@@ -29,7 +29,7 @@ theorem forks_le (d : Bags) : forks d ≤ Claim.count d := by
   | empty => exact Nat.le_refl _
   | bag _ _ l _ il ir =>
     rw [forks,Claim.count]
-    cases Coverage.fork l <;> simp only [Bool.toNat] <;> omega
+    exact Nat.add_le_add (Bool.toNat_le _) (Nat.add_le_add il ir)
 
 def atBlock (t : Mask.Tape) (f : Word) (o : File) : State := ⟨.scan false [],t,f,o,false⟩
 
@@ -73,11 +73,11 @@ theorem visit (es : List (Row p w)) {d : Bags} {s u : Frame.Stack}
   induction a generalizing h t f o with
   | leaf v s =>
     have empty : toll .nil = 0 := rfl
-    simp only [Claim.file,Claim.count,forks,Coverage.fork,Bool.toNat,shape,List.append_nil,
+    simp only [Claim.file,Claim.count,forks,Coverage.fork,Bool.toNat_false,shape,List.append_nil,
       Nat.add_zero,Nat.one_mul,toll_branch,empty]
     exact leaf es _ t f o
   | @fork v j l r _ _ _ a _ il ir =>
-    let g := Shape.here names (Reply.ids v)
+    let g : Pred p w := Shape.here names (Reply.ids v)
     let k := Claim.keep h g
     let x := shape es l k
     let y := shape es r (Claim.after k l)
@@ -86,7 +86,7 @@ theorem visit (es : List (Row p w)) {d : Bags} {s u : Frame.Stack}
     obtain ⟨m,c,L⟩ := il k z (live y::f) (code y++o)
     obtain ⟨i,e,F⟩ := fork es (Claim.take h g) x y t f o
     simp only [Claim.file,(Coverage.nonempty a).1,shape,List.reverse_append,List.append_assoc,
-      Claim.count,forks,Bool.toNat,Nat.add_mul,Nat.one_mul,toll_branch]
+      Claim.count,forks,Bool.toNat_true,Nat.add_mul,Nat.one_mul,toll_branch]
     refine ⟨_,?_,R.append (L.append F)⟩
     simp only [k,g] at b c e
     omega

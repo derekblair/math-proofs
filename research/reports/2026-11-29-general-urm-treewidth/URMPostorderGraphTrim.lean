@@ -86,7 +86,8 @@ theorem growth (s t : State) (e : step s = some t) : cells t ≤ cells s+1 := by
   unfold step at e
   split at e <;> cases e <;> simp only [cells,size,link]
   all_goals repeat' split
-  all_goals simp only [List.length_cons,List.length_nil]; omega
+  all_goals (try simp only [List.length_cons,List.length_nil])
+  all_goals omega
 
 end URMBitRun.Graph.Trim
 

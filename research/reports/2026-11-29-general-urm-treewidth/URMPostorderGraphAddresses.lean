@@ -73,7 +73,9 @@ theorem full (es : List (Row p w)) :
   apply congrArg
   apply List.filter_eq_self.mpr
   intro i hi
-  exact Owners.covered es _ (index es ▸ List.mem_map.mpr ⟨i,hi,rfl⟩)
+  have m : row es i ∈ (List.range es.length).map (row es) := List.mem_map.mpr ⟨i,hi,rfl⟩
+  rw [index] at m
+  exact Owners.covered es _ m
 
 theorem addresses (es : List (Row p w)) :
     (ordered es).Trim ∧ (ordered es).rows.Perm (List.range es.length) := by
