@@ -29,9 +29,8 @@ A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
 numbered recurrence. Lean verifies the construction of a numbered
 plan from packet bits and its evaluation for parameterized row rules.
-A checked machine runs the first local separator call from packet
-bits, including cut recovery and cleanup. A separate pass switches
-tables. The full time and space theorem remains conditional.
+A checked machine constructs a bag tree from packet bits, including
+recursive calls and failed guesses. A separate pass switches tables. The full time and space theorem remains conditional.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -2960,9 +2959,9 @@ the halt. \texttt{Sweep.table\_eq} identifies the answer stack with
 the reversed row-major table and \texttt{Sweep.answer\_eq} identifies
 each answer with the adapter of the checked search. A source shorter
 than its count stalls in the move and unequal registers stall in the
-formation. The sweep hands the search a materialized adjacency table;
-its traversal is charged on page~\pageref{sec:matrix}; the grouping,
-slot assignment and the planner's traversal remain uncharged.
+formation. The sweep hands the search a materialized adjacency table.
+Its traversal is charged on page~\pageref{sec:matrix}. Grouping,
+slot assignment and numbered preorder emission remain uncharged.
 
 \paragraph{The symmetrized table.}
 \label{sec:matrix}
@@ -3362,6 +3361,142 @@ local call, including restoration of the graph and the parked fields.
 A successful local split can still fail in a descendant, so the
 width guess remains undecided until both children return.
 
+\paragraph{Writing the child files.}
+\label{sec:childwrite}
+The machine can avoid a dictionary lookup for each survivor.
+The assignment defaults to a surviving mark off $W$. Distinctness
+then puts every initial deletion in $W$, so the second file has the
+form $V=B\,R$ with $B$ the ordered complement of $Z$ within $W$
+and $|B|+|Z|=q$. The residual deletions still have positions in $V$.
+In particular they do not alter this split point.
+
+Regenerate $q$ by pushing two marks per guess mark on an outward
+pass, one at the turn and one per mark on the return. Cancel one
+position for each name of $Z$. Read the two-bit column on $V$,
+tagging the first $q-|Z|$ positions as boundary positions. Turn $Z$
+onto a stack. Turn $V$ onto both this stack and a second, empty one.
+Give each copy its own four-bit tags, specifying a boundary bit and
+one enable bit for each of three destinations.
+
+Read the second stack first. Send undeleted names to their indicated
+child, and the boundary ones also to the parent bag. The backward
+scan places the boundary above the interior. Now read the other
+stack, selecting just the extra deletions from $V$ and all of $Z$,
+sending each to all three destinations as a boundary name. The two
+turns preserve the bit order within names. The resulting common
+prefix is $D$, with $Z$ first. Each destination has three unary
+counts, for total, boundary and interior. The bag has empty interior.
+Each selection increments the total and one part even at $p=0$.
+
+Write $v=|V|$. The turns, tags and two handoffs cost
+$3k+d+dp+9$. Each of the $v+d$ visits selects a tag, runs the
+width clock down during writing, turns, rewinds and returns to
+selection. Thus \texttt{Fan.pass} gives exactly
+\[
+ C(v)=3k+d+dp+9+(v+d)(2p+3)
+ \quad\text{steps, with}\quad C_*=p+4k+8+12(d+dp)
+\]
+bits sufficient. A pending tag can produce at most six count marks
+and a pending pair at most six output bits. The allowance reserves
+both copies before turning. \texttt{Children.pass} identifies all
+five lists and counts with the ordered split above. For $x$ names,
+evaluate $F,F_*,C,C_*$ at $d=x$ and put
+\[
+ E_x(c)=
+ \begin{cases}
+ I+8k+3+C(x)+2 & x\le q,\\
+ F(c)+C(x)+2 & x>q,
+ \end{cases}
+ \qquad E_{x,*}=F_*+C_*+2 .
+\]
+These are the bounds of \texttt{Expand.pass}. The leaf and failure
+branches can skip writing. All exits retain the input dictionary,
+graph and guess. The writer borrows the width clock.
+
+\paragraph{One complete guess.}
+\label{sec:descent}
+Use two stacks with seven symbols apiece: two sentinel values, one
+count mark and four bit pairs. A frame pushes a sentinel, the data
+pairs in sequence, then a mark per name. Popping through the sentinel
+restores the counted dictionary. After a split, discard the old
+dictionary and the six part counts, park the right child on the
+waiting stack and write the top bag with a fork sentinel on the
+output stack. Continue with the left child. At a leaf write the
+current dictionary with a leaf sentinel. At an exhausted search
+discard the dictionary and set a failure bit. On either return,
+resume the most recent waiting child if one remains. In particular
+a failure in the left subtree still permits the right run, as in
+\texttt{Build.merge}.
+
+For $d$ names at the root of this guess put
+\[
+ S=5+\max_{0\le x\le d} E_{x,*},\qquad
+ T=2S+\max_{0\le x\le d} E_x(3^q).
+\]
+One expansion, routing and the later right reload fit $T$ steps.
+The space allowance $S$ includes the two new frames and the local
+work. Storage hereafter is in units of three bits, allowing one
+unit per frame symbol and conservatively one per earlier bit.
+Neither maximum is evaluated by the machine.
+
+For a call with $i$ interior names allow $2i+1$ nodes. A nonleaf
+extends its boundary of at most $3k$ names to $3k+1$, consuming at
+least one interior name. The two filtered interiors together have
+size at most $i-1$, so both child allowances and the local node fit.
+Induct with an arbitrary saved stack, earlier output and incoming
+failure bit. Each subtree leaves the saved frames untouched and
+sets the bit if it was already set or the subtree failed. On success
+the new frames give the exact bags in preorder, last visited on top.
+This proves \texttt{Descent.pass}, including every intermediate
+prefix, with bounds
+\[
+ D_k=(2d+1)T,\qquad D_{k,*}=k+p+m+2mp+3+(2d+1)S.
+\]
+The terminal trial counts used for analysis are absent from the
+frames. An empty root still writes a leaf.
+
+\paragraph{Repeated guesses from packet bits.}
+\label{sec:repeat}
+At the first call redirect the new guess and vertex count to a
+backup pass. Push the root in a frame and pop it onto two sets of
+stacks. Keep one copy while searching. On failure pop all output
+symbols, increment the guess and start again on the saved root.
+On success retain the paired columns, parked fields, original
+dictionary, guess and final bag stack. For $h=d+dp$ the respective
+time and storage allowances per guess are
+\[
+ G_k=D_k+2h+D_{k,*}+4,\qquad G_{k,*}=D_{k,*}+2h+3 .
+\]
+The $D_{k,*}$ term in time pays for erasing even a failed tree.
+The induction for \texttt{Guess.search} agrees with the list scan
+also at its fuel boundary, where the guess already forces a leaf.
+
+Let $j$ be the accepted guess and $F_{*,1}$ the local space bound
+at the initial guess. From packet bits \texttt{Planner.pass} gives
+\[
+ \begin{aligned}
+ &6N^2+8N+3+2mp+5+j\max_{0\le k\le j}G_k
+       &&\text{steps},\\
+ &6N+s+29+2mp+F_{*,1}+7+\max_{0\le k\le j}G_{k,*}
+       &&\text{three-bit units}.
+ \end{aligned}
+\]
+The search starts at one. Including zero in the maxima is harmless.
+The ordinary bag witness has bag size at most $4j+1$ with
+$1\le j\le t+1$. As in the local bound, the reserve prices stored
+data and the stated controls. It excludes compilation of finite
+control and Lean closure representation.
+
+Reading frames from the top visits the right subtree before the
+left. Push a tree at a leaf and combine the two top trees in their
+logical order at a fork. Replacing every trial count by zero
+preserves coverage and hence the first covering bag for every
+record. Unpair the endpoint columns and restore the mask and score
+fields. \texttt{Unpack.fromPacket} proves that grouping these rows
+and numbering the result gives exactly \texttt{Graph.plan}, suffix
+included. This final interpretation uses lists. The measured
+transitions stop at the bag stack.
+
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
 The Lean program \texttt{Build.group} takes records and an endpoint
@@ -3517,8 +3652,9 @@ faithful size measure. Keyed insertion alone is a list computation.
 
 \paragraph{Producing the reverse script from a preorder file.}
 \label{sec:serial}
-The planner ends earlier now. Starting from the incident dictionary,
-it must leave the restored reader and columns, the preorder file of
+The bag stack on page~\pageref{sec:repeat} gives the input to
+grouping. To complete setup the planner must leave the restored
+reader and columns, the preorder file of
 the numbered tree on the script stack, no slot marks and a client
 representing empty tables. The file has a unary header of $b$ marks
 and then one node per command of the postorder script, each carrying
@@ -3680,9 +3816,9 @@ and two bits per remaining script symbol including the current
 command. The local theorem \texttt{Close.transfer} combines these
 bounds independently of the row values.
 
-The open bit costs include generating later guesses, forming and
-counting child lists, completing separator recursion, grouping, slot
-assignment and preorder emission, deriving row layouts, branch generation,
+The open bit costs include reading the bag frames for grouping, slot
+assignment, numbered preorder emission and planner cleanup. Further
+costs include deriving row layouts, branch generation,
 forest and canonical tests, arithmetic, insertion and the reply. The local
 handoff still needs integration with the event service. Identifying
 the keyed rules with the matching solver is also open. The overall

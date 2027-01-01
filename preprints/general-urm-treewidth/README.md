@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 136-page PDF gives the terminal comparison on pages 14–17,
+The 137-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–53](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–55](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -97,17 +97,26 @@ trial. The [complete separator call](../../research/reports/2026-11-29-general-u
 also charges setup, recovery and final cleanup. From packet bits the
 [first call](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFirst.lean)
 builds the dictionary and starts with guess one. It preserves the suffix,
-masks and scores. Its successful output determines the parent bag and
-both ordered child problems. Writing the child lists, making recursive
-calls and trying later guesses remain open.
+masks and scores.
+
+[Pages 49–51](paper.pdf#page=49) give the full bag construction.
+The [child writer](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphChildren.lean)
+places each boundary above its interior and writes the counts used by
+the next call. The [depth-first traversal](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphGrow.lean)
+resumes waiting siblings even on failure. The [packet machine](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPlanner.lean)
+discards failed outputs and returns an ordered bag tree at the first
+successful guess $j\le t+1$. [Reading those frames](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphUnpack.lean)
+and applying the list grouping and slot algorithms recovers exactly
+the numbered plan. The bag frames omit per-node trial counts.
 
 The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
 turns a preorder file of the numbered tree into the reverse script
 and the unary slot count in polynomial time and space. Given those,
 [cleanup and both clocks](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean)
 have a polynomial bound. The [conditional machine theorem](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRun.lean)
-still requires a physical planner from the dictionary to that preorder
-file and an event service implementing the keyed updates.
+still requires physical record grouping and slot assignment, production
+of the numbered preorder file, release of the remaining planner data
+and an event service implementing the keyed updates.
 
 At the list level the computed tree has width $w\le4(t+1)$.
 For loopless inputs with distinct unordered edge keys, Lean verifies

@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 99-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 113-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -201,14 +201,14 @@ of the trial count $Q$.
 
 ## Direct bit algorithm from graph input
 
-Pages 38–53 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
+Pages 38–55 of the [paper](../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give a written bit algorithm for the signed optimum and size histogram.
 It uses the numbered recurrence and avoids materializing the branch
 library. The [separator construction](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md)
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [99-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [113-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -278,6 +278,20 @@ reader calls $u$ its `w` field. In the paper $w$ is the junction width.
 | [Separate.leaf, split, prefixBound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSeparate.lean) | From unary $k$, the graph and a counted dictionary, initialize and return a leaf, exhaustion or the first successful answer. The time includes recovery and cleanup. The space bound applies to every prefix. |
 | [Pairing.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPairing.lean) | Turn the two endpoint columns into aligned pairs in $2mp+2$ steps. |
 | [First.pass, children](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFirst.lean) | Read the packet, retain its suffix, form the incident dictionary and run the root call at $k=1$. For a hit the output determines the parent bag and both ordered child problems. This last decoding is a list computation. |
+| [Scatter.scan](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphScatter.lean) | Write the enabled names into three counted files, preserving the width clock and order. |
+| [Spool.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSpool.lean) | Regenerate the terminal count, debit initial deletions and prepare two reversed copies with separate tags. |
+| [Fan.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFan.lean) | Route the side classes, then prepend all deletions. Bound every prefix and give the exact step count. |
+| [Children.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphChildren.lean) | Identify the bag and both physical child dictionaries, including total, boundary and interior counts. |
+| [Expand.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphExpand.lean) | Compose separation and writing at any guess. Return the graph and dictionary on all exits. |
+| [Frame.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFrame.lean) | Push and pop a counted file above an arbitrary stack with a leaf or fork marker. |
+| [Agenda.route, resume](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAgenda.lean) | Release obsolete counts, park a right child, emit the bag and reload the waiting dictionary. |
+| [Traversal.fork](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTraversal.lean) | Compose both children, restore the caller’s stack and propagate failures through siblings. |
+| [Descent.enter](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDescent.lean) | Bound each visit uniformly over smaller dictionaries and all terminal assignments. |
+| [Descent.grow, pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphGrow.lean) | Execute one whole guess, including failure paths, with at most $2i+1$ visits for $i$ root interior names. |
+| [Guess.attempt](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphGuess.lean) | Make a backup by streaming a frame to two destinations. Pop a failed output and increment the unary guess. |
+| [Guess.search](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRepeat.lean) | Retry from the saved root until the same guess and bags as the list search. |
+| [Planner.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPlanner.lean) | Start on the packet with an arbitrary suffix. Preserve the columns and certify the accepted ordinary bag witness. |
+| [Unpack.fromPacket](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphUnpack.lean) | Recover exactly `Graph.plan` from the returned stack and parked data by an executable list interpretation. |
 
 The observer's fuel bounds evaluation of a trace. The transitions do
 not inspect this number. Query words are produced by a charged pass
@@ -298,11 +312,24 @@ ordered output words. The first controller isolates the residual
 search. The second runs preparation inside each admissible trial and
 empties scratch before resuming. The full bounds appear on
 [pages 47–49](../../preprints/general-urm-treewidth/paper.pdf#page=47).
-At the first guess the packet alone suffices. The returned name files
+The packet alone suffices for all guesses. The returned name files
 carry explicit counts even for zero-width names. If the initially
 deleted list is $Z$, the second file contains exactly the names outside
 $Z$ in dictionary order. The deletion and side bits therefore suffice
-to recover the child lists. Their physical production remains open.
+to recover the child lists. The writer stores the boundary above the
+interior, ready for the next expansion. A fresh frame stores each
+waiting right dictionary. On exhaustion the controller completes
+the waiting calls before clearing the entire failed output.
+
+The [packet-to-bag bound](../../preprints/general-urm-treewidth/paper.pdf#page=49)
+uses the actual accepted guess and counts every failed run. See the
+[formulas](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-the-separator-to-the-bag-stack)
+for exact writer time and traversal allowances. The reversed preorder
+stack carries bag names and arity. Reading it from the top sees the
+right child first. The list decoder restores both children in order.
+Trial counts can be set to zero because record coverage ignores them.
+The numbered preorder used by the serial pass still needs a physical
+producer.
 
 ### A checked search from records
 
@@ -384,7 +411,7 @@ data left by the planner in addition to the setup controller.
 | [Count.script](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCount.lean) | Turn the reversed script in $C$ steps, placing one mark on the node clock for each end. |
 | [Width.expand](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWidth.lean), [Width.generate](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphHalve.lean) | From unary $b$, sweeps and successive halvings write $a=2J+H=118b+17+g(37b+5)$ ones in at most $W$ steps. |
 | [Clocks.install](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphClocks.lean) | These passes together use at most $2N+s+C+W+2$ steps and $3N+s+2C+D+b+W+X+22$ bits. |
-| [Clocks.launch, polynomial](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLaunch.lean) | The planner ends at the preorder file. The serial pass, cleanup, count and clock passes then use at most $2N+s+2C+W+\mathrm{Serial.time}+4$ steps and the larger of the two storage bounds. With the generated tree, both are at most $R$ and $R+X$, where $R=\mathrm{envelope}(N)+s$ uses a fixed cubic in $N$. |
+| [Clocks.launch, polynomial](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLaunch.lean) | Given the numbered preorder file, the serial pass, cleanup, count and clock passes use at most $2N+s+2C+W+\mathrm{Serial.time}+4$ steps and the larger of the two storage bounds. With the generated tree, both are at most $R$ and $R+X$, where $R=\mathrm{envelope}(N)+s$ uses a fixed cubic in $N$. |
 
 ### A job with two physical operand tables
 
@@ -511,8 +538,10 @@ Here $U,M$ cover only the planner from the populated dictionary to
 the preorder file of the numbered tree on the script stack, with
 the dictionary and the planner's own data cleared, the packet stacks
 and columns restored, no slot marks and the initial client. Both
-trial clocks are still empty at that handoff. With $R,X$ as above,
-the time and peak bounds become
+trial clocks are still empty at that handoff. This is a hypothesis
+of `Index.execute`. The final state in `Planner.pass` still holds the
+bag stack, paired endpoint columns and root dictionary. With $R,X$
+as above, the conditional time and peak bounds become
 
 $$
 6N^2+8N+U+R+4+D(5\cdot2^a-2)+D2^aT,\qquad
@@ -522,11 +551,11 @@ $$
 The service must still implement the scheduled keyed events,
 preserve the client invariant and meet the local bounds.
 
-**[Remaining formal work](../../preprints/general-urm-treewidth/paper.pdf#page=53).** Write and count the ordered child lists,
-finish separator recursion and advance the guess after failure.
-Group the records, assign slots
-and write the preorder file of the numbered tree at bit cost,
-clearing the dictionary and the planner's own data. Derive the row layout and integrate classification, branch execution,
+**[Remaining formal work](../../preprints/general-urm-treewidth/paper.pdf#page=55).** Charge for reading the
+bag stack, grouping the records, assigning slots and writing the
+numbered preorder. Restore the packet stacks and columns and release
+the dictionary and other planner data. Derive the row layout and
+integrate classification, branch execution,
 forest tests, canonicalization, signed arithmetic, insertion and the
 physical close into the keyed event service. Generate the final reply. Relate the
 simple-graph predicates, reconstructed tree and keyed updates to

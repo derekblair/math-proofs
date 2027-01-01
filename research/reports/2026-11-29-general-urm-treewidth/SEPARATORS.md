@@ -259,12 +259,98 @@ On success the two files give the initially deleted names and their
 ordered complement. Both lengths are explicit even at width zero.
 Decoding the additional deletions and the side column recovers exactly
 the parent bag and the two ordered boundary and interior pairs of
-`Build.grow`. This is an observer. The planner must write and count
-those lists, finish the recursion, advance the guess on failure, group
-the records, assign slots and write the preorder file of the numbered
-tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
-into the reverse script and the unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
-start there.
+`Build.grow`.
+
+## From the separator to the bag stack
+
+[Planner.pass](URMPostorderGraphPlanner.lean) starts with the framed
+packet and suffix alone. It stops with the paired graph columns, parked
+fields, counted incident dictionary, accepted guess and a stack of bags.
+Here is how the machine reaches that state.
+
+**Writing the children.** Let $Z$ be the initial deletions, $W$ the
+first $q=3k+1$ names, $R$ the rest and $V$ the survivors before the
+additional deletions. Off $W$ there is no initial deletion. Thus
+$V=B\,R$ where $B$ is the ordered complement of $Z$ within $W$.
+[Positioning](URMPostorderGraphSeparate.lean) proves
+$|B|+|Z|=q$. The [turn pass](URMPostorderGraphSpool.lean) generates
+$q$ from the unary guess and cancels $|Z|$ marks. It can now tag the
+survivor prefix without a membership search.
+
+Turn $V$ onto two stacks, one empty and one already holding the turned
+$Z$. The [writer](URMPostorderGraphScatter.lean) visits the empty-start
+copy first. Undeleted names go to the selected child, and boundary
+names also go to the parent. The second copy sends extra deletions and
+then $Z$ to all three destinations. Every file has total, boundary and
+interior counts. [Children.pass](URMPostorderGraphChildren.lean)
+identifies all three dictionaries, including each child boundary above
+its interior, with the five lists in the recursive definition.
+
+For $d$ input names and $v=|V|$, [Fan.pass](URMPostorderGraphFan.lean)
+takes exactly $C(v)=3k+d+dp+9+(v+d)(2p+3)$ steps. The allowance
+$C_*=p+4k+8+12(d+dp)$ bits reserves up to two copies per name, six
+count marks per tag and six output bits per pair on each copy.
+The [expansion](URMPostorderGraphExpand.lean) has time bound
+$E_d(c)=F(c)+C(d)+2$ and space bound $E_{d,*}=F_*+C_*+2$.
+At a leaf use $I+8k+3$ in place of $F(c)$. Failure skips the writer.
+
+**One guess.** A [frame](URMPostorderGraphFrame.lean) has a sentinel,
+a reversed file and one unary mark per name. It takes $d+dp$ moves
+to push or pop the contents. Resuming a waiting child takes $d+dp+2$
+moves including entry into restore mode and the sentinel handoff. The
+[agenda](URMPostorderGraphAgenda.lean) releases obsolete files and
+part counts, saves the right dictionary, emits the bag and starts the
+left call. The waiting stack holds no graph copies. The
+[composition proof](URMPostorderGraphTraversal.lean) preserves
+unrelated frames and earlier output. A failed left call sets a latch.
+The machine still processes its right sibling.
+
+Use three-bit units from here on. There are seven frame symbols.
+For the root length $d$ and fixed guess $k$, take the
+[allowances](URMPostorderGraphDescent.lean)
+
+$$
+S=5+\max_{0\le x\le d}E_{x,*}, \qquad
+T=2S+\max_{0\le x\le d}E_x(3^{3k+1}).
+$$
+
+Each split consumes an interior name, so a call on $i$ interior
+names has a budget for $2i+1$ visits. The [traversal](URMPostorderGraphGrow.lean)
+takes at most $D_k=(2d+1)T$ steps and
+$D_{k,*}=k+p+m+2mp+3+(2d+1)S$ units at every prefix. On success the
+bag stack contains the exact preorder, last visit on top. A leaf and
+a fork have different sentinels. Per-node trial counts are omitted.
+
+**All guesses.** [One attempt](URMPostorderGraphGuess.lean) copies
+the root while unloading a frame. On failure it pops every output
+symbol before raising the guess. Put $h=d+dp$,
+$G_k=D_k+2h+D_{k,*}+4$ and $G_{k,*}=D_{k,*}+2h+3$.
+[The retry loop](URMPostorderGraphRepeat.lean) accepts precisely
+the guess $j$ of the list search. From a packet of $N$ bits with $s$
+suffix bits the time and storage bounds are
+
+$$
+\begin{aligned}
+&6N^2+8N+3+2mp+5+j\max_{0\le k\le j}G_k,\\
+&6N+s+29+2mp+F_{*,1}+7+\max_{0\le k\le j}G_{k,*}.
+\end{aligned}
+$$
+
+Here $F_{*,1}$ is the local space bound at guess one. The maxima and
+the interior budgets belong to the proof. The same reserve convention
+as in the local call applies. The resulting ordinary bag witness has
+bag size at most $4j+1$, with $1\le j\le t+1$.
+
+**Returning to the numbered plan.** The [list decoder](URMPostorderGraphUnpack.lean)
+visits the right subtree first, combines both subtrees at a fork,
+and unpairs the endpoints to recover the original records. Replacing
+trial counts by zero leaves every coverage decision unchanged.
+Grouping and numbering therefore give exactly the existing plan.
+Physical frame consumption for grouping, slot assignment, writing
+the numbered preorder and releasing the retained planner data remain
+open. The [serial pass](URMPostorderGraphSerial.lean) takes that
+numbered file to the reverse script and unary slot count. The
+[clock passes](URMPostorderGraphClocks.lean) start there.
 
 ## Reference implementation and written bound
 
