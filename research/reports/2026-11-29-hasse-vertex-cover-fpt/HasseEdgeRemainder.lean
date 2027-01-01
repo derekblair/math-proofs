@@ -81,11 +81,11 @@ theorem split_remainder :
   have term (b : ℕ) (hb : b ∈ Finset.range 256) :
       batch (fun x => if Affine.selected x then 0 else Dyadic.price x) b =
         pairPrice b + (Tails.metric b 4 + ((singleCodes b).map fun x => (job x).count).sum) := by
-    rw [batch_split, singles _ (Bool.and_eq_true_iff.mp (codes_valid b hb)).2] <;> rfl
+    rewrite [batch_split, singles _ (Bool.and_eq_true_iff.mp (codes_valid b hb)).2]; rfl
   change (∑ b ∈ Finset.range 256,
     batch (fun x => if Affine.selected x then 0 else Dyadic.price x) b) = _
-  rw [Finset.sum_congr rfl term, Finset.sum_add_distrib, Finset.sum_add_distrib,
-    pair_total, tail_totals.2.2.2.2, ← Nat.add_assoc] <;> rfl
+  rewrite [Finset.sum_congr rfl term, Finset.sum_add_distrib, Finset.sum_add_distrib,
+    pair_total, tail_totals.2.2.2.2, ← Nat.add_assoc]; rfl
 
 end Minor.Tails
 

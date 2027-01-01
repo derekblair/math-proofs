@@ -11,6 +11,7 @@ threshold. Reproduce the decimal blocks with check_successor_clock.py
 namespace HasseCounting.Stack.SampleSweep.Segment
 set_option maxHeartbeats 1600000
 set_option maxRecDepth 5000
+set_option exponentiation.threshold 1024
 
 /-- The unsigned advance uses the closed clock at this width.
 No ordinary system determinant remains in the summed price. -/

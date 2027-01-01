@@ -72,6 +72,7 @@ private theorem edge_replay {m p k c : ℕ} (h : EdgeBudgets m (edgeAdjusted p))
       (encodeInput (oneEdge m)) (encodeCount c) fuel).symm.trans
         ((h fuel (encodeCount c)).2.trans (and_iff_left (congrArg encodeCount word.symm)))
 
+set_option exponentiation.threshold 3500 in
 theorem edge_power_replays :
     EdgeReplay 0 2472 3 ∧ EdgeReplay 1 3468 12 ∧
     EdgeReplay 2 3470 60 ∧ EdgeReplay 3 3472 360 := by

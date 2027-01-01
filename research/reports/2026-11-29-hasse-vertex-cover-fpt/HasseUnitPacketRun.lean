@@ -86,7 +86,7 @@ theorem individual (h : 3 ≤ w) (entry : Aligned I s) (pass : check w s = some 
   intro i lo hi
   obtain ⟨x,_,_,word,code⟩ := atStep (i-s.acc.steps) (by omega)
   rw [Nat.add_sub_of_le lo] at code
-  rw [WidthPackets.readWord_eq,exact_words w h,word,code] <;> rfl
+  rewrite [WidthPackets.readWord_eq,exact_words w h,word,code]; rfl
 
 open DivisionGaps DivisionGaps.Probes in
 /-- A single check at dispatch suffices for all four probe interiors

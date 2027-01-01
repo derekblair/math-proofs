@@ -14,7 +14,7 @@ def windows (n : ℕ) := (List.range n).flatMap fun k => Tandem.adjacent (cut k)
 
 private theorem step (n : ℕ) :
     windows (n+1) = windows n ++ Tandem.adjacent (cut n) 32 := by
-  rw [windows,List.range_succ,List.flatMap_append,List.flatMap_singleton] <;> rfl
+  rewrite [windows,List.range_succ,List.flatMap_append,List.flatMap_singleton]; rfl
 
 theorem inside {n i : ℕ} (le : n ≤ 49) :
     Contains (windows n) i ↔ ∃ k < n, left k ≤ i ∧ i < right k := by
@@ -108,14 +108,14 @@ theorem credited {I : HasseVertexCoverFPT.Input} {keep : ℕ → Bool}
       rw [Tandem.check_ranges]
       intro i mem
       by_cases prev : Contains xs i
-      · rw [show predict i = want i from if_pos prev]
+      · rw [show predict i = want i from ite_eq_left prev]
         exact (Tandem.check_ranges I a b want xs).mp good i prev
       · have more := ((contains_append _ _ i).mp mem).resolve_left prev
         obtain ⟨k,lt,lo,hi⟩ := (inside le).mp more
         obtain ⟨p,pass⟩ := passed k lt
         obtain ⟨x,_,_,word,_,code⟩ := live p k (lt.trans_le le) pass a (i-left k) (by omega)
         rw [Nat.add_sub_of_le lo,word] at code
-        rw [show predict i = 793 from if_neg prev,code]
+        rw [show predict i = 793 from ite_eq_right prev,code]
     exact ⟨predict,by rw [Tandem.credited,ite_eq_left test,gain le old valid holes]⟩
   · contradiction
 

@@ -33,7 +33,7 @@ theorem DrainSite.flat (site : DrainSite P eq X l j) (hn : 0 < n)
   have pop := read_drain (m := 0) code go site.same hn hx
   have endTest := read_miss (eq := eq) (m := 0) code stop (read_set X [] v)
   refine ⟨writeTape X [] (writeTape X [] v),?_,(stable.empty X).empty X,?_⟩
-  · rw [FlatPass,List.foldl_cons,receive,pop,List.foldl_cons,receive,endTest] <;> rfl
+  · rewrite [FlatPass,List.foldl_cons,receive,pop,List.foldl_cons,receive,endTest]; rfl
   · intro i
     by_cases h : i = X
     · subst i

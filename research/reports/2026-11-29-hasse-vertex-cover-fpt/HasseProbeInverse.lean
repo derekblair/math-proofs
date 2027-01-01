@@ -85,6 +85,6 @@ theorem direct_spec (i p : ℕ) (x : Lane) :
       rw [found] at bad
       contradiction
     have eq := Option.some.inj ((direct_hit lt hit).symm.trans found)
-    simp only [direct,candidate_eq lt hit,if_pos (And.intro lt hit),eq]
+    simp only [direct,candidate_eq lt hit,ite_eq_left (And.intro lt hit),eq]
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.Probes

@@ -8,19 +8,19 @@ set_option maxHeartbeats 1600000
 
 theorem edge_grid_3 :
     gridTicks 2 3 = 710165170465262000342192978781978 + edgeTail := by
-  rw [gridTicks_formula, edge_fixed_3, edge_inspections_3, ← Nat.add_assoc] <;> rfl
+  rewrite [gridTicks_formula, edge_fixed_3, edge_inspections_3, ← Nat.add_assoc]; rfl
 
 theorem edge_grid_4 :
     gridTicks 2 4 = 710165205647893852110978430746098 + edgeTail := by
-  rw [gridTicks_formula, edge_fixed_4, edge_inspections_4, ← Nat.add_assoc] <;> rfl
+  rewrite [gridTicks_formula, edge_fixed_4, edge_inspections_4, ← Nat.add_assoc]; rfl
 
 theorem edge_grid_5 :
     gridTicks 2 5 = 710165240830526865879455461303268 + edgeTail := by
-  rw [gridTicks_formula, edge_fixed_5, edge_inspections_5, ← Nat.add_assoc] <;> rfl
+  rewrite [gridTicks_formula, edge_fixed_5, edge_inspections_5, ← Nat.add_assoc]; rfl
 
 theorem edge_grid_6 :
     gridTicks 2 6 = 710165276013161041647643259555861 + edgeTail := by
-  rw [gridTicks_formula, edge_fixed_6, edge_inspections_6, ← Nat.add_assoc] <;> rfl
+  rewrite [gridTicks_formula, edge_fixed_6, edge_inspections_6, ← Nat.add_assoc]; rfl
 
 theorem edge_grid_increments :
     gridTicks 2 4 = gridTicks 2 3 + 35182631851768785451964120 ∧

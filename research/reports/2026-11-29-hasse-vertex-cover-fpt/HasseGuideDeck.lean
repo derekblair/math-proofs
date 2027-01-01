@@ -54,7 +54,7 @@ theorem Deck.map (h : Deck X S Y Z T n a b c v) (g : Span → Span)
   · rw [read_mapFile,h.saved]
   · rw [read_mapFile,h.source,fixed]
   · rw [read_mapFile,h.dest]
-  · rw [read_mapFile,h.scratch] <;> rfl
+  · rewrite [read_mapFile,h.scratch]; rfl
 
 theorem Deck.agree {w : File K} (h : Deck X S Y Z T n a b c v)
     (d : Deck X S Y Z T n a b c w) (outside : ∀ i, i ∉ [X,S,Y,Z,T] → read i v = read i w)

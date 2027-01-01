@@ -49,7 +49,7 @@ private theorem accept (ordered : ys.Sublist (rows.map Prod.fst))
     | cons r rs =>
       by_cases same : x.1 = r
       · subst r
-        rw [removeOrdered,if_pos rfl,if_pos (good x List.mem_cons_self List.mem_cons_self)]
+        rw [removeOrdered,ite_eq_left rfl,ite_eq_left (good x List.mem_cons_self List.mem_cons_self)]
         apply ih (List.cons_sublist_cons.mp ordered)
         exact fun y hy mem => good y (List.mem_cons_of_mem _ hy) (List.mem_cons_of_mem _ mem)
       · have later : (r :: rs).Sublist (xs.map Prod.fst) := by
@@ -57,7 +57,7 @@ private theorem accept (ordered : ys.Sublist (rows.map Prod.fst))
           · exact h
           · exact (same (List.cons.inj eq).1.symm).elim
         obtain ⟨tail,hit⟩ := ih later (fun y hy => good y (List.mem_cons_of_mem _ hy))
-        exact ⟨x :: tail,by rw [removeOrdered,if_neg same,hit,Option.map_some]⟩
+        exact ⟨x :: tail,by rw [removeOrdered,ite_eq_right same,hit,Option.map_some]⟩
 
 theorem removeOrdered_iff {I : Input} {stop : ℕ} {cuts : Issued.Ranges}
     (eq : rows.map decode = cuts.map (reference I))

@@ -29,7 +29,7 @@ theorem accepts_tile {g : Guide} {t : Tile} {w : File K}
     Accepts P eq l j v w [(g,t)] := by
   intro a
   refine ⟨a.visit t,?_⟩
-  rw [List.foldl_cons,List.foldl_nil,acceptPacket,ok] <;> rfl
+  rewrite [List.foldl_cons,List.foldl_nil,acceptPacket,ok]; rfl
 
 theorem FlatPass.packet {w : File K} {bs : Row} (p : FlatPass P eq l j v w bs) :
     Accepts P eq l j v w [flat bs] := by

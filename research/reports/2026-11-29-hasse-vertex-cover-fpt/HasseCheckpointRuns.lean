@@ -72,9 +72,9 @@ private theorem flat_tail (xs : List ℕ) (f y n z : ℕ) (pos : 0 < n) :
     unfold m
     by_cases eq : y = w
     · subst w
-      rw [if_pos rfl,Nat.add_zero]
+      rw [ite_eq_left rfl,Nat.add_zero]
       tauto
-    · rw [if_neg (fun e => eq (Option.some.inj e))]
+    · rw [ite_eq_right (fun e => eq (Option.some.inj e))]
       constructor
       · rintro ⟨_,_,bad,_⟩
         omega

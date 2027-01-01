@@ -52,6 +52,6 @@ theorem empty_transfer_survey (depth : ℕ) (qs : List (ℕ × ℕ)) :
   have empty := (emptyCore_iff I).mpr (Points.antichain_cover 0)
   rw [emptyCore_count I empty] at out
   refine ⟨halt,out,?_,survey_absent I depth transferTag qs 5⟩
-  rw [acc,(tag_count I depth transferTag).2.2.1,time] <;> rfl
+  rewrite [acc,(tag_count I depth transferTag).2.2.1,time]; rfl
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness

@@ -27,7 +27,7 @@ theorem segment_spec {m n : ℕ} (le : m ≤ n) (bound : n ≤ 147) :
   refine ⟨by rw [segment,List.length_map,List.length_range],h.2.1,?_,?_,?_⟩
   · intro p hp
     exact ⟨fun old => h.2.2 p old p hp rfl,ok p (List.mem_append_right _ hp)⟩
-  · rw [schedule,List.flatMap_append] <;> rfl
+  · rewrite [schedule,List.flatMap_append]; rfl
   · simp only [Issued.volume,ranges,List.map_append,List.sum_append]
 
 /-- The first restart is inside sample 1. These are schedule sizes

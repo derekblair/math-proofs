@@ -31,14 +31,14 @@ private theorem strip_size (n z i : ℕ) : (strip n z).1.size i = n := by
 
 private theorem strip_cons (i n z : ℕ) (bs : Row) :
     expand i (strip n z :: bs) = List.replicate n z ++ expand i bs := by
-  rw [expand,List.flatMap_cons,strip_size] <;> rfl
+  rewrite [expand,List.flatMap_cons,strip_size]; rfl
 
 private theorem expand_add (i : ℕ) (bs cs : Row) :
     expand i (bs ++ cs) = expand i bs ++ expand i cs := by
-  rw [expand,List.flatMap_append] <;> rfl
+  rewrite [expand,List.flatMap_append]; rfl
 
 private theorem copy_eq (i n : ℕ) : expand i (copy n) = Packed.copyWords n := by
-  simp only [copy,strip_cons,Packed.copyWords,Packed.runWords,List.append_assoc] <;> rfl
+  simp only [copy,strip_cons,Packed.copyWords,Packed.runWords,List.append_assoc]; rfl
 
 private theorem setup_eq (n : ℕ) : expand 0 (setup n) = Packed.copyWords n ++ [9] := by
   unfold setup
@@ -46,15 +46,15 @@ private theorem setup_eq (n : ℕ) : expand 0 (setup n) = Packed.copyWords n ++ 
   · rename_i h
     subst n
     rfl
-  · rw [expand_add,copy_eq] <;> rfl
+  · rewrite [expand_add,copy_eq]; rfl
 
 private theorem double_eq (n : ℕ) : expand 0 (doubleRow n) = Packed.twiceWords n := by
   rw [doubleRow,expand_add,expand_add,copy_eq]
-  simp only [strip_cons,Packed.twiceWords,Packed.runWords] <;> rfl
+  simp only [strip_cons,Packed.twiceWords,Packed.runWords]; rfl
 
 private theorem row_eq (i m : ℕ) :
     expand i (strip 1 39 :: copy m) = 39 :: Packed.copyWords m := by
-  rw [strip_cons,copy_eq] <;> rfl
+  rewrite [strip_cons,copy_eq]; rfl
 
 private theorem cycle_eq (n m : ℕ) :
     Packet.words (.cycle 5,⟨strip 1 39 :: copy m,n⟩) =
@@ -71,14 +71,14 @@ theorem product_eq (n m : ℕ) (hn : 2 ≤ n) :
     rwa [one] at eq
   simp only [product,List.flatMap_cons,List.flatMap_nil,List.append_nil,flat_eq,
     cycle_eq,expand_add,row_eq]
-  simp only [strip_cons,Packed.productWords,split,Packed.runWords,List.append_assoc] <;> rfl
+  simp only [strip_cons,Packed.productWords,split,Packed.runWords,List.append_assoc]; rfl
 
 private theorem drains_eq (m n x : ℕ) :
     expand 0 (drains [x*x,x,x,n+1,m]) = Packed.runWords (x*x) 7 ++
       (Packed.runWords x 7 ++ (Packed.runWords x 7 ++
         (Packed.runWords (n+1) 7 ++ Packed.runWords m 7))) := by
   simp only [drains,List.flatMap_cons,List.flatMap_nil,expand_add,strip_cons,
-    Packed.runWords,List.append_assoc] <;> rfl
+    Packed.runWords,List.append_assoc]; rfl
 
 /-- Reassemble the first, interior and final rows of each product.
 No check on the paired machine occurs in this identity. -/

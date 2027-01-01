@@ -16,7 +16,7 @@ def expected (t : Tile) (base i : ℕ) := (t.wordAt (i-base)).getD 0
 private theorem tile_word (t : Tile) (base j : ℕ) (lt : j < t.ticks) :
     t.expand[j]? = some (expected t base (base+j)) := by
   have fits : j < t.expand.length := by rw [Tile.length]; exact lt
-  rw [expected,Nat.add_sub_cancel_left,Tile.wordAt_eq,List.getElem?_eq_getElem fits] <;> rfl
+  rewrite [expected,Nat.add_sub_cancel_left,Tile.wordAt_eq,List.getElem?_eq_getElem fits]; rfl
 
 def consume (depth : ℕ) : Option (Tandem I) → Tile → Option (Tandem I)
   | none, _ => none
@@ -48,7 +48,7 @@ theorem consume_iff (p : Tandem I) (depth : ℕ) (t : Tile) (tail : List ℕ) :
         apply List.ext_getElem?
         intro j
         by_cases lt : j < t.ticks
-        · rw [List.getElem?_take_of_lt lt,List.getElem?_drop,checked j lt,tile_word t p.time j lt] <;> rfl
+        · rewrite [List.getElem?_take_of_lt lt,List.getElem?_drop,checked j lt,tile_word t p.time j lt]; rfl
         · have past : t.ticks ≤ j := not_lt.mp lt
           have a : (((allCodes I).drop p.time).take t.ticks).length ≤ j := by
             rw [List.length_take]

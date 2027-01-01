@@ -6,6 +6,7 @@ in their fields. The endpoint test for each field is independent of
 the popcounts. -/
 namespace HasseCounting.Stack
 set_option maxHeartbeats 1800000
+set_option exponentiation.threshold 1024
 
 namespace Minor.Tails
 

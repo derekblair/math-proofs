@@ -124,9 +124,9 @@ theorem empty_views (depth : ℕ) :
   let I := Points.antichain 0
   have time : pairedTicks I = pairedMinimum := (paired_minimum I).2.mpr rfl
   constructor
-  · rw [(paired_views I depth).2.1,charge_eq,(run_actions I depth).2,
-      (capture_all I).1,(capture_all I).2,Nat.zero_add,time] <;> rfl
+  · rewrite [(paired_views I depth).2.1,charge_eq,(run_actions I depth).2,
+      (capture_all I).1,(capture_all I).2,Nat.zero_add,time]; rfl
   · intro j
-    exact ⟨view_at I depth j,by rw [view_miss,time] <;> rfl⟩
+    exact ⟨view_at I depth j,by rewrite [view_miss,time]; rfl⟩
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness

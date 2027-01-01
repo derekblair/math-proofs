@@ -36,7 +36,7 @@ theorem prefix_spec (n : ℕ) (le : n ≤ 147) :
   have mem : number j ∈ later 147 :=
     List.mem_map.mpr ⟨j,List.mem_range.mpr ((List.mem_range.mp hj).trans_le le),rfl⟩
   obtain ⟨lt,rem⟩ := (numbering _).mp mem
-  exact ⟨lt,by rw [Probes.parts,if_neg rem]⟩
+  exact ⟨lt,by rw [Probes.parts,ite_eq_right rem]⟩
 
 /-- Schedule arithmetic alone, without an assertion of execution. -/
 theorem volumes :

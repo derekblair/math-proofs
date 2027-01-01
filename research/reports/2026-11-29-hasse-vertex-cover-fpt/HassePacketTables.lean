@@ -22,7 +22,7 @@ private theorem summary_eq (keys : List ℕ) (r : Receipt) :
   let ts := r.2.map Prod.snd
   have expand : ts.flatMap Tile.expand = r.2.flatMap Packet.words := by
     unfold ts
-    rw [List.flatMap_map] <;> rfl
+    rewrite [List.flatMap_map]; rfl
   have size : (ts.foldl Tally.visit Tally.start).steps = (r.2.flatMap Packet.words).length := by
     rw [(Tally.fold_spec Tally.start ts 0).1,expand,show Tally.start.steps = 0 from rfl,Nat.zero_add]
   have hits : (ts.foldl Tally.visit Tally.start).hits =
@@ -32,7 +32,7 @@ private theorem summary_eq (keys : List ℕ) (r : Receipt) :
       show Tally.start.hits z = 0 by simp [Tally.start,Tally.hits],Nat.zero_add]
   unfold ts at size hits expand
   dsimp only [summary]
-  rw [size,hits,Tally.runs_fold,expand] <;> rfl
+  rewrite [size,hits,Tally.runs_fold,expand]; rfl
 
 theorem tables (I : Input) (keys : List ℕ) (skip depth a b stop : ℕ) (xs : Issued.Ranges)
     (fits : stop ≤ pairedTicks I) (order : Issued.Spaced 0 stop xs) :

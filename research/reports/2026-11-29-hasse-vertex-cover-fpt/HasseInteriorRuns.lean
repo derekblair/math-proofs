@@ -26,8 +26,8 @@ private theorem unpack_add (z n : ℕ) (rs : Runs) :
     obtain ⟨w,m⟩ := r
     by_cases eq : z = w
     · subst w
-      simp only [add,if_pos rfl,unpack,List.flatMap_cons,List.replicate_add,List.append_assoc]
-    · rw [add,if_neg eq] <;> rfl
+      simp only [add,ite_eq_left rfl,unpack,List.flatMap_cons,List.replicate_add,List.append_assoc]
+    · rewrite [add,ite_eq_right eq]; rfl
 
 private def singles : List ℕ → Runs → Runs
   | [],rs => rs
@@ -37,7 +37,7 @@ private theorem unpack_singles (xs : List ℕ) (rs : Runs) :
     unpack (singles xs rs) = xs ++ unpack rs := by
   induction xs with
   | nil => rfl
-  | cons z zs ih => rw [singles,unpack_add,ih] <;> rfl
+  | cons z zs ih => rewrite [singles,unpack_add,ih]; rfl
 
 def encode : List Strip → Runs
   | [] => []
@@ -78,6 +78,6 @@ theorem individual (a : Passage p) (d e : ℕ) :
   have eq := at_step a _ hit
   rw [Nat.add_sub_of_le lo] at eq
   rw [code] at eq
-  rw [code,← eq] <;> rfl
+  rewrite [code,← eq]; rfl
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.Interior

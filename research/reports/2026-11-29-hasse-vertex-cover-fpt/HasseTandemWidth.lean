@@ -35,7 +35,7 @@ theorem predict_width (I : Input) (h : (Exec.core I).length = 0) (j : ℕ)
     (allCodes I)[widthBoundary I.n+j]? = some (predictWidth I (widthBoundary I.n+j)) := by
   rw [allCodes,codes,List.getElem?_map,(width_edge I h j lt).1]
   dsimp only [predictWidth]
-  rw [Nat.add_sub_cancel_left,Packed.action_word] <;> rfl
+  rewrite [Nat.add_sub_cancel_left,Packed.action_word]; rfl
 
 def checkWidth (I : Input) (depth other startPos n : ℕ) :=
   let p := reach I depth other (widthBoundary I.n+startPos)

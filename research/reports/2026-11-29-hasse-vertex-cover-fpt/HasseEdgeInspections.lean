@@ -64,13 +64,13 @@ theorem edge_remaining_count :
 private theorem initial :
     Layout.gridVisits 2 3 (inspection 320) = 2848955 + edgeTail := by
   change (∑ i ∈ Finset.range (60555267+1), edgeVisits (i+1) (inspection 320)) = _
-  rw [Finset.sum_range_succ', first_charge, Nat.add_comm] <;> rfl
+  rewrite [Finset.sum_range_succ', first_charge, Nat.add_comm]; rfl
 
 private theorem extend (n : ℕ) :
     Layout.gridVisits 2 (n+1) (inspection 320) =
       Layout.gridVisits 2 n (inspection 320) + edgeVisits (Layout.points 2 n+1) (inspection 320) := by
   unfold Layout.gridVisits
-  rw [Layout.points_succ, Finset.sum_range_succ] <;> rfl
+  rewrite [Layout.points_succ, Finset.sum_range_succ]; rfl
 
 private theorem at_four :
     Layout.gridVisits 2 4 (inspection 320) = 6031413 + edgeTail := by
@@ -92,18 +92,18 @@ private theorem at_six :
 
 theorem edge_inspections_3 :
     Layout.gridInspections 2 3 = 319706126567308333380 + edgeTail := by
-  rw [edge_drain_split edge_signs 3 (by decide), initial, ← Nat.add_assoc] <;> rfl
+  rewrite [edge_drain_split edge_signs 3 (by decide), initial, ← Nat.add_assoc]; rfl
 
 theorem edge_inspections_4 :
     Layout.gridInspections 2 4 = 319706137126458983547 + edgeTail := by
-  rw [edge_drain_split edge_signs 4 (by decide), at_four, ← Nat.add_assoc] <;> rfl
+  rewrite [edge_drain_split edge_signs 4 (by decide), at_four, ← Nat.add_assoc]; rfl
 
 theorem edge_inspections_5 :
     Layout.gridInspections 2 5 = 319706147685609787336 + edgeTail := by
-  rw [edge_drain_split edge_signs 5 (by decide), at_five, ← Nat.add_assoc] <;> rfl
+  rewrite [edge_drain_split edge_signs 5 (by decide), at_five, ← Nat.add_assoc]; rfl
 
 theorem edge_inspections_6 :
     Layout.gridInspections 2 6 = 319706158244760787208 + edgeTail := by
-  rw [edge_drain_split edge_signs 6 (by decide), at_six, ← Nat.add_assoc] <;> rfl
+  rewrite [edge_drain_split edge_signs 6 (by decide), at_six, ← Nat.add_assoc]; rfl
 
 end HasseCounting.Stack

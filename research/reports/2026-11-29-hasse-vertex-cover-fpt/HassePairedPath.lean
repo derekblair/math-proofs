@@ -48,7 +48,7 @@ theorem full_path (I : Input) : FullPath I (pairedTicks I) (encodeCount (count I
   rw [(paired_exact I).steps] at last
   have stop := (Option.some.inj last).symm
   refine ⟨(Option.some.inj first).symm, fun _ lt => frame_step I lt, stop, ?_⟩
-  rw [stop] <;> rfl
+  rewrite [stop]; rfl
 
 /-- Specialize the entire path, including every step of the long
 middle. Only the scalar endpoint is reduced in this proof. -/

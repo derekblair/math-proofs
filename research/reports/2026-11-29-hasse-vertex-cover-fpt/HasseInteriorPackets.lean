@@ -25,7 +25,7 @@ private theorem expand_strips (xs : List Packet) (one : ∀ x ∈ xs, x.2.count 
     have head : (strips x).flatMap Strip.words = x.words := by
       rw [strips,List.flatMap_map,Packet.words,Tile.expand,one x List.mem_cons_self]
       change _ = ([0] : List ℕ).flatMap (fun i => Replay.Batch.expand i x.2.runs)
-      rw [List.flatMap_singleton] <;> rfl
+      rewrite [List.flatMap_singleton]; rfl
     have tail := ih (fun y h => one y (List.mem_cons_of_mem _ h))
     rw [List.flatMap_cons,List.flatMap_append,head,tail,List.flatMap_cons]
 

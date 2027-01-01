@@ -32,7 +32,7 @@ theorem configurations (I : Input) (h : (Exec.core I).length = 0) (a b : ℕ)
     (xs : Issued.Ranges) (f : PairedWatch A) (z : A) :
     run I a b xs (.configs f) z = (Issued.count (antichainPaired I.n) xs).map
       (fun n => (n,(walkPaired I f z).1.2)) := by
-  rw [run_eq I h,← paired_log_fold I f z] <;> rfl
+  rewrite [run_eq I h,← paired_log_fold I f z]; rfl
 
 /-- Stop after the last width drain. For each prefix of the schedule,
 issue only the residual interval directly and use the strict packet

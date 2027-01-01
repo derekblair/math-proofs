@@ -43,8 +43,8 @@ theorem continue_exact (I : Input) (first second : Stop) (depth : ℕ) :
     u.acc.steps = pairedTicks I ∧
     ∀ z, u.acc.hits z = ((walkPaired I capture []).1.2.reverse.filter (· == z)).length := by
   obtain ⟨halt,h⟩ := Accounted.finish (count_next I first second) pairedMatch depth
-  obtain ⟨stacks,time,counts⟩ := h.done halt
+  obtain ⟨stackFile,time,counts⟩ := h.done halt
   rw [(capture_all I).1]
-  exact ⟨halt,stacks,time.trans (capture_all I).2,counts⟩
+  exact ⟨halt,stackFile,time.trans (capture_all I).2,counts⟩
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness

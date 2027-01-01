@@ -28,11 +28,11 @@ private theorem leading_runs (w n : ℕ) (pos : 0 < w) :
   induction n with
   | zero =>
     rw [List.replicate_succ,List.replicate_zero,List.flatten_cons,List.flatten_nil,List.append_nil]
-    simp only [unitRow,unitPair,List.foldl_append,padding w pos] <;> rfl
+    simp only [unitRow,unitPair,List.foldl_append,padding w pos]; rfl
   | succ n ih =>
     rw [List.replicate_succ',List.flatten_append,List.flatten_cons,List.flatten_nil,List.append_nil,
       List.foldl_append,ih,Nat.mul_succ 13 (n+1)]
-    simp only [unitRow,unitPair,List.foldl_append,padding w pos] <;> rfl
+    simp only [unitRow,unitPair,List.foldl_append,padding w pos]; rfl
 
 /-- Local arithmetic only, at every positive padding length. -/
 theorem local_runs (w : ℕ) (pos : 0 < w) :
@@ -44,7 +44,7 @@ theorem local_runs (w : ℕ) (pos : 0 < w) :
     | zero => omega
     | succ n => exact leading_runs (n+1) n pos
   rw [DivisionGaps.localWords,unit_division,List.foldl_append,pre,Nat.mul_succ]
-  simp only [unitLast,unitPair,List.foldl_append,padding w pos] <;> rfl
+  simp only [unitLast,unitPair,List.foldl_append,padding w pos]; rfl
 
 /-- Compare the same number with two checkpoints of the paired run.
 Only acceptance at dispatch is needed, not intermediate row cuts. -/

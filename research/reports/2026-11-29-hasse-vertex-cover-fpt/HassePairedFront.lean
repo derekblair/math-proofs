@@ -30,7 +30,7 @@ theorem at_exposed (I : Input) (j : ℕ) (l : Label pairedBody.Lbl) (v : File Bu
     compiledWrite_effect pairedCode l v
   obtain ⟨pc,path,src,dst⟩ := eff.compiled (P := pairedCode) (l := l)
   have word : Replay.Actions.stamp (pairedCode l) (front ds) = x.code := by
-    rw [Replay.Actions.stamp,path] <;> rfl
+    rewrite [Replay.Actions.stamp,path]; rfl
   refine ⟨hit,(expose_step pairedCode l v).1,pc,word,?_,src,dst⟩
   intro u same
   have eq := ((Replay.Actions.stamp_exact (pairedCode l) u (front ds)).mp

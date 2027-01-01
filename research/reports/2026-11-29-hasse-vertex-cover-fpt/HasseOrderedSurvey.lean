@@ -16,7 +16,7 @@ theorem check_fold (ts : List Tile) (s : Progress) :
   induction ts generalizing s with
   | nil => rfl
   | cons t ts ih =>
-    rw [List.foldl_cons,ih,List.foldl_cons,List.foldl_cons] <;> rfl
+    rewrite [List.foldl_cons,ih,List.foldl_cons,List.foldl_cons]; rfl
 
 /-- The factor test starts each row. Include a failed read after
 each scan, even the comparison that emits the quotient bit. -/

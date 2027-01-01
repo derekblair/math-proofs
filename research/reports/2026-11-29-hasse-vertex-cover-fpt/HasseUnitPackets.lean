@@ -23,15 +23,15 @@ def packets (w : ℕ) : List Packet :=
 private theorem strip_cons (i n z : ℕ) (bs : Row) :
     expand i (strip n z :: bs) = List.replicate n z ++ expand i bs := by
   have sz : (strip n z).1.size i = n := by simp [strip,Span.size,Span.val]
-  rw [expand,List.flatMap_cons,sz] <;> rfl
+  rewrite [expand,List.flatMap_cons,sz]; rfl
 
 private theorem leading (i w : ℕ) :
     expand i (bands w false) = unitRow w := by
-  simp only [bands,strip_cons,unitRow,unitPair,List.append_assoc] <;> rfl
+  simp only [bands,strip_cons,unitRow,unitPair,List.append_assoc]; rfl
 
 private theorem final_row (i w : ℕ) :
     expand i (bands w true) = unitLast w := by
-  simp only [bands,strip_cons,unitLast,unitPair,List.append_assoc] <;> rfl
+  simp only [bands,strip_cons,unitLast,unitPair,List.append_assoc]; rfl
 
 private theorem flat_eq (bs : Row) : (flat bs).words = expand 0 bs := by
   change expand 0 bs ++ [] = _
@@ -57,7 +57,7 @@ theorem exact_words (w : ℕ) (h : 3 ≤ w) :
       List.flatten_cons,List.flatten_nil,List.append_nil]
   rw [DivisionGaps.localWords,unit_division,split]
   simp only [packets,List.flatMap_cons,List.flatMap_nil,List.append_nil,flat_eq,
-    cycle_eq,leading,final_row,strip_cons,List.append_assoc] <;> rfl
+    cycle_eq,leading,final_row,strip_cons,List.append_assoc]; rfl
 
 theorem duration (w : ℕ) (h : 3 ≤ w) :
     ((packets w).flatMap Packet.words).length = Div.ticks (w+1) (w+1) := by

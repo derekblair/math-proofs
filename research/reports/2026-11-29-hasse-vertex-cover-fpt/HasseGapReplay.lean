@@ -64,7 +64,7 @@ private theorem go_spec (depth stop : ℕ) (fits : stop ≤ pairedTicks I)
       (rest.weaken (by omega))
     refine ⟨time,?_⟩
     change (go depth stop xs r.1 ((q.state.acc.steps,r.2) :: rev)).2 = _
-    rw [out,List.reverse_cons,List.append_assoc,List.singleton_append,first,words] <;> rfl
+    rewrite [out,List.reverse_cons,List.append_assoc,List.singleton_append,first,words]; rfl
 
 theorem replay_spec (I : Input) (depth stop : ℕ) (xs : Ranges)
     (fits : stop ≤ pairedTicks I) (order : Spaced 0 stop xs) :

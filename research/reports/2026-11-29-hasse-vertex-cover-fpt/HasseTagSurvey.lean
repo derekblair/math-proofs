@@ -63,7 +63,7 @@ theorem survey_tags (I : Input) (depth : ℕ) (f : PairedTag) (qs : List (ℕ ×
       r.acc.2.map (fun q => q.2.result) = qs.map (fun q => pickTag I depth f q.1 q.2) := by
   obtain ⟨halt,out,acc⟩ := observe_tags I depth f surveyStep (surveyStart qs)
   refine ⟨halt,out,?_,?_⟩
-  · rw [surveyTags,acc,survey_fold,tagCount,(observe_tags I depth f Tally.visit Tally.start).2.2] <;> rfl
+  · rewrite [surveyTags,acc,survey_fold,tagCount,(observe_tags I depth f Tally.visit Tally.start).2.2]; rfl
   · rw [surveyTags,acc,survey_fold]
     simp only [surveyStart,List.map_map,Function.comp_def]
     refine List.map_congr_left fun q _ => ?_

@@ -36,8 +36,8 @@ private theorem hit (n j z : ℕ) (le : j ≤ n) :
   by_cases live : j < n
   · rw [ite_eq_left live,List.getElem?_append_left (by simpa using live),
       List.getElem?_eq_getElem (by simpa using live),List.getElem_replicate]
-  · rw [ite_eq_right live,List.getElem?_append_right (by rw [List.length_replicate]; omega),
-      List.length_replicate,show j-n = 0 by omega] <;> rfl
+  · rewrite [ite_eq_right live,List.getElem?_append_right (by rw [List.length_replicate]; omega),
+      List.length_replicate,show j-n = 0 by omega]; rfl
 
 theorem twice_at (n k j : ℕ) (loop : k < 5) (le : j ≤ n) :
     (twiceWords n)[k*(n+1)+j]? = some (if j < n then liveWord k else 5) := by
@@ -97,7 +97,7 @@ private theorem at_level {u j z : ℕ} (level : u < 3) (ok : (twiceWords (height
 theorem loop_word (u k j : ℕ) (level : u < 3) (loop : k < 5) (le : j ≤ height u) :
     Cube.want (start u + k*(height u+1) + j) = if j < height u then liveWord k else 5 := by
   have found := at_level level (twice_at (height u) k j loop le)
-  rw [Cube.want,WidthPackets.readWord_eq,WidthPackets.plan_words 66283 (by decide),
-    Nat.add_assoc,found] <;> rfl
+  rewrite [Cube.want,WidthPackets.readWord_eq,WidthPackets.plan_words 66283 (by decide),
+    Nat.add_assoc,found]; rfl
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.Doubling

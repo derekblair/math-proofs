@@ -32,7 +32,7 @@ theorem frequencies (eq : rows.map decode = xs.map (reference I)) (z : ℕ) :
   apply List.map_congr_left
   intro r _
   have expansion : (r.2.map Prod.snd).flatMap Tile.expand = r.2.flatMap Packet.words := by
-    rw [List.flatMap_map] <;> rfl
+    rewrite [List.flatMap_map]; rfl
   change frequency z r = (r.1,((r.2.flatMap Packet.words).filter (· == z)).length)
   rw [frequency,(Tally.fold_spec Tally.start (r.2.map Prod.snd) z).2,expansion,
     show Tally.start.hits z = 0 by simp [Tally.start,Tally.hits],Nat.zero_add]

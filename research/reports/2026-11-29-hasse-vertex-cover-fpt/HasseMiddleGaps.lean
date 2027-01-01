@@ -53,7 +53,7 @@ theorem compare_gaps {I : Input} {s : Active} {fuel m : ℕ} {v : File Bus} {t :
   obtain ⟨lo,hi,_⟩ := mem
   obtain ⟨x,_,_,word,code⟩ := (live entry ok).2 (i-s.acc.steps) (by omega)
   rw [Nat.add_sub_of_le lo] at code
-  rw [word,code] <;> rfl
+  rewrite [word,code]; rfl
 
 /-- Counts at two local cuts give the frequency on the corresponding
 absolute interval of the live execution, even inside a sloping band. -/

@@ -60,12 +60,12 @@ theorem prediction (depth i : ℕ) (lt : i < stop) :
   · let I := Points.antichain 0
     obtain ⟨_,_,_,_,words⟩ := (aligned_start I).strictSlice pairedMatch depth (widthBoundary 0)
     have start : unread pairedCode (pairedLog I) (origin I) = allCodes I := by
-      rw [unread,show (origin I).acc.steps = 0 from rfl,List.drop_zero] <;> rfl
+      rewrite [unread,show (origin I).acc.steps = 0 from rfl,List.drop_zero]; rfl
     have limit : widthBoundary 0 ≤ 54806021878359603266699481585837885 := by decide +kernel
     obtain ⟨x,_,_,hit⟩ := empty_compiled depth i (early.trans_le limit)
     rw [ite_eq_left early,WidthPackets.readWord_eq,words,start,List.getElem?_take_of_lt early]
     change (allCodes I)[i]? = some ((allCodes I)[i]?.getD 0)
-    rw [hit] <;> rfl
+    rewrite [hit]; rfl
   · rw [ite_eq_right early]
     exact predicted i (not_lt.mp early) lt
 

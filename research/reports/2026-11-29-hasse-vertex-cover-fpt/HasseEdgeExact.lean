@@ -12,7 +12,7 @@ theorem edge_remainder_exact : edgeRemainder = 186901709434827 :=
   edge_remainder_iff.mpr Minor.Tails.positive_bits
 
 theorem edge_tail_exact : edgeTail = 189863551316776 := by
-  rw [edge_tail_split, edge_remainder_exact] <;> rfl
+  rewrite [edge_tail_split, edge_remainder_exact]; rfl
 
 theorem edge_bit_test (B : ℕ) : edgeBitTest B = true :=
   (edge_bit_test_iff B).mpr edge_remainder_exact

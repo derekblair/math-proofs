@@ -28,13 +28,13 @@ theorem copy_readings (I : Input) (h : (Exec.core I).length = 0)
     rw [ite_eq_left hi]
     change f (Packed.expand (Packed.block true (W-i))) (Packed.expand (Packed.block true i))
       (Packed.expand (Packed.block true i)) = _
-    rw [Packed.expand_block, Packed.expand_block] <;> rfl
+    rewrite [Packed.expand_block, Packed.expand_block]; rfl
   · rw [copyReading, copy_edge I h (W+1+i) (by omega)]
     dsimp only [copyPoint]
     rw [ite_eq_right (show ¬ W+1+i ≤ W by omega), Nat.add_sub_cancel_left]
     change f (Packed.expand (Packed.block true i)) (Packed.expand (Packed.block true W))
       (Packed.expand (Packed.block true (W-i))) = _
-    rw [Packed.expand_block, Packed.expand_block, Packed.expand_block] <;> rfl
+    rewrite [Packed.expand_block, Packed.expand_block, Packed.expand_block]; rfl
 
 def copyCharge (p q t : ℕ) (a b c : List Bool) := p*a.length + q*b.length + t*c.length
 

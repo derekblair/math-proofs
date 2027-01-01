@@ -48,7 +48,7 @@ theorem tail_pass (r : DoubleAt P eq X Y T l0 l1) (s : DoubleAt P eq X Y T l1 l2
   obtain ⟨v2,p2,s2,f2⟩ := s.flat keys (Nat.mul_pos (by decide : 0 < 2) cube) x1
     (by simp [*]) (by simp [*]) s1
   have x2 : read X v2 = unitMarks (4*(x*x*x)) := by
-    rw [f2,ite_eq_left rfl,← Nat.mul_assoc] <;> rfl
+    rewrite [f2,ite_eq_left rfl,← Nat.mul_assoc]; rfl
   obtain ⟨v3,p3,s3,f3⟩ := t.flat keys (Nat.mul_pos (by decide : 0 < 4) cube) x2
     (by simp [*]) (by simp [*]) s2
   have rest (i : K) (h : i ≠ X) : read i v3 = read i v := by

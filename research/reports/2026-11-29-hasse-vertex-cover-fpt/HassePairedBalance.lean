@@ -24,7 +24,7 @@ theorem net_log (b : Bool) {P : Program K L} {i j : Option L} {s t : Store K}
       change some (Turing.TM2.stepAux (compile (P a)) none s) = some e.2 at step
       rw [compile_exact] at step
       rw [← Option.some.inj step] at more
-      have first : edgeStamp P e = stamp (P a) s := by rw [edgeStamp,src] <;> rfl
+      have first : edgeStamp P e = stamp (P a) s := by rewrite [edgeStamp,src]; rfl
       rw [List.map_cons,List.map_cons,List.sum_cons,first,← add_assoc,net_step]
       exact ih more
 

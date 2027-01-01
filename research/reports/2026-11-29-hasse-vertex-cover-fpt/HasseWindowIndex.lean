@@ -30,7 +30,7 @@ private theorem atCut_step (h : Aligned I s) (lt : s.acc.steps < (pairedLog I).l
     obtain ⟨_,step⟩ := h.expose
     refine ⟨l,w,rfl,?_⟩
     change ((pairedLog I).drop a.steps).head? = _
-    rw [step] <;> rfl
+    rewrite [step]; rfl
 
 private theorem fromCut_step (h : Aligned I s) (depth len j : ℕ)
     (fits : s.acc.steps + len ≤ (pairedLog I).length) (lt : j < len) :
@@ -56,7 +56,7 @@ def indexWindow (p : Tandem I) (xs : List Packet) (depth : ℕ) : Option WindowI
 private theorem strict_state (p : Tandem I) {vs : List (TileView Bus (Label pairedBody.Lbl))}
     (pass : indexPackets pairedCode pairedMatch p.lead.state xs = some (v,vs)) :
     xs.foldl (acceptPacket pairedCode pairedMatch) (some p.lead.state) = some v := by
-  rw [← indexPackets_eq,pass] <;> rfl
+  rewrite [← indexPackets_eq,pass]; rfl
 
 theorem indexWindow_state (p : Tandem I) (xs : List Packet) (depth : ℕ) :
     (p.indexWindow xs depth).map Prod.fst = p.receive xs := by

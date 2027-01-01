@@ -26,7 +26,7 @@ theorem tag_tiles (I : Input) (depth : ℕ) (f : PairedTag) :
     obtain ⟨x,hx,rfl⟩ := List.mem_map.mp mem
     exact x.solid_recode pairedCode f (solid x hx)
   · refine recode_exact pairedCode _ _ edges ?_ f
-    rw [plain,(run_actions I depth).2,(capture_all I).1] <;> rfl
+    rewrite [plain,(run_actions I depth).2,(capture_all I).1]; rfl
 
 def observeTags {A : Type} (I : Input) (depth : ℕ) (f : PairedTag)
     (see : A → Tile → A) (a : A) :=
@@ -54,7 +54,7 @@ theorem tag_count (I : Input) (depth : ℕ) (f : PairedTag) :
   refine ⟨halt,out,?_,?_,?_⟩
   · rw [tagCount,acc,(Tally.fold_spec _ _ 0).1,tags,tagLog,List.length_map,(paired_log I).2]
     exact Nat.zero_add _
-  · rw [tagCount,acc,Tally.runs_fold,tags] <;> rfl
+  · rewrite [tagCount,acc,Tally.runs_fold,tags]; rfl
   · intro z
     rw [tagCount,acc,(Tally.fold_spec _ _ z).2,tags]
     simp [Tally.start,Tally.hits]

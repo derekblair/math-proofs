@@ -25,9 +25,9 @@ private theorem prepend_run (n z : ℕ) (xs : Runs) (diff : xs.head?.map Prod.fs
     | cons x xs =>
       have ne : z ≠ x.1 := fun h => diff (congrArg some h.symm)
       change prependWord z (x :: xs) = _
-      rw [prependWord,if_neg ne]
+      rw [prependWord,ite_eq_right ne]
   | succ n ih =>
-    rw [List.replicate_succ,List.foldr_cons,ih,prependWord,if_pos rfl]
+    rw [List.replicate_succ,List.foldr_cons,ih,prependWord,ite_eq_left rfl]
 
 private theorem repack (xs : Runs) (ok : canonicalRuns xs = true) :
     (unpack xs).foldr prependWord [] = xs := by

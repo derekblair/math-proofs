@@ -52,12 +52,12 @@ theorem predict_turn (ne : [X,S,Y,Z,T].Nodup) (hn : 0 < n) (stable : Stable v)
     exact d.installed i mem
   · rw [read_predict order,d.counter,e.counter]
     simp [unitMarks,difference,ramp] <;> ring
-  · rw [read_predict order,d.saved,e.saved] <;> rfl
+  · rewrite [read_predict order,d.saved,e.saved]; rfl
   · rw [read_predict order,d.source,e.source,difference_self,marks_fixed]
   · rw [read_predict order,d.dest,e.dest]
     have nz : n+n ≠ 0 := by omega
     simp [unitMarks,hn.ne',nz,difference,ramp]
-  · rw [read_predict order,d.scratch,e.scratch] <;> rfl
+  · rewrite [read_predict order,d.scratch,e.scratch]; rfl
   · intro i outside
     have same : read i w = read i v := turn_other _ _ _ _ _ outside
     rw [read_predict order,same,difference_self,stable.tape]

@@ -52,8 +52,8 @@ theorem strict (ok : discover s fuel m = some (v,t)) :
         simp only [first]
         exact pass
       refine ⟨size,?_⟩
-      rw [submission,List.foldl_cons,List.foldl_nil,acceptPacket,readBack,Option.map_some]
-      <;> rfl
+      rewrite [submission,List.foldl_cons,List.foldl_nil,acceptPacket,readBack,Option.map_some]
+      rfl
 
 theorem clock (s : Active) (v : File Bus) (t : Tile) :
     (finish s v t).acc.steps = s.acc.steps + t.ticks :=
@@ -71,7 +71,7 @@ theorem live {I : Input} (entry : Aligned I s) (ok : discover s fuel m = some (v
   refine ⟨(entry.retry_sound (strict_retry pass)).1,?_⟩
   intro j lt
   have words : (submission fuel t).flatMap Packet.words = t.expand := by
-    rw [submission,List.flatMap_singleton] <;> rfl
+    rewrite [submission,List.flatMap_singleton]; rfl
   have fits : j < ((submission fuel t).flatMap Packet.words).length := by
     rwa [words,Tile.length]
   obtain ⟨x,found,step,word⟩ := packet_lookup entry pass j fits

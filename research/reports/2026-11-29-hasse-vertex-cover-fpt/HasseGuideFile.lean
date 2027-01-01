@@ -77,8 +77,7 @@ theorem Stable.set (h : Stable v) (k : K) (t : Tape) (ft : liftTape (Span.fixAt 
     refine List.nodup_append.mpr ⟨h.2, by simp, ?_⟩
     intro i hi j hj e
     have same := e.trans (List.mem_singleton.mp hj)
-    subst i
-    exact missing hi
+    exact missing (same ▸ hi)
 
 private theorem read_missing (absent : k ∉ namesOf v) : read k v = [] := by
   induction v with

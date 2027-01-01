@@ -35,7 +35,8 @@ theorem restore_frame (I : Input) {j : ℕ} (lt : j < pairedTicks I) :
   have empty (k : ℕ) : pairedSlice I k 0 = [] := rfl
   simp only [Nat.add_zero, Nat.sub_self, empty, List.append_nil] at all
   rw [restore_at, all, pairedSlice, List.getElem?_map,
-    List.getElem?_eq_getElem (by simpa using lt), List.getElem_range, Nat.zero_add] <;> rfl
+    List.getElem?_eq_getElem (by simpa using lt), List.getElem_range, Option.map_some]
+  simp only [Nat.zero_add]
 
 /-- The decoder reaches each original transition exactly once.
 An arbitrary successful lookup also gives both adjoining frames. -/

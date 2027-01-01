@@ -53,7 +53,7 @@ theorem receive_width (p : Tandem I) (h : (Exec.core I).length = 0)
     (start : p.time = widthBoundary I.n) :
     ∃ v, p.receive (submission 66283 I.n) = some v ∧ v.acc.steps = p.time + finishCost 66283 I.n := by
   have fits : 0 + ((submission 66283 I.n).flatMap Packet.words).length ≤ finishCost 66283 I.n := by
-    rw [Nat.zero_add,submission_size] <;> exact le_rfl
+    rewrite [Nat.zero_add,submission_size]; exact le_rfl
   have pass := window p (submission 66283 I.n) h 0 start fits
   dsimp only at pass
   rw [submission_size] at pass

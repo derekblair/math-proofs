@@ -72,6 +72,6 @@ theorem empty_run (keep : ℕ → Bool) (depth : ℕ) :
   obtain ⟨halt,_,time,tail,events⟩ := run_spec I keep depth (pairedMinimum-94)
   refine ⟨halt,time.trans clock,?_,events⟩
   change (run I keep depth (pairedMinimum-94)).2.1.length = 94
-  rw [tail,List.length_drop,(capture_all I).2,clock] <;> decide
+  rewrite [tail,List.length_drop,(capture_all I).2,clock]; decide
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder

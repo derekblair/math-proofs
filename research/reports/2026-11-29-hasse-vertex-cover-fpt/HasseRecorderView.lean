@@ -18,7 +18,7 @@ def previewView (p : Recorder I keep) (depth : ℕ) : PairedView :=
 theorem previewView_tile (p : Recorder I keep) (depth : ℕ) :
     (p.previewView depth).tile = p.preview depth := by
   cases h : p.state.pc with
-  | none => rw [previewView,preview,h] <;> rfl
+  | none => rewrite [previewView,preview,h]; rfl
   | some l =>
     rw [previewView,preview,h]
     exact (nextView_ok pairedCode pairedMatch depth l p.state.stacks).1

@@ -7,6 +7,7 @@ return values, without executing the interpolation. -/
 namespace HasseCounting.Stack.SampleSweep.Segment
 open HasseVertexCoverFPT
 set_option maxHeartbeats 2000000
+set_option exponentiation.threshold 1024
 set_option maxRecDepth 6000
 
 theorem edge_clocks {m p : ℕ} (h : EdgeBudgets m p) :
@@ -74,7 +75,7 @@ theorem edge_increases :
 theorem edge_absolute_predictions (rest : edgeRemainder = 186901709434827) :
     EdgeBudgets 0 edgePaired3 ∧ EdgeBudgets 1 edgePaired4 ∧
     EdgeBudgets 2 edgePaired5 ∧ EdgeBudgets 3 edgePaired6 := by
-  have tail : edgeTail = 189863551316776 := by rw [edge_tail_split, rest] <;> rfl
+  have tail : edgeTail = 189863551316776 := by rewrite [edge_tail_split, rest]; rfl
   have restore {m p : ℕ} (h : EdgeBudgets m (edgeAdjusted p)) (hp : 189863551316776 ≤ p) :
       EdgeBudgets m p := by
     rwa [edgeAdjusted, tail, Nat.sub_add_cancel hp] at h

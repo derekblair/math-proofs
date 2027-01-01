@@ -19,12 +19,12 @@ private theorem after_change (xs : List ℕ) (f z n x y : ℕ) (bound : 2 ≤ n)
     obtain ⟨a,b,c,d⟩ := ih w m (by unfold m; omega) eq
     by_cases e : z = w
     · subst w
-      simp only [m,if_pos rfl,Nat.add_zero] at c
+      simp only [m,ite_eq_left rfl,Nat.add_zero] at c
       refine ⟨a,b,c,?_⟩
       rw [List.length_cons,List.replicate_succ,b]
       exact congrArg (List.cons y) d
     · have ne : some z ≠ some w := fun h => e (Option.some.inj h)
-      simp only [m,if_neg ne] at c
+      simp only [m,ite_eq_right ne] at c
       omega
 
 private theorem before_change (xs : List ℕ) (z x y : ℕ)
@@ -37,12 +37,12 @@ private theorem before_change (xs : List ℕ) (z x y : ℕ)
       ⟨some z,some w,1 + if some z = some w then 0 else 1⟩ = _ at eq
     by_cases e : z = w
     · subst w
-      rw [if_pos rfl,Nat.add_zero] at eq
+      rw [ite_eq_left rfl,Nat.add_zero] at eq
       obtain ⟨a,b,i,j,split⟩ := ih eq
       refine ⟨a,b,i+1,j,?_⟩
       rw [a,split,List.replicate_succ,List.cons_append]
     · have ne : some z ≠ some w := fun h => e (Option.some.inj h)
-      rw [if_neg ne] at eq
+      rw [ite_eq_right ne] at eq
       obtain ⟨a,b,_,d⟩ := after_change xs z w 2 x y le_rfl eq
       refine ⟨a,fun same => e (a.trans (same.trans b.symm)),0,xs.length,?_⟩
       rw [List.replicate_zero,List.nil_append,List.replicate_succ,b]

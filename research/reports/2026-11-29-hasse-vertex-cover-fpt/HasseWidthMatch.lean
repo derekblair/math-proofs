@@ -28,7 +28,7 @@ private def noCalls {K : Type} : Flow K → Bool
   | .seq p q => noCalls p && noCalls q
   | .test _ p q => noCalls p && noCalls q
   | .loop _ p => noCalls p
-  | .call _ _ _ => false
+  | @Flow.call _ _S _E _ _ _ _ _ => false
 
 private theorem basic_recognizes {K : Type} (p : Flow K) (h : noCalls p = true) :
     recognizes (MatchPC.basic p) := by

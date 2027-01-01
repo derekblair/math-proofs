@@ -46,7 +46,7 @@ private theorem repeated {ds : Path K} {u w : File K}
   · subst n
     rw [band,show compiledIssue P l m Span.one v = some (some l,w,ds) from full]
     dsimp only
-    rw [cap] <;> rfl
+    rewrite [cap]; rfl
   · have long : 1 < (n : ℤ) := by omega
     have start := (compiledIssue_eq P l m Span.one v (by decide)).trans first
     have ok : many P eq m l v ⟨n,0⟩ = some (some l,w,strip n (word ds)) := by
@@ -54,7 +54,7 @@ private theorem repeated {ds : Path K} {u w : File K}
       exact ite_eq_left ret
     rw [band,start]
     dsimp only
-    rw [cap,ite_eq_left (And.intro long ret),ok] <;> rfl
+    rewrite [cap,ite_eq_left (And.intro long ret),ok]; rfl
 
 private theorem fork_issue {a : Span} {r : Tape} (code : P l = .take X f)
     (go : f (some true) = .put T true (.put Y true (.jump l))) (ne : [X,T,Y].Nodup)
@@ -79,7 +79,7 @@ theorem band_fork (code : P l = .take X f)
   have first := fork_issue code go ne (v := v) (r := r) (m := m) (a := Span.one)
     (by rw [hx,hr]) ht
   have cap : capacity v [(X,2),(T,4),(Y,4)] = ⟨n,0⟩ := by
-    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx,unitMarks,ite_eq_right hn.ne'] <;> rfl
+    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx,unitMarks,ite_eq_right hn.ne']; rfl
   have full := fork_issue code go ne (v := v) (r := []) (m := m) (a := ⟨n,0⟩)
     (by rw [hx,marks_pull m hn]) ht
   rw [unitMarks,ite_eq_right hn.ne']
@@ -113,7 +113,7 @@ theorem band_move (code : P l = .take X f)
   have first := move_issue code go ne (v := v) (r := r) (m := m) (a := Span.one)
     (by rw [hx,hr]) hy
   have cap : capacity v [(X,2),(Y,4)] = ⟨n,0⟩ := by
-    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx,unitMarks,ite_eq_right hn.ne'] <;> rfl
+    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx,unitMarks,ite_eq_right hn.ne']; rfl
   have full := move_issue code go ne (v := v) (r := []) (m := m) (a := ⟨n,0⟩)
     (by rw [hx,marks_pull m hn]) hy
   rw [unitMarks,ite_eq_right hn.ne']

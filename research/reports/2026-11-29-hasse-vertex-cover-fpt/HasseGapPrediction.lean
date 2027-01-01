@@ -52,7 +52,7 @@ theorem correct (eq : rows.map decode = xs.map (reference I))
     obtain ⟨y,other,_,code⟩ := inspect_compiled I 0 i (pair.2.trans_le lt)
     rw [Option.some.inj (atStep.symm.trans other)] at word
     change (allCodes I)[i]? = some ((WidthPackets.readWord r.2 (i-r.1.1)).getD 0)
-    rw [word,code] <;> rfl
+    rewrite [word,code]; rfl
 
 theorem complete_iff (eq : rows.map decode = (Issued.gaps stop xs).map (reference I))
     (fits : stop ≤ pairedTicks I) (size : Issued.count stop xs = some prior)

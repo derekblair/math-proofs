@@ -38,7 +38,7 @@ private theorem go_spec (emit : Receipt → α) (skip depth stop : ℕ)
   induction xs generalizing p rev with
   | nil =>
     let u := p.seek skip (stop-p.state.acc.steps)
-    refine ⟨u.state,[],u.valid,?_,by rw [go,List.map_nil,List.append_nil] <;> rfl,rfl⟩
+    refine ⟨u.state,[],u.valid,?_,by rewrite [go,List.map_nil,List.append_nil]; rfl,rfl⟩
     unfold u
     rw [Checkpoint.seek_time,Nat.add_sub_of_le le,min_eq_left fits]
   | cons x xs ih =>

@@ -16,12 +16,12 @@ theorem prediction (k i : ℕ) (right : i < hi k) :
     Interior.predictSplit (pivot k) 793 (suffix k) i =
       if digit k i then 923 else 793 := by
   by_cases hit : i < pivot k
-  · rw [Interior.predictSplit,digit,if_pos hit,if_pos hit] <;> rfl
+  · rewrite [Interior.predictSplit,digit,ite_eq_left hit,ite_eq_left hit]; rfl
   · have lt : i-pivot k < (List.range (hi k-pivot k)).length := by
       rw [List.length_range]
       omega
-    rw [Interior.predictSplit,digit,if_neg hit,if_neg hit,suffix,List.getElem?_map,
-      List.getElem?_eq_getElem lt,List.getElem_range] <;> rfl
+    rewrite [Interior.predictSplit,digit,ite_eq_right hit,ite_eq_right hit,suffix,List.getElem?_map,
+      List.getElem?_eq_getElem lt,List.getElem_range]; rfl
 
 /-- The nonzero divisor case reads one and zero and pushes one
 and zero. The four action digits determine their order. -/

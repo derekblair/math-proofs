@@ -17,7 +17,7 @@ private theorem fewer (p : Tandem I) (depth w : ℕ) (o : StepObserver A) (a : A
     rw [time,← (paired_log I).2]
     apply lt_of_le_of_ne p.lead.valid.le
     intro eq
-    exact live (by rw [p.lead.valid.halt_iff.mpr eq] <;> rfl)
+    exact live (by rewrite [p.lead.valid.halt_iff.mpr eq]; rfl)
   rw [(p.block_spec depth (w+1) o a).1]
   omega
 
@@ -44,7 +44,7 @@ theorem finish_spec (p : Tandem I) (depth : ℕ) (width : A → ℕ) (o : StepOb
       | some _ => rw [e] at done; cases done
     have last : p.time = (pairedLog I).length := p.lead.valid.halt_iff.mp halt
     refine ⟨last.trans (paired_log I).2,?_⟩
-    rw [last,List.drop_eq_nil_of_le le_rfl] <;> rfl
+    rewrite [last,List.drop_eq_nil_of_le le_rfl]; rfl
   · rename_i live
     let r := p.block depth (width a+1) o a
     have step := finish_spec r.1 depth width o r.2
@@ -69,8 +69,8 @@ theorem finish_output (p : Tandem I) (depth : ℕ) (width : A → ℕ) (o : Step
 theorem finish_words (p : Tandem I) (depth : ℕ) (width : A → ℕ)
     (f : A → ℕ → A) (a : A) :
     (p.finish depth width (.words f) a).2 = ((allCodes I).drop p.time).foldl f a := by
-  rw [(p.finish_spec depth width (.words f) a).2,allCodes,codes,← List.map_drop,
-    List.foldl_map] <;> rfl
+  rewrite [(p.finish_spec depth width (.words f) a).2,allCodes,codes,← List.map_drop,
+    List.foldl_map]; rfl
 
 /-- A single accumulator preserves the interleaving, even for an
 observer depending on the order and both configurations of every step. -/

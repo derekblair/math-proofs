@@ -15,7 +15,7 @@ def durationOf (xs : List Packet) := (xs.map Prod.snd).foldl charge 0
 
 theorem durationOf_eq (xs : List Packet) :
     durationOf xs = (xs.flatMap Packet.words).length := by
-  rw [durationOf,charge_eq,Nat.zero_add,List.flatMap_map] <;> rfl
+  rewrite [durationOf,charge_eq,Nat.zero_add,List.flatMap_map]; rfl
 
 private def compareBack (xs ys : List Packet) : ℕ → Bool
   | 0 => true

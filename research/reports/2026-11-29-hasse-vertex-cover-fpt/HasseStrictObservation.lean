@@ -19,7 +19,7 @@ theorem strict_predict (I : Input) (a b i : ℕ) (lt : i < pairedTicks I) :
   obtain ⟨_,_,_,_,_,_,hit⟩ := strict_run I a b
   obtain ⟨x,found,_,word⟩ := hit i lt
   dsimp only [strictPredict]
-  rw [found,word] <;> rfl
+  rewrite [found,word]; rfl
 
 def observeRanges (I : Input) (a b : ℕ) (xs : Issued.Ranges) :=
   let s := solo I a

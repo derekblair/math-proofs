@@ -51,7 +51,7 @@ theorem removeOrdered_spec {rows kept : List Receipt} {ys : Issued.Ranges} {z : 
       rw [removeOrdered] at ok
       by_cases same : x.1 = r
       · subst r
-        rw [if_pos rfl] at ok
+        rw [ite_eq_left rfl] at ok
         split at ok
         · rename_i count
           obtain ⟨nd,pass,rest⟩ := ih unique.2 ok
@@ -61,18 +61,18 @@ theorem removeOrdered_spec {rows kept : List Receipt} {ys : Issued.Ranges} {z : 
             refine ⟨List.mem_map.mpr ⟨x,List.mem_cons_self,?_⟩,tail⟩
             exact Prod.ext rfl count
           · rw [rest,without,without,List.filter_cons]
-            rw [if_neg (by simp [Issued.selectedGap])]
+            rw [ite_eq_right (by simp [Issued.selectedGap])]
             apply List.filter_congr
             intro y hy
             have ne : y.1 ≠ x.1 := fun e => unique.1 (List.mem_map.mpr ⟨y,hy,e⟩)
             simp [Issued.selectedGap,ne]
         · contradiction
-      · rw [if_neg same,Option.map_eq_some_iff] at ok
+      · rw [ite_eq_right same,Option.map_eq_some_iff] at ok
         obtain ⟨tail,found,rfl⟩ := ok
         obtain ⟨nd,pass,rest⟩ := ih unique.2 found
         have miss := absent unique.1 pass
         refine ⟨nd,skip_head pass,?_⟩
         rw [rest,without,without,List.filter_cons]
-        rw [if_pos (by simp only [Issued.selectedGap,decide_eq_false miss,Bool.not_false])]
+        rw [ite_eq_left (by simp only [Issued.selectedGap,decide_eq_false miss,Bool.not_false])]
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.GapPackets

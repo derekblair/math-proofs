@@ -23,7 +23,7 @@ theorem drain_boundary (I : Input) (h : (Exec.core I).length = 0) :
   rw [Loop.indices, List.mem_filter, List.mem_range] at mem
   have valid : Valid I d := mem
   have marks : I.n+49 = (Reader.retained I).length := by
-    rw [← Reader.tableNodes_eq, h, Reader.zero_node_count] <;> rfl
+    rewrite [← Reader.tableNodes_eq, h, Reader.zero_node_count]; rfl
   have front := (interpolation_drain I d valid).reach pairedSite.placed _ marks.le
   rw [← drainCells_eq I d (I.n+49), literalCost_eq (empty_clock I h) valid,
     zero_interpolation I h, antichain_interpolation] at front

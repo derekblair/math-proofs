@@ -14,7 +14,7 @@ def receipt (w start a b : ℕ) :=
 theorem receipt_eq {w start a b : ℕ} (h : 3 ≤ w) (left : start ≤ a) :
     (receipt w start a b).flatMap Tile.expand = block w start a b := by
   have eq : ((packets w).map Prod.snd).flatMap Tile.expand = (packets w).flatMap Packet.words := by
-    rw [List.flatMap_map] <;> rfl
+    rewrite [List.flatMap_map]; rfl
   rw [receipt,TileSlice.crop_eq,eq,exact_words w h,
     show b-start-(a-start) = b-a by omega,block]
 

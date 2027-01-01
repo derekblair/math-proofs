@@ -33,8 +33,8 @@ theorem split_word {i : ℕ} (start : lo ≤ cut) (len : tail.length = hi-cut)
       List.getElem?_replicate_of_lt lt]
   · rename_i after
     have lt : i-cut < tail.length := by omega
-    rw [List.getElem?_append_right (by rw [List.length_replicate]; omega),
-      List.length_replicate,show i-lo-(cut-lo) = i-cut by omega,List.getElem?_eq_getElem lt] <;> rfl
+    rewrite [List.getElem?_append_right (by rw [List.length_replicate]; omega),
+      List.length_replicate,show i-lo-(cut-lo) = i-cut by omega,List.getElem?_eq_getElem lt]; rfl
 
 /-- Neither a shortened log nor a suffix with the right histogram
 in the wrong order can satisfy the compact comparison. -/
@@ -64,8 +64,8 @@ theorem split_checks (ok : readGap p lo hi fuel = some a)
   rw [Tandem.check_adjacent I d e _ inc,first,last,Tandem.check_interval,Tandem.check_interval]
   constructor
   · intro i left right
-    rw [each i left (right.trans_le mid.2),predictSplit,if_pos right]
+    rw [each i left (right.trans_le mid.2),predictSplit,ite_eq_left right]
   · intro i left right
-    rw [each i (mid.1.trans left) right,predictSplit,if_neg (not_lt.mpr left)]
+    rw [each i (mid.1.trans left) right,predictSplit,ite_eq_right (not_lt.mpr left)]
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.Interior

@@ -60,10 +60,10 @@ theorem inspect_at (I : Input) (depth j : ℕ) :
   cases pc with
   | none =>
     have done := ok.halt_iff.mp rfl
-    rw [done,List.drop_eq_nil_of_le le_rfl] <;> rfl
+    rewrite [done,List.drop_eq_nil_of_le le_rfl]; rfl
   | some l =>
     obtain ⟨_,head⟩ := ok.expose
     change some (expose pairedCode l v).edge = ((pairedLog I).drop a.steps).head?
-    rw [head] <;> rfl
+    rewrite [head]; rfl
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness

@@ -51,6 +51,6 @@ theorem empty_index (depth j : ℕ) :
       54806021878359603266699481585837885 ≤ j := by
   have eq : pairedTicks (Points.antichain 0) = pairedMinimum :=
     (paired_minimum (Points.antichain 0)).2.mpr rfl
-  rw [answerAt_miss,eq] <;> rfl
+  rewrite [answerAt_miss,eq]; rfl
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness

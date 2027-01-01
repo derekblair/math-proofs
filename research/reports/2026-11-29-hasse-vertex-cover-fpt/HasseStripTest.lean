@@ -31,12 +31,12 @@ theorem band_miss (code : P l = .take X f) (stop : f none = .jump j)
       some (some j,writeTape X [] v,[(X,0)]) := by
     rw [compiledIssue_eq P l m Span.one v (by decide),code,issue,hx]
     change prepend Span.one X 0 (issue m Span.one (f none) (writeTape X [] v)) = _
-    rw [stop] <;> rfl
+    rewrite [stop]; rfl
   have cap : capacity v [(X,0)] = Span.one := by
-    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx] <;> rfl
+    simp only [capacity,List.filterMap_cons,List.filterMap_nil,hx]; rfl
   rw [band,first]
   dsimp only
-  rw [cap] <;> rfl
+  rewrite [cap]; rfl
 
 theorem read_miss (code : P l = .take X f) (stop : f none = .jump j)
     (hx : read X v = []) :
@@ -52,12 +52,12 @@ theorem band_counter {rem : Tape} (code : P l = .take X f)
       writeTape Y (push m Span.one true (read Y v)) (writeTape X rem v),[(X,2),(Y,4)]) := by
     rw [compiledIssue_eq P l m Span.one v (by decide),code,issue,hx]
     change prepend Span.one X 2 (issue m Span.one (f (some true)) (writeTape X rem v)) = _
-    rw [go,issue,strip_read_other ne.symm] <;> rfl
+    rewrite [go,issue,strip_read_other ne.symm]; rfl
   have short : ¬ (1 < (capacity v [(X,2),(Y,4)]).base ∧ back eq l (some j) = true) :=
     fun h => diff (eq.sound h.2)
   rw [band,first]
   dsimp only
-  rw [ite_eq_right short] <;> rfl
+  rewrite [ite_eq_right short]; rfl
 
 theorem read_counter {rem : Tape} (code : P l = .take X f)
     (go : f (some true) = .put Y true (.jump j))
@@ -71,7 +71,7 @@ theorem read_put (code : P l = .put X true (.jump j)) :
       some (some j,writeTape X (push m Span.one true (read X v)) v) := by
   have first : compiledIssue P l m Span.one v =
       some (some j,writeTape X (push m Span.one true (read X v)) v,[(X,4)]) := by
-    rw [compiledIssue_eq P l m Span.one v (by decide),code] <;> rfl
+    rewrite [compiledIssue_eq P l m Span.one v (by decide),code]; rfl
   exact accept_band (eq := eq) (by simp [Span.one,Span.positive,Span.val]) first (.inl rfl)
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets

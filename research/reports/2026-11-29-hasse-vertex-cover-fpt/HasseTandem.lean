@@ -72,8 +72,8 @@ theorem block_spec (p : Tandem I) (depth n : ℕ) (o : StepObserver A) (a : A) :
 theorem block_words (p : Tandem I) (depth n : ℕ) (f : A → ℕ → A) (a : A) :
     (p.block depth n (.words f) a).2 =
       (((allCodes I).drop p.time).take n).foldl f a := by
-  rw [(p.block_spec depth n (.words f) a).2,allCodes,codes,← List.map_drop,
-    ← List.map_take,List.foldl_map] <;> rfl
+  rewrite [(p.block_spec depth n (.words f) a).2,allCodes,codes,← List.map_drop,
+    ← List.map_take,List.foldl_map]; rfl
 
 /-- Folding the unread suffix after this block gives exactly the
 answer for the old suffix. This also handles a request past halt. -/

@@ -39,7 +39,7 @@ theorem window (p : Tandem I) (xs : List Packet) (h : (Exec.core I).length = 0)
     exact Tandem.predict_width I h (offset+j) bound
   have split (ys : List ℕ) :
       (∃ v, p.receive xs = some v ∧ (allCodes I).drop v.acc.steps = ys) ↔ rest = zs ++ ys := by
-    rw [p.receive_stream xs 0 ys,Tandem.consume_stream,List.flatMap_map] <;> rfl
+    rewrite [p.receive_stream xs 0 ys,Tandem.consume_stream,List.flatMap_map]; rfl
   constructor
   · rintro ⟨v,pass,_⟩ j lt
     have eq := (split ((allCodes I).drop v.acc.steps)).mp ⟨v,pass,rfl⟩
@@ -77,7 +77,7 @@ theorem plan_iff (p : Tandem (Points.antichain 0)) (start : p.time = widthBounda
       ∀ j < finishCost 66283 0, zs[j]? = some (Tandem.predictWidth (Points.antichain 0) (p.time+j)) := by
   have h := (emptyCore_iff (Points.antichain 0)).mpr (Points.antichain_cover 0)
   have fits : 0 + ((plan 66283).flatMap Packet.words).length ≤ finishCost 66283 0 := by
-    rw [Nat.zero_add,duration] <;> exact le_rfl
+    rewrite [Nat.zero_add,duration]; exact le_rfl
   have pass := window p (plan 66283) h 0 start fits
   dsimp only at pass
   rw [duration] at pass
