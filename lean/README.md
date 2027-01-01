@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–669. [Tranche 119](../VERIFY-182.md#tranche-119-on-nibbles) adds the [packed selector](MathProofs/DyadicRank/StoredPassResult.lean), a [doubled collision controller](MathProofs/DyadicRank/StoredLiftController.lean) and [conditional signed recovery](MathProofs/DyadicRank/StoredLiftSigned.lean). The pass starts with sorted keys and names. Each doubled body must fit and implement the grouped forward contract. The full compiler and fast bit bound remain open. [Tranche 112](../VERIFY-182.md#tranche-112-on-nibbles) remains the last whole-family run.
+For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–670. [Tranche 119](../VERIFY-182.md#tranche-119-on-nibbles) adds the [packed selector](MathProofs/DyadicRank/StoredPassResult.lean), a [doubled collision controller](MathProofs/DyadicRank/StoredLiftController.lean) and [conditional signed recovery](MathProofs/DyadicRank/StoredLiftSigned.lean). The pass starts with sorted keys and names. Each doubled body must fit and implement the grouped forward contract. The [scoped check](../VERIFY-182.md#tranche-119-evidence) passed for all 23 additions and replayed 6,046 theorems. The full compiler and fast bit bound remain open. [Tranche 112](../VERIFY-182.md#tranche-112-on-nibbles) remains the last whole-family run.
 
 ## Building the Lean library
 

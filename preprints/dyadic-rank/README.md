@@ -2,9 +2,9 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
-**PARTIAL · [Tranche 119 on nibbles](../../VERIFY-182.md#tranche-119-on-nibbles).** [Sections 658–669](paper.pdf#page=661) follow every word of the [sorted selection pass](../../lean/MathProofs/DyadicRank/StoredPassResult.lean). Start with $m$ sorted hit keys and $a$ distinct names on a bank with arbitrary remaining bits. At a prime $q\le 2^w$ the program initializes the square, finds the runs, selects a basis and saves the pivot records. It uses $w$ bit probes per request, including the $a^2$ initial writes, and preserves every bit outside the $w(m+2a^2+4a)$-bit interval.
+**PARTIAL · [Tranche 119 on nibbles](../../VERIFY-182.md#tranche-119-on-nibbles).** [Sections 658–670](paper.pdf#page=661) follow every word of the [sorted selection pass](../../lean/MathProofs/DyadicRank/StoredPassResult.lean). Start with $m$ sorted hit keys and $a$ distinct names on a bank with arbitrary remaining bits. At a prime $q\le 2^w$ the program initializes the square, finds the runs, selects a basis and saves the pivot records. It uses $w$ bit probes per request, including the $a^2$ initial writes, and preserves every bit outside the $w(m+2a^2+4a)$-bit interval.
 
-The [doubled controller](../../lean/MathProofs/DyadicRank/StoredLiftController.lean) loads one packet per restricted word, reads half the port adjoints and expands the product derivatives without division. [Signed answers](../../lean/MathProofs/DyadicRank/StoredLiftSigned.lean) require a supplied body at each prime with the grouped scalar and tangent identities. The [single-heap check](check_cut_bank_unified.py) compares 89 signed pins and three totals with enumeration. General compilation, packed factor formation, complete physical costs and unrestricted fast bit time remain open. See the [verification record](../../VERIFY-182.md#tranche-119-evidence) for the scope of the checks.
+The [doubled controller](../../lean/MathProofs/DyadicRank/StoredLiftController.lean) loads one packet per restricted word, reads half the port adjoints and expands the product derivatives without division. [Signed answers](../../lean/MathProofs/DyadicRank/StoredLiftSigned.lean) require a supplied body at each prime with the grouped scalar and tangent identities. The [bank comparison](check_cut_bank_pass.py) matches 1,962 Lean runs to Python down to the last guard bit. The [single-heap check](check_cut_bank_unified.py) compares 89 signed pins and three totals with enumeration. General compilation, packed factor formation, complete physical costs and unrestricted fast bit time remain open. The [scoped audit](../../VERIFY-182.md#tranche-119-evidence) covered all 23 additions. Kernel replay passed 6,046 theorems in 288 modules. [Six checks](../../VERIFY-182.md#tranche-119-checks) passed. Both renders of the [673-page paper](paper.pdf) matched. The full-family run is **UNVERIFIED**.
 
 **PARTIAL · [Tranche 118 on nibbles](../../VERIFY-182.md#tranche-118-on-nibbles).** [Sections 646–657](paper.pdf#page=649) prove what the modular selector computes. At any prime its source recursion selects a basis of original rows. The maximum number of identifiers selected in that recursion is exactly the panel rank. A [final scan](../../lean/MathProofs/DyadicRank/StoredFastLoopFactor.lean) on the $d$ selected rows emits $d$ records of $d+1$ words. Replaying the records expresses every original row in the selected order, including when the rank drops.
 
@@ -527,8 +527,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 669) | `8c00f345457b3c33a4c56e8f0a2d13ab636d8596d09531a1f4b9148dabdfb128` |
-| [paper.pdf](paper.pdf) (Section 669) | `d18a606ea6bd424fdde1c25bb11566f1c152bab7743e9c36bace01c4f3460ed3` |
+| [paper.tex](paper.tex) (Section 670) | `273041dc722b01a728d80ed53d9170fc3729a59c9d42da3b6e5666ad925ff983` |
+| [paper.pdf](paper.pdf) (Section 670) | `bd829db2869662b251b6874bb22d220d48f27ece9f2f357aaf9b9dc4eb2bf614` |
 
 ## Citation
 
