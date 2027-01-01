@@ -8,18 +8,17 @@ noncomputable section
 namespace DyadicRank.StoredBody
 open StoredBit StoredLift
 open StoredWalk (Graph)
-open StoredWalk.Stamp (recover)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
 namespace Input
-open StoredWalk.Bucket (rows span)
+open StoredWalk.Bucket (span)
 open StoredWalk.File (shape weight)
 variable {p n M : ℕ} {u b : Bank} {N : Graph n} {z : Pattern.Weight p n}
 
 def run (p n M : ℕ) (u b : Bank) (a : Fin n) :=
   let s := shape p n M u
-  let t := (rows p n M u b).1
+  let t := (StoredWalk.Bucket.rows p n M u b).1
   let W := (StoredWalk.Stamp.measure t).1
-  frame (family s (recover t) a) (weight M u) (allocate s W) (bits s W)
+  frame (family s (StoredWalk.Stamp.recover t) a) (weight M u) (allocate s W) (bits s W)
 
 def answer (p n M : ℕ) (u b : Bank) (j : Request p n) : ℤ :=
   if hn : 0 < n then
@@ -27,9 +26,13 @@ def answer (p n M : ℕ) (u b : Bank) (j : Request p n) : ℤ :=
   else 0
 
 theorem generate_recover (p : ℕ) (N : Graph n) (a : Fin n) :
-    generate p (recover (StoredWalk.Stamp.compact N)) a = generate p N a := by
-  simp only [generate,formula,StoredWalk.work,StoredWalk.jobs,StoredWalk.group,
-    StoredWalk.hits,StoredWalk.scan,StoredWalk.Stamp.row_recover]
+    generate p (StoredWalk.Stamp.recover (StoredWalk.Stamp.compact N)) a = generate p N a := by
+  have hj : StoredWalk.jobs (StoredWalk.Stamp.recover (StoredWalk.Stamp.compact N)) =
+      StoredWalk.jobs N := by
+    funext x
+    simp only [StoredWalk.jobs,StoredWalk.group,StoredWalk.hits,StoredWalk.scan,
+      StoredWalk.Stamp.row_recover]
+  simp only [generate,formula,StoredWalk.work,hj]
 
 theorem run_eq (h : StoredWalk.File.Valid M u N z) (hb : span (shape p n M u) ≤ b.size)
     (a : Fin n) :
@@ -43,7 +46,10 @@ theorem answer_eq (h : StoredWalk.File.Valid M u N z) (hb : span (shape p n M u)
   unfold answer
   split
   · rename_i hn
-    rw [run_eq h hb,output_spec (shape p n M u) N ⟨0,hn⟩ z hp h.read.2.2.1 h.bound]
+    rw [run_eq h hb]
+    have he := output_spec (shape p n M u) N ⟨0,hn⟩ z hp h.read.2.2.1 h.bound j
+    have hf := congrArg Prod.fst he
+    exact hf
   · rename_i hn
     have he : Raw.maps (Pattern.edges p) N true = ∅ := by
       apply Finset.eq_empty_of_forall_notMem

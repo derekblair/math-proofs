@@ -49,9 +49,9 @@ theorem finish_eq [NeZero q] (c : Plan q) (v : Weight q) (h : supplied c)
     rfl
   have hu := (combined c v (partitions c.p) (fun _ hx => hx)).1
   have hr := Nat.mul_le_mul_right w (site_room c)
-  have hh := packed_eq hq _ hu ((hr.trans hb).trans_eq hs.symm)
-    ((hr.trans hd).trans_eq hs'.symm) hi
-  simp only [finish,ha,ha']
-  exact (show _ from by rw [← ht] at hh; exact hh)
+  have hh := packed_eq hq (combine c v (partitions c.p) ((partitions c.p).map (answer c v)))
+    hu ((hr.trans hb).trans_eq hs.symm) ((hr.trans hd).trans_eq hs'.symm) hi
+  simp only [finish,ha.trans ht,ha'.trans ht]
+  exact hh
 
 end DyadicRank.StoredBody

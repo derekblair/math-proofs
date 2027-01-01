@@ -60,7 +60,7 @@ theorem chain_eq (N : Pattern.Host s.n) (hw : s.digits ≤ w)
   | cons q qs ih =>
     obtain ⟨hsz,hr,hcst⟩ := ih (fun p hp => hs p (List.mem_cons_of_mem _ hp))
     have hq := hs q List.mem_cons_self
-    letI : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
+    let : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
     have hw' := (s.screened_fit hq).2.2.trans_le (Nat.pow_le_pow_right (by decide) hw)
     obtain ⟨hl,_,hcur,hb⟩ := hc q hq
     let v := weights q z

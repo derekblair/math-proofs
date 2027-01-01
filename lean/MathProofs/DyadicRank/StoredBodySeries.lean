@@ -19,12 +19,12 @@ theorem series_spec (hp : 0 < s.p) :
   let b := allocate s (walks N)
   have hw : s.digits ≤ w := le_max_left _ _
   have h := certificate s N a z hp
-  obtain ⟨hs,hr,ht⟩ := chain_eq _ _ _ _ N hw h s.screened (fun _ hq => hq)
+  obtain ⟨hs,hr,ht⟩ := chain_eq (family s N a) z b w N hw h s.screened (fun _ hq => hq)
   refine ⟨hs.trans (Array.size_replicate ..),hr,ht.trans ?_⟩
   have he : (s.screened.map fun q => moves (instanceAt (family s N a) q)
       (weights q z) b w) = (s.screened.map fun _ => bill s.p N) := by
     refine List.map_congr_left fun q hq => ?_
-    letI : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
+    let : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
     obtain ⟨_,_,hc,hb⟩ := h q hq
     apply moves_exact (p := s.p) N a (weights q z) b
       ((s.screened_fit hq).2.2.trans_le (Nat.pow_le_pow_right (by decide) hw))
@@ -43,16 +43,15 @@ theorem series_read (hp : 0 < s.p) (hN : ∀ x, x ∉ N x)
 namespace Input
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
 open StoredWalk (Graph)
-open StoredWalk.Stamp (recover)
-open StoredWalk.Bucket (rows span)
+open StoredWalk.Bucket (span)
 open StoredWalk.File (shape weight)
 variable {p n M : ℕ} {u d : Bank} {G : Graph n} {g : Pattern.Weight p n}
 
 def staged (p n M : ℕ) (u d : Bank) (i : Fin n) :=
   let r := shape p n M u
-  let t := (rows p n M u d).1
+  let t := (StoredWalk.Bucket.rows p n M u d).1
   let W := (StoredWalk.Stamp.measure t).1
-  chain (family r (recover t) i) (weight M u) (allocate r W) (bits r W) r.screened
+  chain (family r (StoredWalk.Stamp.recover t) i) (weight M u) (allocate r W) (bits r W) r.screened
 
 theorem staged_eq (h : StoredWalk.File.Valid M u G g) (hd : span (shape p n M u) ≤ d.size)
     (i : Fin n) :

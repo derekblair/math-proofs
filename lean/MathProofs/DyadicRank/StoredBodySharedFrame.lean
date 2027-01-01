@@ -31,7 +31,7 @@ theorem fits (hp : 0 < s.p) :
   intro q _
   have hs : Stream.cursor ((make q s.p N a).body ++ blank (make q s.p N a)) = span s N a :=
     lower_cursor q (fun _ => 0) _ _
-  refine ⟨valid N a s.p q,grouped_make N a z hp,?_,?_⟩
+  refine ⟨valid N a s.p q,grouped_make (q := q) N a z hp,?_,?_⟩
   · exact hs.trans_lt ((Batch.lt_two_pow _).trans_le
       (Nat.pow_le_pow_right (by decide) (le_max_right _ _)))
   · exact (Nat.mul_le_mul_right _ hs.le).trans_eq (by rw [bank,Array.size_replicate])
@@ -41,6 +41,7 @@ def shared := frame (build s N a) z (bank s N a) (word s N a)
 theorem shared_spec (hp : 0 < s.p) (hN : ∀ x, x ∉ N x)
     (hz : ∀ j, (z j).natAbs ≤ s.M) (j : Request s.p s.n) :
     Pins.read s.radius (shared s N a z) (position j) = (target N z j,wide s) :=
-  frame_spec _ _ _ _ _ hN hz (le_max_left _ _) (fits s N a z hp) j
+  frame_spec (build s N a) z (bank s N a) (word s N a) N hN hz
+    (le_max_left _ _) (fits s N a z hp) j
 
 end DyadicRank.StoredBody.Runs

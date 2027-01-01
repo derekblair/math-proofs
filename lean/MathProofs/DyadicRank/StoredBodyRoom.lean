@@ -75,7 +75,7 @@ theorem certificate (hp : 0 < s.p) :
     certified (family s N a) z (allocate s (walks N)) (bits s (walks N)) N := by
   intro q _
   have h := (program_cursor q s.p N a).trans_le (cells_le s.p N)
-  refine ⟨supplied_program q s.p N a,grouped_program N a z hp,?_,?_⟩
+  refine ⟨supplied_program q s.p N a,grouped_program (q := q) N a z hp,?_,?_⟩
   · exact h.trans_lt ((Batch.lt_two_pow _).trans_le
       (Nat.pow_le_pow_right (by decide) (le_max_right _ _)))
   · exact (Nat.mul_le_mul_right _ h).trans_eq (by rw [allocate,Array.size_replicate])
@@ -83,6 +83,7 @@ theorem certificate (hp : 0 < s.p) :
 theorem output_spec (hp : 0 < s.p) (hN : ∀ x, x ∉ N x)
     (hz : ∀ j, (z j).natAbs ≤ s.M) (j : Request s.p s.n) :
     Pins.read s.radius (output s N a z) (position j) = (target N z j,wide s) :=
-  frame_spec _ _ _ _ _ hN hz (le_max_left _ _) (certificate s N a z hp) j
+  frame_spec (family s N a) z (allocate s (walks N)) (bits s (walks N)) N hN hz
+    (le_max_left _ _) (certificate s N a z hp) j
 
 end DyadicRank.StoredBody

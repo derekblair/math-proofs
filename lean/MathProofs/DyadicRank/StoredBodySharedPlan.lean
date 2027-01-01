@@ -39,7 +39,7 @@ theorem simulate (p : ℕ) (u : List ℕ) (v d : Weight q) :
   exact Prod.ext hx hd
 
 theorem grouped_make (z : Pattern.Weight p n) (hp : 0 < p) :
-    grouped (make q p N a) N z := by
+    StoredLift.grouped (make q p N a) N z := by
   intro j u hu
   let v := StoredLift.weights q z
   refine Eq.trans ?_ (grouped_program (q := q) N a z hp j u hu)

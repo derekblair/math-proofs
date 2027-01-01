@@ -34,11 +34,11 @@ theorem push_count (p : Nat) (a : Fin n) (t : Pair n) (bs : List (Group n)) :
   | cons b bs =>
     rw [push,discount]
     by_cases h : t.2.2 = b.mids
-    · rw [if_pos h,if_pos h]
+    · rw [ite_eq_left h,ite_eq_left h]
       simp only [assemble,chain,gates,block_count,piece_count,h,endpoints]
       rw [Nat.mul_succ]
       omega
-    · rw [if_neg h,if_neg h]
+    · rw [ite_eq_right h,ite_eq_right h]
       rfl
 
 theorem count_eq (p : Nat) (N : Graph n) (a : Fin n) :
@@ -52,6 +52,6 @@ theorem count_eq (p : Nat) (N : Graph n) (a : Fin n) :
 
 theorem count_le (p : Nat) (N : Graph n) (a : Fin n) :
     (emitBody p N a).1.length ≤ size p N :=
-  (Nat.le_add_right _ _).trans_eq (count_eq p N a)
+  Nat.le_trans (Nat.le_add_right _ _) (Nat.le_of_eq (count_eq p N a))
 
 end DyadicRank.StoredBody.Runs
