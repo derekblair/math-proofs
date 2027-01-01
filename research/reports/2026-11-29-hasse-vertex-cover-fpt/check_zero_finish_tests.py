@@ -112,7 +112,10 @@ class ReceiptTests(TestCase):
         stream = Path("unused")
         with patch("check_zero_union.combined") as check, redirect_stdout(StringIO()) as out:
             recover(stream, 25)
-            check.assert_called_once_with(stream, 25, LEFT, RIGHT, 0)
+            check.assert_called_once_with(stream, 25, LEFT, RIGHT, 0, 0)
+            check.reset_mock()
+            recover(stream, 25, 2*W+3, W+1)
+            check.assert_called_once_with(stream, 25, LEFT, RIGHT, 2*W+3, W+1)
             self.assertTrue(out.getvalue().startswith("Assuming"))
         with patch("check_zero_union.combined") as check:
             for name in ("line", "record"):
