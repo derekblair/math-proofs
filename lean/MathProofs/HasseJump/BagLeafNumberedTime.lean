@@ -55,6 +55,7 @@ theorem pts_evaluate : PTS M fun q : Table × ℕ => evaluate q.1 q.2 := by
       PolyIn.self.mono fun q => csize_fst_le q
     refine pts_foldl_gen tick PTS.fst (PTS.const []) (PTS.range' PTS.snd) size ?_
     intro q j _
+    change csize (((List.range q.2).take j).foldl (fun acc _ => step q.1 acc) []) ≤ csize q.1
     rw [fold_ticks]
     exact evaluate_size _ _
   exact loop.of_eq fun q => by rw [fold_ticks,List.length_range,evaluate]

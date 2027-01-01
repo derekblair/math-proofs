@@ -86,7 +86,10 @@ theorem evaluate_iff (inj : ∀ x ∈ vs, ∀ y, tag x = tag y → x = y) (pool 
     have hv : v ∈ vs := List.mem_toFinset.mp (pool.symm ▸ m)
     refine ⟨line R tag v,List.mem_filter.mpr
       ⟨List.mem_map.mpr ⟨v,hv,rfl⟩,(accepts_iff ih).mpr ?_⟩,rfl⟩
-    exact (mem_union.mp h).imp_right fun z => (mem_filter.mp z).2
+    rcases mem_union.mp h with z | z
+    · exact .inl z
+    unfold add at z
+    exact .inr (mem_filter.mp z).2
 
 def compile {n : ℕ} (c : Interior.Config n) (L : List (Interior.Cell n)) :=
   encode (Interior.system c L) (fun x => L.idxOf x) L

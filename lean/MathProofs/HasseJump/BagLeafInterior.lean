@@ -84,7 +84,7 @@ def system (c : Config n) (pool : List (Cell n)) : System (Cell n) :=
   ⟨pool.toFinset,fun v => (options pool).filter (test c v)⟩
 
 def scan (c : Config n) (pool : List (Cell n)) :=
-  run (system c pool) pool.toFinset.card
+  Discovery.run (system c pool) pool.toFinset.card
 
 /-- Both designated roots must be active, including on empty intersections. -/
 def roots (c : Config n) (pool : List (Cell n)) (s t : Target n) :=

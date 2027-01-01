@@ -73,13 +73,18 @@ theorem unshortened_rows (h : Builds (system c pool) d v t) :
     SameRows (unshortened c t) v.out.target := by
   induction h with
   | old _ ih => exact ih
-  | tip _ m => exact rule_rows m (blank_ready c) (blank_ready c) (.refl _) (.refl _)
-  | one _ m l ih =>
+  | tip _ m =>
+    rw [unshortened]
+    exact rule_rows (k := .stop) (p := blank.out.target) (q := blank.out.target) m
+      (blank_ready c) (blank_ready c) (.refl _) (.refl _)
+  | @one _ _ u g _ m l ih =>
     rw [unshortened,label_eq l]
-    exact rule_rows m (output_ready l) (blank_ready c) ih (.refl _)
-  | two _ m l r il ir =>
+    exact rule_rows (k := .one u) (p := unshortened c g) (q := blank.out.target) m
+      (output_ready l) (blank_ready c) ih (.refl _)
+  | @two _ _ u w g f _ m l r il ir =>
     rw [unshortened,label_eq l,label_eq r]
-    exact rule_rows m (output_ready l) (output_ready r) il ir
+    exact rule_rows (k := .two u w) (p := unshortened c g) (q := unshortened c f) m
+      (output_ready l) (output_ready r) il ir
 
 theorem unshortened_roots (hit : v ∈ (scan c pool).keys)
     {G : Fin n → Fin n → Bool} (sym : ∀ u w, G u w = G w u) (U A : Area n) (K : ℕ) :
