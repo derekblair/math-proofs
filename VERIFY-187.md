@@ -45,7 +45,7 @@ and **1,381,072,007,314 signed inspections** at 321 bits. There are
 The [joint audit](#auditing-all-824-modules-before-the-batch-checks)
 passed on **825 modules**. The [full visit table](#all-256-visit-batches)
 passed in the resumed build. Overlapping checks cover **839 of 902**.
-All [317 focused tests](#tranche-115-focused-checks) passed.
+Across the tranche, [323 distinct focused tests](#native-rejection-checks-after-the-hold) passed.
 
 The [direct scalar count](#direct-signed-inspection-count) and a
 [256-bit residue count](#the-whole-positive-total-in-one-word)
@@ -951,7 +951,7 @@ The complete 902-module audit remains open.
 
 ### Tranche 115 focused checks
 
-**317 distinct tests passed without skips.** We repeated the
+**Before the hold, 317 distinct tests passed without skips.** We repeated the
 [focused selection](#tranche-113-focused-checks) with the new split
 and batch tests. These comprise 46 audit and queue tests, 110 edge
 tests, 66 caller and replay tests, and 95 phase, resource, input
@@ -965,6 +965,28 @@ The [time-bound check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-
 verified 94 size bindings and fields, analyzed 229 definitions and
 checked 50 polynomial differences with 11,316 nonzero coefficients.
 Both `check.sh` and `check-jump.sh` passed `bash -n`.
+
+### Native rejection checks after the hold
+
+The worker paused at `f56cf8e815` after fault tests generated
+SIGABRT core dumps. We resumed after the coordinator cleared the
+hold and retained the fixes to 13 native sources in `766e99be87`.
+Invalid inputs now print the failed condition and exit with
+status 1. We checked the supplied binaries' hashes and used
+`readelf -Ws` to confirm that they import `exit` and neither
+`abort` nor `__assert_fail`. We kept core dumps disabled and used
+one dispatcher request at a time.
+
+The strengthened [fault checks](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_verify_phases.py)
+require exit status 1. A check for the old diagnostic text initially
+failed on the new output. The transfer test now identifies the actual
+vector or final bit condition. Twelve focused native tests passed,
+including four outside the earlier 317. The two division tests
+also passed with OpenMP. The 71 clock and bound tests include two
+new tests. Counting each test identity once gives **323 distinct
+passing tests** across the tranche. The 317 earlier tests ran before
+the native fix. We repeated only the affected selections from that
+suite after the hold.
 
 ### All 256 visit batches
 
