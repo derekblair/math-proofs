@@ -185,7 +185,14 @@ theorem edge_split_clock_test (b : ℕ → Bool) : SplitReadings b ↔
   rw [← edge_clock_test b, edge_readings_iff, edge_split_windows k hk]
   unfold SplitReadings
   rw [upper]
-  exact and_congr Iff.rfl (and_congr (rows.1 (b 0)).2.1
-    (and_congr (rows.2.1 (b 1)).2.1 (and_congr (rows.2.2.1 (b 2)).2.1 (six (b 3)).2.1)))
+  have h₀ := (rows.1 (b 0)).2.1
+  have h₁ := (rows.2.1 (b 1)).2.1
+  have h₂ := (rows.2.2.1 (b 2)).2.1
+  have h₃ := (six (b 3)).2.1
+  rw [show (0:ℕ)+3 = 3 by decide] at h₀
+  rw [show (1:ℕ)+3 = 4 by decide] at h₁
+  rw [show (2:ℕ)+3 = 5 by decide] at h₂
+  rw [show (3:ℕ)+3 = 6 by decide] at h₃
+  exact and_congr Iff.rfl (and_congr h₀ (and_congr h₁ (and_congr h₂ h₃)))
 
 end HasseCounting.Stack.SampleSweep.Segment

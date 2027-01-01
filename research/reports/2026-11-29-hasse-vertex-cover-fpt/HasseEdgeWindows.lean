@@ -303,7 +303,7 @@ private theorem decode_first {x k e s a : ℕ} (hk : k ≤ 11) (he : e ≤ 52050
       (q%256) (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
     change checkUpper (256*(q/256)+q%256) = true at h
     rwa [Nat.div_add_mod] at h
-  rw [checkUpper, if_pos top] at chk
+  rw [checkUpper, ite_eq_left top] at chk
   have test : feasible (candidate q j) → candidate q j = 319706316430859650156 :=
     of_decide_eq_true (List.all_eq_true.mp chk j (List.mem_range.mpr hj))
   have key : candidate q j = x := by
@@ -324,7 +324,8 @@ private theorem decode_first {x k e s a : ℕ} (hk : k ≤ 11) (he : e ≤ 52050
   have fit : feasible x := by
     have rem : x % 40336363898526800 = a + 666108475*e := by
       rw [show x = a + 666108475*e + 40336363898526800*s by omega,
-        Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+        Nat.add_mul_mod_self_left,
+        Nat.mod_eq_of_lt (show a + 666108475*e < 40336363898526800 by omega)]
     unfold feasible
     rw [rem]
     omega
@@ -350,7 +351,8 @@ private theorem decode_last {e a b c d y z t : ℕ}
   have byOne : y / 4194304 ≤ 76223928210737 + 1 := by omega
   have byTwo : z / 4194304 ≤ 76223930728235 + 2 := by omega
   have eq : t / 16777216 = 19055983311433 := by omega
-  omega
+  rw [eq] at ht
+  exact ht.symm
 
 /-- Once the first clock is sampled at twelve additional positions, the
 last inspection sum needs only 24 low bits. The middle tests stay fixed. -/
@@ -378,18 +380,36 @@ theorem edge_split_windows (k : ℕ) (hk : k ≤ 11) :
       decide
   rintro ⟨top, rx, ry, rz, rt⟩
   refine ⟨rx, ry, rz, ?_⟩
+  rw [show (2:ℕ)^69 = 590295810358705651712 by decide] at top
+  rw [show (2:ℕ)^49 = 562949953421312 by decide] at rx
+  rw [show (2:ℕ)^22 = 4194304 by decide] at ry rz
+  rw [show (2:ℕ)^24 = 16777216 by decide] at rt
   have fx := coordinates 3 (by decide)
   have fy := coordinates 4 (by decide)
   have fz := coordinates 5 (by decide)
   have ft := coordinates 6 (by decide)
+  rw [show Layout.width 2 3 - 320 = 666108475 by decide,
+    show Layout.points 2 3 - 20 = 60555248 by decide] at fx
+  rw [show Layout.width 2 4 - 320 = 666108486 by decide,
+    show Layout.points 2 4 - 20 = 60555249 by decide] at fy
+  rw [show Layout.width 2 5 - 320 = 666108497 by decide,
+    show Layout.points 2 5 - 20 = 60555250 by decide] at fz
+  rw [show Layout.width 2 6 - 320 = 666108508 by decide,
+    show Layout.points 2 6 - 20 = 60555251 by decide] at ft
   have hs : steadyNeg ≤ 26025 := negative_limit 21
-  obtain ⟨x, s, e⟩ := decode_first (x := Layout.gridInspections 2 3) hk early_limit
-    hs initial_bounds fx rx top
+  obtain ⟨x, s, e⟩ := decode_first (x := Layout.gridInspections 2 3)
+    (a := shortSum 3) (e := earlyNeg) (s := steadyNeg) hk early_limit hs initial_bounds fx rx top
   rw [s, x] at fx
   rw [s] at fy fz ft
-  have last := decode_last (a := shortSum 3) (b := shortSum 4) (c := shortSum 5)
+  have ab := short_step 3
+  have bc := short_step 4
+  have cd := short_step 5
+  rw [show (3:ℕ)+1 = 4 by decide] at ab
+  rw [show (4:ℕ)+1 = 5 by decide] at bc
+  rw [show (5:ℕ)+1 = 6 by decide] at cd
+  have last := decode_last (e := earlyNeg) (a := shortSum 3) (b := shortSum 4) (c := shortSum 5)
     (d := shortSum 6) (y := Layout.gridInspections 2 4) (z := Layout.gridInspections 2 5)
-    (t := Layout.gridInspections 2 6) e (short_step 3) (short_step 4) (short_step 5)
+    (t := Layout.gridInspections 2 6) e ab bc cd
     fx fy fz ft ry rz rt
   rw [last]
   decide

@@ -27,9 +27,10 @@ on three through six labels respectively. Exact one-edge halt clocks
 and the full audit remain open.
 
 Before either grid reduction, Lean now fixes all but the last 22
-decimal digits. A [133-bit test of four halt times](#low-bits-of-the-actual-halt-times)
-is equivalent to all eight predictions. The four residue matches
-remain open.
+decimal digits. The [split test](#selecting-129-clock-bits) uses **129 bits**
+of four halt times in place of [133 low bits](#low-bits-of-the-actual-halt-times).
+Lean [verifies](#audit-of-the-split-clock-test) that a match is
+equivalent to all eight predictions. The actual bit matches remain open.
 After the visit calculation [one inspection test](#joining-the-residue-tests-to-the-inspection-sum)
 would suffice. With both reductions, [pairing digits](#a-45-bit-test-from-balanced-digits)
 reduces the test to **45 low bits of any one clock**. A [direct scan](#checking-the-selected-bits)
@@ -554,8 +555,8 @@ residue therefore fixes the last inspection sum. This recovers
 the previous four tests.
 
 The [clock statement](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReadings.lean)
-is `edge_split_clock_test`. At this checkpoint the new Lean proofs
-are **UNVERIFIED**. The actual bit matches remain open.
+is `edge_split_clock_test`. Lean verifies this equivalence and
+`edge_split_windows`. The actual bit matches remain open.
 
 The [independent enumeration](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_bounds.py)
 starts from each of the 26,026 possible steady counts. Of 39,343
@@ -568,6 +569,57 @@ this selection and the bounding model. It gives no alternative
 machine execution and no global minimum over all selections.
 All three tests in `python3 -B -m unittest test_edge_bounds.SplitReadingTests`
 passed.
+
+### Audit of the split clock test
+
+Add `HasseEdgeReplay` to the Group15 roots for the intermediate
+`Clocks` audit and substitute `HasseEdgeReadings` for it in `Split`.
+Keep only maximal imports, sorted by name. The intermediate scope
+ends before the two new proofs. For the first attempt Lean rejected
+a deprecated lemma and hit the recursion limit while comparing
+closed sums. We used `ite_eq_left`, substituted the known last
+quotient directly and normalized the small moduli and width constants
+before applying the arithmetic bounds.
+
+The 511 modules include 23 fresh builds. Both drivers matched their
+regenerated sources and named reports. Each of the two new theorems
+has exactly `propext`, `Classical.choice` and `Quot.sound` as dependencies.
+The combined axiom union is the same. We checked every object, source
+and log hash and found no `sorry`, `admit`, `native_decide` or new axiom
+in the compiled scope.
+
+| Scope | Modules | Requests | Public proofs | Stored entries | Declarations | Theorem entries | Replay eligible | Companions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Clocks | 509 | 3,654 | 3,293 | 19,199 | 19,153 | 12,505 | 19,009 | 144 |
+| Split | 511 | 3,663 | 3,302 | 19,429 | 19,383 | 12,721 | 19,239 | 144 |
+
+| Scope | Driver SHA-256 | Compiler log SHA-256 |
+| --- | --- | --- |
+| Clocks | `ec69ebcebbb83c42e67f121e36020ef9796660463261572d0902e194798d0f23` | `709259936c1b98b337ab2c3ee40ddd1195843d3fbe4f523040b727de1c8a6ee1` |
+| Split | `8653baa0331c1898d260d4cf6b0b02f4bd02f349bece5d4236af324978c32d01` | `5b5fdc1a1c855987c9af8664ff6514f7dcf653223046e47ff8e2ace512706934` |
+
+### Tranche 115 static checks
+
+The source check covers 902 modules and three drivers. It lists 8,936
+names, including 1,135 private proofs and 322 private definitions.
+The 4,721 named requests include all 4,357 public proofs, of which
+1,786 are sample proofs. The table identifies the generated plans.
+A driver hash alone does not verify a plan.
+
+| Order | Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `--defer-batches` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `451e12458fca389d6c779dea8cc3eb2ef0401778ab52feccd0f8aac14d50cb3d` |
+| `--defer-batches` | BeforeTailsAudit | 831 | 4,625 | 4,261 | 27 | `e4d67f2cf0163f11383c65339bbf95f49bcdc029b5067684da1de9c3cd53dd2c` |
+| `--defer-batches` | IndependentAudit | 836 | 4,648 | 4,284 | 40 | `d5f6d2bbf29e333904ccabda0d2342b84bf6bc10f510256a2a25ce34762dda71` |
+| `--defer-batches` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `9b700503a5d64d418944699d320a9d9ad6c97bc0dd31cb6d46c3f922c4772b19` |
+| `--grid-last` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `451e12458fca389d6c779dea8cc3eb2ef0401778ab52feccd0f8aac14d50cb3d` |
+| `--grid-last` | CountAuditpositive | 889 | 4,641 | 4,277 | 73 | `7d35627312bd0e227e3f41dddc903e0871a7cd25219411ec450c4582c4be18bc` |
+| `--grid-last` | BeforeTailsAudit | 896 | 4,690 | 4,326 | 27 | `e937d756a423a92e1d003e168ff6b1204ca194756cc8263cc2ef404af67db663` |
+| `--grid-last` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `50b0262b38b863dae54524c6e53967bc9fd7fb7b7ee09bf50dc4b178ef871374` |
+| `--counts-first` | PrerequisiteAudit | 363 | 3,130 | 2,782 | 0 | `effe484c35c922f65ac40039fd2c8c2cb7d086023ed2c8aa508be7895e4c66ba` |
+| `--counts-first` | CountAuditpositive | 428 | 3,195 | 2,847 | 65 | `1e690811e63a82368134febf6251073923a57fa9c6e130b51efdbbdb4f08940b` |
+| `--counts-first` | ExactAudit | 497 | 3,448 | 3,087 | 9 | `96044513f32d954b57168ec1aa62f3f6ad2d828f4b1c9b14059b42ad21b8fb78` |
+| `--counts-first` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `0664447d1a2a609c20527a4fcd835125c04cf0c617aebb21bbff08fe040c4682` |
 
 ### Probe 125 and restart 94
 
