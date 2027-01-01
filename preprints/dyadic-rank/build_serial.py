@@ -12,8 +12,8 @@ with the traces of its family imports) matches the recorded one and its
 olean exists. Dependents of a failed or rebuilt module are rebuilt or
 skipped. The shared build lock is held for the whole pass. A new launch
 waits while MemAvailable is below 16 GiB, while more than --max-lean-others
-Lean processes of other lanes run on the host (so that a launch never makes
-three concurrent Lean processes), and stops below the disk floor. During a
+Lean processes of other lanes run on the host (default zero), and stops
+below the disk floor. During a
 compile a watchdog kills the lane's own Lean process when the anonymous
 memory of the lane's cgroup exceeds --anon-limit-gib, below the group kill
 of a 12 GiB lane; the module is then recorded as killed. Nothing outside S
@@ -121,7 +121,7 @@ class Watchdog(threading.Thread):
             if anon > self.limit:
                 self.killed = True
                 try:
-                    os.kill(self.pid, 9)
+                    os.killpg(self.pid, 9)
                 except OSError:
                     pass
                 return
@@ -202,9 +202,12 @@ def compile_one(name, state, cache, args):
     with open(log, "wb") as out:
         out.write((" ".join(cmd) + "\n").encode())
         out.flush()
+        # The timer forks Lean. Stop both together so a timeout or memory
+        # stop cannot leave Lean writing an olean during the next compile.
         tm = subprocess.Popen(
-            ["/usr/bin/time", "-f", "%e %M", "-o", timef] + cmd,
-            cwd=LEAN_SRC, env=env, stdout=out, stderr=subprocess.STDOUT)
+            ["/usr/bin/time", "-q", "-f", "%e %M", "-o", timef] + cmd,
+            cwd=LEAN_SRC, env=env, stdout=out, stderr=subprocess.STDOUT,
+            start_new_session=True)
         watchdog = Watchdog(tm.pid, int(args.anon_limit_gib * 1024 ** 3))
         watchdog.start()
         try:
@@ -212,7 +215,7 @@ def compile_one(name, state, cache, args):
         except subprocess.TimeoutExpired:
             timed_out = True
             try:
-                os.kill(tm.pid, 9)
+                os.killpg(tm.pid, 9)
             except OSError:
                 pass
             tm.wait()
@@ -255,7 +258,7 @@ def main():
         "~/projects/math/math-proofs/.git/lean-build.lock"))
     ap.add_argument("--order", default=None)
     ap.add_argument("--memory-floor", type=int, default=16 * 1024 ** 3)
-    ap.add_argument("--max-lean-others", type=int, default=1,
+    ap.add_argument("--max-lean-others", type=int, choices=(0, 1), default=0,
                     help="wait while more Lean processes of other lanes run")
     ap.add_argument("--anon-limit-gib", type=float, default=10.5)
     ap.add_argument("--module-timeout", type=int, default=0,
@@ -275,9 +278,9 @@ def main():
     with open(args.order or os.path.join(S, "order.txt")) as handle:
         order = [l.strip() for l in handle if l.strip()]
     only = set(x for x in args.only.split(",") if x)
-    state = load_state()
     cache = {}
     if args.dry_run:
+        state = load_state()
         counts = {"ok": 0, "fail": 0, "skip": 0, "fresh": 0}
         pending = []
         for name in order:
@@ -297,6 +300,7 @@ def main():
         return
     lock = open(LOCK, "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
+    state = load_state()
     disk = shutil.disk_usage(S).free
     with open(os.path.join(LOGS, "build.log"), "a") as summary:
         summary.write(json.dumps({"event": "start", "time": time.strftime("%FT%TZ", time.gmtime()),
@@ -322,7 +326,7 @@ def main():
                                           "other_lean": len(others), "m": name}) + "\n")
                 summary.flush()
             while avail < MEMORY_FLOOR or len(others) > args.max_lean_others:
-                time.sleep(30)
+                time.sleep(5)
                 avail = available()
                 others = other_lean_processes()
             free = shutil.disk_usage(S).free

@@ -28,7 +28,8 @@ def convert (d : Word c) (v : Word (StoredSource.width b)) :
 
 theorem stop (d : Word c) (b : ℕ) :
     convert d (StoredSource.endWord b) = none := by
-  simp only [convert,StoredSource.endWord,fields,split_concat] <;> rfl
+  simp only [convert,StoredSource.endWord,fields,split_concat]
+  rfl
 
 theorem convert_eq (n : ℕ) (a : Frame k (space m p u h)) (i : Reg m p u)
     (g : Gate (Reg m p u)) :
@@ -42,7 +43,8 @@ theorem convert_eq (n : ℕ) (a : Frame k (space m p u h)) (i : Reg m p u)
       · decide
       · split <;> decide
     have hs : (literal z).val ≠ 5 := by omega
-    simp only [encode,convert,fields,split_concat,offset_eq,moveGate,ports,if_neg hs,if_pos hl]
+    simp only [encode,convert,fields,split_concat,offset_eq,moveGate,ports,
+      ite_eq_right hs,ite_eq_left hl]
   | add x y => simp only [encode,convert,fields,split_concat,offset_eq,moveGate,ports]; rfl
   | mul x y => simp only [encode,convert,fields,split_concat,offset_eq,moveGate,ports]; rfl
 

@@ -56,11 +56,11 @@ theorem change_head {t : Bank} (a : Item n) (h : Slots A (p+stride A) m f)
   have old := lower (h i hi) (Nat.le_add_right p (stride A)) both
   by_cases ha : i = a.1.val
   · subst i
-    rw [prepend,if_pos rfl,hz]
+    rw [prepend,ite_eq_left rfl,hz]
     have hcell : Cell A t.size t p a.2.val (load A (a.1.val*A) m).val 0 :=
       ⟨hc.pos,hc.room,hc.room,hc.fits,hc.left,hc.right,hc.mark⟩
     exact .cons le_rfl (cell_before hcell hpre) old
-  · rw [prepend,if_neg ha,he.read (disjoint A ha),
+  · rw [prepend,ite_eq_right ha,he.read (disjoint A ha),
       hw.read (Or.inl ((head_bound hi A).trans hb'))]
     exact old
 
