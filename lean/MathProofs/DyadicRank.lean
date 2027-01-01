@@ -2072,6 +2072,21 @@ import MathProofs.DyadicRank.StoredBitStreamPrice
 import MathProofs.DyadicRank.StoredBitPinPrice
 import MathProofs.DyadicRank.StoredBitCombined
 import MathProofs.DyadicRank.StoredBitGraph
+import MathProofs.DyadicRank.StoredWalkRows
+import MathProofs.DyadicRank.StoredWalkBins
+import MathProofs.DyadicRank.StoredWalkVolume
+import MathProofs.DyadicRank.StoredWalkEmit
+import MathProofs.DyadicRank.StoredWalkFormula
+import MathProofs.DyadicRank.StoredWalkCount
+import MathProofs.DyadicRank.StoredWalkTable
+import MathProofs.DyadicRank.StoredWalkJet
+import MathProofs.DyadicRank.StoredWalkAssign
+import MathProofs.DyadicRank.StoredWalkMarked
+import MathProofs.DyadicRank.StoredWalkBlocks
+import MathProofs.DyadicRank.StoredWalkOnce
+import MathProofs.DyadicRank.StoredWalkLabels
+import MathProofs.DyadicRank.StoredWalkCover
+import MathProofs.DyadicRank.StoredWalkTraffic
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
