@@ -6,6 +6,11 @@ on:
       - master
   pull_request:
   workflow_dispatch:
+    inputs:
+      diagnose_cache_api:
+        description: 'Diagnostic-only: probe cache usage/storage-limit with the runtime token, then stop before Lean setup'
+        type: boolean
+        default: false
 
 concurrency:
   # master: one group per run; PRs/branches coalesce.
@@ -23,6 +28,57 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+      # Isolated diagnostic ref only: fail closed unless this is a manual
+      # dispatch with diagnose_cache_api=true. On every other ref (master, PR
+      # merge refs, other branches) this condition is false and the step is
+      # skipped, so normal push/PR behaviour is unchanged.
+      - name: Fail closed on isolated diagnostic ref without opt-in
+        if: ${{ github.ref == 'refs/heads/quagmire/ci429-diag-cache-api-20270101' && !(github.event_name == 'workflow_dispatch' && inputs.diagnose_cache_api) }}
+        shell: bash
+        run: |
+          echo "::error::Isolated diagnostic ref requires workflow_dispatch with diagnose_cache_api=true; stopping before Lean setup"
+          exit 1
+      # Diagnostic-only preflight (opt-in). Same runtime token and job permissions
+      # as the capacity gate. Logs endpoint label, HTTP status, field type and
+      # int value only (no headers, bodies or token). PASS mirrors the capacity
+      # gate's validation: usage int >= 0 and storage-limit int > 0. Always stops
+      # the job before Lean setup, so no toolchain, build or cache write happens.
+      - name: Diagnose cache capacity endpoints (diagnostic-only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnose_cache_api }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+          base = os.environ["GITHUB_API_URL"].rstrip("/") + "/repos/" + os.environ["GITHUB_REPOSITORY"]
+          checks = [("usage", "/actions/cache/usage", "active_caches_size_in_bytes", 0),
+                    ("storage-limit", "/actions/cache/storage-limit", "max_cache_size_gb", 1)]
+          ok = True
+          for label, path, field, minimum in checks:
+              req = urllib.request.Request(base + path, headers={
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+              })
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as r:
+                      status, value = r.status, json.load(r).get(field)
+              except urllib.error.HTTPError as ex:
+                  status, value = ex.code, None
+              except Exception as ex:
+                  status, value = type(ex).__name__, None
+              numeric = type(value) is int
+              in_range = numeric and value >= minimum
+              print(f"preflight endpoint={label} status={status} field={field} type={type(value).__name__} value={value if numeric else 'n/a'} range_ok={in_range}")
+              ok = ok and status == 200 and in_range
+          print(f"preflight result={'PASS' if ok else 'FAIL'}; diagnostic-only mode stops here")
+          sys.exit(0 if ok else 1)
+          PY
+          rc=$?
+          echo "::notice::Diagnostic-only run (probe exit $rc): stopping before Lean setup"
+          exit 1
       # Keep toolchain/dependency setup, but run the full build explicitly
       # so the bounded attempt can save a partial Lake checkpoint.
       - uses: leanprover/lean-action@v1
@@ -222,6 +278,7 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import urllib.error
           import urllib.request
           
           def capacity_report(compressed, usage, limit_gb):
@@ -265,6 +322,9 @@ jobs:
                   print(f"Cache admission: measured={compressed}, usage={usage}, configured GB={limit}, accepted={ok}, reason={reason}, cap={cap}, reserve={reserve}, deficit={deficit}")
                   if not ok:
                       print(f"::warning::Checkpoint not saved: {reason}; required additional headroom bytes={deficit}")
+              except urllib.error.HTTPError as ex:
+                  print(f"::warning::Cache capacity unavailable (HTTPError status={ex.code}, endpoint={ex.url.rsplit('/',1)[-1] if ex.url else 'unknown'}); no checkpoint save")
+                  ok, reason=False, "capacity-unavailable"
               except Exception as ex:
                   print(f"::warning::Cache capacity unavailable ({type(ex).__name__}); no checkpoint save")
                   ok, reason=False, "capacity-unavailable"
