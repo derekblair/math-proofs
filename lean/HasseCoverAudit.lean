@@ -666,6 +666,7 @@ import HasseEdgePairDepth
 import HasseEdgePositive
 import HasseEdgeRemainder
 import HasseEdgeReplay
+import HasseEdgeWindows
 import HasseEdgeSingleCosts
 import HasseEdgeTailBounds
 import HasseEdgeTailChecks
@@ -1253,6 +1254,7 @@ open Lean
     `HasseEdgePositive,
     `HasseEdgeRemainder,
     `HasseEdgeReplay,
+    `HasseEdgeWindows,
     `HasseEdgeSingleCosts,
     `HasseEdgeTailBounds,
     `HasseEdgeTailChecks,
@@ -1300,7 +1302,7 @@ open Lean
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Replay scope {checked-companions} eligible, {companions} recursive companions"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 4334 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 4337 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -4422,6 +4424,12 @@ open HasseCounting.Stack.SampleSweep.Segment
 example (w : ℕ) : edgeAdvance w = edgeFirst (w+1) := edge_first w
 example : EdgeReplay 0 2472 3 ∧ EdgeReplay 1 3468 12 ∧
     EdgeReplay 2 3470 60 ∧ EdgeReplay 3 3472 360 := edge_power_replays
+open HasseCounting.Stack
+example : GridResidues ↔
+    gridTicks 2 3 = 710165170465262000532056530098754 ∧
+    gridTicks 2 4 = 710165205647893852300841982062874 ∧
+    gridTicks 2 5 = 710165240830526866069319012620044 ∧
+    gridTicks 2 6 = 710165276013161041837506810872637 := edge_grid_windows
 end
 -- End pre-grid checks
 section
@@ -5455,6 +5463,9 @@ end
 #print axioms HasseCounting.Stack.edge_remainder_blocks
 #print axioms HasseCounting.Stack.edge_remainder_iff
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_power_replays
+#print axioms HasseCounting.Stack.Minor.Fixed.visits_per_point
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_windows
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_budgets_of_windows
 #print axioms HasseCounting.Stack.Minor.Tails.single_price
 #print axioms HasseCounting.Stack.Minor.Tails.blocks_eq
 #print axioms HasseCounting.Stack.Minor.Tails.count_upper

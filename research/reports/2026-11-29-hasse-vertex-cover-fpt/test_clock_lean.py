@@ -48,8 +48,8 @@ class ClockTests(TestCase):
         original = clock.DRIVER["AUDIT"].read_text()
         tail = original[original.index("\n#print axioms ")+1:]
         self.assertTrue(full.source.endswith(tail+f'#eval IO.println "{full.marker}"\n'))
-        self.assertEqual(len(re.findall(r"^example\b", full.source, re.M)), 40)
-        self.assertEqual(len(re.findall(r"^example\b", early.source, re.M)), 32)
+        self.assertEqual(len(re.findall(r"^example\b", full.source, re.M)), 41)
+        self.assertEqual(len(re.findall(r"^example\b", early.source, re.M)), 33)
         self.assertIn(":= edge_grids_exact", full.source)
         self.assertNotIn("edge_grids_exact", early.source)
         self.assertIn(":= edge_power_replays", early.source)
@@ -136,10 +136,12 @@ end X.Y"""
             with self.assertRaises(ValueError):
                 list(clock.declarations(bad, private=True))
         owners = clock.DRIVER["source_owners"](self.plan[0])
-        self.assertEqual(len(owners), 8822)
+        self.assertEqual(len(owners), 8843)
         private = [proof for name, (_, proof) in owners.items() if name.startswith("_private.")]
-        self.assertEqual((sum(private), len(private)-sum(private)), (1081, 297))
-        for name, proof in (("replayBase", False), ("replay_of_fixed", True)):
+        self.assertEqual((sum(private), len(private)-sum(private)), (1093, 301))
+        self.assertEqual(owners["HasseCounting.Stack.SampleSweep.Segment.replayBase"],
+                         ("HasseEdgeReplay", False))
+        for name, proof in (("power_replay", True), ("replay_of_fixed", True)):
             owner, = (entry for n, entry in owners.items()
                       if n.startswith("_private.HasseEdgeReplay.") and n.endswith("."+name))
             self.assertEqual(owner, ("HasseEdgeReplay", proof))

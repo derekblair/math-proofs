@@ -74,7 +74,7 @@ private theorem edge_replay {m p k c : ℕ} (h : EdgeBudgets m p)
 
 /-- Evaluate the unit and successor parts at the width for this input.
 The first advance includes the 168 by 168 determinant price. -/
-private def replayBase (m : ℕ) :=
+def replayBase (m : ℕ) :=
   let w := Reader.pairWidth 2 (m+3) - 1
   edgeUnitPrice (Reader.pairWidth 2 (m+3)) + (m * edgeFirst (w+1) + m.choose 2 * edgeSlope w)
 

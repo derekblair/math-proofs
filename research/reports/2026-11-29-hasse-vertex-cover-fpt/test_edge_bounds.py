@@ -4,12 +4,84 @@ from io import StringIO
 import json
 from unittest import TestCase, main
 
+from check_edge_allocations import (EARLY, HIGH, LOW, POINTS, TARGET, VISITS, agrees,
+                                    allocations, alternative, lifts, validate)
 from check_edge_bounds import HERE, check_amounts, check_clocks, extrema, ranges
 from check_edge_thresholds import threshold
-from check_edge_windows import candidates, window
+from check_edge_windows import GRID_BITS, candidates, grid_decode, window
+
+
+class AllocationTests(TestCase):
+    def test_weak_compositions(self):
+        from itertools import product
+        for n in range(9):
+            expected = [w for w in product(range(n+1), repeat=4) if sum(w) == n]
+            self.assertEqual(list(allocations(n)), expected)
+
+    def test_signed_lifts(self):
+        for lo in range(-8, 9):
+            for hi in range(lo-1, 10):
+                for k in range(5):
+                    for r in range(-8, 9):
+                        expected = [x for x in range(lo, hi+1) if (x-r) % (1 << k) == 0]
+                        self.assertEqual(list(lifts(lo, hi, r, k)), expected)
+
+    def test_model_endpoints(self):
+        for e, s in ((0, 0), (EARLY, VISITS)):
+            for price, shift in ((LOW, -1), (HIGH, 1)):
+                values = [(666108475+11*i)*(e+(POINTS+i-20)*s)+(POINTS+i)*price
+                          for i in range(4)]
+                validate(values, e, s)
+                for i in range(4):
+                    bad = [x + (shift if j >= i else 0) for j, x in enumerate(values)]
+                    with self.assertRaises(AssertionError):
+                        validate(bad, e, s)
+        for e, s in ((-1, 7926), (EARLY+1, 7926), (0, -1), (0, VISITS+1)):
+            with self.assertRaises(AssertionError):
+                validate(TARGET, e, s)
+
+    def test_one_bit_less(self):
+        # Both directions of the lift, including a pivot at the far end.
+        for widths in (GRID_BITS, GRID_BITS[::-1]):
+            self.assertIsNone(alternative(widths))
+            for i in range(4):
+                smaller = list(widths)
+                smaller[i] -= 1
+                values, early, steady = alternative(smaller)
+                validate(values, early, steady)
+                self.assertNotEqual(values, TARGET)
+                self.assertTrue(agrees(values, smaller))
+                self.assertFalse(agrees(values, widths))
 
 
 class WindowTests(TestCase):
+    def test_joint_grid_residues(self):
+        self.assertEqual(GRID_BITS, (49, 22, 22, 40))
+        observed = [282483455509612, 3258275, 2130672, 800094047280]
+        totals = [319706316430859650156, 319706326990010300323,
+                  319706337549161104112, 319706348108312103984]
+        self.assertEqual(grid_decode(observed), (totals, (28, 7926), (0, 442263)))
+        # The interval inference must be sensitive to the data, even
+        # when a one-tick change remains compatible with the bounds.
+        for i in range(4):
+            shifted = observed.copy()
+            shifted[i] += 1
+            expected = totals.copy()
+            expected[i] += 1
+            self.assertEqual(grid_decode(shifted)[0], expected)
+
+    def test_missing_and_ambiguous_grid_data(self):
+        observed = [282483455509612, 3258275, 2130672, 800094047280]
+        for invalid in (observed[:-1], observed+[0], [-1]+observed[1:]):
+            with self.assertRaises(AssertionError):
+                grid_decode(invalid)
+        for i, bits in enumerate(GRID_BITS):
+            for value in (1 << bits, observed[i] ^ (1 << (bits-1))):
+                invalid = observed.copy()
+                invalid[i] = value
+                with self.assertRaises(AssertionError):
+                    grid_decode(invalid)
+
     def test_all_small_residues(self):
         for lo in range(10):
             for hi in range(lo, 24):

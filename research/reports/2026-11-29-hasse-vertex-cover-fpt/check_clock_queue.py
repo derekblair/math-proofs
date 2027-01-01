@@ -3,7 +3,7 @@
 Use a new private directory outside the checkout, then --resume with the
 same directory after an interruption. --milestones also audits growing
 certificate prefixes and the positive sum before the final clocks.
-Repeated --prefix N arguments insert earlier audits before module 830.
+Repeated --prefix N arguments insert earlier audits before the first certificate group.
 --counts-first instead audits the bit total and exact clocks before
 unrelated imports. Here prefixes must precede the prerequisite audit.
 --defer-batches keeps the bit counts last and audits the largest

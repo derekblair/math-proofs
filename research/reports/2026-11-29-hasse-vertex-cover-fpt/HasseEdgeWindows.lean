@@ -1,0 +1,271 @@
+import HasseEdgeReplay
+import HasseEdgeDrainBounds
+
+/-! Recover the four grid times together, without the visit or tail
+tables. Only the residues in GridResidues are assumed. The common
+negative count from point 21 onward is determined by the endpoint
+difference. The count over the first twenty points stays unknown. -/
+namespace HasseCounting.Stack
+open Minor Odometer
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 10000
+
+namespace Minor.Fixed
+
+private def rowWords (d : ℕ) (v : List ℕ) :=
+  if d = (picks v 0 6).length then
+    (if d = 0 then 0 else 1) + (skips v 0 6).length
+  else 0
+
+private def bySize := [6,36,75,80,45,12,1,0,0,0,0]
+
+private theorem row_words (d : Fin 11) :
+    (∑ q ∈ Finset.range 64, rowWords d.val (unrank 2 6 q)) = bySize.getD d.val 0 := by
+  rewrite [← sum_range_list]
+  fin_cases d <;> decide +kernel
+
+private theorem mask_words (P : ℕ → ℕ → ℤ) {u : List ℕ} (hu : u.length = 10)
+    (v : List ℕ) :
+    ((roundValues P 10 6 (u ++ v)).map (fun _ => (1:ℕ))).sum =
+      rowWords (picks u 0 10).length v := by
+  simp only [List.map_const', List.sum_replicate, smul_eq_mul, Nat.mul_one,
+    roundValues, rowWords, col_mask hu, row_mask hu, free_mask hu, List.length_eq_zero_iff]
+  split_ifs <;> simp only [List.length_append, List.length_map, List.length_singleton,
+    List.length_nil]
+
+set_option maxHeartbeats 16000000 in
+/-- Split the masks at the row boundary. A size-zero selection has no
+ordinary determinant, but still has all six appended-row visits. -/
+theorem visits_per_point (t : ℕ) : edgeVisits t (fun _ => 1) = 26025 := by
+  let P := Grid.pt (Grid.acceptZ 2) Grid.powerZ t
+  let price := fun w => ((roundValues P 10 6 w).map (fun _ => (1:ℕ))).sum
+  obtain ⟨N, sizeN⟩ : ∃ N, (2:ℕ)^(10+6) = N := ⟨_, rfl⟩
+  rw [edgeVisits, visitsSum, sizeN,
+    Finset.sum_range_reflect (fun j => price (unrank 2 (10+6) j)) N, ← sizeN, mask_sum]
+  have one (p : ℕ) : (∑ q ∈ Finset.range 64,
+      price (unrank 2 10 p ++ unrank 2 6 q)) =
+      bySize.getD (picks (unrank 2 10 p) 0 10).length 0 := by
+    simp only [price, mask_words P (length_unrank 2 10 p)]
+    exact row_words ⟨(picks (unrank 2 10 p) 0 10).length,
+      Nat.lt_succ_of_le (length_picks_le _ _ _)⟩
+  rewrite [Finset.sum_congr rfl (fun p _ => one p), ← sum_range_list]
+  decide +kernel
+
+end Minor.Fixed
+
+private theorem negative_limit (t : ℕ) : edgeVisits t negative ≤ 26025 := by
+  have bound (xs : List ℤ) : (xs.map negative).sum ≤ (xs.map (fun _ => (1:ℕ))).sum := by
+    induction xs with
+    | nil => exact le_rfl
+    | cons x xs ih =>
+      simp only [List.map_cons, List.sum_cons]
+      exact Nat.add_le_add (by unfold negative; split <;> decide) ih
+  obtain ⟨N, sizeN⟩ : ∃ N, (2:ℕ)^(10+6) = N := ⟨_, rfl⟩
+  rw [← Fixed.visits_per_point t, edgeVisits, edgeVisits, visitsSum, visitsSum, sizeN]
+  exact Finset.sum_le_sum fun _ _ => bound _
+
+private def earlyNeg := ∑ j ∈ Finset.range 20, edgeVisits (j+1) negative
+private def steadyNeg := edgeVisits 21 negative
+private def shortSum (n : ℕ) := Layout.gridVisits 2 n (inspection 320)
+
+private theorem early_limit : earlyNeg ≤ 520500 := by
+  have h := Finset.sum_le_sum (s := Finset.range 20) (fun j _ => negative_limit (j+1))
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at h
+  exact h
+
+private theorem negative_count (n : ℕ) :
+    Layout.gridVisits 2 n negative = earlyNeg + (Layout.points 2 n-20) * steadyNeg := by
+  have point (t : ℕ) (ht : 21 ≤ t) : edgeVisits t negative = steadyNeg := by
+    refine visitsSum_tail edge_sweep_signs ht negative ?_
+    intro x y h
+    have sign : y < 0 ↔ x < 0 := by
+      rcases mul_pos_iff.mp h with ⟨a,b⟩ | ⟨a,b⟩ <;> omega
+    simp only [negative, sign]
+  have total (k : ℕ) :
+      (∑ j ∈ Finset.range (20+k), edgeVisits (j+1) negative) = earlyNeg + k * steadyNeg := by
+    induction k with
+    | zero => rewrite [Nat.zero_mul, Nat.add_zero]; rfl
+    | succ k ih =>
+      rw [Nat.add_succ, Finset.sum_range_succ, ih, point (20+k+1) (by omega),
+        Nat.succ_mul, Nat.add_assoc]
+  have bound : 20 ≤ Layout.points 2 n := by
+    change 20 ≤ n+1+60555264
+    omega
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le bound
+  change (∑ j ∈ Finset.range (Layout.points 2 n), edgeVisits (j+1) negative) = _
+  rw [hk, Nat.add_sub_cancel_left, total]
+
+private theorem coordinates (n : ℕ) (hn : n ≤ 6) :
+    Layout.gridInspections 2 n = shortSum n +
+      (Layout.width 2 n - 320) * (earlyNeg + (Layout.points 2 n-20) * steadyNeg) := by
+  have width : 320 + (Layout.width 2 n - 320) = Layout.width 2 n := by
+    change 320 + (11 * (6*11 + (Layout.points 2 n + 11)) - 320) =
+      11 * (6*11 + (Layout.points 2 n + 11))
+    omega
+  rw [← negative_count]
+  unfold Layout.gridInspections shortSum Layout.gridVisits
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have inside := Finset.mem_range.mp hj
+  change j < n+1+60555264 at inside
+  have h := visitsSum_widen_of_range (edge_word_range (t := j+1) (by omega))
+    (Layout.width 2 n - 320)
+  rw [width] at h
+  exact h
+
+private theorem short_bounds (t : ℕ) :
+    26025 ≤ edgeVisits t (inspection 320) ∧ edgeVisits t (inspection 320) ≤ 8354025 := by
+  have h := edge_short_point t
+  rw [Fixed.visits_per_point] at h
+  exact h
+
+private theorem initial_bounds : 1575950849700 ≤ shortSum 3 ∧ shortSum 3 ≤ 505880222753700 := by
+  have lo := Finset.sum_le_sum (s := Finset.range (Layout.points 2 3))
+    (fun i _ => (short_bounds (i+1)).1)
+  have hi := Finset.sum_le_sum (s := Finset.range (Layout.points 2 3))
+    (fun i _ => (short_bounds (i+1)).2)
+  rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at lo hi
+  exact ⟨lo, hi⟩
+
+private theorem short_step (n : ℕ) :
+    shortSum n + 26025 ≤ shortSum (n+1) ∧ shortSum (n+1) ≤ shortSum n + 8354025 := by
+  have eq : shortSum (n+1) =
+      shortSum n + edgeVisits (Layout.points 2 n+1) (inspection 320) := by
+    unfold shortSum Layout.gridVisits
+    rewrite [Layout.points_succ, Finset.sum_range_succ]; rfl
+  rw [eq]
+  have h := short_bounds (Layout.points 2 n+1)
+  exact ⟨Nat.add_le_add_left h.1 _, Nat.add_le_add_left h.2 _⟩
+
+-- Subtract the first inspection sum from the last. The unknown part
+-- after 3996648708 times the steady count is at most 42238575.
+-- The 40-bit residue leaves only 95 quotients to check.
+private theorem unique_wrap (q : Fin 95) :
+    (891126876100 + 1099511627776*q.val) % 3996648708 ≤ 42238575 → q.val = 28 := by
+  fin_cases q <;> decide +kernel
+
+private theorem endpoints {e s a d x t : ℕ}
+    (he : e ≤ 520500) (hs : s ≤ 26025)
+    (ha : 1575950849700 ≤ a ∧ a ≤ 505880222753700)
+    (hd : a + 78075 ≤ d ∧ d ≤ a + 25062075)
+    (fx : x = a + 666108475 * (e + 60555248*s))
+    (ft : t = d + 666108508 * (e + 60555251*s))
+    (rx : x % 562949953421312 = 282483455509612)
+    (rt : t % 1099511627776 = 800094047280) :
+    s = 7926 ∧ x = 319706316430859650156 ∧ t = 319706348108312103984 := by
+  have mx := Nat.mod_add_div x 562949953421312
+  have mt := Nat.mod_add_div t 1099511627776
+  rw [rx] at mx
+  rw [rt] at mt
+  let q := t / 1099511627776 - (512*(x / 562949953421312) + 257)
+  have eq : 891126876100 + 1099511627776*q = (33*e + (d-a)) + 3996648708*s := by
+    dsimp only [q]
+    omega
+  have small : q < 95 := by omega
+  have rem : (891126876100 + 1099511627776*q) % 3996648708 ≤ 42238575 := by
+    have lt : 33*e + (d-a) < 3996648708 := by omega
+    rw [eq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt lt]
+    omega
+  have tag : q = 28 := unique_wrap ⟨q, small⟩ rem
+  have steady : s = 7926 := by omega
+  have xq : x / 562949953421312 = 567912 := by omega
+  have first : x = 319706316430859650156 := by omega
+  exact ⟨steady, first, by omega⟩
+
+/-- Low bits of the data-dependent inspection sums in order of label
+count. Each sum is also the corresponding clock minus its fixed part. -/
+def GridResidues : Prop :=
+  Layout.gridInspections 2 3 % 2^49 = 282483455509612 ∧
+  Layout.gridInspections 2 4 % 2^22 = 3258275 ∧
+  Layout.gridInspections 2 5 % 2^22 = 2130672 ∧
+  Layout.gridInspections 2 6 % 2^40 = 800094047280
+
+private theorem recover (h : GridResidues) :
+    Layout.gridInspections 2 3 = 319706316430859650156 ∧
+    Layout.gridInspections 2 4 = 319706326990010300323 ∧
+    Layout.gridInspections 2 5 = 319706337549161104112 ∧
+    Layout.gridInspections 2 6 = 319706348108312103984 := by
+  have middle {e a b c d x y z t : ℕ}
+      (hb : a + 26025 ≤ b ∧ b ≤ a + 8354025)
+      (hc : b + 26025 ≤ c ∧ c ≤ b + 8354025) (hd : c + 26025 ≤ d ∧ d ≤ c + 8354025)
+      (fx : x = a + 666108475 * (e + 60555248*7926))
+      (fy : y = b + 666108486 * (e + 60555249*7926))
+      (fz : z = c + 666108497 * (e + 60555250*7926))
+      (ft : t = d + 666108508 * (e + 60555251*7926))
+      (hx : x = 319706316430859650156) (ht : t = 319706348108312103984)
+      (hy : y % 4194304 = 3258275) (hz : z % 4194304 = 2130672) :
+      y = 319706326990010300323 ∧ z = 319706337549161104112 := by
+    have my := Nat.mod_add_div y 4194304
+    have mz := Nat.mod_add_div z 4194304
+    rw [hy] at my
+    rw [hz] at mz
+    -- The three successive increments shift by k, l-k and -l units
+    -- of 2^22. Comparing any two cancels the unknown 11*e term.
+    let k : ℤ := (↑(y / 4194304) : ℤ) - 76223928210737
+    let l : ℤ := (↑(z / 4194304) : ℤ) - 76223930728235
+    have left : -1 ≤ 2*k-l ∧ 2*k-l ≤ 1 := by dsimp only [k, l]; omega
+    have right : -1 ≤ 2*l-k ∧ 2*l-k ≤ 1 := by dsimp only [k, l]; omega
+    have outer : -1 ≤ k+l ∧ k+l ≤ 1 := by dsimp only [k, l]; omega
+    have zero : k = 0 ∧ l = 0 := by omega
+    dsimp only [k, l] at zero
+    omega
+  obtain ⟨rx, ry, rz, rt⟩ := h
+  have steps : shortSum 3 + 78075 ≤ shortSum 6 ∧ shortSum 6 ≤ shortSum 3 + 25062075 := by
+    have h4 := short_step 3
+    have h5 := short_step 4
+    have h6 := short_step 5
+    omega
+  have fx := coordinates 3 (by decide)
+  have fy := coordinates 4 (by decide)
+  have fz := coordinates 5 (by decide)
+  have ft := coordinates 6 (by decide)
+  obtain ⟨steady, x, t⟩ := endpoints (e := earlyNeg) (s := steadyNeg)
+    early_limit (negative_limit 21) initial_bounds steps fx ft rx rt
+  rw [steady] at fx fy fz ft
+  obtain ⟨y, z⟩ := middle (short_step 3) (short_step 4) (short_step 5) fx fy fz ft x t ry rz
+  exact ⟨x, y, z, t⟩
+
+namespace SampleSweep.Segment
+
+theorem edge_grid_windows : GridResidues ↔
+    gridTicks 2 3 = 710165170465262000532056530098754 ∧
+    gridTicks 2 4 = 710165205647893852300841982062874 ∧
+    gridTicks 2 5 = 710165240830526866069319012620044 ∧
+    gridTicks 2 6 = 710165276013161041837506810872637 := by
+  rw [gridTicks_formula, gridTicks_formula, gridTicks_formula, gridTicks_formula,
+    edge_fixed_3, edge_fixed_4, edge_fixed_5, edge_fixed_6]
+  constructor
+  · intro h
+    obtain ⟨a, b, c, d⟩ := recover h
+    rw [a, b, c, d]
+    decide
+  · intro h
+    have a : Layout.gridInspections 2 3 = 319706316430859650156 := by omega
+    have b : Layout.gridInspections 2 4 = 319706326990010300323 := by omega
+    have c : Layout.gridInspections 2 5 = 319706337549161104112 := by omega
+    have d : Layout.gridInspections 2 6 = 319706348108312103984 := by omega
+    rw [GridResidues, a, b, c, d]
+    decide
+
+/-- The two controllers at each size differ by eleven ticks, as in
+EdgeBudgets. No bit-count table or clock prediction is imported. -/
+theorem edge_budgets_of_windows (h : GridResidues) :
+    EdgeBudgets 0 (edgeTime 0 4810 710165170465262000532056530098754 (replayBase 0)) ∧
+    EdgeBudgets 1 (edgeTime 1 9323 710165205647893852300841982062874 (replayBase 1)) ∧
+    EdgeBudgets 2 (edgeTime 2 18074 710165240830526866069319012620044 (replayBase 2)) ∧
+    EdgeBudgets 3 (edgeTime 3 34024 710165276013161041837506810872637 (replayBase 3)) := by
+  have one {m o g : ℕ} (outside : outsideTicks (oneEdge m) = o)
+      (grid : gridTicks 2 (m+3) = g)
+      (unit : unitRoot 2 (m+3) [1,1,1,0,0,0,0,0,0,0,0] = edgeUnitPrice (Reader.pairWidth 2 (m+3))) :
+      EdgeBudgets m (edgeTime m o g (replayBase m)) := by
+    have base : edgeUnsigned m = replayBase m := by
+      simp only [edgeUnsigned, unit, edge_work_total, edge_first, replayBase]
+    exact edge_budgets outside (edge_prices (m := m) ((gridTicks_compact 2 (m+3)).symm.trans grid) base)
+  obtain ⟨a, b, c, d⟩ := edge_grid_windows.mp h
+  exact ⟨one edge_outside_prices.1 a edge_unit_price,
+    one edge_outside_prices.2.1 b edge_unit_price_4,
+    one edge_outside_prices.2.2.1 c edge_unit_price_5,
+    one edge_outside_prices.2.2.2 d edge_unit_price_6⟩
+
+end SampleSweep.Segment
+end HasseCounting.Stack
