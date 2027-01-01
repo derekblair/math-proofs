@@ -2,7 +2,7 @@
 
     python3 -IB color103.py "$prior" --smoke "$fresh/gen/RamseySmoke103.lean"
 
-The optional output is a new file outside the checkout. This script runs
+Optional outputs go to new files outside the checkout. This script runs
 no Lean. Its small synthetic graph is separate from the 25/67 tables.
 """
 import argparse
@@ -15,12 +15,12 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from color102 import DIGEST, masks, no_clique, signature_at
-from floor_extensions import canonical, independent_sets
+from floor_extensions import canonical, canonical_order, independent_sets
 from full94 import digest
 from guards100 import check as check_ban
 from peel98 import graph
 from seven_extensions import maximal
-from stream100 import FAMILY, color_page, generate, module
+from stream100 import FAMILY, LAYOUTS, PAGE_SIZE, color_page, cut, generate, module
 
 # The hashes use stream100's stem + LF + source convention.
 PAGES = {
@@ -88,13 +88,54 @@ def replay(prior, page):
     return len(ordinary), count
 
 
+def layouts(prior):
+    """Read the five actual declarations. Check the change of numbering too."""
+    path = prior/'67.g'
+    assert digest(path) == DIGEST
+    body = []
+    with path.open() as f:
+        for i, line in enumerate(f):
+            if i not in LAYOUTS:
+                continue
+            g = list(map(int, line.split()))
+            left, a = canonical_order(g)
+            right, b = canonical_order(graph(LAYOUTS[i]))
+            assert left == right and len(g) == 25
+            p = [b[a.index(x)] for x in range(25)]
+            inv = [p.index(x) for x in range(25)]
+            page = []
+            cut(lambda _, src: page.append(src), path, Path(__file__).with_name('guards100.txt'),
+                page=i//PAGE_SIZE)
+            decl, = re.findall(rf'^def cut{i} : Good Settled :=\n  .+$', page[0], re.M)
+            body.append(decl)
+            body.append(f"""def relabel{i} : Fin 25 ≃ Fin 25 where
+  toFun x := ({p} : List (Fin 25)).getD x.val 0
+  invFun x := ({inv} : List (Fin 25)).getD x.val 0
+  left_inv := by unfold Function.LeftInverse; decide +kernel
+  right_inv := by unfold Function.RightInverse Function.LeftInverse; decide +kernel
+
+theorem layout{i} : ∀ x y : Fin 25,
+    bitGraph 25 {g} x y =
+    bitGraph 25 cut{i}.1 (relabel{i} x) (relabel{i} y) := by decide +kernel""")
+    assert len(body) == 10
+    return module(['RamseyGuard100'], '\n\n'.join(body))
+
+
 def main():
     if not __debug__:
         raise SystemExit('checks require assertions')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('prior', type=Path, help='directory containing 67.g')
     parser.add_argument('--smoke', type=Path, help='new absolute path for RamseySmoke103.lean')
+    parser.add_argument('--layouts', type=Path, help='new absolute path for RamseyLayouts103.lean')
     args = parser.parse_args()
+    if args.layouts:
+        if not args.layouts.is_absolute() or args.layouts.resolve().is_relative_to(FAMILY.parents[2]):
+            parser.error('use a new absolute scratch file outside the checkout')
+        text = layouts(args.prior).encode()
+        with args.layouts.open('xb') as f:
+            f.write(text)
+        print('RamseyLayouts103.lean sha256', sha256(text).hexdigest())
     if args.smoke and (not args.smoke.is_absolute() or args.smoke.resolve().is_relative_to(FAMILY.parents[2])):
         parser.error('use a new absolute scratch file outside the checkout')
     assert digest(args.prior/'67.g') == DIGEST

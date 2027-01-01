@@ -124,9 +124,9 @@ theorem degrees (h : Thin A univ 8) (m : mass A univ = 262) (c : Cuts69 A) :
       have low := (mem_filter.mp i).2
       have := hit y
       by_cases d : (neighborsIn A univ y).card = 6
-      · rw [if_pos (mem_sixes.mpr d),show w y = 2 by unfold w loss; omega]
+      · rw [ite_eq_left (mem_sixes.mpr d),show w y = 2 by unfold w loss; omega]
         omega
-      rw [if_neg (fun j => d (mem_sixes.mp j)),add_zero]
+      rw [ite_eq_right (fun j => d (mem_sixes.mp j)),add_zero]
       have pos : 1 ≤ w y := by unfold w loss; omega
       simpa only [mul_one] using Nat.mul_le_mul_left (neighborsIn A T y).card pos
     have sub : sixes A ⊆ T := fun y j =>

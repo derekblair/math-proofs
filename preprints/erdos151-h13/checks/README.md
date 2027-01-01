@@ -1,5 +1,26 @@
 # Independent finite checks
 
+## Replaying tranche 103
+
+[Verification](../../../VERIFY-179.md#tranche-103-2026-12-31) · [Kernel log](tranche103-lean.log) · [External replay](tranche103-external.log)
+
+[replay103.sh](replay103.sh) uses an existing Lean 4.35.0 and the package objects of the pinned manifest. Put only those dependencies on `LEAN_PATH`, supply a **new absolute scratch path outside the checkout**, the directory holding the tranche 99 streams `67.g` and `1940.cores` and the directory holding the tranche 100 streams `19.codes` and `25.codes`. The scripts check their digests. Run from this directory.
+
+```bash
+export LEAN=/absolute/path/to/lean
+export LEAN_PATH=/path/to/mathlib/.lake/build/lib/lean:...
+bash replay103.sh "$fresh" "$prior" "$codes"
+```
+
+The script builds serially at trust level zero with warnings as errors and a 24 GiB cap. A fresh run starts with the full non-Seed100 framework. The recorded run continued the 159 framework objects and one colour module from tranche 102 after checking the source digests. See the kernel log for the exact split. The scratch build must stay isolated. Some generated modules use the same declaration names as the full import chain.
+
+* [color103.py](color103.py) checks pages 0, 34, 1354 and 25553 of `stream100.py --color --page N` and emits the synthetic decisions and the five positive layouts. The page option uses only `67.g` and `guards100.txt`. Omitting `--color` and `--page` preserves the historical default stream.
+* [focus103.py](focus103.py) reads the ordinary generated copy root and selected definitions and proofs in this checkout. The staged implication takes ten pairs of coverage and image hypotheses. It replays the independent domination proof and the small part of Seed100 on a shorter import chain. For the last ten blocks it selects the shortest theorem text in each block. These ten intervals do not provide full coverage.
+* [endpoint103.py](endpoint103.py) and [sparse103.py](sparse103.py) keep the predicates of the long tests, including their earlier filters. The reduction to nineteen profiles uses [RamseyParity103](../../../lean/MathProofs/Erdos151/RamseyParity103.lean). [integer103.py](integer103.py) reads [contacts132.json](contacts132.json) and the original ordered systems from [contacts132.py](contacts132.py). The resulting inequalities are hypotheses about graph counts. Only their integer contradictions and their implications are checked here.
+* [linked103.py](linked103.py) tests the inequalities of §§887–889 on inventories after §879. This is an external filter subject to the earlier placement and common-neighbor conditions.
+
+The run writes only the root of the default 37,614-module stream, the isolated generated sources, objects and logs in scratch. It does not check a real ordinary colour decision or build the full copy stage or original bridge, contact and endpoint imports.
+
 [Tranche 102](../../../VERIFY-179.md#tranche-102-2026-12-31) · [The colour-bounded spoke search](#the-colour-bounded-spoke-search) · [Build log](tranche102-lean.log) · [Node counts](tranche102-nodes.log)
 
 [Tranche 101](../../../VERIFY-179.md#tranche-101-2026-12-31) · [Kernel checks of the copy framework](#kernel-checks-of-the-copy-framework) · [Build log](tranche101-lean.log)

@@ -192,9 +192,7 @@ theorem of_copy67 (first : MarkSums.Copy67) (tail : PocketContactTest 260) :
   refine lift_floor (k := 129) ?_ tail
   intro X r
   by_contra out
-  have := first.lower r out
-  have := r.upper
-  omega
+  exact (show ¬ (260 ≤ 2*129) by decide) ((first.lower r out).trans r.upper)
 
 theorem of_census (c : Census34) (tail : PocketContactTest 262) :
     PocketContactTest 258 :=
