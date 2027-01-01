@@ -5,12 +5,21 @@ interval is half open. Each iteration reads one word, which
 determines both comparisons and the bounds of the next interval. -/
 noncomputable section
 namespace DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Lookup
-open Sieve.Pinned.Discovery.Bitmap.Slab (Bank fetch fetch_probes)
+open Sieve.Pinned.Discovery.Bitmap.Slab (Bank Window fetch fetch_probes)
 
 def Packed (base w : ℕ) (b : Bank) (ks : List ℕ) :=
   ∀ i, ∀ hi : i < ks.length, (fetch w (base + w*i) b).1.val = ks[i]
 
 variable {base w : ℕ} {b : Bank} {ks : List ℕ}
+
+theorem Packed.keep {lo hi : ℕ} {c : Bank} (hp : Packed base w b ks)
+    (e : Window lo hi b c) (h : base + w*ks.length ≤ lo ∨ hi ≤ base) :
+    Packed base w c ks := by
+  intro i hi'
+  refine (congrArg Fin.val (e.read (k := base + w*i) (w := w) ?_)).trans (hp i hi')
+  have hmul := Nat.mul_le_mul_left w (Nat.succ_le_of_lt hi')
+  rw [Nat.mul_succ] at hmul
+  omega
 
 theorem file_read {h : Store} {p : ℕ} (hf : File h p ks)
     (i : ℕ) (hi : i < ks.length) : h (.key (p+i)) = ks[i] := by
