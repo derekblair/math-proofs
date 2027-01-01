@@ -29,6 +29,7 @@ EOF
 chmod 700 "$lean"
 mkdir gen
 python3 -IB "$checks/paint104.py" "$graphs" "$scratch/gen" | tee cut.log
+python3 -IB "$checks/page104.py" "$graphs" "$scratch/gen" | tee page.log
 python3 -IB "$checks/four104.py" > gen/RamseyFour104.lean
 python3 -IB "$checks/scope104.py" "$scratch/gen" > modules
 python3 -IB "$checks/build101.py" --checkout "$checkout/lean" --scratch "$scratch" \
@@ -42,5 +43,9 @@ named=("$row.Color104."{of_masks,append,blocked_eq,matrix_eq,certify} "$map."{ro
        Erdos151.Contact104.{top,budget,Budget.profiles,bounded,of_stages}
        Erdos151.Parity104.{split,count,no_low,degrees} Erdos151.Hot104.{small,cases132}
        Erdos151.MarkSums.{sparse104,nineteen104,endpoint131,endpoint132})
+named+=("$row.Columns104."{union,eval,correct})
+for i in {613272..613284}; do
+    named+=("$map."{rows,map,sigs,paint,ordinary,cut}"$i")
+done
 python3 -IB "$checks/audit101.py" --scratch "$scratch" --lean "$lean" --name Audit104 \
     --roots RamseyColor104 --list modules --named "$(IFS=,; echo "${named[*]}")" | tee audit.out

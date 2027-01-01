@@ -3,7 +3,6 @@ Python 3.12.3, GCC 13.3.0.
 g++ -std=c++20 -O3 -Wall -Wextra -Werror -mpopcnt linked104.cpp -o "$scratch/linked104"
 python3 -IB linked104.py "$scratch/linked104" "$prior/67.g"
 
-
 165730bb2d3cf429f7e8af36878cb671a6ce7ea6a2edcc85c7a4ae41691f6e77  linked104.cpp
 7350cba26aaf8fa659fce6bcd8568728f5b1f51aee168e90027e521155556fb7  linked104.py
 

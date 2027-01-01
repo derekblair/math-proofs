@@ -9878,6 +9878,138 @@ The separate replay checks the domination theorem, the reductions in §§891–8
 
 These checks leave the finite copy stage and the original full import chains unverified. No ordinary colour decision on a real 25/67 table is claimed. The four formal tests of §169 and general Erdős #151 remain open. The order-free theorem for the hosts of §§842–843 is independent of these tests.
 
+---
+# Tight deletions and the two endpoints
+
+## A shared finite test
+
+### 896   Counting the 68-edge deletions
+
+Keep the notation of §891. Suppose M = 260, and that degrees seven and eight leave at least 76 and 68 edges respectively. Write a for the number of vertices of degree at most five, b for the number of sixes and k for the number of eights leaving exactly 68 edges. Then
+
+> k ≥ 6 + 6a + b.
+
+Indeed, let I indicate one of the k deletions. For d ≤ 6 the bound m(x) ≥ 260 − 16d follows from the degree cap on the neighbors. It gives
+
+> m(x) + 2d² + 2I ≥ 16d + 138 + 12[d ≤ 5] + 2[d = 6].
+
+For d = 7 use m(x) ≥ 152. For d = 8 use m(x) + 2I ≥ 138 by evenness. Sum and cancel the degree squares as in §891. This gives 34 · 260 + 2k ≥ 16 · 260 + 34 · 138 + 12a + 2b.
+
+### 897   A test at two budgets
+
+At a degree-eight vertex leaving 68 edges, write the original edge count as 76 + t. The eight neighbors of the root have exactly t edges to the 25 survivors. Use all thirteen minimum-score pairs of the slope-ten window at 25/68. Each image can pass by the same alternatives as at 25/67, namely the spoke bound, exclusion or support. A fourth alternative supplies a spanning order for each completion with exactly t cross edges. In particular this covers the actual completion.
+
+At 129 edges the sparse test already supplies a 67-edge deletion. At 130 the same copy implication raises its given degree-eight floor to 68 in the absence of a copy, so §896 applies. Thus the 25/67 stages and these 25/68 stages at t = 54 suffice for the sparse test. Adding the three starting floors of §891 gives a census through 130. The stage inputs remain open.
+
+---
+## The short pocket and the 131-edge test
+
+### 898   A finite upper end for the contact test
+
+In §892 let B be the five centers, z the root of degree seven, D the degree sum on B and C = m(z). Every noncenter sees B. Each center has at most four private vertices. Thus 58 − 20 ≤ D ≤ 39, and charging two for each of the 29 noncenters leaves at most one unit beyond the private credits. The only possible counts are
+
+| D | Singles | Doubles | Triples |
+| 38 | 20 | 9 | 0 |
+| 39 | 19 | 10 | 0 |
+| 39 | 20 | 8 | 1 |
+
+The seven neighbors have degree sum (M − C)/2 ≤ 56. Outside B and those neighbors the 22 vertices have degree sum at most 176. Hence M ≤ C + 112 and M + C ≤ 2D + 352. Evenness gives M ≤ 270.
+
+At equality only one other vertex w has degree seven and all others have degree eight. If w sees z, then C = 160 and D = 39. Otherwise C = 158, with D = 38 precisely when w belongs to B. With the census of §897 the remaining contact tests thus have exactly 131 to 135 edges.
+
+### 899   No starting floors below six at 131
+
+Use the notation a, b of §896. Require floors 84, 76 and 69 at degrees six, seven and eight. The last follows from the given 67 and the two copy implications, now using t = 55. Put u(x) equal to the sum of min(2, 8 − degree) over the neighbors. The floors give u ≥ 1 at six and seven, u ≥ 2 at eight. Thus
+
+> d + [d ≤ 5] + [d = 6] ≤ u + 6.
+
+Summing and using §893 gives 12a + 3b ≤ 12. If a is positive, a = 1, b = 0 and every inequality is tight. The low vertex has degree five. Each of the seven sevens sees exactly one seven since its capped sum is one. This contradicts evenness. With a = 0 the parity argument of §893 gives b ≤ 2.
+
+---
+## The last profile
+
+### 900   A uniform alternative at 132 edges
+
+Suppose there are two blanks, 24 singletons and 40 incidences. The other eight labels are doubles because their sizes sum to sixteen. The degree budget is saturated. Hence these eight vertices have degree seven and every other vertex has degree eight.
+
+Write L(x) for the sum of 8 minus degree over the neighbors of x. This counts its neighbors among the doubles. The sum of L over all vertices is 8 · 7 = 56. On the doubles alone the sum is the ordered double contact count, at least four under the contact hypothesis of the test.
+
+At each eight the exact number of edges left is
+
+> 132 − 8 · 8 + L(x) = 68 + L(x).
+
+If none leaves 68 or 69, the 26 eights use at least 52 units of the sum. Equality must hold throughout. There are exactly two edges between doubles and each eight sees exactly two doubles. All 26 of these deletions leave 70 edges.
+
+This gives two tests. In the first there is a deletion at an eight leaving 68 or 69 edges. In the second every eight leaves 70 and the ordered contact count is four. In each test one keeps the other hypotheses of the endpoint, including the absence of a spanning copy. Excluding both cases would settle the 132-edge test. The integer contradictions of §890 still require their graph hypotheses.
+
+---
+## The same three blanks in every restoration
+
+### 901   Comparing the four surviving groups
+
+Keep the external hypotheses of §§876–889 at 131 edges, with 41 incidences and p = 21 or 22 private vertices. Let d count edges on the three blanks. Write c(a), t and h for their contacts with private group a, the triple if present and all doubles, respectively. Then
+
+> 2d + Σ c + t + h = 24,    blank excess = h + 2t − 6.
+
+Deleting two marks and their rows leaves all three blanks and the four other private groups intact. At order 25 record d, the four group sizes and their c values, and the remaining positive labels. Sort the groups by size, allowing all orders among ties. A missing record raises the edge floor of §876 from 66 to 67 or from 67 to 68.
+
+Among independent quadruples on the 25/66 and 25/67 tables, 979 and 121,234 leave three blanks. At least p − 8 private vertices remain, with at most four per group. Require at least thirteen in all and only doubles apart from a possible triple among the other neighbors. This gives 436 and 9,605 distinct records.
+
+### 902   Paying for edges between private groups
+
+If r doubles on a pair have x blank contacts together, one has at most x/r when r is positive. Delete its blank neighbors. The remaining blanks and the two groups have independence cap four since the double could be adjoined. This gives a lower bound for the edges between the groups.
+
+Minimize the sum of these bounds over distributions of h. Repeat for the pairs at each mark, retaining the number of blank contacts on those doubles. The private degrees now bound the excess available in §§887–888. The supplement gives the inequalities.
+
+Searching as in §889 leaves 230 + 171 inventories at p = 21 and 163 + 47 at p = 22, split by one or two six-entry rows. This external check removes 199 more representatives. Both profiles survive and the 131-edge test stays open.
+
+---
+## Keeping one allocation of the contacts
+
+### 903   A second use of the pair surplus
+
+The minimum cost for one mark in §902 need not come from a distribution attaining the minimum at another. For each surviving graph on the positive vertices, distribute h contacts once among all fifteen pairs. Require a pair carrying r doubles to receive at most r times the maximum number of blanks seen by one vertex. Let u(a) be the incident sum at a, and write P(i,j) for the resulting lower price on each pair.
+
+Let V be the number of contacts of the triple with private vertices, zero if absent. The private degree count fixes the excess S of private edges over the sum of prices. Write U(a) for six times the private group size less its blank contacts and the incident prices. If the triple has v(a) private contacts at a, then
+
+> U(a) + v(a) − S ≤ e(a) ≤ U(a) + v(a).
+
+Indeed at most S additional private edges touch the group. Meanwhile §194 fixes the incident pair surplus once we know e(a) and u(a). This surplus lies between zero and the total R of §193. Intersect the two resulting intervals for e(a), respecting the cap on v(a). Require the lower and upper sums to enclose the total private excess, and use the new lower bounds in §888. The induced intervals for v(a) must also allow their sum V.
+
+| Private | After §889 | After §902 | Shared |
+| 21 | 245 + 293 | 230 + 171 | 230 + 78 |
+| 22 | 198 + 74 | 163 + 47 | 150 + 25 |
+
+This removes 128 more inventories. Starting with the 810 of §889 the two external steps leave 308 + 175 = 483. These are tests of necessary conditions. Both profiles remain open.
+
+---
+## A certificate by partial colouring
+
+### 904   Six exceptional signatures
+
+To exclude k + 1 disjoint values, give k classes of signatures. Test that each pair in each class has a common bit. For every uncoloured value x apply the same method to exclude k values in the subsequence disjoint from x. A putative pack either contains such an x or injects into the k colours. At target zero the check always fails.
+
+Use table 192000 in the zero-based 25/67 stream. Its 557 maximal rows include 534 of size seven. All signatures are nonzero. The seven classes have sizes 74, 79, 87, 92, 77, 90 and 52. The six exceptions occur at positions 87, 92, 179, 183, 287 and 288. Their disjoint subsequences have lengths 111, 129, 179, 179, 130 and 164. Each has a complete six-colouring. The seven nodes use 35,199 pair tests within classes and 3,342 tests in the six filters.
+
+The kernel checks this table directly. Once the rows and signatures have been checked, the final witness takes 19.32 seconds. In a separate search, assign an uncoloured position a colour and displace its conflicting neighbours. Minimize the total cost of uncoloured positions, charging each the number of positions plus its disjointness degree. Temporary bans discourage immediate reversals. The proposed colours are only data. The proof tests every required intersection and every exceptional branch.
+
+---
+## A complete cut page
+
+### 905   Factoring a signature
+
+Write S(a) for the signature of mask a against a fixed list of maximal rows. Its bit at row r is one precisely when r has the required size and misses a. Thus
+
+> S(a union b) = S(a) AND S(b).
+
+Take S(0) as the empty product. Compute the 25 columns S(2^j) for j from 0 to 24. For each row supply a list of column indices. Check that the unions of the indicated masks give exactly the original rows in order, and check the corresponding intersections against the signature list. This proves the signature equation without a separate scan of all maximal rows for each of its entries.
+
+### 906   The last thirteen tables
+
+Page 25553 in the zero-based stream has indices 613272 through 613284. Its 7,464 maximal rows give 148 nodes, 25,837 colour entries, 75,357 filter tests and 555,500 within-class pairs. All thirteen tables pass the column and colouring proofs. The page retains the original graph literals and declaration names.
+
+The isolated replay also checks the reductions in §§896–900. The audit covers 211 modules and 5,844 constants and uses only propositional extensionality, classical choice and quotient soundness. The other 25,553 cut pages and the full copy, bridge, contact and endpoint chains remain unverified. The four tests of §169 and general Erdős #151 remain open.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.

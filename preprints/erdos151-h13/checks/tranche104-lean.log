@@ -3,7 +3,7 @@ Existing Lean 4.35.0, mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679.
 lean -M24576 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false -R ROOT -o OBJECT SOURCE
 Single worker. The lane cgroup limit was 12884901888 bytes.
 Fresh serial builds with retained dependencies. For a new tree see replay104.sh.
-Scanned 196 sources. Zero sorry, sorryAx, admit or native_decide tokens.
+Scanned 211 sources. Zero sorry, sorryAx, admit or native_decide tokens.
 Earlier direct mask equality stopped locally after 730.29 s, blocked version after 269.76 s. Neither credited.
 Generated sources in private scratch only. Original full chains UNVERIFIED.
 67.g 7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727 index 192000 rows 557 sevens 534 search 77 153 colouring 9171
@@ -19,7 +19,23 @@ size 164 target 7 classes [15, 27, 23, 32, 22, 45] exceptions []
 {'nodes': 7, 'entries': 1449, 'filters': 3342, 'pairs': 35199}
 RamseyOrdinary104 4895 ba8cc76bab9f65976efa48ad5e365c6314bafcce86d351974686eddf950a4b50
 
-22 fresh builds, seconds / peak RSS KiB / exit / source SHA-256
+67.g 7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727 page 25553 witnesses c3321964b65713f78ad31d2ce8712417103a2a6df74d9268373e3298780f8487
+RamseyTail104I613272 124636 79be7bc61f602d427c58e770e581c93d679f2fe05da435a48360a08c6485b205
+RamseyTail104I613273 121128 00479f44deef2c183a16c919661fdfeacc35e3a191390bd829cef54087a8a91c
+RamseyTail104I613274 122652 6485691670d3a2b31a7ed7e7129580433a4bd7268d717cfc2a0c16b250cc95a8
+RamseyTail104I613275 123493 7e475ae41503d530765d68fc3d06028786a7adce8192475f46738096f4c1aa66
+RamseyTail104I613276 126850 9577bf369c2c08c781d1bfddf8f1705ac415936b4b381e66d87fd64847d4ec02
+RamseyTail104I613277 127014 4bbbf6395c84271395b7a251aec786272bf91c3e65717e9978cb3c04ed8614e7
+RamseyTail104I613278 124272 4795eb4c1f4ba08d604117d166a239e76d4d5e7fe27812536e15bce830348a36
+RamseyTail104I613279 125967 f889ee2229e512fd10b881f7063436667c6d009b5ed8d29c168e30c30bf8025e
+RamseyTail104I613280 122325 d39e5eae598d51817b93f3de76a27836cb07caaa11c613a9d2dcfd07efe623ad
+RamseyTail104I613281 119954 3ca7d9a1e06651cb1207caabc37dc376f508cb55a60e59f404e80155d7e8375e
+RamseyTail104I613282 125409 86cf74510a64ac0a29853d9236d8644c807b684db7c1a7cd77a8c368b08fb6b5
+RamseyTail104I613283 130361 abee3fbc43eb9c79b520f2cedeb24b9c61bfe78770859e1193c4dbd1a7f6655d
+RamseyTail104I613284 125437 875d51cadaeac066b91583216bfa58907c75fe952fcc1e7d02ddd2a3569d4959
+RamseyOut100P25553 4350 02eb3853ff4b715fc26725c0bcb105f9997b1d9502f9405f34e5eea1b40c9d0a
+
+37 fresh builds, seconds / peak RSS KiB / exit / source SHA-256
 RamseyContact104.lean 8.86 2396484 0 01886429232571848a632aaa808ff3ab800aa772f4ed27029bb6ec187677126b
 RamseyMass103.lean 3.68 2300540 0 59eddd601fc33312a9db162e0d845272352fb04f540cc2d2eb32822a344668e8
 RamseyCuts104.lean 4.18 2303628 0 9dc3a714b1266a729d0ca979d72e6e4c59b3471fce6f90362cc4435d2a6f7d83
@@ -42,6 +58,21 @@ RamseyBlocks104.lean 2.89 2280876 0 c1fded52bc440379879939e5215ef40f74fadec9cbdf
 gen/RamseyRows104.lean 108.64 6568648 0 4516b4e23b8b55e86e8c76a9b88a507aef2c758a22d92afbd663f82a1fd9388f
 RamseyPaint104.lean 1.95 2307864 0 bff31a774ed6fa999b71bbbfd39c2912217b88f9cb5f1112bb0f72e7dfdaa10a
 gen/RamseyOrdinary104.lean 19.32 2849284 0 ba8cc76bab9f65976efa48ad5e365c6314bafcce86d351974686eddf950a4b50
+RamseyColumns104.lean 1.50 2296304 0 10b40f9e4713b084e02b3bf61ba8ac1bb3edb6877c97b31389fa8b5654d9a2ef
+gen/RamseyTail104I613272.lean 130.12 3688964 0 79be7bc61f602d427c58e770e581c93d679f2fe05da435a48360a08c6485b205
+gen/RamseyTail104I613273.lean 98.50 3712392 0 00479f44deef2c183a16c919661fdfeacc35e3a191390bd829cef54087a8a91c
+gen/RamseyTail104I613274.lean 43.72 3684980 0 6485691670d3a2b31a7ed7e7129580433a4bd7268d717cfc2a0c16b250cc95a8
+gen/RamseyTail104I613275.lean 45.99 3680608 0 7e475ae41503d530765d68fc3d06028786a7adce8192475f46738096f4c1aa66
+gen/RamseyTail104I613276.lean 60.32 3689060 0 9577bf369c2c08c781d1bfddf8f1705ac415936b4b381e66d87fd64847d4ec02
+gen/RamseyTail104I613277.lean 70.21 3690104 0 4bbbf6395c84271395b7a251aec786272bf91c3e65717e9978cb3c04ed8614e7
+gen/RamseyTail104I613278.lean 90.60 3716608 0 4795eb4c1f4ba08d604117d166a239e76d4d5e7fe27812536e15bce830348a36
+gen/RamseyTail104I613279.lean 85.43 3713712 0 f889ee2229e512fd10b881f7063436667c6d009b5ed8d29c168e30c30bf8025e
+gen/RamseyTail104I613280.lean 58.23 3715164 0 d39e5eae598d51817b93f3de76a27836cb07caaa11c613a9d2dcfd07efe623ad
+gen/RamseyTail104I613281.lean 54.20 3690344 0 3ca7d9a1e06651cb1207caabc37dc376f508cb55a60e59f404e80155d7e8375e
+gen/RamseyTail104I613282.lean 43.90 3708000 0 86cf74510a64ac0a29853d9236d8644c807b684db7c1a7cd77a8c368b08fb6b5
+gen/RamseyTail104I613283.lean 163.55 3683088 0 abee3fbc43eb9c79b520f2cedeb24b9c61bfe78770859e1193c4dbd1a7f6655d
+gen/RamseyTail104I613284.lean 45.21 3692384 0 875d51cadaeac066b91583216bfa58907c75fe952fcc1e7d02ddd2a3569d4959
+gen/RamseyOut100P25553.lean 1.85 2333736 0 02eb3853ff4b715fc26725c0bcb105f9997b1d9502f9405f34e5eea1b40c9d0a
 
  174 matching dependencies from tranche103-lean.log, source SHA-256
 Graph.lean c4d55ef884079e95e66374eff9aece6ec030783e0e3660f79845b6e9a997596c
@@ -220,7 +251,7 @@ RamseyTwoMasks.lean 44f109fa70f072df1087655cc72d73636ff91683be84b11574a5f25c3b89
 RamseyColor102.lean 221cbb61546080b742f4793df2ec1bbc1db8835a06c5fcd6848795085aed7823
 
 Audit104, #print axioms followed by transitive collectAxioms.
-Audit104: exit 0 seconds 1.7 lines 235 bad 0 PASS
+Audit104: exit 0 seconds 1.1 lines 435 bad 0 PASS
 'Erdos151.ActiveCuts.RowMasks.Color104.of_masks' depends on axioms: [propext, Quot.sound]
 'Erdos151.ActiveCuts.RowMasks.Color104.append' depends on axioms: [propext, Quot.sound]
 'Erdos151.ActiveCuts.RowMasks.Color104.blocked_eq' depends on axioms: [propext, Quot.sound]
@@ -259,6 +290,191 @@ Audit104: exit 0 seconds 1.7 lines 235 bad 0 PASS
 'Erdos151.MarkSums.nineteen104' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.MarkSums.endpoint131' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.MarkSums.endpoint132' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Columns104.union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Columns104.eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Columns104.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613272' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613272' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613272' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613272' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613272' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613272' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613273' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613273' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613273' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613273' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613273' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613273' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613274' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613274' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613274' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613274' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613274' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613274' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613275' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613275' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613275' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613275' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613275' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613275' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613276' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613276' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613276' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613276' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613276' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613276' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613277' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613277' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613277' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613277' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613277' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613277' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613278' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613278' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613278' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613278' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613278' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613278' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613279' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613279' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613279' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613279' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613279' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613279' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613280' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613280' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613280' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613280' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613280' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613280' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613281' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613281' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613281' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613281' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613281' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613281' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613282' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613282' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613282' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613282' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613282' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613282' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613283' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613283' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613283' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613283' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613283' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613283' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.rows613284' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.map613284' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.sigs613284' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.paint613284' depends on axioms: [propext]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.ordinary613284' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.CutSearch.PackedCuts.Local.Last.Map100.cut613284' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 MathProofs.Erdos151.Graph 19 constants #[propext, Classical.choice, Quot.sound]
 MathProofs.Erdos151.Colors 35 constants #[propext, Classical.choice, Quot.sound]
 MathProofs.Erdos151.Mixed 25 constants #[propext, Classical.choice, Quot.sound]
@@ -455,4 +671,19 @@ MathProofs.Erdos151.RamseyBlocks104 17 constants #[propext, Quot.sound]
 MathProofs.Erdos151.RamseyRows104 7 constants #[propext]
 MathProofs.Erdos151.RamseyPaint104 59 constants #[propext, Quot.sound, Classical.choice]
 MathProofs.Erdos151.RamseyOrdinary104 7 constants #[propext, Classical.choice, Quot.sound]
-AUDITED 196 modules 5581 constants
+MathProofs.Erdos151.RamseyColumns104 16 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613272 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613273 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613274 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613275 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613276 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613277 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613278 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613279 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613280 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613281 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613282 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613283 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTail104I613284 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyOut100P25553 26 constants #[propext, Classical.choice, Quot.sound]
+AUDITED 211 modules 5844 constants

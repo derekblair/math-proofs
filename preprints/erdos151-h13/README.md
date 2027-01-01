@@ -1,10 +1,16 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 450 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-103-2026-12-31)
+[Manuscript, 457 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-104-2026-12-31)
 
 **Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §895. The TeX supplement has 225 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 104 · A partial colouring and tight deletions
+
+**PARTIAL.** Sections 896–906 give certificates for [one ordinary 25/67 table](checks/paint104.py) and [the full last cut page](checks/page104.py) and sharpen the [four open tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-104). A graph satisfying the short contact hypotheses has at most 135 edges. The sparse reduction needs two finite stages. The 131-edge parity argument drops two starting floors, and the 132-edge reduction separates a case with all 26 degree-eight deletions leaving 70 edges.
+
+The [kernel record](checks/tranche104-lean.log) covers 211 modules and 5,844 constants. The [external placement test](checks/tranche104-linked.log) removes 327 further inventories, leaving 308 and 175. Both profiles survive. The full copy stage and the original bridge, contact and endpoint chains remain **UNVERIFIED**. General Erdős #151 is open. [Replay instructions](checks/README.md#replaying-tranche-104)
 
 ## Tranche 103 · Local bounds and conditional reductions
 

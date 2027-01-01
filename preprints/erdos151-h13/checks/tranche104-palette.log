@@ -23,4 +23,4 @@ index rows nodes entries filter-tests pair-tests SHA-256(witness)
 613283 578 19 3441 8394 76703 8155ebb8b499e43f7fc8ac7cc55f6a53374ef93b6b96f76b332795ab05a8b261
 613284 578 10 1765 5202 39971 242e1f9e7ab17ceb552353ae8223f56e2d947907b03b722c6bd3fcef42cade6a
 page 25553 tables 13 {'nodes': 148, 'entries': 25837, 'filters': 75357, 'pairs': 555500, 'rows': 7464}
-Exit 0. The page is external only.
+Exit 0. External search only. Separate kernel evidence is in tranche104-lean.log.

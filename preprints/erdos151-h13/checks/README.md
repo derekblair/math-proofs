@@ -1,5 +1,37 @@
 # Independent finite checks
 
+## Replaying tranche 104
+
+[Verification](../../../VERIFY-179.md#tranche-104-2026-12-31) · [Kernel log](tranche104-lean.log) · [External log](tranche104-linked.log)
+
+Run [replay104.sh](replay104.sh) from this directory with an existing Lean 4.35.0, the manifest dependencies alone on `LEAN_PATH`, a new absolute scratch path outside the checkout and the tranche 99 stream `67.g`. The input digest is checked. The script uses a single worker, trust level zero, warnings as errors and `-M24576`. It writes no objects into the checkout. The recorded incremental build used 174 matching dependencies from tranche 103. The driver for a fresh directory includes those dependencies.
+
+```bash
+export LEAN=/absolute/path/to/lean
+export LEAN_PATH=/path/to/mathlib/.lake/build/lib/lean:...
+bash replay104.sh "$fresh" "$prior/67.g"
+```
+
+* [paint104.py](paint104.py) uses the same row and signature source as [cut104.py](cut104.py) and the colour option of [stream100.py](stream100.py). It checks [the witness](paint104.json) for ordinary table 192000. Each node records a list of colours, the increasing zero-based indices of the exceptions and a child per exception. At target k, colours 0 through k − 2 are ordinary and k − 1 marks exceptions. Each child uses the subsequence disjoint from that exception in the parent order. The emitter replaces the exceptional indices with literal signatures. Lean checks coverage, within-class intersections and the branches on the actual subsequences. The witness was found by local search. Replaying it requires no solver.
+* [page104.py](page104.py) emits thirteen proof modules and the final `RamseyOut100P25553` for the zero-based indices 613272 through 613284. [page104.jsonl](page104.jsonl) has one tree in stream order per line. [RamseyColumns104](../../../lean/MathProofs/Erdos151/RamseyColumns104.lean) checks the unions and the intersections for each row from the 25 columns. The default page is compared before emission. Keep this replacement separate from the default module of the same name.
+* The alternative `cut104.py` command emits a blockwise matrix comparison and a list-backed lookup search. The generic identities are included in the replay. Neither the matrix decision nor the lookup search is claimed for a real table. The witness route bypasses both.
+* [scope104.py](scope104.py) regenerates the five prerequisites from [focus103.py](focus103.py), scans the local import closure and lists it for the build and audit. [four104.py](four104.py) keeps the hypotheses of the four tests, adding the derived bounds to the reduced cases. Keep the generated files isolated from the original chains which declare the same names. The conclusions are conditional.
+* For the independent external check of §§901–903 use a private scratch directory, assertions enabled and an existing compiler supporting C++20 and POPCNT. [linked104.py](linked104.py) explains the bounds and invokes [linked104.cpp](linked104.cpp) against the 25/66 tables and the same 25/67 stream.
+
+```bash
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -mpopcnt linked104.cpp -o "$scratch/linked104"
+python3 -IB linked104.py "$scratch/linked104" "$prior/67.g"
+```
+
+The external check counts 401 and 210 inventories after the separate row minima. One common allocation leaves 308 and 175 inventories under the earlier external hypotheses. None of these counts proves existence of a graph.
+
+The [external search](palette104.cpp) starts with every position uncoloured. A move assigns one position and displaces every conflicting neighbour of that colour. Each uncoloured position costs the order plus its degree in the disjointness graph. A temporary ban discourages immediate reversals. The best partial assignment supplies the exceptions, with a recursive call on each disjoint subsequence. The fixed seed reproduces the checked-in witness on this toolchain. [palette104.py](palette104.py) rechecks every proposed assignment against the signatures. It also covers the thirteen ordinary tables of page 25553 externally. See [the search log](tranche104-palette.log).
+
+```bash
+g++ -std=c++20 -O3 -Wall -Wextra -Werror palette104.cpp -o "$scratch/palette104"
+python3 -IB palette104.py "$scratch/palette104" "$prior/67.g"
+```
+
 ## Replaying tranche 103
 
 [Verification](../../../VERIFY-179.md#tranche-103-2026-12-31) · [Kernel log](tranche103-lean.log) · [External replay](tranche103-external.log)

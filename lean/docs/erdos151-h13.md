@@ -1,6 +1,25 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §895](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-103-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §906](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-104-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 104 · Ordinary cut and conditional tests
+
+**PARTIAL.** [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-104) · [Kernel log](../../preprints/erdos151-h13/checks/tranche104-lean.log) · [Inventory log](../../preprints/erdos151-h13/checks/tranche104-linked.log)
+
+[RamseyPaint104](../MathProofs/Erdos151/RamseyPaint104.lean) proves that a partial colouring and a smaller certificate for each exception exclude a disjoint pack. [The emitter](../../preprints/erdos151-h13/checks/paint104.py) uses the exact row and signature equations from the colour stream at zero-based index 192000. The seven-node [witness](../../preprints/erdos151-h13/checks/paint104.json) gives `Map100.cut192000 : Good Settled` for that literal 25/67 graph. Its membership in the external stream is separate. [RamseyColumns104](../MathProofs/Erdos151/RamseyColumns104.lean) factors signatures through single-bit columns. The [last cut page](../../preprints/erdos151-h13/checks/page104.py) uses these identities for all thirteen tables at indices 613272–613284. It checks each original graph literal with the same declaration name and type. The [external search](../../preprints/erdos151-h13/checks/tranche104-palette.log) reproduces the proposed witnesses. The optional matrix proofs in [RamseyColor104](../MathProofs/Erdos151/RamseyColor104.lean) and [RamseyBlocks104](../MathProofs/Erdos151/RamseyBlocks104.lean) establish lookup and concatenation identities. Their full matrix decisions remain UNVERIFIED.
+
+[RamseyStages104](../MathProofs/Erdos151/RamseyStages104.lean) uses `First` for the 25/67 stages and `Next t` for all thirteen minimum-score pairs at 25/68. At 76 + t edges the latter accepts a spoke, exclusion or support certificate, or a spanning order on each actual-budget completion. The finite inputs for both stages are open. The [four-test replay](../../preprints/erdos151-h13/checks/four104.py) imports isolated versions of the test definitions. It must remain separate from the original import chains.
+
+### Four Lean hypotheses after tranche 104
+
+| Open hypothesis | Checked reduction and inputs still needed |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | [RamseyContact104](../MathProofs/Erdos151/RamseyContact104.lean) gives three profiles on all 29 noncenters, a ceiling of 135 edges and the degree pattern at equality. `Contact104.of_stages` needs the starting floors 82, 76, 67 at degrees six to eight, `First`, `Next 54` and the five exact-size contact tests at 131–135. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | [RamseyCuts104](../MathProofs/Erdos151/RamseyCuts104.lean) forces at least six tight 68-edge cuts at 130 after raising the given floor. `sparse104` needs only `First` and `Next 54`. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | [RamseyParity104](../MathProofs/Erdos151/RamseyParity104.lean) eliminates the floors below six. `endpoint131` still needs 84 at degree six, `First`, `Next 55`, the two graph estimates on four profiles and the tests on four others and eleven remaining. The [external filter](../../preprints/erdos151-h13/checks/linked104.py) leaves 483 inventories across two of those eleven. |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | [RamseyHot104](../MathProofs/Erdos151/RamseyHot104.lean) and `endpoint132` leave two cases. Some eight leaves 68 or 69 edges, or all 26 eights leave 70 with ordered double contact sum four. Both still require proof. The separate integer certificates in §890 still need placement and the indicated triangle implications. |
+
+The full `RamseyCopy100`, `RamseyCopy67Bridge`, `RamseyContact100` and `RamseyEndpoint100` remain **UNVERIFIED**. General Erdős #151 is open. The order-free theorem of tranche 98 is independent of these tests.
 
 ## Tranche 103 · Copy, contact and endpoint reductions
 

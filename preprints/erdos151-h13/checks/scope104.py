@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from focus103 import LEAN, bridge, contact, domination, endpoint, sparse
 
-ROOTS = ['RamseyFour104', 'RamseyBlocks104', 'RamseyOrdinary104']
+ROOTS = ['RamseyFour104', 'RamseyBlocks104', 'RamseyOrdinary104', 'RamseyOut100P25553']
 
 
 def closure(folder):
