@@ -23,7 +23,7 @@ class ForkTests(TestCase):
 
     def reject(self, data):
         proc = self.issue(data)
-        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.returncode, 1, proc.stderr)
         self.assertIn("Assertion", proc.stderr)
         self.assertFalse(proc.stdout)
 

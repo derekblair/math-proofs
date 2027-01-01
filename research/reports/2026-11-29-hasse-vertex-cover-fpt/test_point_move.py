@@ -70,13 +70,13 @@ class NativeTests(TestCase):
             for fault in (0, 255, 256, 8191, 8192, 16383, 16384, n-3, n-1):
                 data = request(n+3, i, state, n, fault)
                 proc = subprocess.run([self.exe, "--zeros"], input=data, capture_output=True, text=True)
-                self.assertNotEqual(proc.returncode, 0)
+                self.assertEqual(proc.returncode, 1, proc.stderr)
                 self.assertIn("Assertion", proc.stderr)
                 self.assertFalse(proc.stdout)
         data = request(n, 0, (n, 0, 0), n)
         for flags in ([], ["--typo"]):
             proc = subprocess.run([self.exe, *flags], input=data, capture_output=True, text=True)
-            self.assertNotEqual(proc.returncode, 0)
+            self.assertEqual(proc.returncode, 1, proc.stderr)
 
     def test_corrupt_return(self):
         with patch("subprocess.check_output", return_value="7 33 6 3"):
@@ -94,7 +94,7 @@ class NativeTests(TestCase):
         for fault in (block-1, block, 3*block, n-1):
             proc = subprocess.run([self.exe, "--zeros"], text=True, capture_output=True,
                                   input=request(n, 0, (n,0,0), n, fault))
-            self.assertNotEqual(proc.returncode, 0)
+            self.assertEqual(proc.returncode, 1, proc.stderr)
             self.assertIn("Assertion", proc.stderr)
             self.assertFalse(proc.stdout)
 

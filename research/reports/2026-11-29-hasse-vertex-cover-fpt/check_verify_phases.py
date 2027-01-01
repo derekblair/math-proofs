@@ -1747,7 +1747,7 @@ class ReceiptTests(TestCase):
         for bit in (0, 1, 63, 127, 128, 193, 255):
             message, _, _ = request(path, 0, 257, bit)
             result = subprocess.run([exe], input=message, text=True, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.returncode, 1, result.stderr)
             self.assertIn("testc", result.stderr)
         message, _, _ = request(path, 42, 300)
         for line, field in [(1, 4), (2, 2), (3, 5), (4, 7)]:
@@ -1756,7 +1756,7 @@ class ReceiptTests(TestCase):
             row[field] = str(int(row[field])+1)
             lines[line] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(lines), text=True, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.returncode, 1, result.stderr)
 
     def test_double_schedule(self):
         from check_double_steps import M, receipts, request, route, slices, union
@@ -1806,8 +1806,11 @@ class ReceiptTests(TestCase):
         for bit in (0, 1, 127, 255, 256, 16383, 16384, 32767, 32768, n-1):
             message, _, _ = request(path, 0, 0, 0, n+1, bit)
             result = subprocess.run([exe], input=message, text=True, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("transfer", result.stderr)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            # The checker reports the failed vector or tail-bit condition.
+            self.assertIn("check_double_steps.c:", result.stderr)
+            self.assertIn("bits" if bit == n-1 else "_mm256_testc_si256", result.stderr)
+            self.assertFalse(result.stdout)
         message, _, _ = request(path, 1, 2, 342, 1003)
         for line, field in [(1, 0), (1, 1), (1, 3), (1, 4), (1, 5), (2, 0), (2, 7)]:
             data = message.splitlines()
@@ -1815,7 +1818,7 @@ class ReceiptTests(TestCase):
             row[field] = str(int(row[field])+1)
             data[line] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.returncode, 1, result.stderr)
 
     def test_column_fringes(self):
         from check_column_fringes import dense_check
@@ -2894,12 +2897,12 @@ class ReceiptTests(TestCase):
                 for fault in (0, 7, 8, 255, 256, 8191, 8192, 16383, 16384, 16639, n-1):
                     bad, _ = request(c, 1, scan, start, start+n, tape, fault)
                     result = subprocess.run([exe], input=bad, text=True, capture_output=True)
-                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.returncode, 1, result.stderr)
             for field in (0, 1, 2, 3, 4, 5, 6):
                 fields = data.split()
                 fields[field] = str(0 if field == 0 else int(fields[field])+1)
                 result = subprocess.run([exe], input=" ".join(fields), text=True, capture_output=True)
-                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.returncode, 1, result.stderr)
 
     def test_double_lanes(self):
         from check_double_lanes import audit
@@ -2941,7 +2944,7 @@ class ReceiptTests(TestCase):
             row[j] = str(int(row[j])+1)
             data[i] = " ".join(row)
             result = subprocess.run([exe], input=chr(10).join(data), text=True, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.returncode, 1, result.stderr)
             self.assertIn("Assertion", result.stderr)
 
     def test_combine_width_receipts(self):

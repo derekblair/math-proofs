@@ -75,7 +75,7 @@ class NativeTests(TestCase):
     def test_restore_faults(self):
         def reject(data):
             proc = subprocess.run([self.restore], input=data, text=True, capture_output=True)
-            self.assertNotEqual(proc.returncode, 0)
+            self.assertEqual(proc.returncode, 1, proc.stderr)
             self.assertIn("Assertion", proc.stderr)
             self.assertEqual(proc.stdout, "")
 

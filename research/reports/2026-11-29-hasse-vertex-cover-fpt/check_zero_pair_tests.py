@@ -37,7 +37,7 @@ class NativeTests(TestCase):
 
     def reject(self, data):
         proc = subprocess.run([self.exe], input=data, text=True, capture_output=True)
-        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.returncode, 1, proc.stderr)
         self.assertIn("Assertion", proc.stderr)
         self.assertEqual(proc.stdout, "")
 
