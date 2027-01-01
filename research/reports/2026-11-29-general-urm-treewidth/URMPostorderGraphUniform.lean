@@ -167,7 +167,7 @@ theorem prepare (best : Keyed.Best) (g : Rule)
   refine ⟨_,o,eq,?_,.next ?_ (enter best g w e x u live) all⟩
   · omega
   · change u.length + Handoff.cells (Commit.bits cells) (Commit.result w e x) ≤ _
-    unfold space
+    simp only [space]
     omega
 
 end URMBitRun.Graph.Uniform

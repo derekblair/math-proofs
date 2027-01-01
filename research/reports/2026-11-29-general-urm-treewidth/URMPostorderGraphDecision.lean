@@ -74,8 +74,7 @@ theorem run (es : List (Row p w)) (tail : Word) :
     Respond.desk Response.Front Uniform.State tail.reverse w t root)) = true ↔ _
   rw [indicator,eq,← Degree.feasible es]
   unfold project
-  split <;> simp_all only [List.map_cons,List.map_nil,List.isEmpty_cons,List.isEmpty_nil,
-    Bool.not_false,Bool.not_true,Bool.false_eq_true,iff_self]
+  cases (Degree.run Degree.required (tree es)).ok <;> exact Iff.rfl
 
 end URMBitRun.Graph.Decision
 

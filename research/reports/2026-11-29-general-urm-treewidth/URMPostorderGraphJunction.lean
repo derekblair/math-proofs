@@ -275,7 +275,7 @@ theorem distinct_filter (xs : List Nat) (f : Nat → Bool) :
   | nil => rfl
   | cons x xs ih =>
     by_cases h : x ∈ Shape.distinct xs <;> cases hf : f x <;>
-      simp [List.filter_cons,Shape.distinct,ih,h,List.mem_filter,hf]
+      simp [Shape.distinct,ih,h,List.mem_filter,hf]
 
 theorem ordered (xs d l r : List (BitVec p)) :
     (retain xs d l r).map BitVec.toNat =
@@ -289,13 +289,15 @@ theorem ordered (xs d l r : List (BitVec p)) :
         (x.toNat ∈ d.map BitVec.toNat ∨ x.toNat ∈ l.map BitVec.toNat ∧
           x.toNat ∈ r.map BitVec.toNat) := by
       apply Bool.eq_iff_iff.mpr
-      simp [keep,choose,List.mem_map,BitVec.toNat_inj]
+      have h (vs : List (BitVec p)) : x.toNat ∈ vs.map BitVec.toNat ↔ x ∈ vs := by
+        simp [List.mem_map,BitVec.toNat_inj]
+      simp [keep,choose,h]
     simp only [List.map_cons,List.filter_cons,eq]
     split <;> simp only [List.map_cons,ih]
 
-/-- The four input banks here have the exact layout returned by
-Labels.build, with the first three made from the whole subtree and
-its two children. The parent may be any counted directory. -/
+/-- The whole subtree and its two children supply the counted
+directories returned by Labels.build. The parent may be any
+counted directory. -/
 theorem junction (d : List (BitVec p)) (a b : Shape (Row p w)) :
     let xs := Labels.labels (a.rows++b.rows)
     let l := Labels.labels a.rows
@@ -312,6 +314,11 @@ theorem junction (d : List (BitVec p)) (a b : Shape (Row p w)) :
     rw [ordered,Labels.eq_labels,Labels.eq_labels,Labels.eq_labels]
     simp only [Build.labels,List.flatMap_append,Shape.junction,Shape.verts,
       distinct_filter,Shape.distinct_mem]
+    apply List.filter_congr
+    intro x _
+    apply Bool.eq_iff_iff.mpr
+    simp only [decide_eq_true_eq]
+    exact ⟨fun h => decide_eq_true h,fun h => of_decide_eq_true h⟩
   refine ⟨eq,?_,rfl⟩
   rw [← eq,List.length_map]
   exact pass xs d l r

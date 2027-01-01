@@ -35,15 +35,17 @@ def changeTable {j : Nat} (best : Keyed.Best) (x : Table) : Option (Keyed.Entry 
   | none => x
   | some z => Keyed.insert j best (Keyed.pack z) x
 
-theorem effect (lim : Ledger.Limited best branch R) (e : Env t) (u : Word) :
+theorem effect (lim : Ledger.Limited best branch R) (e : Env t) (x : Table) (u : Word) :
     let c := candidate branch e u
-    (Ledger.work best branch).add (key (t+1)) (proposal (t+1)) e (value u) =
-      (fun y => changeTable best y c) ∧
+    (Ledger.work best branch).add (key (t+1)) (proposal (t+1)) e (value u) x =
+      changeTable best x c ∧
     ∀ z, c = some z → z.2.length = R := by
   intro c
   simp only [c,candidate,Ledger.work,Jobs.add,Jobs.proposal,jobs,Keyed.rules,grid,atRow]
-  generalize (args e).1[_]? = a
-  generalize (args e).2.1[_]? = b
+  let H := 2^proposal (t+1)
+  let M := 2^key (t+1) * H
+  generalize (args e).1[value u / M]? = a
+  generalize (args e).2.1[value u % M / H]? = b
   cases a with
   | none => exact ⟨rfl,by intro z h; contradiction⟩
   | some l =>
@@ -52,8 +54,7 @@ theorem effect (lim : Ledger.Limited best branch R) (e : Env t) (u : Word) :
     | some r =>
       simp only [Option.bind_some]
       constructor
-      · funext x
-        generalize branch _ _ _ _ = m
+      · generalize branch (e.1.headD .leaf) l r (value u % M % H) = m
         cases m <;> rfl
       · exact fun z h => lim.offer _ _ _ _ z h
 
@@ -70,7 +71,7 @@ private theorem store (g : Rule) (lim : Ledger.Limited best branch R)
       cost (u,Commit.post w e y z) ≤ B := by
     have a := Nat.le_trans (Teller.capacity cells w e y z).2 (Teller.reserve {s with acc := ok})
     change u.length+Handoff.cells (Commit.bits cells) (Commit.post w e y z) ≤ B
-    unfold B space
+    simp only [B,space]
     omega
   cases c with
   | none => exact ⟨0,Nat.zero_le _,.stop (after x s.acc)⟩
@@ -97,7 +98,7 @@ theorem computes (lim : Ledger.Limited best branch R) (law : Implements g branch
       (space t R D C) (time (t+1) R C) := by
   intro e x s live u len y
   obtain ⟨n,o,eq,le,a⟩ := prepare best g s live u len
-  obtain ⟨same,sz⟩ := effect lim e u
+  obtain ⟨same,sz⟩ := effect lim e x u
   obtain ⟨m,fee,b⟩ := store g lim s u (decide (value u = 0)) (candidate branch e u) sz
   unfold y
   rw [same]
