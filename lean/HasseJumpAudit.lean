@@ -21869,6 +21869,546 @@ example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x
 
 end Tranche101
 
+-- Tranche 102
+
+-- BagSelectGrowth
+#check HasseJump.Frontier.Detour.Select.liveSide
+#print axioms HasseJump.Frontier.Detour.Select.liveSide
+#check HasseJump.Frontier.Detour.Select.mem_liveSide
+#print axioms HasseJump.Frontier.Detour.Select.mem_liveSide
+#check HasseJump.Frontier.Detour.Select.liveSide_eq
+#print axioms HasseJump.Frontier.Detour.Select.liveSide_eq
+#check HasseJump.Frontier.Detour.Select.touches_iff
+#print axioms HasseJump.Frontier.Detour.Select.touches_iff
+#check HasseJump.Frontier.Detour.Select.fullParts
+#print axioms HasseJump.Frontier.Detour.Select.fullParts
+#check HasseJump.Frontier.Detour.Select.fullParts_eq
+#print axioms HasseJump.Frontier.Detour.Select.fullParts_eq
+
+-- BagSelectPrefixOffers
+#check HasseJump.Frontier.Detour.Select.prefixOffers
+#print axioms HasseJump.Frontier.Detour.Select.prefixOffers
+#check HasseJump.Frontier.Detour.Select.prefixOffers_mem
+#print axioms HasseJump.Frontier.Detour.Select.prefixOffers_mem
+#check HasseJump.Frontier.Detour.Select.prefixBound
+#print axioms HasseJump.Frontier.Detour.Select.prefixBound
+#check HasseJump.Frontier.Detour.Select.prefixOffers_card
+#print axioms HasseJump.Frontier.Detour.Select.prefixOffers_card
+#check HasseJump.Frontier.Detour.Select.prefixBound_le
+#print axioms HasseJump.Frontier.Detour.Select.prefixBound_le
+
+-- BagSelectScreen
+#check HasseJump.Frontier.Detour.Select.minimal_iff_sides
+#print axioms HasseJump.Frontier.Detour.Select.minimal_iff_sides
+#check HasseJump.Frontier.Detour.Select.screen
+#print axioms HasseJump.Frontier.Detour.Select.screen
+#check HasseJump.Frontier.Detour.Select.mem_screen
+#print axioms HasseJump.Frontier.Detour.Select.mem_screen
+#check HasseJump.Frontier.Detour.Select.screen_eq
+#print axioms HasseJump.Frontier.Detour.Select.screen_eq
+#check HasseJump.Frontier.Detour.Select.screen_card
+#print axioms HasseJump.Frontier.Detour.Select.screen_card
+#check HasseJump.Frontier.Detour.Select.screenWeight
+#print axioms HasseJump.Frontier.Detour.Select.screenWeight
+#check HasseJump.Frontier.Detour.Select.screenWeight_total
+#print axioms HasseJump.Frontier.Detour.Select.screenWeight_total
+#check HasseJump.Frontier.Detour.Select.screenWeight_eq
+#print axioms HasseJump.Frontier.Detour.Select.screenWeight_eq
+#check HasseJump.Frontier.Detour.Select.screenWeight_bounds
+#print axioms HasseJump.Frontier.Detour.Select.screenWeight_bounds
+#check HasseJump.Frontier.Detour.Select.counted_iff_screenWeight
+#print axioms HasseJump.Frontier.Detour.Select.counted_iff_screenWeight
+#check HasseJump.Frontier.Detour.Select.screen_along
+#print axioms HasseJump.Frontier.Detour.Select.screen_along
+#check HasseJump.Frontier.Detour.Select.peakWeight
+#print axioms HasseJump.Frontier.Detour.Select.peakWeight
+#check HasseJump.Frontier.Detour.Select.peakWeight_le_iff
+#print axioms HasseJump.Frontier.Detour.Select.peakWeight_le_iff
+#check HasseJump.Frontier.Exact.Corridor.screen_decides
+#print axioms HasseJump.Frontier.Exact.Corridor.screen_decides
+#check HasseJump.Frontier.Exact.Corridor.screen_length
+#print axioms HasseJump.Frontier.Exact.Corridor.screen_length
+#check HasseJump.Frontier.Exact.Corridor.screen_both
+#print axioms HasseJump.Frontier.Exact.Corridor.screen_both
+#check HasseJump.Frontier.Exact.Corridor.guidedScreen
+#print axioms HasseJump.Frontier.Exact.Corridor.guidedScreen
+#check HasseJump.Frontier.Exact.Corridor.guidedScreen_spec
+#print axioms HasseJump.Frontier.Exact.Corridor.guidedScreen_spec
+
+-- BagSelectTriples
+#check HasseJump.Frontier.Detour.Select.Triple
+#print axioms HasseJump.Frontier.Detour.Select.Triple
+#check HasseJump.Frontier.Detour.Select.triples
+#print axioms HasseJump.Frontier.Detour.Select.triples
+#check HasseJump.Frontier.Detour.Select.mem_triples
+#print axioms HasseJump.Frontier.Detour.Select.mem_triples
+#check HasseJump.Frontier.Detour.Select.triples_card
+#print axioms HasseJump.Frontier.Detour.Select.triples_card
+#check HasseJump.Frontier.Detour.Select.triples_weight
+#print axioms HasseJump.Frontier.Detour.Select.triples_weight
+#check HasseJump.Frontier.Detour.Select.triples_project
+#print axioms HasseJump.Frontier.Detour.Select.triples_project
+#check HasseJump.Frontier.Detour.Select.fullParts_component
+#print axioms HasseJump.Frontier.Detour.Select.fullParts_component
+#check HasseJump.Frontier.Detour.Select.encode
+#print axioms HasseJump.Frontier.Detour.Select.encode
+#check HasseJump.Frontier.Detour.Select.decode
+#print axioms HasseJump.Frontier.Detour.Select.decode
+#check HasseJump.Frontier.Detour.Select.triple_code
+#print axioms HasseJump.Frontier.Detour.Select.triple_code
+#check HasseJump.Frontier.Detour.Select.screenWeight_bits
+#print axioms HasseJump.Frontier.Detour.Select.screenWeight_bits
+
+-- BagLeafStitch
+#check HasseJump.Frontier.Detour.Leaf.Direction.Piece
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.Piece
+#check HasseJump.Frontier.Detour.Leaf.Direction.stitch
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.stitch
+#check HasseJump.Frontier.Detour.Leaf.Direction.spanParts
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.spanParts
+#check HasseJump.Frontier.Detour.Leaf.Direction.stitch_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.stitch_spec
+
+-- BagLeafReadPieces
+#check HasseJump.Frontier.Detour.Leaf.Direction.selected
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.selected
+#check HasseJump.Frontier.Detour.Leaf.Direction.mem_selected
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.mem_selected
+#check HasseJump.Frontier.Detour.Leaf.Direction.selected_span
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.selected_span
+#check HasseJump.Frontier.Detour.Leaf.Direction.assembleRow
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.assembleRow
+#check HasseJump.Frontier.Detour.Leaf.Direction.assembleRow_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.assembleRow_spec
+#check HasseJump.Frontier.Detour.Leaf.Direction.children
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.children
+#check HasseJump.Frontier.Detour.Leaf.Direction.readLayer
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readLayer
+#check HasseJump.Frontier.Detour.Leaf.Direction.readLayer_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readLayer_spec
+
+-- BagLeafSmallRoot
+#check HasseJump.Frontier.Detour.Leaf.Direction.Reader
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.Reader
+#check HasseJump.Frontier.Detour.Leaf.Direction.Reader.Sound
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.Reader.Sound
+#check HasseJump.Frontier.Detour.Leaf.Direction.reader
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.reader
+#check HasseJump.Frontier.Detour.Leaf.Direction.reader_test
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.reader_test
+#check HasseJump.Frontier.Detour.Leaf.Direction.reader_sound
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.reader_sound
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallRoot
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallRoot
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallRoot_result
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallRoot_result
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallRoot_some
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallRoot_some
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallRoot_exists
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallRoot_exists
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallRoot_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallRoot_iff
+
+-- BagLeafTrim
+#check HasseJump.Frontier.Detour.Leaf.Fits.trim
+#print axioms HasseJump.Frontier.Detour.Leaf.Fits.trim
+#check HasseJump.Frontier.Detour.Leaf.Grafts.trim
+#print axioms HasseJump.Frontier.Detour.Leaf.Grafts.trim
+#check HasseJump.Frontier.Detour.Leaf.forks_copy
+#print axioms HasseJump.Frontier.Detour.Leaf.forks_copy
+#check HasseJump.Frontier.Detour.Leaf.Receipt.trim
+#print axioms HasseJump.Frontier.Detour.Leaf.Receipt.trim
+#check HasseJump.Frontier.Detour.Leaf.Receipt.Good.trim
+#print axioms HasseJump.Frontier.Detour.Leaf.Receipt.Good.trim
+
+-- BagLeafRestore
+#check HasseJump.Frontier.Detour.Leaf.Direction.Sized
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.Sized
+#check HasseJump.Frontier.Detour.Leaf.Direction.Stored
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.Stored
+#check HasseJump.Frontier.Detour.Leaf.Direction.Stored.weaken
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.Stored.weaken
+#check HasseJump.Frontier.Detour.Leaf.Direction.restore
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.restore
+#check HasseJump.Frontier.Detour.Leaf.Direction.restore_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.restore_spec
+
+-- BagLeafReadStep
+#check HasseJump.Frontier.Detour.Leaf.Direction.readSide
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readSide
+#check HasseJump.Frontier.Detour.Leaf.Direction.readSide_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readSide_spec
+#check HasseJump.Frontier.Detour.Leaf.Direction.partners
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.partners
+#check HasseJump.Frontier.Detour.Leaf.Direction.selectPair
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.selectPair
+#check HasseJump.Frontier.Detour.Leaf.Direction.selectPair_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.selectPair_spec
+#check HasseJump.Frontier.Detour.Leaf.Direction.join_sized
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.join_sized
+#check HasseJump.Frontier.Detour.Leaf.Direction.readStep
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readStep
+#check HasseJump.Frontier.Detour.Leaf.Direction.readStep_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readStep_spec
+
+-- BagLeafReadScan
+#check HasseJump.Frontier.Detour.Leaf.Direction.readTips
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readTips
+#check HasseJump.Frontier.Detour.Leaf.Direction.readTips_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readTips_spec
+#check HasseJump.Frontier.Detour.Leaf.Direction.nextCopy
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.nextCopy
+#check HasseJump.Frontier.Detour.Leaf.Direction.readRounds_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readRounds_spec
+#check HasseJump.Frontier.Detour.Leaf.Direction.readScan
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readScan
+#check HasseJump.Frontier.Detour.Leaf.Direction.positions
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.positions
+#check HasseJump.Frontier.Detour.Leaf.Direction.allowance
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.allowance
+#check HasseJump.Frontier.Detour.Leaf.Direction.readScan_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.readScan_spec
+
+-- BagLeafSmallWitness
+#check HasseJump.Frontier.Detour.Leaf.Direction.approved
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.approved
+#check HasseJump.Frontier.Detour.Leaf.Direction.request
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.request
+#check HasseJump.Frontier.Detour.Leaf.Direction.request_some
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.request_some
+#check HasseJump.Frontier.Detour.Leaf.Direction.request_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.request_iff
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallAt
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallAt
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallAt_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallAt_iff
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallAt_some
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallAt_some
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallAt_complete
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallAt_complete
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallAt_result
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallAt_result
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallWitness
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallWitness
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallWitness_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallWitness_iff
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallWitness_some
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallWitness_some
+
+-- BagLeafAdhesionHost
+#check HasseJump.Frontier.Detour.Leaf.PairwiseHosted
+#print axioms HasseJump.Frontier.Detour.Leaf.PairwiseHosted
+#check HasseJump.Frontier.Detour.Leaf.root_mem_bags
+#print axioms HasseJump.Frontier.Detour.Leaf.root_mem_bags
+#check HasseJump.Frontier.Detour.Leaf.PairwiseHosted.host
+#print axioms HasseJump.Frontier.Detour.Leaf.PairwiseHosted.host
+#check HasseJump.Frontier.Detour.Leaf.adhesion_host
+#print axioms HasseJump.Frontier.Detour.Leaf.adhesion_host
+
+-- BagLeafAdhesionSplice
+#check HasseJump.Frontier.Detour.Leaf.spliceAt
+#print axioms HasseJump.Frontier.Detour.Leaf.spliceAt
+#check HasseJump.Frontier.Detour.Leaf.Spliced
+#print axioms HasseJump.Frontier.Detour.Leaf.Spliced
+#check HasseJump.Frontier.Detour.Leaf.spliceAt_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.spliceAt_spec
+
+-- BagLeafAdhesion
+#check HasseJump.Frontier.Detour.Leaf.adhesions
+#print axioms HasseJump.Frontier.Detour.Leaf.adhesions
+#check HasseJump.Frontier.Detour.Leaf.incoming_mem
+#print axioms HasseJump.Frontier.Detour.Leaf.incoming_mem
+#check HasseJump.Frontier.Detour.Leaf.adhesion_in_bag
+#print axioms HasseJump.Frontier.Detour.Leaf.adhesion_in_bag
+#check HasseJump.Frontier.Detour.Leaf.fillAdhesions
+#print axioms HasseJump.Frontier.Detour.Leaf.fillAdhesions
+#check HasseJump.Frontier.Detour.Leaf.fillAdhesions_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.fillAdhesions_iff
+#check HasseJump.Frontier.Detour.Leaf.fillAdhesions_sym
+#print axioms HasseJump.Frontier.Detour.Leaf.fillAdhesions_sym
+#check HasseJump.Frontier.Detour.Leaf.covers_fillAdhesions
+#print axioms HasseJump.Frontier.Detour.Leaf.covers_fillAdhesions
+#check HasseJump.Frontier.Detour.Leaf.CliqueAdhesions
+#print axioms HasseJump.Frontier.Detour.Leaf.CliqueAdhesions
+#check HasseJump.Frontier.Detour.Leaf.complete_adhesions
+#print axioms HasseJump.Frontier.Detour.Leaf.complete_adhesions
+#check HasseJump.Frontier.Detour.Leaf.fillAdhesions_eq
+#print axioms HasseJump.Frontier.Detour.Leaf.fillAdhesions_eq
+#check HasseJump.Frontier.Detour.Leaf.CliqueAdhesions.left
+#print axioms HasseJump.Frontier.Detour.Leaf.CliqueAdhesions.left
+#check HasseJump.Frontier.Detour.Leaf.CliqueAdhesions.right
+#print axioms HasseJump.Frontier.Detour.Leaf.CliqueAdhesions.right
+#check HasseJump.Frontier.Detour.Leaf.LocalPiece
+#print axioms HasseJump.Frontier.Detour.Leaf.LocalPiece
+#check HasseJump.Frontier.Detour.Leaf.Glued
+#print axioms HasseJump.Frontier.Detour.Leaf.Glued
+#check HasseJump.Frontier.Detour.Leaf.LocalPiece.tip
+#print axioms HasseJump.Frontier.Detour.Leaf.LocalPiece.tip
+#check HasseJump.Frontier.Detour.Leaf.Glued.covers
+#print axioms HasseJump.Frontier.Detour.Leaf.Glued.covers
+
+-- BagLeafAdhesionGlue
+#check HasseJump.Frontier.Detour.Leaf.glueAt
+#print axioms HasseJump.Frontier.Detour.Leaf.glueAt
+#check HasseJump.Frontier.Detour.Leaf.LocalPiece.host
+#print axioms HasseJump.Frontier.Detour.Leaf.LocalPiece.host
+#check HasseJump.Frontier.Detour.Leaf.Glued.fork
+#print axioms HasseJump.Frontier.Detour.Leaf.Glued.fork
+
+-- BagLeafAdhesionWidths
+#check HasseJump.Frontier.Detour.Leaf.LocalWidths
+#print axioms HasseJump.Frontier.Detour.Leaf.LocalWidths
+#check HasseJump.Frontier.Detour.Leaf.localWidths_of_width
+#print axioms HasseJump.Frontier.Detour.Leaf.localWidths_of_width
+#check HasseJump.Frontier.Detour.Leaf.localPiece_of_width
+#print axioms HasseJump.Frontier.Detour.Leaf.localPiece_of_width
+#check HasseJump.Frontier.Detour.Leaf.glue_local_widths
+#print axioms HasseJump.Frontier.Detour.Leaf.glue_local_widths
+#check HasseJump.Frontier.Detour.Leaf.Glued.width
+#print axioms HasseJump.Frontier.Detour.Leaf.Glued.width
+#check HasseJump.Frontier.Detour.Leaf.width_iff_local
+#print axioms HasseJump.Frontier.Detour.Leaf.width_iff_local
+#check HasseJump.Frontier.Detour.Leaf.fillAdhesions_width
+#print axioms HasseJump.Frontier.Detour.Leaf.fillAdhesions_width
+
+-- BagLeafAdhesionComplete
+#check HasseJump.Frontier.Detour.Leaf.weave
+#print axioms HasseJump.Frontier.Detour.Leaf.weave
+#check HasseJump.Frontier.Detour.Leaf.weave_fork
+#print axioms HasseJump.Frontier.Detour.Leaf.weave_fork
+#check HasseJump.Frontier.Detour.Leaf.localPiece_of_smallRoot
+#print axioms HasseJump.Frontier.Detour.Leaf.localPiece_of_smallRoot
+#check HasseJump.Frontier.Detour.Leaf.weave_some
+#print axioms HasseJump.Frontier.Detour.Leaf.weave_some
+#check HasseJump.Frontier.Detour.Leaf.weave_complete
+#print axioms HasseJump.Frontier.Detour.Leaf.weave_complete
+#check HasseJump.Frontier.Detour.Leaf.stitchGuide
+#print axioms HasseJump.Frontier.Detour.Leaf.stitchGuide
+#check HasseJump.Frontier.Detour.Leaf.stitchGuide_some
+#print axioms HasseJump.Frontier.Detour.Leaf.stitchGuide_some
+#check HasseJump.Frontier.Detour.Leaf.stitchGuide_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.stitchGuide_iff
+#check HasseJump.Frontier.Detour.Leaf.stitchGuide_cliques
+#print axioms HasseJump.Frontier.Detour.Leaf.stitchGuide_cliques
+
+-- BagLeafAdhesionSize
+#check HasseJump.Frontier.Detour.Leaf.spliceAt_forks
+#print axioms HasseJump.Frontier.Detour.Leaf.spliceAt_forks
+#check HasseJump.Frontier.Detour.Leaf.glueAt_forks
+#print axioms HasseJump.Frontier.Detour.Leaf.glueAt_forks
+#check HasseJump.Frontier.Detour.Leaf.new_names
+#print axioms HasseJump.Frontier.Detour.Leaf.new_names
+#check HasseJump.Frontier.Detour.Leaf.smallRoot_new
+#print axioms HasseJump.Frontier.Detour.Leaf.smallRoot_new
+#check HasseJump.Frontier.Detour.Leaf.weave_forks
+#print axioms HasseJump.Frontier.Detour.Leaf.weave_forks
+#check HasseJump.Frontier.Detour.Leaf.stitchGuide_forks
+#print axioms HasseJump.Frontier.Detour.Leaf.stitchGuide_forks
+
+-- BagLeafAdhesionContract
+#check HasseJump.Frontier.Detour.Leaf.ConnectedFibres
+#print axioms HasseJump.Frontier.Detour.Leaf.ConnectedFibres
+#check HasseJump.Frontier.Detour.Leaf.collapseBags
+#print axioms HasseJump.Frontier.Detour.Leaf.collapseBags
+#check HasseJump.Frontier.Detour.Leaf.collapseBags_bag
+#print axioms HasseJump.Frontier.Detour.Leaf.collapseBags_bag
+#check HasseJump.Frontier.Detour.Leaf.collapseBags_names
+#print axioms HasseJump.Frontier.Detour.Leaf.collapseBags_names
+#check HasseJump.Frontier.Detour.Leaf.collapseBags_bags
+#print axioms HasseJump.Frontier.Detour.Leaf.collapseBags_bags
+#check HasseJump.Frontier.Detour.Leaf.collapseBags_small
+#print axioms HasseJump.Frontier.Detour.Leaf.collapseBags_small
+#check HasseJump.Frontier.Detour.Leaf.ConnectedFibres.cross
+#print axioms HasseJump.Frontier.Detour.Leaf.ConnectedFibres.cross
+#check HasseJump.Frontier.Detour.Leaf.collapseBags_linked
+#print axioms HasseJump.Frontier.Detour.Leaf.collapseBags_linked
+#check HasseJump.Frontier.Detour.Leaf.restore_isolates
+#print axioms HasseJump.Frontier.Detour.Leaf.restore_isolates
+
+-- BagLeafAdhesionMinor
+#check HasseJump.Frontier.Detour.Leaf.MinorMap
+#print axioms HasseJump.Frontier.Detour.Leaf.MinorMap
+#check HasseJump.Frontier.Detour.Leaf.MinorMap.width
+#print axioms HasseJump.Frontier.Detour.Leaf.MinorMap.width
+#check HasseJump.Frontier.Detour.Leaf.LocalMinors
+#print axioms HasseJump.Frontier.Detour.Leaf.LocalMinors
+#check HasseJump.Frontier.Detour.Leaf.LocalMinors.width
+#print axioms HasseJump.Frontier.Detour.Leaf.LocalMinors.width
+#check HasseJump.Frontier.Detour.Leaf.stitchGuide_minors
+#print axioms HasseJump.Frontier.Detour.Leaf.stitchGuide_minors
+#check HasseJump.Frontier.Detour.Leaf.connectedBit
+#print axioms HasseJump.Frontier.Detour.Leaf.connectedBit
+#check HasseJump.Frontier.Detour.Leaf.connectedBit_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.connectedBit_iff
+#check HasseJump.Frontier.Detour.Leaf.checkMinor
+#print axioms HasseJump.Frontier.Detour.Leaf.checkMinor
+#check HasseJump.Frontier.Detour.Leaf.checkMinor_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.checkMinor_iff
+#check HasseJump.Frontier.Detour.Leaf.checkMinors
+#print axioms HasseJump.Frontier.Detour.Leaf.checkMinors
+#check HasseJump.Frontier.Detour.Leaf.checkMinors_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.checkMinors_iff
+#check HasseJump.Frontier.Detour.Leaf.stitchGuide_checked
+#print axioms HasseJump.Frontier.Detour.Leaf.stitchGuide_checked
+
+-- BagLeafForcedPair
+#check HasseJump.Frontier.Detour.Leaf.Improve.trial
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.trial
+#check HasseJump.Frontier.Detour.Leaf.Improve.forcedPair
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.forcedPair
+#check HasseJump.Frontier.Detour.Leaf.Improve.trial_cost
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.trial_cost
+#check HasseJump.Frontier.Detour.Leaf.Improve.boundary_cut
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.boundary_cut
+#check HasseJump.Frontier.Detour.Leaf.Improve.descend
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.descend
+#check HasseJump.Frontier.Detour.Leaf.Improve.forcedPair_host
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.forcedPair_host
+
+-- BagLeafPairCut
+#check HasseJump.Frontier.Detour.Leaf.Improve.Gap
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.Gap
+#check HasseJump.Frontier.Detour.Leaf.Improve.Gap.flip
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.Gap.flip
+#check HasseJump.Frontier.Detour.Leaf.Improve.Gap.blocks
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.Gap.blocks
+#check HasseJump.Frontier.Detour.Leaf.Improve.gap_of_false
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.gap_of_false
+
+-- BagLeafImprove
+#check HasseJump.Frontier.Detour.Leaf.Improve.forcedPair_sym
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.forcedPair_sym
+#check HasseJump.Frontier.Detour.Leaf.Improve.improve
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.improve
+#check HasseJump.Frontier.Detour.Leaf.Improve.improve_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.improve_iff
+#check HasseJump.Frontier.Detour.Leaf.Improve.improve_sym
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.improve_sym
+#check HasseJump.Frontier.Detour.Leaf.Improve.Gap.preserve
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.Gap.preserve
+#check HasseJump.Frontier.Detour.Leaf.Improve.improve_stable
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.improve_stable
+#check HasseJump.Frontier.Detour.Leaf.Improve.improve_covers
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.improve_covers
+#check HasseJump.Frontier.Detour.Leaf.Improve.improve_width
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.improve_width
+#check HasseJump.Frontier.Detour.Leaf.Improve.all_trials_cost
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.all_trials_cost
+
+-- BagLeafCertified
+#check HasseJump.Frontier.Detour.Leaf.Improve.checkAt
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.checkAt
+#check HasseJump.Frontier.Detour.Leaf.Improve.checked_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.checked_iff
+#check HasseJump.Frontier.Detour.Leaf.Improve.forced_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.forced_iff
+#check HasseJump.Frontier.Detour.Leaf.Improve.obstruction
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.obstruction
+#check HasseJump.Frontier.Detour.Leaf.Improve.obstruction_sound
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.obstruction_sound
+#check HasseJump.Frontier.Detour.Leaf.Improve.obstruction_of_checked
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.obstruction_of_checked
+
+-- BagLeafAdaptive
+#check HasseJump.Frontier.Detour.Leaf.Improve.assign
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.assign
+#check HasseJump.Frontier.Detour.Leaf.Improve.propose
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.propose
+#check HasseJump.Frontier.Detour.Leaf.Improve.adaptive
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.adaptive
+#check HasseJump.Frontier.Detour.Leaf.Improve.adaptive_some
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.adaptive_some
+#check HasseJump.Frontier.Detour.Leaf.Improve.adaptive_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.adaptive_iff
+#check HasseJump.Frontier.Detour.Leaf.Improve.adaptive_local
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.adaptive_local
+#check HasseJump.Frontier.Detour.Leaf.Improve.chooseGuide
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.chooseGuide
+#check HasseJump.Frontier.Detour.Leaf.Improve.chooseGuide_spec
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.chooseGuide_spec
+#check HasseJump.Frontier.Detour.Leaf.Improve.search
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.search
+#check HasseJump.Frontier.Detour.Leaf.Improve.search_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.search_iff
+#check HasseJump.Frontier.Detour.Leaf.Improve.search_some
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.search_some
+
+namespace Tranche102
+open Finset HasseJump HasseJump.Frontier HasseJump.Frontier.Detour Leaf Guide
+
+example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x)
+    (U A B : Area n) (s : Target n) :
+    (∃ p, Direction.smallAt G U A k s B U = some p) ↔ ∃ q, witnessAt G U A k s B = some q := by
+  rw [Direction.smallAt_complete sym,Direction.directional_witness sym]
+
+example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x)
+    (t p : ℕ) : (∃ g, Improve.search G k t p = some g) ↔
+      TreewidthLE (fun x y => G x y = true) k :=
+  Improve.search_iff sym t p
+
+#eval show IO Unit from do
+  let path := fun x y : Fin 4 => x.val + 1 == y.val || y.val + 1 == x.val
+  let s : Target 4 := .fork ∅ 2 (.tip {0} 1) (.tip ∅ 0)
+  let read := Direction.smallAt path univ {0} 1 s {2}
+  let some p := read {0,1,2} | throw (IO.userError "missing partial interval")
+  let some q := read univ | throw (IO.userError "missing graft")
+  unless p.tree.names == {0,1,2} && q.tree.names == univ && q.tree.bag == {2} &&
+      (read {0,2}).isNone && decide (1 < forks q.retained) &&
+      decide (forks q.retained < forks q.tree) &&
+      (Direction.smallWitness (fun _ _ : Fin 0 => false) univ ∅ 0 (.tip ∅ 0)).isSome do
+    throw (IO.userError "directional reconstruction")
+  IO.println "tranche 102 checked partial roots, repetition, a hidden graft and the empty target"
+
+#eval show IO Unit from do
+  let g := fun _ _ : Fin 2 => false
+  let d : GuideTree 2 := .fork univ (.tip {0}) (.tip {1})
+  let some t := stitchGuide g 0 d | throw (IO.userError "independent pair")
+  unless (fixForks g 0 d ∅).isNone && t.names == univ && decide (forks t ≤ 4) do
+    throw (IO.userError "unnecessary fork completion")
+  let path := fun x y : Fin 3 => x.val + 1 == y.val || y.val + 1 == x.val
+  let bad : GuideTree 3 := .fork univ (.tip {0,2}) (.tip ∅)
+  unless (stitchGuide path 1 bad).isNone &&
+      (Improve.adaptive path 1 bad (fun _ => id)).isSome &&
+      (Improve.adaptive path 0 bad (fun _ => id)).isNone &&
+      (Improve.search path 1 0 0).isSome && (Improve.search path 0 0 0).isNone do
+    throw (IO.userError "adhesion fallback")
+  IO.println "tranche 102 checked two strict completion gaps and both outcomes of exact search"
+
+#eval show IO Unit from do
+  let g := fun x y : Fin 5 => (decide (x.val < 2)) != (decide (y.val < 2))
+  let d : GuideTree 5 := .fork {0,1,2} (.tip {0,1,3,4}) (.tip ∅)
+  let h := Improve.improve g 2
+  unless h 0 1 && !(Improve.forcedPair g 3 0 1) &&
+      !(checkMinors g d (fun _ => id)) && Improve.checkAt g 2 d (fun _ => id) &&
+      (stitchGuide g 2 d).isSome && !(checkMinor g g ∅ (fun x => if x == 1 then 0 else x)) do
+    throw (IO.userError "threshold or disconnected fibre")
+  IO.println "tranche 102 checked a forced nonedge at two budgets and rejected a disconnected fibre"
+
+#eval show IO Unit from do
+  let g := fun x y : Fin 6 => (decide (x.val < 2)) != (decide (y.val < 2))
+  let blocks : Finset (Area 6) := {{2,3,4},{3,4,5}}
+  let cuts := Select.screen g blocks 1 4 univ
+  let rows := Select.triples g blocks 1 4 univ
+  unless cuts.card == 2 && rows.card == 14 && rows.image Prod.fst == cuts &&
+      Select.screenWeight g blocks 1 4 univ == 14 && Select.screenWeight g ∅ 1 4 univ == 12 &&
+      Select.peakWeight g blocks 1 4 (List.finRange 6) == 14 do
+    throw (IO.userError "overlapping blocks or prefix peak")
+  IO.println "tranche 102 checked ordered triples, peak weight and overlapping blocks"
+
+#eval show IO Unit from do
+  let g := fun x y : Fin 7 => decide
+    ((x.val < 3 ∧ (y.val = 3 ∨ y.val = 4)) ∨ (y.val < 3 ∧ (x.val = 3 ∨ x.val = 4)) ∨
+     (x.val < 2 ∧ y.val ≥ 5) ∨ (y.val < 2 ∧ x.val ≥ 5))
+  let d : GuideTree 7 := .fork {0,1,2,3,5,6} (.tip {0,1,2,4}) (.tip ∅)
+  let f := fillAdhesions g d
+  let h := Improve.improve g 3
+  unless h 0 1 && !(h 0 2) && !(h 1 2) &&
+      !(checkMinors g d (Improve.propose g f)) && Improve.checkAt g 3 d (Improve.propose h f) do
+    throw (IO.userError "mixed certificate")
+  IO.println "tranche 102 combined one forced pair with two distinct local contractions"
+
+end Tranche102
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -21891,5 +22431,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1366 || decls == 0 then throwError "Expected 1366 project modules, found {mods}"
+  if mods != 1392 || decls == 0 then throwError "Expected 1392 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
