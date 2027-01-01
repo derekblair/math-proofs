@@ -18,6 +18,7 @@ subsequent stages. --grid-last inserts the groups and their sum between
 before-batches and the first grid check. --sparse takes explicit group
 numbers, checks both tables on the sparse rows and prices the selected
 groups on the common retained interval and all four actual grids.
+It also translates the clock residue tests to the unselected groups.
 This script never runs Lean.
 """
 from argparse import ArgumentParser
@@ -319,6 +320,7 @@ SPARSE = (31, 47, 55, 59, 61, 62, 63)
 
 def grid_check(groups, shared, visits):
     """Propose each full-width contribution. Lean checks the complement as well."""
+    from check_edge_allocations import GRID_BITS, TARGET
     from check_grid_setup import dimensions
 
     cols = list(map(sum, zip(*(visits[4*g+i] for g in groups for i in range(4)), strict=True)))
@@ -332,13 +334,33 @@ def grid_check(groups, shared, visits):
     def selection(items):
         return "({"+", ".join(map(str, items))+"} : Finset ℕ)"
 
+    # Keep the whole-grid test identical to the one used for the halt clocks.
+    windows = Path(__file__).with_name("HasseEdgeWindows.lean").read_text()
+    targets, residuals = [], []
+    for n, (width, total, known) in enumerate(zip(GRID_BITS, TARGET, charges, strict=True), 3):
+        targets.append(total % (1 << width))
+        residuals.append((total-known) % (1 << width))
+        assert f"Layout.gridInspections 2 {n} % 2^{width} = {targets[-1]}" in windows
+
     chosen = selection(groups)
+    rest = f"(∑ r ∈ Finset.range 64 \\ {chosen}, Sparse.portion k.val r)"
+    modulus = f"2^(({list(GRID_BITS)} : List ℕ).getD k.val 0)"
     lines = [
         "set_option maxRecDepth 8000 in",
         "set_option maxHeartbeats 4000000 in",
-        "example (k : Fin 4) : Layout.gridInspections 2 (k.val+3) =",
-        f"    (∑ r ∈ Finset.range 64 \\ {chosen}, Sparse.portion k.val r) +",
-        f"      ({charges} : List ℕ).getD k.val 0 := by",
+        "example (k : Fin 4) :",
+        f"    Layout.gridInspections 2 (k.val+3) = {rest} +",
+        f"      ({charges} : List ℕ).getD k.val 0 ∧",
+        f"    (Layout.gridInspections 2 (k.val+3) % {modulus} =",
+        f"       ({targets} : List ℕ).getD k.val 0 ↔",
+        f"     {rest} % {modulus} = ({residuals} : List ℕ).getD k.val 0) := by",
+        "  have cancel {g x b m u v : ℕ} (full : g = x+b) (target : (v+b)%m = u)",
+        "      (rem : v%m = v) : g = x+b ∧ (g%m = u ↔ x%m = v) := by",
+        "    have h : (x+b)%m = (v+b)%m ↔ x%m = v%m :=",
+        "      ⟨Nat.ModEq.add_right_cancel' b, Nat.ModEq.add_right b⟩",
+        "    rw [rem, target, ← full] at h",
+        "    exact ⟨full, h⟩",
+        "  refine cancel ?_ ?_ ?_",
         f"  have incl : {chosen} ⊆ Finset.range 64 := by decide",
         "  rw [Sparse.grid_partition k.val k.isLt, ← Finset.sum_sdiff incl]",
         "  refine congrArg (_ + ·) ?_",
@@ -350,7 +372,7 @@ def grid_check(groups, shared, visits):
     for g in groups:
         lines.append(f"  rw [Sparse.portion_eq k.val k.isLt {SPARSE.index(g)} "
                      f"(r := {g}) (by decide) span{g:02}]")
-    lines.append("  fin_cases k <;> decide +kernel")
+    lines.append("  all_goals fin_cases k <;> decide +kernel")
     return lines
 
 

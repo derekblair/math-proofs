@@ -596,7 +596,7 @@ scope used only the three standard axioms.
 | FirstGrids driver | `5c599654dd380075a88513a0e250c5b35ad13b45897bdcdf13a24727ce4b672b` |
 | Compiler log | `93adb9ecf6a70a5613235dd2cfc295089e53db6b1efdcb09433d3fa80d5d1343` |
 
-With `--sparse 31 47` the generated proof gives **109,386,572,708**
+At `dd67cdc3d1` the `--sparse 31 47` proof gives **109,386,572,708**
 positive bits and **223,654,361,612** signed inspections at 321 bits.
 At full width the four contributions are 242,018,486,978,541,835,
 242,018,494,971,844,225, 242,018,502,965,146,753 and
@@ -609,6 +609,24 @@ was exactly the three standard axioms.
 | --- | --- |
 | `--sparse 31 47` driver | `192c8ef1ccf2955e164161dbe0b63bf78744fccfb255b6df3ee14c4dfa8810c6` |
 | Compiler log | `fcb7f58ebf66c31a6a0a2cfea859dcd0a54e0f14a10e70b56cfc7164b1f059cd` |
+
+### Residues of the unfinished groups
+
+The [driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+also generates a test of the **unselected** contributions. Write
+$G$ for a full inspection sum and $B$ for the contribution of the
+selected groups. The proof first checks $G=X+B$ with $X$ the sum
+over the complementary group numbers. For each of the four moduli
+$m$ in [`GridResidues`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeWindows.lean),
+the driver reads the target $u$ and proposes $v=(u-B)\bmod m$.
+The generated example checks $v<m$ via $v\bmod m=v$ and
+$(v+B)\bmod m=u$. It then uses addition and cancellation modulo
+$m$ to prove $G\bmod m=u$ if and only if $X\bmod m=v$.
+
+This gives a direct comparison to the [clock readings](#low-bits-of-the-actual-halt-times)
+without importing a complete grid table. It leaves the four residual
+equalities open. The generator and queue tests passed. Only selections
+with successful compiler logs covering the new test count as checked.
 
 ### Tranche 114 static checks
 

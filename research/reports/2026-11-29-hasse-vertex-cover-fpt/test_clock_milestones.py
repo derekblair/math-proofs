@@ -9,7 +9,8 @@ from unittest import TestCase, main
 from unittest.mock import patch
 
 import check_clock_queue as queue
-from check_clock_lean import DRIVER, audit_tail, count_stages, prefix_stages, residual_check, sparse_scope
+from check_clock_lean import (DRIVER, audit_tail, count_stages, grid_check, prefix_stages,
+                              residual_check, sparse_scope)
 
 
 class MilestoneTests(TestCase):
@@ -74,6 +75,8 @@ class MilestoneTests(TestCase):
         self.assertIn(r"Finset.range 64 \ ({31, 62, 63} : Finset ℕ)", audit.source)
         self.assertIn("Sparse.portion_eq k.val k.isLt 5 (r := 62)", audit.source)
         self.assertIn("← Finset.sum_sdiff incl", audit.source)
+        self.assertIn("[282483455509612, 3258275, 2130672, 800094047280]", audit.source)
+        self.assertIn("Nat.ModEq.add_right_cancel' b", audit.source)
         modules = {p.stem for p in audit.files}
         self.assertTrue({"HasseEdgeSparseRows", "HasseEdgeVisitData", "HasseEdgeTailData"} <= modules)
         self.assertTrue({"HasseEdgeVisitChecks", "HasseEdgeTailChecks", "HasseEdgeProof47",
@@ -81,6 +84,16 @@ class MilestoneTests(TestCase):
         for bad in ([], [31, 31], [30], [64]):
             with self.assertRaises(ValueError):
                 sparse_scope(bad)
+
+    def test_residual_moduli(self):
+        # With zero visit columns the common cost is the entire known part.
+        # Check the zero case and both 22-bit reductions.
+        source = "\n".join(grid_check([31], 282483455509612, [[0]*10 for _ in range(128)]))
+        self.assertIn("2^(([49, 22, 22, 40] : List ℕ).getD k.val 0)", source)
+        self.assertIn(str([0, (3258275-282483455509612) % 2**22,
+                           (2130672-282483455509612) % 2**22,
+                           (800094047280-282483455509612) % 2**40]), source)
+        self.assertNotIn("sum_insert", source)
 
     def test_bad_prefix(self):
         for n in (0, -1, 65, "all"):
