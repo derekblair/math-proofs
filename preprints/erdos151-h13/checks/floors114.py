@@ -1,8 +1,8 @@
 """Complete the isolated tranche 113 imports for Erdos151.tight_six_floors.
 
-Call emit after replay113.prepare. Use the checkout's RamseyTightFloors,
-including the four empty searches and all the numbering certificates.
-Only imports change except for splitting off the already emitted missed lemma.
+Call emit after replay113.prepare. Keep the numbering proofs. Restore
+the rest of CutComplete after the isolated missed lemma. weights114
+provides the budget lemmas and a new proof for the four empty searches.
 """
 from pathlib import Path
 import sys
