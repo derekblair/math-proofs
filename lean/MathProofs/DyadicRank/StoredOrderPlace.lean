@@ -40,7 +40,7 @@ theorem place_spec (hw : t.2*xs.length ≤ 2^w) (hp : Packed src w b (Emit.seria
   have hk' := hk.keep hv (.inl (by rw [orderedKeys,List.length_mergeSort]))
   have hz := (hu.widen le_rfl h₁).trans (hv.widen hle hhi)
   simp only [place,he]
-  exact ⟨rfl,loaded hk' hy (h₂.trans (hr.trans_eq hz.size.symm)),hz,Nat.add_le_add hc hf⟩
+  exact ⟨trivial,loaded hk' hy (h₂.trans (hr.trans_eq hz.size.symm)),hz,Nat.add_le_add hc hf⟩
 
 def select (q : ℕ) (t : Shore) (a src names dst w : ℕ) (b : Bank) :=
   let z := place t a src names dst w b

@@ -2201,6 +2201,7 @@ import MathProofs.DyadicRank.StoredEmitKeysRow
 import MathProofs.DyadicRank.StoredEmitKeys
 import MathProofs.DyadicRank.StoredOrderCollect
 import MathProofs.DyadicRank.StoredOrderPlace
+import MathProofs.DyadicRank.StoredProjectGrid
 import MathProofs.DyadicRank.StoredLookupPanel
 import MathProofs.DyadicRank.StoredProjectWrite
 import MathProofs.DyadicRank.StoredProjectDot
@@ -2213,3 +2214,4 @@ import MathProofs.DyadicRank.StoredProjectResult
 import MathProofs.DyadicRank.StoredProjectRows
 import MathProofs.DyadicRank.StoredProjectCost
 import MathProofs.DyadicRank.StoredProjectTree
+import MathProofs.DyadicRank.StoredProjectHost

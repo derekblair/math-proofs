@@ -8957,6 +8957,10 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Sort.pool_end
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Sort.place_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Sort.select_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.one_cost
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.selector_join
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.extras
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.grid_cost_le
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Lookup.inspect_hit
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Lookup.key_hit
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Lookup.entry
@@ -8993,6 +8997,9 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.partition
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.treeBill_le
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.ranked
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.allowance_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.combined_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Project.both_hosts
 
 open Lean
 
@@ -9015,7 +9022,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2321 && checked > 0 do
+  unless modules == 2323 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

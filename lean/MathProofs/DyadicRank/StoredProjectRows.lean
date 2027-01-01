@@ -66,7 +66,9 @@ theorem fromRows_spec (hd : xs.Nodup) (hn : simple N xs) (ht : t.2 ≤ n) (d : �
   have ho := hu.keep wv (.inl (by rw [orderedKeys,List.length_mergeSort]; exact le_rfl))
   obtain ⟨he,hf,hg,wz,cz⟩ := factor_bank hd hn ht d hw ho hv
     (h₃.trans (hr.trans_eq (wv.size.trans wu.size).symm))
-  simp only [fromRows,eu,ev]
+  unfold fromRows
+  dsimp only
+  rw [eu,ev]
   exact ⟨rfl,rfl,he,hf,hg,((wu.widen le_rfl h₁).trans (wv.widen hl h₂)).trans
     (wz.widen hl h₃),Nat.add_le_add (Nat.add_le_add cu cv) cz⟩
 
