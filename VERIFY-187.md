@@ -567,6 +567,22 @@ matched modules. The following hashes identify the planned drivers. These full s
 | BeforeTailsAudit | 895 | 4,686 | 4,322 | 27 | `4f83218225dcb92b00d6546916f1941c45ca5af4338773e8f204e33defa0ab93` |
 | CompleteAudit | 901 | 4,717 | 4,353 | 49 | `7e27add68d1265900989767b0c0d79f62142716f0d78ab340b10caaa0d067de0` |
 
+### Probe 121 and restart 91
+
+Job 90 checked the subtraction in sample 30 in 9m50.590s. The caller used
+6,608 prior division returns and 56 new ones. The new interval
+$[658526175603170977394496492421441,658526175603170978384641671142880)$
+added **990,145,178,721,439** distinct positions. Each source supplied
+120,867,331,368 pages, 560 vectors and 11,423 individual bits.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 121 | `9a982d24c2bec1e05e934914c85bb5631f5c3de8015561420a6cac2760cbc74b` |
+| Probe-only, two terms, 173,274,498,014,137,898 positions, 6,696 gaps | `238cfc0c5fbe11c86fdec2eaa8eb4f1dc75718c67d49d14d2af104c5bc80b1df` |
+| Probe-only, first halt, 178,399,919,357,449,850 positions, 72,891 gaps | `8fdeb4d564eac70991fda3326753feb13e347a64d6a2e0f2a940db73fe3de2d2` |
+| With product, two terms, 201,269,422,035,604,365 positions, 6,692 gaps | `8b327406bfb12c8b5d533d6f27c18bac2da4203c3c9f322f58dd4d74216fc19b` |
+| With product, first halt, 206,394,843,378,916,317 positions, 72,887 gaps | `c1f98eefcbe2325b11614661aaac627f29ddb83228e873a7a213bbbabbe468bd` |
+
 ## Tranche 113 on bakkie
 
 **PARTIAL.** The clean worktree and fetched draft head both started at
