@@ -15,16 +15,27 @@ mkdir "$scratch"
 cd "$scratch"
 export TMPDIR=$scratch
 mkdir gen
-for driver in four104 four105 ledger105 reduced105 result106 weak106; do
+drivers=(four104 four105 ledger105 reduced105 result106 weak106)
+root=RamseyWeak106
+audit=Audit106
+if [[ ${ERDOS151_TRANCHE-106} == 107 ]]; then
+    drivers+=(finish107)
+    root=RamseyFinish107
+    audit=Audit107
+fi
+for driver in "${drivers[@]}"; do
     python3 -IB "$checks/$driver.py" > "gen/Ramsey${driver^}.lean"
 done
-python3 -IB "$checks/scope104.py" "$scratch/gen" --roots RamseyWeak106 > modules
+python3 -IB "$checks/scope104.py" "$scratch/gen" --roots "$root" > modules
 if [[ ${2-} == --sources ]]; then
     echo "Source inspection only. No Lean build or axiom audit."
     wc -l modules
     echo 'Forbidden tokens in this import closure: 0'
     sha256sum modules gen/*.lean
     (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Census,Charge,Double,Gain}106.lean)
+    if [[ $audit == Audit107 ]]; then
+        (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/RamseyFew107.lean)
+    fi
     exit 0
 fi
 test -n "$LEAN_PATH"
@@ -50,4 +61,8 @@ named=(Erdos151.Census106.{below,censusBySize,census} Erdos151.census106
        Erdos151.Charge106.{charge,payment}
        Erdos151.Weak106.{no_low,limits,Limits.budget,estimates}
        Erdos151.MarkSums.{Accounts106.lower,Endpoint100.upper106,nineteen106,endpoint131_charged,endpoint131_two})
-python3 -IB "$checks/audit101.py" --scratch "$scratch" --lean "$lean" --name Audit106 --roots RamseyWeak106 --list "modules" --named "$(IFS=,; echo "${named[*]}")" | tee audit.out
+if [[ $audit == Audit107 ]]; then
+    named+=(Erdos151.Few107.{room,capacity,bank,reverse,inequality,few}
+            Erdos151.few107 Erdos151.MarkSums.endpoint131_107)
+fi
+python3 -IB "$checks/audit101.py" --scratch "$scratch" --lean "$lean" --name "$audit" --roots "$root" --list "modules" --named "$(IFS=,; echo "${named[*]}")" | tee audit.out

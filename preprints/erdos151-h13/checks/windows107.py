@@ -71,6 +71,10 @@ def order25(scan, path):
     print('private sizes, placements, with six, six packs, seven packs')
     for key, c in sorted(counts.items()):
         print(*key, ':', c['placements'], c['with_six'], c['six'], c['seven'])
+    assert {key: (c['placements'], c['with_six'], c['six'], c['seven'])
+            for key, c in counts.items()} == {
+        (2,3,4,4): (21,0,0,0), (2,4,4,4): (35,0,0,0), (3,3,4,4): (84,16,1229,0),
+        (3,4,4,4): (169,28,23444,155), (4,4,4,4): (9,2,6,0)}
     print('Six packs surviving the subset test: 0')
 
 
