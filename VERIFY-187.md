@@ -1386,6 +1386,22 @@ overfull or underfull boxes.
 | PDF | `f86c2719af8ba03c860c90191fdd84b78dd99a6fb1078205df6ead10ed658989` |
 | Layout text | `9be81b3994b9627fcde8b21693f1fca7567503a06ce350d3e570b9f56925b22a` |
 
+### Probe 137 and restart 103
+
+Job 102 checked the subtraction in sample 34 in 30m49.740s. The caller used
+7,280 prior division returns and 56 new ones. The new interval
+$[745364792166226490835625322341697,745364792166226491825770501063414)$
+added **990,145,178,721,717** distinct positions. Each source supplied
+120,867,331,368 pages, 560 vectors and 11,701 individual bits.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 137 | `ce722afe6787209491d0d93ddf2d29dfd58c0066b0aed510d7c836ea71472056` |
+| Probe-only, two terms, 192,145,283,141,689,237 positions, 6,684 gaps | `a39a237c33802905a112197ae36866cbdb9aa7bdd3ab9807f2cf17ea8b91c2a4` |
+| Probe-only, first halt, 197,270,704,485,001,189 positions, 72,879 gaps | `2dab905bfcf5ddc81ac35919045926537469df2018986977c26367efb9fa927d` |
+| With product, two terms, 220,140,207,163,155,704 positions, 6,680 gaps | `459829e65848d5da52dcace7fcc6ed72691efe99c5bacc89f4a0cba3fa5ea8f0` |
+| With product, first halt, 225,265,628,506,467,656 positions, 72,875 gaps | `3b51b66c077800274f10f9d7e0d27f2d106725726d48a02c1ec1965659b4fc36` |
+
 ## Tranche 114 on bakkie
 
 **PARTIAL.** The clean lane and fetched draft head agreed at
