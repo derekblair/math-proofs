@@ -154,9 +154,12 @@ modules=(
     URMPostorderGraphZeroProbe
     URMPostorderGraphPacketReply
     URMPostorderGraphOrdinal
+    URMPostorderGraphTicket
     URMPostorderGraphIssue
     URMPostorderGraphOpcode
-    URMPostorderGraphTicket
+    URMPostorderGraphSplice
+    URMPostorderGraphSelector
+    URMPostorderGraphDegree
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -260,9 +263,12 @@ roots=(
     URMPostorderGraphZeroProbe
     URMPostorderGraphPacketReply
     URMPostorderGraphOrdinal
+    URMPostorderGraphTicket
     URMPostorderGraphIssue
     URMPostorderGraphOpcode
-    URMPostorderGraphTicket
+    URMPostorderGraphSplice
+    URMPostorderGraphSelector
+    URMPostorderGraphDegree
 )
 
 check_lean() {
@@ -402,9 +408,12 @@ import URMPostorderGraphMeters
 import URMPostorderGraphZeroProbe
 import URMPostorderGraphPacketReply
 import URMPostorderGraphOrdinal
+import URMPostorderGraphTicket
 import URMPostorderGraphIssue
 import URMPostorderGraphOpcode
-import URMPostorderGraphTicket
+import URMPostorderGraphSplice
+import URMPostorderGraphSelector
+import URMPostorderGraphDegree
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
 open Lean
