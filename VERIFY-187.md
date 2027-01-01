@@ -434,6 +434,52 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 112 on nibbles
+
+**PARTIAL. Fresh Lean work UNVERIFIED.** The reused worktree was
+clean at `cdbfbe3c5b2de2c9849f066e929bbb8bf311e37c`, matching the
+fetched draft PR head. All three CI jobs were queued. The
+[serial guard](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+reported `cgroup limit 12884901888 bytes is below -M24576`.
+No Lean process ran. The four restart 84 checksums matched.
+The native executable and intermediate files used private tmpfs.
+
+### Joining the residue tests to the inspection sum
+
+After the visit calculation, the [first residue](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
+alone would imply the other three. The four grid prices share one
+unknown sum $S$, with $1575950823675\le S\le505880214399675$.
+The first inspection charge is $319706126567308333380+S$. Its
+residue $282483455509612$ modulo $2^{49}$ picks out exactly
+$S=189863551316776$. Removing the affine contribution leaves
+$186901709434827$. The proposed `edge_windows_iff` proves the
+equivalence in both directions. This uses the visit check and
+neither the tail check nor the slice counts. The earlier
+[133-bit result](#four-inspection-sums-from-133-bits) concerns
+weaker bounds before the visit calculation.
+
+In the [full route](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeExact.lean),
+`edge_grid_residues` discharges all four premises using the proposed
+certificate total. The numerical reconstruction matched all four
+grids and both clocks at each size. The kernel checks remain open.
+
+### Probe 113 and restart 85
+
+Job 84 closed the subtraction in sample 28. The run took 9:21.95
+and read 120,867,331,368 pages, 560 vectors and 11,257 individual bits per
+source on $[615106867321643220673932077461313,615106867321643221664077256182586)$.
+It added **990,145,178,721,273** distinct positions. The caller replay used
+5,096 logged division returns. Both reconstruction paths gave
+the same 71,723,527 bytes with 9,960 interiors and 46,747 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 113 | `8e8f9f9610a3c3a18fe8d95f9fe3743dfc239a4ce05244eb6e48dcc7d5b98523` |
+| Probe-only, two terms, 163,839,105,450,363,601 positions, 6,702 gaps | `795427954b4cede3723e802efc13cfb940ac00d258f4701de07b8d7bdc541da7` |
+| Probe-only, first halt, 168,964,526,793,675,553 positions, 72,897 gaps | `4f4f48c5414f368e75e9fe2090962c2ebcda03d5e21e3d945de845c43afd77d9` |
+| With product, two terms, 191,834,029,471,830,068 positions, 6,698 gaps | `2e0c1536d1caea32d9c3547100a4229d854ba35d504d249dfc2742e5e39abe98` |
+| With product, first halt, 196,959,450,815,142,020 positions, 72,893 gaps | `5c2f7c5db2df691c1c05008fb8833086a3df23fb9bf73e68ebaa214cfa4915bf` |
+
 ## Tranche 111 on nibbles
 
 **PARTIAL. Fresh Lean work UNVERIFIED.** The reused checkout was clean
