@@ -2047,6 +2047,7 @@ import MathProofs.DyadicRank.StoredBitLinks
 import MathProofs.DyadicRank.StoredBitWalk
 import MathProofs.DyadicRank.StoredBitTraffic
 import MathProofs.DyadicRank.StoredBitDelivery
+import MathProofs.DyadicRank.StoredBitGrouped
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
