@@ -77,6 +77,14 @@ matched both stops of all 76 published restarts and both original orders.
   The [numerical check](../../VERIFY-187.md#doubling-budgets-before-grid-reductions)
   recovered exponents 2,472, 3,468, 3,470 and 3,472 on three through
   six labels for both machines. The revised proof is **UNVERIFIED**.
+* [`Minor.Fixed.visits_per_point`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeWindows.lean)
+  counts the 26,025 visits without either batch table. In the same
+  module, `Segment.edge_grid_windows` would identify the four grid
+  predictions from [133 low bits](../../VERIFY-187.md#four-inspection-sums-from-133-bits)
+  in total. `Segment.edge_budgets_of_windows` would give all eight
+  budgets from that premise. The [width search](../../VERIFY-187.md#testing-every-distribution-of-132-bits)
+  establishes minimality numerically for the pre-batch inequalities.
+  The residues remain unproved and the new module is **UNVERIFIED**.
 * The proposed [`edge_residues_49`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
   uses the visit bounds. [`edge_residues_46`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailBounds.lean)
   also uses the tail widths. Agreement with one predicted clock
@@ -148,10 +156,10 @@ inspections for the pairs. This change is **UNVERIFIED** in Lean.
 
 ## Declaration audit
 
-The [driver](../HasseCoverAudit.lean) requests 4,698 axiom reports,
-including all 4,334 public proofs identified by the source scan.
+The [driver](../HasseCoverAudit.lean) requests 4,701 axiom reports,
+including all 4,337 public proofs identified by the source scan.
 The [log check](../../VERIFY-187.md#matching-source-declarations-to-modules)
-compares 8,822 named source declarations with the owner, theorem status
+compares 8,843 named source declarations with the owner, theorem status
 and axioms recorded for compiled constants. The
 [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
 remains the last combined Lean result. All three
@@ -175,14 +183,14 @@ The 12 GiB lane blocked a fresh `-M24576` build on resume.
 
 | [Serial queue](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py) order | First scheduled audit without optional prefixes | Later checks |
 | --- | --- | --- |
-| [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 830 modules before the 64 certificate groups | Positive sum at 895, exact clocks at 896 |
-| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 819 modules with 4,563 named requests before `HasseEdgeVisitChecks` | 826 modules with 4,610 requests and 25 typed examples before `HasseEdgeTailChecks`, then the default scope at 830 |
-| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 819 modules with seven typed examples before the certificate groups | Positive sum at 884 with 72 examples, visit branch at 891 with 25 examples, exact clocks at 896 |
+| [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 831 modules before the 64 certificate groups | Positive sum at 896, exact clocks at 897 |
+| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 820 modules with 4,566 named requests before `HasseEdgeVisitChecks` | 827 modules with 4,613 requests and 26 typed examples before `HasseEdgeTailChecks`, then the default scope at 831 |
+| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 820 modules with eight typed examples before the certificate groups | Positive sum at 885 with 73 examples, visit branch at 892 with 26 examples, exact clocks at 897 |
 | [`--counts-first`](../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks) | 363 prerequisites of the 64 groups | Positive sum at 428, exact clocks at 494 |
 
-The [current driver hashes](../../VERIFY-187.md#tranche-110-static-checks)
-include both conditional residue checks. Each order finishes with
-the same 896 modules and 40 typed examples.
+The [current driver hashes](../../VERIFY-187.md#tranche-111-static-checks)
+include all three conditional residue checks. Each order finishes with
+the same 897 modules and 41 typed examples.
 With `--milestones` the queue also checks typed `Span` examples after
 1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. The numerical
 check covers all 161,712 slice entries with repetitions. The 64

@@ -233,10 +233,10 @@ These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on nibbles.
 
-The [audit plan](check_clock_lean.py) has 4,626 named requests in
-the first 830 modules and 4,698 across all 896. These include every
+The [audit plan](check_clock_lean.py) has 4,629 named requests in
+the first 831 modules and 4,701 across all 897. These include every
 public proof identified by the source scan. The [declaration check](check-machine.py)
-also identifies 8,822 named declarations, including 1,081 private
+also identifies 8,843 named declarations, including 1,093 private
 proofs. It compares the module, theorem status and axiom dependencies
 of each against the compiled audit log when available. Each smaller
 driver now uses the public proof count of its actual imports.
@@ -259,28 +259,28 @@ To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-
 start a new serial queue with `--counts-first --milestones`. The
 prerequisites end at module 363. Optional prefixes must end earlier.
 The positive sum comes at 428 and the exact clocks at 494. The final
-driver retains all 896 modules and all 4,698 named requests. The
+driver retains all 897 modules and all 4,701 named requests. The
 ordering and restart tests passed with simulated compiler output.
 
 To [audit before each batch reduction](../../../VERIFY-187.md#audits-before-visits-and-before-tails),
 use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
-keeps the first 594 files in default order and schedules 819 modules
+keeps the first 594 files in default order and schedules 820 modules
 before the visit check. The visit branch adds seven modules and
-allows 25 typed examples before the tail check. Four more modules
-restore the 830-module scope. The final 66 include all 64 certificate groups, the
+allows 26 typed examples before the tail check. Four more modules
+restore the 831-module scope. The final 66 include all 64 certificate groups, the
 positive sum and the exact clocks. Each order needs its own directory.
 
 To [check the largest scope before each grid reduction](../../../VERIFY-187.md#running-both-grid-reductions-last),
 use `--grid-last --prefix 265 --prefix 594 --milestones`. The first
-819 modules are the same as in the deferred order. The next 65
-provide the positive sum, giving 884 modules before the visit check
-and 891 before the tail check. The 884-module driver checks seven
+820 modules are the same as in the deferred order. The next 65
+provide the positive sum, giving 885 modules before the visit check
+and 892 before the tail check. The 885-module driver checks eight
 prerequisite examples, all 64 group statements and the joint sum.
 The [ownership check](../../../VERIFY-187.md#checking-the-recursive-exclusions)
 also requires both names of each recursive exclusion to occur as
 non-theorems in the same module of the log. See the [updated driver
-hashes](../../../VERIFY-187.md#tranche-110-static-checks) for the
-new residue tests before and after the tail calculation.
+hashes](../../../VERIFY-187.md#tranche-111-static-checks) for the
+residue tests before either batch calculation and after each one.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
@@ -1424,6 +1424,27 @@ gives $Q=37278589560845$, $R=186901709434827$ and $S=189863551316776$.
 The complete Lean reduction remains open. Independently, the
 [field widths](HasseEdgeTailBounds.lean) give
 $152584961755931\le S\le230547687755321$.
+
+#### Recovering all four grids before the batch calculations
+
+The [proposed proof](HasseEdgeWindows.lean) counts the 26,025 visits
+per point from the column and row masks. With 321 bits per signed
+word, each short inspection contributes between one and 321. All
+wider words add the same number of bits per negative result. The
+negative count is constant from point 21 onward. Comparing the grids
+on three and six labels determines this count from the two outer
+residues. The two middle residues then determine the intermediate
+totals. This [calculation](../../../VERIFY-187.md#four-inspection-sums-from-133-bits)
+requires 49, 22, 22 and 40 low bits of the four inspection sums.
+
+The [decoder](check_edge_windows.py) recovered all eight predictions
+numerically. The [allocation check](check_edge_allocations.py) found
+a second feasible tuple for every one of the 400,995 ways to distribute
+132 bits. Thus 133 is [sharp for the stated inequalities](../../../VERIFY-187.md#testing-every-distribution-of-132-bits).
+Those inequalities allow hypothetical counts. They give no lower
+bound for a different algorithm or for a test with stronger information.
+The residue premises remain open and the Lean implications are
+**UNVERIFIED**.
 
 #### Recovering a clock from its low bits
 

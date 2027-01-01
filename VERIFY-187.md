@@ -442,6 +442,140 @@ process ran. The cap stayed unchanged. The last combined receipt
 covers 488 modules. Private tmpfs held the native executable and
 working files. The six restart 81 checksums matched.
 
+### Four inspection sums from 133 bits
+
+The proposed [pre-batch proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeWindows.lean)
+uses no `HasseEdgeVisitChecks`, `HasseEdgeTailChecks` or positive certificate
+group. Let $I_j$ count the data-dependent inspections on $3+j$ labels,
+for $0\le j\le3$. Subtracting the known fixed charge from a paired
+or adaptive prediction gives the same $I_j$. The four premises of
+`GridResidues` and the [numerical reconstruction](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_windows.py)
+are as follows.
+
+| Labels | Low bits | Residue | Predicted inspections |
+| ---: | ---: | ---: | ---: |
+| 3 | 49 | 282,483,455,509,612 | 319,706,316,430,859,650,156 |
+| 4 | 22 | 3,258,275 | 319,706,326,990,010,300,323 |
+| 5 | 22 | 2,130,672 | 319,706,337,549,161,104,112 |
+| 6 | 40 | 800,094,047,280 | 319,706,348,108,312,103,984 |
+
+A column selection of size $d$ contributes $6-d$ augmented tests per
+matching row selection, plus the ordinary test when $d>0$. Summing
+over the 64 row masks gives $6,36,75,80,45,12,1$ at sizes zero
+through six and zero for larger selections. Weighting by $\binom{10}{d}$
+gives $V=26025$ tests per point. Let $P=60555268$. Write $E$ for the
+number of negative results on points 1 through 20 and $S$ for the
+constant number per point [from point 21](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSigns.lean).
+The [word bounds](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeDrainBounds.lean)
+give the following model for the remaining 321-bit charges $A_j$.
+
+$$I_j=A_j+(666108475+11j)(E+(P+j-20)S).$$
+
+$$0\le E\le20V,\quad 0\le S\le V,\quad PV\le A_0\le321PV,
+\quad V\le A_{j+1}-A_j\le321V.$$
+
+Subtract the first inspection total from the last. The result is
+$3996648708S+33E+A_3-A_0$, with the last two terms together at
+most 42,238,575. The outer residues give $891126876100+2^{40}q$
+for $0\le q<95$. Only $q=28$ has a sufficiently small remainder
+modulo 3,996,648,708. This forces $S=7926$. The 49-bit residue and
+the bounds on $E,A_0$ now fix $I_0$, hence $I_3$.
+
+A second possible pair of middle totals would differ by $2^{22}k$
+and $2^{22}l$. The three successive increments would then change by
+$2^{22}$ times $k,l-k,-l$. Comparing any two increments cancels
+the common $11E$ contribution after subtracting the known term
+in $S$. At the prediction the short increments are 3,182,458,
+3,161,708 and 3,183,419. Their spread is 21,711. Since
+$320V+21711<2\cdot2^{22}$, the three integer changes in units
+of $2^{22}$ differ pairwise by at most one. They sum to zero,
+so all vanish. The totals are unique even though every $E$ from
+0 to 442,263 fits the inequalities with them.
+
+The decoder recovered all four grid times and all eight predicted
+budgets. The numerical input came from the two tables of 256 batches
+and all 161,712 proposed slice entries with repetitions. It matched
+624,600 oriented determinants and regenerated all 65 certificate
+sources. The signed table gives $E=159595$ as an independent check.
+The [earlier 46-bit test](#one-clock-residue-for-all-eight-predictions)
+uses stronger information from both batch reductions. Here only
+the four residues and the pre-batch inequalities enter the decoder.
+Neither calculation observes the physical one-edge clocks. The
+residues still need proof and the new Lean source is **UNVERIFIED**.
+
+### Testing every distribution of 132 bits
+
+For these bounds and these four predictions, 133 bits are necessary
+when each observation consists of a fixed number of low bits from
+one inspection total. This is a numerical result about the integer
+model. It does not assert that a machine realizes every solution
+of the inequalities.
+
+The [allocation check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_allocations.py)
+found a distinct feasible tuple with the same observed low bits for
+each of the $\binom{135}{3}=400995$ nonnegative width allocations
+of sum 132. Any smaller allocation extends to one of these.
+The search fixes $S$, lifts the widest observation first and visits
+its neighbors in both directions. Every step intersects the remaining
+integer interval for $E$ with the constraint on a short charge.
+For the lower bound only the resulting witnesses matter. The checker
+substituted each one directly in the displayed inequalities and
+tested congruence in all four coordinates for every allocation.
+Reusing witnesses left 47 distinct tuples with ordered SHA-256
+`527bc84088ab1529566e2a293917b851f022d0b10188ced7756ffe7aa311718a`.
+At $(49,22,22,40)$ and the reversed widths the search found no
+alternative. Removing one bit in any coordinate of either produced
+an explicit alternative.
+
+```bash
+python3 -B -m unittest -v test_edge_bounds.WindowTests test_edge_bounds.AllocationTests
+python3 -Bu check_edge_windows.py
+python3 -Bu check_edge_allocations.py
+```
+
+### Tranche 111 static checks
+
+The [source scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+found 8,843 declarations in 897 report modules, including 1,093
+private proofs and 301 private definitions. It checked three drivers
+and found no forbidden proof shortcuts. The [combined audit](lean/HasseCoverAudit.lean)
+requests 4,701 axiom reports, including all 4,337 public proofs.
+The [earlier audit comparison](#matching-the-earlier-audit-to-current-sources)
+reproduced all three fingerprints of the 488-module receipt.
+
+The standalone `HasseEdgeWindows` driver covers 392 modules and
+requests 3,218 reports including 2,868 public proofs. Its SHA-256 is
+`baa61f32990c82a27864205bef5ebfb28b977282a54bc7c13120abbc4833c1f5`.
+Its imports add only `HasseEdgeDrainBounds` and `HasseEdgeWindows` to
+the [doubling scope](#tranche-109-static-checks). The default order
+now reaches 831 modules with 4,629 requests before the certificate
+groups. With `--defer-batches` the stage before tails has 827
+modules with 4,613 requests. The `--counts-first` stages cover 363,
+428, 494 and 897 modules.
+
+The [serial queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+and the [standalone script](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+produced identical drivers for each of the four `--grid-last` stages.
+The new example checks the equivalence between the four residues and
+the four grid predictions. These are input hashes for future builds.
+No new kernel or axiom log was produced.
+
+| Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Before batches | 820 | 4,566 | 4,202 | 8 | `078301aaea8478d651c8bd58445378a3d737060a59a38cf8cd2a2fc4302138aa` |
+| Positive sum | 885 | 4,631 | 4,267 | 73 | `b44ca7f3007fdf98683778bf2ce56be5b5162ae386e904f658b28a39fea27fd1` |
+| Before tails | 892 | 4,678 | 4,314 | 26 | `ed2dfc61db4ee7b7a0cc3c0b3b861be189a9d6aa69b39a45e8bd35d7f58bb308` |
+| Complete | 897 | 4,701 | 4,337 | 41 | `8f3b5a09cd84a54b81702ae260a82bb21b489d2196a2d2f1bc101b3b90cd0dd4` |
+
+```bash
+set -euo pipefail
+python3 -B check-machine.py
+python3 -B check_clock_lean.py HasseEdgeWindows --driver | sha256sum
+for stage in before-batches positive before-tails complete; do
+  python3 -B check_clock_lean.py --grid-last --stage "$stage" --driver | sha256sum
+done
+```
+
 ### Sample 27 from the live caller
 
 Probe 108 was already counted. The [caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
