@@ -197,6 +197,9 @@ modules=(
     URMPostorderGraphFineInsert
     URMPostorderGraphFineWorker
     URMPostorderGraphFinePacket
+    URMPostorderGraphOperands
+    URMPostorderGraphRippleWorker
+    URMPostorderGraphRipplePacket
     URMPostorderGraphOfferBudget
     URMPostorderGraphForestFields
     URMPostorderGraphForestKey
@@ -350,6 +353,9 @@ roots=(
     URMPostorderGraphFineInsert
     URMPostorderGraphFineWorker
     URMPostorderGraphFinePacket
+    URMPostorderGraphOperands
+    URMPostorderGraphRippleWorker
+    URMPostorderGraphRipplePacket
     URMPostorderGraphOfferBudget
     URMPostorderGraphForestFields
     URMPostorderGraphForestKey
@@ -539,6 +545,9 @@ import URMPostorderGraphMeasure
 import URMPostorderGraphFineInsert
 import URMPostorderGraphFineWorker
 import URMPostorderGraphFinePacket
+import URMPostorderGraphOperands
+import URMPostorderGraphRippleWorker
+import URMPostorderGraphRipplePacket
 import URMPostorderGraphOfferBudget
 import URMPostorderGraphForestFields
 import URMPostorderGraphForestKey
@@ -566,7 +575,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 215 do throwError "unexpected module count"
+  unless nmods == 218 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -3524,7 +3533,7 @@ check_lean "$out/ForestTest.log" -DwarningAsError=true --run "$out/ForestTest.le
 
 cat > "$out/FineTest.lean" <<'LEAN'
 import URMPostorderGraphFinePacket
-import URMPostorderGraphRipple
+import URMPostorderGraphRipplePacket
 open URMBitRun URMBitRun.Graph URMBitRun.Graph.Script
 
 def compete (r i j : Nat) : IO (Nat × Nat) := do
@@ -3539,6 +3548,15 @@ def compete (r i j : Nat) : IO (Nat × Nat) := do
     count := count+1
   unless add == .done (word (BitVec.ofInt r (x.toInt+y.toInt))) && count == 2*r+2 do
     throw (IO.userError "adder")
+  let mut split := HalfSum.start (word x ++ word y)
+  let mut steps := 0
+  for _ in [:HalfSum.time r+1] do
+    unless HalfSum.cells split ≤ HalfSum.space r do throw (IO.userError "split space")
+    let some z := HalfSum.step split | break
+    split := z
+    steps := steps+1
+  unless split == HalfSum.finish (word (x+y)) && steps == 6*r+5 do
+    throw (IO.userError "split and add")
   let mut comp := Measure.start (word x) (word y)
   let mut ticks := 0
   for _ in [:4*r+5] do
@@ -3575,6 +3593,7 @@ def trial (r : Nat) (i j : Int) (key : Nat) : IO Nat := do
 
 def main : IO Unit := do
   let mut additions := 0
+  let mut splits := 0
   let mut duels := 0
   let mut comparisons := 0
   let mut insertions := 0
@@ -3585,6 +3604,7 @@ def main : IO Unit := do
       for j in xs do
         let (a,b) ← compete r i j
         additions := additions+a
+        splits := splits+(6*r+5)
         duels := duels+b
         comparisons := comparisons+1
     for i in [0,1,-1,2^96-1,-(2^96 : Int)] do
@@ -3592,7 +3612,7 @@ def main : IO Unit := do
         for k in [:4] do
           ticks := ticks+(← trial r i j k)
           insertions := insertions+1
-  IO.println s!"PASS {comparisons} pairs, {additions} adder steps, {duels} measured comparison steps"
+  IO.println s!"PASS {comparisons} pairs, {additions} adder steps, {splits} split and add steps, {duels} measured comparison steps"
   IO.println s!"PASS {insertions} signed insertions, {ticks} steps"
 LEAN
 check_lean "$out/FineTest.log" -DwarningAsError=true --run "$out/FineTest.lean"

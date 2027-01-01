@@ -300,6 +300,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphFineInsert \
         URMPostorderGraphFineWorker \
         URMPostorderGraphFinePacket \
+        URMPostorderGraphOperands URMPostorderGraphRippleWorker URMPostorderGraphRipplePacket \
         URMPostorderGraphOfferBudget \
         URMPostorderGraphForestFields \
         URMPostorderGraphForestKey \
@@ -307,6 +308,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphForestPins \
         URMForestGraph URMForestSchedule \
         URMForestPacket \
+        URMForestOrdered URMForestTables URMForestReadout URMForestRoom URMForestMass \
         URMPostorderGraphPendingGrowth \
         URMPostorderGraphPendingSpace \
         URMRadixMap \
