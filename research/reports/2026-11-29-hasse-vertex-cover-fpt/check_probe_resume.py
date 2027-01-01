@@ -8,6 +8,7 @@ Neither comparison proves that the native processes actually ran.
 from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
+import sys
 
 from check_affine import START, W, seed
 from check_affine_focus import seek
@@ -144,6 +145,16 @@ BASES = {
 }
 LATER = [p for p in range(196) if p % 4]
 UNIT = Columns(True, W, 1, 1)
+
+
+def next_job(end):
+    """Read the phase from the cut. The probe number alone does not select it."""
+    if end == len(LATER):
+        return "All later sample probes complete."
+    p = LATER[end]
+    a, b, _, _, scan = address(p)
+    phase = ("comparison", "first rewind", "subtraction", "second rewind")[scan]
+    return f"Next job {end}, probe {p}, sample {p//4}, {phase}, {b-a} positions."
 
 
 def price(n):
@@ -287,3 +298,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     resume(args.stream, (line for log in args.logs for line in log.read_text().splitlines()),
            args.end, args.save, first=args.first)
+    print(next_job(args.end), file=sys.stderr)

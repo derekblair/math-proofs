@@ -2535,6 +2535,18 @@ class ReceiptTests(TestCase):
             with self.assertRaises(AssertionError):
                 price(bad)
 
+    def test_next_probe_phase(self):
+        from check_probe_resume import LATER, next_job
+        for job, probe, sample, phase, length in (
+                (43, 58, 14, "first rewind", 1572565427293980),
+                (44, 59, 14, "comparison", 2154985675868353),
+                (45, 61, 15, "second rewind", 990145178719755),
+                (66, 89, 22, "subtraction", 990145178720667),
+                (67, 90, 22, "first rewind", 1572565427295040)):
+            self.assertEqual(next_job(job),
+                             f"Next job {job}, probe {probe}, sample {sample}, {phase}, {length} positions.")
+        self.assertEqual(next_job(len(LATER)), "All later sample probes complete.")
+
     def test_sample_two_restart(self):
         from check_div_gaps import record, slices
         from check_probe_resume import BASES, batch, dispatch, LATER
