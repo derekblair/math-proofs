@@ -37,7 +37,8 @@ theorem fetch_eq (G : Fin n → Fin n → Bool) (D : Area n) (sub : C ⊆ S) :
     have hit : (row G D S C).1 = C := rfl
     exact (List.find?_eq_none.mp e _ m (decide_eq_true hit)).elim
   | some r =>
-    have hit : r.1 = C := of_decide_eq_true (List.find?_some e)
+    have ok := List.find?_some e
+    have hit : r.1 = C := of_decide_eq_true ok
     obtain ⟨B,_,rfl⟩ := List.mem_map.mp (List.mem_of_find?_eq_some e)
     change B = C at hit
     subst B
