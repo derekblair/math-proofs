@@ -1,0 +1,9 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'NormalCapacity.split' depends on axioms: [propext, Quot.sound]
+'NormalCapacity.allocate' depends on axioms: [propext, Quot.sound]
+'WilsonLift.reflected_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WilsonLift.reflected_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WilsonLift.reflected_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedRadixLift.injective_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+capacity 1150 posets 180 anchor_orders 284 explicit_prime_residues 1420
+quadratic configuration: 5 columns; 40 checked derivative images; 109 exact integer shifts; 4360 point checks

@@ -1,0 +1,6 @@
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+'StablePrecision.strip_precision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StablePrecision.common_denominator_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+198 ordered matrix products over residue rings; 6 factorial-scale tests
+287 exact sign partitions; 8 exact pencil instantiations and 4 pole exceptions
+6 full stable-fibre comparisons, 44 isolated numerical repairs, one with p-adic loss two, and independent root-set replay
