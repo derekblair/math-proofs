@@ -1441,6 +1441,7 @@ def main : IO Unit := do
   IO.println "PASS 54 packet-to-table synthetic clients, including empty jobs"
 LEAN
 cat > "$out/Columns.lean" <<'LEAN'
+import URMPostorderGraphWrite
 import URMPostorderGraphMachine
 import URMPostorderGraphAdjacency
 import URMPostorderGraphQuery
@@ -1535,6 +1536,16 @@ def physical {p w t : Nat} (es : List (Row p w)) (tail : Packet.Bits)
       s.2.1.bits.all id && s.2.1.nodes == d.nodes do
     throw (IO.userError "clock setup or script")
   let j ← transfers w (Script.emit d [])
+  -- Supply the five fields of this numbered tree. Charge the actual writer.
+  let mut wr := Write.start d
+  let budget := Write.budget w t d.nodes
+  unless Write.time d ≤ budget do throw (IO.userError "write time")
+  for _ in [:Write.time d] do
+    let some v := Write.step wr | throw (IO.userError "short write")
+    unless Write.cells v ≤ Write.cells wr+1 && Write.cells v ≤ 2*budget+1 do
+      throw (IO.userError "write storage")
+    wr := v
+  unless wr == Write.finish d && (Write.step wr).isNone do throw (IO.userError "preorder")
   -- The serial pass turns the preorder file into the reverse script and
   -- the slot marks. No planner is consulted. The handoff state results.
   let N := (packet es).length
@@ -1977,7 +1988,7 @@ LEAN
 check_lean "$out/Writers.log" -DwarningAsError=true --run "$out/Writers.lean"
 cat > "$out/PlannerTest.lean" <<'LEAN'
 import URMPostorderGraphUnpack
-import URMPostorderGraphAllocate
+import URMPostorderGraphTrimmed
 import URMPostorderGraphSerial
 open URMBitRun.Graph URMSeparator
 
@@ -2035,6 +2046,20 @@ def checkGroups {p w : Nat} (es : List (Row p w)) (tail : List Bool) (d : Bags)
   check ((Groups.step cur).isNone && n == expected && r == Release.start es tail &&
     o == owners es d && o.length == visits.length*(m+1) && len ≤ Volume.cap p count j &&
     n ≤ Allocate.extra j count m p) "ownership, time, stack volume or packet restoration"
+  let some (.trim parked a) := Trimmed.step (.group (.group cur))
+    | throw (IO.userError "trim handoff")
+  let mut x := a
+  let mut ticks := 0
+  let expectedTrim := visits.length*(3*m+4)+(visits.filter Prod.fst).length+m*(m+1)+1
+  for _ in [:expectedTrim+1] do
+    let some y := Trim.step x | break
+    check (Trim.cells y ≤ Trim.cells x+1 && Trim.cells y ≤ Trim.space es) "trim peak"
+    ticks := ticks+1
+    x := y
+  let ⟨.done,[],[],file,false⟩ := x | throw (IO.userError "trim scratch")
+  check (parked == r && ticks == expectedTrim && file == Trim.output es &&
+    file.length == m*(m+1)/2+(m-1)) "trim time or address file"
+  IO.println s!"PASS trim {ticks} steps, {file.length} symbols"
   let claimed := o.count (.row true)
   check (claimed == m) "claim count"
   let some result := Owners.planOf r o | throw (IO.userError "missing group plan")
@@ -2228,3 +2253,71 @@ def main (args : List String) : IO Unit := do
 LEAN
 check_lean "$out/ownership.jsonl" -DwarningAsError=true --run "$out/Ownership.lean" "$out/edges" > /dev/null
 python3 -B "$src/urm-owner-audit.py" "$out/groups.jsonl" "$out/ownership.jsonl" | tee "$out/ownership-audit.log"
+
+# Replay raw occurrence stacks and prepared unary junction requests.
+cat > "$out/Addresses.lean" <<'LEAN'
+import URMPostorderGraphTrimmed
+import URMPostorderGraphDress
+import URMPostorderGraphEdits
+open URMBitRun.Graph
+
+def showFile (o : Trim.File) := String.ofList (o.map fun s => match s with
+  | none => 'F'
+  | some x => if x then '1' else '0')
+
+def bits (o : List Bool) := String.ofList (o.map fun x => if x then '1' else '0')
+
+def readBits (s : String) := if s == "-" then [] else s.toList.map (· == '1')
+
+def trim (s : String) : IO Unit := do
+  let t : Mask.Tape := s.toList.map fun x => match x with
+    | 'L' => .head false
+    | 'F' => .head true
+    | _ => .row (x == '1')
+  let mut cur := Trim.start t
+  let mut n := 0
+  for _ in [:100000] do
+    let some u := Trim.step cur | break
+    unless Trim.cells u ≤ Trim.cells cur+1 do throw (IO.userError "trim growth")
+    cur := u
+    n := n+1
+  let ⟨.done,[],[],o,false⟩ := cur | throw (IO.userError "trim stacks")
+  IO.println s!"[{n},\"{showFile o}\"]"
+
+def slots (b : Nat) (req : List Bool) (d : Bool) (flags : List Bool) : IO Unit := do
+  let init := Occupy.State.seed req b []
+  let mut a := Edits.Stage.allot d flags {} init
+  let mut n := 0
+  for _ in [:Edits.limit flags.length (b-1)+1] do
+    let some u := Edits.move a | break
+    unless Edits.area u ≤ Edits.area a+1 do throw (IO.userError "edit growth")
+    a := u
+    n := n+1
+  let .sweep ⟨.done,_,file,[],[],f⟩ := a | throw (IO.userError "edit stacks")
+  let mut c := Dress.State.allot init flags.reverse [some false,some false,none,some true]
+  let mut k := 0
+  for _ in [:Dress.time flags.length (b-1)+1] do
+    let some v := Dress.step d c | break
+    unless Dress.cells v ≤ Dress.cells c+1 do throw (IO.userError "body growth")
+    c := v
+    k := k+1
+  let .ask [] [] out := c | throw (IO.userError "body stacks")
+  let tags := String.ofList (f.tags.map fun tag => match tag with
+    | .edit x => if x then '1' else '0'
+    | _ => '?')
+  unless f.required.isEmpty && f.allowed.isEmpty && f.scores.isEmpty &&
+      n ≤ Edits.limit flags.length (b-1) && k ≤ Dress.time flags.length (b-1) do
+    throw (IO.userError "extra data or excessive time")
+  IO.println s!"[{n},{k},\"{bits file}\",\"{bits f.slots}\",\"{tags}\",\"{showFile out}\"]"
+
+def main (args : List String) : IO Unit := do
+  let [file] := args | throw (IO.userError "expected fixture file")
+  for line in ← IO.FS.lines file do
+    match line.splitOn " " with
+    | ["T",s] => trim s
+    | ["S",b,r,d,f] => slots b.toNat! (readBits r) (d == "1") (readBits f)
+    | _ => throw (IO.userError "bad input")
+LEAN
+python3 -B "$src/urm-address-audit.py" "$out" > "$out/fixtures"
+check_lean "$out/addresses.jsonl" -DwarningAsError=true --run "$out/Addresses.lean" "$out/fixtures" > /dev/null
+python3 -B "$src/urm-address-audit.py" "$out" "$out/addresses.jsonl" | tee "$out/address-audit.log"

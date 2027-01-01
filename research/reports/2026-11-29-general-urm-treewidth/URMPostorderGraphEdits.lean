@@ -241,7 +241,7 @@ theorem assignSweep (d : Bool) (r : Map t) (j out : List Nat) (keep : Nat → Bo
   simp only [init,area,Occupy.start,Occupy.cells,List.length_nil,List.length_map]
   omega
 
-open URMSeparator Shape
+open URMSeparator
 
 /-- List specification for the routing that remains to be implemented.
 Only endpoints affect the two descriptor stacks. All mask and signed
@@ -254,12 +254,12 @@ def arc (i j : Fin (t+1)) (f : Fields) : Fields :=
 def route : List Nat → Map t → Shape (Row p w) → Fields → Fields
   | _,_,.nil,f => pair false f
   | out,r,.edge e,f =>
-    let j := distinct [(names e).1,(names e).2]
+    let j := Shape.distinct [(names e).1,(names e).2]
     let s := assign j out r
     let g := write true s (j.filter fun x => decide (x ∉ out)) f
     pair false (write false s j (arc (s (names e).1) (s (names e).2) g))
   | out,r,.fork a b,f =>
-    let j := junction out (a.verts names) (b.verts names)
+    let j := Shape.junction out (a.verts names) (b.verts names)
     let s := assign j out r
     let g := pair true (write true s (j.filter fun x => decide (x ∉ out)) f)
     let h := route (out ++ b.verts names) s a
@@ -287,14 +287,13 @@ theorem routed (q : Shape (Row p w)) (out : List Nat) (r : Map t) (f : Fields) (
   induction q generalizing out r f c with
   | nil => rfl
   | edge e =>
-    rw [build,lower,drops,edit_attach,Write.feed,arc_attach,adds,edit_attach]
+    rw [build,lower,drops,edit_attach,Write.feed,arc_attach,adds,edit_attach,route]
     rfl
   | fork a b il ir =>
     have join (f : Fields) :
         Write.push w (.join : Cmd t) (attach f c) = attach (pair true f) c := rfl
     rw [build,lower,drops,edit_attach,Write.feed,join,raise,raise,adds,adds,
-      edit_attach,il,edit_attach,ir,rows,List.reverse_append,List.foldr_append]
-    rfl
+      edit_attach,il,edit_attach,ir,Shape.rows,List.reverse_append,List.foldr_append,route]
 
 def prepared (q : Shape (Row p w)) : Write.State :=
   let t := q.width names
@@ -308,9 +307,7 @@ theorem numbered (q : Shape (Row p w)) :
       (Write.finish d) := by
   have eq : prepared q = Write.start (number names q) := by
     have h := routed q [] (fun _ => (0 : Fin (q.width names+1))) {} {}
-    unfold prepared Write.start number columns
-    rw [← h]
-    rfl
+    exact congrArg (fun f => Write.State.mk .read f w 0 (q.width names+1) []) h.symm
   rw [eq]
   exact Write.pass _
 

@@ -20,14 +20,20 @@ def work (i : Nat) : Word → Nat
   | [] => 0
   | b::xs => work (i+1) xs + (if b then 2*i+3 else 1)
 
-theorem work_le (i : Nat) (xs : Word) :
-    work i xs ≤ xs.length * (2*(i+xs.length)+1) := by
+def toll (q : Shape Nat) := 2*(q.rows.sum+q.rows.length)
+
+theorem toll_branch (x y : Shape Nat) :
+    toll (Shape.branch x y) = toll x+toll y := by
+  rw [toll,toll,toll,Shape.branch_rows,List.sum_append_nat,List.length_append]; omega
+
+theorem priced (i : Nat) (xs : Word) : work i xs = xs.length+toll (chain i xs) := by
+  simp only [toll,chain,Shape.chain_rows]
   induction xs generalizing i with
-  | nil => simp [work]
+  | nil => rfl
   | cons b xs ih =>
-    have h := ih (i+1)
-    rw [work,List.length_cons,Nat.succ_mul,show i+(xs.length+1) = i+1+xs.length by omega]
-    split <;> omega
+    rw [work,ih,hits,List.length_cons]
+    cases b <;> simp only [Bool.false_eq_true,ite_false,ite_true,List.sum_cons,List.length_cons] <;>
+      omega
 
 theorem scan (xs : Word) (i : Nat) (t : Mask.Tape) (f : Word) (o : File) :
     Run step ⟨.scan false [],(xs.map Mask.Symbol.row).reverse++t,f,o,false⟩ xs.length
@@ -112,7 +118,8 @@ theorem attach (xs : Word) (q : Shape Nat) (t : Mask.Tape) (f : Word) (o : File)
 
 end URMBitRun.Graph.Trim
 
-#print axioms URMBitRun.Graph.Trim.work_le
+#print axioms URMBitRun.Graph.Trim.toll_branch
+#print axioms URMBitRun.Graph.Trim.priced
 #print axioms URMBitRun.Graph.Trim.scan
 #print axioms URMBitRun.Graph.Trim.emit
 #print axioms URMBitRun.Graph.Trim.attach

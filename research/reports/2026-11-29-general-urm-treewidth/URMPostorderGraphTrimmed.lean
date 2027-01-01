@@ -11,6 +11,31 @@ open URMSeparator
 open Trial (Word)
 variable {p w : Nat}
 
+def time (m d : Nat) := (2*d+1)*(3*m+5)+m*(m+1)+1
+
+theorem total (es : List (Row p w)) : toll (ordered es) = es.length*(es.length+1) := by
+  have h := (addresses es).2
+  rw [toll,h.sum_nat,h.length_eq]
+  generalize es.length = m
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [List.range_succ,List.sum_append_nat,List.length_append,List.sum_cons,List.sum_nil,
+      List.length_cons,List.length_nil,Nat.succ_mul m (m+1+1),Nat.mul_succ m (m+1)]
+    omega
+
+def duration (es : List (Row p w)) :=
+  Claim.count (Owners.bags es)*(3*es.length+4)+forks (Owners.bags es)+es.length*(es.length+1)+1
+
+theorem pass (es : List (Row p w)) {o : Frame.Stack}
+    (h : Traversal.Written p (Owners.bags es) [] o) :
+    Run step (start (Owners.output es)) (duration es) (finish (output es)) := by
+  obtain ⟨n,l,r⟩ := visit es h (fun _ => true) [] [] []
+  simp only [List.append_nil] at r
+  rw [duration,← total]
+  subst n
+  exact r.append (.one rfl)
+
 def budget (es : List (Row p w)) := time es.length (Build.labels names es).length
 
 def space (es : List (Row p w)) :=
@@ -28,13 +53,18 @@ theorem bounded (es : List (Row p w)) :
     ∃ n, n ≤ budget es ∧ Span step cells (space es)
       (start (Owners.output es)) n (finish (output es)) := by
   obtain ⟨_,_,_,_,h,_⟩ := Planner.pass es []
-  obtain ⟨n,l,r⟩ := pass es h
+  have r := pass es h
   have le : Claim.count (Owners.bags es) ≤ 2*(Build.labels names es).length+1 :=
     Volume.visits _ _ (Shape.distinct_nodup _) _ _
   have z := Nat.mul_le_mul_right (es.length+1) le
-  refine ⟨n,l,r.span growth ?_⟩
+  have l : duration es ≤ budget es := by
+    have := forks_le (Owners.bags es)
+    have u := Nat.mul_le_mul_right (3*es.length+4) le
+    unfold duration budget time
+    rw [show 3*es.length+5 = (3*es.length+4)+1 from rfl,Nat.mul_succ]
+    omega
+  refine ⟨_,l,r.span growth ?_⟩
   simp only [cells,start,size,Owners.output,List.length_reverse,length,List.length_nil,space]
-  change n ≤ budget es at l
   omega
 
 end URMBitRun.Graph.Trim
@@ -98,6 +128,8 @@ theorem pass (es : List (Row p w)) (tail : Word) :
 
 end URMBitRun.Graph.Trimmed
 
+#print axioms URMBitRun.Graph.Trim.total
+#print axioms URMBitRun.Graph.Trim.pass
 #print axioms URMBitRun.Graph.Trim.length
 #print axioms URMBitRun.Graph.Trim.bounded
 #print axioms URMBitRun.Graph.Trimmed.step

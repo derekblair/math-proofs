@@ -20,7 +20,16 @@ def shape (es : List (Row p w)) : Bags → Pred p w → Shape Nat
     Shape.branch (chain 0 (es.map (Claim.take f g)))
       (Shape.branch (shape es l u) (shape es r (Claim.after u l)))
 
-def rate (m : Nat) := 2*m+5+m*(2*m+1)
+def forks : Bags → Nat
+  | .empty => 0
+  | .bag _ _ l r => (Coverage.fork l).toNat + (forks l + forks r)
+
+theorem forks_le (d : Bags) : forks d ≤ Claim.count d := by
+  induction d with
+  | empty => exact Nat.le_refl _
+  | bag _ _ l _ il ir =>
+    rw [forks,Claim.count]
+    cases Coverage.fork l <;> simp only [Bool.toNat] <;> omega
 
 def atBlock (t : Mask.Tape) (f : Word) (o : File) : State := ⟨.scan false [],t,f,o,false⟩
 
@@ -37,37 +46,35 @@ private theorem line (es : List (Row p w)) (h : Pred p w) (b : Bool)
 private theorem leaf (es : List (Row p w)) (h : Pred p w)
     (t : Mask.Tape) (f : Word) (o : File) :
     let a := Shape.branch (chain 0 (es.map h)) (.nil : Shape Nat)
-    ∃ n, n ≤ rate es.length ∧
+    ∃ n, n = 3*es.length+4+toll (chain 0 (es.map h)) ∧
       Run step (atBlock ((Claim.block es false h).reverse++t) f o) n
         (atBlock t (live a::f) (code a++o)) := by
-  have u := work_le 0 (es.map h)
-  rw [List.length_map,Nat.zero_add] at u
   refine ⟨_,?_,(line es h false t f o).append (.next rfl (attach _ .nil t f o))⟩
-  rw [List.length_map,rate]; omega
+  rw [priced,List.length_map]; omega
 
 private theorem fork (es : List (Row p w)) (h : Pred p w) (x y : Shape Nat)
     (t : Mask.Tape) (f : Word) (o : File) :
     let a := Shape.branch (chain 0 (es.map h)) (Shape.branch x y)
-    ∃ n, n ≤ rate es.length ∧
+    ∃ n, n = 3*es.length+5+toll (chain 0 (es.map h)) ∧
       Run step (atBlock ((Claim.block es true h).reverse++t) (live x::live y::f)
         (code x++(code y++o))) n (atBlock t (live a::f) (code a++o)) := by
-  have u := work_le 0 (es.map h)
-  rw [List.length_map,Nat.zero_add] at u
   have z := attach (es.map h) (Shape.branch x y) t f o
   dsimp only at z
   rw [live_branch,code_branch] at z
   refine ⟨_,?_,(line es h true t _ _).append (.next rfl (.next rfl z))⟩
-  rw [List.length_map,rate]; omega
+  rw [priced,List.length_map]; omega
 
 theorem visit (es : List (Row p w)) {d : Bags} {s u : Frame.Stack}
     (a : Traversal.Written p d s u) (h : Pred p w) (t : Mask.Tape) (f : Word) (o : File) :
     let q := shape es d h
-    ∃ n, n ≤ Claim.count d * rate es.length ∧
+    ∃ n, n = Claim.count d * (3*es.length+4) + forks d + toll q ∧
       Run step (atBlock ((Claim.file es d h).reverse++t) f o) n
         (atBlock t (live q::f) (code q++o)) := by
   induction a generalizing h t f o with
   | leaf v s =>
-    simp only [Claim.file,Claim.count,Coverage.fork,shape,List.append_nil,Nat.add_zero,Nat.one_mul]
+    have empty : toll .nil = 0 := rfl
+    simp only [Claim.file,Claim.count,forks,Coverage.fork,Bool.toNat,shape,List.append_nil,
+      Nat.add_zero,Nat.one_mul,toll_branch,empty]
     exact leaf es _ t f o
   | @fork v j l r _ _ _ a _ il ir =>
     let g := Shape.here names (Reply.ids v)
@@ -79,24 +86,15 @@ theorem visit (es : List (Row p w)) {d : Bags} {s u : Frame.Stack}
     obtain ⟨m,c,L⟩ := il k z (live y::f) (code y++o)
     obtain ⟨i,e,F⟩ := fork es (Claim.take h g) x y t f o
     simp only [Claim.file,(Coverage.nonempty a).1,shape,List.reverse_append,List.append_assoc,
-      Claim.count,Nat.add_mul,Nat.one_mul]
-    exact ⟨_,by omega,R.append (L.append F)⟩
+      Claim.count,forks,Bool.toNat,Nat.add_mul,Nat.one_mul,toll_branch]
+    refine ⟨_,?_,R.append (L.append F)⟩
+    simp only [k,g] at b c e
+    omega
 
 def ordered (es : List (Row p w)) := shape es (Owners.bags es) (fun _ => true)
 def output (es : List (Row p w)) := code (ordered es)
-def time (m d : Nat) := (2*d+1)*rate m+1
-
-theorem pass (es : List (Row p w)) {o : Frame.Stack}
-    (h : Traversal.Written p (Owners.bags es) [] o) :
-    ∃ n, n ≤ time es.length (Build.labels names es).length ∧
-      Run step (start (Owners.output es)) n (finish (output es)) := by
-  obtain ⟨n,l,r⟩ := visit es h (fun _ => true) [] [] []
-  simp only [List.append_nil] at r
-  have le : Claim.count (Owners.bags es) ≤ 2*(Build.labels names es).length+1 :=
-    Volume.visits _ _ (Shape.distinct_nodup _) _ _
-  exact ⟨_,Nat.succ_le_succ (Nat.le_trans l (Nat.mul_le_mul_right _ le)),r.append (.one rfl)⟩
 
 end URMBitRun.Graph.Trim
 
 #print axioms URMBitRun.Graph.Trim.visit
-#print axioms URMBitRun.Graph.Trim.pass
+#print axioms URMBitRun.Graph.Trim.forks_le
