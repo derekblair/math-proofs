@@ -132,6 +132,14 @@ modules=(
     URMPostorderGraphPick
     URMPostorderGraphGathered
     URMPostorderGraphRouteFields
+    URMPostorderGraphFringeWalk
+    URMPostorderGraphLedger
+    URMPostorderGraphTeller
+    URMPostorderGraphDispatch
+    URMPostorderGraphOffers
+    URMPostorderGraphSession
+    URMPostorderGraphReadout
+    URMPostorderGraphCompetition
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -213,6 +221,14 @@ roots=(
     URMPostorderGraphPick
     URMPostorderGraphGathered
     URMPostorderGraphRouteFields
+    URMPostorderGraphFringeWalk
+    URMPostorderGraphLedger
+    URMPostorderGraphTeller
+    URMPostorderGraphDispatch
+    URMPostorderGraphOffers
+    URMPostorderGraphSession
+    URMPostorderGraphReadout
+    URMPostorderGraphCompetition
 )
 
 check_lean() {
@@ -330,6 +346,14 @@ import URMPostorderGraphFringe
 import URMPostorderGraphPick
 import URMPostorderGraphGathered
 import URMPostorderGraphRouteFields
+import URMPostorderGraphFringeWalk
+import URMPostorderGraphLedger
+import URMPostorderGraphTeller
+import URMPostorderGraphDispatch
+import URMPostorderGraphOffers
+import URMPostorderGraphSession
+import URMPostorderGraphReadout
+import URMPostorderGraphCompetition
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
 open Lean
@@ -350,7 +374,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 137 do throwError "unexpected module count"
+  unless nmods == 151 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'

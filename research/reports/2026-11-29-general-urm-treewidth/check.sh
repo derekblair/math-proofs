@@ -235,6 +235,14 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphPick \
         URMPostorderGraphGathered \
         URMPostorderGraphRouteFields \
+        URMPostorderGraphFringeWalk \
+        URMPostorderGraphLedger \
+        URMPostorderGraphTeller \
+        URMPostorderGraphDispatch \
+        URMPostorderGraphOffers \
+        URMPostorderGraphSession \
+        URMPostorderGraphReadout \
+        URMPostorderGraphCompetition \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
