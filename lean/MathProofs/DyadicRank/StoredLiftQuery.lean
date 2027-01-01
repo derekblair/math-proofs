@@ -64,7 +64,7 @@ theorem dot_pair (v d g : ℕ → ZMod q)
     · rw [List.map_cons,dot,prev]
       rfl
     · rename_i h
-      rw [hz r (Nat.lt_succ_self r) (Nat.le_of_not_lt h),zero_mul,zero_add]
+      rw [Nat.add_zero (address r),hz r (Nat.lt_succ_self r) (Nat.le_of_not_lt h),zero_mul,zero_add]
       exact prev
 
 theorem dot_reply (v d : ℕ → ZMod q) (t : Code (ZMod q))

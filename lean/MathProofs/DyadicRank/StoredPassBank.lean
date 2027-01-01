@@ -79,12 +79,12 @@ theorem simulate {c : Code α} {x : α} {t : List Action}
     have he := hb.view s (ht _ List.mem_cons_self)
     unfold peek at he
     obtain ⟨hx,hl,hn,hw,hi⟩ := ih hb (fun _ h => ht _ (List.mem_cons_of_mem _ h))
-    simp only [execute,he,fetch_probes,hx,hl,hn,List.length_cons,Nat.mul_succ]
-    exact ⟨rfl,rfl,Nat.add_comm ..,hw,hi⟩
+    simp only [execute,he,fetch_probes,List.length_cons,Nat.mul_succ]
+    exact ⟨hx,congrArg (List.cons _) hl,(congrArg (l.w + ·) hn).trans (Nat.add_comm ..),hw,hi⟩
   | put hv _ ih =>
     obtain ⟨hw,hi⟩ := put_image hb (ht _ List.mem_cons_self) hv
     obtain ⟨hx,hl,hn,hw',hi'⟩ := ih hi (fun _ h => ht _ (List.mem_cons_of_mem _ h))
-    simp only [execute,put_probes,hx,hl,hn,List.length_cons,Nat.mul_succ]
-    exact ⟨rfl,rfl,Nat.add_comm ..,hw.trans hw',hi'⟩
+    simp only [execute,put_probes,List.length_cons,Nat.mul_succ]
+    exact ⟨hx,congrArg (List.cons _) hl,(congrArg (l.w + ·) hn).trans (Nat.add_comm ..),hw.trans hw',hi'⟩
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine

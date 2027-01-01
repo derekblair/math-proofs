@@ -19,7 +19,7 @@ theorem skipped (xs ys : List ℕ) (hz : ∀ x ∈ xs, h (sampleCell x) = 0)
   | cons x xs ih =>
     rw [List.cons_append,search,List.map_cons,List.cons_append]
     refine .get ?_
-    rw [if_pos (hz x List.mem_cons_self)]
+    rw [ite_eq_left (hz x List.mem_cons_self)]
     exact ih (fun _ h => hz _ (List.mem_cons_of_mem _ h))
 
 theorem no_pivot (hv : Vector a h (cell v))
@@ -57,7 +57,7 @@ theorem found (hv : Vector a h (cell v))
   apply skipped _ _ zero
   rw [search]
   refine .get ?_
-  rw [if_neg nz]
+  rw [ite_eq_right nz]
   exact .stop
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine

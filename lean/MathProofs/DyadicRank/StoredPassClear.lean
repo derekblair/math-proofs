@@ -27,7 +27,6 @@ theorem rows_order (n a : ℕ) (f : ℕ → List Action) :
   | succ n ih =>
     rw [Nat.succ_mul,List.range_add,List.range_succ,List.flatMap_append,
       List.flatMap_append,List.flatMap_singleton,ih,List.flatMap_map]
-    rfl
 
 theorem grid_order (a b : ℕ) : gridLog a b = (List.range (a*a)).flatMap (cellLog a b) := by
   rw [rows_order]

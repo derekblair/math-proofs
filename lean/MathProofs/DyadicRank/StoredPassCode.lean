@@ -20,7 +20,7 @@ variable {α β : Type}
 
 def seq (f : α → Code β) : Code α → Code β
   | done x => f x
-  | read s k => read s fun x => seq f (k x)
+  | Code.read s k => Code.read s fun x => seq f (k x)
   | write s x k => write s x (seq f k)
 
 inductive Steps (w : ℕ) : Code α → Store → α → Store → List Action → Prop where
@@ -38,7 +38,7 @@ theorem Steps.thenDo (hc : Steps w c h x g t) (hf : Steps w (f x) g y u l) :
     Steps w (seq f c) h y u (t ++ l) := by
   induction hc with
   | stop => exact hf
-  | get _ ih => exact .get (ih hf)
+  | get _ ih => rw [seq,List.cons_append]; refine .get ?_; exact ih hf
   | put hv _ ih => exact .put hv (ih hf)
 
 def loop {ι : Type} (body : ι → Code Unit) : List ι → Code Unit
