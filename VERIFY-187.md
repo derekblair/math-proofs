@@ -644,6 +644,23 @@ the same 71,723,746 bytes with 9,962 interiors and 46,749 runs.
 | With product, two terms, 188,688,898,617,238,866 positions, 6,700 gaps | `f148da9aab64543e9acdcee4de371c3589f1c1074dddb6c128f7a455988e59e4` |
 | With product, first halt, 193,814,319,960,550,818 positions, 72,895 gaps | `b61c1e40a5c725e0a571814ef885df36ed6502d3ca87da242b60c19b372bbec8` |
 
+### Probe 111 and restart 84
+
+Job 83 closed the first rewind in sample 27. The run took 13:42.82
+and read 263,059,774,880 pages, 168 vectors and 9,961 individual bits per
+source on $[604252040251261281493790973721281,604252040251261283648776649591210)$.
+It added **2,154,985,675,869,929** distinct positions. The caller replay used
+5,040 logged division returns. Both reconstruction paths gave
+the same 71,723,636 bytes with 9,961 interiors and 46,748 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 111 | `fdc417d50ef6f97d018c82080141cebcde57cb2085b790651b5ae0da0befc2d1` |
+| Probe-only, two terms, 162,848,960,271,642,328 positions, 6,703 gaps | `72149d63e9c0311949bcf50e606c23421cabfaacd7c1d838dde3d80e98386c5d` |
+| Probe-only, first halt, 167,974,381,614,954,280 positions, 72,898 gaps | `0157426e36b0bf2b7a6856d21d7705ae08f4cc9783fd2c3ca54dad48946a40b5` |
+| With product, two terms, 190,843,884,293,108,795 positions, 6,699 gaps | `821c54450ea68ebf09910b21af3edef3cc4c71f1a89b0114559feb2d8faed45c` |
+| With product, first halt, 195,969,305,636,420,747 positions, 72,894 gaps | `397e3716ab5de71e390f52aff6da358e9cd79a9dd84a0d5fa636e0284540d062` |
+
 ## Tranche 110 on nibbles
 
 **PARTIAL. Fresh Lean work UNVERIFIED.** The reused checkout and
