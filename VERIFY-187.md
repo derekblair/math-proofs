@@ -476,6 +476,44 @@ table definitions. It excludes the group 15 proofs.
 | Foundation driver | `7b16caded656c95dc68736c057440714877786d7efdf6f9862cb8bb45a530382` |
 | Lean output | `54637d83b9d0f627e6215087256d53bac086f0a23d8edcd34a93fa5832337ea7` |
 
+### Certificate group 15
+
+Lean checked [`span15`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof15.lean)
+at type `Span 60 4 237597514929`. Each job contributes sixteen checked
+equalities. Together with the [seven prior certificates](#seven-groups-and-the-remaining-clock-tests)
+this gives **578,533,053,370 positive set bits** across 112 jobs
+and 1,792 slices. Of the proposed whole sum, **36,700,056,507,475**
+bits in 9,995 jobs and 159,920 slices remain to be proved. There are
+56 groups left. The next by source size is
+[group 30](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof30.lean)
+with 51 jobs in batches 120 to 123.
+
+| Batch | Jobs | Slice equalities | Positive set bits |
+| ---: | ---: | ---: | ---: |
+| 60 | 34 | 544 | 151,564,504,412 |
+| 61 | 8 | 128 | 40,039,020,699 |
+| 62 | 8 | 128 | 40,479,012,481 |
+| 63 | 1 | 16 | 5,514,977,337 |
+| Total | 51 | 816 | 237,597,514,929 |
+
+The group compiled in 1,512.977 seconds with peak RSS 13,265,832 KiB.
+We enabled `-Dprofiler=true -Dprofiler.threshold=4` in addition to the
+flags above. Replacing the `HasseEdgeCertificates` import in Foundation
+with `HasseEdgeProof15` gave the 501-module driver. Its 3,641 named
+requests cover 3,280 public proofs. Lean reported 18,705 stored entries,
+18,659 declarations and 12,040 theorem entries. Of these declarations
+18,515 were eligible for replay and 144 were recursive companions.
+The command-line check reproduced the driver and matched every request
+and the same three standard axioms.
+
+| File | SHA-256 |
+| --- | --- |
+| Group 15 source | `2e9ecae766cb0cc3017ddfe8d0ccf1594e5d56411f0f383872f1f9a720db9d4a` |
+| Group 15 object | `a53efb3b4b080bddf7674ebb20d88f6dd329b377844119f714d0c7dc3926b704` |
+| Group 15 compiler log | `7c7b90a87a0d0829fbab8925230805676e0a779db386aa678355776f0015dabe` |
+| Group15 driver | `77179a24c7927ee5e811f03491d65eabf555baa64251bfb99a941ddf8da744f0` |
+| Group15 audit log | `df92305c908b332c135bdba3428c212654fd2a87aaa42646bdb10c06218e1051` |
+
 ### Selecting 129 clock bits
 
 The [previous test](#low-bits-of-the-actual-halt-times) used 133 low
