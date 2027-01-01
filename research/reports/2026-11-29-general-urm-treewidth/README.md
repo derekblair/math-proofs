@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [179-module check](urm-bit-pass-check.sh) starts with
+The separate [199-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -914,9 +914,27 @@ the masks forbid taking them. [Rival.certificate](URMPostorderGraphRival.lean)
 tests two supplied choices at drops. An [exhaustive reference](URMPostorderGraphReference.lean)
 takes the largest signed score among candidates with no distinct
 equal-degree competitor. It enumerates all subfiles for both roles.
-Finding a competitor efficiently,
-implementing the recursive descriptor sweeps and identifying the
-signed recurrence with the matching solver remain open.
+
+The [alternative recurrence](URMPostorderGraphStrategy.lean) instead
+collects all possible rival loads with a bit for agreement on the
+records already processed. The rivals may violate either mask.
+Only candidates contribute to the objective. At the root a second
+matching on the same endpoints leaves a false agreement bit.
+[The maximum at the initial key](URMPostorderGraphOptimal.lean) agrees
+with the reference on loopless files with distinct unordered keys,
+even when negative. Its absence means infeasibility. This proof
+uses the record definition of unique restriction.
+
+For $b$ slots the [ordered packed tables](URMPostorderGraphExactRows.lean)
+use $b+2^{b+1}$ bits per key. [Both packet evaluators](URMPostorderGraphSignedPlan.lean)
+work at all widths. [The existing controller](URMPostorderGraphSignedPacket.lean)
+can use these rules when the bitmap fits, including $b\le8$.
+Its writer uses [explicit pending jobs](URMPostorderGraphPending.lean).
+The [resource account](SEPARATORS.md#pending-jobs-and-signed-tables)
+separates job costs, local operations and the signed comparison
+pass from elementary routing and proposal costs. The table bound
+is doubly exponential in $b$. The sharper forest recurrence and
+histograms still need a bridge to this packet development.
 
 The [slot audit](urm-routed-audit.py) decodes the emitted script,
 uses live slot numbers to run signed tables and checks the optimum

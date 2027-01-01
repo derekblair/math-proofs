@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 146-page PDF gives the terminal comparison on pages 14–17,
+The 148-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–64](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–66](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -145,8 +145,8 @@ bounded lists.
 and a [controller](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphResponse.lean) with no score or slot
 width parameter. It generates the clocks, decodes the current command
 and [inserts a proposal](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSplice.lean) directly into the
-framed accumulator. Internal costs remain open for the descriptor
-walks and the local proposal and competition rules.
+framed accumulator. The controller counts one transition per call
+to the proposal and competition rules.
 
 [Ordinary feasibility](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDecision.lean) has a concrete
 program on every packet. [The rival test](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRival.lean)
@@ -155,7 +155,26 @@ For a matching on a simple graph this detects competitors on its
 induced endpoints. A [reference solver](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReference.lean)
 enumerates all subfiles for each role and returns the exact signed
 maximum under this record criterion, or absence. Its exponential
-dependence on the number of records leaves the efficient recurrence open.
+dependence on the number of records makes it useful for specification.
+
+[Pages 64–66](paper.pdf#page=64) give a [pending stack](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPending.lean)
+for each descriptor walk. The proofs bound accumulated [subroutine allowances](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingFuel.lean)
+and [storage at job boundaries](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingSpace.lean).
+For simple packets the [signed recurrence](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOptimal.lean)
+keeps a set of rival load vectors and agreement bits for each
+candidate. It agrees with the reference at every slot count.
+For $b$ slots this uses $j=b+2^{b+1}$ key bits. The [packet theorem](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPlan.lean)
+covers both present operands and a fully padded schedule. The
+[controller instance](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPacket.lean) assumes room for the
+key and takes two score lengths as parameters. Room holds through
+eight slots and fails at nine.
+
+The [operation counts](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphExtent.lean) are doubly exponential
+in $b$. The [bit-stack comparison](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDuel.lean) costs $2R+2$
+steps for two $R$-bit payloads given a unary clock. The proof does
+not yet link this pass inside the controller, pay for generating
+proposals and routing job data, or recover the smaller forest keys
+and histogram of the main algorithm.
 
 At the list level the computed tree has width $w\le4(t+1)$.
 For loopless inputs with distinct unordered edge keys, Lean verifies

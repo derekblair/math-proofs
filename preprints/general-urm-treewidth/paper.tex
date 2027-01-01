@@ -29,9 +29,9 @@ A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
 numbered recurrence. Lean verifies the construction of a numbered
 plan from packet bits and its evaluation for parameterized row rules.
-One controller processes all widths and a concrete instance tests
-ordinary matching feasibility under both masks. The signed matching
-interpretation and bit bound remain conditional.
+A separate checked signed solver uses doubly exponentially many
+keys in the slot count on simple inputs. The sharper overall bit
+bound remains a written result.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -4334,9 +4334,9 @@ takes
 \]
 steps and uses at most $L(d)+L(l)+L(r)+4n+p+2np+5$ bits.
 The three reference tapes survive. This is a local result on
-counted files. The recursive traversal still has to supply the tapes,
-manage the pending subtrees and pass the new directory to the
-allocator and both children.
+counted files. The jobs on page~\pageref{sec:pendingjobs} manage
+the pending subtrees and pass the new directory to the
+allocator and both children. Supplying these tapes still needs a bit cost.
 
 \paragraph{One controller for every trial width.}
 \label{sec:offercontrol}
@@ -4475,12 +4475,162 @@ even when negative. These are the conclusions of
 Repeated subfiles could distort counts. The reference supplies
 neither a counting theorem nor an efficient search.
 
-The remaining
-work includes implementing the recursive descriptor walks, proving
-the full matching representation and ordered branch laws, and
-charging forest tests, canonicalization and signed arithmetic inside
-the two callbacks. The signed interpretation and the uniform overall
-bit bound remain written results.
+\paragraph{Two stacks of pending subtrees.}
+\label{sec:pendingjobs}
+To refine the descriptor calls, retain the trimmed preorder file
+and traverse it twice. The first stack holds a file and parent names
+per job. Take the maximum of the distinct endpoint counts at leaves
+and the junction sizes at forks, starting at zero. At a fork push
+both child files with the same junction, left on top. With maximum
+$h$, take $b=1+\max(0,h-1)$ slots. The second stack holds a file,
+the inherited directory of names and reversed unary slots, and
+optionally the endpoint list for a child. Allocate the junction just
+once, emit the drops and pair marker and give both jobs the resulting
+directory. Perform the additions for names missing from a child
+when its job is popped. In particular all fields for the left child
+precede even the additions for the right child. Induction with an
+arbitrary stack suffix gives the measured width and the exact field
+order of the two recursive functions.
+
+For $m$ records let $B=1+\max(0,m-1)+m(m+1)/2$. The sum of the
+pending file lengths plus the number of jobs stays at most $B$.
+At a split the extra job replaces the fork symbol. Both scans visit
+each piece once. With setup, change of phase and return,
+\texttt{Pending.pass} and \texttt{Pending.budget} give at most
+$4m+5$ transitions. Each processes a whole job or a phase change.
+
+For $p$-bit names define the allowances
+\[
+\begin{split}
+ A&=2mp+B(3p+5)+4,\qquad U=4A+2,\\
+ E(q,t)&=q(2t+3)+2,\qquad O(q,t)=q(6t+10)+2t+7,\\
+ P&=2B+2+2A+O(U,U)+3E(U,U).
+\end{split}
+\]
+The first terms of $P$ cover splitting and two endpoint reads.
+$U$ bounds the name counts and the width used in allocation and
+editing. Charge the two deferred edits to the parent along with
+its own edit. Thus the bill at a step plus the change in outstanding
+edit credit is at most $P$. Summing gives $(4m+5)P$ for the total
+limits supplied to the split, endpoint, occupancy and edit routines
+(\texttt{Pending.Fuel.total}).
+
+Write $C$ for the cells of the initial release state, including the
+unused suffix. Counting directories and endpoint lists even when
+copied, and retaining the file and output fields, the storage at
+job boundaries is at most
+\[
+ C+2B+2+(4m+5)\bigl(2B+U+4U(p+1)+32+6P\bigr).
+\]
+Indeed the growth in the charge is at most the fixed overhead per
+job plus six times its bill. Applying the same credit bound to
+every prefix proves \texttt{Pending.Growth.storage}. These estimates
+leave open the elementary routing of the stack and counted name
+files, directory lookups, formation of requests and edit flags,
+and temporary space inside jobs.
+
+\paragraph{Keeping every possible rival in a row.}
+\label{sec:rivalprofiles}
+There is an alternative to enumerating subfiles of the graph.
+It costs doubly exponentially many keys in the number $b$ of slots.
+Assume a loopless file with distinct unordered edge keys. For a
+candidate obeying both masks and the matching tests below a node,
+keep its vector of $b$ loads together with a set of pairs $(y,e)$.
+A pair records a possible rival's vector $y$ and a bit $e$ saying
+whether the choices agree on \emph{every record} below the node.
+The rival must pass all degree comparisons at drops so far, but is
+free of both masks. Retain only zero-one vectors. Fix an order on
+the $L=2\cdot 2^b$ possible pairs by enumerating subsets of the
+slots and both bit values. Normalize by filtering this catalogue
+for membership in the proposed list. This makes equality of keys
+independent of multiplicity or discovery order.
+
+Start with candidate zero and the singleton $(0,1)$. An addition
+leaves the key unchanged. For each permitted candidate decision at
+an edge, try both rival decisions. Increase the corresponding loads
+for a selection and conjoin the agreement bit with equality of the
+two decisions. At a drop retain only rivals having the same load
+as the candidate there, then clear the slot on both sides. At a
+join add the two candidate vectors. Take the Cartesian product of
+the rival sets, adding vectors and conjoining agreement bits.
+Reject candidate overflow and discard rival overflow. Normalize
+after each change. For one candidate branch the rival lists before
+normalization have lengths at most $L$, $2L$ and $L^2$ for a drop,
+edge and join respectively.
+
+To see that no relevant rival is lost, work backwards from a
+surviving comparison. At a drop the discarded coordinate had to
+equal the candidate load, at most one. Before a sum or increment
+every summand is at most the resulting load. Conversely, witnesses
+from the two children can be glued since their records are disjoint,
+and the decision at a fresh edge extends a witness below it.
+This proves both directions of the invariant on the computed tree.
+At the empty root all loads vanish and the candidate itself supplies
+$(0,1)$. A different choice of equal degrees exists exactly when
+$(0,0)$ is present. Thus the accepting key is exactly the initial key.
+
+Keep the maximum signed score per key. Every stored row has a
+witness. Every feasible partial choice has a representative of the
+same key with at least its score, since all subsequent tests use
+only the key and addition preserves order. A missing row stays
+distinct from score zero. By the root criterion,
+\texttt{Profiles.equivalent} identifies the result with
+\texttt{Reference.solve}, including absence and negative maxima.
+
+\paragraph{Operation counts.}
+There are at most $S=2^b2^L$ rows in a table. The list evaluator
+recurses once per child. For $D\le(2m+1)(3b+2)$ nodes,
+\texttt{Profiles.costs} bounds the requests for local alternatives
+by $Q\le DS^2$, counting the empty tuple at a leaf. There are at
+most $2Q$ offers. For $a$ offers the number of score additions is
+at most $2a$ and the number of key comparisons at most $aS$.
+The competitions plus the sum of the final table lengths equal $a$.
+In fact if $n$ offers at one node leave $k$ rows, the $k$ misses
+use exactly $k(k-1)/2$ comparisons. Each of the $n-k$ hits adds
+between one and $k$ comparisons. These counts give neither the bit
+cost of a proposal nor the peak of simultaneous tables.
+
+\paragraph{Signed rows from packet bits.}
+\label{sec:signedbitmap}
+Use $j=b+L$ bits for a key, one per candidate load and per catalogue
+entry. Exclusive-or with the initial key makes its address zero.
+For $u+1$ input bits per signed weight take
+$s=\lfloor\log_2 m\rfloor+u+2$, using zero for the logarithm at
+$m=0$. Every proposal, even one lost in collection, has magnitude
+at most $m2^u<2^{s-1}$. Thus modular addition and signed comparison
+on $s$ bits preserve the ordered tables. Zero-extend the key to
+$J\ge j$ bits and append zeros after the $s$ score bits to give
+$R\ge s$ bits. Compare using the sign at position $s-1$.
+With $H\ge1$ proposal bits the two alternatives fit. The ordered
+encoding and readout laws are proved in \texttt{Bitmap.laws}
+and \texttt{Bitmap.answer}.
+
+With $J=j$, $R=s$ and $H=1$, compute the dimensions from the parsed
+plan. Either visit the present operand tuples or process the whole
+padded grid of $D2^{2j+1}$ events. For every such simple packet
+followed by an arbitrary suffix, \texttt{Bitmap.packet} returns the
+suffix and the reference optimum in both cases. This is a score
+theorem. It gives no multiplicities.
+
+For the earlier physical controller the available key width is
+$J=(\lfloor\log_2(b+1)\rfloor+3)(15b+2)$. The bitmap fits for
+$1\le b\le8$. At $b=9$ it needs 1033 bits and only 822 are
+available. Under $j\le J$, \texttt{SignedPacket.run} uses the pending
+writer and the controller with rules parameterized by $s,R$.
+The controller's payload width suffices. The proof gives a halted
+reply with the prefix flag, a preserved suffix and bounds in the
+model that counts each rule invocation as one transition.
+
+Separately, \texttt{Duel.pass} implements the competition on two
+canonical padded words with a supplied unary clock of length $s-1$.
+Read low bits first, remembering the last unequal pair. At the sign
+bit reverse the comparison for unequal signs. Skip padding, then
+return the winning backup in its original order while consuming
+both backups. This takes $2R+2$ transitions and at most
+$3+(s-1)+2R$ bits. Linking this pass and implementing the proposal
+inside the controller remain open. The smaller forest representation,
+its counting laws and the overall bit bound of the direct algorithm
+do not follow from the rival sets.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -10554,9 +10704,11 @@ Pages~\pageref{sec:repeat}--\pageref{sec:checkedgroup} charge
 retries, recursive planning, grouping and physical trimming.
 Pages~\pageref{sec:allot}--\pageref{sec:ordinaryguard} cover slot assignment,
 writing, table service, the reply and ordinary matching guards.
-The traversal and the local proposal and competition rules still
-need elementary bounds. The signed recurrence needs a proof of
-the local encoding laws.
+Pages~\pageref{sec:pendingjobs}--\pageref{sec:signedbitmap}
+give two pending stacks and an alternative signed recurrence with
+a doubly exponential table bound. The sharper forest rules still
+need encoding laws. Elementary costs remain open inside the
+traversal and local calls.
 
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,

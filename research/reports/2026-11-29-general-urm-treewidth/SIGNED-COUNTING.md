@@ -2,6 +2,12 @@
 
 **Written argument, partial formalization.** The [optimization algorithm](README.md) extends to computing the entire cardinality histogram of uniquely restricted matchings in $2^{O(t\log(t+2))}\operatorname{poly}(N)$ bit time on general graphs. This includes the number of maximum-cardinality such matchings, exact lexicographic ranking and unranking, and uniform sampling at any given cardinality. The sum cancels repeated rank witnesses. The same time also counts maximum signed binary-weight URMs by an optimum filter. Counting at an arbitrary binary weight target lies outside this claim.
 
+The [signed packet evaluator](URMPostorderGraphSignedPlan.lean) addresses
+a different part of the argument. It keeps the maximum signed weight
+for each candidate and set of rivals, discarding tied multiplicities.
+Its [equivalence theorem](URMPostorderGraphOptimal.lean) proves the
+optimum for simple files. It supplies no counts for indexing.
+
 ## 1. Tied cohorts are simultaneous bridges
 
 Fix a matching $M$ and its induced endpoint graph. At a rank value $r$, let $S_r$ be the chosen edges belonging to matched pairs of rank exactly $r$. Just before processing the entire key bucket $(r,0)$ in descending Kruskal, the earlier edges are precisely those of the rank-$\ge r$ induced suffix graph minus $S_r$. In particular all unchosen edges of minimum rank $r$ are earlier. Contract the connected components of this earlier graph. All new edges of the bucket survive exactly when they form a forest in the contracted multigraph (no loops or parallel 2-cycles). This is equivalent to every edge of $S_r$ being a bridge of the full suffix before any pair of rank $r$ is removed: a failure is exactly a cycle containing a projected bucket edge. Thus a weak rank order is successful exactly when each low-to-high cohort consists of currently available matching bridges, eligible simultaneously.
