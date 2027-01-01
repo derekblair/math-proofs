@@ -39,6 +39,7 @@ theorem nonseven (h : Thin A S 7) (n : S.card = 26) (m : mass A S = 154)
     have f : score A S v = 2*c + 2*(d v*d v) := by rw [score,e]
     have a := h.mass_split i
     have b := h.rowsum_le v
+    change rowsum A S v ≤ d v * 7 at b
     have l := lo v i
     have o := only v i
     rw [f] at l o ⊢
@@ -48,6 +49,7 @@ theorem nonseven (h : Thin A S 7) (n : S.card = 26) (m : mass A S = 154)
     rw [sum_add_distrib,sum_add_distrib,← mul_sum,← sum_filter,sum_const,smul_eq_mul,
       n,← mul_sum,degrees,← mul_sum,total] at b
     change 2*(∑ v ∈ T, d v) ≤ 20
+    unfold T
     omega
   have lower (v) (i : v ∈ S) :
       96 + 10*d v ≤ score A S v + 2*(neighborsIn A T v).card := by

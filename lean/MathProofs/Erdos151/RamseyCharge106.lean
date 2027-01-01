@@ -24,8 +24,9 @@ private theorem shared {x y z : V} (six : deg A x = 6)
   have low := mem_below.mp (mem_erase.mp j).2
   have a : loss A x = 2 := by change 8 - deg A x = 2; omega
   have b : 1 ≤ loss A z := by change 1 ≤ 8 - deg A z; omega
-  unfold load
-  omega
+  change 3 ≤ ∑ z ∈ neighborsIn A univ y, loss A z
+  rw [← eq]
+  exact Nat.add_le_add (le_of_eq a.symm) (b.trans one)
 
 private theorem point (h : Thin A univ 8) (n : 8 ≤ (below A).card)
     {x : V} (six : deg A x = 6) :

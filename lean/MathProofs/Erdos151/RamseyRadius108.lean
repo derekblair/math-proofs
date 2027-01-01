@@ -150,6 +150,8 @@ theorem near_cost (A : SimpleGraph V) {x : V} (six : deg A x = 6) :
     have two : loss A x = 2 := by change 8 - deg A x = 2; omega
     have t := sum_le_sum_of_subset (f := loss A) sub
     unfold expense load
+    rw [← eq,two]
+    apply t.trans
     omega
   exact (sum_le_sum hit).trans (reverse.le.trans (sum_le_sum pay))
 
@@ -164,7 +166,10 @@ theorem no_six (h : Thin A univ 8) (m : mass A univ = 262)
       (∑ z ∈ dual A univ x, f z) + (f x + ∑ z ∈ neighborsIn A univ x, f z) =
         ∑ z, f z := by
     have t := sum_sdiff (f := f) sub
-    rw [sum_insert out] at t
+    have split : univ \ insert x (neighborsIn A univ x) = dual A univ x := by
+      ext z
+      simp [mem_neighbors,mem_dual]
+    rw [sum_insert out,split] at t
     exact t
   have q := eq (loss A)
   rw [Few107.bank h m] at q
@@ -179,6 +184,11 @@ theorem no_six (h : Thin A univ 8) (m : mass A univ = 262)
   have mono := sum_le_sum_of_subset (f := expense A) outer
   have far := far_cost h all six
   have near := near_cost A six
+  have bill : (∑ z ∈ dual A univ x, loss A z) ≤
+      (∑ y ∈ neighborsIn A univ x, expense A y) + (5 + ∑ z ∈ dual A univ x, expense A z) := by
+    rw [← cut]
+    exact add_le_add near (far.trans (add_le_add le_rfl mono))
+  rw [two,← paid] at q
   omega
 
 theorem seven (h : Thin A univ 8) (m : mass A univ = 262)

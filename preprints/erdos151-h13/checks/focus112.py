@@ -25,7 +25,7 @@ namespace Erdos151''', *items, 'end Erdos151\n'])
 def sources(folder):
     emit(folder, 'Mass103', ['Links'], 'namespace CutFloor103',
          _defs('Mass103', 'At'), 'end CutFloor103')
-    emit(folder, 'Window94', ['Edges'], 'namespace Window94\nvariable {V : Type}',
+    emit(folder, 'Window94', ['Links'], 'namespace Window94\nvariable {V : Type}',
          _defs('Window94', 'score', 'Minimum'), 'end Window94')
     variables = '''open Frozen
 variable {A : SimpleGraph (Fin 34)} {L : Fin 34 → Finset (Fin 6)}

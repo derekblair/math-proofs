@@ -62,7 +62,7 @@ theorem bank (h : Thin A univ 8) (m : mass A univ = 262) :
     omega
   have t := sum_congr (s₁ := univ) rfl each
   rw [sum_add_distrib,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at t
-  unfold mass at m
+  rw [← mass,m] at t
   omega
 
 theorem reverse (A : SimpleGraph V) (S : Finset V) :
@@ -94,12 +94,15 @@ theorem inequality (h : Thin A univ 8) (need : ∀ x, 2 ≤ load A x + loss A x)
     4 * (far A S).card + 2 * S.card * t ≤ (18 + mass A S) * t := by
   have low := sum_le_sum (s := far A S) (fun x _ => need x)
   rw [sum_const,smul_eq_mul,sum_add_distrib,reverse] at low
-  have spare := sum_le_sum_of_subset (f := loss A)
+  have spare := sum_le_sum_of_subset (f := fun x => loss A x)
     (show far A S ⊆ univ \ S from filter_subset _ _)
   have hi := sum_le_sum (s := univ \ S) fun y _ =>
     Nat.mul_le_mul_right (loss A y) (capacity h S y)
   simp only [Nat.add_mul,Nat.mul_assoc,sum_add_distrib,← mul_sum] at hi
-  dsimp only
+  intro t
+  let p := ∑ y ∈ univ \ S, (neighborsIn A (far A S) y).card * loss A y
+  have lo : (far A S).card * 2 ≤ p + t := low.trans (add_le_add le_rfl spare)
+  change 2 * p + 2 * (S.card * t) ≤ 16 * t + mass A S * t at hi
   simp only [Nat.add_mul,Nat.mul_assoc]
   omega
 
