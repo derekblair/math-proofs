@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [eighteen new modules](#tranche-105) address a complete reference directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
+**Tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [eighteen new modules](#tranche-105) address a complete reference directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
 **Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [30 new modules](#tranche-104) address the final join, the arrow equivalence and a smaller load alphabet. Individual builds passed for 29 modules. The last module and combined audit were deferred at that checkpoint. See the [checks](../../VERIFY-196.md#tranche-104-checks).
 
@@ -2262,7 +2262,7 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 ## Tranche 105
 
-**PARTIAL · Lean UNVERIFIED.** These eighteen modules live under `HasseJump.Frontier.Detour.Leaf.Port`. The [paper](../../preprints/hasse-jump-treewidth/paper.pdf#page=245) gives the mathematical arguments. The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) exercise complete nested joins, including attachments. See the [build and audit record](../../VERIFY-196.md#tranche-105-checks).
+**PARTIAL · Lean verified on nibbles, kernel replay passed.** These eighteen modules live under `HasseJump.Frontier.Detour.Leaf.Port`. The [paper](../../preprints/hasse-jump-treewidth/paper.pdf#page=245) gives the mathematical arguments. The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) exercise complete nested joins, including attachments. See the [build and audit record](../../VERIFY-196.md#tranche-105-checks).
 
 ### Rounding and propagation
 

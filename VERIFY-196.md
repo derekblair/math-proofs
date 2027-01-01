@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [local scan](#tranche-105) uses two inputs and produces an outgoing record. The [checks](#tranche-105-checks) include the new reader, mask prices, numbered rules and multiway splitting. The unrestricted sharper bound remains open.
+**Tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [local scan](#tranche-105) uses two inputs and produces an outgoing record. The [checks](#tranche-105-checks) include the new reader, mask prices, numbered rules and multiway splitting. The unrestricted sharper bound remains open.
 
 **Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** Individual builds passed for 29 of [30 modules](#tranche-104). The last proof and audit were deferred for memory at that checkpoint. The [checks](#tranche-104-checks) include static checks, 79 Python replays and two byte-identical builds of the paper.
 
@@ -6133,7 +6133,7 @@ All 75 prior regressions and [four new replays](research/reports/2026-11-29-hass
 
 ## Tranche 105
 
-**PARTIAL · Lean UNVERIFIED.** [Eighteen new modules](lean/docs/hasse-jump.md#tranche-105) cover an interior transition with both inputs, a new rounded output and a local tree from the first derivation. For two specified inputs the generated list recovers every root state obtainable from any finite list. Shortening throughout this read preserves every target row and possible root of the rounded output. The numbered evaluator takes the explicit alternatives and a round bound. The multiway lemma establishes uniqueness for supplied representatives and links. The [Python reader](research/reports/2026-11-29-hasse-jump-treewidth/jump_leaf_interior_replay.py) reconstructs whole trees with the hidden branches.
+**PARTIAL · Lean verified on nibbles, kernel replay passed.** [Eighteen new modules](lean/docs/hasse-jump.md#tranche-105) cover an interior transition with both inputs, a new rounded output and a local tree from the first derivation. For two specified inputs the generated list recovers every root state obtainable from any finite list. Shortening throughout this read preserves every target row and possible root of the rounded output. The numbered evaluator takes the explicit alternatives and a round bound. The multiway lemma establishes uniqueness for supplied representatives and links. The [Python reader](research/reports/2026-11-29-hasse-jump-treewidth/jump_leaf_interior_replay.py) reconstructs whole trees with the hidden branches.
 
 **Written results.** [Lemma 16.23](preprints/hasse-jump-treewidth/paper.pdf#page=245) charges slack to a strict majority and prices each mask by an additional vertex cut. [Lemma 16.24](preprints/hasse-jump-treewidth/paper.pdf#page=247) bounds the local derivation and the table for the machine scan. [Theorem 16.25](preprints/hasse-jump-treewidth/paper.pdf#page=249) allows arbitrarily many exceptions at large intersections if there are enough full components. The threshold for direct completion can fail with one fewer component, even after improvement.
 
@@ -6147,4 +6147,96 @@ All 75 prior regressions and [four new replays](research/reports/2026-11-29-hass
 
 **Finite replays.** All 79 earlier scripts in the tranche 104 regression set passed with assertions on, as did the [four new scripts](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays). Run with `env -u PYTHONOPTIMIZE python3 -B` followed by the script in the report directory. The nested reader agreed with elimination on 387 decisions and checked the size identity for 206 successful reads and two prescribed controls. There were 13,632 comparisons with the eager tables. The price replay checked 3,840 cuts, 30,619 local tests, 192 decisions and 117 witnesses. On 37,689 numbered tables the last round was needed 6,244 times. The separator sweep used 5,708 graphs, 14,550 first splits and 39,423 minor maps. Additional examples tested 1,553 multiway queries. These are finite comparisons.
 
-**Build in progress.** The previous overlay records matched the 1,357 retained objects. The first ten-minute wait ended before launch. During the next wait enough memory became available to begin compiling at `-M24576 -j1`. The previously blocked arrow test passed after replacing a local `letI` in its proof with `let`. All eighteen tranche 105 modules have compiled individually. The combined audit and kernel replay are pending. A cached render including the reference directory has 256 pages.
+**Fresh builds on nibbles.** All 21 changed Lean files match `d01600d1f0`. The previous verifier matched 1,353 unchanged records and the four guide builds. The old umbrella and full audit were excluded. On top of those 1,357 retained objects Lean 4.35.0 compiled 116 dependencies, all 30 tranche 104 modules, all 18 tranche 105 modules, the umbrella and the full audit in private tmpfs. Each invocation used `-M24576 -j1`. The 166 final build logs were clean with warnings as errors. All source and object digest pairs matched. The scan found no `sorry`, `admit`, `sorryAx` or `native_decide` in them.
+
+The first ten-minute resource wait ended before launch. The runner resumed with the same cap and a lock, checking twice for at least 20,447,232 KiB available and no active Lean process before launching. Other jobs could start afterwards. The 12 GiB cgroup recorded a peak of 9,398,161,408 bytes and 0 high events through replay. Maximum, out-of-memory and kill event counts were zero.
+
+There were twelve failed draft elaborations. In the deferred `BagLeafArrowTest` the linter required `let` in place of `letI` for a local proof. Other repairs included explicit rule indices for the outgoing comparison, qualification of the finite scan, the fold expression in the machine bound, and constructor parameters in the directory proof.
+
+**Axiom audit.** The focused file checked the 376 new queries from both tranches and five executable tests, including generating the entire directory on the empty instance. The full audit printed 9,599 matching reports. The only dependencies were `propext`, `Classical.choice` and `Quot.sound`. Its environment check covered 32,064 declarations including 22,350 theorems across 1,461 project modules and rejected any new axiom. Tranche 104 accounts for 563 declarations including 404 theorems. Tranche 105 accounts for 566 declarations including 270 theorems.
+
+**Kernel replay.** The dependency plan contained 1,523 modules including the companion and all three audit roots. The 3,633 project imports read from local sources preceded their importers. The retained `ReplayLibrary.lean` driver replayed the project over the imported base of 815,823 external constants at trust 1,025. It warned about a deprecated Mathlib import and an unused variable in the driver. Unsafe and partial entries were skipped. Among the 566 tranche 105 declarations the driver replayed 557, recognized two repeats and skipped seven. The external libraries were not replayed from an empty environment in this run.
+
+~~~
+summary ok modules=1523 constants=33942 theorems=23806 eligible=33701 replayed=33546 repeated=155 excluded=241 axioms=0
+~~~
+
+**Paper.** Two fresh cached Tectonic builds of the [256-page paper](preprints/hasse-jump-treewidth/paper.pdf) agreed byte for byte on the PDF, TeX log, extracted text and font list. There were no unresolved references, missing glyphs or box warnings. Pages 245–251 cover Sections 16.10–16.12. The [preprint README](preprints/hasse-jump-treewidth/README.md) gives the exact source and PDF hashes and the build instructions.
+
+**Records.** The launch history, runner, checksums and logs remain in `/home/derekblair/projects/math/math-formalize105-196.vdG1oVd1` on nibbles. The temporary object and render directory was removed after the checks. Each build stem below has `.run` for its command, resources at launch and status, `.time` for resource usage, `.log` for diagnostics and `.sha256` for the source and object digests. The 116 dependency records are also in `build-table.log`. The focused pass and kernel driver used stems `extra1` and `kernel`.
+
+| Source | Record stem | Peak RSS (KiB) |
+|---|---|---:|
+| [BagLeafPort.lean](lean/MathProofs/HasseJump/BagLeafPort.lean) | `LeafPort1` | 3,327,824 |
+| [BagLeafDual.lean](lean/MathProofs/HasseJump/BagLeafDual.lean) | `LeafDual1` | 3,332,548 |
+| [BagLeafStretch.lean](lean/MathProofs/HasseJump/BagLeafStretch.lean) | `LeafStretch1` | 3,328,192 |
+| [BagLeafDualCode.lean](lean/MathProofs/HasseJump/BagLeafDualCode.lean) | `LeafDualCode1` | 3,324,232 |
+| [BagLeafDualBounds.lean](lean/MathProofs/HasseJump/BagLeafDualBounds.lean) | `LeafDualBounds1` | 3,326,880 |
+| [BagLeafOverlay.lean](lean/MathProofs/HasseJump/BagLeafOverlay.lean) | `LeafOverlay1` | 3,324,816 |
+| [BagLeafSynchronize.lean](lean/MathProofs/HasseJump/BagLeafSynchronize.lean) | `LeafSynchronize1` | 3,327,432 |
+| [BagLeafProjectPair.lean](lean/MathProofs/HasseJump/BagLeafProjectPair.lean) | `LeafProjectPair1` | 3,333,648 |
+| [BagLeafTwoSides.lean](lean/MathProofs/HasseJump/BagLeafTwoSides.lean) | `LeafTwoSides1` | 3,334,092 |
+| [BagLeafSlack.lean](lean/MathProofs/HasseJump/BagLeafSlack.lean) | `LeafSlack1` | 3,306,332 |
+| [BagLeafSlackCut.lean](lean/MathProofs/HasseJump/BagLeafSlackCut.lean) | `LeafSlackCut1` | 3,295,928 |
+| [BagLeafSlackGuide.lean](lean/MathProofs/HasseJump/BagLeafSlackGuide.lean) | `LeafSlackGuide1` | 3,308,512 |
+| [BagLeafSlackRead.lean](lean/MathProofs/HasseJump/BagLeafSlackRead.lean) | `LeafSlackRead1` | 3,300,164 |
+| [BagLeafPairedReader.lean](lean/MathProofs/HasseJump/BagLeafPairedReader.lean) | `LeafPairedReader1` | 3,338,288 |
+| [BagLeafSlackWords.lean](lean/MathProofs/HasseJump/BagLeafSlackWords.lean) | `LeafSlackWords1` | 3,307,872 |
+| [BagLeafPortCost.lean](lean/MathProofs/HasseJump/BagLeafPortCost.lean) | `LeafPortCost1` | 3,296,912 |
+| [BagLeafArrowAttach.lean](lean/MathProofs/HasseJump/BagLeafArrowAttach.lean) | `LeafArrowAttach1` | 3,291,140 |
+| [BagLeafArrowPieces.lean](lean/MathProofs/HasseJump/BagLeafArrowPieces.lean) | `LeafArrowPieces1` | 3,298,220 |
+| [BagLeafArrowSound.lean](lean/MathProofs/HasseJump/BagLeafArrowSound.lean) | `LeafArrowSound1` | 3,310,404 |
+| [BagLeafArrowTree.lean](lean/MathProofs/HasseJump/BagLeafArrowTree.lean) | `LeafArrowTree1` | 3,312,892 |
+| [BagLeafArrowFlow.lean](lean/MathProofs/HasseJump/BagLeafArrowFlow.lean) | `LeafArrowFlow1` | 3,306,380 |
+| [BagLeafArrowExpose.lean](lean/MathProofs/HasseJump/BagLeafArrowExpose.lean) | `LeafArrowExpose1` | 3,313,784 |
+| [BagLeafArrowTrace.lean](lean/MathProofs/HasseJump/BagLeafArrowTrace.lean) | `LeafArrowTrace1` | 3,313,716 |
+| [BagLeafArrowReduce.lean](lean/MathProofs/HasseJump/BagLeafArrowReduce.lean) | `LeafArrowReduce1` | 3,311,216 |
+| [BagLeafArrowOccupied.lean](lean/MathProofs/HasseJump/BagLeafArrowOccupied.lean) | `LeafArrowOccupied1` | 3,314,164 |
+| [BagLeafArrowDirect.lean](lean/MathProofs/HasseJump/BagLeafArrowDirect.lean) | `LeafArrowDirect1` | 3,316,084 |
+| [BagLeafArrowMetric.lean](lean/MathProofs/HasseJump/BagLeafArrowMetric.lean) | `LeafArrowMetric1` | 3,317,928 |
+| [BagLeafArrowSpan.lean](lean/MathProofs/HasseJump/BagLeafArrowSpan.lean) | `LeafArrowSpan1` | 3,312,940 |
+| [BagLeafArrowFrame.lean](lean/MathProofs/HasseJump/BagLeafArrowFrame.lean) | `LeafArrowFrame1` | 3,315,860 |
+| [BagLeafArrowTest.lean](lean/MathProofs/HasseJump/BagLeafArrowTest.lean) | `LeafArrowTest2` | 3,314,388 |
+| [BagLeafMajority.lean](lean/MathProofs/HasseJump/BagLeafMajority.lean) | `LeafMajority1` | 3,304,976 |
+| [BagLeafCompress.lean](lean/MathProofs/HasseJump/BagLeafCompress.lean) | `LeafCompress2` | 3,314,304 |
+| [BagLeafDiscovery.lean](lean/MathProofs/HasseJump/BagLeafDiscovery.lean) | `LeafDiscovery1` | 3,317,888 |
+| [BagLeafConsume.lean](lean/MathProofs/HasseJump/BagLeafConsume.lean) | `LeafConsume1` | 3,305,568 |
+| [BagLeafSend.lean](lean/MathProofs/HasseJump/BagLeafSend.lean) | `LeafSend3` | 3,311,444 |
+| [BagLeafInterior.lean](lean/MathProofs/HasseJump/BagLeafInterior.lean) | `LeafInterior2` | 3,325,488 |
+| [BagLeafInteriorRead.lean](lean/MathProofs/HasseJump/BagLeafInteriorRead.lean) | `LeafInteriorRead1` | 3,311,660 |
+| [BagLeafInteriorTree.lean](lean/MathProofs/HasseJump/BagLeafInteriorTree.lean) | `LeafInteriorTree1` | 3,320,664 |
+| [BagLeafNumbered.lean](lean/MathProofs/HasseJump/BagLeafNumbered.lean) | `LeafNumbered2` | 3,316,040 |
+| [BagLeafNumberedTime.lean](lean/MathProofs/HasseJump/BagLeafNumberedTime.lean) | `LeafNumberedTime2` | 3,306,260 |
+| [BagLeafNumberedSize.lean](lean/MathProofs/HasseJump/BagLeafNumberedSize.lean) | `LeafNumberedSize1` | 3,310,452 |
+| [BagLeafMultiway.lean](lean/MathProofs/HasseJump/BagLeafMultiway.lean) | `LeafMultiway1` | 3,202,032 |
+| [BagLeafInteriorRows.lean](lean/MathProofs/HasseJump/BagLeafInteriorRows.lean) | `LeafInteriorRows2` | 3,316,612 |
+| [BagLeafInteriorDepth.lean](lean/MathProofs/HasseJump/BagLeafInteriorDepth.lean) | `LeafInteriorDepth3` | 3,323,964 |
+| [BagLeafInteriorLayer.lean](lean/MathProofs/HasseJump/BagLeafInteriorLayer.lean) | `LeafInteriorLayer1` | 3,316,632 |
+| [BagLeafInteriorAlphabet.lean](lean/MathProofs/HasseJump/BagLeafInteriorAlphabet.lean) | `LeafInteriorAlphabet2` | 3,311,860 |
+| [BagLeafInteriorSlots.lean](lean/MathProofs/HasseJump/BagLeafInteriorSlots.lean) | `LeafInteriorSlots1` | 3,314,772 |
+| [BagLeafInteriorDirectory.lean](lean/MathProofs/HasseJump/BagLeafInteriorDirectory.lean) | `LeafInteriorDirectory2` | 3,322,016 |
+| [HasseJump.lean](lean/MathProofs/HasseJump.lean) | `umbrella1` | 3,579,580 |
+| [HasseJumpAudit.lean](lean/HasseJumpAudit.lean) | `audit1` | 4,336,684 |
+
+| Record | SHA-256 |
+|---|---|
+| `checksums.txt` | `0fdf4ebb89ba9861330c64a608d97fa45ea8bd806c9049135cddf2bf20ec79bf` |
+| `prior.log` | `703d0dd8e47e4694d287f14839c90df8fc394c593699cb73771aabd5fa6fffa4` |
+| `retained.log` | `7f2dac7ccaa3edfff9a1c31543967858f3454a93fdf7c5b14cfe1d5ab492c2c8` |
+| `build-table.log` | `9c6d5a5d5486685112a57f3fc257b3e57c437c5c7be287871c38e8637b92efd4` |
+| `ordered.log` | `ecb927cf7fbcc03c99f008bb42a00b50c0488ac5a79bf5d46457d8ae06a304e3` |
+| `plan.tsv` | `11e54bad55011a21cd2b10c9e6283bbad7b73429f85849e94aeba1c1947c7774` |
+| `extra1.log` | `f31b4afc1d20a3c350de3bc9d16de31770daf96d071d797569b90a9aa7090fd4` |
+| `audit1.log` | `15f0e74e2c5c74b6b4f51836d7939c3fdcbb5633f24767e7237edcb5ec155bac` |
+| `axioms.log` | `6956f743b81bb2fc22f56413d4022d475ef62def895e1f2e1177e8cec3f4f780` |
+| `kernel.out` | `5f3b43f462df2938ccc8c2d55eb935e1ec375684e0504f0d388e39865142abb0` |
+| `kernel.log` | `6a68fff039c54ceb028b994d6b359d1cef8f86fddd454878af0d873c4f1525c7` |
+| `preflight-final.log` | `3c1e1bb00a4229afecee3b9513716e9a3cdde7f7fac361f6b73853b2c15fbb18` |
+| `star-final.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `regressions.log` | `6b40253249455b891a404b2632a5d910e0d384d9a6ab8f29ba11a676c185ba6e` |
+| `interior-next.log` | `9df4cd387012880ac603e704e79e4dcd4490a9b4b08641eefcd06edd7c3dc2dd` |
+| `majority.log` | `4ab543a656656e47cc7921dbe8688545f34ad8c527f0b962de05183da68512e2` |
+| `numbered.log` | `30cfe9039a1490904d14ab5c41cdf03215c9b2b0dfacd6e4879cde7e7c7b1fc7` |
+| `abundant.log` | `c26d9308ed4d9efa05af39bfb4ecf1ab3fed6c1b8b6dcc1e870865808fdf1f82` |
+| `paper.log` | `aa3b5bf419adcddef89f1ba1af5dd02006840786ca40c0f783ad293125c5fe42` |
+| `hashes.txt` | `3bd28b4f1ed98da7d1671762ab32189dcd9ac19312687059c986c783b4b0cf24` |

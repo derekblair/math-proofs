@@ -2,7 +2,7 @@
 
 [Tranche 105 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [256-page paper](paper.pdf) adds [prices for individual masks, first discoveries and several exceptions](#tranche-105). See the [checks](../../VERIFY-196.md#tranche-105-checks).
+**Tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [256-page paper](paper.pdf) adds [prices for individual masks, first discoveries and several exceptions](#tranche-105). See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
 **Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [249-page paper](paper.pdf) adds [exact root sets, fixed arrows and a stronger guide condition](#tranche-104). The [checks](../../VERIFY-196.md#tranche-104-checks) include individual builds of 29 of 30 new modules, 79 finite replays and two byte-identical builds.
 
@@ -101,8 +101,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 105) | `e084ec98da13584bf803791ee19a739e1821e10dea71ef64633f26648444a0a8` |
-| [paper.pdf](paper.pdf) (tranche 105) | `be56530d853d3a296e83d33e34b402bc29ea97076d131e198cc7aa29652d0ce0` |
+| [paper.tex](paper.tex) (tranche 105) | `12a6ac2d5e9fa3079d0a3b6041f00419e8476a40787b79d94c810cf062b27075` |
+| [paper.pdf](paper.pdf) (tranche 105) | `d798223f47339a3b3fbc9b240759fbf7f43ca0c8353a2ad848742e3a9c6119da` |
 
 ## Citation
 

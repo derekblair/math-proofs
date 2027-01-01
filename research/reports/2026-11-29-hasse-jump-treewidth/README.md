@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [four new replays](#tranche-105-replays) check on-demand reconstruction, cut prices, numbered rules and separators with several exceptions. See the [module map](../../../lean/docs/hasse-jump.md#tranche-105) and [checks](../../../VERIFY-196.md#tranche-105-checks).
+**Tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-105-replays) check on-demand reconstruction, cut prices, numbered rules and separators with several exceptions. See the [module map](../../../lean/docs/hasse-jump.md#tranche-105) and [checks](../../../VERIFY-196.md#tranche-105-checks).
 
 **Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [four new replays](#tranche-104-replays) check exact roots, fixed arrows, rounded profiles and transfers across almost-clique splits. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-104) and [verification record](../../../VERIFY-196.md#tranche-104-checks).
 
