@@ -490,6 +490,29 @@ file after a rejection. With probes 93, 94, 95 and 97 together,
 advancing restart 69 and rebuilding from the original stream both
 reproduced the same restart 73 byte for byte.
 
+### Probe 98 and restart 74
+
+Job 73 closed the first rewind interior in sample 24. The live
+caller supplied the initial tapes for 56 serial slices with 12
+OpenMP threads. Each return fed the next slice. In 15 minutes 8 seconds
+the native run read 191,963,553,096 pages, 1,288 vectors and 3,100
+single bits per source on
+$[533695664293778676822873799411073,533695664293778678395439226706333)$, adding
+**1,572,565,427,295,260** positions. Replaying 4,480 logged division returns
+and 2,123 point rows matched all 49 sample clocks and the same
+9,800 caller rows as [probe 97](#probe-97-and-restart-73).
+Advancing restart 73 and reconstructing from the tranche 90 stream
+gave identical 71,724,733-byte files with 9,971 interiors
+and 46,758 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 98 | `9aca8fbb9b13aedae9d1fb1fb8199fd8c616a41b8749986c531025b15cf85601` |
+| Probe-only, two terms, 146,540,885,750,113,552 positions, 6,713 gaps | `586343ec2e6fa608cd793dc8fb6a3c34365b5245ec967f4cd0c8c59e2b7e2244` |
+| Probe-only, first halt, 151,666,307,093,425,504 positions, 72,908 gaps | `77ab7c7bba58bce5a0afcd9e4a33a7b6980bfe626fd3f2df66e6c2830d2a9177` |
+| Combined, two terms, 165,178,196,265,540,054 positions, 6,712 gaps | `df50c0c62cc73f51e97a101bf416a9fb9708df29fa1bf6229f66f8c62d48efae` |
+| Combined, first halt, 170,303,617,608,852,006 positions, 72,907 gaps | `d1dbeb361dcd15df4c9a7300da4ac258bbfd25684ea44397ea99d463734650b8` |
+
 ### Reproducing restart 73
 
 Start in the report directory with fresh private `work`. Use the
