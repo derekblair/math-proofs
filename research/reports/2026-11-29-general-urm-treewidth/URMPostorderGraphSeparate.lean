@@ -78,12 +78,56 @@ def time (p m d k c : Nat) :=
   Allowances.time k d+Schedule.time p m d k c (3*k+1)+
     Recover.time p d (VertexCut.limit d k+1)+Schedule.space p m d k+4
 
-def Correct (U : List (BitVec p)) (o : Output) (ans : Option (List Nat × (Nat → Bool))) : Prop :=
+/-- Initial deletions all come from the terminal prefix. Consequently
+the split point on the survivor tape is obtained by unary subtraction. -/
+def Positioned (U : List (BitVec p)) (q : Nat) (Z V : List (BitVec p)) : Prop :=
+  ∃ B, V = B ++ U.drop q ∧ B.length + Z.length = (U.take q).length ∧
+    ids B = (ids (U.take q)).filter (fun x => decide (x ∉ ids Z))
+
+theorem positioned (nd : (ids U).Nodup) (q : Nat) (s : Terminals.Stack) :
+    Positioned U q (Survivors.gone U (U.take q) s) (Reply.live U q s) := by
+  let W := U.take q
+  let R := U.drop q
+  have decomp : W ++ R = U := List.take_append_drop q U
+  have dis : ∀ x ∈ R, x ∉ W := by
+    have h : (ids W ++ ids R).Nodup := by
+      rw [ids,ids,← List.map_append,decomp]; exact nd
+    intro x hx m
+    exact (List.nodup_append.mp h).2.2 _ (List.mem_map.mpr ⟨x,m,rfl⟩) _
+      (List.mem_map.mpr ⟨x,hx,rfl⟩) rfl
+  have z : Survivors.gone U W s = Survivors.gone W W s := by
+    have empty : Survivors.gone R W s = [] := by
+      apply List.filter_eq_nil_iff.mpr
+      intro x hx
+      simp [Survivors.unmarked W s x (dis x hx)]
+    rw [← decomp,Survivors.gone,List.filter_append,show _ = [] from empty,List.append_nil]
+    rfl
+  have live : Survivors.survivors U W s = Survivors.survivors W W s ++ R := by
+    have full : Survivors.survivors R W s = R := by
+      apply List.filter_eq_self.mpr
+      intro x hx
+      simp [Survivors.unmarked W s x (dis x hx)]
+    rw [← decomp,Survivors.survivors,List.filter_append,show _ = R from full]
+    rfl
+  refine ⟨Survivors.survivors W W s,live,?_,?_⟩
+  · rw [z]
+    have len := (List.filter_append_perm (fun x => (Survivors.mark W s x.toNat).isNone) W).length_eq
+    rw [List.length_append] at len
+    rw [Nat.add_comm]
+    simpa [Survivors.survivors,Survivors.gone,Option.isNone_iff_eq_none] using len
+  · rw [z]
+    obtain ⟨gone,ok,_⟩ := Survivors.names W W s
+    unfold ids
+    rw [gone]
+    exact ok
+
+def Correct (U : List (BitVec p)) (q : Nat) (o : Output) (ans : Option (List Nat × (Nat → Bool))) : Prop :=
   match ans with
   | none => o = .failed
   | some (del,f) => ∃ Z V : List (BitVec p), ∃ bits,
       List.Sublist Z U ∧ List.Sublist V U ∧
       ids V = (ids U).filter (fun x => decide (x ∉ ids Z)) ∧
+      Positioned U q Z V ∧
       o = .found Z.length (Dict.file Z) V.length (Dict.file V) bits ∧
       ids Z ++ Recover.decode (ids V) bits = del ∧ bits.map Prod.snd = (ids V).map f
 
@@ -242,7 +286,7 @@ private theorem success {q : Nat} (es : List (Row p w)) (nd : (ids U).Nodup)
     let K := space p es.length U.length k
     ∃ n o, n ≤ tailTime p es.length U.length k ∧
       Segment step (Fits K) (.search k (Schedule.frame es U q k t)) n (.done k (file es U) o) ∧
-      Fits K (.done k (file es U) o) ∧ Correct U o (some z) := by
+      Fits K (.done k (file es U) o) ∧ Correct U q o (some z) := by
   let x := file es U
   let v := Limits.pack k t
   let V := Reply.live U q t.stack
@@ -266,7 +310,7 @@ private theorem success {q : Nat} (es : List (Row p w)) (nd : (ids U).Nodup)
   refine ⟨n,_,?_,tr,f,?_⟩
   · unfold B at b
     unfold tailTime; omega
-  · refine ⟨Z,V,bits,sz,sv,?_,rfl,del,side⟩
+  · refine ⟨Z,V,bits,sz,sv,?_,positioned nd q t.stack,rfl,del,side⟩
     obtain ⟨gone,live,_⟩ := Survivors.names U (U.take q) t.stack
     unfold ids
     rw [show Z.map BitVec.toNat = _ from gone]
@@ -282,7 +326,7 @@ theorem split (es : List (Row p w)) (k : Nat) (nd : (ids U).Nodup)
     let x := file es U
     ∃ n o, n ≤ time p es.length U.length k res.1 ∧
       Segment step (Fits K) (start k x) n (.done k x o) ∧
-      Fits K (.done k x o) ∧ Correct U o res.2 := by
+      Fits K (.done k x o) ∧ Correct U (3*k+1) o res.2 := by
   let q := 3*k+1
   let W := ids (U.take q)
   let res := TerminalSearch.run (Build.graph names es) (ids U) W k
@@ -302,7 +346,7 @@ theorem split (es : List (Row p w)) (k : Nat) (nd : (ids U).Nodup)
   have pre := init.append enter
   have out : ∃ m o, m ≤ tailTime p es.length U.length k ∧
       Segment step (Fits K) (.search k (Schedule.frame es U q k t)) m (.done k x o) ∧
-      Fits K (.done k x o) ∧ Correct U o res.2 := by
+      Fits K (.done k x o) ∧ Correct U (3*k+1) o res.2 := by
     change (match res.2 with
       | none => t = ⟨.up,W.length,[]⟩
       | some z => t.pc = .hit ∧ t.stack.length = W.length ∧
@@ -333,6 +377,7 @@ theorem prefixBound {x : File} {n m b : Nat} {o : Output} {u : State}
 end URMBitRun.Graph.Separate
 
 #print axioms URMBitRun.Graph.Separate.step
+#print axioms URMBitRun.Graph.Separate.positioned
 #print axioms URMBitRun.Graph.Separate.Correct
 #print axioms URMBitRun.Graph.Separate.halt
 #print axioms URMBitRun.Graph.Separate.leaf

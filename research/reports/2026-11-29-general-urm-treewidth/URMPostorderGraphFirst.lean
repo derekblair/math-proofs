@@ -177,7 +177,7 @@ def trials (es : List (Row p w)) :=
 
 def Correct (es : List (Row p w)) (o : Separate.Output) :=
   if (Labels.labels es).length ≤ 4 then o = .leaf
-  else Separate.Correct (Labels.labels es) o (response es).2
+  else Separate.Correct (Labels.labels es) 4 o (response es).2
 
 private theorem localCall (es : List (Row p w)) :
     let U := Labels.labels es
@@ -199,7 +199,7 @@ private theorem localCall (es : List (Row p w)) :
       rw [Reply.ids,List.map_take,Labels.eq_labels]
     change n ≤ Separate.time p es.length (Labels.labels es).length 1
       (TerminalSearch.run _ _ (Reply.ids ((Labels.labels es).take 4)) 1).1 at b
-    change Separate.Correct _ o
+    change Separate.Correct _ 4 o
       (TerminalSearch.run _ _ (Reply.ids ((Labels.labels es).take 4)) 1).2 at z
     rw [eq,Reply.ids,Labels.eq_labels] at b z
     refine ⟨n,o,?_,r,f,?_⟩
@@ -276,10 +276,10 @@ def observe (p : Nat) (U : List Nat) (q : Nat) : Separate.Output → Option Fork
 
 /-- Recover exactly the parent bag and both ordered border/interior
 pairs of Build.grow. In particular, default side bits cannot affect a child. -/
-theorem children {U : List (BitVec p)} {o : Separate.Output} {D : List Nat} {f : Nat → Bool}
-    (h : Separate.Correct U o (some (D,f))) (q : Nat) :
+theorem children {terminals : Nat} {U : List (BitVec p)} {o : Separate.Output} {D : List Nat} {f : Nat → Bool}
+    (h : Separate.Correct U terminals o (some (D,f))) (q : Nat) :
     observe p (Reply.ids U) q o = some (fork (Reply.ids U) q D f) := by
-  obtain ⟨Z,V,bits,_,_,cover,rfl,del,side⟩ := h
+  obtain ⟨Z,V,bits,_,_,cover,_,rfl,del,side⟩ := h
   let u := Reply.ids U
   let v := Reply.ids V
   let g := color v (v.map f)

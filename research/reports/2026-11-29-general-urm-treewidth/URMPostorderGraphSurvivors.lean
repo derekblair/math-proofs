@@ -361,7 +361,7 @@ private theorem roles_eq (nd : ((W ++ R).map BitVec.toNat).Nodup)
   rw [List.map_append,tail,front,List.reverse_append,List.reverse_replicate,
     List.map_reverse,List.reverse_reverse]
 
-private theorem unmarked (W : List (BitVec p)) (w : Stack) (x : BitVec p)
+theorem unmarked (W : List (BitVec p)) (w : Stack) (x : BitVec p)
     (h : x ∉ W) : mark W w x.toNat = some true := by
   have miss : x.toNat ∉ W.map BitVec.toNat := by
     simpa [List.mem_map,BitVec.toNat_inj] using h
@@ -509,6 +509,7 @@ end URMBitRun.Graph.Survivors
 #print axioms URMBitRun.Graph.Survivors.align
 #print axioms URMBitRun.Graph.Survivors.route
 #print axioms URMBitRun.Graph.Survivors.output_eq
+#print axioms URMBitRun.Graph.Survivors.unmarked
 #print axioms URMBitRun.Graph.Survivors.names
 #print axioms URMBitRun.Graph.Survivors.free_eq
 #print axioms URMBitRun.Graph.Survivors.cut_eq
