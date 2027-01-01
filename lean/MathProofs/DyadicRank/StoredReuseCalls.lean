@@ -76,7 +76,7 @@ theorem calls_spec [NeZero q] (hq : q < 2^w) (hs : spaced p t)
       rw [hj] at bound
       unfold fee transfers at bound
       dsimp only
-      rw [List.length_cons, Nat.succ_mul, Nat.succ_mul, hr, hw]
+      rw [List.length_cons, Nat.succ_mul as.length, Nat.succ_mul as.length, hr, hw]
       omega
 
 end DyadicRank.StoredReuse.Machine

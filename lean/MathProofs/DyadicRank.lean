@@ -2143,3 +2143,5 @@ import MathProofs.DyadicRank.StoredFastLoopCost
 import MathProofs.DyadicRank.StoredFastLoopBudget
 import MathProofs.DyadicRank.StoredFastLoopSelect
 import MathProofs.DyadicRank.StoredReuseBudget
+import MathProofs.DyadicRank.StoredFastLoopPeak
+import MathProofs.DyadicRank.StoredReuseObserved

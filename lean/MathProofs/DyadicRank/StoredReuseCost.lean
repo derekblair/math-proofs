@@ -21,7 +21,7 @@ theorem sizes (t : Code (ZMod q)) :
   | cons u t ih =>
     have hu : mulCost u ≤ binary u ∧ binary u ≤ 1 := by
       cases u with
-      | leaf => exact ⟨le_rfl,by decide⟩
+      | leaf => exact ⟨le_rfl,Nat.zero_le _⟩
       | gate a => cases h : a.coeff <;> simp [mulCost, binary, h, StoredBit.weight]
     rw [products_cons, gates, List.length_cons]
     omega

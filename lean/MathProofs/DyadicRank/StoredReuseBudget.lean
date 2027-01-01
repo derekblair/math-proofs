@@ -31,7 +31,7 @@ theorem prime_spec {Q r q : ℕ} (hp : 1 ≤ s.p) (hr : 1 ≤ r)
     endPos (d q)*s.machine.word < 2^s.machine.address ∧
     perPrime s N d b q ≤ coefficient s.p * Q * s.logSize^(s.p+2) := by
   obtain ⟨hm,hd,hc,hl⟩ := hs
-  haveI : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
+  have : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
   obtain ⟨hw,hz⟩ := s.word_fit hq
   have hfit := Nat.mul_le_mul_right s.machine.word hl
   obtain ⟨ha,_,_,ht⟩ := run_spec (d q) b hw hd (hl.trans_lt hz) (hfit.trans hb)
