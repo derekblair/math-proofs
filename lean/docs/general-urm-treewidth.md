@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 178-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 179-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -208,7 +208,7 @@ library. The [separator construction](../../research/reports/2026-11-29-general-
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [178-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [179-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -661,6 +661,7 @@ single transitions and their internal storage is excluded.
 | [Degree.root](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDegree.lean) | On the numbered tree, the mask and degree tests decide whether a supplied record choice is an ordinary matching respecting the masks. The signed sum equals its score. No optimum is asserted. |
 | [Feasible.packet](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFeasible.lean) and [Decision.run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDecision.lean) | A concrete bounded algebra keeps exactly the required edges. Each table is empty or a singleton. The first theorem gives a padded answer. The second uses a single program on all packets, with empty payloads and a one-symbol observation at halt. |
 | [Rival.certificate](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRival.lean) | At each drop compare two choices' slot counts. On a simple graph, unique restriction of a matching means every choice passing these comparisons agrees on every record. The competitor may violate either mask. This characterization still quantifies over all competitors. |
+| [Reference.infeasible and optimum](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReference.lean) | Enumerate both choices by subfiles of the input. The numbered tree yields exactly the feasible signed scores for the record criterion, ignoring multiplicity. Taking their maximum detects infeasibility and preserves negative optima. This reference uses $2^m$ subfiles for $m$ records. |
 
 **Remaining formal work.** Implement the recursive descriptor traversal,
 including the pending stack, measured width, routing the four name

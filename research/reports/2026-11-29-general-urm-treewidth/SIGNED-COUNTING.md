@@ -474,8 +474,11 @@ decodable fixed-width rows and bounded local lists.
 operand and command reads and [first-hit insertion](URMPostorderGraphSplice.lean).
 [Degree.root](URMPostorderGraphDegree.lean) verifies the signed sum
 of selected records. [Rival.certificate](URMPostorderGraphRival.lean)
-compares endpoint degrees for two supplied choices. Neither result
-counts optima. Applying the typed construction to the signed solver
+compares degrees for two supplied choices. [Reference.optimum](URMPostorderGraphReference.lean)
+proves the signed maximum by testing every candidate against all
+subfiles. Duplicate choices do not affect the maximum. The reference
+gives no multiplicity theorem.
+Applying the typed construction to the signed solver
 still requires bounded encodings, ordered forest and canonical tests
 and signed arithmetic. See the [proof map](../../../lean/docs/general-urm-treewidth.md#the-controller-and-the-matching-tests).
 

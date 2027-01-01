@@ -4459,8 +4459,21 @@ degree profile. For a matching in a simple graph this characterizes
 perfect matchings on its induced endpoints. Test edge choices for
 agreement separately. The criterion in \texttt{Rival.certificate}
 requires agreement for every equal-profile competitor, including
-those violating a mask. This universal quantifier leaves the search
-for competitors open.
+those violating a mask.
+
+For an exhaustive reference, form the $2^m$ subfiles of the $m$
+input records by including or omitting each occurrence. Read each
+subfile as a membership predicate. Every choice on records agrees
+on the input with such a predicate, witnessed by filtering the input
+by that choice. This preserves both degrees and scores. Test each
+candidate on the numbered tree against this entire pool of rivals.
+By the drop comparisons, the scores that occur are exactly those
+of the restricted choices respecting the masks. Their maximum is
+absent precisely on infeasible files and otherwise is attained,
+even when negative. These are the conclusions of
+\texttt{Reference.infeasible} and \texttt{Reference.optimum}.
+Repeated subfiles could distort counts. The reference supplies
+neither a counting theorem nor an efficient search.
 
 The remaining
 work includes implementing the recursive descriptor walks, proving

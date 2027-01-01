@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [178-module check](urm-bit-pass-check.sh) starts with
+The separate [179-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -911,7 +911,10 @@ decides ordinary matching feasibility on all packets. Two opposite
 required edges of a four-cycle pass this test. The other two edges
 form a different perfect matching on the same endpoints, even if
 the masks forbid taking them. [Rival.certificate](URMPostorderGraphRival.lean)
-tests two supplied choices at drops. Finding a competitor efficiently,
+tests two supplied choices at drops. An [exhaustive reference](URMPostorderGraphReference.lean)
+takes the largest signed score among candidates with no distinct
+equal-degree competitor. It enumerates all subfiles for both roles.
+Finding a competitor efficiently,
 implementing the recursive descriptor sweeps and identifying the
 signed recurrence with the matching solver remain open.
 

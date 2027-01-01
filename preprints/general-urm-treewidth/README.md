@@ -152,7 +152,10 @@ walks and the local proposal and competition rules.
 program on every packet. [The rival test](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRival.lean)
 checks two supplied choices for equal degrees at every vertex.
 For a matching on a simple graph this detects competitors on its
-induced endpoints. The search over competitors remains open.
+induced endpoints. A [reference solver](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReference.lean)
+enumerates all subfiles for each role and returns the exact signed
+maximum under this record criterion, or absence. Its exponential
+dependence on the number of records leaves the efficient recurrence open.
 
 At the list level the computed tree has width $w\le4(t+1)$.
 For loopless inputs with distinct unordered edge keys, Lean verifies
