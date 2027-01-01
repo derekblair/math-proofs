@@ -42,6 +42,7 @@ inductive Held : Nat → Code → Prop where
       (ret : ∀ v : Tape, Held (d+v.length) (k v)) : Held n (.push es p k)
   | round {n} {es src sink : Tape} {r} (le : es.length+src.length+sink.length+r ≤ n) :
       Held n (.round es src sink r)
+  | drain {n r} {xs : Tape} (le : xs.length+r ≤ n) : Held n (.drain r xs)
   | done {n yes} {side : Tape} (le : side.length ≤ n) : Held n (.done yes side)
 
 variable {n m : Nat} {s : Code}
@@ -49,6 +50,7 @@ variable {n m : Nat} {s : Code}
 theorem Held.more (h : Held m s) (le : m ≤ n) : Held n s := by
   cases h with
   | round a => exact .round (Nat.le_trans a le)
+  | drain a => exact .drain (Nat.le_trans a le)
   | done a => exact .done (Nat.le_trans a le)
   | move d a ret => exact .move d (Nat.le_trans a le) ret
   | test d a ret => exact .test d (Nat.le_trans a le) ret
@@ -207,10 +209,10 @@ private theorem searching {es src sink : Tape} {r : Nat}
   intro hit rest xs hist sink
   refine clearing (r+es.length+src.length+xs.length+hist.length+sink.length) (by omega) ?_
   split
-  · refine clearing (src.length+xs.length+hist.length+sink.length) (by omega) ?_
-    refine clearing (src.length+xs.length+sink.length) (by omega) ?_
-    refine clearing (xs.length+sink.length) (by omega) ?_
-    exact clearing xs.length (Nat.le_refl _) (.done (Nat.le_refl _))
+  · refine clearing (src.length+xs.length+hist.length+sink.length+r) (by omega) ?_
+    refine clearing (src.length+xs.length+sink.length+r) (by omega) ?_
+    refine clearing (xs.length+sink.length+r) (by omega) ?_
+    exact clearing (xs.length+r) (by omega) (.drain (Nat.le_refl _))
   · refine clearing (r+es.length+src.length+hist.length+sink.length) (by omega) ?_
     cases r with
     | zero =>
@@ -305,6 +307,10 @@ private theorem startOp {c : Nat} (le : c+m ≤ n) (h : Held m s)
   | round a =>
     cases e
     exact .ready m (by omega) (searching a)
+  | @drain r xs a =>
+    cases r <;> cases e
+    · exact .ready m (by omega) (.done a)
+    · exact .ready m (by omega) (.drain (by omega))
   | done a => contradiction
 
 /-- One write can duplicate one cell and advance the unary clock. -/

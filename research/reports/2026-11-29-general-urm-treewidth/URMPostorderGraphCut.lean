@@ -28,7 +28,7 @@ def time (p M r : Nat) := (r+1)*bill M*Port.cost (p+2)
 def after (p : Nat) (es : List Edge) (r : Nat) (hit : Bool) (rest xs hist sink : Tape) :=
   clear rest <|
     if !hit then clear (flat p es) <| clear hist <| clear (node p source) <| clear sink <|
-      .done true xs
+      .drain r xs
     else clear xs <|
       match r with
       | 0 => clear (flat p es) <| clear hist <| clear (node p source) <| clear sink <|
@@ -49,6 +49,17 @@ theorem roundStart (h : Valid p es) (r : Nat) :
     (flatLen _ (Nat.le_refl _))) (Ticks.seq (double source [] _) (n := (es.length+1)*allowance es.length) ?_))) (by omega)
   simp only [List.append_nil]
   exact d
+
+/-- Erase the unused allowance even when no augmentation was possible. -/
+theorem drain (r : Nat) (xs : Tape) :
+    Run step (.ready (p+2) (.drain r xs)) (r+1) (.ready (p+2) (.done true xs)) := by
+  induction r with
+  | zero => exact .one rfl
+  | succ r ih => exact .next rfl ih
+
+private theorem drained (r : Nat) (xs : Tape) :
+    Ticks p (.drain r xs) (r+1) (.done true xs) :=
+  ⟨r+1,Nat.le_mul_of_pos_right _ (by unfold Port.cost; omega),drain r _⟩
 
 theorem complete (h : Valid p es) (r : Nat) :
     let z := Flow.decideCut es source sink r
@@ -72,8 +83,11 @@ theorem complete (h : Valid p es) (r : Nat) :
       refine ⟨?_,fun ys he => ?_⟩
       · refine Ticks.le (Ticks.seq (a _) (Ticks.seq (removeArcs _ _ lt)
           (Ticks.seq (removeArcs _ _ startLen) (Ticks.seq (removeArcs _ _ lh)
-          (Ticks.seq (forget source _) (forget sink _)))))) ?_
-        rw [Nat.succ_mul _ (bill es.length)]; unfold bill; omega
+          (Ticks.seq (forget source _) (Ticks.seq (forget sink _) (drained r _))))))) ?_
+        have room : r ≤ r * bill es.length := Nat.le_mul_of_pos_right _ (by unfold bill; omega)
+        rw [Nat.succ_mul r (bill es.length)]
+        unfold bill at *
+        omega
       · cases Option.some.inj he
         exact ⟨vx,lx⟩
     case true =>
@@ -126,6 +140,7 @@ theorem pass (h : Valid p es) (r : Nat) :
 end URMBitRun.Graph.Residual
 
 #print axioms URMBitRun.Graph.Residual.roundStart
+#print axioms URMBitRun.Graph.Residual.drain
 #print axioms URMBitRun.Graph.Residual.complete
 #print axioms URMBitRun.Graph.Residual.halt
 #print axioms URMBitRun.Graph.Residual.pass

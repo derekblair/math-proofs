@@ -32,6 +32,7 @@ inductive Code where
   | back (target history path : Tape) (k : Tape → Tape → Code)
   | push (es path : Tape) (k : Tape → Code)
   | round (es src sink : Tape) (r : Nat)
+  | drain (r : Nat) (side : Tape)
   | done (yes : Bool) (side : Tape)
 
 open Code
@@ -97,7 +98,7 @@ def search (es src sink : Tape) (r : Nat) : Code :=
   dup src [] fun src xs =>
   .walk todo xs [] sink fun hit rest xs hist sink =>
   clear rest <|
-    if !hit then clear es <| clear hist <| clear src <| clear sink <| .done true xs
+    if !hit then clear es <| clear hist <| clear src <| clear sink <| .drain r xs
     else clear xs <|
       match r with
       | 0 => clear es <| clear hist <| clear src <| clear sink <| .done false []
@@ -119,6 +120,8 @@ def dispatch : Code → Op Code
   | .back t hist path k => .jump (tracePath t hist path k)
   | .push es path k => .jump (augment es path k)
   | .round es src sink r => .jump (search es src sink r)
+  | .drain 0 xs => .jump (.done true xs)
+  | .drain (n+1) xs => .jump (.drain n xs)
   | .done .. => .stop
 
 def step := Port.step dispatch

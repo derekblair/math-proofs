@@ -91,7 +91,8 @@ def replay(p, r, edges):
             ticks += move(2 * len(residual)) + move(2 * len(history)) + 2 * unit
             if 1 in reached:
                 return ticks, None
-            return ticks, reached
+            # Pop each remaining unary mark, then take the empty exit.
+            return ticks + (r - pushed) + 1, reached
         # Recover the path independently from a parent dictionary.
         ticks += unit
         v = 1
