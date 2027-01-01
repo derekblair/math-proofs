@@ -70,12 +70,13 @@ finished the scheduled interiors of sample 30.
 [Probes 125–127, 129–131 and 133–135](../../VERIFY-187.md#reproducing-restarts-94-through-102)
 finished the scheduled interiors of samples 31, 32 and 33.
 [Probes 137 through 139](../../VERIFY-187.md#probe-139-and-restart-105)
-did the same for sample 34.
-[Coverage at restart 105](../../VERIFY-187.md#coverage-and-next-job-after-restart-105)
-reaches 228,993,179,609,634,209 positions with 72,873 gaps.
-The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-105)
-used 672 new native sample returns and 6,776 reconstructed ones.
-Both stops at all 100 published restarts and both original orders
+and [141 through 143](../../VERIFY-187.md#probe-143-and-restart-108)
+did the same for samples 34 and 35.
+[Coverage at restart 108](../../VERIFY-187.md#coverage-and-next-job-after-restart-108)
+reaches 233,710,875,891,522,653 positions with 72,870 gaps.
+The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-108)
+used 840 new native sample returns and 6,776 reconstructed ones.
+Both stops at all 103 published restarts and both original orders
 matched. Reconstructing earlier inputs adds no physical observations.
 
 ## One edge

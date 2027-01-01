@@ -8,7 +8,7 @@ The paper gives a deterministic fixed-parameter bit-time argument for the exact 
 
 **Verified in Lean.** The [paired and adaptive programs](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCommonTime.lean) each compute the count on all valid inputs. Both have binary alphabets on every stack and a common primitive-recursive multiplier.
 
-The [partial physical replay](#tranche-115) covers 228,993,179,609,634,209 positions with 72,873 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) and a [256-bit residue count](../../VERIFY-187.md#the-whole-positive-total-in-one-word) each give the whole one-edge bit sum numerically. Its complete Lean proof remains open.
+The [partial physical replay](#tranche-115) covers 233,710,875,891,522,653 positions with 72,870 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) and a [256-bit residue count](../../VERIFY-187.md#the-whole-positive-total-in-one-word) each give the whole one-edge bit sum numerically. Its complete Lean proof remains open.
 
 The [adaptive stack program](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCoreDispatch.lean) computes a greedy Hasse cover of size $h$ from the input. It skips interpolation when the cover is empty or contains all $n$ labels. In the first case the census factorial gives $n!$. In the second, [each surviving order](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFullOrder.lean) is already a complete extension and contributes one. Only $0<h<n$ uses the [original interpolation stage](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedController.lean).
 
@@ -366,7 +366,7 @@ The 168 live returns from [probes 121 through 123](../../VERIFY-187.md#reproduci
 
 Lean verifies [all 256 visit batches](../../VERIFY-187.md#all-256-visit-batches). The [order bound](../../VERIFY-187.md#counting-by-determinant-order) reduces the eight exact predictions to matching the low 48 bits of any one clock. That observation, 56 further groups, the complete tail calculation and the full audit remain open.
 
-The 672 live returns in [samples 31 through 34](../../VERIFY-187.md#coverage-and-next-job-after-restart-105) added 18,870,785,127,551,895 positions. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-105) matched all 100 published restarts. Calculated entries and shared control leave continuous physical replay open. Two [paper builds](../../VERIFY-187.md#tranche-115-manuscript) matched byte for byte.
+The 840 live returns in [samples 31 through 35](../../VERIFY-187.md#coverage-and-next-job-after-restart-108) added 23,588,481,409,440,339 positions. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-108) matched all 103 published restarts. Calculated entries and shared control leave continuous physical replay open. Two [paper builds](../../VERIFY-187.md#tranche-115-manuscript) matched byte for byte.
 
 The [joint Lean audit](../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks) covers 825 modules with only the three standard axioms. Overlapping audits cover 839 of 902 modules.
 

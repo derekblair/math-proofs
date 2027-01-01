@@ -11,12 +11,12 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Samples 31 through 34](#reverse-audit-through-restart-105) added
-**18,870,785,127,551,895** distinct positions across twelve probes.
-[Coverage](#coverage-and-next-job-after-restart-105) with calculated
-entries and shared control reaches **228,993,179,609,634,209** positions
-with **72,873 gaps**. The reverse audit matched both stops of all
-100 published restarts.
+[Samples 31 through 35](#reverse-audit-through-restart-108) added
+**23,588,481,409,440,339** distinct positions across fifteen probes.
+[Coverage](#coverage-and-next-job-after-restart-108) with calculated
+entries and shared control reaches **233,710,875,891,522,653** positions
+with **72,870 gaps**. The reverse audit matched both stops of all
+103 published restarts.
 
 [Tranche 113](#first-audit-on-bakkie-in-tranche-113) verified the four
 doubling thresholds on bakkie. The [combined audit](#batches-248-through-255) covers
@@ -1501,7 +1501,7 @@ $[36401296292042943,57368425240720416)$. This is partial physical replay.
 | Final division | 12 | 5 | 0 | 17 |
 | Outside these stages | | | | 17,544 |
 
-**Resume with `direct105`, job 105, probe 141**, the second rewind
+Restart 105 led to **job 105, probe 141**, the second rewind
 in sample 35. This covers 990,145,178,721,775 positions. Probe 140
 is already counted. Use only the next log with `--first 105 --end 106`.
 To verify the saved restart on bakkie, start in the report directory.
@@ -1602,6 +1602,73 @@ added **2,154,985,675,870,521** distinct positions. Each source supplied
 | Probe-only, first halt, 205,715,951,870,056,186 positions, 72,874 gaps | `af30e07fb9665634b05314135a4b6856e3edfd016601add1ab82fccf2b96d5be` |
 | With product, two terms, 228,585,454,548,210,701 positions, 6,675 gaps | `ee9b7d90b2025eeca769948bcf799fdaedb33145592c65bec6c3a1bee221eba9` |
 | With product, first halt, 233,710,875,891,522,653 positions, 72,870 gaps | `b2ef570d8a1572e981c2ee4316245e41338d3f9e66307e7216853d2f3a72b94e` |
+
+### Coverage and next job after restart 108
+
+[Second rewind](#probe-141-and-restart-106), [subtraction](#probe-142-and-restart-107)
+and [first rewind](#probe-143-and-restart-108) finished sample 35.
+The 168 returns added **4,717,696,281,888,444** distinct positions.
+Across samples 31 through 35 the 840 live returns added
+**23,588,481,409,440,339** positions. The combined coverage is
+**233,710,875,891,522,653** positions with **72,870 gaps**.
+These still contain 54,806,021,878,359,603,032,988,605,694,315,232 positions
+through first halt. The first gap remains
+$[36401296292042943,57368425240720416)$. Calculated entries and shared
+control leave continuous physical replay open.
+
+| Stage | Padding | Between windows | Interiors | Total gaps |
+| --- | ---: | ---: | ---: | ---: |
+| Sample divisions | 588 | 245 | 39 | 872 |
+| Products | 29,694 | 14,847 | 9,896 | 54,437 |
+| Final division | 12 | 5 | 0 | 17 |
+| Outside these stages | | | | 17,544 |
+
+**Resume with `direct108`, job 108, probe 145**, the subtraction in
+sample 36. This covers 990,145,178,721,829 positions. Probe 144 is
+already counted. Advance with only the next division log and
+`--first 108 --end 109`.
+
+### Reverse audit through restart 108
+
+We extended the [sample 34 procedure](#reverse-audit-through-restart-105)
+with probes `141 142 143` in that order. Each used the same
+patched OpenMP executable with `--jobs 1` and 12 threads. To
+reproduce all six probes from restart 102, append the three probe
+numbers to that loop, use 108 as the final checkpoint, and compare
+the final advance against applying the six logs together.
+
+All 9,800 grouped rows again matched the earlier trace and the
+replay with each new log. Of the 7,616 sample returns, 6,776 came
+from reconstructed inputs through restart 93 and 840 were live
+in this tranche. The reverse audit matched both stops of all
+**103 published restarts** and both original orders. This includes
+43 named receipts and 86 combined stops from restart 66 through
+108, both post-copy stops and all four product stops. No physical
+observations are credited for reconstructed inputs.
+
+Each advance passed 31 restart tests and matched the reconstruction
+from the ordered complement. The incremental, six-log and
+`--save-base` paths gave the same 71,721,004 bytes at restart 108.
+All six regenerated streams and the 14 manifest checksums matched.
+
+| Saved file | SHA-256 |
+| --- | --- |
+| `direct108` | `af30e07fb9665634b05314135a4b6856e3edfd016601add1ab82fccf2b96d5be` |
+| `restart108-sha256.txt` | `5a9473e3c70daf285e38a3d3c41cd12689da55e3937ebca4dade70caff585de2` |
+
+To verify the saved checkpoint on bakkie, start in the report directory.
+
+```bash
+set -euo pipefail
+work=/home/derekblair/projects/math/scratch/math-formalize115-187.Z5eAqe8F/resume
+(cd "$work" && sha256sum -c restart108-sha256.txt)
+source "$work/inputs108"
+python3 -B check_probe_history.py "$work/direct108" --checkpoint 108 --combined \
+  --initial "${first[@]}" --native "${later[@]}" "${points[@]}"
+```
+
+For recovery elsewhere, use the [three reconstruction commands](#reverse-audit-through-restart-105)
+in a new private directory with checkpoint 108 throughout.
 
 ## Tranche 114 on bakkie
 
