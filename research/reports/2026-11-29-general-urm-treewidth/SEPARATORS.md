@@ -766,7 +766,19 @@ $$
 
 This accounts for present operands. It excludes building and
 routing the raw tapes, vacant grid events and simultaneous storage.
-The smaller forest representation and histogram remain separate.
+
+For the separate [numbered forest code](URMPostorderGraphForestKey.lean),
+write $d=\lfloor\log_2(b+1)\rfloor+3$. Two dimension fields of
+$d$ bits precede the arrays. With $e\le3b$ edges, the flags,
+endpoints and ranks take $2b+e+(b+3e)d\le15bd$ bits. Thus the row
+fits $J=d(15b+2)$, even at zero slots. [Rank enumeration](URMPostorderGraphForestPins.lean)
+on $a\le7b+1$ pins costs $(a+1)^a$ visits before filtering. Allowing
+one inactive choice still gives at most $1+(7b+2)^{7b+1}\le2^H$
+offers. [ForestTrial.run](URMPostorderGraphForestTrial.lean) returns
+the zero-key result of any such supplied list recurrence with signed
+comparison and modular score addition. Its time charges one call per
+proposal. Forest validity, canonicalization, the score range and the
+histogram still require separate arguments.
 
 ## Reference implementation and written bound
 

@@ -4657,8 +4657,8 @@ $R$. No records are added. By \texttt{Bitmap.full}, the resulting
 rules have the same decoded optimum, including absence.
 
 On a key collision the insertion machine has two full words.
-Measure the first word in unary, turn it back and drop one mark
-for the sign. Compare low bits first, remembering the last unequal
+Measure the first word in unary, drop a mark for the sign and
+turn the word back. Compare low bits first, remembering the last unequal
 pair. Reverse the comparison at the sign, then return the winning
 backup in order while consuming both backups. The comparison
 itself takes $2R+2$ transitions. Including measurement,
@@ -4669,8 +4669,8 @@ leaving the pass replaces one transition by $4R+6$.
 Thus \texttt{FineInsert.pass} adds at most $4R+5$ transitions
 to the old insertion bound. The new worker allows $2+(4+3R)$
 extra bits and transfers control back to the original command
-service. With only $R$ as a parameter, \texttt{FinePacket.run}
-proves the halted reply, preserved suffix and bounds through
+service. When $j\le J$, \texttt{FinePacket.run} uses only $R$ as
+a parameter and proves the halted reply, preserved suffix and bounds through
 dispatch and readout. The proposal call is still atomic.
 
 \paragraph{Charges for the list evaluator.}
@@ -4698,6 +4698,41 @@ generation into dispatch, and bounding all live storage remain
 open. The rival representation still has doubly exponentially many
 keys and gives neither the smaller forest recurrence nor its
 histogram and overall bit bounds.
+
+\paragraph{Numbered forest fields and rank proposals.}\label{sec:foresttrial}
+Consider the separate numbered row type, without assuming that a
+row describes a valid forest. Write $n,e\le 3b$ for the two
+dimensions and $d=\lfloor\log_2(b+1)\rfloor+3$. Then
+$4b+2\le 2^d$. Read the two dimensions before reading any arrays.
+After their two $d$-bit fields, use two Boolean vectors on the
+slots, $e$ ordered endpoint pairs, $e$ flags and $b+e$ ranks.
+The arrays need
+\[
+  2b+2ed+e+(b+e)d\le 15bd
+\]
+bits, so the row fits $J=d(15b+2)$ bits after padding. The
+decoder recovers even the inactive ranks. Translating by the
+empty row gives the zero query. This proves a left inverse for
+the numbered data, without identifying isomorphic rows.
+
+For $a\le 7b+1$ pins, number the rank assignments in radix
+$a+1$, least significant pin first. Division and remainder
+invert the ordinal on $[0,(a+1)^a)$, also for $a=0$.
+Every assignment, including those with ties or gaps, appears
+once. Prepending an optional inactive choice and filtering the
+assignments preserves the order of accepted outputs. There are
+at most $1+(a+1)^a\le C\le 2^H$ offers, using the forest limit
+$C=1+(7b+2)^{7b+1}$.
+
+For supplied lists with this bound, \texttt{ForestTrial.run}
+implements the ordered recurrence from packet bits with the
+same time and peak bounds as the measured controller. The
+products add modulo $2^R$ and competition compares signed
+representatives. This simulation holds at every slot count.
+It still charges a single call for an indexed proposal. To
+deduce a graph optimum one must supply the forest transitions,
+prove their correspondence with the numbered solver and exclude
+overflow. The enumeration alone establishes none of these laws.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -10771,19 +10806,17 @@ Pages~\pageref{sec:repeat}--\pageref{sec:checkedgroup} charge
 retries, recursive planning, grouping and physical trimming.
 Pages~\pageref{sec:allot}--\pageref{sec:ordinaryguard} cover slot assignment,
 writing, table service, the reply and ordinary matching guards.
-Pages~\pageref{sec:pendingjobs}--\pageref{sec:signedbitmap}
-give two pending stacks and an alternative signed recurrence with
-a doubly exponential table bound. The sharper forest rules still
-need encoding laws. Elementary costs remain open inside the
-traversal and local calls.
+Pages~\pageref{sec:pendingjobs}--\pageref{sec:foresttrial}
+cover the job stack, the doubly exponential signed tables,
+measured competition and the forest fields. The ordered forest
+rules and full routing and proposal costs remain open.
 
-Separate drafts for indexing
-still require checks of the schedule-wide incidence maps and the fixed circuits,
-register programs, direct assembly, serialization,
+The indexing drafts still require checks of schedule-wide incidence maps,
+fixed circuits, register programs, direct assembly, serialization,
 canonicalization, key comparisons, input layout, register addressing,
-selector generation, branch description generation and reading,
-the scratch tapes for list counts and returns, the waiting operand
-tape, the two local job stacks, the insertion tape, terminal scan,
+selector and branch generation, branch reading, scratch tapes for
+list counts and returns, the waiting operand tape, both local job
+stacks, the insertion tape, terminal scan,
 child attachment, group lengths, the two field passes, port delivery,
 direct transfers from the completed table stack, row selection,
 serial table counters and generation of both length words,
@@ -10823,10 +10856,9 @@ slot allocation, child transfers, counter storage, rank code generation,
 admission, stack space, arithmetic and loop control for raw pops,
 child scans, tag writers and insertion probes, the forest
 and matching tests, compression choices and updates,
-projection, rank indexing, row gathering, binary evaluation
-and indexing bounds, and the combined estimate for the measured operations.
-A uniform bit-time proof, construction of a nice
-decomposition from a general decomposition and generation of random
-bits remain open in Lean.
-We make no priority or arbitrary binary-weight exact counting claim.
+projection, rank indexing, row gathering, binary evaluation and
+indexing bounds, and the total cost of these operations.
+Uniform bit time, conversion to a nice decomposition and random
+bit generation remain open in Lean. We claim neither priority
+nor exact counting for arbitrary binary weights.
 \end{document}

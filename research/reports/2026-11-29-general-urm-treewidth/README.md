@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [211-module check](urm-bit-pass-check.sh) starts with
+The separate [215-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -942,6 +942,14 @@ for normalization, signed addition and comparison. The table bound
 is doubly exponential in $b$. Routing the job data, implementing
 the full proposal pass and connecting the smaller forest recurrence
 and histograms to this controller remain open.
+
+The separate [numbered forest representation](URMPostorderGraphForestKey.lean)
+fits at every slot count. It retains both endpoint coordinates and
+all ranks. [Rank enumeration](URMPostorderGraphForestPins.lean) visits
+each assignment once in radix order. [ForestTrial.run](URMPostorderGraphForestTrial.lean)
+executes supplied bounded lists with modular addition and signed
+comparison. Correct transitions, the score range and the cost of
+forming those lists still need proofs for this representation.
 
 The [slot audit](urm-routed-audit.py) decodes the emitted script,
 uses live slot numbers to run signed tables and checks the optimum

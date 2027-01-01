@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–66](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–67](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -179,6 +179,12 @@ sums normalization, addition and comparison over actual offers.
 The controller still charges one step for a proposal. Preparing
 the tapes, routing job data and recovering the smaller forest
 table and its counting laws remain open.
+
+At every slot count the [numbered forest row](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestKey.lean)
+and [rank proposals](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestPins.lean)
+fit the physical fields. The [simulation](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestTrial.lean)
+uses supplied lists and modular addition. Its application to the
+graph problem needs correct forest rules and a score range proof.
 
 At the list level the computed tree has width $w\le4(t+1)$.
 For loopless inputs with distinct unordered edge keys, Lean verifies

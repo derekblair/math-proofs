@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 211-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 215-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -208,7 +208,7 @@ library. The [separator construction](../../research/reports/2026-11-29-general-
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [211-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [215-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -698,16 +698,19 @@ edge keys.
 | [BatchProbe.scheduled](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBatchCosts.lean) | For each offer before collection, look up the $K$ disagreement entries in a raw rival list. An extra validity bit prevents collisions with overloads. Bound the sum of steps and the space for each batch. |
 | [Bitmap.full](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFullScore.lean) and [Measure.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMeasure.lean) | Any sufficiently large physical payload can use its final bit for the sign. Measure the first input and compare two arbitrary full words in $4R+4$ steps with at most $4+3R$ bits. |
 | [Splice.trace](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSplice.lean) and [FineInsert.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFineInsert.lean) | Each competition has two words of exactly the required length. Replace the first hit with the measured pass, adding at most $4R+5$ transitions to the insertion bound. |
-| [FineWorker.computes](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFineWorker.lean) and [FinePacket.run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFinePacket.lean) | For the single parameter $R$, integrate comparison with dispatch. Preserve the answer and suffix, with time and peak bounds up to halt. Proposal generation is still a single transition. |
+| [FineWorker.computes](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFineWorker.lean) and [FinePacket.run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFinePacket.lean) | When $j\le J$, integrate comparison with dispatch using only $R$ as a parameter. Preserve the answer and suffix, with time and peak bounds up to halt. Proposal generation is still a single transition. |
 | [Ripple.signed](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRipple.lean) and [OfferBudget.total](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOfferBudget.lean) | Align one pair of summands with every offer. Bound normalization, addition and comparison on supplied stacks for the present operand tuples. See the [cost formulas](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#pending-jobs-and-signed-tables). |
+| [ForestFields.Field.dependent](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestFields.lean) and [ForestKey.read](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestKey.lean) | Read the dimensions first. Recover the full numbered row in $J$ bits, including ordered endpoints and inactive ranks. The empty row encodes as zero. |
+| [ForestPins.exhaustive and accepts](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestPins.lean) | Visit every rank assignment exactly once. Include an optional inactive choice and retain the successful proposals in order. |
+| [ForestTrial.capacity and run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestTrial.lean) | At every slot count the forest limit $1+(7b+2)^{7b+1}$ fits the proposal field. Execute supplied bounded rules on numbered rows with the measured controller. Products add modulo $2^R$. |
 
 **Remaining formal work.** Route the pending files and counted name
 tapes, form inherited requests and count temporary space within jobs.
 Construct the framed queries and raw directories, link normalization
 and addition to proposal generation, and account for the full grid.
 The rival sets give a score only. To recover the sharper
-bound, prove the ordering and encoding laws for the smaller forest
-keys, charge classification and canonicalization, and connect the
+bound, prove the ordered forest rules on these numbered keys,
+exclude overflow, charge classification and canonicalization, and connect the
 result to [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean), the
 [histogram](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderHistogram.lean) and the
 [simultaneous storage bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderPeak.lean).
