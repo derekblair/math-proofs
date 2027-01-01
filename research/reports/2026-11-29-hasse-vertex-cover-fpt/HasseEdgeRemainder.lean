@@ -1,5 +1,6 @@
 import HasseEdgeTailChecks
 import HasseEdgeInspections
+import HasseEdgeCertificates
 
 /-! Reassemble the nonlinear inspections in the four absolute clocks.
 Only the bit counts on normalized, strictly positive polynomial tails
@@ -9,9 +10,6 @@ open Minor Minor.Residue
 set_option maxHeartbeats 2000000
 
 namespace Minor.Tails
-
-def totalJobs (f : Job → ℕ) :=
-  ∑ b ∈ Finset.range 256, ((singleCodes b).map fun x => f (job x)).sum
 
 theorem total_blocks (B : ℕ) : totalJobs (fun j => j.blocks B) = totalJobs Job.count := by
   refine Finset.sum_congr rfl fun b hb => ?_

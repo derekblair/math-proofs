@@ -193,12 +193,14 @@ def deferred_scopes():
     visits, tails = "HasseEdgeVisitChecks", "HasseEdgeTailChecks"
     if not {visits, tails} <= graph.keys():
         raise ValueError("missing grid batch checks")
-    # Propagate the latest prerequisite along each edge in topological order.
+    # Keep the expensive bit counts in their own final phase, even though
+    # they now check their own inputs independently of both grid reductions.
     stage_roots(paths, graph, "independent")
     phase = {visits: 1, tails: 2}
     for path in paths:
         name = path.stem
-        phase[name] = max([phase.get(name, 0), *(phase[d] for d in graph[name])])
+        initial = 3 if name.startswith("HasseEdgeProof") else phase.get(name, 0)
+        phase[name] = max(initial, max((phase[d] for d in graph[name]), default=0))
     if phase[visits] != 1:
         raise ValueError("visit checks depend on tail checks")
     ordered = sorted(paths, key=lambda path: phase[path.stem])

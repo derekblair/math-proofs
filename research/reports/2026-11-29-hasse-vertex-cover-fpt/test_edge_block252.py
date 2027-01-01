@@ -24,6 +24,21 @@ class BlockTests(TestCase):
         self.assertNotIn("fin_cases", self.source)
         self.assertIn("theorem span63 : Span 252 4 6150368727", self.source)
 
+    def test_local_fit(self):
+        coeffs, start, end = self.job
+        code = 8 * cert.at(coeffs, cert.BASE)
+        cert.check_fit(code, self.job)
+        for bad in ((coeffs, 1, end), (coeffs, start, end-1), (coeffs[::-1], start, end)):
+            with self.assertRaises(AssertionError):
+                cert.check_fit(code, bad)
+        # Both endpoints are positive but one Horner suffix at 2 is negative.
+        p = (9, -4, 1)
+        with self.assertRaises(AssertionError):
+            cert.check_fit(cert.at(p, cert.BASE), (p, 2, end))
+        # This scale preserves the code identity but exceeds the endpoint bound.
+        with self.assertRaises(AssertionError):
+            cert.check_fit(code << 100, self.job)
+
     def test_job_identity(self):
         p, lo, hi = self.job
         for wrong in ((p[::-1], lo, hi), (p, lo+1, hi), (p, lo, hi-1)):

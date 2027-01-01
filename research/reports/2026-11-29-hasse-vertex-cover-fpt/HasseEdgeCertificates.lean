@@ -1,5 +1,5 @@
 import HasseEdgeSlices
-import HasseEdgeRemainder
+import HasseEdgeCancellation
 
 /-! Check three things separately: the polynomial list (including order
 and repetitions), each proposed slice count, and the sum of those counts.
@@ -37,6 +37,10 @@ private theorem checked_sum {cs : List Certificate} (h : Checked cs) :
       exact Finset.sum_congr rfl fun i hi => head ⟨i, Finset.mem_range.mp hi⟩
     rw [List.map_cons, List.sum_cons, one, ih, List.map_cons, List.sum_cons]
 
+/-- Sum over the unpaired visits, retaining every occurrence. -/
+def totalJobs (f : Job → ℕ) :=
+  ∑ b ∈ Finset.range 256, ((singleCodes b).map fun x => f (job x)).sum
+
 /-- The amount for n consecutive batches starting at b. -/
 def Span (b n p : ℕ) : Prop :=
   (∑ i ∈ Finset.range n, ((singleCodes (b+i)).map fun x => (job x).count).sum) = p
@@ -48,18 +52,22 @@ theorem Span.join {b n m p q : ℕ} (h : Span b n p) (g : Span (b+n) m q) :
   simp only [Nat.add_assoc] at g
   rw [g]
 
-theorem certify {b p : ℕ} (cs : List Certificate) (hb : b < 256)
-    (inputs : (singleCodes b).map job = cs.map Certificate.input)
+/-- Check the fit of this row together with its ordered list of jobs.
+The certificate then needs neither the paired-code prices nor the
+aggregate visit and tail reductions. -/
+theorem certify {b p : ℕ} (cs : List Certificate) (_hb : b < 256)
+    (inputs : (singleCodes b).map job = cs.map Certificate.input ∧
+      (singleCodes b).all (fun x => fits x (job x)) = true)
     (amount : (cs.map Certificate.total).sum = p) (h : Checked cs) :
     Span b 1 p := by
-  have ok := (Bool.and_eq_true_iff.mp (codes_valid b (Finset.mem_range.mpr hb))).2
+  obtain ⟨jobs, ok⟩ := inputs
   let f := fun j : Job => ∑ i ∈ Finset.range 16, j.slice i
   have eq : ((singleCodes b).map (fun x => (job x).count)).sum =
       (((singleCodes b).map job).map f).sum := by
     rw [List.map_map]
     exact congrArg List.sum (List.map_congr_left fun x hx =>
       (slices_eq (List.all_eq_true.mp ok x hx)).symm)
-  rw [Span, Finset.sum_range_one, Nat.add_zero, eq, inputs, List.map_map]
+  rw [Span, Finset.sum_range_one, Nat.add_zero, eq, jobs, List.map_map]
   exact (checked_sum h).trans amount
 
 theorem Span.complete {p : ℕ} (h : Span 0 256 p) : totalJobs Job.count = p := by

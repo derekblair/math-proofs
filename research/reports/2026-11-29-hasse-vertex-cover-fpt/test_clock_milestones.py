@@ -55,7 +55,7 @@ class MilestoneTests(TestCase):
         _, graph, _ = self.plan
         stages = dict(self.prioritized)
         self.assertEqual([len(a.files) for _, a in self.prioritized],
-                         [265, 369, 370, 371, 373, 377, 385, 401, 433, 434, 494, 896])
+                         [265, 363, 364, 365, 367, 371, 379, 395, 427, 428, 494, 896])
         previous, names = [], set()
         for key, audit in self.prioritized:
             self.assertEqual(audit.files[:len(previous)], previous)
@@ -80,6 +80,9 @@ class MilestoneTests(TestCase):
 
         positive = DRIVER["dependency_closure"](graph, ["HasseEdgePositiveTotal"])
         exact = DRIVER["dependency_closure"](graph, ["HasseEdgeExact"])
+        reductions = {"HasseEdgeVisitChecks", "HasseEdgeTailChecks"}
+        self.assertTrue(reductions.isdisjoint(positive))
+        self.assertLessEqual(reductions, exact)
         self.assertEqual(positive, {p.stem for p in stages["CountAuditpositive"].files})
         self.assertEqual(exact, {p.stem for p in stages["ExactAudit"].files})
         checks = self.full.source.split("-- Begin exact count checks\n")[1].split("-- End exact count checks")[0]
@@ -98,7 +101,7 @@ class MilestoneTests(TestCase):
             stages = queue.audit_stages(False, counts_first=True)
         self.assertEqual(stages, [self.prioritized[1], *self.prioritized[-3:]])
         with self.assertRaisesRegex(ValueError, "increase strictly"):
-            list(prefix_stages(stages[0][1], [369]))
+            list(prefix_stages(stages[0][1], [363]))
 
     def test_deferred_order(self):
         paths, graph, _ = self.plan
@@ -109,23 +112,24 @@ class MilestoneTests(TestCase):
         self.assertEqual([a.files for _, a in stages[:2]], [paths[:265], paths[:594]])
         before = stages[2][1]
         checks = {"HasseEdgeVisitChecks", "HasseEdgeTailChecks"}
-        ready = [p for p in paths if checks.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
+        ready = [p for p in self.early.files if checks.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
         self.assertEqual(before.files, ready)
-        self.assertEqual((len(ready), len(before.names), before.minimum), (817, 4559, 4195))
+        self.assertEqual((len(ready), len(before.names), before.minimum), (818, 4562, 4198))
+        self.assertIn("HasseEdgeCertificates", {p.stem for p in ready})
         self.assertNotIn("example :", before.source)
         ready_set = set(ready)
         key, visits = stages[3]
         self.assertEqual(key, "BeforeTailsAudit")
-        later = [p for p in paths if "HasseEdgeTailChecks" in
+        later = [p for p in self.early.files if "HasseEdgeTailChecks" in
                  DRIVER["dependency_closure"](graph, [p.stem])]
-        self.assertEqual(visits.files, ready + [p for p in paths if p not in ready_set and p not in later])
-        self.assertEqual((len(visits.files), len(visits.names), visits.minimum), (825, 4605, 4241))
+        self.assertEqual(visits.files, ready + [p for p in self.early.files if p not in ready_set and p not in later])
+        self.assertEqual((len(visits.files), len(visits.names), visits.minimum), (826, 4608, 4244))
         self.assertEqual(len(re.findall(r"^example\b", visits.source, re.M)), 24)
         self.assertIn(":= edge_power_replays", visits.source)
         self.assertIn("edge_absolute_predictions rest", visits.source)
         self.assertNotIn("edge_tail_tight", visits.source)
         self.assertNotIn("edge_grids_exact", visits.source)
-        self.assertEqual(stages[-1][1].files, visits.files + later)
+        self.assertEqual(stages[-1][1].files, visits.files + later + paths[len(self.early.files):])
         for (key, audit), (old_key, old) in zip(stages[4:], self.stages, strict=True):
             self.assertEqual(key, old_key)
             self.assertEqual(set(audit.files), set(old.files))
@@ -146,8 +150,8 @@ class MilestoneTests(TestCase):
         with patch.dict(DRIVER, plan=lambda: (paths[::-1], graph, requests)):
             with self.assertRaisesRegex(ValueError, "invalid build order"):
                 queue.deferred_scopes()
-        with redirect_stderr(StringIO()), self.assertRaisesRegex(ValueError, "before module 817"):
-            queue.audit_stages(False, [817], defer_batches=True)
+        with redirect_stderr(StringIO()), self.assertRaisesRegex(ValueError, "before module 818"):
+            queue.audit_stages(False, [818], defer_batches=True)
         text = DRIVER["AUDIT"].read_text()
         for marker in ("-- Begin tail checks", "-- End tail checks"):
             with self.assertRaisesRegex(ValueError, "unpack"):

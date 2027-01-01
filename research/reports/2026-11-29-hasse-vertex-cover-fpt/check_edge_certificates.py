@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 
 from check_edge_inspections import BASE, visits
-from check_edge_tails import END, collect, decode, normalized, parallel_count
+from check_edge_tails import END, collect, decode, field_width, normalized, parallel_count
 from check_grid_absolute import positive_sum
 from check_interpolation import at
 
@@ -22,6 +22,20 @@ COUNT = 16
 EXPECTED = {2: 3246405878620, 3: 7245504249343, 4: 17936313941237,
             5: 7599637734429, 6: 1250727757216}
 NAMESPACE = "HasseCounting.Stack.Minor.Tails"
+
+
+def check_fit(x, job):
+    """Check the local certificate premise against the uncancelled code."""
+    coeffs, start, end = job
+    digits = decode(x)
+    assert x > 0 and len(digits) <= 7 and 2 <= start <= end == END
+    scale = min([1 << 318, *(c & -c for c in digits if c)])
+    assert scale * at(coeffs, BASE) == x
+    assert at(coeffs, start) > 0
+    assert all(at(coeffs[i:], start) >= 0 for i in range(1, len(coeffs)))
+    endpoint = at(coeffs, end)
+    assert scale * endpoint < 1 << 222
+    assert endpoint < 1 << field_width(endpoint)
 
 
 def ordered():
@@ -44,8 +58,12 @@ def ordered():
                 remaining.remove(-x)
             else:
                 remaining.insert(0, x)
-        assert all(x > 0 for x in remaining)
-        result.append([normalized(decode(x)) for x in remaining])
+        jobs = []
+        for x in remaining:
+            job = normalized(decode(x))
+            check_fit(x, job)
+            jobs.append(job)
+        result.append(jobs)
     assert Counter(job for row in result for job in row) == collect()
     return result
 
