@@ -9,7 +9,7 @@ import replay112 as build
 from replay112 import LEAN, FLAGS, scope104
 
 ROOTS = [*build.ROOTS, 'RamseyMarked113', 'RamseyTrace113', 'RamseyUnmarked113', 'RamseyCompat113',
-         'RamseyIncidence113', 'RamseySix113', 'RamseyNine113', 'RamseyStrike113', 'RamseySelect113']
+         'RamseyIncidence113', 'RamseySix113', 'RamseyNine113', 'RamseyStrike113', 'RamseySelect113', 'RamseyPack113', 'RamseyEnvelope113']
 NAMED = [*build.NAMED,
          'Placed112.Placement.incidence', 'Placed112.exclude',
          'MarkSums.local113', 'MarkSums.endpoint132_113',
@@ -19,6 +19,9 @@ NAMED = [*build.NAMED,
          'Quiet111.six_parity', 'Quiet111.six', 'Quiet111.selectSix113',
          'Quiet111.five_of_six', 'Quiet111.impossibleSix113',
          'Quiet111.Extension.pair_cut', 'Quiet111.Extension.pair_size',
+         'Envelope113.checked', 'Envelope113.listed', 'Envelope113.allowed',
+         'Envelope113.copy', 'Envelope113.iff_copy',
+         'Pack113.checked', 'Pack113.hit', 'Pack113.impossible',
          'Trace113.size_eq', 'Select113.at66', 'Select113.at76', 'Select113.at41',
          'Strike113.checked', 'Strike113.Drop.no_nine', 'Strike113.Drop.cut', 'Strike113.hit',
          'Trace113.checked', 'Trace113.cost_eq', 'Trace113.low', 'Trace113.high',
