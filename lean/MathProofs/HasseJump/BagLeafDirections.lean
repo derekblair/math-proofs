@@ -26,10 +26,9 @@ theorem repeat_sound (sym : ∀ x y, G x y = G y x) (h : Correct G U k q)
   | zero => exact l
   | succ j ih =>
     refine union_subset ih ?_
-    unfold repeatStep
-    rw [tips_eq sym]
-    refine step_sound sym h ih subset_rfl ?_
-    exact (mount_start (hidden G U k)).trans (push_closed sym)
+    exact step_sound sym h ih (tips_eq (C := ∅) (i := 0) sym).le
+      ((mount_start (hidden G U k)).trans (push_closed sym))
+
 
 theorem repeat_complete (sym : ∀ x y, G x y = G y x) (h : Correct G U k q)
     (l : L ⊆ messages G U A k (.fork C i s t))
