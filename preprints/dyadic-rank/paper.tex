@@ -30394,4 +30394,42 @@ control, recursion and parts of the arithmetic. This
 finite test establishes no general time bound.
 \endgroup
 
+\page{Comparing every bit of the selection bank}
+\begingroup\normalsize
+The test \code{check\_cut\_bank\_pass.py} runs the
+program of Section 658 in Lean and compares its output
+with a Python reference. The latter enumerates each
+active column from the rows directly and checks pivots
+and normals by dense elimination. Both begin with the
+same sorted key file and the same descending odd names.
+
+\head{Inputs.}
+Use primes two, three and seven. Target positions
+start at two. Test the empty shapes $0\times3$ and
+$1\times0$ and all binary panels of shapes $2\times3$,
+$3\times2$ and $3\times3$. Add $J_4-I_4$ and eleven
+$5\times7$ cases. In the latter, for seed $s$ from
+zero through ten, put a one at row $i$ and column $j$
+when, with $k=5j+i$,
+\[
+                   (k+3)(k+s+1)\bmod 11<5.
+\]
+Use four bits per word through three rows and six bits
+thereafter. Start at a nonzero bit offset below the
+word width and leave seven guard bits at the end.
+Set all bits to one before loading the two input arrays.
+
+\head{Observations.}
+Compare the returned count, the entire final bit array,
+the probe total and each word request by direction and
+absolute starting bit. All $1{,}962$ runs agreed. They
+contained $8{,}679$ hits, $4{,}240$ pivots and 800
+nonempty columns with zero sample. Of $347{,}781$ word
+requests, $119{,}517$ were writes. The corresponding
+probe count was $1{,}457{,}574$. The final comparison
+covered $288{,}057$ bits including $17{,}667$ guard bits.
+Fifteen runs had no keys. The comparison includes the
+initial square writes, and starts after sorting.
+\endgroup
+
 \end{document}
