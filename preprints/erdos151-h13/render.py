@@ -93,6 +93,8 @@ def table(c, y, block):
         offsets = (0, 80, 190)
     if rows[0][:2] == ["p", "Size at v"]:
         offsets = (0, 44, 113, 215, 313, 416)
+    if rows[0][0] == "Cap eight":
+        offsets = (0, 86, 237, 323)
     if rows[0][0] == "Order":
         offsets = (0, 75, 168, 298)
     for i, row in enumerate(rows):

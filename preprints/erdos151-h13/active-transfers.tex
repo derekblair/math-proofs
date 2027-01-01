@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1010}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1020}
 \author{Math Proofs project}
 \date{1 January 2027}
 
@@ -178,7 +178,9 @@ short contact test. Sections 979--992 correct the expense
 count, give a common pocket cover and test two budgets on
 the same 25-vertex layouts. Sections 993--1010 give two
 routes to the single-blank bound, separate the five doubles
-and select two roots at 131 edges. The four formal tests remain open.
+and select two roots at 131 edges. Sections 1011--1020
+derive the linked cut and count the ties at 131.
+The four formal tests remain open.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -16088,8 +16090,200 @@ The two routes for the blank concern one price in the earlier
 marked argument. The linked comparison concerns the separate
 132-edge endpoint. The four remaining marked profiles, the
 forward copy and short-contact proofs, the four formal tests of
-Section 169 and general Erd\H{o}s \#151 remain open. There is
-no fresh Lean build or axiom audit for these additions.
+Section 169 and general Erd\H{o}s \#151 remain open. The isolated checks of
+Section 1020 cover part of this argument.
 The order-free result of Section 843 is unchanged.
+
+\section*{The nine prices on the given layer (Sections 1011--1014)}
+
+Consider the last profile at 132 edges with two blanks, 24 private
+vertices and eight distinct doubles on six marks. Write $G$ for
+the graph of the eight pairs of marks. Each mark has four private
+vertices. A good six has degree two in $G$ and is adjacent to
+every mark of degree four.
+
+\begin{proposition}
+For the layer of this profile, suppose the pair floors in the
+endpoint test hold. Suppose also that restoring the four marks
+after deleting a good six and any other row gives at least
+67 edges at order 25 and at least 77 at order 26. Then the
+remaining endpoint conditions at 132 are inconsistent.
+\end{proposition}
+
+\begin{proof}
+Let $e(X,Y)=\sum_{x\in X}|N(x)\cap Y|$ in the residual graph,
+including when the sets overlap. For rows $A_i,A_j$ write
+$P(i,j)=e(A_i,A_j)$. The price calculation of Sections 986--988
+uses the following data. The degrees in $G$ are two to four,
+and there are at least two good sixes. For a good six $a$ and
+another mark $b$ the restored order is
+\[
+  28+[ab\in E(G)]-d_G(b).
+\]
+At orders 25, 26 and 27 the respective lower prices are
+$12,13,11$. The first two follow from the additional floors and
+the last from the original pair test. For a good six adjacent
+to no six the five prices total at most 62. The argument on
+six marks therefore gives adjacent good sixes $a,b$ for which
+\[
+ F=\sum_{i\ne a}P(a,i)+\sum_{i\ne b}P(b,i)-P(a,b)\ge109.
+\]
+We prove the contrary upper bound using these very rows.
+
+Put $A=A_a$, $B=A_b$, $U=A\cup B$, and write $z$ for the double
+on $ab$. Thus $A\cap B=\{z\}$. If $D$ is the set of all doubles,
+put $R=A\cap D$, $S=B\cap D$, $C=D\setminus U$. Then $|U|=11$,
+$|R|=|S|=2$, $|C|=5$. Let $Z$ consist of the two blanks and set
+$W=e(A,Z)+e(B,Z)$. Summing the prices out of one row counts
+each double neighbor twice and each blank neighbor zero times.
+The row itself contributes zero by independence. Its four
+private vertices have degree at most eight and its two doubles
+at most seven. Consequently
+\[
+ F+P(a,b)+W\le 92+e(A,D)+e(B,D).
+\]
+Put $E=e(A\setminus R,B\setminus S)$. Expansion by the two
+parts of each row gives
+\[
+ e(A,S)+e(B,R)+E=P(a,b)+e(R,S)\le P(a,b)+1.
+\]
+Indeed $z$ misses both rows, leaving only one possible edge in
+the last term. The price of Section 66 gives
+\[
+  2(2+4)\le e(Z,B\setminus S)+E+|N(z)\cap Z|+4 .
+\]
+Also $e(Z,A\setminus R)\ge2$, so $W+E\ge10$.
+The remaining targets in $D$ lie in $C$. With
+$T=N(z)\cap C$ we have $e(A,C)+e(B,C)=e(U,C)+|T|$.
+Combining the inequalities gives
+\[
+ F\le 83+e(U,C)+|T|.
+\]
+
+Take $K$ to be the four marks other than $a,b$. The points
+with labels contained in $K$ are exactly those outside $U$.
+In the graph reconstructed by the layer test, restrict to the
+copies of these 23 points and the four marks of $K$. It has
+cap seven. The copies of the five doubles in $C$ have distinct
+two-element neighborhoods among the four marks, since each
+retains its entire label. The set $T$ is independent by
+triangle freedom and stays independent in this restriction.
+Thus Sections 1001--1002 apply to the actual graph, giving
+$J\ge20+|T|$ for the degree sum on the five copies.
+
+For $x\in C$ its degree here is its old degree outside $U$
+plus two. Adding the old degree into $U$ gives at most nine.
+Summation gives $J+e(U,C)\le45$, and hence
+$F\le83+25=108$, a contradiction.
+\end{proof}
+
+This derives the linked restoration and the needed consequence
+of Section 732. The two local floors in the proposition are
+still inputs. No bound on the eighteen other degrees is used.
+
+\section*{Choosing a seven first (Sections 1015--1018)}
+
+Use the 26 columns with 77 edges in Section 1004. Let $d$ be
+a column degree, $c$ the number of edges left after deleting
+its closed neighborhood, and $p=2c+2d^2-10d$. The degree sum
+is 154 and $\sum p=16\cdot154$. Suppose $p\ge94$ everywhere.
+Write $w=p-94$, so $\sum w=20$. Since $w$ is even and $d\le7$,
+\[
+ d\le5+w+[d=6,\ w=0]+2[d=7,\ w=0].
+\]
+Thus the numbers of sixes and sevens with $w=0$ satisfy
+$n_6+2n_7\ge4$. If $n_7>0$ choose a seven and the core $18/33$.
+Otherwise at least four sixes yield $19/41$. This choice
+dispenses with $21/51$ and $20/47$.
+
+For a minimum strictly below 94, the bound $c\ge77-7d$
+excludes degrees at most three. At degrees four through seven
+use $c\ge51,44,37,30$, respectively. This leaves $18/30$--$32$,
+$19/37$--$40$ and $20/44$--$46$ in the notation of Section 1005.
+The isolated proof takes the three improved cap-six floors
+as explicit inputs. The bound at order 18 follows from the
+ordinary edge table.
+
+\begin{lemma}
+In an extension as in Section 1004, if $p\ge94$ everywhere and
+$n_7=0$, then $n_6\ge5$.
+\end{lemma}
+
+\begin{proof}
+Suppose $n_6=4$. Equality holds term by term. A five or six
+must have $w=0$, and a seven must have $w=2$. No smaller
+degree is possible. The numbers of fives, sixes and sevens
+are $12,4,10$. Every seven has $c=34$, so the degrees of
+its neighbors sum to 43.
+
+A column of degree $d$ occurs in $8-d$ rows if high and $7-d$
+if low. Columns missed by all seven rows form a clique, since
+two nonadjacent ones together with the rows violate cap eight.
+Thus there are at most two missed columns, all low sevens.
+Every row contains one low column. The seven low columns have
+degree sum $49-7=42$ in the graph of columns. The counts of
+low fives and low sevens are equal. There are at most four
+sixes, forcing two low fives, three low sixes and two low sevens.
+
+The eight high sevens and three low sixes occur in one row
+each. A row contains at most two of these eleven columns, as
+three could be adjoined to the six other rows. At least four
+rows therefore contain two each. Each of the two missed
+columns must be adjacent to a member of every such pair,
+again by adjoining the other six rows. The missed columns are
+adjacent, so they cannot hit the same member. For four pairs
+the eight incidences contribute at least $5\cdot7+3\cdot6=53$
+to the two neighbor degree sums. Their mutual edge contributes
+14 and the remaining four incidences contribute at least 20.
+This gives $87\le2\cdot43$.
+\end{proof}
+
+The last lemma is a written strengthening. The formal
+exclusion for $19/41$ uses the bound of four.
+
+\section*{Checks and scope (Sections 1019--1020)}
+
+For a check of the price identity, run over the 2,625 labelled
+layouts with degrees from two through four. There are 360
+unordered linked good pairs. For each pair take each possible
+residual edge whose endpoint labels are disjoint. Compute its
+contribution to $F$ directly by forming all pairs from the
+two labels that meet $\{a,b\}$. Check the equality
+\[
+ F+W+E=\sum_{x\in A}\deg x+\sum_{x\in B}\deg x
+             + e(U,C)+|T|+e(R,S)
+\]
+on that single edge. The 160,740 checks include 1,800 where
+the term $|T|$ contributes. This is a coefficient check without
+a realizability assumption.
+
+\subsection*{Formal scope}
+
+The isolated build uses Lean 4.35.0 at trust level zero.
+It checks 92 modules with 2,582 constants, with only
+propositional extensionality, classical choice and quotient
+soundness in the axiom audit. It extracts the endpoint
+predicates and the required earlier declarations separately
+from the long certificate chains.
+
+At 132 the additional hypothesis is the pair of local floors
+in the proposition above. At 131 the proof takes as inputs
+the copy implications for cuts $25/67$ and $25/68$ on
+131-edge residuals, and the implication from a $26/76$ cut to
+a degree eight leaving at most 68 edges. In the absence of a
+copy, the supplied lower bounds at seven and eight then rise
+to 77 and 69 by parity of the degree sum. Sections 955--956
+and 1003--1004 give the extension to which the minimum
+argument applies. The three improved cap-six floors, the
+strict exclusions, the $18/33$ exclusion and the $19/41$
+exclusion with four minimizing sixes are still formal inputs.
+
+The common cover through 80 implies the short contact test.
+Together with the degree-four exclusion it gives the
+single-blank price of 86. Neither finite input is certified
+by the isolated build. The full certificate and reduction
+chains remain unverified. The four formal tests of Section 169
+and general Erd\H{o}s \#151 remain open. The order-free result
+of Section 843 is unchanged.
 
 \end{document}

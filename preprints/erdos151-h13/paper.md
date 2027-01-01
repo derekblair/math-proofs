@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–930 study the copy and endpoint tests, including a counterexample to the unrestricted budget 56 in §925. Sections 931–978 reduce the 131-edge calculation to four profiles under the stated assumptions, give a conditional floor at order 27 and treat the 132-edge comparison. Sections 979–992 correct the count in §967, give a common pocket cover and compare two budgets at 25/68. Sections 993–1010 revisit the single blank, the five doubles and the choice of a root at 131. The four tests of §169 and general Erdős #151 remain open.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–930 study the copy and endpoint tests, including a counterexample to the unrestricted budget 56 in §925. Sections 931–978 reduce the 131-edge calculation to four profiles under the stated assumptions, give a conditional floor at order 27 and treat the 132-edge comparison. Sections 979–992 correct the count in §967, give a common pocket cover and compare two budgets at 25/68. Sections 993–1010 revisit the single blank, the five doubles and the choice of a root at 131. Sections 1011–1020 derive the linked cut and give a new choice at a tie. The four tests of §169 and general Erdős #151 remain open.
 
 ### 1   From a free set to a transversal
 
@@ -11108,7 +11108,103 @@ Only 18/30 and 18/31 reach a compatible pair of sixes, with 276 and 125 choices.
 
 Given coverage and these external checks, the remaining minima are 19/39–41 and 20/46–47. Excluding them under §1004 would handle all four profiles together under §§955–956. The earlier copy and deletion inputs remain necessary for that application.
 
-New Lean sources lack a fresh build and axiom audit. The order-free result of §843 is unchanged. All four formal tests of §169 and general Erdős #151 remain open.
+At this stage the new Lean sources lacked a fresh build and axiom audit. Section 1020 reports the subsequent checks.
+
+---
+# Restoring the four marks at 132 edges
+
+## An upper bound from the two rows
+
+### 1011   Which contacts are counted twice
+
+Take the profile with two blanks, 24 private vertices and eight distinct doubles. Use the graph on the marks in §986. Let a,b be linked good sixes, A,B their rows and z their common double. Put U = A ∪ B and let C be the doubles outside U. Each row contains four private vertices and two doubles. Thus U has size eleven and C has size five.
+
+Write P(i,j) for the number of edges between rows i,j, counting by ends. Let F be the sum of the nine prices touching a or b. Let W count contacts from A and B to the blanks, with both contributions from z. Write e(X,Y) for the sum over X of the degrees into Y.
+
+In summing all prices from A a blank neighbor is missed and a double is counted twice. The row is independent and its degree sum is at most 4 · 8 + 2 · 7 = 46. The same holds for B. With D the set of doubles,
+
+> F + P(a,b) + W ≤ 92 + e(A,D) + e(B,D).
+
+### 1012   The cost of the common double
+
+Let R,S be the doubles in A,B respectively. A misses R and B misses S. Let E count edges between the two private groups. Then
+
+> e(A,S) + e(B,R) + E = P(a,b) + e(R,S).
+
+The last term is at most one. The common vertex z misses both rows. By §66 the contacts from the blanks to the second private group, together with E and the blank degree of z, total at least eight. Each blank also meets the first group. Hence W + E ≥ 10.
+
+---
+## The actual graph on 27 vertices
+
+### 1013   Putting the two counts together
+
+Write t for the number of neighbors of z in C. Contacts to C from the two rows total e(U,C) + t. Substitution into §1011 gives the form of §732 needed here,
+
+> F ≤ 92 + 1 − 10 + e(U,C) + t = 83 + e(U,C) + t.
+
+Keep the 23 vertices outside U and restore the four marks other than a,b. These are precisely the surviving labels, since a vertex avoids both rows exactly when its label is contained in those four marks. The layer test gives cap seven on this graph of order 27. The five vertices of C have distinct pairs of mark neighbors.
+
+### 1014   The contradiction with the nine prices
+
+Let J be the sum of degrees on C in this graph. A vertex of C keeps its neighbors outside U and gains its two marks. Adding back its contacts with U gives at most nine, so J + e(U,C) ≤ 45. The t vertices are independent by triangle freedom. The separation argument of §§1001–1002 gives J ≥ 20 + t. It follows that
+
+> e(U,C) + t ≤ 25,     F ≤ 108.
+
+With the marked floors of §986 the row argument of §§986–988 supplies a linked pair with F ≥ 109. Thus neither an abstract linked cut nor an assumed contact bound is needed. For the 132-edge endpoint the remaining local input is at least 67 and 77 edges respectively at orders 25 and 26 when deleting a good six and another row and restoring the other four marks. The order-27 price already follows from the pair test.
+
+---
+# Giving preference to a seven
+
+## Fewer cases at minimum 94
+
+### 1015   A weighted count of ties
+
+Return to the 26 columns of §1004. Suppose every adjusted score of §1005 is at least 94. Write w = 2c + 2d² − 10d − 94 for the excess. Its total is 16 · 154 − 26 · 94 = 20. At each column
+
+> d ≤ 5 + w + [d = 6 and w = 0] + 2[d = 7 and w = 0].
+
+Indeed w is even. A positive excess pays for every degree up to seven. Write n₆,n₇ for the numbers of minimizing sixes and sevens at 94. Summing gives
+
+> n₆ + 2n₇ ≥ 154 − 5 · 26 − 20 = 4.
+
+### 1016   Choosing the inner root
+
+If a seven minimizes at 94, take it and use the core 18/33. Otherwise at least four sixes attain 94. Each gives 19/41. This avoids both 20/47 and 21/51. It makes a different choice from §1008.
+
+For a smaller minimum, c ≥ 77 − 7d rules out d ≤ 3. For d = 4,5,6,7 use the respective floors 51,44,37,30 at cap six. Substitution in §1005 leaves exactly the following numerical possibilities.
+
+| Degree | Order | Edges |
+| 7 | 18 | 30, 31, 32 |
+| 6 | 19 | 37, 38, 39, 40 |
+| 5 | 20 | 44, 45, 46 |
+
+---
+## Using the seven outer rows
+
+### 1017   Equality with four minimizing sixes
+
+For the actual extension of §1004 we can strengthen four to five when no seven minimizes at 94. Suppose there are exactly four minimizing sixes. Every inequality of §1015 is tight. This leaves twelve fives and four sixes of excess zero, and ten sevens of excess two. Each seven has neighbor degree sum 77 − 34 = 43.
+
+A column missed by every row is a low seven, and conversely. Such columns form a clique since a nonadjacent pair could join all seven rows. Hence there are at most two. The seven low columns have internal degree sum 7 · 7 − 7 = 42, so their numbers of fives and sevens agree. There are only four sixes. Thus exactly two low sevens, two low fives and three low sixes occur.
+
+### 1018   Eight compulsory contacts
+
+Exactly eleven columns occur in just one row, the eight other sevens and three low sixes. At most two can belong to the same row, since three could join the other six rows. At least four rows therefore have two each.
+
+Each missed column must touch a member of every such pair or it could join the pair and the other six rows. The two missed columns are adjacent, so their contacts in a pair are distinct. Choose four pairs. These eight contacts contribute at least 5 · 7 + 3 · 6 = 53 to the two neighbor degree sums. Their mutual edge contributes 14 and the remaining four contacts at least 20. This gives at least 87 against 86. This strengthening is a written argument. The Lean reduction uses four.
+
+---
+## Finite checks and conditional conclusions
+
+### 1019   Two checks of the counts
+
+Across 2,625 labelled layouts there are 360 unordered linked good pairs. Check the equality before bounding the edge between the two other doubles, one potential residual edge at a time. It holds in all 160,740 cases. Exactly 1,800 need the extra contribution at z. This checks the coefficients independently of whether a layout can be realized.
+
+### 1020   What the formal proofs use
+
+A fresh isolated Lean build and axiom audit covers 92 modules. At 132 it proves the endpoint conditional on the two local floors of §1014. At 131 it uses the copy implications for 25/67 and 25/68, the 26/76 implication, the three improved cap-six floors of §1016 and exclusions for the selected minima. The one-blank price needs coverage through 80 and the degree-four exclusion.
+
+The full chains remain unverified. The four formal tests of §169 and general Erdős #151 remain open. The order-free result of §843 is unchanged.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
