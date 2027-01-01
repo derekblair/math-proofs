@@ -46,7 +46,6 @@ theorem twelve {A : SimpleGraph P} (h : Thin A univ 8) (m : mass A univ = 262)
   rw [sum_add_distrib,sum_const,smul_eq_mul,card_univ,Fintype.card_fin,
     sum_add_distrib,sum_add_distrib,← card_filter] at all
   rw [total] at all
-  unfold roots
   change 34 * 3 + _ ≤ 9 * 10 + (roots A).card at all
   omega
 
@@ -63,24 +62,34 @@ def absent (tables : List (List ℕ)) (G : SimpleGraph P) :=
 
 variable {tables : List (List ℕ)} {lo hi : ℕ} {X : P → Finset P}
 
-set_option maxHeartbeats 2000000 in
-theorem copy_of_fewer (r : ResidualGraph lo hi X) (ok : tables.all within = true)
-    (lt : (absent tables r.graph).card < (roots r.graph).card) : Contains34 X := by
-  have yes : ∃ v ∈ roots r.graph, Reached tables r.graph v := by
-    by_contra! fail
-    have eq : absent tables r.graph = roots r.graph := filter_true_of_mem fail
-    rw [eq] at lt
-    exact lt_irrefl _ lt
-  obtain ⟨_,_,H,sub,_,g,i,p,e⟩ := yes
+private theorem has_root {G : SimpleGraph P}
+    (lt : (absent tables G).card < (roots G).card) : ∃ x, Reached tables G x := by
+  by_contra fail
+  apply (not_le_of_gt lt)
+  apply card_le_card
+  intro x i
+  exact mem_filter.mpr ⟨i,fun h => fail ⟨x,h⟩⟩
+
+private theorem inside {H : SimpleGraph P} {g : List ℕ}
+    (ok : tables.all within = true) (i : g ∈ tables) (num : Numbered H g) :
+    ∃ p : P ≃ P, ∀ a b, H.Adj (p a) (p b) → joins a b = true := by
+  obtain ⟨p,e⟩ := num
   have check : within g = true := List.all_eq_true.mp ok g i
+  unfold within at check
   have incl : ∀ a : P, g.getD a.val 0 &&& graph.getD a.val 0 = g.getD a.val 0 :=
     of_decide_eq_true check
-  apply copy r
   refine ⟨p,fun a b edge => ?_⟩
   have hit : (g.getD a.val 0 &&& graph.getD a.val 0).testBit b.val = true := by
     rw [incl]
-    exact (e a b).mp (sub edge)
+    exact (e a b).mp edge
   rw [Nat.testBit_and] at hit
   exact (Bool.and_eq_true_iff.mp hit).2
+
+theorem copy_of_fewer (r : ResidualGraph lo hi X) (ok : tables.all within = true)
+    (lt : (absent tables r.graph).card < (roots r.graph).card) : Contains34 X := by
+  obtain ⟨v,h⟩ := has_root lt
+  obtain ⟨H,sub,_,g,i,num⟩ := h
+  obtain ⟨p,yes⟩ := inside ok i num
+  exact copy r ⟨p,fun a b edge => yes a b (sub edge)⟩
 
 end Erdos151.Roots114
