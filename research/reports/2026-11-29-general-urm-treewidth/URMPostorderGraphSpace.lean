@@ -279,12 +279,10 @@ private theorem startOp {c : Nat} (le : c+m ≤ n) (h : Held m s)
     (e : step (.ready c s) = some v) : Stored (n+2) v := by
   cases h with
   | move d a k =>
-    simp only [step,Port.step,dispatch,Option.some.injEq] at e
-    subst v
+    cases e
     exact .read d (by simp only [List.length_nil]; omega) k
   | test d a k =>
-    simp only [step,Port.step,dispatch,Option.some.injEq] at e
-    subst v
+    cases e
     exact .check d (by simp only [List.length_nil]; omega) k
   | turn d a k =>
     cases e

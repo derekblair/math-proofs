@@ -1,4 +1,5 @@
 import URMPostorderGraphLinks
+import URMPostorderFlowWork
 
 /-!
 Recover deletion and side bits from the residual source side. A free
