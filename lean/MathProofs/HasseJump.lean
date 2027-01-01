@@ -1329,3 +1329,8 @@ import MathProofs.HasseJump.BagLeafNumberedTime
 import MathProofs.HasseJump.BagLeafNumberedSize
 import MathProofs.HasseJump.BagLeafMultiway
 import MathProofs.HasseJump.BagLeafInteriorRows
+import MathProofs.HasseJump.BagLeafInteriorDepth
+import MathProofs.HasseJump.BagLeafInteriorLayer
+import MathProofs.HasseJump.BagLeafInteriorAlphabet
+import MathProofs.HasseJump.BagLeafInteriorSlots
+import MathProofs.HasseJump.BagLeafInteriorDirectory

@@ -23687,6 +23687,86 @@ end Tranche104
 #check HasseJump.Frontier.Detour.Leaf.Port.Interior.unshortened_roots
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.unshortened_roots
 
+-- BagLeafInteriorDepth
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.belowBag
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.belowBag
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.level
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.level
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.level_le
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.level_le
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.drops
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.drops
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.split_drop
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.split_drop
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.Layer
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.Layer
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.Layer.mono
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.Layer.mono
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.Layer.unary
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.Layer.unary
+
+-- BagLeafInteriorLayer
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.Bounded
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.Bounded
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.blank_bound
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.blank_bound
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.sent_mask
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.sent_mask
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.next_layer
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.next_layer
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.bounded
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.bounded
+
+-- BagLeafInteriorAlphabet
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.areas
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.areas
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.mem_areas
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.mem_areas
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.tips
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.tips
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.branches
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.branches
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.alphabet
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.alphabet
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.mem_alphabet
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.mem_alphabet
+
+-- BagLeafInteriorSlots
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.parts
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.parts
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.Within
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.Within
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.within_self
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.within_self
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.within_children
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.within_children
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.within_single
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.within_single
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.within_next
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.within_next
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.slots
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.slots
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.mem_slots
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.mem_slots
+
+-- BagLeafInteriorDirectory
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.directory
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.directory
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.in_directory
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.in_directory
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.state_mem
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.state_mem
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.one_option
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.one_option
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.two_option
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.two_option
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.transfer
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.transfer
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.solve
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.solve
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.mem_solve
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.mem_solve
+
 namespace Tranche105
 open Finset HasseJump HasseJump.Frontier.Detour Leaf Leaf.Port
 
@@ -23726,6 +23806,14 @@ example {n : ℕ} (c : Interior.Config n) (L : List (Interior.Cell n)) (v : Inte
     throw (IO.userError "terminal repetition, tied loads or sparse shortening")
   IO.println "tranche 105 checked empty masks, strict majority and sparse compression"
 
+#eval show IO Unit from do
+  let c : Interior.Config 0 := ⟨fun _ _ => false,∅,∅,∅,∅,fun _ => 0,0⟩
+  let z : Target 0 := .tip ∅ 0
+  let v : Interior.Cell 0 := ⟨∅,∅,some z,some z,.tip ∅ 0⟩
+  unless decide (Interior.solve c z z = {v}) do
+    throw (IO.userError "complete directory on two live empty terminals")
+  IO.println "tranche 105 checked generated directory with both empty terminals"
+
 end Tranche105
 
 open Lean
@@ -23750,5 +23838,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1456 || decls == 0 then throwError "Expected 1456 project modules, found {mods}"
+  if mods != 1461 || decls == 0 then throwError "Expected 1461 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

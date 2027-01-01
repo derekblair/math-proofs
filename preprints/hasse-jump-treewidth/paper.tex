@@ -301,8 +301,8 @@ a smaller alphabet. Its Lean verification is incomplete on
 nibbles. The full guide algorithm and the improvement for
 almost-clique separators are written arguments.
 
-Tranche 105 treats the interior scan over a supplied directory
-and its numbered rule table. The Lean drafts are unverified.
+Tranche 105 treats the interior scan, a complete reference
+directory and the numbered rule table. The Lean drafts are unverified.
 Sections~\ref{sec:mask-price}--\ref{sec:abundant} give the
 written arguments for mask-dependent prices, the size of
 reconstructed trees and splits with several exceptions.
@@ -18399,6 +18399,43 @@ Induction and filtering recover every possible root. The shape
 and realization invariants for complete guide tables also require the projection
 and attachment arguments of Lemma~\ref{lem:port-closure}.
 
+\paragraph{A complete reference list.}
+There is an exhaustive choice of the state list for two given
+inputs. Take all subsets of the vertex set for the bag and seen
+set. Each input slot ranges over inactivity and the rooted
+subtrees of its target, including the target itself. Indeed,
+repeating a position keeps the same subtree and every other
+active transition goes to a child.
+
+For the output boundary $S$, let $V$ be the names seen below
+a position, including its own bag $B$. Give it level
+\[
+                    |V\cap S|+|(V\cap S)\setminus B|.
+\]
+Both sets decrease weakly on descent. A name of $B$ seen
+below a child must be in the child's bag by the local test.
+Thus equality of levels gives equality of masks, since each
+mask is the difference of these two sets. At two active
+successors both levels drop strictly. Otherwise a child seeing
+all the boundary names would see also a private boundary name
+of its sibling, contrary to the intersection test.
+
+A terminal has depth zero. Count a whole exposed nonterminal
+word as one step above its two tails. By induction the depth
+is at most the level plus one. At a strict drop one more
+group is affordable. At equality a sole active nonterminal
+child extends its first group and a terminal child costs just
+one step. Enumerate therefore all tips with allowed loads and
+all pairs of earlier tails with a new mask and a word from its
+sparse alphabet, to depth $2|S|+1$. Include the empty padding
+tip. This finite list admits every derivation from any state
+list with the given roots. To see this, copy its rules from
+the leaves up, using the slot restriction from the root down.
+The converse follows by taking this list itself
+(\lean{Interior.mem\_solve}). This Cartesian product is for
+reference. Its size need not meet the running time of the
+smaller enumeration in Lemma~\ref{lem:port-closure}.
+
 \begin{lemma}\label{lem:first-read}
 Given a list of $M$ possible local states, keep the legal rules
 using zero, one or two predecessors from the list. Let $D$ be
@@ -18823,8 +18860,10 @@ and the restricted word alphabet. It also treats the arrow
 equivalence of Lemma~\ref{lem:layout-arrow} for a fixed expansion.
 Tranche 105 adds the bound from an auxiliary cut, the sparse
 prefix operation, the interior scan and its local witness on
-a supplied directory. The machine argument for numbered rules
-starts with the encoded table. Generating complete directories,
+a given or exhaustively generated directory, and uniqueness
+of the multiway deletion given suitable representatives.
+The machine argument for numbered rules starts with the encoded
+table. Generating the smaller directories efficiently,
 proving the full two-way invariant at every guide node, reading
 the merged trees with attachments in Lean, proving the split
 search and charging all operations still require further work.
