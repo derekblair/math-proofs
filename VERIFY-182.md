@@ -5232,7 +5232,7 @@ for f in MathProofs/DyadicRank/{TaggedBlock,Fourth,Cuts,Discovery,Contraction,La
     MathProofs/DyadicRank/{StoredBitBatches,StoredBitLevels,StoredBitFrames,StoredBitKeys,StoredBitPrefix,StoredBitSort,StoredBitWords,StoredBitRecords,StoredBitGrid,StoredBitRate,StoredBitReserve,StoredBitTotal} \
     MathProofs/DyadicRank/{StoredBitPartitions,StoredBitScreen,StoredBitHeap,StoredBitPrecision,StoredBitMarking,StoredBitRounds,StoredBitEmit,StoredBitValid,StoredBitLinks,StoredBitWalk,StoredBitTraffic,StoredBitDelivery,StoredBitGrouped} \
     MathProofs/DyadicRank/{StoredBitMixWeights,StoredBitMixCancel,StoredBitMixEmit,StoredBitMixDelivery,StoredBitPattern,StoredBitTerms,StoredBitSlab,StoredBitStream,StoredBitStreamValid,StoredBitView,StoredBitIssue,StoredBitPull,StoredBitFill,StoredBitBack,StoredBitFold,StoredBitPinArray,StoredBitPinDigit,StoredBitPinRun,StoredBitPinRead,StoredBitServe,StoredBitStreamPrice,StoredBitPinPrice,StoredBitCombined,StoredBitGraph} \
-    MathProofs/DyadicRank/{StoredWalkRows,StoredWalkBins,StoredWalkVolume,StoredWalkEmit,StoredWalkFormula,StoredWalkCount,StoredWalkTable,StoredWalkJet,StoredWalkAssign,StoredWalkMarked,StoredWalkBlocks,StoredWalkOnce,StoredWalkLabels,StoredWalkCover,StoredWalkTraffic} MathProofs/DyadicRank; do
+    MathProofs/DyadicRank/{StoredWalkRows,StoredWalkBins,StoredWalkVolume,StoredWalkEmit,StoredWalkFormula,StoredWalkCount,StoredWalkTable,StoredWalkJet,StoredWalkAssign,StoredWalkMarked,StoredWalkBlocks,StoredWalkOnce,StoredWalkLabels,StoredWalkCover,StoredWalkTraffic,StoredWalkReserve} MathProofs/DyadicRank; do
   check_lean -R . -o "$out/$f.olean" "$f.lean"
 done
 check_lean DyadicRankAudit.lean

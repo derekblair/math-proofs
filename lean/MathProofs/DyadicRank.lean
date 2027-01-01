@@ -2087,6 +2087,7 @@ import MathProofs.DyadicRank.StoredWalkOnce
 import MathProofs.DyadicRank.StoredWalkLabels
 import MathProofs.DyadicRank.StoredWalkCover
 import MathProofs.DyadicRank.StoredWalkTraffic
+import MathProofs.DyadicRank.StoredWalkReserve
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
