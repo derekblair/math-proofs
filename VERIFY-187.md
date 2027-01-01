@@ -476,6 +476,22 @@ table definitions. It excludes the group 15 proofs.
 | Foundation driver | `7b16caded656c95dc68736c057440714877786d7efdf6f9862cb8bb45a530382` |
 | Lean output | `54637d83b9d0f627e6215087256d53bac086f0a23d8edcd34a93fa5832337ea7` |
 
+### Probe 125 and restart 94
+
+Job 93 checked the second rewind in sample 31 in 5m52.725s. The caller used
+6,776 prior division returns and 56 new ones. The new interval
+$[680235829743934855754778699901505,680235829743934856744923878623020)$
+added **990,145,178,721,515** distinct positions. Each source supplied
+120,867,331,368 pages, 560 vectors and 11,499 individual bits.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 125 | `f74dba42d53c60975237507946bc8e6c5273370e6f97beb933276b2844f9ea4c` |
+| Probe-only, two terms, 177,992,194,296,025,410 positions, 6,693 gaps | `4c8d5abbbfc52f8e0d8ae8c519d086eb0692d818b39207bfa5ce446c07c0a565` |
+| Probe-only, first halt, 183,117,615,639,337,362 positions, 72,888 gaps | `713d30673aa4198a14263fab0887f46454c29302bbb742effb09fb7a60c8410d` |
+| With product, two terms, 205,987,118,317,491,877 positions, 6,689 gaps | `3f422af8e30249ee1e8326c2bfefd3633226255754453255439558fba4984600` |
+| With product, first halt, 211,112,539,660,803,829 positions, 72,884 gaps | `52b4cc51d7fbfe86b3c24c9344b28c53eaf04d0781e1632754ae79694697a039` |
+
 ## Tranche 114 on bakkie
 
 **PARTIAL.** The clean lane and fetched draft head agreed at
