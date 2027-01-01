@@ -86,11 +86,11 @@ theorem closed_edgeOr (g : Supported G V) (h : Supported H W) :
     · intro x hx y hy e
       obtain ⟨inside,own⟩ := mem_inter.mp hy
       exact mem_inter.mpr ⟨cl x (mem_inter.mp hx).1 y
-        (mem_inter.mpr ⟨inside,mem_union_left _ own⟩) (Bool.or_eq_true.mpr (.inl e)),own⟩
+        (mem_inter.mpr ⟨inside,mem_union_left _ own⟩) (Bool.or_eq_true_iff.mpr (.inl e)),own⟩
     intro x hx y hy e
     obtain ⟨inside,own⟩ := mem_inter.mp hy
     exact mem_inter.mpr ⟨cl x (mem_inter.mp hx).1 y
-      (mem_inter.mpr ⟨inside,mem_union_right _ own⟩) (Bool.or_eq_true.mpr (.inr e)),own⟩
+      (mem_inter.mpr ⟨inside,mem_union_right _ own⟩) (Bool.or_eq_true_iff.mpr (.inr e)),own⟩
   rintro ⟨cl,cr⟩ x hx y hy edge
   rw [edgeOr,Bool.or_eq_true] at edge
   rcases edge with e | e

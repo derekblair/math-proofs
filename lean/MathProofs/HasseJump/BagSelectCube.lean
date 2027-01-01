@@ -87,6 +87,6 @@ theorem sum_cube (V W : Area n) (f : Triple n → Triple n → ℕ) :
     exact (paste_mask hx).symm.trans ((congrArg (fun p => paste p.1 p.2) eq).trans
       (paste_mask hy))
   intro p hp
-  exact ⟨_,pair_masks hp⟩
+  exact ⟨_,(pair_masks hp).1,(pair_masks hp).2⟩
 
 end HasseJump.Frontier.Detour.Select.Colour

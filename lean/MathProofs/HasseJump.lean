@@ -1285,3 +1285,4 @@ import MathProofs.HasseJump.BagSelectSupport
 import MathProofs.HasseJump.BagSelectCapacity
 import MathProofs.HasseJump.BagSelectWork
 import MathProofs.HasseJump.BagSelectIndexed
+import MathProofs.HasseJump.BagProfileDual

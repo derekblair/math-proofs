@@ -11,7 +11,7 @@ namespace HasseJump.Frontier.Detour.Select.Colour
 open Finset Guide Mass
 
 variable {n : ℕ} {G : Graph n} {V A U C : Area n} {p : Query n} {t : GuideTree n}
-    {s : Table (State n)}
+    {s : Mass.Table (State n)}
 
 def marksUniverse (A : Area n) := range (n+1) ×ˢ A.powerset
 

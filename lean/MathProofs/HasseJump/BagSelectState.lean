@@ -37,11 +37,11 @@ def merge (A B : Area n) (l r : State n) : State n :=
 
 theorem summary_local (g : Supported G V) (av : A ⊆ V) :
     summary G V A U C p (mask V z) = summary G V A U C p z := by
-  have outside : (z.1 ∩ V \ C) ∩ V = (z.1 \ C) ∩ V := by
+  have outside : ((z.1 ∩ V) \ C) ∩ V = (z.1 \ C) ∩ V := by
     ext x
     simp only [mem_inter,mem_sdiff]
     tauto
-  rw [summary,summary,mask_sub av,legal_local g]
+  simp only [summary,mask_sub av,legal_local g]
   simp only [mask,outside,hits_local g,inter_assoc,inter_self]
 
 theorem common (av : A ⊆ V) (bw : B ⊆ W) (left : V ∩ W ⊆ A)

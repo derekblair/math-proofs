@@ -79,7 +79,7 @@ theorem hits_join (g : Supported G V) (h : Supported H W)
 theorem edgeOr_supported (g : Supported G V) (h : Supported H W) :
     Supported (edgeOr G H) (V ∪ W) := by
   intro x y e
-  rcases Bool.or_eq_true.mp e with a | b
+  rcases Bool.or_eq_true_iff.mp e with a | b
   · exact ⟨mem_union_left _ (g x y a).1,mem_union_left _ (g x y a).2⟩
   exact ⟨mem_union_right _ (h x y b).1,mem_union_right _ (h x y b).2⟩
 

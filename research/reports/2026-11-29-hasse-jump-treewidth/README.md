@@ -1502,6 +1502,16 @@ python3 -B jump_width_disjoint_replay.py
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. The fast method was a written argument at this checkpoint. The [partition replay](jump_select_partition_replay.py) now implements it.
 
+## Tranche 103 replays
+
+Run each script from this directory with `python3 -B` and assertions enabled. These comparisons exercise three different algorithms. The [proof map](../../../lean/docs/hasse-jump.md#tranche-103) and [verification record](../../../VERIFY-196.md#tranche-103-checks) describe the scope of the Lean proofs.
+
+**[Conditioned partition counts](jump_select_trace_replay.py)** keep boundary restrictions of closed sets and two nonemptiness bits per restriction. The reference enumerates components independently. On all induced sets through three names, a nested join and a four-path example, all 4,603 conditioned counts on 587 queries agreed. Reading in increasing vertex order recovered all 582 ordered triples at their expected ranks, including 44 charged to a block. This replay drops failed colourings early. The Lean implementation keeps their failure bit. The [older partition replay](jump_select_partition_replay.py) reads product intervals directly.
+
+**[Composition at every guide bag](jump_leaf_dual_replay.py)** stores an input profile position for each active child and builds an outgoing profile. The finite closure uses neither adhesion completion nor a whole-graph fallback. All 4,830 width decisions matched elimination. The replay checked 3,145 returned trees and 19,299 profile witnesses, counting cached subproblems on their first evaluation. The 512 graphs on the nested six-name guide also passed 1,536 comparisons with a two-side test using 12,032 complementary target probes. Completing the intersections lost 151 successes on single forks and 280 on the nested guide.
+
+**[Mixed intersections](jump_leaf_mixed_replay.py)** split the improved graph at clique separators before consulting the promised guide. All 6,505 guesses on graphs through five names preserved decisions through the guess. Among 68,203 guide–graph pairs, the residual nonclique intersections met the size condition in 32,677. The replay located 104,332 atoms and checked the crossing covers on their layouts. On the nine-name bipartite example improvement made both large intersections cliques. Completing the remaining pair raises the width from three to four.
+
 ## Tranche 102 replays
 
 Run these eight scripts from this directory with assertions enabled. The [proof map](../../../lean/docs/hasse-jump.md#tranche-102) and [verification record](../../../VERIFY-196.md#tranche-102-checks) distinguish these comparisons from formal results.

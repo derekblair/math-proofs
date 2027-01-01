@@ -21,14 +21,14 @@ theorem single_charge (apart : Apart L) (h : Prop) [Decidable h] :
     · have hit : Near L b S := .inl low
       simp [yes,low,not_lt.mpr low,hit]
     have big := Nat.lt_of_not_ge low
-    simp only [yes,true_and,if_neg low,zero_add,big]
+    simp only [yes,true_and,ite_eq_right low,zero_add,big]
     by_cases hit : Near L b S
     · obtain ⟨C,m,c⟩ := Or.resolve_left hit low
-      rw [sum_eq_single_of_mem C m,if_pos c,if_pos hit]
+      rw [sum_eq_single_of_mem C m,ite_eq_left c,ite_eq_left hit]
       intro D md ne
-      exact if_neg (fun d => ne (Near.unique apart big md m d c))
-    rw [if_neg hit]
-    exact sum_eq_zero fun D md => if_neg (fun d => hit (.inr ⟨D,md,d⟩))
+      exact ite_eq_right (fun d => ne (Near.unique apart big md m d c))
+    rw [ite_eq_right hit]
+    exact sum_eq_zero fun D md => ite_eq_right (fun d => hit (.inr ⟨D,md,d⟩))
   simp [yes]
 
 def count (G : Graph n) (t : GuideTree n) (L : Finset (Area n)) (b k : ℕ)

@@ -10,9 +10,9 @@ namespace HasseJump.Frontier.Detour.Select.Colour
 open Finset Mass
 
 variable {n : ℕ} {G H : Graph n} {V W U C A B : Area n} {p : Query n}
-    {s t : Table (State n)}
+    {s t : Mass.Table (State n)}
 
-def Counts (G : Graph n) (V A U C : Area n) (p : Query n) (s : Table (State n)) : Prop :=
+def Counts (G : Graph n) (V A U C : Area n) (p : Query n) (s : Mass.Table (State n)) : Prop :=
   ∀ f : State n → ℕ, eval s f = ∑ z ∈ cube V, f (summary G V A U C p z)
 
 def start (G : Graph n) (A U C : Area n) (p : Query n) :=
@@ -22,7 +22,7 @@ theorem start_counts : Counts G A A U C p (start G A U C p) := by
   intro f
   simp only [start,eval_collect,one_mul]
 
-def attach (A B : Area n) (s t : Table (State n)) :=
+def attach (A B : Area n) (s t : Mass.Table (State n)) :=
   combine s t (agree A B) (merge A B)
 
 theorem Counts.attach (cs : Counts G V A U C p s) (ct : Counts H W B U C p t)

@@ -17371,6 +17371,23 @@ Unions fit, with each side's hidden branches attached separately
 as in Section~\ref{sec:profile-realize}. This test can use a
 second table by comparison, or a leaf reader directly.
 
+For a group with mask $C$ put $r=K-|C|$ and write
+$\bar u=(r-u_i)_i$. A sum path at capacity $r$ exists exactly
+when all $u_i\le r$ and the second word satisfies $v\preceq\bar u$.
+A path gives the comparison directly. Conversely join $u$ to
+$\bar u$ on the diagonal and decrease the second summand to $v$
+by Lemma~\ref{lem:profile-loads}. The bound on $u$ is essential
+with truncated subtraction. Complement reverses comparison, so
+shortening the first word leaves the entire complementary leaf
+table unchanged on this group. The Lean proofs are
+\lean{Profile.spare\_iff} and \lean{Leaf.spare\_reduce\_rows}.
+For actual bag paths below these two targets the existing
+reconstruction table need only be called at the reduction of
+the constant capacity word. With disjoint private names and
+common mask it gives a connected block preserving both sets
+of covering bags with length at most the sum of input lengths
+(\lean{Block.read\_spare}).
+
 \begin{lemma}\label{lem:port-closure}
 Let a binary guide with $b$ positions have linked occurrences,
 maximum bag size $m$ and adhesion sizes at most $a$. Require it

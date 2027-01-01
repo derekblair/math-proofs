@@ -68,10 +68,10 @@ theorem closed_or :
     Closed (edgeOr G H) U X ↔ Closed G U X ∧ Closed H U X := by
   constructor
   · intro a
-    exact ⟨fun x i y j e => a x i y j (Bool.or_eq_true.mpr (.inl e)),
-      fun x i y j e => a x i y j (Bool.or_eq_true.mpr (.inr e))⟩
+    exact ⟨fun x i y j e => a x i y j (Bool.or_eq_true_iff.mpr (.inl e)),
+      fun x i y j e => a x i y j (Bool.or_eq_true_iff.mpr (.inr e))⟩
   rintro ⟨l,r⟩ x i y j e
-  exact (Bool.or_eq_true.mp e).elim (l x i y j) (r x i y j)
+  exact (Bool.or_eq_true_iff.mp e).elim (l x i y j) (r x i y j)
 
 theorem legal_join :
     Legal (edgeOr G H) (V ∪ W) U p z ↔ Legal G V U p z ∧ Legal H W U p z := by

@@ -16,7 +16,7 @@ def clip (G : Graph n) (A : Area n) : Graph n :=
   fun x y => decide (x ∈ A ∧ y ∈ A) && G x y
 
 theorem clip_supported : Supported (clip G A) A :=
-  fun _ _ h => of_decide_eq_true (Bool.and_eq_true.mp h).1
+  fun _ _ h => of_decide_eq_true (Bool.and_eq_true_iff.mp h).1
 
 def covered (G : Graph n) : GuideTree n → Graph n
   | .tip A => clip G A
@@ -45,7 +45,7 @@ theorem covered_eq (all : t.names = univ) (cov : t.Covers G) : covered G t = G :
   rw [covered_iff]
   exact ⟨And.left,fun e => ⟨e,cov x (all ▸ mem_univ x) y (all ▸ mem_univ y) e⟩⟩
 
-def sweep (G : Graph n) (U C : Area n) (p : Query n) : GuideTree n → Table (State n)
+def sweep (G : Graph n) (U C : Area n) (p : Query n) : GuideTree n → Mass.Table (State n)
   | .tip A => start (clip G A) A U C p
   | .fork A l r =>
     let localRows := start (clip G A) A U C p

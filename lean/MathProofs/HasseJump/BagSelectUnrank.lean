@@ -39,7 +39,7 @@ theorem fromBits_eq (sym : ∀ x y, G x y = G y x) {z : Triple n}
   apply Prod.ext <;> ext x <;> simp [bit]
 
 theorem separate (sym : ∀ x y, G x y = G y x) :
-    Separates ((keys n).map bit) (triples G L b k U) := by
+    HasseJump.Separates ((keys n).map bit) (triples G L b k U) := by
   intro z hz w hw same
   refine (fromBits_eq sym hz).symm.trans ((congrArg fromBits ?_).trans (fromBits_eq sym hw))
   funext e
@@ -110,8 +110,8 @@ theorem probes_suffice (other : Decisions (Key n) → ℕ) (es : List (Key n))
     obtain ⟨first,rest⟩ := List.forall_mem_cons.mp agree
     simp only [PrefixRank.unrank,← first]
     split
-    · next h => rw [if_pos h] at rest; rw [ih _ _ rest]
-    · next h => rw [if_neg h] at rest; rw [ih _ _ rest]
+    · next h => rw [ite_eq_left h] at rest; rw [ih _ _ rest]
+    · next h => rw [ite_eq_right h] at rest; rw [ih _ _ rest]
 
 /-- The initial size test costs one query. Each in-range rank needs
 two more probes per name, each fixing at most two bits per name. -/
@@ -127,15 +127,15 @@ theorem requests_spec (i : ℕ) :
   rw [keys_length] at len
   simp only [List.length_nil,zero_add,keys_length] at lim
   by_cases h : i < count []
-  · rw [requests,if_pos h,if_pos h,List.length_cons,len,List.forall_mem_cons]
+  · rw [requests,ite_eq_left h,ite_eq_left h,List.length_cons,len,List.forall_mem_cons]
     refine ⟨rfl,⟨Nat.zero_le _,lim⟩,?_⟩
     intro other agree
     obtain ⟨first,rest⟩ := List.forall_mem_cons.mp agree
     rw [unrank,unrank,← first,probes_suffice count other _ _ _ rest]
-  rw [requests,if_neg h,if_neg h]
+  rw [requests,ite_eq_right h,ite_eq_right h]
   refine ⟨rfl,by simp,?_⟩
   intro other agree
-  rw [unrank,unrank,← agree [] (by simp),if_neg h,if_neg h]
+  rw [unrank,unrank,← agree [] (by simp),ite_eq_right h,ite_eq_right h]
 
 def directory : Finset (Area n) :=
   (range (count [])).image fun i => (recover n (PrefixRank.unrank count (keys n) [] i)).1
@@ -154,11 +154,11 @@ theorem inverse :
   · intro z hz
     obtain ⟨lt,eq⟩ := left z hz
     refine ⟨lt,?_⟩
-    rw [unrank,rank,if_pos lt,eq,recover_eq sym hz]
+    rw [unrank,rank,ite_eq_left lt,eq,recover_eq sym hz]
   intro i hi
   obtain ⟨z,hz,r,eq⟩ := right i hi
   refine ⟨z,hz,r,?_⟩
-  rw [unrank,if_pos hi,eq,recover_eq sym hz]
+  rw [unrank,ite_eq_left hi,eq,recover_eq sym hz]
 
 theorem directory_eq : directory count = screen G L b k U := by
   obtain ⟨left,right⟩ := inverse count sym correct
@@ -168,12 +168,12 @@ theorem directory_eq : directory count = screen G L b k U := by
   · intro m
     obtain ⟨i,hi,rfl⟩ := mem_image.mp m
     obtain ⟨z,hz,_,eq⟩ := right i (mem_range.mp hi)
-    rw [unrank,if_pos (mem_range.mp hi)] at eq
+    rw [unrank,ite_eq_left (mem_range.mp hi)] at eq
     exact mem_image.mpr ⟨z,hz,congrArg Prod.fst (Option.some.inj eq).symm⟩
   intro m
   obtain ⟨z,hz,rfl⟩ := mem_image.mp m
   obtain ⟨lt,eq⟩ := left z hz
-  rw [unrank,if_pos lt] at eq
+  rw [unrank,ite_eq_left lt] at eq
   exact mem_image.mpr ⟨_,mem_range.mpr lt,congrArg Prod.fst (Option.some.inj eq)⟩
 
 end HasseJump.Frontier.Detour.Select.Index

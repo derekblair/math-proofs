@@ -22816,6 +22816,24 @@ end Tranche102
 #check HasseJump.Frontier.Exact.Corridor.indexed_spec
 #print axioms HasseJump.Frontier.Exact.Corridor.indexed_spec
 
+-- BagProfileDual
+#check HasseJump.Frontier.Profile.spare
+#print axioms HasseJump.Frontier.Profile.spare
+#check HasseJump.Frontier.Profile.Below.spare_rev
+#print axioms HasseJump.Frontier.Profile.Below.spare_rev
+#check HasseJump.Frontier.Profile.SumPath.spare_bound
+#print axioms HasseJump.Frontier.Profile.SumPath.spare_bound
+#check HasseJump.Frontier.Profile.spare_sum
+#print axioms HasseJump.Frontier.Profile.spare_sum
+#check HasseJump.Frontier.Profile.spare_iff
+#print axioms HasseJump.Frontier.Profile.spare_iff
+#check HasseJump.Frontier.Profile.Block.read_spare
+#print axioms HasseJump.Frontier.Profile.Block.read_spare
+#check HasseJump.Frontier.Detour.Leaf.spare_rows
+#print axioms HasseJump.Frontier.Detour.Leaf.spare_rows
+#check HasseJump.Frontier.Detour.Leaf.spare_reduce_rows
+#print axioms HasseJump.Frontier.Detour.Leaf.spare_reduce_rows
+
 namespace Tranche103
 open Finset HasseJump HasseJump.Frontier.Detour Guide Select
 
@@ -22875,5 +22893,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1412 || decls == 0 then throwError "Expected 1412 project modules, found {mods}"
+  if mods != 1413 || decls == 0 then throwError "Expected 1413 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -37,14 +37,14 @@ private theorem label_hit (v : ↥A) (m : v.val ∈ X) :
   let Q := liveSide G X v.val
   have ne : (Q ∩ A).Nonempty :=
     ⟨v.val,mem_inter.mpr ⟨(mem_liveSide m).mpr ⟨m,.inl rfl⟩,v.property⟩⟩
-  rw [visibleLabel,if_pos m,firstVisible,dif_pos ne]
+  rw [visibleLabel,ite_eq_left m,firstVisible,dite_eq_left ne]
   exact ⟨_,rfl,(mem_inter.mp ((Q ∩ A).min'_mem ne)).1⟩
 
 theorem labelled_iff (v : ↥A) : visibleLabel G A X v ≠ none ↔ v.val ∈ X := by
   constructor
   · intro h
     by_contra miss
-    exact h (by rw [visibleLabel,if_neg miss])
+    exact h (by rw [visibleLabel,ite_eq_right miss])
   intro m
   obtain ⟨a,e,_⟩ := label_hit (G := G) v m
   simp [e]
@@ -61,7 +61,7 @@ theorem same_label_iff (sym : ∀ x y, G x y = G y x) (v w : ↥A)
     rw [same_liveSide sym mv h,← same_liveSide sym mw k]
     exact (mem_liveSide mw).mpr ⟨mw,.inl rfl⟩
   intro hit
-  rw [visibleLabel,visibleLabel,if_pos mv,if_pos mw,same_liveSide sym mv hit]
+  rw [visibleLabel,visibleLabel,ite_eq_left mv,ite_eq_left mw,same_liveSide sym mv hit]
 
 def ByClasses (A : Area n) (f : ↥A → Option ↥A) (D : Area n) : Prop :=
   (∀ v : ↥A, v.val ∈ D → f v ≠ none) ∧
@@ -119,22 +119,22 @@ private theorem flip_split (sym : ∀ x y, G x y = G y x)
     ext x
     simp only [mem_sdiff,mem_inter]
     tauto
-  rw [stamp,vis,sdiff_sdiff_eq_self sub,decide_eq_true hit,decide_eq_true miss]
+  rw [stamp,vis,Finset.sdiff_sdiff_eq_self sub,decide_eq_true hit,decide_eq_true miss]
 
 theorem split_mask_iff (sym : ∀ x y, G x y = G y x) :
     (D,true,true) ∈ traces G A X ↔ D ⊆ A ∧
       (if D = ∅ ∨ D = X ∩ A then (∅,true,true) ∈ traces G A X
         else ByClasses A (visibleLabel G A X) D) := by
   by_cases edge : D = ∅ ∨ D = X ∩ A
-  · rw [if_pos edge]
+  · rw [ite_eq_left edge]
     rcases edge with rfl | rfl
     · exact ⟨fun m => ⟨empty_subset _,m⟩,And.right⟩
     constructor
     · intro m
-      exact ⟨inter_subset_right,by simpa only [sdiff_self] using flip_split sym m⟩
+      exact ⟨inter_subset_right,by simpa only [Finset.sdiff_self] using flip_split sym m⟩
     rintro ⟨_,m⟩
     simpa only [sdiff_empty] using flip_split sym m
-  rw [if_neg edge]
+  rw [ite_eq_right edge]
   constructor
   · intro m
     obtain ⟨Y,sub,cl,eq⟩ := mem_traces.mp m

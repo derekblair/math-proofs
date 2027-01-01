@@ -38,7 +38,7 @@ namespace HasseJump.Frontier.Detour.Select.Colour
 open Finset Mass Guide
 
 variable {n : ℕ} {G : Graph n} {V A U C : Area n} {p : Query n} {t : GuideTree n}
-    {s : Table (State n)}
+    {s : Mass.Table (State n)}
 
 theorem start_packed : Packed (start G A U C p) :=
   collect_packed _ (fun _ _ => by exact Nat.zero_lt_one)
@@ -57,7 +57,7 @@ theorem Counts.support (cs : Counts G V A U C p s) (pack : Packed s)
   rw [cs f] at lo
   by_contra! miss
   have zero : (∑ z ∈ cube V, f (summary G V A U C p z)) = 0 :=
-    sum_eq_zero fun z h => if_neg (miss z h)
+    sum_eq_zero fun z h => ite_eq_right (miss z h)
   exact (ne_of_gt lo) zero
 
 end HasseJump.Frontier.Detour.Select.Colour
