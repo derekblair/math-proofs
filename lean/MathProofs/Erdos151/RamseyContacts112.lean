@@ -70,7 +70,7 @@ private theorem tally (A : SimpleGraph (Fin 34)) (small : ∀ x, (L x).card ≤ 
   intro x _
   have := small x
   rcases (show (L x).card = 0 ∨ (L x).card = 1 ∨ (L x).card = 2 by omega) with n|n|n <;>
-    simp [n] <;> omega
+    simp [n,two_mul]
 
 private theorem side (h : Double106.Layout A L) (small : ∀ x, (L x).card ≤ 2)
     (ga : Good (graph L) a) :

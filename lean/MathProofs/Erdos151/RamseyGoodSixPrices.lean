@@ -80,7 +80,7 @@ private theorem upper (h : Rows A L) (small : ∀ x, (L x).card ≤ 2)
     simp only [mem_union,mem_once,blank,twice,mem_filter,mem_univ,true_and,true_iff]
     omega
   have part := congrArg (links A (group L a)) cover
-  rw [links_split (parts L).2,links_split (parts L).1,
+  rw [links_split (Frozen.parts L).2,links_split (Frozen.parts L).1,
     links_flip A (group L a) (blank L)] at part
   omega
 

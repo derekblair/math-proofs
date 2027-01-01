@@ -84,7 +84,7 @@ theorem prices (h : Double106.Layout A L) (m : mass A univ = 264)
   have six : (row L x).card = 6 := by rw [LinkedGraph110.length h small,g.1]
   have high := Price106.contact_sum h.rows small t p six
   have low := LinkedGraph110.unlinked h g no
-  unfold LinkedRows110.total LinkedGraph110.price
+  apply high.trans
   omega
 
 end Bridge132_110
