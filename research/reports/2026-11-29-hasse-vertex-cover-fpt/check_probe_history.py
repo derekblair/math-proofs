@@ -5,7 +5,8 @@ VERIFY-187.md before using them in a grouped caller run. Put the retired
 interior records back in reverse order, checking both stops of every
 published restart. With --combined, bind each receipt since restart 66
 to its probe, then check the unions with the zero words and completed
-point move. Also check both post-copy stops at restart 78 when included.
+point move. Restart 78 has separate stops before and after the first
+point copy. All later combined receipts include that copy.
 This accounts for historical observations only. It neither
 issues native work nor writes replacement logs.
 """
@@ -57,7 +58,7 @@ def receipt_tables(text, end):
         assert len(matches) == 1, heading
         i = matches[0]
         rows = [row for row in sections[i].splitlines()
-                if row.startswith(("| Native probe ", "| Probe-only,", "| Combined,"))]
+                if row.startswith(("| Native probe ", "| Probe-only,", "| Combined,", "| With copy,"))]
         if n == FIRST_COMBINED:
             # The final native record of the 23-probe batch is in the preceding table.
             assert i > 0 and sections[i-1].startswith("Probes ")
@@ -67,6 +68,8 @@ def receipt_tables(text, end):
         native[p] = rows[0]
         stops = ((count, gaps, digest) for gaps, count, digest in BASES[n])
         assert rows[1:3] == list(stop_rows("Probe-only", stops)), heading
+        label = "With copy" if n > COPY_RESTART else "Combined"
+        assert all(row.startswith(f"| {label},") for row in rows[3:]), heading
         combined[n] = rows[3:]
     return native, combined
 
@@ -185,7 +188,7 @@ def reverse(rows, limits, end, replies, final, *, tables=None, point=0, post_cop
         if n in BASES:
             compare(rows, limits, BASES[n])
         if tables and n in tables:
-            compare_combined(rows, n, point, tables[n])
+            compare_combined(rows, n, point, tables[n], copy=3*(W+1) if n > COPY_RESTART else 0)
         if n == COPY_RESTART and post_copy is not None:
             compare_combined(rows, n, point, post_copy, copy=3*(W+1))
         cuts = replies[LATER[n-1]]
@@ -214,10 +217,11 @@ def check(path, end, *, combined=False):
     point = 0
     if combined:
         point, _ = point_receipts(move, W)
-        # Recheck the historical zero-word digests once, before the reverse walk.
-        recover(path, end, point)
     copy = completed_copy() if combined and end >= COPY_RESTART else None
     post_copy = copy_table(text, copy) if copy else None
+    if combined:
+        # Recheck the historical zero words and show the current combined stop.
+        recover(path, end, point, 3*(W+1) if copy else 0)
     machine = replay(replies, point=move, copy=copy)
     assert machine.records == list(predictions())
     assert [f"Sample {i} "+' '.join(map(str, row)) for i, row in enumerate(machine.calls)] == list(sample_clocks())
@@ -242,7 +246,7 @@ if __name__ == "__main__":
     parser.add_argument("stream", type=Path)
     parser.add_argument("--checkpoint", type=int, choices=sorted(BASES), required=True)
     parser.add_argument("--combined", action="store_true",
-                        help="also check zero words and move from restart 66, then the copy at restart 78")
+                        help="also check zero words and move from restart 66, plus the copy from restart 78")
     args = parser.parse_args()
     if args.combined and args.checkpoint < FIRST_COMBINED:
         parser.error("--combined requires a checkpoint of at least 66")

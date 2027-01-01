@@ -88,6 +88,21 @@ class HistoryTests(TestCase):
         with patch("check_point_copy.record", return_value="bad"), self.assertRaises(AssertionError):
             history.completed_copy()
 
+    def test_copy_boundary(self):
+        text = history.VERIFY.read_text()
+        # Simulate the switch one checkpoint earlier to test both sides
+        # without requiring a particular successor to have been published.
+        start = text.index("### Probe 103 and restart 78\n")
+        section = text[start:text.index("\n### ", start+1)]
+        with patch.object(history, "COPY_RESTART", 77):
+            with self.assertRaises(AssertionError):
+                history.receipt_tables(text, 78)
+            copied = section.replace("| Combined,", "| With copy,")
+            _, tables = history.receipt_tables(text.replace(section, copied), 78)
+            self.assertTrue(all(row.startswith("| With copy,") for row in tables[78]))
+            with self.assertRaises(AssertionError):
+                history.receipt_tables(text.replace(section, copied + "| Combined, duplicate |\n"), 78)
+
     def test_wrong_section_or_stop(self):
         text = history.VERIFY.read_text()
         start = text.index("### Probe 89 and restart 67\n")
