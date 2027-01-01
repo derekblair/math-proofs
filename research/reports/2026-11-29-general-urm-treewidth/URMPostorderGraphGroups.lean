@@ -69,7 +69,7 @@ theorem growth (s t : State) (e : step s = some t) : cells t ≤ cells s+1 := by
     · split at e
       · rename_i c o h
         cases e
-        simp only [cells,h,Coverage.cells,Coverage.Bank.cells,Claim.cells,List.length_nil]; omega
+        simp only [cells,Coverage.cells,Coverage.Bank.cells,Claim.cells,List.length_nil]; omega
       · contradiction
   | claim a k x y s =>
     simp only [step] at e
@@ -80,7 +80,7 @@ theorem growth (s t : State) (e : step s = some t) : cells t ≤ cells s+1 := by
     · split at e
       · rename_i m o h
         cases e
-        simp only [cells,h,Release.cells,Claim.cells,First.Park.cells,Columns.bits,List.length_nil]
+        simp only [cells,Release.cells,Claim.cells,First.Park.cells,Columns.bits,List.length_nil]
         omega
       · contradiction
 

@@ -32,7 +32,7 @@ private theorem collect (d : List (BitVec p)) (es : List (Row p w)) (a b : Word)
       ⟨.row,0,n+es.length,p,[],[],(col Labels.first es).reverse++a,
         (col Labels.second es).reverse++b,[],Dict.idle d,line es.reverse (Reply.ids d)++o⟩ := by
   induction es generalizing n a b o with
-  | nil => exact .nil _
+  | nil => rw [List.length_nil,Nat.zero_mul]; exact .nil _
   | cons e es ih =>
     have h := one es.length n (col Labels.first es) (col Labels.second es) a b d e o
     have l := ih (word e.1.1++a) (word e.1.2++b) (n+1) (.row (Shape.here names (Reply.ids d) e)::o)

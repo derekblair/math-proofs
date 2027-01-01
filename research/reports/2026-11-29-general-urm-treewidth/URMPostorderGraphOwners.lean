@@ -49,7 +49,7 @@ private theorem bits (es xs : List (Row p w)) (f : Pred p w) (u : Word)
 def result (es : List (Row p w)) : Bags → Pred p w → Shape (Row p w)
   | .empty,_ => .nil
   | .bag s _ l r,f =>
-    let g := Shape.here names s
+    let g : Pred p w := Shape.here names s
     let h := Claim.keep f g
     Shape.branch (Shape.chain (es.filter (Claim.take f g)))
       (Shape.branch (result es l h) (result es r (Claim.after h l)))
@@ -72,17 +72,25 @@ gets precisely its covered portion, except for earlier claims. -/
 theorem identify (es : List (Row p w)) (d : Bags) (f : Pred p w) :
     result es d f = Shape.assign names d (es.filter (Claim.take f (Shape.covered names d))) := by
   induction d generalizing f with
-  | empty => simp [result,Shape.assign,Claim.take,Shape.covered,Shape.chain]
+  | empty =>
+    rw [result,Shape.assign]
+    unfold Claim.take
+    have nil : es.filter (fun _ => false) = [] := by
+      induction es <;> simp_all
+    simp [Shape.covered,nil,Shape.chain]
   | bag s j l r il ir =>
     rw [result,il,ir,Shape.assign]
-    simp only [List.filter_filter,Claim.take,Claim.keep,Claim.after,Shape.covered]
+    simp only [List.filter_filter,Shape.covered]
+    have join {a b x y : Shape (Row p w)} (h : a = x) (k : b = y) :
+        Shape.branch a b = Shape.branch x y := by rw [h,k]
     have same (v z : Pred p w) (eq : ∀ e, v e = z e) : es.filter v = es.filter z :=
       congrArg (fun h => es.filter h) (funext eq)
-    refine congrArg₂ Shape.branch (congrArg Shape.chain (same _ _ ?_))
-      (congrArg₂ Shape.branch (congrArg (Shape.assign names l) (same _ _ ?_))
+    refine join (congrArg Shape.chain (same _ _ ?_))
+      (join (congrArg (Shape.assign names l) (same _ _ ?_))
         (congrArg (Shape.assign names r) (same _ _ ?_)))
     all_goals
       intro e
+      simp only [Claim.take,Claim.after,Claim.keep]
       cases f e <;> cases Shape.here names s e <;> cases Shape.covered names l e <;>
         cases Shape.covered names r e <;> rfl
 

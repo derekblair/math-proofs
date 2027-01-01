@@ -42,7 +42,8 @@ def cells : State → Nat
   | .done n o => n+o.length+1
 
 theorem conserve (s t : State) (e : step s = some t) : cells t = cells s := by
-  fun_cases step s <;> cases e <;> simp [cells] <;> omega
+  unfold step at e
+  split at e <;> cases e <;> simp [cells] <;> omega
 
 private theorem seed (n : Nat) (u : Word) (t : Tape) :
     Run step (.seed n u t) (n+1) (.head (List.replicate n true++u) t []) := by
@@ -85,7 +86,7 @@ private theorem rows (es : List (Row p w)) (f g : Pred p w) (v : Word) (t o : Ta
 def block (es : List (Row p w)) (b : Bool) (f : Pred p w) : Tape := .head b :: line es f
 
 theorem one (es : List (Row p w)) (s : List Nat) (b : Bool) (f : Pred p w) (t o : Tape) :
-    let g := Shape.here names s
+    let g : Pred p w := Shape.here names s
     Run step (.head (es.map f) (Coverage.frame b s es t) o) (2*es.length+3)
       (.head (es.map (keep f g)) t ((block es b (take f g)).reverse++o)) := by
   intro g
@@ -103,7 +104,7 @@ def after (f : Pred p w) (d : Bags) := keep f (Shape.covered names d)
 def file (es : List (Row p w)) : Bags → Pred p w → Tape
   | .empty,_ => []
   | .bag s _ l r,f =>
-    let g := Shape.here names s
+    let g : Pred p w := Shape.here names s
     let u := keep f g
     block es (Coverage.fork l) (take f g) ++ (file es l u ++ file es r (after u l))
 
@@ -127,7 +128,7 @@ theorem visit (es : List (Row p w)) (d : Bags) (f : Pred p w) (t o : Tape) :
     rw [eq,count,Nat.zero_mul]
     exact .nil _
   | bag s j l r il ir =>
-    let g := Shape.here names s
+    let g : Pred p w := Shape.here names s
     let u := keep f g
     let y := Coverage.file es r t
     let a := (block es (Coverage.fork l) (take f g)).reverse++o

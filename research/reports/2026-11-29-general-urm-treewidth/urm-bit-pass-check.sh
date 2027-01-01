@@ -1946,6 +1946,7 @@ LEAN
 check_lean "$out/Writers.log" -DwarningAsError=true --run "$out/Writers.lean"
 cat > "$out/PlannerTest.lean" <<'LEAN'
 import URMPostorderGraphUnpack
+import URMPostorderGraphAllocate
 import URMPostorderGraphSerial
 open URMBitRun.Graph URMSeparator
 
@@ -1960,6 +1961,56 @@ def encode (p : Nat) : Bags → Frame.Stack → Frame.Stack
   | .empty,s => s
   | .bag a _ .empty .empty,s => frame p false a s
   | .bag a _ l r,s => encode p r (encode p l (frame p true a s))
+
+-- Direct assignment by looking back at all previous bags, without a live vector.
+def order : Bags → List (Bool × List Nat)
+  | .empty => []
+  | .bag s _ .empty .empty => [(false,s)]
+  | .bag s _ l r => (true,s)::(order l++order r)
+
+def owners {p w : Nat} (es : List (Row p w)) (d : Bags) : Mask.Tape := Id.run do
+  let mut prev : List (List Nat) := []
+  let mut tape : Mask.Tape := []
+  for (fork,xs) in order d do
+    tape := .head fork::tape
+    for e in es do
+      let hit := fun s : List Nat => s.contains e.1.1.toNat && s.contains e.1.2.toNat
+      tape := .row (hit xs && !prev.any hit)::tape
+    prev := xs::prev
+  return tape
+
+def checkGroups {p w : Nat} (es : List (Row p w)) (tail : List Bool) (d : Bags)
+    (j count len : Nat) (s : Planner.State) (refPlan : Plan) : IO Unit := do
+  let m := es.length
+  let visits := order d
+  let mut expected := j + count*(p+1) + 2*m*p + 3
+  for (_,xs) in visits do
+    let h := xs.length
+    let probe := h*(3*p+4)+3
+    let scan := m*(2*p+2*probe+5)+m*p+m+3
+    expected := expected + 2*h*(p+1)+3+scan
+  expected := expected + 2*m+3 + visits.length*(2*m+3) + 3
+  let some (.group start) := Allocate.step (.find s) | throw (IO.userError "missing handoff")
+  let mut cur := start
+  let mut n := 0
+  let mut peak := Groups.cells start
+  for _ in [:expected+1] do
+    let some next := Groups.step cur | break
+    check (Groups.cells next ≤ Groups.cells cur+1) "group growth"
+    peak := max peak (Groups.cells next)
+    n := n+1
+    cur := next
+  let .done r o := cur | throw (IO.userError "short group run")
+  check ((Groups.step cur).isNone && n == expected && r == Release.start es tail &&
+    o == owners es d && o.length == visits.length*(m+1) && len ≤ Volume.cap p count j &&
+    n ≤ Allocate.extra j count m p) "ownership, time, stack volume or packet restoration"
+  let claimed := o.count (.row true)
+  check (claimed == m) "claim count"
+  let some result := Owners.planOf r o | throw (IO.userError "missing group plan")
+  check (result.p == p && result.w == w && result.width == refPlan.width &&
+    result.tail == tail && Serial.preorder result.tree == Serial.preorder refPlan.tree)
+    "numbered plan of positional groups"
+  IO.println s!"PASS groups {m} records, {visits.length} bags, {len} input symbols, {o.length} output symbols, {n} steps, peak {peak}"
 
 def packetCase {p w : Nat} (es : List (Row p w)) (tail : List Bool)
     (nested retry resumeBad : Bool) : IO Unit := do
@@ -2008,6 +2059,7 @@ def packetCase {p w : Nat} (es : List (Row p w)) (tail : List Bool)
   check (uPlan.p == refPlan.p && uPlan.w == refPlan.w && uPlan.width == refPlan.width &&
     uPlan.tail == refPlan.tail && Serial.preorder uPlan.tree == Serial.preorder refPlan.tree)
     "numbered preorder from the bag log"
+  checkGroups es tail ans.2.2 j u.length out.length s refPlan
   check ((!nested || deepest ≥ 2) && (!retry || j > 1) &&
     (!resumeBad || (bad && cleared > 0))) "missing nested call or failure path"
   IO.println s!"PASS planner d={u.length}, k={j}, {n} steps, {calls} calls, {resumes} reloads, depth {deepest}, {cleared} pops, sibling after failure {bad}"
@@ -2021,6 +2073,8 @@ def main : IO Unit := do
   packetCase (p := 0) (w := 0) [] [] false false false
   packetCase (p := 0) (w := 2) [((0,0),true,false,5)] [true,false] false false false
   let tail := [false,true,false,true,true]
+  packetCase (p := 2) (w := 3) [((2,1),true,false,11),((1,2),false,true,8),
+    ((2,1),false,true,3),((2,1),true,false,11)] tail false false false
   packetCase (fixture 5 [(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)]) tail false true false
   packetCase (fixture 8 [(0,4),(0,5),(1,6),(6,7)]) tail true false false
   packetCase (fixture 7 [(0,1),(0,4),(0,5),(1,4),(1,5),(4,5),(0,6)]) tail false true true

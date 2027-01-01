@@ -44,16 +44,19 @@ def step (s : State) : Option State :=
   | .load => match s.clock with
     | 0 => some {s with pc := .left}
     | k+1 => match s.x,s.y with
-      | x::xs,y::ys => some {s with clock := k, x := xs, y := ys, a := x::s.a, b := y::s.b,
+      | x::xs,y::ys => some {s with
+          clock := k, x := xs, y := ys, a := x::s.a, b := y::s.b,
           spare := Dict.copy y::s.spare, r := {r with query := Dict.copy x::r.query}}
       | _,_ => none
   | .left => match Probe.step r with
     | some u => some {s with r := u}
-    | none => some {s with pc := .right r.seen, spare := r.query,
+    | none => some {s with
+        pc := .right r.seen, spare := r.query,
         r := {r with pc := .row, query := s.spare, seen := false}}
   | .right h => match Probe.step r with
     | some u => some {s with r := u}
-    | none => some {s with pc := .clear, out := .row (h && r.seen)::s.out,
+    | none => some {s with
+        pc := .clear, out := .row (h && r.seen)::s.out,
         r := {r with pc := .row, seen := false}}
   | .clear => match s.spare,r.query with
     | [],[] => some {s with pc := .row}
@@ -81,8 +84,8 @@ theorem growth (s t : State) (e : step s = some t) : cells t ≤ cells s+1 := by
   all_goals
     cases e
     first
-    | (rename_i u h; rw [cells, cells, Probe.conserve _ _ h]; omega)
-    | (simp only [cells,Probe.cells,*,List.length_cons,List.length_nil]; omega)
+    | (rename_i u h; have eq := Probe.conserve _ _ h; simp only [cells,eq]; omega)
+    | (simp only [cells,Probe.cells, *,List.length_cons,List.length_nil]; omega)
 
 def test (d : List (BitVec p)) (u : BitVec p) := decide (u.toNat ∈ Reply.ids d)
 
@@ -160,7 +163,8 @@ theorem one (m n : Nat) (x y a b : Word) (d : List (BitVec p)) (e : Row p w) (o 
   rw [show U.length = p from Dict.length_entry _,Nat.zero_add] at c
   have eq : Shape.here names (Reply.ids d) e = (H && test d e.1.2) := by
     apply Bool.eq_iff_iff.mpr
-    simp [H,Shape.here,names,test]
+    simp only [H,Shape.here,names,test,Bool.and_eq_true,decide_eq_true_eq]
+    exact ⟨of_decide_eq_true,fun h => decide_eq_true h⟩
   rw [eq,show cost d.length p =
     p+1+(Probe.time d.length p+(Probe.time d.length p+(p+1)+1)+1)+1 by unfold cost; omega]
   exact .next rfl (l.append (r.append (.next rfl (s.append (.next rfl c)))))

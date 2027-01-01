@@ -110,8 +110,9 @@ theorem one (es : List (Row p w)) (b : Bool) (d : List (BitVec p)) (t : Stack) (
     | nil => exact .nil _
     | @next s u v n e _ ih =>
       refine .next ?_ ih
-      cases a : s.pc <;> first | (simp only [step,a,e,Option.map_some]; rfl)
-        | (simp [Mask.step,a] at e)
+      cases a : s.pc
+      case done => simp [Mask.step,a] at e
+      all_goals simp only [step,a,e,Option.map_some]
   rw [show Mask.time es.length d.length p+(x.size+1)+1 =
     Mask.time es.length d.length p+(x.size+1+1) by omega]
   exact (unframe _ _ _ _ _).append ((lift (Mask.pass es d o)).append
