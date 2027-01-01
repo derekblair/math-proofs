@@ -8771,6 +8771,11 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.fixed
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.hits_length
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.save_length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.with_spare
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.word_lt
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.word_inj
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.bit_bounds
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.bit_inj
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.zero_enough
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.lift_enough
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.retire
@@ -8787,6 +8792,15 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.load_length
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.trace_length
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.transfers
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.together
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.each
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.square_index
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.save_safe
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.seek_safe
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.hits_safe
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.load_safe
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.trace_safe
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.traffic_safe
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.correct_row
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.replay_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.row_mem
@@ -8850,7 +8864,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2273 && checked > 0 do
+  unless modules == 2275 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

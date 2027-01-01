@@ -2151,11 +2151,13 @@ import MathProofs.DyadicRank.StoredFastLoopHits
 import MathProofs.DyadicRank.StoredFastLoopSample
 import MathProofs.DyadicRank.StoredFastLoopTape
 import MathProofs.DyadicRank.StoredFastLoopAccess
+import MathProofs.DyadicRank.StoredFastLoopLayout
 import MathProofs.DyadicRank.StoredFastLoopResidual
 import MathProofs.DyadicRank.StoredFastLoopCover
 import MathProofs.DyadicRank.StoredFastLoopCorrect
 import MathProofs.DyadicRank.StoredFastLoopGuard
 import MathProofs.DyadicRank.StoredFastLoopTransfers
+import MathProofs.DyadicRank.StoredFastLoopAddresses
 import MathProofs.DyadicRank.StoredFastLoopReplay
 import MathProofs.DyadicRank.StoredFastLoopBasis
 import MathProofs.DyadicRank.StoredFastLoopMergeRank
