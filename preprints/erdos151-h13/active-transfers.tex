@@ -10,9 +10,9 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--930}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--942}
 \author{Math Proofs project}
-\date{31 December 2026}
+\date{1 January 2027}
 
 \begin{document}
 \maketitle
@@ -166,6 +166,10 @@ classify the graphs at $130$ edges and restrict those at $131$.
 Sections 864--879 check the copy implication again, determine
 independent domination on extensions and exclude five more
 profiles externally at $131$.
+Sections 914--915 exclude two three-blank profiles. Section 925
+refutes the unrestricted budget-56 premise at $132$ edges.
+Sections 931--942 give a direct bound on sixes and exclude
+two more profiles externally at $131$, leaving seven.
 All four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -14161,5 +14165,311 @@ build or axiom audit. The numbered coverage and exclusion at order 25,
 the low-vertex test at 131 and the other finite inputs still need
 formal proofs. All four formal tests of Section 169 and general
 Erd\H{o}s \#151 remain open.
+
+\section*{An outside count at 131 edges (Sections 931--932)}
+
+Let $Q$ be triangle-free on 34 vertices with independence number
+at most eight and 131 edges. Put $q(x)=8-d(x)$ and
+$L(x)=\sum_{y\sim x}q(y)$. The losses $q$ are nonnegative since
+neighborhoods are independent. They sum to ten. Assume just the
+two deletion floors of Section 919, namely 76 at degree seven
+and 69 at degree eight. These imply
+\[
+                         L(x)+q(x)\ge 2
+\]
+since the closed deletion leaves $131-8d(x)+L(x)$ edges.
+At degree six and below the loss alone suffices.
+
+Take $S\subseteq V(Q)$, with $s=|S|$ and $e$ internal edges.
+Write $C$ for the vertices outside $S$ with no neighbor in $S$,
+and $t=\sum_{y\notin S}q(y)$. The vertices outside $S\cup C$
+require at least one edge each from the cut of $S$. Therefore
+\[
+              |C|\ge34-s-\sum_{x\in S}d(x)+2e .
+\]
+For any $y$, the set $N(y)\cap C$ is independent and has no
+edges to $S$. Dropping one endpoint per internal edge gives an
+independent set in $S$ of size at least $s-e$. Equivalently one
+can use the linear edge floor $n-8$ on $(N(y)\cap C)\cup S$.
+Thus $|N(y)\cap C|\le8-s+e$, and
+\[
+  2|C|-t\ \le\ \sum_{x\in C} L(x)
+   =\sum_{y\notin S}|N(y)\cap C|\,q(y)
+   \ \le\ (8-s+e)t .
+\]
+For any three sixes we have $t=4$ and $|C|\ge13+2e$, giving
+$22+4e\le20+4e$. This proves the bound on the number of sixes
+used in Section 921 without the search there. In the isolated
+application to forty incidences the remaining hypotheses are the
+tied stage of Section 907, the budget-55 stage, the restoration
+conditions of Section 924 and the tests for the other profiles.
+
+\section*{Four marks at order 24 (Sections 933--934)}
+
+We now use the hypotheses of Section 862, including absence of a
+spanning copy and the additional floor 84 at degree six. Consider
+a passing long layer with $t=2$ blanks, $p=23$ or 24 private
+vertices and $s=41$ incidences. These uses of $t,s$ are independent
+of the preceding outside count. Restore all six marks to $Q$.
+The resulting graph has independence cap nine by the union
+condition on labels. Delete marks $a,b$ together with the union
+$U$ of their two rows. Every independent set remaining can be
+augmented by $a,b$. Thus the graph on $38-|U|$ vertices has cap
+seven. Its four remaining marks are independent and leave exactly
+two blanks. Vertices whose labels met either deleted mark are gone.
+
+We use the earlier ordinary floors and the coverage of the numbered
+families throughout. At order 24 the floor is 56 by Section 155.
+The tests in Sections 730 and 876 give at least four blanks at 56
+and 57 edges. At 58 choose a minimum of $2c+2d^2-5d$ as in
+Section 654. Here $d$ is the degree and $c$ the number of edges
+on the $r=23-d$ vertices left after the closed deletion.
+The score sum is $19\cdot116<24\cdot92$. For $16\le r\le23$ use
+the cap-six floors
+\[
+                  15,\ 25,\ 30,\ 37,\ 44,\ 51,\ 57,\ 66 .
+\]
+The last six are the inputs of Section 730 and the second follows
+from Section 764. At 16, minimum degree at least two forces 16 edges.
+Otherwise a deletion leaves at least 14 vertices of cap five,
+requiring 20 edges by Section 23. This suffices for the first bound.
+
+For every departure below 92 restore the $d$ independent neighbors
+with $58-c-d$ entries in their rows. Use the input families of
+Section 730 and the numbered $18/33$ restoration of Sections
+818--825. For any $j$ chosen rows the common missed set must have
+independence number at most $7-j$. Compute the independence numbers
+on all subsets of a core by branching on its first vertex. Enumerate
+rows in order of size and then mask, allowing repetitions whenever
+the subset test permits them. Permuting the $d$ neighbors always
+puts them in this order. Recheck the minimum score on the completed
+graph, retaining ties, without identifying different roots.
+\[
+\begin{array}{c|r|r|r|r}
+ r/c&\text{cores}&\text{lists}&\text{minima}&\text{quadruples}\\\hline
+ 18/30&1&8940&8940&21346920\\
+ 18/31&15&162210&113565&268432228\\
+ 18/32&382&672358&17552&41221778\\
+ 18/33&8652&918810&65&150716\\
+ 19/37&11&81943&81350&192576779\\
+ 19/38&417&373111&151347&356922566\\
+ 19/39&10447&456895&247&574873\\
+ 20/44&15&30624&0&0
+\end{array}
+\]
+For each minimum take every independent quadruple in increasing
+order. Subtract the size of its combined neighborhood from 20.
+None of the $881225860$ values in \texttt{marks107.cpp} is at most
+two. This gives a floor of 59.
+
+\section*{The shorter deletion first (Sections 935--936)}
+
+At order 25 start from 65 edges by Section 155. Section 872
+excludes 65 and the unrestricted quadruple count in Section 926
+excludes 66. At 67 we must keep all 318 placements of Section 926,
+including the short private groups. Write $i$ for the shorter of
+the deleted row lengths. Taking this mark and its neighbors out
+of the graph of order 40 leaves $39-i$ vertices of cap eight.
+The second deleted mark has $13-i$ neighbors there. The inventory
+calculation below checks $i\le7$ at this order.
+
+Select six neighbors of this second mark. They are independent.
+Enlarge each of their rows on the table to a maximal independent
+set, which can only decrease the set of vertices missed. For each
+$j$ of these rows, an independent $(9-j)$-set missed by all $j$
+would give an independent nine in the graph of cap eight.
+Every maximal independent set on these tables misses a seven.
+Hence we can search distinct rows using the disjoint signatures
+of Section 927. The table records the number of placements, how
+many admit a list of six after pair tests, and the total numbers
+of lists after pair tests.
+\[
+\begin{array}{c|r|r|r|r}
+\text{private sizes}&\text{placements}&\text{admitting six}&
+  \text{six}&\text{seven}\\\hline
+2344&21&0&0&0\\
+2444&35&0&0&0\\
+3344&84&16&1229&0\\
+3444&169&28&23444&155\\
+4444&9&2&6&0
+\end{array}
+\]
+Every list of six fails at least one subset of size three or more.
+This extends the 68-edge floor to the required short groups.
+
+At order 26 the floor in Section 155 is 73. Use the tables of
+Sections 160, 642--649 and 678--685. The same increasing
+quadruple search gives the following counts in \texttt{windows107.py}.
+\[
+\begin{array}{c|r|r|r}
+ \text{edges}&\text{tables}&\text{quadruples}&\text{least blanks}\\\hline
+ 73&62&186422&4\\
+ 74&1625&4781399&4\\
+ 75&23409&67382097&3
+\end{array}
+\]
+Thus 76 applies for either deleted length. With Section 662,
+the floors and gains $f$ above $9n-160$ are
+\[
+\begin{array}{c|rrrrrrr}
+ n&22&23&24&25&26&27&28\\\hline
+ \text{floor}&42&49&59&68&76&84&93\\
+ f&4&2&3&3&2&1&1
+\end{array}
+\]
+
+\section*{A separate allowance for each row (Sections 937--938)}
+
+Write $B$ for the two blanks and $A_a$ for the row of mark $a$.
+At each vertex $y$ let $\ell(y)$ be its label size. The degree
+caps sum to $9\cdot34-41-2=263$ while the degrees sum to 262.
+Hence exactly one vertex $v$ is one below its cap. In particular
+\[
+ q(y)=\max(0,\ell(y)-1)+[y=v],\qquad
+ \ell(y)=1+q(y)-[y\in B]-[y=v].
+\]
+By Section 862 degrees are at least six, every vertex has a low
+neighbor and eights have load at least two. Let $T$ be the low
+vertices, with $b$ sixes and $10-2b$ sevens. Set $H=V(Q)\setminus T$.
+The load sum is $12b+7(10-2b)=70-2b$. Consequently
+\[
+ E=\sum_{y\in H}(L(y)-2)
+   =22-4b-\sum_{x\in T}L(x)\ge0.
+\]
+For $a\ne c$ let $U=A_a\cup A_c$ and let $M(a,c)$ count
+edges between the rows. Each row is independent and their common
+members are isolated in $U$. The degree sum on $U$ in the restored
+graph of order 40 is $9|U|-[v\in U]$. All edges incident to deleted
+marks already meet $U$. Section 192 therefore gives
+\[
+  172-9|U|+[v\in U]+M(a,c)\ \ge\ 9(38-|U|)-160+f .
+\]
+Thus $M(a,c)\ge10+f-[v\in U]$. Let $P_a$ sum these five lower
+bounds over $c\ne a$. Define the signed shortfall
+\[
+ R_a=P_a-\sum_{x\in A_a}d(x)-2|A_a\cap H|
+          -\sum_{x\in A_a\cap T}L(x)+2+[v\notin A_a].
+\]
+Each neighbor of a vertex in $A_a$ misses $a$ by triangle freedom.
+Hence
+\[
+ \sum_{c\ne a} M(a,c)=
+ \sum_{x\in A_a}\sum_{y\sim x}\ell(y)
+ =\sum_{x\in A_a}(d(x)+L(x))-C_a,
+\quad
+ C_a=\sum_{y\in B}|N(y)\cap A_a|+|N(v)\cap A_a|.
+\]
+By the missing-mark condition $C_a\ge 2+[v\notin A_a]$,
+also when $v$ is a blank and its contact is counted twice. It
+follows that $R_a\le\sum_{x\in A_a\cap H}(L(x)-2)$. An eight has
+at most one mark, so the six sets on the right are disjoint. Thus
+\[
+                         \sum_a\max(0,R_a)\le E .
+\]
+
+When $v\notin B$, both blanks have degree eight. Write $d$ for
+the indicator of the edge on $B$ and $K=|N(v)\cap B|$. The part
+of $\sum_a C_a$ from the blanks equals
+\[
+    16+\sum_{y\in B}L(y)-2d-K\ \ge\ 20-2d-K .
+\]
+The part from $v$ is $8-q(v)+L(v)-K$. The two parts together
+exceed the basic allowances $12+6-\ell(v)$ by at least
+$10+L(v)-2(d+K)$, since $q(v)=\ell(v)$. Triangle freedom gives
+$d+K\le2$. Summing the row comparisons before taking positive
+parts gives the second necessary condition
+\[
+                         \sum_a R_a+6+L(v)\le E.
+\]
+Here we allow all of $E$ for private vertices even when some excess
+belongs to blanks.
+
+\section*{A common neighbor costs excess (Sections 939--940)}
+
+The private groups have sizes $3,4,4,4,4,4$ at $p=23$ and
+$4,4,4,4,4,4$ at $p=24$. Minimum degree six bounds the label
+size by three. The $32-p$ larger labels consist of $p-23$ triples
+and $55-2p$ doubles. A triple cannot be $v$. For each inventory
+take $v$ blank, private in one of the six groups, or any double.
+Within a private group, or between blanks, the choice of vertex
+is immaterial for these necessary conditions.
+
+Apply the slots of Section 181 and the ordering of Section 183,
+then take one representative under permutations of marks preserving
+the group sizes. The 372 and 451 ordered inventories reduce to 29
+and 68 orbits respectively. To check coverage separately, observe that
+two equal doubles would violate the slot bound on their two marks
+at an end with four private vertices. At $p=24$ two distinct doubles
+contained in a triple share a mark. On these three marks the common
+row would contain seven entries, exceeding six. Choose the triple
+if needed, then all subsets of distinct pairs of the required size.
+Apply these observations and the row lengths six through eight.
+Check every omitted candidate for a violated slot, and check inclusion
+in the opposite direction. The two orbit unions have sizes 2180 and
+36960. Each representative has all fifteen orders in $[22,28]$.
+At order 25 the shorter row has length at most seven.
+
+The vertices in $T$ are exactly the larger labels and $v$, with
+$v$ counted once. Over all representatives there are 1416 choices
+including the position of $v$. Use \texttt{rows107.cpp} to enumerate
+simple graphs on these vertices. An edge $xy$ must have disjoint
+labels, cannot close a triangle and costs $q(x)+q(y)$ against
+$22-4b$. Stop at the degree caps $8-q(x)$. Require no isolates.
+Try all later neighbors of each vertex in increasing index order,
+allowing the row to finish whenever it has positive degree.
+All loads on $T$ are then known, since vertices outside have zero
+loss. The first and second tests are the two inequalities above,
+with the second omitted for a blank $v$.
+\[
+\begin{array}{c|c|r|r|r|r|r}
+ p&\ell(v)&\text{choices}&\text{graphs}&\text{first}&
+      \text{second}&\text{final}\\\hline
+23&0&29&72080536&0&0&0\\
+23&1&174&140319272&39507&0&0\\
+23&2&261&2545085&1602&12&0\\
+24&0&68&2154265&0&0&0\\
+24&1&408&4195286&0&0&0\\
+24&2&476&61930&0&0&0
+\end{array}
+\]
+A shorter run reserves a unit of future load at each isolated
+vertex outside a tested row. These units cannot contribute to
+that row or to excess at eights. Even assigning every other unit
+to the row must suffice. This test reduces the graph count from
+221356374 to 5915504 with the same 41109 first passes and the
+same twelve records after the second test.
+
+Fix a six $x$. Let $D\subseteq T\setminus\{x\}$ consist of vertices
+with labels disjoint from the label of $x$, nonadjacent to $x$,
+without a common neighbor with $x$ in $T$. The frozen layer still
+requires each such pair to have a common neighbor. Hence
+\[
+ |D|\le\sum_{y\in H\cap N(x)}|N(y)\cap D|
+ \le\sum_{y\in H\cap N(x)}(L(y)-2)\le E .
+\]
+The middle inequality counts loss two at $x$ and at least one at each
+target. It holds even when many targets have the same witness.
+All twelve remaining records have nine doubles, with the spare
+double $v$ of degree six. It has a single neighbor in $T$. There
+are eight edges in $T$, so $\sum_{x\in T}L(x)=17$ and $E=1$.
+Directly testing the disjoint nonedges at $v$ gives three targets
+in each record. This proves the final column.
+
+\section*{Scope of the endpoint computation (Sections 941--942)}
+
+After Sections 914--915 and the two exclusions above, the remaining
+external profiles at 131 edges are
+\[
+ (0,24,44),\ (1,23,43),\ (1,24,42),\ (1,24,43),\
+ (2,22,42),\ (2,23,42),\ (2,24,42).
+\]
+The isolated source separates these seven from the two earlier
+three-blank cases and the new two-blank cases. For the last two
+the proposed reduction takes the degree-six floor and an explicit
+obligation to produce an unpaid set $D$ in a putative passing layer.
+The finite searches above are external. The earlier numbering,
+cut and copy inputs still require formal proofs. The new Lean
+sources have no kernel build or axiom audit. The four formal
+tests of Section 169 and general Erd\H{o}s \#151 remain open.
 
 \end{document}
