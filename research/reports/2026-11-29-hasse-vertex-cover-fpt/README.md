@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **168,731,052,181,556,746** distinct positions on empty input.
-The **72,908** [remaining gaps](#individual-coverage-in-tranche-108)
-include 74 later sample interiors and 17 gaps in the final division.
+Native checks cover **172,458,603,284,721,639** distinct positions on empty input.
+The **72,906** [remaining gaps](#individual-coverage-in-tranche-108)
+include 72 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3808,20 +3808,23 @@ The [union](check_zero_union.py) takes `--checkpoint 72 --historical
 
 ### Individual coverage in tranche 108
 
-[Probe 97](../../../VERIFY-187.md#probe-97-and-restart-73) checked the
-subtraction in sample 24, reading **990,145,178,720,887** positions
-on each source. The tapes passed from the caller down all 56 slices.
-Replaying 4,424 logged division returns and 2,123 point rows reproduced
-all 9,800 caller rows and all 49 sample clocks. Coverage now totals
-**168,731,052,181,556,746** positions with **72,908 gaps**. Grouped entry
-and shared control leave continuous replay open.
+[Probe 97](../../../VERIFY-187.md#probe-97-and-restart-73),
+[probe 98](../../../VERIFY-187.md#probe-98-and-restart-74) and
+[probe 99](../../../VERIFY-187.md#probe-99-and-restart-75) closed the
+subtraction, first rewind and comparison in sample 24. The three runs
+added **4,717,696,281,885,780** distinct positions. Each used 56 serial
+slices from the live caller. Replaying 4,536 logged division returns
+and 2,123 point rows reproduced all 9,800 caller rows and all 49 sample
+clocks. Coverage now totals **172,458,603,284,721,639** positions with
+**72,906 gaps**. Calculated entry states and shared control leave
+continuous replay open.
 
-Resume with **job 73, probe 98**, the first rewind in sample 24.
-Use the probe-only `direct73` and include `probe97.log` in the
-[earlier logs](../../../VERIFY-187.md#reproducing-restart-73). Use
-`--first 73 --end 74` for the [restart](check_probe_resume.py).
+Resume with **job 75, probe 101**, the second rewind in sample 25.
+Use the probe-only `direct75` and include `probe97.log`, `probe98.log`
+and `probe99.log` in the [earlier logs](../../../VERIFY-187.md#reproducing-restarts-74-and-75).
+Use `--first 75 --end 76` for the [restart](check_probe_resume.py).
 The [union](check_zero_union.py) recovers the combined total at this
-stop with `--checkpoint 73 --historical --completed-move`.
+stop with `--checkpoint 75 --historical --completed-move`.
 
 ## Near-optimal jump score histograms
 

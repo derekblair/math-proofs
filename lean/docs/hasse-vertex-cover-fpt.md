@@ -50,9 +50,11 @@ closed the subtraction in sample 22. [Probe 90](../../VERIFY-187.md#probe-90-and
 and [probe 91](../../VERIFY-187.md#probe-91-and-restart-69) closed its first
 rewind and comparison. [Probes 93 through 95](../../VERIFY-187.md#probe-95-and-restart-72)
 closed the remaining interiors in sample 23. [Probe 97](../../VERIFY-187.md#probe-97-and-restart-73)
-closed the subtraction in sample 24. Coverage reaches
-168,731,052,181,556,746 positions with 72,908 gaps. The [reverse check](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
-matched both stops of all 68 published restarts.
+closed the subtraction in sample 24. [Probes 98](../../VERIFY-187.md#probe-98-and-restart-74)
+and [99](../../VERIFY-187.md#probe-99-and-restart-75) closed its first rewind
+and comparison. Coverage reaches
+172,458,603,284,721,639 positions with 72,906 gaps. The [reverse check](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+matched both stops of all 70 published restarts.
 
 ## One edge
 
