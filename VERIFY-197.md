@@ -119,10 +119,21 @@ $2^{2J+H}$ trial space of the signed algorithm on a graph packet.
 | `Replies` | 16,196 readouts took 483,844 steps. Tests cover all lists through three rows on zero-, one- and two-bit keys with three payloads, before and after directional collection. First-hit order, the presence flag and the deeper stack agreed. Two terminal handoffs distinguish absence from a present zero. |
 | `Routed` and [slot script audit](research/reports/2026-11-29-general-urm-treewidth/urm-routed-audit.py) | Parse 1,041 packets and use the list ownership output to start physical trimming. The descriptor sweeps, mask and score transfers and disposal took 534,994 routing transitions. The serial pass took 530,485 steps. Every symbol, slot count and time agreed with the independently reweighted named scripts, covering 35,758 commands. |
 | Signed interpretation of the slot scripts | On all 1,024 simple five-vertex graphs and five sparse cases with wide signed scores, the Python table operations used just the live slots, including 4,133 joins. Scores and size histograms matched direct enumeration on the original names in all 1,029 comparisons, with 17 infeasible and 379 tied cases. This is runtime evidence for the missing matching interpretation. |
+| `RulerTest` | 44 meter traces and 54 zero-key probes, including hits and misses for slot counts 1 to 3, node counts 0 to 2 and score widths 0 to 2 before the sign. The probes took 392,385 steps. |
+| `OrdinalTest` | For each list through three rows on two-bit keys and Boolean payloads, compare a leaf, two unary trees and a join under order-sensitive competition. All 2,340 tables with 7,864 rows and 9,360 probes agreed. |
+| `Labels` | 2,495 endpoint passes took 274,660 steps, including repeated addresses and zero-width names. The 2,470 nonempty files split in 59,250 steps. All final stacks, times and storage checks agreed. |
+
+The verification wrapper exited while waiting after the signed audit.
+I reran only the outstanding three harnesses. Their joint exit status
+was zero. All six additions, four regression harnesses and the two
+declaration checks matched the source driver text. An independent
+calculation reproduced the endpoint and typed-table totals and all
+1,041 routed records.
 
 **Paper.** `e8c24e9c7d` updates the [proof map](lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
 and [resource account](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-addresses-to-all-five-fields)
 track [pages 58–62](preprints/general-urm-treewidth/paper.pdf#page=58).
+`c5a806ea68` corrects the slot notation.
 The final [serial bound](preprints/general-urm-treewidth/paper.pdf#page=56)
 uses $b=w+1$ for the actual measured width. The launch estimate in
 the map uses one script count. Two [cached Tectonic renders](preprints/general-urm-treewidth/README.md#rebuild)
@@ -131,6 +142,26 @@ PDFs, TeX logs and extracted text. No TeX warnings, missing glyphs,
 undefined references or overfull or underfull boxes appeared.
 I inspected pages 1, 56, 58–62 and 143–144. The PDF SHA-256 is
 `dbbbd0c071ccfc326757b4c6fcf8e07a68f0a3add244da25309cf33c34e6673a`.
+
+**Evidence on nibbles.** The private directory
+`~/projects/math/math-formalize97-197.h2fkmrEp/` retains source hashes,
+logs, harnesses, reference exports and checks. All 280 manifest entries
+verified. The 12 GiB cgroup recorded no memory-limit or OOM events.
+I removed the 175 MiB private memory-backed build and render directory.
+Relative links resolved in seven documents and the catalogue entry.
+The diff from `ce2f9012fff0` passed `git diff --check`.
+
+| File | SHA-256 |
+|---|---|
+| `evidence/sources.sha256` | `12ad666d3a05233ed513faa01671f1429d106a733085bd2dd2465ce9624bacec` |
+| `evidence/checked.log` | `565406dbd465e292d59010ff9bf035b10953fd271815031fb551fb12cd038c51` |
+| `evidence/Replay.log` | `0c8e3ecb5c8ace058e6355802896bfe0fc98e38a779f78a1629b6fb739999e90` |
+| `evidence/Audit.log` | `2f78f0e070425f50105fa01df8fbda54cc98671b8cea74a7029ab493755d830c` |
+| `evidence/Events.log` | `d17a8de1529dee44c54e87cb8a924f40cc25a47c3e63ca49e23477ec422ba9d4` |
+| `evidence/routed.jsonl` | `89370f0c979b6142c12d9214085ca725f83fe3bc72cccdbd365b396d96918a0b` |
+| `evidence/routed-audit.log` | `32290b798de9773dee4e6d38d01cc7a7b6ace01b93cecfe8e1be21bb5bde4b56` |
+| `validate.log` | `2b217d6e54d6aba02be64492061d74db0906f514f7d855f6147c95c30cc5e0de` |
+| `SHA256SUMS` | `fb3c6294871cf91796160403dad8234a3b0d780363fc27285ef6f1faf253c012` |
 
 **Remaining work.** Charge the descriptor sweeps including their
 stack, directory operations and selectors. Replace gate setup and
