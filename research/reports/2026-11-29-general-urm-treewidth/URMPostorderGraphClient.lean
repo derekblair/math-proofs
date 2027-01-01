@@ -181,6 +181,16 @@ private theorem lift {n c : Nat} {s t : Terminals.State}
     rw [Nat.add_mul]
     omega
 
+private theorem positions {α : Type} {f : Stack → Option α} {s t : Terminals.State}
+    {n : Nat} (h : Run (drive f) s n t) :
+    t.todo + t.stack.length = s.todo + s.stack.length := by
+  induction h with
+  | nil => rfl
+  | next e _ ih =>
+    rw [ih]
+    unfold drive at e
+    split at e <;> exact conservation _ _ _ e
+
 /-- Count control, launch and residual transitions over the actual
 trial schedule. A successful return retains both assignment and side. -/
 theorem schedule (es : List (Row p w)) (k q : Nat) (nd : (ids U).Nodup) :
@@ -196,23 +206,24 @@ theorem schedule (es : List (Row p w)) (k q : Nat) (nd : (ids U).Nodup) :
       service (frame es U q (Limits.pack k t)) = none ∧
       match res.2 with
       | none => t = ⟨.up,W.length,[]⟩
-      | some z => t.pc = .hit ∧ Limits.client adj V W k t.stack = some z := by
-  have sub : List.Sublist (ids (U.take q)) (ids U) := (List.take_sublist q U).map _
-  obtain ⟨n,t,tr,b,_,_,out⟩ :=
-    Limits.search (Build.graph names es) k nd (nd.sublist sub) sub.subset
-  obtain ⟨m,le,h⟩ := lift (es := es) (q := q) nd tr rfl
+      | some z => t.pc = .hit ∧ t.stack.length = W.length ∧
+          Limits.client adj V W k t.stack = some z := by
+  obtain ⟨n,t,tr,b,out⟩ :=
+    Terminals.search (Build.graph names es) (ids U) (ids (U.take q)) k
+  have size := positions tr.run
+  obtain ⟨m,le,h⟩ := lift (es := es) (q := q) (k := k) nd tr rfl
   dsimp only
   refine ⟨m,t,by omega,h,?_,?_⟩
   · cases res : (TerminalSearch.run (Build.graph names es) (ids U) (ids (U.take q)) k).2 <;>
       rw [res] at out
     · rw [out.1]; rfl
-    · obtain ⟨pc,n,w⟩ := t
-      have hit : pc = .hit := out.1
-      cases pc <;> first | rfl | exact absurd hit (by decide)
+    · obtain ⟨v,rfl,_⟩ := out
+      rfl
   · cases res : (TerminalSearch.run (Build.graph names es) (ids U) (ids (U.take q)) k).2 <;>
       rw [res] at out
     · exact out.1
-    · exact out
+    · obtain ⟨v,rfl,hv⟩ := out
+      exact ⟨rfl,by simpa using size,hv⟩
 
 end URMBitRun.Graph.Client
 

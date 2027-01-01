@@ -66,6 +66,7 @@ modules=(
     URMPostorderGraphAllowances
     URMPostorderGraphClient
     URMPostorderGraphSpace
+    URMPostorderGraphAnswer
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -101,6 +102,7 @@ roots=(
     URMPostorderGraphAllowances
     URMPostorderGraphClient
     URMPostorderGraphSpace
+    URMPostorderGraphAnswer
 )
 
 check_lean() {
@@ -183,6 +185,7 @@ import URMPostorderGraphReply
 import URMPostorderGraphAllowances
 import URMPostorderGraphClient
 import URMPostorderGraphSpace
+import URMPostorderGraphAnswer
 open Lean
 run_cmd do
   let env ← getEnv
@@ -201,7 +204,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 87 do throwError "unexpected module count"
+  unless nmods == 88 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -230,6 +233,7 @@ import URMPostorderGraphReply
 import URMPostorderGraphAllowances
 import URMPostorderGraphClient
 import URMPostorderGraphSpace
+import URMPostorderGraphAnswer
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -1214,6 +1218,43 @@ private def residualTests : IO Unit := do
         successes := successes+1
   expect (launches > successes && successes > 0 && successes < 30) "controller coverage"
   IO.println s!"PASS 30 controllers, {offers} offers, {launches} launches, {successes} successes, {steps} total steps"
+  let mut wins := 0
+  let mut deleted := 0
+  for mask in [0,1,5,7,37,72,128,576,1023] do
+    let U := (List.range 5).map (BitVec.ofNat 3)
+    let es : List (Graph.Row 3 0) := U.flatMap fun x =>
+      (U.filter fun y => x.toNat < y.toNat &&
+        mask.testBit (y.toNat*(y.toNat-1)/2+x.toNat)).map fun y =>
+          ((x,y),false,false,BitVec.ofNat 1 0)
+    let us := Reply.ids U
+    let real := (TerminalSearch.run (Build.graph Graph.names es) us (us.take 4) 1).2
+    let mut setup := Allowances.start 1 U.length
+    for _ in [:Allowances.time 1 U.length] do
+      let some t := Allowances.step setup | throw (IO.userError "short setup")
+      setup := t
+    expect (setup.pc == .done false) "expected split"
+    let service := Client.controller (Client.prepare es U setup.positions)
+    let mut s := Client.Control.ready (Allowances.controller setup) []
+    for _ in [:10000000] do
+      let some t := service s | break
+      s := t
+    let .ready v tape := s | throw (IO.userError "unfinished split")
+    expect ((service s).isNone && (v.1.pc == .hit) == real.isSome) "split outcome"
+    if let some (del,f) := real then
+      let b := Reply.route U v.1.stack
+      let V := Reply.ids (Reply.live U setup.positions v.1.stack)
+      let Z := Reply.ids (Survivors.gone U (U.take setup.positions) v.1.stack)
+      expect (b.gone == Dict.file (Z.map (BitVec.ofNat 3)) && b.z == Z.length) "first deletions"
+      let mut u := Recover.start 3 b.twin tape b.free
+      for _ in [:Recover.time 3 b.n (tape.length / 5)] do
+        let some t := Recover.step u | throw (IO.userError "short recovery")
+        u := t
+      expect ((Recover.step u).isNone && Z ++ Recover.decode V u.out == del &&
+        u.out.map Prod.snd == V.map f) "first separator columns"
+      wins := wins+1
+      deleted := deleted+del.length
+  expect (wins > 0 && wins < 9 && deleted > 0) "nonleaf coverage"
+  IO.println s!"PASS 9 nonleaf calls, {wins} recovered first answers, {deleted} total deletions"
   IO.println "PASS 15 rerouting, loop, antiparallel and repeated network decisions"
 
 def main : IO Unit := do
