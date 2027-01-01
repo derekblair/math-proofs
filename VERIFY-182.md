@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 113 on nibbles](#tranche-113-on-nibbles).** Sections 597–604 add thirteen modules. All thirteen compiled. The first twelve passed the scoped audit and replay. The extended audit is pending. All five checks passed and two renders of the [607-page paper](preprints/dyadic-rank/paper.pdf) matched. Full implementation time remains open.
+**PARTIAL · [Tranche 113 on nibbles](#tranche-113-on-nibbles).** Sections 597–604 add thirteen modules. All thirteen compiled and passed the scoped audit and kernel replay. Across 50 modules the audit found only standard axioms in 1,723 declarations. Replay covered all 1,000 theorems. All five checks passed and two renders of the [607-page paper](preprints/dyadic-rank/paper.pdf) matched. Full implementation time remains open.
 
 **PARTIAL · [Tranche 112 on nibbles](#tranche-112-on-nibbles).** The serial build passed for all 2,145 family modules, the umbrella and the audit. Kernel replay covered all 20,851 theorems. The 34,533 declarations used only the three standard axioms. Both Section 596 checks reproduced their digests. The full implementation bound remains open. Earlier entries describe their own checkpoints.
 
@@ -2281,13 +2281,90 @@ The final import closure has 50 modules. This run compiled 32 of them, including
 
 **Audit checkpoints.** The first scoped run through `StoredBitDelivery` matched all 57 named queries. It checked 1,662 declarations in 46 modules and replayed all 955 theorems. The initial replay used the default sysroot lookup, which ran an implicit `lean --print-prefix` without the cap and selected an incompatible Lean 4.34.1 library. It stopped before replay. Setting `LEAN_SYSROOT` explicitly to the 4.35.0 toolchain fixed this. The compiler, audit and replay commands used `-M24576`.
 
-**Current scope.** The final module `StoredBitGrouped` compiled. Its extended audit and replay are pending. The umbrella and full audit are **UNVERIFIED** at this revision. The serial order contains each of the 2,158 family modules exactly once and all 3,279 internal import edges point backwards. The 2,050 direct umbrella imports reach the entire family. The audit has 7,158 queries for 7,124 different names. The family, umbrella, audit and research copy had no whole-word hits for `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp`.
+**Final scoped result.** The audit imported [StoredBitGrouped](lean/MathProofs/DyadicRank/StoredBitGrouped.lean) and checked its entire 50-module import closure. The modules added here account for 364 of the 1,723 declarations. All 60 new named theorem queries matched in order. Three reported no axioms. The rest used only `propext` (57 reports), `Quot.sound` (52) and `Classical.choice` (49), with overlap. The exhaustive declaration audit found these same three axioms and zero others.
+
+The pooled replay started with 35 external imports and no family modules preloaded. It replayed 1,678 declarations including all 1,000 theorems. The ordered module list agreed with the build order. All 45 skipped declarations were compiler-generated `._unsafe_rec` implementations marked `unsafe=false partial=true`. The successful compiles of the thirteen additions took a summed 64.82 seconds, with peak RSS 3,219,928 KiB. The final audit and replay took 3.47 and 4.93 seconds. The minimum recorded disk availability at a build checkpoint was 118,152,228,864 bytes.
+
+```text
+MODULES=50 DECLARATIONS=1723 THEOREMS=1000
+AXIOMS=3 NONSTANDARD=0
+MODULES=50 DECLARATIONS=1723 THEOREMS=1000 EXCLUDED=45 OTHER=0
+```
+
+**Family-wide static checks.** The umbrella and full audit are **UNVERIFIED** at this revision. The serial order contains each of the 2,158 family modules exactly once and all 3,279 internal import edges point backwards. The 2,050 direct umbrella imports reach the entire family. The audit has 7,158 queries for 7,124 different names. The family, umbrella, audit and research copy had no whole-word hits for `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp`.
 
 **Scope.** [StoredBitDelivery](lean/MathProofs/DyadicRank/StoredBitDelivery.lean) defines one job per selected prime. Given an input layout and live operands, the emitter supplies the freshness and tangent recurrence required by the earlier sweep. It reserves arbitrary gaps, writes a predecessor and reads that chain in reverse. The output can be any live value. The header, values and adjoints occupy separate views. `recover_eq` additionally assumes the marked output tangents are residues of one integer within the radius.
 
 For time, the numerical ledger at rank at most n+1 and scale at most r^p supplies a ceiling for bit addresses. The width calculation includes the one-past-end bit cursor and the CRT product. [StoredBitMarking](lean/MathProofs/DyadicRank/StoredBitMarking.lean) charges the columns returned by the direct prime search. [StoredBitRounds](lean/MathProofs/DyadicRank/StoredBitRounds.lean) uses this same list and the reversed restricted growth words. `linked_bits` pays the record reads and writes from a cursor bound. [StoredBitGrouped](lean/MathProofs/DyadicRank/StoredBitGrouped.lean) specializes the local charge to the column allowance and merge moves. With the Section 592 group sizes and Q at least n+1, e, re and r²n, the charge is at most 9Qλ³ per traversal. The resulting bit expression is conditional.
 
 **Remaining work.** Derive the jobs from the interleaved file, including the grouped multipliers, factor and contraction loops. Prove their legal operands, cursor bound and marked semantics. Refine the separate views to bit storage, including constants allocated between operations. Charge the other arrays, file preparation, control and stacks, pin scaling and the physical CRT pass. Establish the local cost hypotheses for this execution. The doubled compiler still needs its own integrated proof. No unrestricted bit-time claim follows.
+
+**Evidence.** SHA-256 digests of the private nibbles records in `math-formalize113-182-eNvI1E`. The build and render directories are disposable.
+
+```text
+0c71400b94840bd375c0141f3dfb67fc012ddf43c5aa2316ef1ee9c56bb3be5d  state.json
+b1cc4e0969c2337b8ffd88d7de7b806b37587291bf0e4bc92814ccbb2bea6d4b  logs/build.log
+33d54968acbee58466e01c5a36539038453ce39c4d5ae4cc2d91dd435a6ae1cb  target.txt
+d37520dc191ff065b51a218e4a9a4094a359ca3d1601d9c2d646e28a0c9a6711  Audit.lean
+44b726fcbebe01504c6bcfa20e4301d79f3c2a31da0dd60c04498b2c4935a9d7  audit.log
+aa567284a879ea61f3c2509f36cdf6eaf4e04f94690337aa9ebbc5ff2a1a3fff  Replay.lean
+e8a43795e13cc47df2fbf415a325b50b1884f192048eb9a917020bfcd2fd14a0  replay.log
+```
+
+<details>
+<summary>Reproduce the scoped build, audit and replay</summary>
+
+Use the archive and package setup under [Reproduction and evidence](#reproduction-and-evidence) at the source revision above. Let `S/lean` contain the Lean sources. From the repository root, write the scoped order, external imports, module list and audit into a fresh private scratch directory. Export `S` first.
+
+```bash
+python3 -B - <<'PY'
+import os, re
+from pathlib import Path
+s = Path(os.environ['S'])
+src = s / 'lean'
+modules, external = [], set()
+def visit(m):
+    if m in modules:
+        return
+    path = src / 'MathProofs' / 'DyadicRank' / (m + '.lean')
+    for dep in re.findall(r'^import (\S+)', path.read_text(), re.M):
+        if dep.startswith('MathProofs.DyadicRank.'):
+            visit(dep.rsplit('.', 1)[1])
+        else:
+            external.add(dep)
+    modules.append(m)
+visit('StoredBitGrouped')
+assert len(modules) == 50
+(s/'order.txt').write_text('\n'.join(modules) + '\n')
+(s/'fullnames').write_text(''.join('MathProofs.DyadicRank.' + m + '\n' for m in modules))
+(s/'external').write_text('\n'.join(sorted(external)) + '\n')
+audit = (src/'DyadicRankAudit.lean').read_text()
+queries = audit[audit.index('#print axioms DyadicRank.StoredBit.opened_le'):]
+assert queries.count('#print axioms ') == 60
+(s/'Audit.lean').write_text('import Lean.Util.CollectAxioms\n' +
+    'import MathProofs.DyadicRank.StoredBitGrouped\n' +
+    queries.replace('modules == 2159', 'modules == 50'))
+PY
+python3 -B preprints/dyadic-rank/build_serial.py --scratch "$S" --packages "$PKGS" \
+  --lock "$LOCK" --disk-floor 107374182400 --memory-floor 17179869184 \
+  --max-lean-others 0 --anon-limit-gib 10.5 --module-timeout 3600
+```
+
+Use the [tranche 112 serial replay](#tranche-112-kernel-replay) program with its generated-entry check and the module, declaration and theorem counts above. Save it as `Replay.lean` under `S`. Set `LEAN_SYSROOT` to the absolute Lean 4.35.0 toolchain directory. Use the same resource gates and shared lock for each command, in order, after confirming all 50 build records succeeded.
+
+```bash
+cd "$S"
+export LEAN_NUM_THREADS=1 LEAN_SYSROOT
+export LEAN_PATH="$S/out"
+for lib in "$PKGS"/*/.lake/build/lib/lean; do
+  if test -d "$lib"; then LEAN_PATH="$LEAN_PATH:$lib"; fi
+done
+"$LEAN_SYSROOT/bin/lean" -M24576 -j1 -DElab.async=false --trust=0 -DwarningAsError=true Audit.lean
+"$LEAN_SYSROOT/bin/lean" -M24576 -j1 -DElab.async=false --trust=0 -DwarningAsError=true \
+  --run Replay.lean external fullnames
+```
+
+</details>
 
 ### Tranche 113 checks
 

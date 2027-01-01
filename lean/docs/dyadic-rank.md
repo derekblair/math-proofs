@@ -4,7 +4,7 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open in Lean. The reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee. Sections 580–586 give a separate written argument using modular pivots.
 
-**PARTIAL · [Tranche 113 on nibbles](../../VERIFY-182.md#tranche-113-on-nibbles).** Sections 597–604 add 13 modules and 60 named theorem queries. The program interface separates legal operands, cursor capacity and correctness of the marked tangent. Group sizes now pay for the column allowance and sort moves. Deriving those groups from the graph remains open. The previous full-family replay predates these sources.
+**PARTIAL · [Tranche 113 on nibbles](../../VERIFY-182.md#tranche-113-on-nibbles).** Sections 597–604 add 13 modules and 60 named theorem queries. The program interface separates legal operands, cursor capacity and correctness of the marked tangent. Group sizes now pay for the column allowance and sort moves. Deriving those groups from the graph remains open. The new [scoped audit and replay](../../VERIFY-182.md#tranche-113-verification-boundary) cover all 1,000 theorems in the 50-module closure. The previous full-family replay predates these sources.
 
 | Section | Tranche 113 sources | What the statements require and supply |
 |---|---|---|
