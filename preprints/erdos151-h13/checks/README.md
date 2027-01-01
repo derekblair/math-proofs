@@ -1,5 +1,48 @@
 # Independent finite checks
 
+## Replaying tranche 113
+
+[Verification](../../../VERIFY-179.md#tranche-113-2027-01-01) · [Build log](tranche113-lean.log) · [External results](tranche113-external.log) · [Batch counters](tranche113-batches.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-113)
+
+### Serial Lean build and audit
+
+Run from this directory. Use a new absolute private directory outside the checkout for `scratch`. Set `deps` to the absolute path of the Lean project with the matching toolchain, manifest and built packages under `.lake/packages`. The [driver](replay113.py) checks all nine package revisions. Its only project object directory starts empty. Use one Lean process at a time.
+
+```bash
+set -euo pipefail
+umask 077
+python3 -IB replay113.py "$scratch" "$deps"
+```
+
+Every invocation uses `-M49152 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false`. [apply113.py](apply113.py) adds five generated modules to the isolated sources of tranche 112. The driver scans all 115 sources for forbidden proof tokens, logs their digests and measurements, runs 91 named axiom queries including `MarkSums.four113` and checks the transitive axioms of every constant. Compare source hashes and axiom reports. The expected final line is `AUDITED 115 modules 3355 constants`. The driver reuses the name `Audit112.lean` for the freshly generated audit file. Keep this build separate from the full sources with the same declaration names. Its result covers conditional implications only.
+
+### External runs
+
+Use a second unused absolute directory for `external`. The replay requires Python, a C++17 compiler and OpenMP. Leave assertions enabled. Set the OpenMP thread count for the external work only. The full five searches are substantial, particularly 19/40 and 19/41.
+
+```bash
+set -euo pipefail
+umask 077
+sed -n '3,31p' tranche113-external.log | sha256sum -c -
+OMP_NUM_THREADS=3 bash replay113.sh "$external" | cmp - <(tail -n+33 tranche113-external.log)
+cat "$external"/batch{18,19,40,41,20} | cmp - tranche113-batches.log
+```
+
+[replay113.sh](replay113.sh) checks the [independent quadruples](marks25_113.log), [reverse control layouts](enclosed113.log) and [integer prices](pocket113.log) against their own logs. It compares the numbered inputs with the Lean data. The two `cut108` runs recover the 18/30 packs and the 20/44 marks from §954. [pack113.py](pack113.py) instruments the earlier 18/30 and 18/31 searches before the load test. Index and sort by the numbered images so that thread scheduling cannot affect the report. Replaying every branch of §954 and every early case of §1009 is outside this driver. Their records are in [tranche 108](tranche108-external.log) and [tranche 111](tranche111-external.log).
+
+[cores113.py](cores113.py) generates the slope-seven inputs for 19/41. The drivers [shrink113.cpp](shrink113.cpp) and [quick113.cpp](quick113.cpp) share the deletion and score tests. The second uses pivoting and caches only requested independence numbers. They must agree on the controls, including both positive branches. [prune113.hpp](prune113.hpp) checks the necessary clique condition. At 18/33 the direct run bypasses that condition.
+
+[batches113.py](batches113.py) verifies the input SHA-256, row count and distinctness. For `--parts d --offset i` it emits the zero-based slice `i::d`. Omitting the offset processes every class in order. Counts use multiplicity of numbered cores and unordered lists of actual rows. They are not counts of isomorphism classes. [totals113.py](totals113.py) checks every batch size, counter order and total number of cores. To verify the saved counters alone, set `counts` to an unused absolute directory path and run
+
+```bash
+mkdir -m 700 "$counts"
+awk -v dir="$counts" 'BEGIN {split("18 19 40 41 20", key)} /^q c / {i++} {print > (dir "/batch" key[i])}' tranche113-batches.log
+python3 -IB totals113.py "$counts" | cmp - <(sed -n '63,69p' tranche113-external.log)
+(cd "$counts" && sha256sum batch18 batch19 batch40 batch41 batch20) | cmp - <(tail -5 tranche113-external.log)
+```
+
+The [record](tranche113-external.log) combines successful component runs. The direct 18/33 run originally omitted the `candidates` column. Its value equals `minima` since all 426 went directly to the outer search. The 19/41 run split its verified stream directly by the same 128 offsets. The shell replay reproduces these formats in a single command. None of the external runs proves completeness in Lean.
+
 ## Replaying tranche 112
 
 [Verification](../../../VERIFY-179.md#tranche-112-2027-01-01) · [Build and axiom audit](tranche112-lean.log) · [External record](tranche112-external.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-112)

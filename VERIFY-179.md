@@ -1,5 +1,7 @@
 # PR #179 · Erdős #151 at H = 13
 
+**Tranche 113 · PARTIAL.** The [joint Lean implication](#tranche-113-2027-01-01) reduces the 132-edge endpoint to two marked cuts and shares one maximal graph cover between the sparse test and 131. The [five external runs](preprints/erdos151-h13/checks/tranche113-external.log) finish all 2,191,870 supplied cores. The [fresh isolated audit](preprints/erdos151-h13/checks/tranche113-lean.log) covers 115 modules and 3,355 constants. Both PDFs reach §1042. The full chains remain **UNVERIFIED**. The [four hypotheses](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-113) and general Erdős #151 remain open.
+
 **Tranche 112 · PARTIAL.** The [fresh serial build and axiom audit](preprints/erdos151-h13/checks/tranche112-lean.log) cover **94 modules and 2,621 constants**. The 132-edge endpoint reduces to [three marked deletions](lean/MathProofs/Erdos151/RamseyPlaced112.lean) in a graph of order 33. The linked restoration and contact bound are proved. The [131-edge reduction](#tranche-112-2027-01-01) changes the choice at a tie. Both PDFs reach §1022. The full chains remain **UNVERIFIED**. All [four formal tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-112) and general Erdős #151 are open.
 
 **Tranche 111 · PARTIAL.** [Two choices of a root](#tranche-111-2027-01-01) lead to five remaining inner cases at 131 under the stated assumptions and [external checks](preprints/erdos151-h13/checks/tranche111-external.log). The single-blank price has two routes and the 132 comparison drops the outsider degree bound. Both PDFs reach §1010. [New Lean](preprints/erdos151-h13/checks/tranche111-static.log) and the full chains are **UNVERIFIED**. The [four formal tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-111) and general Erdős #151 remain open.
@@ -25,6 +27,63 @@
 **Tranche 101, previous · Copy framework and 19/40 tables verified in Lean · certificates measured · PARTIAL.** The hand-written modules of tranches 99 and 100 pass the pinned Lean 4.35.0 at trust level 0: [Guard100.copy](lean/MathProofs/Erdos151/RamseyGuard100.lean) turns the stages at 25/67 into `Copy67`, [Seed100.of_images](lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) turns the 19/40 images into a known family, and the slope-two 14/23 cover and the 172,534 numbered 19/40 tables are complete. The [build log and axiom audit](preprints/erdos151-h13/checks/tranche101-lean.log) cover 380 modules and 7,683 constants with the standard axioms only. The 19/40 interval pages, the whole 25/67 stage and [the four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101) remain UNVERIFIED or open; one page of each certificate kind was measured. General Erdős #151 is open.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-112) · [Build log, tranche 112](preprints/erdos151-h13/checks/tranche112-lean.log) · [Build log, tranche 105](preprints/erdos151-h13/checks/tranche105-lean.log) · [Build log, tranche 104](preprints/erdos151-h13/checks/tranche104-lean.log) · [Build log, tranche 103](preprints/erdos151-h13/checks/tranche103-lean.log) · [Build log, tranche 102](preprints/erdos151-h13/checks/tranche102-lean.log) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 113 (2027-01-01)
+
+**PARTIAL.** Started clean on bakkie at the fetched draft head `7e8802587cd7838ef410658f2bc61ce83e0c75f9`. The three CI jobs were queued at entry. Checkpoints went to `peter/erdos151-polarized-lone-tiles-20261129` and `lane/math-formalize113-179`. No change to the order-free result of §843.
+
+[Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-113) · [Lean log](preprints/erdos151-h13/checks/tranche113-lean.log) · [External checks](preprints/erdos151-h13/checks/tranche113-external.log) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-113)
+
+### Which marked exclusions remain
+
+Using `SixPairFloor` at the good six supplies the endpoint's bound of 76 at order 26. This eliminates the 26/75 obligation for that application. [Placement.incidence](lean/MathProofs/Erdos151/RamseyIncidence113.lean) gives `2n − 28` for the sum of the four mark degrees in a placement. At both remaining cuts it suffices to have at least `2n − 26` whenever an independent four has exactly two blanks. [Select113](lean/MathProofs/Erdos151/RamseySelect113.lean) proves the minimum windows of §1025 from the indicated floors.
+
+| Cut | Evidence on the supplied graphs | What remains in Lean |
+| --- | --- | --- |
+| 25/66 | [21,493 tables](preprints/erdos151-h13/checks/marks25_113.log), 56,589,545 independent quadruples, none with fewer than three blanks | Prove absence of two-blank records at the selected minima. The empty list is an input. |
+| 26/76 | All fifteen two-blank records of §954 recovered at 20/44. Seven have degree sum 26 and eight have 27. [Trace113](lean/MathProofs/Erdos151/RamseyTrace113.lean) checks the lower bound against a placement's 24. | Supply coverage by the fifteen records with marks preserved. |
+
+### All five remaining searches at 131 edges
+
+The [177 batches](preprints/erdos151-h13/checks/tranche113-batches.log) complete the remaining cases of §1016 on the supplied streams. The earlier 136-core sample is contained in the first line and contributes no additional counts. Counts retain multiplicity and allow ties, including every minimum at 19/41 regardless of the number of other minimizing sixes.
+
+| Core | Batches | Numbered cores | Maximal lists | Exact lists | Minima | Sent to outer search | Fives | Pairs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 18/33 | 1 | 8,652 | 5,410,017 | 945,424 | 426 | 426 | 1,478 | 0 |
+| 19/39 | 8 | 10,447 | 2,250,574 | 1,770,636 | 1,576,888 | 8 | 267,168 | 0 |
+| 19/40 | 32 | 172,534 | 28,887,251 | 6,225,334 | 1,743,116 | 0 | 0 | 0 |
+| 19/41 | 128 | 1,990,118 | 227,689,946 | 8,902,730 | 14,728 | 0 | 0 | 0 |
+| 20/46 | 8 | 10,119 | 2,211,544 | 2,120,612 | 473,407 | 0 | 0 | 0 |
+| **Total** | **177** | **2,191,870** | **266,449,332** | **19,964,736** | **3,808,565** | **434** | **268,646** | **0** |
+
+[shrink113](preprints/erdos151-h13/checks/shrink113.cpp) recovers actual rows by deleting entries from maximal completions, preserving the greedy completion and the subset tests. [quick113](preprints/erdos151-h13/checks/quick113.cpp) uses pivoting and cached independence numbers at 19/40 and 19/41. An early scratch variant with a large static thread-local cache failed. The completed runs use a vector for that cache. The two implementations agreed on all control counters. The [outer filter](preprints/erdos151-h13/checks/prune113.hpp) needs seven distinct compatible maximal rows with at least five sevens. At 18/33 the direct run sent all 426 minima to the original search, so the added `candidates` column repeats `minima`. The 19/41 run split the stream directly by offsets modulo 128, with the same stream digest and schedule as [batches113.py](preprints/erdos151-h13/checks/batches113.py). The component results supply the record. A further run reproduced the smaller checks and controls byte for byte. The full five searches were not run twice.
+
+An additional control run with the clique filter throughout matched the list and minimum counts for all eight branches of §1009, and rejected all 426 minima at 18/33. Across §1016 only 18/30 and 18/31 supply compatible pairs. Replaying them before the load test gives 276 and 125 records, all degree-compatible. Of the 401, 95 already have an independent nine. [Pack113](lean/MathProofs/Erdos151/RamseyPack113.lean) checks a degree-eight witness on each of the 45 representatives. The 160 cuts at 67 and 241 at 68 contradict the 69 floor when applied outside the copy case.
+
+At 26/76 [Strike113](lean/MathProofs/Erdos151/RamseyStrike113.lean) checks all 792 single-edge deletions of the six enlarged graphs obtained from the 256 packs of §954. There are 791 untouched closed neighborhoods giving the desired cut and one independent nine. At 26/77 the [extension count](lean/MathProofs/Erdos151/RamseyFive113.lean) improves four tied sixes to five when no seven minimizes at 94. [Parity](lean/MathProofs/Erdos151/RamseySix113.lean) gives six if no four minimizes either. The [two-row bound](lean/MathProofs/Erdos151/RamseyNine113.lean) proves nine for the actual extension from the weaker order bound and the floor at 23. These strengthenings are independent of the four-six selector used in the main application.
+
+### Coverage and prices
+
+[Envelope113](lean/MathProofs/Erdos151/RamseyEnvelope113.lean) checks that a spanning subgraph of cap eight inside the 142-edge graph must contain the base. It also checks the converse for triangle-free residuals. [Expand113](lean/MathProofs/Erdos151/RamseyExpand113.lean) reduces the copy implication at 129–131 to maximal cross-edge restorations. [Catalog113](lean/MathProofs/Erdos151/RamseyCatalog113.lean) checks 39 inclusions and 264 independent nines on two 132-edge exceptions. The [reverse check](preprints/erdos151-h13/checks/enclosed113.log) starts at five known layouts at 25/67 and 31 at 25/68. Of 101 enlarged packs, 70 pass the cap, 66 are enclosed and four give the two exceptions. This still needs forward coverage. The same hypothesis supplies `Sparse94` and the copy step at 131.
+
+[Pocket113](lean/MathProofs/Erdos151/RamseyPocket113.lean) retains the two 79-edge prices and adds integer weights on the 31 tables at 80. A linear relaxation followed by integer scaling and repair supplied candidate weights. The [exact external check](preprints/erdos151-h13/checks/pocket113.log) needs no solver. The latter group has 957 terms of weight 1,035, checked on 300,457 independent sets including 15,856 maximal rows. Lean checks the 33 strict weight bounds. The coverage of cuts through 80, validity of the priced sevens and individual row comparisons remain inputs.
+
+### Isolated verification
+
+The [serial driver](preprints/erdos151-h13/checks/replay113.py) uses the same 14 generated modules as tranche 112 plus five from [apply113](preprints/erdos151-h13/checks/apply113.py) and 96 checkout sources. The private project object directory started empty. The log assembles the successful builds from this tranche, with dependency keys for changes during development. After an elaboration timeout the bitmask transfer in the catalogue was isolated in a lemma. The revised module passed in 7.536 seconds. Regenerating every source and the audit file separately reproduced every logged digest. No previous project objects were reused.
+
+Lean 4.35.0 and all nine manifest revisions matched, including mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Every invocation used `-M49152`. Only one Lean process ran at a time in this worktree, with trust zero, one thread, synchronous elaboration and warnings as errors. The observed cgroup limit was 25,769,803,776 bytes. Peak recorded module RSS was 5,589,996 KiB. The 115 sources have zero `sorry`, `sorryAx`, `admit` or `native_decide` tokens. All 91 named axiom reports and the transitive audit of 3,355 constants use only `propext`, `Classical.choice` and `Quot.sound`.
+
+`MarkSums.four113` proves the joint implication given the three cap-six floors, the pocket coverage and price tests, maximal coverage at 25/67 and 25/68, two restoration covers at 26/76 and 26/77 and two marked covers at 25/66 and 26/76. The searches have no formal coverage proof here. The full generated copy proof and original bridge, contact and endpoint chains remain **UNVERIFIED**. All four hypotheses and general Erdős #151 remain open.
+
+### Paper through §1042
+
+Rebuilt and inspected both PDFs. The main renderer checked page limits, widths and glyphs with the existing DejaVu Serif, Fira Sans and Fira Mono fonts. Cached Tectonic emitted fontconfig compatibility warnings. The TeX log has no missing characters, overfull or underfull boxes. The new sections and the five-row search table were checked in the extracted text.
+
+| PDF | Pages | SHA-256 |
+| --- | ---: | --- |
+| [Main](preprints/erdos151-h13/paper.pdf) | 528 | `9103192dd32a516f4f3c809e2139e4d976f70c7708b4def1912b82134ee3d85b` |
+| [Supplement](preprints/erdos151-h13/active-transfers.pdf) | 288 | `5bd401dad82f15868997a58edb46d3ff9f840ded1aefa9203f736427ddfa7e32` |
 
 ## Tranche 112 (2027-01-01)
 

@@ -1,6 +1,39 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §1022](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-112-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §1042](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-113-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 113 · One implication for the four tests
+
+**PARTIAL.** [Build and axiom audit](../../preprints/erdos151-h13/checks/tranche113-lean.log) · [External results](../../preprints/erdos151-h13/checks/tranche113-external.log) · [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-113)
+
+[MarkSums.four113](../../preprints/erdos151-h13/checks/apply113.py) proves the conjunction below from eight inputs. The isolated replay builds 115 modules and audits 3,355 constants. It retains the four original predicates. The full generated copy, bridge, contact and endpoint chains remain **UNVERIFIED**. The order-free conclusion of §843 is unchanged. General Erdős #151 remains open.
+
+### Four Lean hypotheses after tranche 113
+
+| Open hypothesis | Checked implication | Remaining inputs for this route |
+| --- | --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | [Pocket113.contact](../MathProofs/Erdos151/RamseyPocket113.lean) via the price bound and [Through80](../MathProofs/Erdos151/RamseyPocketCover110.lean) | `Pocket113.Cover` for relevant cuts with at most 80 edges and `Pocket113.Prices` for the 33 tables |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | `sparse113` via the 129 census and six tight cuts at 130 when 67 is absent | [Catalog113.Cover](../MathProofs/Erdos151/RamseyCatalog113.lean) or the weaker [Envelope113.Expanded](../MathProofs/Erdos151/RamseyExpand113.lean) |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | `fromCovers113` uses the same maximal graphs, then raises the two floors to 69 and 77 | The same copy input, [Select113.Floors](../MathProofs/Erdos151/RamseySelect113.lean), `Cover76` and [Pack113.Cover77](../MathProofs/Erdos151/RamseyPack113.lean) |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | `fromMarks113` via `placed113` and `endpoint132_113` | The same floors and two instances of `Marked` at 25/66 and 26/76 |
+
+### Two marked lists
+
+In the application of [Placed112](../MathProofs/Erdos151/RamseyPlaced112.lean), `SixPairFloor` already implies 76 edges at order 26. No general placement exclusion at 26/75 is proved or needed for this endpoint. [Placement.incidence](../MathProofs/Erdos151/RamseyIncidence113.lean) gives 22 or 24 mark incidences at the remaining orders. Supply coverage of independent fours with exactly two blanks at the selected minima. The 25/66 list is empty, so its coverage requires proving absence. The 26/76 list has [fifteen entries](../MathProofs/Erdos151/RamseyTrace113.lean), each with at least 26 incidences. The checks need no six-row extension of these marked graphs.
+
+[Select113.at66 and at76](../MathProofs/Erdos151/RamseySelect113.lean) select the minima in §1025. `Floors` means 37, 44 and 51 edges at cap six and orders 19, 20 and 21. The first window uses only the first two floors. `at41` separately proves the slope-seven window for generating the 19/41 cores.
+
+### The three unmarked covers
+
+1. **25/67 and 25/68.** Enlarge only the cross edges from the eight neighbors to the 25 columns. At 132 edges a graph reached from 129–131 must have a removable edge. [Catalog113.expand](../MathProofs/Erdos151/RamseyCatalog113.lean) rules out both critical exceptions by checking the independent nines. Every other listed graph lies in the [142-edge graph](../MathProofs/Erdos151/RamseyEnvelope113.lean), which forces the base copy at cap eight. The [36 control layouts](../../preprints/erdos151-h13/checks/enclosed113.log) come from known graphs. Forward coverage of maximal restorations remains open.
+2. **26/76.** For a seven leaving 76 edges in a residual at 131, supply numbering by a single-edge deletion of one of [six graphs](../MathProofs/Erdos151/RamseyStrike113.lean). Out of 792 deletions, 791 preserve the specified degree sum at an eight and one creates an independent nine.
+3. **26/77.** For a seven leaving 77 with minimum degree at least seven, supply numbering of the 34 vertices by one of [45 tables](../MathProofs/Erdos151/RamseyPack113.lean) under §1016. The kernel checks the degree-eight witness on each. This cover omits the load restrictions. At a tie it uses either a minimizing seven or at least four minimizing sixes.
+
+The [external searches](../../preprints/erdos151-h13/checks/tranche113-batches.log) finish the five cases left in tranche 112. Together with the seven strict cases of §1009 they leave only the 401 degree-compatible restorations used for the third cover. Formal enumeration remains open. The alternative 20/47 branch from §1008 is unnecessary with §1016.
+
+For the stronger restrictions from actual extensions, [Five113](../MathProofs/Erdos151/RamseyFive113.lean) formalizes the improvement from four to five. [Six113](../MathProofs/Erdos151/RamseySix113.lean) obtains six if no four minimizes either. [Compat113](../MathProofs/Erdos151/RamseyCompat113.lean) proves the maximal-row clique test and [Nine113](../MathProofs/Erdos151/RamseyNine113.lean) gives the stronger union bound. These extra restrictions are separate from `Cover77`.
+
+The [external price check](../../preprints/erdos151-h13/checks/pocket113.py) uses the 79-edge pair and 31 tables at 80. The kernel checks all strict total bounds. The priced masks still need membership among the maximal rows of size seven and every maximal row must miss the stated minimum weight. The separate [single-blank price](../MathProofs/Erdos151/RamseyBlank111.lean) of 86 continues to need the degree-four exclusion as well.
 
 ## Tranche 112 · From the actual layer to three placements
 

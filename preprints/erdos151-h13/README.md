@@ -1,10 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 518 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-112-2027-01-01)
+[Manuscript, 528 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-113-2027-01-01)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §1010. The TeX supplement has 278 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §1042. The TeX supplement has 288 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 113 · Two marked tests and five completed searches
+
+**PARTIAL.** [Sections 1023–1042](paper.md) show how one family of maximal graphs can supply the copy step at 129, 130 and 131 edges. The [fresh isolated Lean build](checks/tranche113-lean.log) verifies a joint implication for the four tests. The audit covers 115 modules and 3,355 constants. Numbering and finite comparisons remain inputs.
+
+* **132 edges.** The bound already assumed at a six removes 26/75 from the endpoint. For 25/66 and 26/76 count the degrees of four independent marks with exactly two blanks. The [25/66 scan](checks/marks25_113.log) found no such marks among 56,589,545 independent quadruples. Lean checks the [fifteen 26/76 records](../../lean/MathProofs/Erdos151/RamseyTrace113.lean). All have degree sum at least 26 against 24 for a placement. Both list coverage proofs remain open.
+* **131 edges.** All [five remaining runs](checks/tranche113-external.log) finished on the supplied core streams. Of 19,964,736 exact lists, 3,808,565 retained the designated minimum. None completed the outer pair test. Only the earlier 401 records remain across the cases in §1016. Lean checks the cut witnesses on their 45 representatives and on the single-edge deletions from six enlarged graphs at 26/76. These checks need coverage and the three cap-six floors.
+* **Other tests.** The [39 enclosed graphs and two exceptions](../../lean/MathProofs/Erdos151/RamseyCatalog113.lean) suffice for the sparse test given forward coverage. The [33 price lists](checks/pocket113.log) for short contacts pass the external checks. Lean checks their total bounds and still needs numbering, mask membership and row comparisons.
+
+[Proof map and remaining inputs](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-113) · [Verification](../../VERIFY-179.md#tranche-113-2027-01-01) · [Replay](checks/README.md#replaying-tranche-113). The full generated copy proof and original bridge, contact and endpoint chains remain **UNVERIFIED**. All four formal tests and general Erdős #151 remain open. Earlier entries report the state at each checkpoint.
 
 ## Tranche 112 · Three marked deletions at 132 edges
 
