@@ -534,7 +534,7 @@ class InputTests(TestCase):
                      driver["REPORT"] / "check_clock_queue.py", driver["REPORT"] / "check_edge_residues.c",
                      driver["REPORT"] / "check_zero_restore.c", driver["REPORT"] / "check_zero_finish.py",
                      driver["REPORT"] / "check_edge_orbits.c", driver["REPORT"] / "check_edge_low128.c",
-                     driver["REPORT"] / "check_edge_low256.c",
+                     driver["REPORT"] / "check_edge_low256.c", driver["REPORT"] / "check_edge_sweep.c",
                      driver["REPORT"] / "check_zero_union.py", driver["REPORT"] / "check_point_move.py",
                      driver["REPORT"] / "check_point_copy.py", driver["REPORT"] / "check_product_probe.py",
                      driver["REPORT"] / "check_double_steps.py", driver["REPORT"] / "check_double_steps.c",

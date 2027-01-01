@@ -1509,7 +1509,7 @@ def source_state():
         "check_edge_residues.py", "check_edge_residues.c", "check_edge_curvature.py", "check_edge_orbits.c",
         "check_edge_low128.py", "check_edge_low128.c",
         "check_edge_low256.py", "check_edge_low256.c", "check_edge_join.py", "check_edge_packed.py",
-        "check_edge_last.py", "check_edge_advance.py", "check_edge_thresholds.py",
+        "check_edge_sweep.c", "check_edge_sweep.py", "check_edge_last.py", "check_edge_advance.py", "check_edge_thresholds.py",
         "check_edge_windows.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
