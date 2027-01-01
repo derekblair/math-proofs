@@ -25026,6 +25026,41 @@ example {n : ℕ} {G : Fin n → Fin n → Bool} (k : ℕ)
     throw (IO.userError "wrong first indices or missing cell accepted")
   IO.println "tranche 107 checked generation with duplicate cells"
 
+#eval show IO Unit from do
+  let U : Area 6 := {0,1}
+  let A : Area 6 := {0}
+  let B : Area 6 := {1}
+  let L : Area 6 := {0,2,4}
+  let R : Area 6 := {1,3,5}
+  let x : Target 6 := .tip A 1
+  let y : Target 6 := .tip B 1
+  let s : Target 6 := .fork ∅ 1 x (.tip ∅ 0)
+  let t : Target 6 := .fork ∅ 1 y (.tip ∅ 0)
+  let g : GuideTree 6 := .fork {2} (.fork {2} (.tip {0,2}) (.tip ∅)) (.tip {2,4})
+  let h : GuideTree 6 := .fork {3} (.fork {3} (.tip {1,3}) (.tip ∅)) (.tip {3,5})
+  let c : Interior.Config 6 := ⟨fun _ _ => false,U,A,B,U,fun _ => 2,2⟩
+  let v : Interior.Cell 6 := ⟨∅,U,some s,some t,.fork ∅ [2] x y⟩
+  let pool : List (Interior.Cell 6) :=
+    [v,⟨A,A,some x,none,.tip A 1⟩,⟨B,B,none,some y,.tip B 1⟩]
+  if ok : v ∈ Interior.roots c pool s t ∧ Interior.Weave.detect L A 1 g s = true ∧
+      Interior.Weave.detect R B 1 h t = true then
+    have w : Interior.Weave.World c 1 L R :=
+      ⟨fun _ _ => rfl,rfl,by decide +revert,by decide +revert,by decide +revert,subset_rfl⟩
+    have p := Interior.Weave.detect_sound ok.2.1
+    have q := Interior.Weave.detect_sound ok.2.2
+    have a : Interior.Whole c.graph L 1 g :=
+      ⟨by simp only [g,GuideTree.Linked,GuideTree.names,GuideTree.bag]; decide,
+        by dsimp only [g,L]; decide,by simp [c,GuideTree.Covers],Interior.Weave.small p⟩
+    have b : Interior.Whole c.graph R 1 h :=
+      ⟨by simp only [h,GuideTree.Linked,GuideTree.names,GuideTree.bag]; decide,
+        by dsimp only [h,R]; decide,by simp [c,GuideTree.Covers],Interior.Weave.small q⟩
+    let z := (Interior.Weave.together w ok.1 p q a b).1
+    unless decide (z.bag = {2,3} ∧ z.names = univ ∧ {2,4} ∈ z.bags ∧ {3,5} ∈ z.bags) &&
+        Interior.Weave.detect univ U 1 z (.fork ∅ 2 x y) do
+      throw (IO.userError "lost a private branch")
+  else throw (IO.userError "two-sided test did not fire")
+  IO.println "tranche 107 checked opposite survivors and two private branches"
+
 end Tranche107
 
 open Lean
