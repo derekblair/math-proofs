@@ -155,6 +155,7 @@ def check(adj, t, p, stats):
         stats['promised' if promised else 'other successes'] += 1
     stats.update(counts)
     stats['cases'] += 1
+    return tree
 
 
 def main():
