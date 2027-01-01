@@ -11,19 +11,18 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 105](#tranche-105-on-nibbles) addressed the fourteen original
-proof failures and four more in the last scan. **New Lean work
-UNVERIFIED.** The 12 GiB lane blocked a fresh `-M24576` build. The [last combined audit](#tranche-97-verification-totals)
-still covers 488 modules. Its [fingerprints](#rechecking-prior-receipts)
-match the current sources. A new [audit order](#auditing-before-the-batch-reductions)
-can check 817 modules before the two slow batch reductions. The full
-896-module audit and the exact one-edge clocks remain open.
+[Tranche 106](#tranche-106-on-nibbles) separated the positive bit
+sum from both grid reductions and added an audit after the visit
+branch. **New Lean work UNVERIFIED.** The 12 GiB cgroup blocked
+`-M24576`. The [last combined audit](#tranche-97-verification-totals)
+covers 488 modules. The [new stages](#audits-before-visits-and-before-tails)
+cover 818 and 826 modules by source. The full 896-module audit and
+the exact one-edge clocks remain open.
 
-[Probe 89](#probe-89-and-restart-67) closed one subtraction interval
-in sample 22. Including earlier zero words and the completed point
-move, physical replay covers **159,295,659,617,785,950** positions with
-**72,914 gaps**. The [updated paper](#tranche-105-manuscript) was
-rebuilt twice with identical output. The [degree-six computation](#the-last-degree-six-job)
+[Probe 90](#probe-90-and-restart-68) closed the first rewind in sample
+22. Including the earlier zero words and the completed point move,
+physical replay covers **160,868,225,045,080,990** positions with
+**72,913 gaps**. The [degree-six computation](#the-last-degree-six-job)
 proves a subtotal of 6,150,368,727 set bits. The
 [direct scalar count](#direct-signed-inspection-count) and a
 [256-bit residue count](#the-whole-positive-total-in-one-word)
@@ -35,7 +34,7 @@ is $2^{2472}$ for both machines.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 105. Earlier
+`sorryAx`. This receipt precedes tranches 89 through 106. Earlier
 status statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -423,6 +422,162 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 106 on nibbles
+
+**PARTIAL. New Lean work UNVERIFIED.** The worktree and fetched PR
+branch both started at `192eebbe1158a78c160aba640da9fd4ae1bed95e`.
+The PR was draft with queued checks. The [serial guard](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+reported `cgroup limit 12884901888 bytes is below -M24576`. Physical
+RAM was 32,386,544 KiB and available RAM was 21,995,568 KiB at
+preflight. No Lean process was launched and no smaller cap was used.
+All three [tranche 97 fingerprints](#matching-the-earlier-audit-to-current-sources)
+match again, including the original driver with 3,292 named requests.
+The last combined receipt still covers **488 modules**.
+
+### Separating the positive sum from the grid checks
+
+The [certificate proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCertificates.lean)
+previously obtained the fit of the single codes from the complete
+tail table. It also imported the visit totals through the remainder
+identity. In `fd5172a3a1` each ordinary row instead asks the kernel to
+check the ordered list of jobs **and** the fit of each code in that
+row. The fit supplies the hypothesis of `slices_eq`. This repeats
+the single-code fit tests when the full tail checks run. It makes
+the bit sum independent of both long reductions. The exceptional
+row 252 still uses the [degree-six subtotal](#the-last-degree-six-job)
+directly. The definition of `totalJobs` moved unchanged to the
+certificate module. The [remainder proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRemainder.lean)
+now imports that module. The 64 generated groups, their join and the
+statements of the exact clocks are unchanged.
+
+In the [counts-first order](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+the prerequisites end at 363 and the first group, 63, ends at 364.
+The closed set of imports for `positive_bits` now has **428** modules,
+down from 434. It excludes both grid checks. The exact clock still
+needs both, at 494 modules in this order. Replaying the row predicates
+numerically checked the signed code, range, positive start, Horner
+suffixes and endpoint widths for all 10,107 occurrences. The
+[certificate check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_certificates.py)
+matched 161,712 encoded counts and all 65 generated files. It checked
+both 17-value endpoint blocks for every one of the 9,970 distinct jobs
+and three full slices in each degree from two through six. The pilot
+recomputed the last group and also enumerated slices 0, 7 and 15 of
+row 252 directly. This sampling adds no Lean receipt.
+
+### Audits before visits and before tails
+
+The [deferred order](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+still puts the 64 expensive count groups last among the independent
+calculations. Commit `a28029dfdc` added a checkpoint after the visit
+branch. The change to `certify` then moved its module ahead of both
+grid checks, raising the two prefix lengths from 817 and 825 to **818
+and 826**. The latter adds the visit check, inspections, grid totals,
+predictions, prefixes, replay, literal clocks and drain. Its 24 typed
+examples include the conditional absolute budgets and the powers of
+two. The tail checks, remainder, packed test and tighter bounds complete
+the 830-module stage. Neither timeout in the previous diagnostic scan
+was a compiler rejection. The serial queue has no 1,500-second watchdog.
+
+| Generated driver | Modules | Named requests | Public proofs | SHA-256 of generated source |
+| --- | ---: | ---: | ---: | --- |
+| Deferred before visits | 818 | 4,562 | 4,198 | `6be3cee2bb9b96b29950c357174191baee599d35041388445dde7473647e3a4d` |
+| Deferred before tails | 826 | 4,608 | 4,244 | `fac7222affc43f15749f61ca5e913f296fa54008c0119d8ff75310cb7c124c6b` |
+| Deferred independent | 830 | 4,623 | 4,259 | `6e1aeca926d0dc602198fa057ed7f6f5cb1567c2f34e9c2063e6e8bb5eb494c8` |
+| Deferred complete | 896 | 4,695 | 4,331 | `8ae850a62632d9610b58db98bafa42c4efd265a428fa62ea5958d8cb3e01c9e1` |
+| Counts first through the positive sum | 428 | 3,195 | 2,847 | `d1a3911269dcdd323d03f945d0f2e77d3cc61c7c855df3f23decd2e9e51670ba` |
+
+The [synthetic restart tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_clock_milestones.py)
+interrupted the first attempt at each slow reduction separately.
+Each restart preserved the preceding audit and retried the interrupted
+module. A further restart did no work. These tests use synthetic
+compiler output throughout.
+
+Run the following in the report directory to generate the drivers
+without starting Lean.
+
+```bash
+for stage in before-batches before-tails independent complete; do
+  python3 -B check_clock_lean.py --defer-batches --stage "$stage" --driver | sha256sum
+done
+python3 -B check_clock_lean.py --counts-first --stage positive --driver | sha256sum
+```
+
+A separate static check included the count groups and the positive
+sum before either reduction. This gave 883 modules with 4,627 requests,
+or 891 with 4,673 when including visits. These are explicit import
+closures with no typed examples. They are not serial queue receipts.
+To reproduce the two scopes, run
+
+```bash
+python3 -B - <<'PY'
+from check_clock_lean import DRIVER as d, scope
+from hashlib import sha256
+paths, graph, _ = d['plan']()
+for avoid in (['HasseEdgeVisitChecks', 'HasseEdgeTailChecks'], ['HasseEdgeTailChecks']):
+    selected = [p for p in paths if d['dependency_closure'](graph, [p.stem]).isdisjoint(avoid)]
+    owners = {p.stem for p in selected}
+    audit = scope(sorted(owners - {dep for n in owners for dep in graph[n]}))
+    assert selected == audit.files
+    print(len(selected), len(audit.names), audit.minimum, sha256(audit.source.encode()).hexdigest())
+PY
+```
+
+For a fresh build on a worker with sufficient memory, use the
+[guarded serial command](#auditing-before-the-batch-reductions)
+in a **new** directory. Use `--counts-first --milestones` instead of
+the deferred order and its prefixes to prioritize the bit sum. Use
+only one order at a time. Old queue inputs and objects cannot be
+resumed against the changed sources.
+
+### Static review of the skipped proofs
+
+The [previous scan](#accounting-for-the-scan) skipped 245 modules.
+They contain 1,391 named declarations, including 621 public proofs
+and 396 private proofs. Including the four failures and two watchdog
+stops gives 251 modules with 1,458 declarations and 641 public proofs.
+The static inventory matched every public proof to an audit request.
+All 896 report modules and three standalone drivers passed the source
+screen for `sorry`, `admit` and `native_decide`. The generated drivers
+also passed that screen. No new elaboration or axiom result is implied.
+
+* Commit `cb9c3abec1` replaced the branch binder `over` in four
+  replay files. The pinned Mathlib polynomial naming commands use
+  that word as a syntax token.
+* Commit `0404e4bee4` qualified 36 references in 13 files. Names
+  in enclosing namespaces can shadow the opened `Replay.Batch` and
+  `DivisionGaps` declarations. The two repairs touch 15 files in
+  total. Their transitive importers, including the files themselves,
+  cover 149 of the previously skipped modules.
+* Commit `fd41c8fe04` selected `Residue.batch` in both parts of
+  `split_remainder`. The imported `HasseCounting.batch` takes a
+  class count as its first argument instead of a price function.
+
+### Probe 90 and restart 68
+
+[Job 67](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+closed the first rewind in sample 22. The live caller ran 56 slices
+in sequence with eight OpenMP threads per slice. Each slice after the
+first took its tapes from the previous return. The 10 minute 58 second
+run read both sources over
+$[490276356012250920102309384450945,490276356012250921674874811745985)$.
+Its 191,963,553,096 pages of 8,192, 1,288 vectors of 256 and 2,880
+single reads per source cover **1,572,565,427,295,040** positions.
+
+The [incremental check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+and [reconstruction from the tranche 90 stream](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py)
+agreed at both stops. The 71,725,391-byte restart has 9,977 interiors
+with 46,764 ordered runs. Replaying the 4,144 logged division returns
+and 2,123 point rows reproduced all 9,800 rows and the sample clocks.
+Grouped entry and shared control leave continuous physical execution open.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 90 | `e4e1e5d476349807d13009f65872459af331a16d2e9c9c9baf5b2c0bc93fd907` |
+| Probe-only, two terms, 137,105,493,186,342,536 positions, 6,719 gaps | `517745bdf45fe2b3275929de0321a4cd0aa79380d4524181d335a8e21067ba9e` |
+| Probe-only, first halt, 142,230,914,529,654,488 positions, 72,914 gaps | `2ae25c7aa562467964e3c1d6fc396f871cc70c9824fbf24bd4482e67f9d55cb5` |
+| Combined, two terms, 155,742,803,701,769,038 positions, 6,718 gaps | `4e87026e59686536924947fac94103973b4e53ff46830ca6f8f938be1d6d721f` |
+| Combined, first halt, 160,868,225,045,080,990 positions, 72,913 gaps | `3298667f219be8387c165f3cbee1201242c18c88d98239f4773fbc3a57611e76` |
 
 ## Tranche 105 on nibbles
 
