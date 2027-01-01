@@ -38,15 +38,12 @@ matched 5,725,672,701,952 selected set bits. The
 [remaining sum](#splitting-the-last-slice) is still a Lean proof
 obligation. Two [paper builds](#tranche-114-manuscript) matched byte for byte.
 
-[Five new groups](#five-new-certificate-groups) add 279,284,938,788
-positive set bits to the [previous two](#batches-248-through-255).
-Across 28 batches Lean verifies **340,935,538,441 positive set bits**
-and **683,920,570,954 signed inspections** at 321 bits. The
-[seven-group audit](#seven-groups-and-the-remaining-clock-tests)
-gives the exact full-width contribution on each grid. It leaves 57
-groups, 228 batches in each table and four residual tests open.
-The two overlapping audits cover 520 distinct modules. The full
-902-module audit remains open.
+[Group 15](#certificate-group-15) adds 237,597,514,929 positive
+set bits to the seven earlier certificates. The [eight groups](#eight-groups-and-the-four-grids)
+cover 32 batches in both tables with **578,533,053,370 positive set bits**
+and **1,381,072,007,314 signed inspections** at 321 bits. There are
+56 groups, 224 batches per table and four remaining residue matches.
+The full 902-module audit remains open.
 
 The [direct scalar count](#direct-signed-inspection-count) and a
 [256-bit residue count](#the-whole-positive-total-in-one-word)
@@ -597,6 +594,96 @@ in the compiled scope.
 | --- | --- | --- |
 | Clocks | `ec69ebcebbb83c42e67f121e36020ef9796660463261572d0902e194798d0f23` | `709259936c1b98b337ab2c3ee40ddd1195843d3fbe4f523040b727de1c8a6ee1` |
 | Split | `8653baa0331c1898d260d4cf6b0b02f4bd02f349bece5d4236af324978c32d01` | `5b5fdc1a1c855987c9af8664ff6514f7dcf653223046e47ff8e2ace512706934` |
+
+### Eight groups and the four grids
+
+The [row check](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSparseRows.lean)
+has eight choices of start batch. The last is 60. Lean freshly checked
+the visit and tail entries and the absence of affine terms on all
+**32 batches**. The four new batches have 99 visits per point,
+including 24 pairs and 51 singles. They have 480 negative visits over
+the first twenty points and 24 per point thereafter. The clipped
+depths total 8,417,181,945. On common points 2 through 60,555,268
+the group therefore contributes
+
+$$237597514929+322\cdot60555267\cdot24-8417181945=697151436360$$
+
+signed inspections at 321 bits. The eight groups together have
+196 visits per point, 42 pairs, 112 singles, 840 early negatives
+and 42 steady negatives. Their **1,381,072,007,314** common inspections
+include the [previous subtotal](#seven-groups-and-the-remaining-clock-tests).
+The [full-width calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeGridShares.lean)
+adds point one, any extra endpoints and the sign extensions. The
+last column gives the remaining inspection residues required for
+`GridResidues` after subtracting all eight groups.
+
+| Labels | Group 15 | Eight groups | Modulus | Required residue |
+| ---: | ---: | ---: | ---: | ---: |
+| 3 | 968,073,750,448,156,288 | 1,694,129,224,341,268,030 | $2^{49}$ | 69,668,958,969,390 |
+| 4 | 968,073,782,421,362,478 | 1,694,129,280,294,381,700 | $2^{22}$ | 2,674,463 |
+| 5 | 968,073,814,394,569,048 | 1,694,129,336,247,496,007 | $2^{22}$ | 447,913 |
+| 6 | 968,073,846,367,776,315 | 1,694,129,392,200,611,554 | $2^{40}$ | 23,482,324,302 |
+
+The `Grids` driver replaces the two data roots in `Split` with
+`HasseEdgeGridShares`. The `Sparse15` driver comes from
+`python3 -B check_clock_lean.py --sparse 15 --driver`. It checks
+the actual group proof and its own complement unconditionally.
+The source comparisons matched 65 generated files, 9,970 distinct
+jobs, 10,107 jobs with repetitions and all 161,712 slice entries.
+
+To check the combined arithmetic without rerunning seven expensive
+certificates we compared the seven `Span` types with the earlier
+[compiled examples](#seven-groups-and-the-remaining-clock-tests).
+The earlier driver and log matched their published hashes. In the
+`Eight` audit, group 15 is imported and the other seven spans are
+explicit arguments of each of the three calculations. Thus the
+computation is a conditional Lean proof applied to separately
+verified results. The unconditional eight-group driver is still
+unbuilt. All four residue matches and the remaining 224 batches
+of each complete table are open.
+
+To reproduce `Eight`, run this Python in the report directory with
+the standard audit environment. The arguments are exactly those
+checked in the earlier seven-group run. The regular driver with
+all eight imports is available with `--sparse 15 31 47 55 59 61 62 63`.
+
+```python
+import re
+from check_clock_lean import render, scope, sparse_scope
+roots = ["HasseEdgeGridShares", "HasseEdgeProof15"]
+one = scope(roots)
+src = sparse_scope([15, 31, 47, 55, 59, 61, 62, 63]).source
+code = src[src.index("namespace HasseCounting.Stack.Minor.Tails\nopen HasseCounting.Stack.Minor\nexample : Span 60"):src.rindex('#eval IO.println "Clock audit complete ')]
+params = ""
+for line in re.findall(r"^example : Span .* := span\d+$", code, re.M)[1:]:
+    ty, name = line[len("example : "):].split(" := ")
+    params += f" ({name} : {ty})"
+    code = code.replace(line+"\n", "")
+code = re.sub(r"^example (?!: Span )", f"example{params} ", code, flags=re.M)
+assert code.count(params) == 3
+print(render(roots, one.files, one.names, one.minimum, None, code).source, end="")
+```
+
+All three drivers matched the regenerated text and compiler reports.
+Their axiom union was exactly `Classical.choice`, `Quot.sound` and
+`propext`. We regenerated the earlier `SevenAudit` from the three
+original sparse files at `99578a863236` and the other 507 unchanged
+modules. Removing the three superseded modules leaves a closed set
+overlapping `Grids` in 500 modules. All 6,351 common names agreed on
+ownership, theorem status and dependencies. The 3,640 common named
+reports matched. These scopes cover **521 distinct modules**.
+
+| Scope | Modules | Requests | Public proofs | Stored entries | Declarations | Theorem entries | Replay eligible | Companions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Grids | 514 | 3,667 | 3,306 | 19,507 | 19,461 | 12,790 | 19,317 | 144 |
+| Sparse15 | 366 | 3,134 | 2,784 | 15,651 | 15,632 | 10,082 | 15,535 | 97 |
+| Eight | 366 | 3,134 | 2,784 | 15,651 | 15,632 | 10,082 | 15,535 | 97 |
+
+| Scope | Driver SHA-256 | Compiler log SHA-256 |
+| --- | --- | --- |
+| Grids | `ce88dfe6aa10e3bf4197c417efd83aea170a59180db069a687f4a66c3d85e3be` | `c384e6e944e74597d5144ddaa9c0dde9c7cdf446bbe08c85df0145eb00d71b1e` |
+| Sparse15 | `2d09bcb1b68f28be1c1e2357c397be0d16f06bd684ed9118d5fc59daadb21d20` | `45f071411f2addeaad897960f0c8fc087a0d26811f1e8d4a3ee1399fbe0221ee` |
+| Eight | `943e5fc378a5d57787ac71fcd8db44ae6af75c4ab925f9dc7dd453583bfbe4b9` | `6b6e34d0153692e1712d941bf9db2b7507389bb76efdf226ffc18da9d4e766e4` |
 
 ### Tranche 115 static checks
 

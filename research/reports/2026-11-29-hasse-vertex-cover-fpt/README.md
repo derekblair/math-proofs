@@ -234,25 +234,24 @@ These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 
 For one edge on three through six labels, Lean verifies the
 [doubling thresholds](HasseEdgeReplay.lean) and all but the last
-22 decimal digits of the eight halt times. The [new test](HasseEdgeReadings.lean)
-reads the low 49, 22, 22 and 40 bits respectively. Choose either
-machine at each size. All four [residue matches](../../../VERIFY-187.md#low-bits-of-the-actual-halt-times)
-together are equivalent to all eight predictions. Establishing the
-matches remains open. [Five groups](../../../VERIFY-187.md#five-new-certificate-groups)
-add 279,284,938,788 positive set bits to the previous 61,650,599,653.
-Lean has [checked both tables](HasseEdgeSparseRows.lean) on their
-combined 28 batches. The [joint proof](../../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
-gives **340,935,538,441** positive set bits and **683,920,570,954**
-signed inspections at 321 bits. It identifies the contribution of
-these batches to each full-width grid and the required residues
-of the remaining sums.
+22 decimal digits of the eight halt times. Choose one machine
+independently at each size. The [129-bit test](../../../VERIFY-187.md#selecting-129-clock-bits)
+is equivalent to all eight predictions. The matches remain open.
+[Group 15](../../../VERIFY-187.md#certificate-group-15) adds
+237,597,514,929 positive set bits across batches 60 to 63.
+Together with the [previous seven groups](../../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
+this accounts for **578,533,053,370** positive set bits. Lean
+[checks both tables](HasseEdgeSparseRows.lean) on the 32 batches.
+The [inspection calculation](../../../VERIFY-187.md#eight-groups-and-the-four-grids)
+gives **1,381,072,007,314** signed inspections at 321 bits and
+the corresponding contributions to the full-width grids.
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
-The [audit plan](check_clock_lean.py) has 4,646 named requests in
-the first 836 modules and 4,719 across all 902. These include every
+The [audit plan](check_clock_lean.py) has 4,648 named requests in
+the first 836 modules and 4,721 across all 902. These include every
 public proof identified by the source scan. The [declaration check](check-machine.py)
-also identifies 8,926 named declarations, including 1,132 private
+also identifies 8,936 named declarations, including 1,135 private
 proofs. It compares the module, theorem status and axiom dependencies
 of each against the compiled audit log when available. Each smaller
 driver now uses the public proof count of its actual imports.
@@ -281,13 +280,13 @@ prerequisites end at module 363. Optional prefixes must end earlier.
 The [first three drivers](../../../VERIFY-187.md#batches-248-through-255)
 passed at 363, 364 and 365 modules in tranche 113.
 The positive sum comes at 428 and the exact clocks at 497. The final
-driver retains all 902 modules and all 4,719 named requests. The
+driver retains all 902 modules and all 4,721 named requests. The
 ordering and restart tests passed with simulated compiler output.
 
 To check [selected groups](../../../VERIFY-187.md#from-positive-bits-to-signed-inspections),
-use `check_clock_lean.py --sparse 31 47 55 59 61 62 63 --order`, then use `--driver` and
+use `check_clock_lean.py --sparse 15 31 47 55 59 61 62 63 --order`, then use `--driver` and
 `--check LOG` with the same selection. The accepted group numbers are
-31, 47, 55, 59, 61, 62 and 63. The driver checks a decomposition of
+15, 31, 47, 55, 59, 61, 62 and 63. The driver checks a decomposition of
 the full positive sum into the selected groups and the exact remaining
 intervals. It also checks the [actual contribution](HasseEdgeGridShares.lean)
 to each full-width grid and translates the four tests of
@@ -1592,9 +1591,10 @@ use eight certificates in batch 248 and one each in 249 and 250.
 Batch 251 is empty. All 160 new slice equalities passed. Applying
 `Span.join` to the two groups gives [`Span 248 8 61650599653`](../../../VERIFY-187.md#batches-248-through-255).
 [Groups 31, 47, 55, 59 and 61](../../../VERIFY-187.md#five-new-certificate-groups)
-add 800 slice checks. The full proof still needs 57 groups and the
-remaining 228 batches of both grid calculations. The next group by
-source size is [15](HasseEdgeProof15.lean), with 51 jobs in batches 60 to 63.
+add 800 slice checks. [Group 15](HasseEdgeProof15.lean) adds 816
+across batches 60 through 63. This leaves 56 groups and 224 batches
+of each grid calculation. The next group by source size is
+[30](HasseEdgeProof30.lean), with 51 jobs in batches 120 to 123.
 
 ### Literal replay budgets
 
@@ -1642,6 +1642,15 @@ fixed cost modulo the chosen power of two. The residues left over
 test the four inspection sums, whose predicted values determine
 both machines' exact cutoffs. Conversely those cutoffs imply all
 four matches for every choice of controller.
+
+The [split reading](HasseEdgeReadings.lean) keeps the first three
+low words. Replace the top 16 bits of the fourth word by twelve
+positions on the three-label clock. These are bits 50 through 57,
+59, 63, 66 and 68, numbered from zero. The
+[proof](HasseEdgeWindows.lean) recovers the first inspection sum
+and bounds each successive increment. The resulting 129 bits
+suffice even before either grid reduction. The [minimality search](../../../VERIFY-187.md#testing-every-distribution-of-132-bits)
+for 133 bits required a single low word at each size.
 
 A separate
 [numerical check](check_edge_bounds.py) improves the four-label
