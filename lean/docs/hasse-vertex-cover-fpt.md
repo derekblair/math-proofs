@@ -83,6 +83,10 @@ value: **37,278,589,560,845** set bits, with the low half equal to the
 equals its certificate amount, and the inspection interval is the
 single point that reproduces every digit of each prediction for three
 through six labels on both machines. This agreement is numerical.
+Checking [each slice separately](../../VERIFY-187.md#counting-at-individual-slice-boundaries)
+gave 4,497,133,635,836 set bits in degrees two and six together,
+including repeated jobs. Each slice also passed an integer sum check
+using forward differences at its left endpoint.
 
 The [signed batch check](../../VERIFY-187.md#signed-batches-and-the-one-edge-predictions)
 expands the last column of each minor and matches the signs and

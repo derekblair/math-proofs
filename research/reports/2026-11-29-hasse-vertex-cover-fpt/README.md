@@ -281,6 +281,14 @@ non-theorems in the same module of the log.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
+The [slice check](check_edge_low256.py) compared each of the 16 counts
+per job for degrees two and six. Across 26,720 distinct slices,
+the [backward scan](check_edge_low256.c) matched both the proposed
+counts and an independent sum of the polynomial values. The
+[signed comparison](check_edge_join.py) matched all 26,025 ordered
+minors by expanding along the last column and decoding a first-row
+expansion. Using the submitted amounts in all five degrees reproduced
+the [eight one-edge predictions](../../../VERIFY-187.md#signed-batches-and-the-one-edge-predictions).
 The one-edge lower bound used for sharpness avoids those reductions.
 Historical tranche notes describe verification at the time of each run.
 

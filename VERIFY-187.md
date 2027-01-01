@@ -567,6 +567,16 @@ per-word counts and value sums was
 The cut checks ran at each boundary in this run. The committed version
 checks all boundaries before starting the first slice of a job.
 
+For degree two all 23,360 slices of 1,460 distinct jobs matched in
+16 minutes 18 seconds. Counting repetitions gives 25,200 slices,
+95,374,545,505 arguments and **3,246,405,878,620** set bits. The
+digest in the same format was
+`e6090ab4e64f2d4c1ede17d2aa94be133a0346058c2b8c0e22c87583ec96403e`.
+Together these checks cover 26,720 distinct slices and 28,560 with
+repetitions. A fresh backward count at all individual cuts for
+degrees three through five remains open. The [scalar run](#direct-signed-inspection-count)
+covered all five degrees.
+
 The [tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_low256.py)
 reject a transfer of one bit between slices that leaves the job
 total unchanged. They also corrupt each half of each word sum
@@ -577,6 +587,7 @@ set -euo pipefail
 cc -O3 -mpopcnt -std=c11 -Wall -Wextra -Werror -fPIC -shared \
   -o "$work/sums.so" check_edge_low256.c
 python3 -B check_edge_low256.py "$work/sums.so" --slices 6 --workers 2
+python3 -B check_edge_low256.py "$work/sums.so" --slices 2 --workers 2
 python3 -B check_edge_join.py
 ```
 
