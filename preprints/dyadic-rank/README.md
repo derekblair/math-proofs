@@ -2,6 +2,12 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
+**PARTIAL · [Tranche 117 on nibbles](../../VERIFY-182.md#tranche-117-on-nibbles).** [Sections 634–645](paper.pdf#page=637) replace the occurrence lists in the direct file reader with packed links. For $n$ vertices and $e$ input arc occurrences the [reader](../../lean/MathProofs/DyadicRank/StoredBucketCost.lean) uses $(n+2e)\beta(n+e)$ scratch bits, where $\beta$ is binary length. It saves three setup transfers per vertex and preserves all signed pins and the total for valid files at positive arity. The bound still depends on the number of two-edge walks.
+
+The [modular selector](../../lean/MathProofs/DyadicRank/StoredFastLoopSelect.lean) generates its batches from ordered rows. Its transfer allowance uses the largest observed selection. The [reusable machine](../../lean/MathProofs/DyadicRank/StoredReuseRound.lean) installs a supplied legal body once and restores its links after each forward and reverse sweep on the same bank. The [screened bound](../../lean/MathProofs/DyadicRank/StoredReuseObserved.lean) assumes a fitted body per prime. Proving the rank bound, generating that body and accounting for every physical loop remain open.
+
+[Eight checks](../../VERIFY-182.md#tranche-117-checks) include three executable Lean comparisons and four doubled hosts with 114 signed pins. The general doubled construction remains open. The [scoped audit and replay](../../VERIFY-182.md#tranche-117-evidence) cover 292 modules and 6,093 theorems. The enlarged full-family run is **UNVERIFIED**. Two renders of the [648-page PDF](paper.pdf) matched byte for byte.
+
 **PARTIAL · [Tranche 116 on nibbles](../../VERIFY-182.md#tranche-116-on-nibbles).** [Sections 623–633](paper.pdf#page=626) start from a valid interleaved bit file with signed weights, order entries and possibly repeated arcs. For $p>0$ the [Lean file theorem](../../lean/MathProofs/DyadicRank/StoredWalkBits.lean) gives every weighted injection pin and the signed total. The proof constructs the live grouped sources, sizes the bit bank and uses one reconstruction frame for all sites. It assumes a loopless host and makes no rank or walk-count assumption for correctness.
 
 Let $e$ count raw arcs, $W$ count two-edge walks after removing duplicates, including returns, and $\lambda=2+\beta(n+e+1)+\beta(M)$ with $\beta$ the binary length and $M$ the weight bound. The stated counters and allowances cost $O_p((1+n+e+W)\lambda^8)$. Physical control, storage and parts of the arithmetic remain unpriced. Even rank-one sibling cuts allow cubic $W$.
@@ -511,8 +517,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 633) | `4397ea97fa493d313d2300d9917f7b473601d7bf94e203563f9a18df62d3d562` |
-| [paper.pdf](paper.pdf) (Section 633) | `4154c3c37806e53567982b5f614aae966a4e4212ecf77c93f653aa9461ce54ed` |
+| [paper.tex](paper.tex) (Section 645) | `fce3b25755cef102c1b96b3ebba1f6bec63c1abd0d8a7450e18b4a9b0e330eb1` |
+| [paper.pdf](paper.pdf) (Section 645) | `16f67aea3343a56f32192bf79a80e32c6e236aa6d2e6a1d6456796d2e13970f2` |
 
 ## Citation
 
