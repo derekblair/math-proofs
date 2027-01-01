@@ -9264,6 +9264,103 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBody.series_read
 #print axioms DyadicRank.StoredBody.Input.staged_eq
 #print axioms DyadicRank.StoredBody.Input.staged_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.size
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.get
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.probes
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.unpack_cost
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.Segment.length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.Segment.bounds
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.Segment.split
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.Inverse.root
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.Inverse.lt
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.Inverse.mem
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.strip_length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.offset_lt
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.rank_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.product
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.panel_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.entry
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.Cursor.pop
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.Cursor.skip
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.scan_append
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.jobs
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.load_next
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.load_probes
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.zeros_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.tip
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.combine_words
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.join
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.load_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.root_cursor
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.root
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.cache_inverse
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.cache_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.capture_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.generate_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.write_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.input_length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive.Retained.input_bound
+#print axioms DyadicRank.StoredRetained.dual_add
+#print axioms DyadicRank.StoredRetained.dual_mul
+#print axioms DyadicRank.StoredRetained.sum_chain
+#print axioms DyadicRank.StoredRetained.prod_chain
+#print axioms DyadicRank.StoredRetained.contraction_eq
+#print axioms DyadicRank.StoredRetained.old_middle
+#print axioms DyadicRank.StoredRetained.extra_middle
+#print axioms DyadicRank.StoredRetained.kernel_factor
+#print axioms DyadicRank.StoredRetained.pair_piece
+#print axioms DyadicRank.StoredRetained.inactive_pair
+#print axioms DyadicRank.StoredRetained.row_jobs
+#print axioms DyadicRank.StoredRetained.flat_jobs
+#print axioms DyadicRank.StoredRetained.dense_formula
+#print axioms DyadicRank.StoredRetained.copy_zero
+#print axioms DyadicRank.StoredRetained.load_formula
+#print axioms DyadicRank.StoredRetained.contraction_formula
+#print axioms DyadicRank.StoredRetained.grouped
+#print axioms DyadicRank.StoredRetained.Lower.start_addr
+#print axioms DyadicRank.StoredRetained.Lower.step_here
+#print axioms DyadicRank.StoredRetained.Lower.step_other
+#print axioms DyadicRank.StoredRetained.Lower.size_spec
+#print axioms DyadicRank.StoredRetained.Lower.prior
+#print axioms DyadicRank.StoredRetained.Lower.dest
+#print axioms DyadicRank.StoredRetained.Lower.fresh
+#print axioms DyadicRank.StoredRetained.Lower.Match.legal_step
+#print axioms DyadicRank.StoredRetained.Lower.Match.advance
+#print axioms DyadicRank.StoredRetained.Lower.Match.run
+#print axioms DyadicRank.StoredRetained.Lower.start_match
+#print axioms DyadicRank.StoredRetained.literals_fit
+#print axioms DyadicRank.StoredRetained.literals_spec
+#print axioms DyadicRank.StoredRetained.visit_store
+#print axioms DyadicRank.StoredRetained.emitted
+#print axioms DyadicRank.StoredRetained.independent
+#print axioms DyadicRank.StoredRetained.sites_terms
+#print axioms DyadicRank.StoredRetained.result
+#print axioms DyadicRank.StoredRetained.emit_grouped
+#print axioms DyadicRank.StoredRetained.Lower.port_lt
+#print axioms DyadicRank.StoredRetained.Lower.ports_eq
+#print axioms DyadicRank.StoredRetained.Lower.build_match
+#print axioms DyadicRank.StoredRetained.Lower.supplied_plan
+#print axioms DyadicRank.StoredRetained.Lower.plan_value
+#print axioms DyadicRank.StoredRetained.Lower.plan_size
+#print axioms DyadicRank.StoredRetained.Lower.room_mono
+#print axioms DyadicRank.StoredRetained.lowered
+#print axioms DyadicRank.StoredRetained.Input.compile_spec
+#print axioms DyadicRank.StoredRetained.Input.family_at
+#print axioms DyadicRank.StoredRetained.Input.measured
+#print axioms DyadicRank.StoredRetained.Input.odd
+#print axioms DyadicRank.StoredRetained.Input.extent_le
+#print axioms DyadicRank.StoredRetained.Input.reserve_le
+#print axioms DyadicRank.StoredRetained.Input.certificate
+#print axioms DyadicRank.StoredRetained.Input.signed
+#print axioms DyadicRank.StoredRetained.ready
+#print axioms DyadicRank.StoredRetained.Input.moves_le
+#print axioms DyadicRank.StoredRetained.Input.series_cost
+#print axioms DyadicRank.StoredRetained.Input.scan_le
+#print axioms DyadicRank.StoredRetained.Input.costs_at
+#print axioms DyadicRank.StoredRetained.Input.sum_bound
+#print axioms DyadicRank.StoredRetained.Input.pass_cost
+#print axioms DyadicRank.StoredRetained.answers_eq
+#print axioms DyadicRank.StoredRetained.solve
 
 open Lean
 
@@ -9286,7 +9383,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2405 && checked > 0 do
+  unless modules == 2443 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
