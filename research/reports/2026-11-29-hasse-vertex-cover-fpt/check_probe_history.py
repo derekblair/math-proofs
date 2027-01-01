@@ -3,8 +3,10 @@
 Reconstruct the return fields by integer arithmetic. Test the digests in
 VERIFY-187.md before using them in a grouped caller run. Put the retired
 interior records back in reverse order, checking both stops of every
-published restart. This accounts for historical observations only. It
-neither issues native work nor writes replacement logs.
+published restart. With --combined, bind each receipt since restart 66
+to its probe, then check the unions with the zero words and completed
+point move. This accounts for historical observations only. It neither
+issues native work nor writes replacement logs.
 """
 from argparse import ArgumentParser
 from bisect import bisect_left
@@ -21,11 +23,49 @@ from check_probe_lean import predictions, sample_clocks
 from check_probe_replay import ORDER
 from check_probe_resume import BASES, LATER, price
 from check_probe_slices import address, cuts
+from check_zero_union import (LEFT, RIGHT, W, completed_move, point_receipts,
+                              reconcile, recover)
+
+VERIFY = Path(__file__).resolve().parents[3] / "VERIFY-187.md"
+FIRST_COMBINED = 66
 
 
-def published():
-    text = (Path(__file__).resolve().parents[3] / "VERIFY-187.md").read_text()
+def published(text=None):
+    if text is None:
+        text = VERIFY.read_text()
     return set(re.findall(r"`([0-9a-f]{64})`", text))
+
+
+def stop_rows(kind, stops):
+    for label, (count, gaps, digest) in zip(("two terms", "first halt"), stops, strict=True):
+        yield f"| {kind}, {label}, {count:,} positions, {gaps:,} gaps | `{digest}` |"
+
+
+def receipt_tables(text, end):
+    """Require a unique section and the named records at both stops."""
+    assert FIRST_COMBINED <= end <= len(LATER)
+    sections = re.split(r"(?m)^#{1,3} ", text)
+    native, combined = {}, {}
+    for n in range(FIRST_COMBINED, end+1):
+        p = LATER[n-1]
+        heading = (f"Reproducing restart {n}" if n == FIRST_COMBINED
+                   else f"Probe {p} and restart {n}")
+        matches = [i for i, section in enumerate(sections) if section.startswith(heading+"\n")]
+        assert len(matches) == 1, heading
+        i = matches[0]
+        rows = [row for row in sections[i].splitlines()
+                if row.startswith(("| Native probe ", "| Probe-only,", "| Combined,"))]
+        if n == FIRST_COMBINED:
+            # The final native record of the 23-probe batch is in the preceding table.
+            assert i > 0 and sections[i-1].startswith("Probes ")
+            rows[:0] = [row for row in sections[i-1].splitlines()
+                        if row.startswith(f"| Native probe {p} |")]
+        assert len(rows) == 5, heading
+        native[p] = rows[0]
+        stops = ((count, gaps, digest) for gaps, count, digest in BASES[n])
+        assert rows[1:3] == list(stop_rows("Probe-only", stops)), heading
+        combined[n] = rows[3:]
+    return native, combined
 
 
 def sample_groups(end):
@@ -36,7 +76,7 @@ def sample_groups(end):
         yield [p]
 
 
-def samples(end, hashes):
+def samples(end, hashes, native=None):
     replies = {}
     for group in sample_groups(end):
         digest = sha256()
@@ -57,6 +97,8 @@ def samples(end, hashes):
             assert left == b and len(rows) == count and p not in replies
             replies[p] = rows
         assert digest.hexdigest() in hashes, group
+        if native and len(group) == 1 and p in native:
+            assert native[p] == f"| Native probe {p} | `{digest.hexdigest()}` |", p
     assert len(replies) == 49+end
     return replies
 
@@ -115,10 +157,18 @@ def compare(rows, limits, expected):
         assert i == len(rows) or limit <= bounds(rows[i])[0]
 
 
-def reverse(rows, limits, end, replies, final):
+def compare_combined(rows, n, point, expected):
+    traces = [paired_index(full) for full in (False, True)]
+    _, _, stops = reconcile(rows, BASES[n], LEFT, RIGHT, traces, point)
+    assert expected == list(stop_rows("Combined", stops)), n
+
+
+def reverse(rows, limits, end, replies, final, *, tables=None, point=0):
     for n in range(end, 0, -1):
         if n in BASES:
             compare(rows, limits, BASES[n])
+        if tables and n in tables:
+            compare_combined(rows, n, point, tables[n])
         cuts = replies[LATER[n-1]]
         a, b = cuts[0][0], cuts[-1][1]
         assert b-a == price(n)-price(n-1)
@@ -130,16 +180,24 @@ def reverse(rows, limits, end, replies, final):
                             (72986, 30753464510429494, ORDER[1])))
 
 
-def check(path, end):
+def check(path, end, *, combined=False):
     if not __debug__:
         raise RuntimeError("enable assertions")
     assert end in BASES
-    hashes = published()
-    replies = samples(end, hashes)
+    text = VERIFY.read_text()
+    native, tables = receipt_tables(text, end) if combined else ({}, {})
+    hashes = published(text)
+    replies = samples(end, hashes, native)
     final = list(final_interiors(hashes))
     print("Digest-matched predictions for", sum(map(len, replies.values())), "sample slices and",
           len(final)*PARTS, "final slices.", flush=True)
-    machine = replay(replies)
+    move = completed_move() if combined else None
+    point = 0
+    if combined:
+        point, _ = point_receipts(move, W)
+        # Recheck the historical zero-word digests once, before the reverse walk.
+        recover(path, end, point)
+    machine = replay(replies, point=move)
     assert machine.records == list(predictions())
     assert [f"Sample {i} "+' '.join(map(str, row)) for i, row in enumerate(machine.calls)] == list(sample_clocks())
     digest = sha256(("\n".join(machine.records)+"\n").encode("ascii")).hexdigest()
@@ -148,7 +206,10 @@ def check(path, end):
     assert limits[1] == machine.clock()
     print("Grouped first halt", limits[1], "return stream SHA-256", digest, flush=True)
     rows = path.read_bytes().splitlines(keepends=True)
-    reverse(rows, limits, end, replies, final)
+    reverse(rows, limits, end, replies, final, tables=tables, point=point)
+    if combined:
+        print("Matched", len(native), "named native receipts and", 2*len(tables),
+              "combined stops from restart", FIRST_COMBINED, "through", end)
     print("Checked", sum(k <= end for k in BASES), "published restarts and both original orders.",
           "No additional physical observations.")
 
@@ -157,5 +218,9 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("stream", type=Path)
     parser.add_argument("--checkpoint", type=int, choices=sorted(BASES), required=True)
+    parser.add_argument("--combined", action="store_true",
+                        help="also check historical point move and zero-word unions since restart 66")
     args = parser.parse_args()
-    check(args.stream, args.checkpoint)
+    if args.combined and args.checkpoint < FIRST_COMBINED:
+        parser.error("--combined requires a checkpoint of at least 66")
+    check(args.stream, args.checkpoint, combined=args.combined)

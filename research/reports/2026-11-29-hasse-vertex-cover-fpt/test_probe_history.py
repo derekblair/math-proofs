@@ -61,6 +61,75 @@ class HistoryTests(TestCase):
         with self.assertRaises(AssertionError):
             history.samples(end, set())
 
+    def test_named_receipts(self):
+        text = history.VERIFY.read_text()
+        end = max(history.BASES)
+        native, tables = history.receipt_tables(text, end)
+        self.assertEqual(list(tables), list(range(66, end+1)))
+        self.assertEqual(list(native), history.LATER[65:end])
+        hashes = history.published(text)
+        history.samples(end, hashes, native)
+        # Swapping digests leaves the old set of published hashes unchanged.
+        a, b = (native[p].split("`")[1] for p in (87, 89))
+        swapped = text.replace(a, "SWAP").replace(b, a).replace("SWAP", b)
+        self.assertEqual(history.published(swapped), hashes)
+        wrong, _ = history.receipt_tables(swapped, end)
+        with self.assertRaises(AssertionError):
+            history.samples(end, hashes, wrong)
+
+    def test_wrong_section_or_stop(self):
+        text = history.VERIFY.read_text()
+        start = text.index("### Probe 89 and restart 67\n")
+        section = text[start:text.index("\n### ", start+1)]
+        rows = [line for line in section.splitlines() if line.startswith("| Probe-only,")]
+        for broken in (section+section, section.replace("Probe 89", "Probe 91"),
+                       section.replace(rows[0], rows[1]), section.replace(rows[1], ""),
+                       section.replace(rows[0], rows[0]+"\n"+rows[0])):
+            with self.assertRaises(AssertionError):
+                history.receipt_tables(text.replace(section, broken), 67)
+        with self.assertRaises(AssertionError):
+            history.receipt_tables(text, 65)
+
+    def test_combined_receipts(self):
+        from check_paired_index import Index
+        from check_zero_union import LEFT, RIGHT, START, W, outside
+        zero = [(39,8,LEFT), (5,0,1), (39,0,W), (5,0,1), (39,8,W),
+                (5,0,1), (39,0,W), (5,0,1), (6,0,1)]
+        move = [(39,0,1), (33,0,W), (5,0,1), (33,0,W), (5,0,1)]
+        tail = [(199,0,1), (168,0,W-1), (5,0,1)] + [(33,0,W-1), (39,0,1), (5,0,1)]*2
+        point = 2*W+3
+        end = RIGHT+1+point+3*(W+1)
+        rows = [outside(START, RIGHT, zero), outside(RIGHT+1, end, move+tail),
+                outside(end+1, end+5, [(8,0,4)])]
+        first = outside(RIGHT+1+point, end, tail)
+        traces = []
+        for full in (False, True):
+            index = Index()
+            for x, y, n in [(7,0,START), *zero, (9,0,1), *move, *tail]:
+                index.repeat(n, x, y)
+            if full:
+                index.repeat(1, 7)
+                index.repeat(4, 8)
+            traces.append(index)
+        base = [(2+i, START+1+i, sha256(b"".join(rows[:2+i])).hexdigest()) for i in (0, 1)]
+        stops = [(RIGHT+1+point, 1, sha256(first).hexdigest()),
+                 (RIGHT+2+point, 2, sha256(first+rows[2]).hexdigest())]
+        expected = list(history.stop_rows("Combined", stops))
+        with patch.dict(history.BASES, {66: base}), \
+                patch.object(history, "paired_index", side_effect=lambda full: traces[full]):
+            history.compare_combined(rows, 66, point, expected)
+            for i in (0, 1):
+                for field in (0, 1, 2):
+                    wrong = [list(stop) for stop in stops]
+                    wrong[i][field] = stops[1-i][field]
+                    with self.assertRaises(AssertionError):
+                        history.compare_combined(rows, 66, point, list(history.stop_rows("Combined", wrong)))
+            for damaged in (expected[::-1], expected[:1], expected*2):
+                with self.assertRaises(AssertionError):
+                    history.compare_combined(rows, 66, point, damaged)
+            with self.assertRaises(AssertionError):
+                history.compare_combined(rows, 66, point-1, expected)
+
     def test_altered_fields(self):
         original = history.cuts
         def change(p, count):
