@@ -1494,6 +1494,39 @@ python3 -B jump_width_disjoint_replay.py
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. It does not compute either count by the fast method, which remains on paper.
 
+## Tranche 99 replays
+
+Run these in this directory with Python assertions enabled. The four runs supplement the 52 earlier scripts. The [proof map](../../../lean/docs/hasse-jump.md#tranche-99) gives the general statements and the [checks](../../../VERIFY-196.md#tranche-99-checks) record the builds.
+
+```sh
+python3 -B jump_select_global_replay.py
+python3 -B jump_select_guided_replay.py
+python3 -B jump_leaf_table_replay.py
+python3 -B jump_leaf_repeat_replay.py
+```
+
+**[Global descent](jump_select_global_replay.py).** On all 1,100 labelled graphs through five vertices, minimum elimination width agreed with independent minimization of the largest clique over chordal completions, with the usual shift for width. Rerooting was checked at all 11,910 positions of the chosen optimum trees. Each split compares with the tree before inserting the extra fork. The final test enumerates every cut and every crossing cover.
+
+| Starting tree | Splits | Away from root | At repeated bags | Runs with several splits | Finished above optimum |
+|---|---:|---:|---:|---:|---:|
+| Elimination optimum | 517 | 517 | 482 | 35 | 0 |
+| One full bag | 2,257 | 1,163 | 1,163 | 920 | 4 |
+
+On the separate eight-vertex path and clique example, three splits extended three positions. The full-bag failures illustrate why the existence proof starts at an optimum. A tree can pass all open-side inequalities and still have excess width.
+
+**[Guide and recovery](jump_select_guided_replay.py).** [The guide replay](jump_guide_build_replay.py) now returns its checked tree. Extract disjoint blocks from that tree, first use their offers alone, then intersect them with offers from the component layout. The test retains future names, inserts the tail of the list first and compares each recovered width with an elimination oracle.
+
+| Input | Successful searches | Guide failures | Recoveries including intersections | Offers removed by intersection |
+|---|---:|---:|---:|---:|
+| All graphs through five names, $t=0$, distinct $p$ in $\{1,\max(1,n)\}$ | 1,104 | 1,094 | 2,208 | 56,336 |
+| Shuffled orders through six names, $t=1$, $p=\max(1,n)$ | 692 | 0 | 1,384 | 61,245 |
+
+For orders, the sample takes every seventeenth generated order at six names and all the earlier sizes. On the first tape for each order, exhaustive extensions also check the jump minimum, tie tag and returned word. The Lean evaluation uses a two-element chain for success, failed guide and fallback.
+
+**[Fixed positions and counters](jump_leaf_table_replay.py).** Direct enumeration checks introductions and edge witnesses independently of the table's child tests. It compares the full set of feasible root bags, including empty and failing cases. Across 1,865 three-position and 1,200 five-position targets, 102,449 assignments gave 1,088 accepting and 1,977 rejecting targets. Every one of the 11,595 tables satisfied the ternary bound. Sampled witnesses supplied 34,199 pairs of counts, cross-checked by cardinalities.
+
+**[Positive repetitions](jump_leaf_repeat_replay.py).** On a fork with two tips, coalescing adjacent equal bags leaves at most $2|Z|$ changes along its chain because each name occupies one interval. The direct search tracks actual edge witnesses along these chains. The table search repeats until no new row appears. On 4,005 targets through three names and 1,807,670 chains, both searches gave identical root bags before and after allowing repetitions. Extra copies enlarged the set of feasible root bags in 674 cases, converting rejection to acceptance in 105. The longest growth took three rounds. This comparison fixes the retained graph and omits the hanging pieces.
+
 ## Tranche 98 replays
 
 The scripts use the Python standard library and require assertions. Run these commands in this directory.

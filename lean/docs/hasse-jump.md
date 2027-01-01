@@ -2246,6 +2246,37 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
 
+## Tranche 99
+
+**Global linked decomposition, Section 16.1.** Let $G$ be a symmetric Boolean graph on `Fin n`, and let $H$ be the relation it represents. At every feasible width $k$, `Select.Fatness.linked_decomposition` produces a `Decomposition H k` all of whose bags satisfy `OpenLinked G`. For every cut covered by $X$, the smaller number of bag members on the two open sides is at most the number of members of $X$ outside the bag. Taking $k$ to be the treewidth gives the optimal witness used by the selective search. The argument uses no layout hypothesis.
+
+| Module under [HasseJump](../MathProofs/HasseJump/) | Role in the proof |
+|---|---|
+| [BagSelectFromSchedule](../MathProofs/HasseJump/BagSelectFromSchedule.lean) | `from_treewidth` reads the exact schedule as a binary tree. The region conditions give connected occurrences, full coverage and a bag bound of $k+1$. |
+| [BagSelectLex](../MathProofs/HasseJump/BagSelectLex.lean) | `minimal_counts` minimizes one natural number at a time, from size $n$ through zero. The family of feasible trees can be infinite. |
+| [BagSelectReroot](../MathProofs/HasseJump/BagSelectReroot.lean) | `expose` moves the cut from an empty exterior tip to an occurrence of the offending bag $W$. `reroot` inserts a fork carrying $W$, keeping its old occurrence as one child. The two children together preserve every positive size count. |
+| [BagSelectToForest](../MathProofs/HasseJump/BagSelectToForest.lean) | `GuideTree.positions` distinguishes occurrences even at equal bags. `decomposition` uses reverse prefix order on addresses and takes the highest occurrence of each name as its home. |
+| [BagSelectPositions](../MathProofs/HasseJump/BagSelectPositions.lean) | `below_tally` and `copy_tally` match counts strictly below a fork with sums over the same addresses in the two copies. |
+| [BagSelectGlobal](../MathProofs/HasseJump/BagSelectGlobal.lean) | `copy_child_le` transfers both strict decreases to the original occurrence of $W$. `improve` uses the [root split](../MathProofs/HasseJump/BagSelectRoot.lean) and compares with the tree before rerooting. `all_openLinked` rules out a failing bag at a minimum. `linked_decomposition` returns to the original representation. |
+
+The starting bound matters. In $K_{b,2b-1}$ with $b\ge2$, putting the larger part and one varying member of the smaller part in each bag of a path passes every open-side test at width $2b-1$. Swapping the two parts gives width $b$. The argument for optimality starts with a feasible optimum.
+
+**Recovery and counting, Sections 16.1 and 16.2.** The following search results are in `Frontier.Exact.Corridor`. `Both` requires the witness check, simultaneous minimality against every passing solution and a decomposition tape of exactly $2n+1$ records.
+
+| Module | Guarantee |
+|---|---|
+| [BagSelectCertified](../MathProofs/HasseJump/BagSelectCertified.lean) | `linked_compatible` discharges the extra compatibility assumption. For a layout and a permutation of the names, `layout_decides` decides each budget and `layout_both` proves exact recovery. `common_both` allows the intersection with any finite family of other valid layouts. `counted_both` still requires a count certificate along the prefixes at the optimum. |
+| [BagSelectToBlocks](../MathProofs/HasseJump/BagSelectToBlocks.lean) | `GuideTree.Usable.blocks` computes the blocks from the guide and $p\ge1$. There are at most $\max(n,1)$ disjoint blocks, of size at most $p$, with crossing cover budget $5t+1$. The empty graph uses one empty block. |
+| [BagSelectGuided](../MathProofs/HasseJump/BagSelectGuided.lean) | `guide_decides` includes a proposal table length bound. With $p>0$, `guided_spec` proves `Both` on success and excludes a layout with budgets $t,p$ on failure. `guided_complete` gives success under that promise. `guidedTotal P t p` tries $p+1$ and uses `fromNets` on failure. `guidedTotal_both` has no layout premise. |
+| [BagSelectForget](../MathProofs/HasseJump/BagSelectForget.lean) | In `Detour.Select`, `counters_correct` gives $|S|$ and $|S\setminus C|$ by counting each name where it leaves the tree towards the root. `extra_states` bounds the second coordinate by $k+1$ possibilities for $|S|\le k$. `total_counters` splits the reference total for disjoint blocks and still ranges over the wide family. |
+
+**Retained positions, Section 16.3.** In `Frontier.Detour.Leaf` the input consists of the required symmetric graph, retained names $Z$, boundary, width, and a binary tree of masks and load bounds.
+
+- [BagLeafTable](../MathProofs/HasseJump/BagLeafTable.lean) proves the subtree invariant in `mem_table`. A row records the root bag and all names below or at it. An edge incident with a name private to that subtree must already be covered there. `accepts_iff` characterizes realizability on the supplied positions and `table_card` bounds the number of rows by $3^{|Z|}$.
+- [BagLeafRepeat](../MathProofs/HasseJump/BagLeafRepeat.lean) allows every positive repetition of each nonterminal entry with an empty padding tip for unary steps. `Sound.card` bounds the union over all expansions. `rounds_closed` gives closure after $3^{|Z|}$ rounds. `expanded_sound` and `Expansion.complete` prove the two directions of `feasible_iff`. Terminal entries remain single.
+
+**Scope.** The proof of linked existence does not implement a fast search for a minimizer. The explicit proposals still include a factor $(n+1)^{3(5t+1)}$. Choosing retained names, certifying and attaching hidden pieces, generating targets and proving the alternative directional leaf test remain to be done. Fast weighted counting, the full machine-time estimates and the unrestricted sharper simultaneous bound remain open. See the [finite tests](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-99-replays) and [verification record](../../VERIFY-196.md#tranche-99-checks).
+
 ## Tranche 98
 
 **PARTIAL.** See the [build and verification record](../../VERIFY-196.md#tranche-98-checks) and [three finite replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-98-replays). All fifteen modules are under `HasseJump.Frontier.Detour`. The first eleven use `Guide`, including the generic network routines in `Guide.Flow`. The final four use `Select.Fatness`.
