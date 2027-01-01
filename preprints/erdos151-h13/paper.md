@@ -11230,6 +11230,17 @@ The original pair test adds one unit to 9n − 160 at orders n = 25 and 26 becau
 
 Lean checks this implication for arbitrary graphs of the indicated form. Sections 729, 936 and 954 supply earlier external evidence for the respective exclusions. Coverage and the three formal exclusions remain open. In particular the last case retains the six neighbors of v available in the ambient graph.
 
+---
+# Using the floor already given at a six
+
+## Two remaining placements
+
+### 1023   Discarding the middle row of §1021
+
+The pair inequality used in §1022 is weaker at order 26 than an assumption of the endpoint itself. Keep the separate bound for two marks when the first has a row of length six. If the restoration has order 26, its degree sum is at least 152. This is the sum on the surviving points plus twice their total label size, exactly the mass in §1022.
+
+Thus a failure of the desired floor 77 has mass 152, since mass is even. At order 25 the pair inequality still gives 66. The two cases to exclude are now 25/66 and 26/76. This deduction concerns restorations at the endpoint. It gives no exclusion of 26/75 for arbitrary placements.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.

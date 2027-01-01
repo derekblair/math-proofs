@@ -16338,4 +16338,25 @@ implication retains the surrounding graph in all three
 cases. The earlier external calculations still require
 coverage and a formal proof of each exclusion.
 
+\section*{Using the floor at a six (Section 1023)}
+
+\begin{corollary}
+In the endpoint test at 132 edges it suffices to exclude
+the first and last columns of the preceding table.
+\end{corollary}
+\begin{proof}
+The endpoint also assumes a lower bound for pairs through
+a row of length six. If $|T|=26$, put $U=T\setminus M$.
+With $L$ the original labels this bound reads
+\[
+ 152\le 2e(U)+2\sum_{x\in U}|L(x)|=2e(T).
+\]
+Indeed all labels of surviving points lie in the remaining
+four marks. Hence the only possibility below 77 is 76.
+At order 25 use the same bound of 66 as before.
+\end{proof}
+
+The middle column need not be decided for general placements
+in order to use this implication.
+
 \end{document}
