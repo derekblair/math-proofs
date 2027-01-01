@@ -7,24 +7,39 @@
 #endif
 #include <assert.h>
 #include <stdint.h>
+#if defined(__x86_64__)
+#include <x86intrin.h>
+#endif
 
 typedef unsigned __int128 dword;
 
 enum { LIMBS = 4, MAX_DEGREE = 6 };
 
-/* x -= y in place. A negative difference wraps in 2^128 words and
-   leaves bit 127 set, which is the borrow out of the low word. */
+/* Subtract in the selected width, returning the final borrow. */
 static inline __attribute__((always_inline))
-void subtract(uint64_t *x, const uint64_t *y) {
-    dword t = 0;
-    for (unsigned i = 0; i < LIMBS; ++i) {
-        t = (dword)x[i]-y[i]-(uint64_t)(t >> 127);
-        x[i] = (uint64_t)t;
+unsigned subtract(unsigned width, uint64_t *x, const uint64_t *y) {
+    unsigned char borrow = 0;
+    for (unsigned i = 0; i < width; ++i) {
+#if defined(__x86_64__)
+        unsigned long long diff;
+        borrow = _subborrow_u64(borrow, x[i], y[i], &diff);
+        x[i] = diff;
+#else
+        dword diff = (dword)x[i] - y[i] - borrow;
+        x[i] = (uint64_t)diff;
+        borrow = diff >> 127;
+#endif
     }
+    return borrow;
 }
 
+/* A narrow attempt starts with all omitted words zero. Unless a row
+   borrows, those words remain zero at every step. On any borrow discard
+   the entire attempt without modifying the caller's buffers. The full
+   width recurrence always wraps, including for signed differences. */
 static inline __attribute__((always_inline))
-void run(unsigned d, uint32_t n, uint64_t *table, uint64_t *out) {
+int run(unsigned d, unsigned width, uint32_t n, uint64_t *table, uint64_t *out) {
+    unsigned borrowed = 0;
     uint64_t row[MAX_DEGREE+1][LIMBS];
     uint64_t count[LIMBS] = {0, 0, 0, 0};
     dword sums[LIMBS] = {0, 0, 0, 0};
@@ -33,12 +48,13 @@ void run(unsigned d, uint32_t n, uint64_t *table, uint64_t *out) {
             row[j][i] = table[LIMBS*j+i];
     for (uint32_t i = 0; i < n; ++i) {
         for (unsigned j = 0; j < d; ++j)
-            subtract(row[j], row[j+1]);
-        for (unsigned i = 0; i < LIMBS; ++i) {
+            borrowed |= subtract(width, row[j], row[j+1]);
+        for (unsigned i = 0; i < width; ++i) {
             count[i] += __builtin_popcountll(row[0][i]);
             sums[i] += row[0][i];
         }
     }
+    if (width < LIMBS && borrowed) return 0;
     for (unsigned j = 0; j <= d; ++j)
         for (unsigned i = 0; i < LIMBS; ++i)
             table[LIMBS*j+i] = row[j][i];
@@ -47,12 +63,28 @@ void run(unsigned d, uint32_t n, uint64_t *table, uint64_t *out) {
         out[LIMBS+2*i] = (uint64_t)sums[i];
         out[LIMBS+2*i+1] = (uint64_t)(sums[i] >> 64);
     }
+    return 1;
+}
+
+static inline __attribute__((always_inline))
+void scan(unsigned d, uint32_t n, uint64_t *table, uint64_t *out) {
+    uint64_t third = 0, fourth = 0;
+    for (unsigned j = 0; j <= d; ++j) {
+        third |= table[LIMBS*j+2];
+        fourth |= table[LIMBS*j+3];
+    }
+    if (!fourth) {
+        if (third) {
+            if (run(d, 3, n, table, out)) return;
+        } else if (run(d, 2, n, table, out)) return;
+    }
+    run(d, LIMBS, n, table, out);
 }
 
 void low256_sums(unsigned degree, uint32_t n, uint64_t *table, uint64_t *out) {
     assert(degree >= 2 && degree <= MAX_DEGREE);
     switch (degree) {
-#define CASE(d) case d: run(d, n, table, out); break
+#define CASE(d) case d: scan(d, n, table, out); break
         CASE(2); CASE(3); CASE(4); CASE(5); CASE(6);
 #undef CASE
     }

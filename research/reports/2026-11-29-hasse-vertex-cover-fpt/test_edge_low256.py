@@ -106,6 +106,19 @@ class NativeTests(TestCase):
         self.check_interval((MOD, MOD, MOD), 1, 8192)
         self.check_interval((2**70, 0, 0, 0, 0, 2**61), 0, 3000)
 
+    def test_borrow_in_a_higher_difference(self):
+        # The value never underflows. The first difference 2t-41
+        # is negative only at the left endpoint. Both
+        # narrow attempts must return the full signed difference at 20.
+        for base in (1, 1 << 128):
+            self.check_interval((base+400, -40, 1), 20, 32)
+
+    def test_width_selection_uses_every_difference(self):
+        # At t=1 the value and first difference fit in two words,
+        # but the second difference occupies the next word or two.
+        for scale in (1 << 127, 1 << 191):
+            self.check_interval((1, 1-scale, scale), 0, 1)
+
     def test_words_carry_together(self):
         # Differences that borrow across every word boundary.
         for k in range(1, LIMBS):
