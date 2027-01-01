@@ -29,9 +29,9 @@ private theorem last_row (site : ProductSite P eq X S Y Z T l j k r o)
   refine ⟨w,(row.append back).packet,sw,?_,?_,?_,?_,?_,?_⟩
   · rw [out,ite_eq_right (show X ≠ S by assumption),ite_eq_left rfl]
   · rw [out,ite_eq_left rfl]
-  · simp [out,h.source,*]
-  · simp [out,h.dest,*]
-  · simp [out,h.scratch,*]
+  · simp [h.source, *]
+  · simp [h.dest, *]
+  · simp [h.scratch, *]
   · intro i hi
     have is' : i ≠ S := by rintro rfl; exact hi (by simp)
     have ix : i ≠ X := by rintro rfl; exact hi (by simp)

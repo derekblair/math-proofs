@@ -19,7 +19,8 @@ private theorem pull_ramp (m : ℕ) :
       some (some true,liftTape Span.next (ramp (m+2 : ℤ) (-1))) := by
   let a : Span := ⟨(m : ℤ)+2,-1⟩
   have pos : (a.sub Span.one).positive m = true := by
-    simp [a,Span.sub,Span.one,Span.positive,Span.val] <;> omega
+    simp [a,Span.sub,Span.one,Span.positive,Span.val]
+    omega
   have live : ¬ (a.sub Span.one).empty m = true := by
     intro bad
     have first := Span.pos pos (Nat.zero_le m)
@@ -29,7 +30,6 @@ private theorem pull_ramp (m : ℕ) :
     simp [a,Span.one,Span.sub,Span.next,sub_eq_add_neg]
   change pull m Span.one [(true,a)] = some (some true,[(true,a.next)])
   rw [pull]
-  dsimp only
   rw [ite_eq_right live,ite_eq_left pos,next]
 
 private theorem push_ramp (m : ℕ) (hn : 0 < n) :
@@ -71,12 +71,15 @@ theorem Family.end_deck (h : Family X S Y Z T m n v line) (hn : 0 < n) :
   have same : liftTape (Span.fixAt (m+1)) (unitMarks n) = unitMarks n := by
     simp [unitMarks,hn.ne',liftTape,Span.fixAt,Span.val]
   have a : liftTape (Span.fixAt (m+1)) (ramp (m+2 : ℤ) (-1)) = unitMarks 1 := by
-    simp [unitMarks,ramp,liftTape,Span.fixAt,Span.val] <;> ring
+    simp [unitMarks,ramp,liftTape,Span.fixAt,Span.val]
+    ring
   have b : liftTape (Span.fixAt (m+1)) (ramp 1 1) = unitMarks (m+2) := by
-    simp [unitMarks,ramp,liftTape,Span.fixAt,Span.val] <;> ring
+    simp [unitMarks,ramp,liftTape,Span.fixAt,Span.val]
+    ring
   have c : liftTape (Span.fixAt (m+1)) (ramp n n) = unitMarks ((m+2)*n) := by
     have pos : 0 < (m+2)*n := by positivity
-    simp [unitMarks,pos.ne',ramp,liftTape,Span.fixAt,Span.val] <;> ring
+    simp [unitMarks,pos.ne',ramp,liftTape,Span.fixAt,Span.val]
+    ring
   have endFile := h.tapes.map _ same
   rw [a,b,c] at endFile
   exact endFile

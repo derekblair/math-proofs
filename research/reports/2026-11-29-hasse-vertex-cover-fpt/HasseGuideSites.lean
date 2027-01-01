@@ -30,7 +30,7 @@ theorem drain_site (s : Place (dropAll X)) :
     DrainSite pairedCode pairedMatch (wire.map X) s.start s.stop := by
   change DrainSite _ _ _ (s.label (.inl ())) _
   refine ⟨?_,s.same _⟩
-  rw [s.placed]
+  rewrite (config := { transparency := .default }) [s.placed]
   exact ⟨_,rfl,rfl,rfl⟩
 
 theorem double_site (s : Place (Layout.dbl X Y T)) :

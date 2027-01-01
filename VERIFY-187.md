@@ -817,7 +817,7 @@ still requires the live receipt comparison.
 
 ### Later audits of the restart proofs
 
-Two compiler children in this run were interrupted during sustained
+Two initial compiler attempts were interrupted during sustained
 reduction with swap activity. The attempt on `HasseWidthMatch` ran
 for 746.304 seconds and the attempt on `HasseDoubleWords` for 112.702
 seconds. Neither yielded a successful receipt. The queue continued
@@ -834,16 +834,22 @@ union consisted of `Classical.choice`, `Quot.sound` and `propext`.
 | --- | --- |
 | Independent | `HasseDoubleWords`, `HasseGuideTurn`, `HasseProbeInverse`, `HasseProbeOrder`, `HasseProbeProgression`, `HasseWidthMatch` |
 | Slices | `HasseDoubleWords`, `HasseGuideLine`, `HasseProbeActions`, `HasseProbeProgression`, `HasseWidthMatch` |
+| Selected | `HasseGuideLine`, `HasseProbeCutoff`, `HasseWidthMatch` |
+| Restart | `HasseUnitAcceptance`, `HasseWidthMatch` |
 
 | Scope | Modules | Requests | Public proofs | Stored entries | Declarations | Theorem entries | Replay eligible | Companions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Independent | 795 | 4,495 | 4,131 | 24,135 | 23,996 | 15,742 | 23,779 | 217 |
 | Slices | 800 | 4,513 | 4,149 | 24,214 | 24,075 | 15,803 | 23,858 | 217 |
+| Selected | 805 | 4,526 | 4,162 | 24,289 | 24,150 | 15,867 | 23,933 | 217 |
+| Restart | 816 | 4,552 | 4,188 | 24,382 | 24,239 | 15,941 | 24,022 | 217 |
 
 | Scope | Driver SHA-256 | Compiler log SHA-256 |
 | --- | --- | --- |
 | Independent | `2b3f5204564e16ae410201b7a28398055d7d02b7908502be401ad4f16392f3fc` | `1891da5339967db505563229a63729abd75059e9db02ed7bbe5805f6807b7fca` |
 | Slices | `14173bbc2e6c20ca796c6c032397cc6c867d2b096f7818c0c8a561a2cf6c20fb` | `967caf5e2af0d1b213332495bc8a411bf34ed6887e28498b5a23329acbb63aab` |
+| Selected | `4c403376edd9e50eb6ba06e6ca09c24f43710204e9733f6d9a18236be83238bf` | `bb870f07e4c2f14f900c98383c4d19b8dee5ef97d2ac1dc748c6f471a47a9337` |
+| Restart | `2190b7d108d8fc1f5bb058e958dea7de19a65e2c71b0260f1935e77e023e4e6d` | `3cb7d5880a0c3722010ece087313585394785d9f48542dd78503d8236e8aad4e` |
 
 The [doubling-word proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDoubleWords.lean)
 now computes the preceding length at an arbitrary width $m$ as
@@ -863,6 +869,26 @@ of the 147 individual increments and used `decide +kernel` to verify
 the cumulative sum for every prefix length from 0 through 147.
 The module compiled in 3.642 seconds. These checks concern scheduled
 lengths only.
+
+The [cutoff lemma](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeCutoff.lean)
+now proves the fold maximum property for an arbitrary function before
+specializing to the upper endpoint. The kernel checked
+[all five packets](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseUnitAcceptance.lean)
+after setting `synthInstance.maxSize` to 512 in that file. The default
+search could construct equality decisions separately for the phases
+and register file but failed on the nested result type. The unchanged
+file failed twice before diagnosis. Neither attempt produced a build
+receipt. A private diagnostic used `#synth` and `#reduce` under the same
+compiler flags. The successful proofs use `decide +kernel`.
+
+The first revision of the [label proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWidthMatch.lean)
+was interrupted after 127.647 seconds. We interrupted the next
+attempt after a rewrite failed and the profiler localized the
+subsequent delay. We now compare at the embedded site using default
+transparency and prove the return comparison for arbitrary labels
+before substituting the route points. With `-DElab.async=false` and
+profiling enabled the module compiled in 3.229 seconds. We used the
+same transparency for the [drain placement](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGuideSites.lean).
 
 ### Tranche 115 focused checks
 

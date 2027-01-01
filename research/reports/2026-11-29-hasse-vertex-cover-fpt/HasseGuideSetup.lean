@@ -34,13 +34,13 @@ theorem CopySite.initial_pass (s : CopySite P eq X Y T l j k) (ne : [X,Y,T].Nodu
     intro i
     by_cases x : i = X
     · subst i
-      simp [strip_read_other,read_set,*,unitMarks]
+      simp [strip_read_other,read_set, *,unitMarks]
     by_cases t : i = T
     · subst i
-      simp [read_set,*]
+      simp [read_set, *]
     by_cases y : i = Y
     · subst i
-      simp [strip_read_other,*,unitMarks]
+      simp [strip_read_other, *,unitMarks]
     · simp only [strip_read_other x,strip_read_other t,ite_eq_right y]
   · rename_i pos
     exact s.flat (y := 0) ne (Nat.pos_of_ne_zero pos) hx hy ht stable

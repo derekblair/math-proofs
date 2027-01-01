@@ -44,7 +44,7 @@ theorem Transition.residual (h : Transition I stop prior xs m k)
     simp [Issued.selectedGap,miss]
   · intro p hp
     apply Bool.eq_false_iff.mpr
-    rw [Issued.bracketed_iff now,kept,List.mem_filter]
+    rw [ne_eq,Issued.bracketed_iff now,kept,List.mem_filter]
     have mem : (Probes.lo p,Probes.hi p) ∈ ranges (segment m k) :=
       List.mem_map.mpr ⟨p,hp,rfl⟩
     simp [Issued.selectedGap,mem]

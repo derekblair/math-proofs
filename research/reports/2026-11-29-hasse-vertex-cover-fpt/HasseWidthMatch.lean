@@ -55,14 +55,19 @@ private def localAddr (x : finishWidth.Lbl) : pairedInterpolation.Lbl :=
 
 theorem width_match (x y : finishWidth.Lbl) :
     pairedMatch.same (widthLabel pairedSite x) (widthLabel pairedSite y) = true ↔ x = y := by
-  change pairedMatch.same (pairedSite.addr (localAddr x)) (pairedSite.addr (localAddr y)) =
-    true ↔ x = y
-  rw [pairedMatch,placed_same]
-  change (MatchPC.basic finishWidth).same x y = true ↔ x = y
-  constructor
-  · exact fun h => (MatchPC.basic finishWidth).sound h
-  · rintro rfl
-    exact basic_recognizes finishWidth rfl x
+  have placed (cmp : MatchPC pairedInterpolation.Lbl) :
+      (MatchPC.inside pairedSite cmp).same (widthLabel pairedSite x) (widthLabel pairedSite y) =
+        cmp.same (localAddr x) (localAddr y) :=
+    placed_same pairedSite cmp (localAddr x) (localAddr y)
+  have reduce : pairedMatch.same (widthLabel pairedSite x) (widthLabel pairedSite y) =
+      (MatchPC.basic finishWidth).same x y := by
+    rewrite (config := { transparency := .default }) [pairedMatch,placed]
+    rfl
+  have reflects {A : Type} (cmp : MatchPC A) (ok : recognizes cmp) (i j : A) :
+      cmp.same i j = true ↔ i = j :=
+    ⟨fun h => cmp.sound h,by rintro rfl; exact ok i⟩
+  rewrite [reduce]
+  exact reflects _ (basic_recognizes finishWidth (by decide +kernel)) x y
 
 private theorem label_at {I : Input} (h : (Exec.core I).length = 0)
     {j : ℕ} (lt : j < finishCost 66283 I.n) {x : PairedShot}
@@ -81,10 +86,14 @@ theorem width_return {I : Input} (h : (Exec.core I).length = 0)
     (b : CompiledAt I (widthBoundary I.n+j) y) :
     let route := widthRoute 66283 I.n (widthRest I)
     Replay.Batch.back pairedMatch x.label (some y.label) = true ↔ (route.point j).1 = (route.point i).1 := by
-  dsimp only
-  rw [label_at h hi a,label_at h hj b]
-  let route := widthRoute 66283 I.n (widthRest I)
-  exact width_match (route.point j).1 (route.point i).1
+  intro route
+  have compare {A : Type} (cmp : MatchPC A) {a b c d : A} (p : a = c) (q : b = d) :
+      Replay.Batch.back cmp a (some b) = true ↔ cmp.same d c = true := by
+    subst c d
+    rfl
+  have left : x.label = widthLabel pairedSite (route.point i).1 := label_at h hi a
+  have right : y.label = widthLabel pairedSite (route.point j).1 := label_at h hj b
+  exact (compare pairedMatch left right).trans (width_match (route.point j).1 (route.point i).1)
 
 /-- Start at the header. The strict index provides both labels, with
 no assumption on the outcome of the reader or on the chosen cuts. -/
@@ -97,11 +106,10 @@ theorem strict_returns (I : Input) (h : (Exec.core I).length = 0) (a b depth : �
       ∃ x y, get i = some x ∧ get j = some y ∧
         (Replay.Batch.back pairedMatch x.label (some y.label) = true ↔
           (route.point j).1 = (route.point i).1) := by
-  obtain ⟨_,_,_,_,_,hit⟩ := strict_width I h a b depth
-  dsimp only
-  intro i hi j hj
-  obtain ⟨x,l,s,_⟩ := hit i hi
-  obtain ⟨y,r,t,_⟩ := hit j hj
-  exact ⟨x,y,l,r,width_return h hi hj s t⟩
+  have hit := (strict_width I h a b depth).choose_spec.2.2.2.2
+  intro p ys get route i hi j hj
+  have l := (hit i hi).choose_spec
+  have r := (hit j hj).choose_spec
+  exact ⟨(hit i hi).choose,(hit j hj).choose,l.1,r.1,width_return h hi hj l.2.1 r.2.1⟩
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets

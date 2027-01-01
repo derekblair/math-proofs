@@ -13,11 +13,12 @@ def cutoff (ps : List ℕ) := ps.foldr (fun p t => max (Probes.hi p) t) 0
 
 theorem cutoff_le (ps : List ℕ) (t : ℕ) :
     cutoff ps ≤ t ↔ ∀ p ∈ ps, Probes.hi p ≤ t := by
-  induction ps with
-  | nil => simp [cutoff]
-  | cons p ps ih =>
-    change max (Probes.hi p) (cutoff ps) ≤ t ↔ _
-    rw [max_le_iff,ih,List.forall_mem_cons]
+  have bound (f : ℕ → ℕ) :
+      ps.foldr (fun p u => max (f p) u) 0 ≤ t ↔ ∀ p ∈ ps, f p ≤ t := by
+    induction ps with
+    | nil => simp
+    | cons p ps ih => rw [List.foldr_cons,max_le_iff,ih,List.forall_mem_cons]
+  exact bound Probes.hi
 
 /-- Require a strict run only at the samples intersecting [m,n).
 The cuts here come entirely from the restart indices. -/

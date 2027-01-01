@@ -9,6 +9,7 @@ namespace HasseCounting.Stack.SampleSweep.Segment.Witness.UnitPackets
 open Replay.Batch WidthPackets DivisionGaps Routines
 set_option maxRecDepth 16000
 set_option maxHeartbeats 6000000
+set_option synthInstance.maxSize 512
 
 private def zeros (n : ℕ) : Tape := if n = 0 then [] else [(false,⟨n,0⟩)]
 
