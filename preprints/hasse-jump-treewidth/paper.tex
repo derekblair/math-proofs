@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 102)}
+\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 103)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -80,8 +80,11 @@ cycles of a binary basis through any vertex cover polynomially
 many edges in $w+2$. A different sufficient condition partitions
 the vertices into blocks of polynomial size in $w+2$ on a binary
 tree. At each tree cut, $O(\sqrt{\log(w+2)})$ vertices must
-cover the crossing edges. Neither a basis nor a tree is needed
-as input.
+cover the crossing edges. We also allow a decomposition into
+polynomial-size bags if all larger intersections between adjacent
+bags are cliques after adding pairs forced at width $w$. Here
+the same $O(\sqrt{\log(w+2)})$ threshold applies to intersection
+size. These tests require no basis, layout or decomposition as input.
 
 We also study deletion to small forests, signed weights and
 expressions for the cover graph. Counts of feasible bump sets can
@@ -17210,6 +17213,508 @@ arguments. The Lean proof of \lean{obstruction\_sound} justifies
 the one-bag rejection once its checked map and failed test
 are available.
 
+\subsection{A partition counter with conditioned ranks}\label{sec:trace-count}
+
+Here is a second implementation of the count of
+Lemma~\ref{lem:patch-count}. It takes a binary guide covering the
+whole graph, a prefix set $U$ and pairwise disjoint blocks.
+The guide used for the count need have no relation to the blocks.
+Write $a$ for its maximum bag size, $d$ for its number of positions,
+$b$ for the allowance outside a block and $m$ for the number of
+blocks. Use near sets as in Section~\ref{sec:select}, with cutoff
+$3b$. Fix any list of prescribed membership bits in $S\cup X$
+and $S\cup Y$. Even conflicting bits are permitted.
+
+\begin{lemma}\label{lem:trace-count}
+The number of selected ordered triples $(S,X,Y)$ satisfying
+the bits can be computed without listing cuts, offers or triples.
+Put
+\[
+ D(n,a)=2\cdot 8^a ((n+1)2^a)^4 \big(4(a+1)^a\big)^2.
+\]
+Each table stores at most $D(n,a)$ rows. One count visits at most
+\[
+ (m+1)d\big(8^a+8^aD(n,a)+8^aD(n,a)^2\big)
+\]
+local assignments and input pairs in total. One can read a
+specified valid rank in the unrestricted bit order with $2n+1$
+counts including the size test.
+The time for one rank starting with no fixed bits is $2^{O(a\log(a+2))}(n+d+m+1)^{O(1)}$.
+\end{lemma}
+\begin{proof}
+Use arbitrary triples of subsets of the names processed, giving
+eight choices per name before checks. Check disjointness and
+containment in $U$ at every bag, including the bit requests on
+its names. Thus a positive bit outside $U$ fails. Require for
+each of $X,Y$ that every edge from the side into $U\setminus S$
+ends in that side. Keep one Boolean for the conjunction of all
+tests so far, even when false. Every edge is tested in at least
+one bag by the end. Repeated tests are harmless.
+
+For a side $X$, a subset $Z\subseteq X$ is closed if no processed
+edge goes from $Z$ to $X\setminus Z$. With boundary $A$ store
+the set of records
+\[
+       (Z\cap A,\ [Z\ne\varnothing],\ [X\setminus Z\ne\varnothing])
+\]
+of all closed subsets. At the end $X$ must be nonempty and no
+record may have both bits set. This is exactly connectedness.
+Use a separate set for $Y$. Each set has at most $4\cdot 2^a$
+records. It is determined by a partition and two bits. Label
+each visible member of $X$ by the least visible member of its
+component and the other boundary names by an absent symbol.
+Record whether $X$ is nonempty and whether the empty mask occurs
+with both bits true. By complementation the latter answer holds
+also for the full visible mask. A nonempty proper part of the
+visible side occurs precisely when it is a union of classes,
+in which case both bits hold. Empty and whole subsets supply
+the two other records, possibly coincident. This gives at most
+$4(a+1)^a$ possibilities even if several components have left the
+boundary (\lean{expandTraces\_eq}, \lean{traceUniverse\_card}).
+
+In a pass for block $C$ track four marked sets. These are $S$,
+$S\setminus C$ and the subsets of $S$ already touched by $X$
+and by $Y$, respectively. Store each size and visible subset.
+Together with the bag colouring, validity bit and two trace sets
+this gives the stated $D(n,a)$.
+
+At each bag initialize from its own subsets and edges. Attach
+one child at a time. The overlap of the two regions is exactly
+the intersection of their boundaries. Require colour agreement
+there. For each marked set add the sizes and subtract the size
+of the intersection of the two visible subsets. Take the union
+on the surviving boundary. In each trace set pair records agreeing
+on the overlap, take the union of masks restricted to the surviving
+boundary and take the disjunction of each pair of bits. Restrictions
+of a closed set give matching closed sets. Conversely the union
+of a matching pair is closed since the processed edge set is
+the union of the two edge sets (\lean{joinTraces\_eq}).
+
+Multiply the multiplicities of the two input rows and sum by
+resulting key. Each global assignment has unique restrictions
+and every compatible pair gives one assignment. Trace witnesses
+are never counted as alternatives. Thus at every subtree the
+weighted sum against \emph{any} test of the key equals the sum
+on the full cube (\lean{sweep\_counts}). In particular the sum
+of weights is $8^v$ on $v$ names. Every stored key has positive
+weight and occurs once. At the root require the separator budget,
+both connectivity tests and equality of both contact counts to
+$|S|$. The sides are now distinct full components. Run one pass
+for $|S|\le3b$, ignoring the outside count, then one per block
+for $|S|>3b$ with at most $b$ outsiders. Uniqueness of a charged
+block gives the required count (\lean{Colour.count\_eq}).
+
+For the cost, the first input has at most $8^a$ rows. Even using
+the product of the first two input sizes to bound the intermediate
+table gives the stated visit bound (\lean{queryVisits\_le}).
+Bookkeeping by repeated scans is polynomial in these bounds and
+the size of the bit list. Counts and intermediate products need
+$O(n+1)$ bits. The trace sets themselves have singly exponential
+size and are generated directly only within a bag.
+
+In increasing name order ask the two bits for each name, left
+before right. At each step count the extensions with the next bit
+zero. If the current rank is smaller, keep the zero bit. Otherwise
+choose one and subtract that count. The two sets determine the
+triple by intersection and differences. Thus this descent and
+the reverse accumulation of skipped counts are inverse on the
+valid interval (\lean{index\_inverse}). An out-of-range rank
+requires only the first count. Projection over the valid ranks
+gives the same directory as screening, hence the same two optima
+on successful guide search (\lean{indexed\_eq}). A guide with
+large leaves can give a large $a$ here.
+\end{proof}
+
+A finite replay compared $4\,603$ conditioned counts against direct
+component enumeration over $587$ queries. It checked all $582$
+ranks, including $44$ charged ones. It covered all graphs and induced sets through three names,
+a nested join with a side closing early and four internal names
+separating two common ends. The latter case uses one outsider.
+The Lean operation counts above leave the machine cost of
+implementing a transition as a written argument.
+
+\subsection{Synchronizing profiles on guide intersections}\label{sec:port-closure}
+
+A guide edge can transmit a whole profile on its adhesion. This
+allows the two sides to meet at many bags of the answer. In
+particular, completing that adhesion can change a positive answer
+to a negative one. We first give a direct local operation using
+the two child profiles together. We then show how to dispense
+with the supplied guide in a sufficient condition for the sharper
+simultaneous bound.
+
+Put $K=k+1$. Use the pruning and comparison of
+Section~\ref{sec:profile-steps}, with the root always retained.
+For a boundary $S$ keep a table on the graph processed so far.
+Each record has an ordered shape, a typical word at each group
+and a realization below the record. Conversely every binary
+candidate has some record below its retained profile. Thus at a
+fixed shape we can discard a record if a retained one compares
+below it. We require no choice of a canonical representative of
+equivalent words.
+
+\paragraph{Two sides.}
+Suppose two induced graphs meet in $S$, with no edge between
+their private sets. At a last join, take each record of the
+first table in turn. At mask $C$ replace each load $i$ by
+$K-|C|-i$, where $K=k+1$. Keep the shape and use these words as
+a target for the second side. An absent child stays absent.
+Some test passes exactly when the union has width at most $k$.
+Indeed, restricting a binary solution to the two sides gives
+identical retained positions and masks. The private loads sum to
+at most $K-|C|$ there. Align the first side's lower record to
+its restriction and repeat the second restriction at those same
+positions. This proves acceptance of the complementary target.
+Conversely align both realizations to the common target positions,
+repeating the shorter run at each position to the longer length.
+Unions fit, with each side's hidden branches attached separately
+as in Section~\ref{sec:profile-realize}. This test can use a
+second table by comparison, or a leaf reader directly.
+
+\begin{lemma}\label{lem:port-closure}
+Let a binary guide with $b$ positions have linked occurrences,
+maximum bag size $m$ and adhesion sizes at most $a$. Require it
+to cover every vertex and edge of $G$.
+There is a width-$k$ test with reconstruction taking time
+\[
+  2^{O\left((K+a)(a+1)^2+\min\{m,K\log(m+2)\}\right)}
+  (n+b+1)^{O(1)} .
+\]
+It uses only local tables and the profiles transmitted across
+guide edges.
+\end{lemma}
+\begin{proof}
+At guide bag $U$ write $S_0$ for the intersection with its
+parent, empty at the top, and $S_i$ for the intersection with
+child $i$. There are at most two children. Each child graph
+is induced on the union of its guide subtree. It meets $U$
+precisely in $S_i$, by linkedness. The private sets of different
+children are disjoint and all edges in the current graph are
+covered by these child graphs and $G[U]$. Indeed a private
+vertex occurs only in that child subtree. The table to be sent
+upwards has boundary $S_0$.
+
+\paragraph{Local states.}
+Construct an ordered candidate tree on $U$ from below, permitting
+zero, one or two successors. Distinguish its successors from the
+children of the guide. The local state contains the root bag
+$B\subseteq U$ and union $F\subseteq U$ of the partial candidate.
+With successors $(B_j,F_j)$ require
+\[
+ F=B\cup\bigcup_j F_j,\qquad
+ B\cap F_j\subseteq B_j,\qquad F_1\cap F_2\subseteq B
+\]
+when the indicated successors exist. Forbid edges in $G[U]$
+from $F_j\setminus B$ to $U\setminus F_j$. These are exactly
+the local linkedness and edge tests in
+Section~\ref{sec:layout-leaf}. Omit successors with $F_j\subseteq B$.
+Such a subtree contributes no new name or edge beyond the
+parent bag.
+
+The state also stores one position for each input $i$, or an
+inactive symbol. Expand a record into individual positions, one
+per load, with the children at the last position of their group.
+A position identifies the entire ordered subtree starting there,
+including its own mask and load. Equal such subtrees may share
+an identifier. The rule for crossing a candidate edge to
+successor $j$ is
+\[
+ \text{input $i$ active at $j$}
+ \quad\Longleftrightarrow\quad
+ (F_j\cap S_i)\setminus B\ne\varnothing .
+\]
+This is exactly the edge test for retaining a path to a highest
+occurrence. An inactive input permits no active successor for
+that input. For an active position $p_i$ require its mask to be
+$B\cap S_i$. Read the ordered list of its active successor
+positions, omitting the others. Require this to be the list
+of children of $p_i$, or the singleton $(p_i)$ when $p_i$ is
+nonterminal. The latter alternative repeats a position. Thus a
+complete match reads each position a positive number of times,
+with only the last copy carrying its children.
+
+Let $l_i$ be the load at the chosen input position, zero for
+an inactive input. Require
+\[
+              |B|+\sum_i l_i\le K .
+\]
+The last part of the state is a new profile on $S_0$. Use mask
+$B\cap S_0$ and load $|B\setminus S_0|+\sum_i l_i$.
+Keep the successor profiles precisely for
+$(F_j\cap S_0)\setminus B\ne\varnothing$. When only one
+survives and its mask agrees, prepend the new load to its first
+word and shorten. Otherwise form a new group with a singleton
+word. This also handles a terminal.
+
+Take the least closure under these rules starting with no states.
+Remember the first derivation of each state. Read out the new
+profiles where $F=U$ and every input position is the root of a
+whole record in the corresponding child table. In particular
+every input is active at this root, even on an empty adhesion.
+
+\paragraph{Realization.}
+Unfold the chosen local derivation. At each input root take a
+realization of the indicated whole record. As in
+Section~\ref{sec:profile-realize}, a load represents a nonempty
+block of actual bags, each with the stated mask and private size
+at most that load. A first use takes the block, and a repeated
+use takes only the final bag without repeating its attachments.
+At a local position align the active blocks by padding to their
+maximum length with their final bags, using length one if there
+are none. Adjoin $B$ throughout. Each input contributes only its
+private part beyond $B$, so these bags fit the tested bound.
+
+Keep all old hidden branches once at their corresponding bags.
+On the retained part of an input, every old bag has only been
+enlarged or copied and its paths stay connected. On inactive
+branches the private names of that input are unnecessary.
+An adhesion name in an old hidden branch already occurs at its
+attachment. On the common tree its occurrences are exactly those
+specified by the local bags. This proves connectedness for all
+names. The old covering bags and the local covering bags also
+survive. For the output, hang every dropped subtree at its old
+position. Its names in $S_0$ are already there. At a terminal
+only the first actual bag need remain visible, with the rest
+hidden below it. Shortening assigns consecutive equal entries to
+one block and the interior of a bracketed interval to its larger
+end, preserving the block order. This gives the required
+realization for the output. Extra branches can be kept as such
+until the end and then binarized by copies of their attachment
+bags.
+
+\paragraph{Completeness.}
+Restrict a binary candidate for the whole current graph to $U$
+and to each child graph on the unchanged tree. For each input,
+take a record comparing below that child's restriction. At
+every retained position of the restriction, its comparison gives
+a nonempty run of record positions. Replace the corresponding
+local position by a path of copies of its $U$-bag long enough
+for every such run, using a single copy if no input needs more.
+Pad shorter runs by their last position. For a terminal input
+position retain only the first copy for that input. Indeed
+no name of that adhesion first appears strictly below it. Every
+nonterminal position can repeat through the added unary steps
+because a fresh name still occurs below. The original successors
+leave the last copy. These choices obey the active-edge and
+successor rules, including when the two inputs use different
+branches.
+
+At each copy the charged private sizes are bounded by disjoint
+parts of the original candidate bag. Thus the capacity test
+passes. The same copying on the outgoing retained tree gives
+an alignment with the original outgoing profile, again keeping
+only the first copy at a terminal. The output loads are no
+larger. Deleting a successor with $F_j\subseteq B$ changes none
+of these comparisons, since all inputs there are inactive and
+the output drops that branch too. Shortening inside the recursion
+preserves comparison by concatenation and transitivity.
+Induction on this finite local tree places its states in the
+closure. This proves both table invariants inductively over the
+guide. At the top, nonemptiness is the desired decision.
+
+\paragraph{State and witness sizes.}
+Even a partial output uses at most $\max(1,a)(2a+1)$ groups
+by the argument of Lemma~\ref{lem:leaf-catalogue} applied to
+the names present. Encode the ordered tree by child counts.
+Each group has at most $2^a$ masks and $(K+1)4^{K+1}$ word
+choices by Lemma~\ref{lem:profile-loads}. Each input record
+offers at most $\max(1,a)(2a+1)(2K+1)$ positions. With at most
+two inputs and $3^{|U|}$ local pairs, the state count $D$ is
+at most
+\[
+                 2^{O(|U|+(K+a)(a+1)^2)} .
+\]
+The closure takes polynomially many scans in this upper bound
+and the input size, including all choices of successors, bags
+and positions. Every path of a first derivation has at most $D$
+nodes, since discovery indices decrease strictly. Except for a
+single root, every leaf contains a name missing at its parent.
+These names have distinct highest occurrences, so there are at
+most $\max(1,|U|)$ leaves. The unfolded local tree therefore has
+at most $D\max(1,|U|)$ positions. For each selected output,
+alignment adds at most the sum of the input witness sizes to
+this local size. Indeed each old block contributes its excess
+over one only once, and each old hidden tree is used once.
+Adding down the guide bounds each witness by a sum of local
+costs. Binarization at the end costs only a linear factor.
+
+This proves the bound with $m$ in the exponent. To obtain the
+other term, replace each $U$ by the union of its incident
+adhesions, of size at most $3a$, with the original bag $U$ as a
+new leaf there. Resolve three children using one further copy
+of that union. The guide remains linked and covers every old
+bag. All new adhesions have size at most $3a$. Apply the closure
+at the small internal bags. At each new leaf use the catalogue
+and the small-bag reader of Lemma~\ref{lem:read-small}.
+Its boundary has size at most $3a$ and its whole graph has at
+most $m$ names. Per proposed profile the directory, message
+sets and reconstruction use $(m+2)^{O(K)}$ time up to polynomial
+factors, by enumerating private parts of size at most $K$ and
+scanning layers and first derivations as in
+Section~\ref{sec:read-small}. Profile enumeration still fits
+the group bound with $3a$ in place of $a$. The witness blocks
+are the positive repetitions of each proposal entry. Taking the
+better of the two bounds proves the lemma.
+\end{proof}
+
+\begin{corollary}\label{cor:mixed-ports}
+Let $G$ be the cover graph of a numbered order, of treewidth $w$.
+Suppose there exists a binary guide of maximum bag size $m$
+in which every adhesion of size greater than $a$ is a clique
+in $G_w$ of Lemma~\ref{lem:forced-trial}. Both optima, with the
+tape of $2n+1$ records, can be obtained in time
+\[
+ 2^{O\left((w+1)(a+1)^2+\min\{m,(w+1)\log(m+2)\}
+                   +(w+1)\log(w+2)\right)}(n+1)^{O(1)} .
+\]
+The algorithm needs neither the guide nor the parameters.
+In particular $a=O(\sqrt{\log(w+2)})$ and
+$m=(w+2)^{O(1)}$ suffice for the sharper simultaneous bound.
+\end{corollary}
+\begin{proof}
+For a supplied guide of polynomial size there is a direct
+application of Lemma~\ref{lem:port-closure}. At budget $k$
+cut every guide edge whose adhesion is a clique in $G_k$,
+adding its clique edges at both endpoints. These additions
+preserve the decision by Lemma~\ref{lem:forced-trial}.
+The resulting pieces can be solved independently, joining
+hosts of each shared clique as in Lemma~\ref{lem:adhesion-trial}.
+Each remaining guide component covers the induced graph of
+its names. An edge covered outside with both names inside
+is also covered at the first bag on the path back inside.
+The uncut adhesions have size at most $a$ for $k\le w$ by
+monotonicity of forcing. For $a\le w$ the cost therefore fits
+the bound after extraction at the first successful budget.
+
+For the version with no guide, try guesses $0\le d\le n$ in
+parallel by doubling step allowances as in the proof of
+Theorem~\ref{thm:layout}. Include the direct algorithm of
+Theorem~\ref{thm:profiles} with extraction as a further choice.
+Its cubic exponent suffices if $a>w$, so in the analysis
+assume $a\le w$. For each guess work on $H=G_d$.
+For every $k\le d$,
+\[
+                 \tw(H)\le k\quad\Longleftrightarrow\quad
+                 \tw(G)\le k
+\]
+by monotonicity and Lemma~\ref{lem:forced-trial}. Obtain the
+ordinary guide of Section~\ref{sec:automatic} on $H$ at budget
+$d$, discarding this guess on failure. Split $H$ at clique
+separators until no piece admits a split, including splits at
+the empty clique. Use the procedure of
+Corollary~\ref{cor:detour-core}, restricting the ordinary guide
+to each piece and testing subsets of its bags. This takes
+$2^{O(d+1)}(n+1)^{O(1)}$ time including guide construction.
+Try $k=0,\ldots,d$ on all the pieces by Theorem~\ref{thm:layout}.
+The first common success within this guess gives the true
+optimum and a tree after joining clique hosts. Take the first
+guess returning such a result. Use the original covers for
+Theorem~\ref{thm:profile-tape}.
+
+It suffices to bound the run $d=w$. Then $H$ has width $w$.
+We show that each final piece of $H$ has a layout with block
+size at most $\max(1,m)$ and crossing cover size at most $3a$.
+For this argument alone use the promised guide of $G$.
+At a guide edge with adhesion $S$ the two open sides have no
+crossing edge of $G$. If $|S|\le w$, they still have none in
+$H$ by Lemma~\ref{lem:forced-trial}. Otherwise $S$ is a clique
+in $H$, so $|S|=w+1$. Every component of $G-S$ has contacts
+in a proper subset of $S$. A component touching all of $S$
+would give a clique of size $w+2$ by contraction in $H$.
+Its contact set therefore has size at most $w$ and still
+separates it from the other components in $H$. Thus again
+no edge crosses the open sides. Consequently the promised
+guide also covers $H$, since disjoint occurrence subtrees
+would be separated by some guide edge.
+
+Cut the promised guide at every adhesion larger than $a$.
+If a final piece met both open sides of such an edge, its
+intersection with $S$ would be a separating clique.
+Contract each remaining guide component to one node. In this
+tree the occurrence subtrees of the names of the piece meet
+pairwise, since otherwise some cut edge would separate two
+of them. They have a common node by subtree intersection.
+Thus a single remaining guide component contains all names of
+the piece. Restrict its bags to the piece. Even an edge covered
+outside that component is covered inside, since both names
+occur on the path to the first bag in the component.
+This gives a binary guide there with adhesions of size at
+most $a$, allowing unary steps.
+
+Assign each name to its highest bag, keeping all names assigned
+to one bag as a single block. The cut of a child region has
+its incident adhesion as a crossing cover. At a bag combine
+its own block and the at most two child regions by binary
+steps, omitting empty parts. The union of the at most three
+incident adhesions covers every crossing at these steps.
+Indeed such an edge must leave one of the child regions or
+the whole region, so the corresponding adhesion covers it. Use an empty leaf for the empty graph.
+This proves the layout assertion. Theorem~\ref{thm:layout}
+now gives the claimed cost through $w$, including failed
+budgets. The polynomial number of guesses and splits and the
+final extraction fit the displayed bound.
+\end{proof}
+
+\paragraph{An example.}
+Take a complete bipartite graph with parts $L,R$ of sizes
+$w\ge2$ and $N>w$, and attach a separate pendant neighbour to
+each of two names $x,y\in R$. This is a height-two cover graph.
+The width is $w$ by minimum degree on the bipartite core and
+the bags $L\cup\{r\}$ for $r\in R$, with pendant edges attached.
+Every pair in $L$ is forced at $w$ by common neighbours.
+Use a chain of bags $L\cup\{r\}$ for $r\in R\setminus\{x,y\}$,
+then $L\cup\{x,y\}$ and finally the two pendant edges together
+in one bag. Pad unary steps with empty tips. The nonempty
+adhesions are $L$ and the final $\{x,y\}$.
+Completing them all creates a clique of size $w+2$.
+Corollary~\ref{cor:mixed-ports} applies with $a=2$.
+If $N$ grows faster than every polynomial in $w$, a layout
+on the original graph with polynomial block size must have
+a cut with at least $N/3$ names of $R$ on each side for large
+$w$. Take a deepest node containing more than $2N/3$ such
+names and its larger child by that count. At least half of
+$L$ lies on one side, so the crossing cover needs at least
+$w/2$ names. Thus the small-cover hypothesis on the original
+graph can fail as well.
+
+\paragraph{Finite checks.}
+The local closure was compared with elimination by permutations
+on all single forks through three names with adhesions of size
+at most two, and every graph covered by each. The $244$ guides
+gave $1\,095$ guide--graph pairs. At capacities one through
+three there were $3\,285$ decisions, with $2\,347$ trees
+checked independently. Completing the adhesions would have
+lost $151$ of these successes.
+
+For a nested test use bit masks for the bags, with bit $j$
+denoting vertex $j$. Take root $5$, left child $7$ with tips
+$11,22$, and right tip $37$. All three intersections at the
+left fork differ. All $512$ subsets of the nine permitted edges
+gave $1\,536$ further decisions at the same capacities, including
+$792$ checked trees and $280$ successes lost by completion.
+All nested decisions also agreed with the two-side test using
+$12\,032$ complementary target probes on the right, of which
+$11\,312$ passed. The nested run used $2\,641$ input repetitions
+and $60$ blocks with several actual positions. Nine further
+decisions with three-name intersections gave six trees.
+All $4\,830$ decisions agreed with elimination. The checks
+covered $19\,299$ profile witnesses, counting cached subproblems
+when computed. This replay tests the local closure and the
+two-side comparison. The general proof and cost bounds here
+are written arguments.
+
+
+A separate replay tried all $6\,505$ width guesses on all graphs
+through five names. It compared the maximum width after clique
+splitting with permutation elimination, and checked each decision
+through its guess. Among $68\,203$ guide--graph pairs on single
+forks through four names and nested forks through three, $32\,677$
+had all nonclique adhesions in the improved graph of size at most
+$w$. For these it located $104\,332$ final pieces in the promised
+guide and tested the crossing covers of their layouts. In the
+bipartite example with $w=3$ and $N=4$ two large adhesions became
+cliques and full completion raised the width from three to four.
+
 \subsection{Examples and limits}\label{sec:layout-examples}
 
 The two parallel-arm examples of Sections~\ref{sec:detour}
@@ -17302,9 +17807,12 @@ Lemma~\ref{lem:forced-messages} with a bounded component directory.
 Tranche 102 treats Lemma~\ref{lem:screen-weight}, the reader of
 Lemma~\ref{lem:read-small} and the adaptive algorithm of
 Section~\ref{sec:adhesion-trial}. See the start of the paper for
-the build status. The original arrow formulation, unrestricted
-profile operations along a guide, the fast partition counter and
-end-to-end time bounds still require further work in Lean.
+the build status. Tranche 103 adds the trace tables, conditioned
+counts, product charges and rank reader of
+Section~\ref{sec:trace-count}. The profile composition of
+Section~\ref{sec:port-closure}, the original arrow formulation
+and the full time bounds still require further work in Lean.
+The unrestricted sharper simultaneous bound remains open.
 
 In finite tests the hereditary search matched both minima and
 the tie tag on $5\,232$ shuffled orders through six names.
@@ -17472,6 +17980,11 @@ on a prescribed tree of positions. Corollary~\ref{cor:local-simultaneous}
 uses a guide with local maps at the optimum budget.
 Corollary~\ref{cor:one-critical} instead tests a single critical
 bag at the preceding budget, with no supplied maps.
+Lemma~\ref{lem:trace-count} counts the selected triples and reads
+a specified rank. Lemma~\ref{lem:port-closure} combines profiles
+without completing the intersections. Corollary~\ref{cor:mixed-ports}
+requires only the large intersections to be cliques after improvement
+and dispenses with a supplied guide.
 The unrestricted sharper bound and formalization of the entire
 decision procedure and its cost remain open here.
 

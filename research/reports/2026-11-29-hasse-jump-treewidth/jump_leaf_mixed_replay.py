@@ -86,11 +86,11 @@ def verify_layout(tree, piece, edges, a, m, stats):
         assert cover.bit_count() <= 3*a
         block = bag & ~parent
         assert block.bit_count() <= m
-        for part in [block] + [visit(c, bag) for c in t[1:]]:
+        for index, part in enumerate([block] + [visit(c, bag) for c in t[1:]]):
             if part:
                 assert all(e & cover for e in edges if e & part and e & ~part)
                 stats['cuts'] += 1
-            if part != block:
+            if index:
                 assert not block & part
                 block |= part
         # Also check all intermediate unions for the binary layout.
