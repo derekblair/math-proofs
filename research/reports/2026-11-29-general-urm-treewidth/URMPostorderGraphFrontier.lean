@@ -6,7 +6,8 @@ restored without changing the order of either occurrences or endpoints.
 -/
 set_option autoImplicit false
 namespace URMBitRun.Graph.Residual
-open URMSeparator VertexCut Links (Tape node flat)
+open URMSeparator VertexCut
+open Links (Tape node flat)
 open Code
 variable {p : Nat}
 
@@ -34,7 +35,8 @@ theorem exactPair {x y : Node} (hx : Fits p x) (hy : Fits p y) :
     apply Bool.eq_iff_iff.mpr; simp
   dsimp only
   rw [eq]
-  exact (compare ha hx _).seq (compare hb hy _)
+  refine Ticks.seq (n := 1) (compare ha hx _) ?_
+  exact compare hb hy _
 
 abbrev Return := Bool → Tape → Tape → Tape → Query → Code
 
@@ -56,22 +58,23 @@ private theorem seekAux (es : List Edge) (via : List Node) (k : Return)
       (answer p q k (words p via.reverse) es (es.find? f)) := by
   induction es generalizing via with
   | nil =>
-    refine Ticks.le (Ticks.seq (go rfl) (rewind via [] _)) (by simp)
+    refine Ticks.le (Ticks.seq (go rfl) (rewind via [] _)) (by simp; omega)
   | cons e es ih =>
     obtain ⟨x,y⟩ := e
     obtain ⟨hx,hy⟩ := ok (x,y) List.mem_cons_self
     have tail : Valid p es := fun e he => ok e (List.mem_cons_of_mem _ he)
     have start : dispatch (.seek (flat p ((x,y)::es)) (words p via) q k) =
         .jump (scan (flat p ((x,y)::es)) (words p via) q k) := rfl
-    refine Ticks.le (Ticks.seq (go start) ?_) ?_
-    · rw [scan,arc,nonempty,if_neg (by decide)]
-      refine Ticks.seq (get x _ _) ?_
-      refine Ticks.seq (get y _ _) ?_
-      refine Ticks.seq (h (x,y) hx hy _) ?_
+    let rem := es.length*(b+9)+2*via.length+8
+    refine Ticks.le (Ticks.seq (go start) (n := 1+(1+(b+rem))) ?_) ?_
+    · rw [scan,arc,nonempty,ite_eq_right (by decide)]
+      refine Ticks.seq (get x _ _) (n := 1+(b+rem)) ?_
+      refine Ticks.seq (get y _ _) (n := b+rem) ?_
+      refine Ticks.seq (h (x,y) hx hy _) (n := rem) ?_
       cases head : f (x,y) with
       | true =>
         rw [List.find?_cons_of_pos head, answer,List.erase_cons_head]
-        exact (rewind via (flat p es) _).le (Nat.le_refl _)
+        exact (rewind via (flat p es) _).le (by unfold rem; omega)
       | false =>
         rw [List.find?_cons_of_neg (by simp [head])]
         have a := ih (y::x::via) tail
@@ -85,15 +88,15 @@ private theorem seekAux (es : List Edge) (via : List Node) (k : Return)
               have := List.find?_some hit
               rw [← hh,head] at this
               contradiction
-            simp [answer,words,List.reverse_cons,List.erase_cons_tail (by simpa using ne),arc]
+            simp [answer,words,List.reverse_cons,List.erase_cons_tail (a := e) (b := (x,y)) (by simpa using ne),arc]
         rw [eq,cons,cons] at a
-        exact (place x _ _).seq ((place y _ _).seq a)
-    · simp only [List.length_cons,Nat.succ_mul]; omega
+        exact ((place x _ _).seq ((place y _ _).seq a)).le (by unfold rem; simp only [List.length_cons]; omega)
+    · unfold rem; simp only [List.length_cons,Nat.succ_mul]; omega
 
 theorem first (es : List Edge) (k : Return) (h : Checks p q f b) (ok : Valid p es) :
     Ticks p (.seek (flat p es) [] q k) (es.length*(b+9)+2)
       (answer p q k [] es (es.find? f)) := by
-  simpa only [List.length_nil,Nat.mul_zero,Nat.add_zero] using seekAux es [] k h ok
+  simpa only [words,List.flatMap_nil,List.reverse_nil,List.length_nil,Nat.mul_zero,Nat.add_zero] using seekAux es [] k h ok
 
 end URMBitRun.Graph.Residual
 

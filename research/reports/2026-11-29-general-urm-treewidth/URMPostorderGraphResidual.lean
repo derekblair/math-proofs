@@ -13,7 +13,8 @@ clients below use a fixed nesting depth.
 -/
 set_option autoImplicit false
 namespace URMBitRun.Graph.Residual
-open URMSeparator VertexCut Links (Tape node flat num)
+open URMSeparator VertexCut
+open Links (Tape node flat num)
 open Port (Op Write)
 abbrev Edge := Node × Node
 
@@ -147,7 +148,7 @@ theorem single (x : Node) (i a : Tape) (k : Tape → Tape → Tape → Code) :
 
 theorem get (x : Node) (i : Tape) (k : Tape → Tape → Code) :
     Ticks p (take (node p x ++ i) k) 1 (k (node p x) i) := by
-  simpa only [List.append_nil] using single (p := p) x i [] (fun t a _ => k a t)
+  simpa only [take,List.append_nil] using single (p := p) x i [] (fun t a _ => k a t)
 
 theorem place (x : Node) (a : Tape) (k : Tape → Code) :
     Ticks p (put (node p x) a k) 1 (k (node p x ++ a)) := by
@@ -162,7 +163,7 @@ theorem copy (x : Tape) (a : Tape) (k : Tape → Tape → Code) (h : x.length �
   rw [List.append_nil] at z
   apply z.weaken
   unfold Port.cost
-  rw [Nat.succ_mul, Nat.mul_add n, Nat.mul_left_comm n 2]
+  rw [Nat.succ_mul n, Nat.mul_add n, Nat.mul_left_comm n 2]
   omega
 
 theorem dropTape (x : Tape) (k : Code) (h : x.length ≤ n*(p+2)) :
@@ -170,7 +171,7 @@ theorem dropTape (x : Tape) (k : Code) (h : x.length ≤ n*(p+2)) :
   apply Port.Within.weaken (Port.whole (x := x) (a := []) (b := []) (w := .erase)
     (k := fun _ _ _ => k) rfl)
   unfold Port.cost
-  rw [Nat.succ_mul, Nat.mul_add n, Nat.mul_left_comm n 2]
+  rw [Nat.succ_mul n, Nat.mul_add n, Nat.mul_left_comm n 2]
   omega
 
 def Fits (p : Nat) (x : Node) := num x < 2^p
@@ -209,9 +210,9 @@ theorem rewind (xs : List Node) (o : Tape) (k : Tape → Code) :
     have eq : words p (x::xs).reverse ++ o = words p xs.reverse ++ (node p x ++ o) := by
       simp [words,List.reverse_cons]
     rw [eq,cons,List.length_cons]
-    refine Ticks.le (Ticks.seq (go ?_) ?_) ?_
-    · simp only [dispatch,nonempty,Bool.false_eq_true,ite_false]
-    · exact (single x (words p xs) o _).seq (ih _)
+    refine Ticks.le (Ticks.seq (n := 1+(2*xs.length+1)) (go rfl) ?_) ?_
+    · rw [nonempty,ite_eq_right (by decide)]
+      exact (single x (words p xs) o _).seq (ih _)
     · omega
 
 def OK (p : Nat) (xs : List Node) := ∀ x ∈ xs, Fits p x
@@ -235,10 +236,10 @@ theorem lookupAux (x : Node) (xs via : List Node) (b : Bool) (k : Bool → Tape 
       apply Bool.eq_iff_iff.mpr; simp
     rw [eq, Bool.or_assoc,join,cons y via] at hh
     rw [cons y ys] at hh ⊢
-    refine Ticks.le (Ticks.seq (go ?_) ?_) ?_
-    · simp only [dispatch,nonempty,Bool.false_eq_true,ite_false]
-    · refine Ticks.seq (get y (words p ys) _) ?_
-      refine Ticks.seq (compare hx hy _) ?_
+    refine Ticks.le (Ticks.seq (n := 1+(1+(1+(4*ys.length+2*(ys.length+(y::via).length)+2)))) (go rfl) ?_) ?_
+    · rw [nonempty,ite_eq_right (by decide)]
+      refine Ticks.seq (n := 1+(1+(4*ys.length+2*(ys.length+(y::via).length)+2))) (get y (words p ys) _) ?_
+      refine Ticks.seq (n := 1+(4*ys.length+2*(ys.length+(y::via).length)+2)) (compare hx hy _) ?_
       exact (place y (words p via) _).seq hh
     · simp only [List.length_cons]; omega
 

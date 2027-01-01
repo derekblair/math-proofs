@@ -430,6 +430,7 @@ theorem names (U W : List (BitVec p)) (w : Stack) :
     apply Bool.eq_iff_iff.mpr
     simp only [Function.comp_apply,mark,decide_eq_true_eq,Limits.deleted,List.mem_filter,
       mem,true_and,Option.isNone_iff_eq_none]
+    exact ⟨fun h => of_decide_eq_true h,fun h => decide_eq_true h⟩
   · intro b
     rw [side,List.filter_map]
     apply congrArg (List.map BitVec.toNat)
@@ -437,6 +438,7 @@ theorem names (U W : List (BitVec p)) (w : Stack) :
     intro x _
     apply Bool.eq_iff_iff.mpr
     simp only [Function.comp_apply,mark,decide_eq_true_eq]
+    exact ⟨fun h => of_decide_eq_true h,fun h => decide_eq_true h⟩
 
 /-- The extra bit stream flags precisely the free vertices for recovery. -/
 theorem free_eq (U W : List (BitVec p)) (w : Stack) :

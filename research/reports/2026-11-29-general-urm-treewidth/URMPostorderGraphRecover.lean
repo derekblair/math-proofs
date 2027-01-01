@@ -183,12 +183,10 @@ private theorem hit (x : BitVec p) (v : Node) (hv : num v < 2^p) :
     gate (kind v) (decide (Dict.entry x = name p v)) = bits x.toNat [v] := by
   have eq : Dict.entry x = name p v ↔ x.toNat = num v := by
     rw [name, Dict.entry_eq, ← BitVec.toNat_inj, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv]
-  rw [show decide (Dict.entry x = name p v) = decide (x.toNat = num v) by
-    apply Bool.eq_iff_iff.mpr; simp only [decide_eq_true_eq, eq]]
-  cases v <;> simp [kind, blank, gate, bits, num]
+  cases v <;> apply Prod.ext <;> apply Bool.eq_iff_iff.mpr
   all_goals
-    apply Bool.eq_iff_iff.mpr
-    simp only [decide_eq_true_eq]
+    simp only [kind, blank, gate, bits, Bool.and_eq_true, decide_eq_true_eq, eq]
+    simp [num]
 
 private theorem oneNode (x : BitVec p) (v : Node) (us park xs back ans : Tape)
     (fs : List Bool) (a : Pair) (hv : num v < 2^p) :
