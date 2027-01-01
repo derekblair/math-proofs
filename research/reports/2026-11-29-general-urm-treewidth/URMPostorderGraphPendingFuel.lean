@@ -33,7 +33,7 @@ private theorem preserve (n : Nat) (s : Slice.State) :
       unfold Slice.step at e
       split at e <;> cases e <;> simp only [mass,List.length_cons,List.length_nil] <;> omega
 
-private theorem divided (v : File) :
+theorem divided (v : File) :
     (Slice.divide v).1.length + (Slice.divide v).2.length ≤ v.length := by
   have h := preserve (Slice.time v) (Slice.start v)
   unfold Slice.divide
@@ -64,7 +64,7 @@ private theorem decoded (n k : Nat) (x : Probe.Tape) :
 
 def gather (r : Release.State) (B : Nat) := LabelFile.budget r.m r.p B
 
-private theorem read (r : Release.State) (B : Nat) (v : File) (le : v.length ≤ B) :
+theorem read (r : Release.State) (B : Nat) (v : File) (le : v.length ≤ B) :
     gather r v.length ≤ gather r B ∧ (LabelFile.read r v).length ≤ 2*gather r B := by
   have h : gather r v.length ≤ gather r B := by
     have := Nat.mul_le_mul_right (3*r.p+5) le
@@ -264,6 +264,8 @@ theorem total (es : List (Row p w)) (tail : Trial.Word) :
 
 end URMBitRun.Graph.Pending.Fuel
 
+#print axioms URMBitRun.Graph.Pending.Fuel.divided
+#print axioms URMBitRun.Graph.Pending.Fuel.read
 #print axioms URMBitRun.Graph.Pending.Fuel.inspect
 #print axioms URMBitRun.Graph.Pending.Fuel.amortized
 #print axioms URMBitRun.Graph.Pending.Fuel.sum
