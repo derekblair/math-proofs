@@ -1,0 +1,10 @@
+'Erdos151.ActiveCuts.RowMasks.Color102.spokeCheck_of_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.noClique_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.excludes_of_noPack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.scan_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.grow_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.sort_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.Colors.append_classes' depends on axioms: [propext, Quot.sound]
+'Erdos151.ActiveCuts.RowMasks.Color102.testBit_disjointMask' depends on axioms: [propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyColor102 103 constants #[propext, Classical.choice, Quot.sound]
+AUDITED 1 modules 103 constants

@@ -1,0 +1,242 @@
+Tranche 112 / PR #179 / bakkie / 2027-01-01 PST / PARTIAL
+Fresh isolated build in private scratch. No local project objects reused from previous tranches.
+One Lean process at a time in this worktree. Observed cgroup memory.max 25769803776 bytes.
+Full generated copy, bridge, contact and endpoint chains UNVERIFIED.
+Generated sources: RamseyMass103 RamseyClasses RamseyShortDual RamseyFullPartners RamseyTests112 RamseyPrices112 RamseyApply112 RamseyWindow94 RamseyWindow111 RamseyMaximalRows RamseyCutComplete RamseyContact110 RamseyUnmarked112 RamseyMarked112
+lean -M49152 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false -R ROOT -o OBJECT SOURCE
+94 sources with no sorry, sorryAx, admit or native_decide tokens
+source / seconds / peak RSS KiB / exit / SHA-256
+Graph.lean 8.921 1879028 0 c4d55ef884079e95e66374eff9aece6ec030783e0e3660f79845b6e9a997596c
+Colors.lean 3.131 1885096 0 affaa4d6197d238b9acf06de2d585bbe2d1775bd7c45162195ca7014ffcf54ca
+Mixed.lean 3.46 1897472 0 0af57a44f92412e0266eaa69cfeeb39e5a9d6d2da5adc1891be08623499b8687
+Reduction.lean 2.312 1893692 0 b39759c6ebf55fb4b44b5e5da04b270da642205cf2df690f97d24af0281f2f91
+Links.lean 3.178 1909468 0 0993457702cea27d47105b1cbd73ca652c28fb32e36ab2d0796ab147c8b119f9
+Core.lean 1.444 1902484 0 5ba58b28a7cdfcd920bb1ad7ed81b9942528b832947383bd3be67433211757ce
+Residual.lean 3.566 1908676 0 dfd0549287fd8915fa0b046337d3947f092dfb6cf31ebd0b664ff3281c3d9f4a
+Mean.lean 7.252 2326784 0 3b537b8573156e5290c80e0355360fcfd511e41611f1aab0cb01dd8047bde23a
+Anchors.lean 2.834 2306092 0 6c6d420d475f55834b901554cdbd46ceb9b84d1e24c75da6a9dd85cfd3e0d775
+Uncolored.lean 2.485 2300788 0 8fa7b2ec88d75194893f8dba29a791d8bbfe4e5ad870ed156815c6d12c672f05
+Later.lean 3.539 2299388 0 02168f242a2fbf6ee07d25c697f3385f9a8954c22c15c6ead2531dcbce1c509b
+Small.lean 4.814 2302056 0 bb5d2dabab1bc06bb0d30eb51be3e015ba82a56cf0239530f3c3f61556c08203
+Wheel.lean 5.617 2363464 0 5b21d82f72e33fa4f992b24cdcd46914f844e1f0c926b8e1b729dda17eeb11a8
+WheelCut.lean 5.47 2311032 0 f0ef46c7b68af2280f5427a69f1c8cd8f0ed03cfeeef1d5e514828dab19c3ee0
+WheelMatch.lean 6.955 2312416 0 984bed5850bf1af5884f50a6620cc8fa358d6af4a7bfa05e83d74ab1eb2453ff
+WheelPaint.lean 3.361 2310588 0 b8a5cf85b64bf4fc47305f5afb759a31ec180e295fdf39d482a27e2473559944
+Star.lean 4.582 2322268 0 eaf76895a4729d283271cb328b4dbbba31c6a0f6c0db64a536b32dad5a663a5f
+Zone.lean 3.997 2313240 0 84c03fc9951b866c85aa84da5ad4d25109c9a3637ce5f6acc04706eda958c968
+Incidence.lean 3.644 2319300 0 11257f326b70c03deac96321789b7281bab4cbcb00231aeaeb20e8883cefaf28
+HighMarks.lean 3.456 2307440 0 b3ad4378e35633bdb1b9f7d178abe9ddf408d7cf7d1efe04a9a8dacd417303e3
+Balance.lean 5.958 2315296 0 59dea359f7baceed84bcf14176ed28e68c84c13fa03ae1e8b5f9bd99a7cea617
+RamseyRoot.lean 3.86 2320780 0 435448352f6e4ee3d60ee2d1e7208ddaf788f6f6f290c897107c9ef4cd6a12a9
+RamseyCount.lean 4.451 2315152 0 4420558abc4606efc3db44dd2d5197244fb7c49f3180943c68d99a83333fbc49
+RamseyLayers.lean 3.743 2316220 0 e4045c741ec345ba6f005a430f1b0d4079d6a577ec9b785dba64fdc5075226e5
+RamseySix.lean 3.661 2318212 0 50f7ee433d9eb68e016294a8018b945f888617b760bc6c3c8d35617ad0f7673c
+RamseyEdges.lean 7.705 2330664 0 ffe88dcc9dee585e617df2d24bd3820d4c54a17cae7c2549facbf48a588be324
+RamseySearch.lean 18.064 2316236 0 8a434d1b3f129f288badd130a7d2166fbce6354e1306dac38c264c1273b33970
+RamseyCases.lean 2.674 2311832 0 f35e6cab1cf0f9a9bd863f9ace0e96023c964a0752386c9dacf42caea665b6c4
+RamseyLabels.lean 40.326 2315280 0 af7a0e3d417e0b8131fb0d09ae6413a3677988109d0c5f7067217a85add4dc12
+RamseyCertificate.lean 21.248 2315664 0 18d71bf464a4f1ce43bb1673098f88a1fce2942b6ec181cf7313b179e5b745e4
+Ramsey34.lean 71.98 3352176 0 522d7cce241e83e89dca955c348fb517a0d6423380fce059c15dbcc540da1972
+Ramsey33.lean 3.07 2568592 0 84f7b2646c805f41280adb957eb411979426419b0c044e1a3ebd83cea19e5dee
+Ramsey32.lean 57.443 5591920 0 41e455196a2ab8d2a4a31f5f3b1aa127138b400d401d2c1bdf03476633e3a9cd
+RamseyCover.lean 45.442 2661924 0 f2ae3fa086d5eec85bc833bf9467e7b3c8efb0c59533b82b3d52d2f80864d7fc
+RamseyCritical.lean 23.131 2312308 0 146cb9a31b667fb8c86718352680c0d459892fb75ddc7daf3f4bd52aed3e44f4
+RamseyRemaining.lean 8.636 2308128 0 e6f0b2c7622846c7c3191e125756bff2d104b08254a274517a15ad805cb251d9
+RamseyPriority.lean 13.445 2331724 0 ba45ce5f46a83aa03926c2c78859881cfed901104a2848cf0f18f9f5013a030d
+RamseyDensity.lean 7.328 2320036 0 865f4969485b4278725fc92b82907d4bd451285912e1eb19c02e61f9a9960fa8
+Ramsey43.lean 5.371 2315132 0 49474d3c70d09ebad98803613d3d010cc033514b49dfe0e30d87286fe2a435de
+ColorSwitch.lean 5.056 2313244 0 fb061b0010be0fbff5865dea0a36b182f7d15c11f53738420e640194a3391f48
+Transfer.lean 5.351 2309916 0 e31bc745d19694a29a09a41cacc053ed97ab7dfa3359a08706053afc5229d541
+ProtectedCut.lean 5.933 2321768 0 349d63e76b0be0970cfd877cba0818cb1f1bf8ff2968c70b23b06dcc0dd113df
+RamseyFrozen.lean 4.071 2331344 0 7f7029a974dbecda92fdc8dcc292db32fd1f57c8b4da1d3589a734f869ecc757
+RamseyPrivate.lean 18.799 2337392 0 12129f4cc2f34ecd39273b586cc9287999829fded62e16e6e29e653a6597dc69
+RamseyRebuild.lean 29.331 2331332 0 d63adbd6ebe14220d99762d5a0481303307e1cc2b9fcf2a8d14d322e37665ad5
+RamseyShift.lean 7.297 2322116 0 123ecb687418c1d6c1dfa9c009acb9b2798d6c3149f0fe10a5af3a1ca7e6c49d
+RamseyProfile.lean 11.311 2325760 0 8e74d3e1d6fc7fd2ffa263a0344d34ae038e2862b0196a051fa37923b06717d0
+RamseyLinks.lean 3.956 2327360 0 64f6a6b62be845b97695cf021207d0ae1800ad90c991720c0180248cf4f195fb
+RamseyMass103.lean 21.854 2303688 0 8079ba558cf145cd5e0b13babd6609d812a85bb51306c824cb722716ac103b1e
+RamseyParity103.lean 29.343 2335672 0 b205bacf40d5cb713577df8789fff9d0e3bfd95daa35916e98de6cb3219bf138
+RamseyParity104.lean 22.129 2338872 0 ec9d0f81d316a5d4af90de40933486609b536a39f40ce44206ad7eae30b17cfd
+RamseyHot104.lean 33.666 2329888 0 0a186e3123776da7474e2da71b19300402626e22d8ad5f4a0d1cf51be2f85a7b
+RamseyClasses.lean 14.102 2310696 0 7dd93ae3381eb19a137a13f8f0d74dd756f60b3a8d3105480badd22d33d6545e
+RamseyShortDual.lean 16.501 2303756 0 96f08b2aaad92264827b2d53d4d613680daf2a0f34810fa1f8915dbc255d66bc
+RamseyPairs.lean 28.83 2337252 0 2e1b0a41603f1383e020672d63b774861906e4d9499b26e5e2f9a32f9c0a2c65
+RamseyFullPartners.lean 8.545 2325168 0 8f44cc2d217ec409d01c811d536215ea29e02b3fef1dd54eb56407a061bd7c98
+RamseyHot105.lean 45.468 2358608 0 a08540766109976f98455cfcda49e36c20edeab87b2203ddd01641bc880a7f5e
+RamseyInside.lean 20.517 2327100 0 9a7b422f5bcdaac9e2f5bc4e78a3ea6c8d373e4d689b69c2f3fa1b1e3b92942b
+RamseyTests112.lean 25.885 2339360 0 c6a7ba57237c5778d4dd3a0e4978f412bc4c7d74dd6fcdfa709f1f2688fca6e9
+RamseyLoss105.lean 8.352 2333032 0 a16f9b7aeec49061db410fd89b2662e9954f30af8dc48dc7795f2bc6e5bc2524
+RamseyFew107.lean 10.44 2326420 0 1625ef9371d9e9d699af3dc477838f00e4c8d4c06d9dd408738fae4e084c8588
+RamseyRadius108.lean 12.034 2331112 0 3b8c3c264bfe176ffcea219e93b77ec2e98f6654397cc130cd1efe8a7dbdc86c
+RamseyLinked109.lean 5.14 2334420 0 584a897b2191e95383d11e7fa504bc551eb2dfed745a235919edae4c60a04b2a
+RamseyHoles109.lean 38.924 2337320 0 959fbc78dea800c9d1ab0cde4f7e05367f5e6abf602c02af5d3b18b18e1fe337
+RamseyWindows109.lean 12.381 2358844 0 e4306fd5589fedce307bd88b717b644f77881ffb03b614b04b3787ca41467e15
+RamseyPairs109.lean 7.585 2330980 0 8d7ad2cc4580caff776bce80fbb3f1b7848c189c39565f507700ea437ad6ea22
+RamseyLinked110.lean 26.488 2329924 0 9e6a867c080cda5adde50bb5e44cc124746474f2c2fb0c98b51c13a38a3a3d4e
+RamseyLinkedRows110.lean 92.594 1557052 0 338063fc2afdb88f8c2715a0abc23f70001f59a88cc08fc62599b7ef07d6718e
+RamseyDouble106.lean 13.03 2330400 0 5b13b68b7629d47ef0d1738f5aa6daefcc2f6ab284773254fa03ba7f1eb7f3cd
+RamseyLinkedGraph110.lean 112.325 2198496 0 72f697042116fc5959f6ac26e03bac17f119b810f2e3c432324c9afa6dbfa776
+RamseyPrices112.lean 18.472 2224748 0 d34a7e472c70017c49a3beaf98495430dd55af7cdf2e9f847c683e406185cf95
+RamseyContacts112.lean 43.323 1956244 0 6f836b16cbf907d442e1f098aec4f5b055555d56a4fcf2d20629abfd5ed252cb
+RamseySeparation111.lean 36.94 2228300 0 9a8be206d79b19736581fdc464e058ad30c9d20bdd6d37c4b85ff9bec40c5d67
+RamseyRestore112.lean 4.214 2324124 0 3da7eb552f3be64e6c598d089a2ce705633ea494a29c54043591c8702730cd94
+RamseyApply112.lean 3.142 2313528 0 1467b47e1acc8a097eaa51139b477fb735573022659a663e1c2f24496fff9778
+RamseyQuiet111.lean 25.469 2320368 0 1147febe17f37bf3aaaa58bca10a65abb7da941bf66e9b39a64870136ff3e670
+RamseyWindow94.lean 2.881 2304568 0 385c716d79e5adba05e6aada254546521fc1c3533bb420fda8a4828f33d5b338
+RamseyTie111.lean 7.068 2327360 0 61b9bba32b18c0ec1fe87f9df3a282f7ed3e16e4fc3c52c7af18e3357bd18cd5
+RamseyPriority112.lean 4.743 2324060 0 aed85e5643a427a0b631cbfe4ad24f82af528ced07f6c9d813178fd80457aa31
+RamseyBlank110.lean 7.776 2331220 0 204b45491accab4bb7f6da5c7419c0af54e7d1c38b2b07c6173c71eeb764d823
+RamseyCharge106.lean 3.613 2323828 0 a2aeb75286a0b6e765955fc768497e11c995102c8dc5a646b190e2da49e5e1ab
+RamseyWindow111.lean 23.769 2227248 0 0974b05505195f344d56303ab54c356c24a91c92f4a796e010ee93cfa999c73b
+RamseyWindow112.lean 20.126 2223916 0 977e62aa994925d0a110c4d22d4e62ebfc1c5d0666cc886663dce92838feefbf
+RamseyMaximalRows.lean 5.915 2296268 0 16ec55a691739b6f5dd20812caee7da18ffba1a91aac64a83f6a7d1f5952a1f3
+RamseyRowMasks.lean 12.709 2319404 0 3450f7bea926a797f154bfb4176d933e6c91a974cf4b7a534bf8087cec343b03
+RamseyRowCheck.lean 7.427 2316920 0 a0121446305aa1c5aa73271cc664809954af76b10fde98cdfe6d39f17ba0a66a
+RamseyCutComplete.lean 6.616 2298300 0 81f148ad1bf558ba21bf552ed70e5269011479dc8fa312b9f8bbe0a6dec82c86
+RamseySpokeBound.lean 3.009 2309424 0 f269a8326cb114211877172b1985d947cef8a9e0011db89e9c14354144b73985
+RamseyContact110.lean 7.101 2308288 0 6f3bf7dbb4babf66d106d2a710a79ad7cbd04a3a6866294e6a52cc83f40f1237
+RamseyPocketCover110.lean 4.737 2304600 0 acc60a561485391f373198c093acb7aba5b31bbe176d7d06114dbb735929dcd3
+RamseyBlank111.lean 20.692 2310768 0 5078624cff1cd7cff73c91993d6c7cb97fa2176b2901c1b01af0d7bc6a23bfb9
+RamseyUnmarked112.lean 75.321 1873264 0 efbe65e6df55bc8c8bce2a11500d8cb3bece80995168371073f99362701d4510
+RamseyPlaced112.lean 5.976 2327652 0 1169f8807b8dcee46cf6c719100a5f28749ff54a32bef7bb873871797866c2da
+RamseyMarked112.lean 2.72 2320008 0 7ff5ef19afaa648d8a0725e21dab1ee3a47aecc5ac12cf5c8d47b11b0adb881b
+Packages at manifest revisions
+mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+plausible dfa4f38190d07c37e315953e08b90fe2d95b3c24
+LeanSearchClient d6b4c7be5be75ec4917c873ac50c756dc1436372
+importGraph a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93
+proofwidgets df72b022e558978a1c50264cfc4d7fec86fa8e04
+aesop 4a174c490d8707121c4a9290800489f105d85e07
+Qq dce0ad79c486cb1fb504af04f953c3466b0c6db8
+batteries 66e469188fe07963e5cf666c7d4433f45b8131c5
+Cli c24fe6078c630e89b489bffe59b3e20ac30d12c8
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Audit with identical flags, explicit #print axioms and collectAxioms on all module constants
+Audit112.lean 2.563 2317628 0 ba75e6a63b81811c93cbf094bed9caec0fee9dc1517f9e82371d6196db293054
+'Erdos151.PocketCover110.no_blank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.PocketCover110.contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Blank111.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Blank111.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Charge106.payment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Few107.few' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Radius108.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Quiet111.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Quiet111.nonseven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Quiet111.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Quiet111.priority' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Quiet111.high_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Quiet111.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Quiet111.impossible112' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Blank110.Data.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.LinkedRows110.Data.nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Separation111.degree_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Contacts112.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Contacts112.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Restore112.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Restore112.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Restore112.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Restore112.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Restore112.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Placed112.placed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Placed112.remove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Placed112.use_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.local_of_placements' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.endpoint132_placements' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.Bridge132_110.prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.endpoint132_112' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.endpoint131_112' depends on axioms: [propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Graph 19 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Colors 35 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Mixed 25 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Reduction 64 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Links 22 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Core 25 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Residual 34 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Mean 36 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Anchors 16 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Uncolored 13 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Later 20 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Small 15 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Wheel 34 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.WheelCut 30 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.WheelMatch 14 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.WheelPaint 17 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Star 60 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Zone 35 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Incidence 31 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.HighMarks 14 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Balance 30 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyRoot 52 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyCount 56 constants #[propext, Quot.sound, Classical.choice]
+MathProofs.Erdos151.RamseyLayers 21 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseySix 24 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyEdges 51 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseySearch 13 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyCases 42 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyLabels 24 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyCertificate 71 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Ramsey34 11 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Ramsey33 4 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Ramsey32 4 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyCover 36 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyCritical 11 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyRemaining 12 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyPriority 49 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyDensity 37 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Ramsey43 26 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.ColorSwitch 12 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.Transfer 20 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.ProtectedCut 30 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyFrozen 27 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyPrivate 48 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyRebuild 45 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyShift 16 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyProfile 53 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyLinks 30 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyMass103 1 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyParity103 35 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyParity104 33 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyHot104 24 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyClasses 3 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyShortDual 1 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyPairs 50 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyFullPartners 15 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyHot105 73 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyInside 32 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTests112 61 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyLoss105 38 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyFew107 20 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyRadius108 36 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyLinked109 40 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyHoles109 27 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyWindows109 35 constants #[propext, Quot.sound, Classical.choice]
+MathProofs.Erdos151.RamseyPairs109 33 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyLinked110 31 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyLinkedRows110 43 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyDouble106 31 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyLinkedGraph110 25 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyPrices112 46 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyContacts112 26 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseySeparation111 18 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyRestore112 16 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyApply112 3 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyQuiet111 20 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyWindow94 2 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyTie111 17 constants #[propext, Quot.sound, Classical.choice]
+MathProofs.Erdos151.RamseyPriority112 12 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyBlank110 37 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyCharge106 16 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyWindow111 37 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyWindow112 29 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyMaximalRows 12 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyRowMasks 57 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyRowCheck 47 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyCutComplete 2 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseySpokeBound 4 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyContact110 57 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyPocketCover110 8 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyBlank111 7 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyUnmarked112 8 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyPlaced112 34 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyMarked112 5 constants #[propext, Classical.choice, Quot.sound]
+AUDITED 94 modules 2621 constants

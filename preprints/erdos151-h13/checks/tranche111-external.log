@@ -1,0 +1,56 @@
+Tranche 111. External checks only. Assertions enabled. Exit status 0.
+Full data from the constituent commands. Quick mode omits the direct lines and the final three branches.
+b2a72ae234197590a3cbbcd3d361219e40d2f639e3a5a9d583793713f548363b  apply111.py
+a405eb1539c8a230585c88a865c51bcc5eb6830912729402f327272893e3c841  blank111.py
+d804bc26d1a044a8933b4ee0a48870205dade1279482e2f4aab3fc6c10760ef5  direct111.cpp
+4b93943e1411a8248bfcad8b528f058ca5b39f8448f6d0ec59ced94b0aed2355  four111.py
+a8db1bc07d66537d3f143b1e7128e5cb4457ffc87f1bcc9446af9ffad202dac7  quiet111.cpp
+6c7eacf7c8fdda1961d249c11d869993ac58b43c8c3b8d48ca9f39801493db34  quiet111.py
+3881e9bdd311214150d17a333ce54c53a1fb9743b37b28d253355090e4360cbe  replay111.sh
+baed8f467367df3fe82855dab1787492368e4d25a9f69e076ea123dac5524df7  separation111.py
+4f2ef59f56d37115e58e2d8f9276d0ba7d39ab4f0d1acc3aa4f75865c3f0d3b5  tie111.py
+87f57fa8c696d88c9b09fd0712eab70cee014dea7d21ec9779095336cc81c643  replay106.sh
+ea9bf3cf6e95155b2a2b8aaf0f1381e09ea7ba239a3a6dad5821cbe9d2b17528  replay74.cpp
+ef82442d3231924f890254427210d51dd5249e16c9625e28067672a257344de4  short_pockets.py
+37926556262380a946a8a5c3977b833e3a1b0332b3ecb439403913c0e5f0aed9  placements93.py
+970d5cfc2e0330b443f52e1d91f8258461ebb80390ee87fe883f1179853cd181  cut75.py
+863dde0e2d6e376a073973df1fd1ea75afd2e547078bfb51b310d350807cb97f  cut83.py
+f43afc4f52f1fa5b39930affc0fd145c1486daff62161d13c634dd976bd5b834  cut65.py
+b0924188c93db8b19821af194d2aa505b933f74b9bd5f6e77936af71a2e532da  budget_rows.py
+9371f59e9450daf33e1927d5cf090d1749fc2f4234d6b3e87dba7ad162ebfb2e  endpoint103.py
+0a892abf46e301a4bd16d8e6ef8e5f99d8da72f53fdb9d883fdf5c2ec1d012a0  endpoint132_110.py
+8ae68b35e5951c5e22d3cbaaf13b8b08a473985cdf708509696836e9808c0965  focus103.py
+cdc6a2a0438a9b2150a80752460608971efb1ce9e100f32fb154d99e0a60a753  scope104.py
+private edges, graphs, zero-gap records, rows with at most one double, passes
+12 2 4 1068 0
+13 48 0 0 0
+14 504 48 10272 0
+15 3036 0 0 0
+16 11568 48 7728 0
+blank degree, pair edges, double loss, scalar candidates, passes
+5 1 4 1 0
+5 2 3 1 0
+6 0 4 4 0
+6 1 4 7 0
+relations by size 5..10 18 216 1035 2358 3021 2403
+normalized 3 36 180 468 721 714
+private triples by size 15..18 18 270 1566 4290
+gap two, records, first relations, private triples 108 15 36
+joins, CD relations, third, fourth, correct sum 120 378 108 66 0
+degree cases, low minima after order and separation, all passes, negative control 186624 14664 13968 19800 36
+minimum degree sums at 0,1,2 internal edges 25 24 24
+nine-price upper bounds at 0 through 5 contacts 104 105 106 107 108 108
+rate cases, neighbor multisets, minimum hits 183 7 1
+replacement ties at 94 [(21, 51), (20, 47), (19, 41)]
+c47d6e4f7e83ad14c99d3c32c635bc2b8a20ff9a705a17967c5b30c9a5dfd128  -
+direct q c lists minima five pairs degrees uniform 18 30 384 384 3656436 276 276 0
+direct q c lists minima five pairs degrees uniform 18 31 1017 941 2549086 125 125 0
+q c cores lists minima five pairs degrees quiet passed
+18 30 1 384 384 3656436 276 276 0 0
+18 31 15 1017 941 2549086 125 125 0 0
+19 37 11 1515 1515 123549 0 0 0 0
+21 51 4 15063 0 0 0 0 0 0
+20 44 15 47832 47832 3797259 0 0 0 0
+18 32 382 50975 12346 1637710 0 0 0 0
+19 38 417 223311 223272 11659987 0 0 0 0
+20 45 479 522027 444708 15703464 0 0 0 0

@@ -1,0 +1,33 @@
+twoIndependent statuses 22 packet mode 0 raw 26 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+twoIndependent statuses 22 packet mode 1 raw 26 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+twoIndependent statuses 22 fixed-exception signed-isomorphism reps 0
+twoIndependent statuses 22 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+twoIndependent statuses 22 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+twoIndependent statuses 23 packet mode 0 raw 334 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+twoIndependent statuses 23 packet mode 1 raw 334 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+twoIndependent statuses 23 fixed-exception signed-isomorphism reps 0
+twoIndependent statuses 23 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+twoIndependent statuses 23 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+twoIndependent statuses 33 packet mode 0 raw 1894 {"d1/2/0c0/0":296,"d0/0/c0/0":90,"d1/0/c0/1":268,"d2/4/0,0c0/0":192,"d2/2/0c0/1":416,"d2/2/1c0/0":16,"d2/0/c0/2":1708} unique 2986 sha256 71685d30246a35f645fbf47c5f4b4bf0ea7fbf6298cce4843b44878e6cfc438e
+twoIndependent statuses 33 packet mode 1 raw 1894 {"d1/2/0c0/0":296,"d0/0/c0/0":90,"d1/0/c0/1":268,"d2/4/0,0c0/0":192,"d2/2/0c0/1":416,"d2/2/1c0/0":16,"d2/0/c0/2":1708} unique 2986 sha256 71685d30246a35f645fbf47c5f4b4bf0ea7fbf6298cce4843b44878e6cfc438e
+twoIndependent statuses 33 fixed-exception signed-isomorphism reps 874
+twoIndependent statuses 33 completion mode 0 {"nodes":1498,"max":22,"cap":0,"whole":0}
+twoIndependent statuses 33 completion mode 1 {"nodes":1520,"max":22,"cap":0,"whole":0}
+twoIndependent statuses 24 packet mode 0 raw 836 {"d0/0/c0/0":10} unique 10 sha256 a2677d84dd0965670823a31c6acf379b5e7982707bb5d03d48c6ad13b7d4df80
+twoIndependent statuses 24 packet mode 1 raw 836 {"d0/0/c0/0":10} unique 10 sha256 a2677d84dd0965670823a31c6acf379b5e7982707bb5d03d48c6ad13b7d4df80
+twoIndependent statuses 24 fixed-exception signed-isomorphism reps 8
+twoIndependent statuses 24 completion mode 0 {"nodes":293149,"max":23,"cap":0,"whole":0}
+twoIndependent statuses 24 completion mode 1 {"nodes":303164,"max":23,"cap":0,"whole":0}
+twoIndependent statuses 34 packet mode 0 raw 3176 {"d1/2/0c0/1":76,"d1/4/0,0c0/0":16,"d1/0/c0/2":152,"d2/2/0c0/2":8,"d2/2/1c0/1":48,"d2/2/2c0/0":12,"d1/2/1c0/0":12} unique 324 sha256 b397b78d9d2af8434608a8ee3c44d83654e3c542ccb0b865177e84ac11bca70c
+twoIndependent statuses 34 packet mode 1 raw 3176 {"d1/2/0c0/1":76,"d1/4/0,0c0/0":16,"d1/0/c0/2":152,"d2/2/0c0/2":8,"d2/2/1c0/1":48,"d2/2/2c0/0":12,"d1/2/1c0/0":12} unique 324 sha256 b397b78d9d2af8434608a8ee3c44d83654e3c542ccb0b865177e84ac11bca70c
+twoIndependent statuses 34 fixed-exception signed-isomorphism reps 182
+twoIndependent statuses 34 completion mode 0 {"nodes":650,"max":18,"cap":0,"whole":0}
+twoIndependent statuses 34 completion mode 1 {"nodes":650,"max":18,"cap":0,"whole":0}
+twoIndependent statuses 44 packet mode 0 raw 2871 {"d0/4/0,0c0/0":302,"d0/0/c0/2":540,"d1/0/c0/3":1496,"d1/2/0c0/2":200,"d1/4/0,0c0/1":148,"d0/2/0c0/1":440,"d1/2/1c0/1":8,"d0/2/1c0/0":12,"d2/0/c0/4":2474,"d2/0/c0/1":8} unique 5628 sha256 437a8bbe77cca7cf0605e8c07a8efa9893ee5cf503bc8fff5922b27beb9c6c9a
+twoIndependent statuses 44 packet mode 1 raw 2871 {"d0/4/0,0c0/0":302,"d0/0/c0/2":540,"d1/0/c0/3":1496,"d1/2/0c0/2":200,"d1/4/0,0c0/1":148,"d0/2/0c0/1":440,"d1/2/1c0/1":8,"d0/2/1c0/0":12,"d2/0/c0/4":2474,"d2/0/c0/1":8} unique 5628 sha256 437a8bbe77cca7cf0605e8c07a8efa9893ee5cf503bc8fff5922b27beb9c6c9a
+twoIndependent statuses 44 fixed-exception signed-isomorphism reps 2110
+twoIndependent statuses 44 completion mode 0 {"nodes":203795,"max":22,"cap":0,"whole":16}
+twoIndependent statuses 44 completion mode 1 {"nodes":212367,"max":22,"cap":0,"whole":16}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay twoIndependent

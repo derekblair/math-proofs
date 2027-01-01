@@ -1,0 +1,109 @@
+External Python replay only. No Lean decisions.
+67.g 7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727
+module first last cuts ordinary signatures bytes sha256(stem+LF+source)
+RamseyOut100P0 0 23 24 24 14506 2609749 fb1b4e83df9cc046d1ef62b58e546f12d86bf5a74ef9c0a493e25b9cac906cc3
+RamseyOut100P34 816 839 24 23 13683 2428929 8e393e33ed52b68b5a8fa846674088e7d6019587ad21518d9e115d1317ff22d5
+RamseyOut100P1354 32496 32519 24 23 14954 2959260 38ee93959922c043decf2e9010be43d7f807fca51b06fe22e21a948eb6b567c9
+RamseyOut100P25553 613272 613284 13 13 7464 1272573 371ab05d6ffa69a1d688c1850c7c1fe69a1313d17b696d7e5eb16da2e483ba13
+83 ordinary tables passed no_clique(8), 50607 signatures checked
+839 ban 12770 passed, 32502 matched layout 0 and failed no_clique(8)
+synthetic RamseySmoke103.lean sha256 b5ffc546c4955e302ad8dcf6aa4aac44b1221c1dbb85c5e1e42e020f997f5425
+19 {'intervals': 12217, 'max': 354, 'codes': 964629, 'inputs': 1896} targets 172534
+25 {'intervals': 210119, 'max': 499, 'codes': 1781901, 'inputs': 194420} targets 613285
+modules 37614 bytes 415051762 sha256(stem+LF+source) 246e10f15415cd3452f41753bc6d35b52a948656c0dd726cc31576886efd747e
+
+seed100.py, contact100.py and endpoint100.py
+6_4 via 4 2 inputs 1 records 4 images 1
+10_13 via 7 6 inputs 1 records 80 images 5
+10_13 via 7 7 inputs 2 records 122 images 27
+10_13 via 6 3 inputs 1 records 204 images 6
+10_13 via 6 4 inputs 1 records 116 images 26
+11_17 via 8 10 inputs 1 records 64 images 8
+11_17 via 7 6 inputs 1 records 120 images 6
+11_17 via 7 7 inputs 2 records 97 images 18
+14 via 11 15 cores 1 nonempty 1 lists 709 images 105
+14 via 11 16 cores 6 nonempty 6 lists 2186 images 723
+14 via 11 17 cores 19 nonempty 19 lists 1704 images 906
+14 via 10 10 cores 1 nonempty 1 lists 3125 images 23
+14 via 10 11 cores 2 nonempty 2 lists 5796 images 436
+14 via 10 12 cores 10 nonempty 10 lists 10526 images 1512
+14 via 10 13 cores 32 nonempty 32 lists 8321 images 1506
+14 via 9 7 cores 1 nonempty 1 lists 13550 images 198
+14 targets 1588
+modules 14 small maps 807 split inputs 55 bands 502 largest list 100
+14/23 ordered tables 1588 sha256 5bf0b660e935b0fa03d86d471a10d936eb0a283411a31fb47b24a187b0101642
+closed masks 34 possible extra edges 13
+target recursion by depth [1, 9, 54, 266, 1004, 3143, 8833]
+independent sets by size [1, 34, 432, 2710, 9335, 18408, 20638, 12192]
+largest relaxed coverage [0, 10, 18, 25, 30, 31, 33, 34]
+persistent independent dominating sevens 10 Lean witness (0, 2, 9, 11, 20, 23, 25)
+edges, tables, independent quadruples, least blanks 65 396 1069478 4
+edges, tables, independent quadruples, least blanks 66 2 5280 5
+blanks, private, inventories, minimum gain 2 24 188 29
+  private spares, double spares, H+J lower, upper 0 0 21 12
+  private spares, double spares, H+J lower, upper 1 0 17 12
+  private spares, double spares, H+J lower, upper 2 0 13 12
+  private spares, double spares, H+J lower, upper 0 1 14 9
+  private spares, double spares, H+J lower, upper 1 1 10 9
+  private spares, double spares, H+J lower, upper 0 2 7 5
+blanks, private, inventories, minimum gain 3 22 857 21
+  private spares, double spares, H+J lower, upper 0 0 15 13
+  private spares, double spares, H+J lower, upper 1 0 11 10
+  private spares, double spares, H+J lower, upper 0 1 8 7
+blanks, private, inventories, minimum gain 3 23 736 20
+  private spares, double spares, H+J lower, upper 0 0 16 13
+  private spares, double spares, H+J lower, upper 1 0 12 10
+  private spares, double spares, H+J lower, upper 0 1 9 7
+blanks, private, inventories, minimum gain 3 24 737 19
+  private spares, double spares, H+J lower, upper 0 0 17 12
+  private spares, double spares, H+J lower, upper 1 0 13 9
+
+linked103.py
+private, then one six and two linked sixes after §879, edge bound, common graph
+21 245 324 245 319 245 293
+22 324 174 324 151 198 74
+
+Additional generated sources. Decisions and axioms in tranche103-lean.log.
+RamseyLayouts103.lean sha256 bf1c478c1a6e3649a88db0f14d7d7f8c88788b2aa66e87ce330f1896127d4d81
+RamseyBridge103.lean 5973d6372d22d8fa115047b35abd37048285d82064df06049b7e5187b53714d7
+RamseyBranches103.lean 412da158a277b32b8e2bbd42d36358d36ad4f2fec80802449f0b975bfc9f6f4a
+RamseyDomination103.lean bfeae8af7f762bf6704a15e76df5842db8c074da503b5ace907d9ba78f9a3873
+RamseyContact103.lean c7b2397baf702593db04698ec2d33a0c6babb0a38e3b3f8b01388c78bec403d7
+RamseyEndpoint103.lean effa6c0517dfd9c0d9b9fcadb2440ff0acb226fdfa0791cc787daaa81edf81bf
+RamseySparse103.lean 93140e63d3167ff40658ce0a1b88fa24bd1e70ce8eaaad82360ccdc083cdf761
+RamseyNineteen103.lean e245ed002828a68b819c7f52f603b8b8fd0ed8a9eb22099cde68afbee91be792
+RamseyNine103.lean 1fce936ebbe1a5f50ad4e01fc19a19415cd91bb5c66f134951d2480d72ff57c3
+RamseySeedSmall103.lean 9c5b4700b74284707b7cab3e8b3f6be57e440621fe05a6deebbc75b2e2787e1c
+RamseySeedTables103.lean 48138de7886821fa28a5be31eddab8a9f3baf4a6a561183bec50386f310391b0
+RamseySeedBands103.lean 20d0d8954b6f1c8a01c9ba1daa8e4c9502b1ba4f1550eeda703ac8c626694d25
+
+integer103.py
+1 180 3136 2348 8 0 0
+2 720 5488 4754 574 0 0
+3 180 6272 5780 1579 15 0
+4 360 6272 5360 128 0 0
+5 360 6272 4996 62 0 0
+6 15 4096 2797 25 0 0
+RamseyInteger103G00 7-128-192-160-192-160-84-42-31 base 26 triangle 0 e439a9bc25af595c29de1bf5e4f4940e198e6a3bd1901aa89435e927a25c6e7c
+RamseyInteger103G01 7-192-128-160-192-160-84-41-31 base 27 triangle 0 b1e2c66fd3a0e6cef388c17c8c9a251a2fcf3ad8ce5bb5cefa8ec88aef107ec4
+RamseyInteger103G02 7-192-192-160-128-160-84-35-31 base 27 triangle 0 d43348257269853e048fc77d6cda8aa734ea5f9a255956fbf485b59175ff47e1
+RamseyInteger103G03 7-192-192-160-192-160-84-43-31 base 29 triangle 0 12ec23d335945bec1f5914d1cb87c66f5ae10f30d2795fd9573227a8e0018af2
+RamseyInteger103G04 7-160-192-128-192-160-81-42-31 base 27 triangle 0 ef1fa1ac7197744cd86df792ad7042b891e1d785e1dc934375dacce843a3a5b2
+RamseyInteger103G05 7-160-192-160-192-128-69-42-31 base 27 triangle 0 fe5eaaee8fef5ae1d086892f4c8a1f8909e85cc2225feca416e066193a7b9f08
+RamseyInteger103G06 7-160-192-160-192-160-85-42-31 base 29 triangle 0 cef816310550fb62239ccc80530279c5f21ddb73c3b22d28edce249865b3616b
+7 180 10976 10424 8760 762 8
+8 360 10976 9902 800 0 0
+RamseyInteger103G07 7-224-192-160-192-160-21-11-31 base 30 triangle 0 1aee347b61d1b47b51fbe6ffa961be7f3fad8c1131adb9cf423185be2f6e591b
+RamseyInteger103G08 9-192-224-8-228-64-10-27-11 base 23 triangle 0 1496d983b386867f701f99a67d2d9f6c6d36ee531f4cb152e63134402e51f900
+RamseyInteger103G09 9-192-224-24-228-68-10-27-11 base 46 triangle 2 9a6197482146f4a83d2d690a7fadc4ef90eaa12bc73b8828ea8e927917d2e8a3
+RamseyInteger103G10 9-192-240-128-224-2-10-11-15 base 23 triangle 0 16f4e06a03ddbf282d4dd7f1deb7c98af58f5bcd05d6692ff375ad205b698866
+RamseyInteger103G11 9-192-240-144-224-6-10-11-15 base 45 triangle 2 9765804884faa8a4cbc9f0acde6d07483325ac874597709744b17e820f0ce342
+RamseyInteger103G12 9-224-224-8-228-64-11-27-11 base 50 triangle 2 c76e7a80b07e3cd4aaa1319fd0948a9e205145b75de9402821d5829c4cf5d4c7
+RamseyInteger103G13 9-224-224-24-228-68-11-27-11 base 46 triangle 2 57373515e0d7aebd6991b8682f2d7355efe76032e1c5c2cd6a4e21dd798f3318
+RamseyInteger103G14 9-224-240-128-224-2-11-11-15 base 49 triangle 2 e1e674a1ee6f3a150eaa00d0ae3417c785bbe5a59cafcba0d686fc7da0ec2619
+9 180 12544 11508 1600 8 8
+10 90 9604 8568 536 0 0
+labelled 19271400 16939635 2968755 141300 2880
+RamseyInteger103G15 9-224-240-144-224-6-11-11-15 base 45 triangle 2 64db19d54b44306c6e7b8f2085a80d4070bb68331370a1f90b49bcc58206c601
+RamseyPlacement103 e3d17b35445055b3d026e393d764550ee9b0eb94d01a87fb20ce1a0eff8287f6
+16 systems, 72 certificates. 10 direct, 6 use two triangle bounds each.

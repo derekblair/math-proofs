@@ -1,0 +1,7 @@
+# Closed: all 973 exceptional words in the selected quartet roster
+
+The pinned order-62, support-29, surplus-six roster with degree multiset `(9,9,10,10,8^25)` is excluded. This is the completion of one exact case of the working reduction for Erdős #151, not a resolution of all order-62 cases or the conjecture.
+
+The [prior 953-word checkpoint](../erdos151-support29-six-five-shape-completions/PROOF.md) was followed by [17 disjoint exact exclusions](../erdos151-support29-quartet-last-three/PROOF.md). The last three words were [`003300`](../erdos151-support29-quartet-word-003300/PROOF.md), [`303300`](../erdos151-support29-quartet-word-303300/PROOF.md), and `033330` here. The ledger checks that these disjoint groups exhaust the pinned status roster of 973 words.
+
+For `033330`, retain exactly the old projected Q-path shapes with at most three reciprocal edges; it is a doubly-high word and is **not** reduced to the five-shape list. Both packet modes generated the identical set of 1,374 signed seeds, with 180 fixed-exception signed isomorphism representatives. The two typed completion rules exhaust 15,150,922 and 15,500,545 nodes, with neither a cap nor a surviving graph. Both pass the positive Fano flag control. The local controls and underlying reduction are those of the previous pin; no unchecked performance shortcut was used. Run `bash replay.sh` for the final word and disjointness ledger. The prior cumulative packages have their own replays. This is a finite computer-assisted exclusion, not a Lean verification.

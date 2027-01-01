@@ -1,0 +1,188 @@
+README.md: OK
+ATLAS.sha256: OK
+seed-build.js: OK
+visibility.py: OK
+occupancy.py: OK
+ledger-verify.py: OK
+replay.sh: OK
+formulas.sh: OK
+EXPECTED-SEED.log: OK
+EXPECTED-MEM.json: OK
+EXPECTED-OCC.json: OK
+certificate.json: OK
+JOBS.tsv: OK
+FORMULAS.log: OK
+code/graphsat6safe.py: OK
+code/graphsat8safe.py: OK
+code/z3wrap.py: OK
+ATLAS-8.log: OK
+ATLAS-9.log: OK
+ATLAS-10.log: OK
+seed.log marked chart signatures (1, 1, 5, 1) ordinary membership distributions 205
+seed.log 205 -> 164 Wagner slot occupancy
+exact rational certificate 12 gap 35/12
+exact rational certificate 13 gap 35/12
+exact rational certificate 26 gap 13/8
+exact rational certificate 27 gap 13/8
+exact rational certificate 30 gap 29/9
+exact rational certificate 31 gap 35/12
+exact rational certificate 32 gap 35/12
+exact rational certificate 33 gap 61/6
+exact rational certificate 34 gap 43/6
+exact rational certificate 50 gap 13/8
+exact rational certificate 57 gap 17/4
+exact rational certificate 58 gap 13/3
+exact rational certificate 62 gap 35/12
+exact rational certificate 63 gap 35/12
+exact rational certificate 64 gap 13/2
+exact rational certificate 65 gap 19/3
+exact rational certificate 67 gap 35/9
+exact rational certificate 69 gap 35/9
+exact rational certificate 81 gap 13/8
+exact rational certificate 82 gap 13/8
+exact rational certificate 85 gap 29/9
+exact rational certificate 91 gap 25/6
+exact rational certificate 92 gap 25/6
+exact rational certificate 100 gap 1409/171
+exact rational certificate 105 gap 448/99
+exact rational certificate 107 gap 35/9
+exact rational certificate 109 gap 35/9
+exact rational certificate 112 gap 614/99
+exact rational certificate 114 gap 614/99
+exact rational certificate 116 gap 13/8
+exact rational certificate 117 gap 13/8
+exact rational certificate 120 gap 29/9
+exact rational certificate 126 gap 25/6
+exact rational certificate 127 gap 359/60
+exact rational certificate 129 gap 26/9
+exact rational certificate 135 gap 274/45
+exact rational certificate 140 gap 448/99
+exact rational certificate 141 gap 13/8
+exact rational certificate 142 gap 142/27
+exact rational certificate 144 gap 37/6
+exact rational certificate 145 gap 77/12
+exact rational certificate 147 gap 614/99
+exact rational certificate 149 gap 4058/537
+exact rational certificate 150 gap 25/18
+exact rational certificate 151 gap 1079/90
+exact rational certificate 152 gap 253/30
+exact rational certificate 153 gap 89/9
+exact rational certificate 158 gap 2614/351
+exact rational certificate 160 gap 26/9
+exact rational certificate 162 gap 3205/933
+exact rational certificate 163 gap 239/48
+PASS 164 visibility cases: 51 rational exclusions; 113 SAT inputs
+4 UNSAT  round 0 seconds 16.37
+1 UNSAT  round 0 seconds 18.59
+0 UNSAT  round 0 seconds 26.83
+2 UNSAT  round 0 seconds 28.69
+3 UNSAT  round 0 seconds 29.47
+6 UNSAT  round 0 seconds 11.18
+5 UNSAT  round 0 seconds 21.57
+7 UNSAT  round 0 seconds 13.94
+11 UNSAT  round 0 seconds 6.76
+10 UNSAT  round 0 seconds 17.58
+8 UNSAT  round 0 seconds 19.89
+9 UNSAT  round 0 seconds 24.02
+12 UNSAT  round 0 seconds 23.6
+15 UNSAT  round 0 seconds 17.89
+16 UNSAT  round 0 seconds 17.39
+14 UNSAT  round 0 seconds 23.82
+17 UNSAT  round 0 seconds 12.72
+13 UNSAT  round 0 seconds 33.85
+18 UNSAT  round 0 seconds 16.74
+21 UNSAT  round 0 seconds 7.24
+23 UNSAT  round 0 seconds 6.15
+20 UNSAT  round 0 seconds 18.83
+24 UNSAT  round 0 seconds 6.9
+22 UNSAT  round 0 seconds 15.07
+25 UNSAT  round 0 seconds 7.38
+19 UNSAT  round 0 seconds 29.05
+27 UNSAT  round 0 seconds 10.29
+29 UNSAT  round 0 seconds 7.67
+26 UNSAT  round 0 seconds 21.23
+28 UNSAT  round 0 seconds 19.02
+30 UNSAT  round 0 seconds 13.96
+32 UNSAT  round 0 seconds 13.99
+35 UNSAT  round 0 seconds 14.89
+36 UNSAT  round 0 seconds 10.35
+31 UNSAT  round 0 seconds 28.88
+34 UNSAT  round 0 seconds 21.41
+38 UNSAT  round 0 seconds 7.36
+39 UNSAT  round 0 seconds 6.53
+33 UNSAT  round 0 seconds 26.15
+41 UNSAT  round 0 seconds 6.3
+42 UNSAT  round 0 seconds 8.29
+40 UNSAT  round 0 seconds 12.33
+37 UNSAT  round 0 seconds 17.7
+44 UNSAT  round 0 seconds 15.25
+47 UNSAT  round 0 seconds 12.54
+43 UNSAT  round 0 seconds 22.01
+46 UNSAT  round 0 seconds 14.54
+45 UNSAT  round 0 seconds 17.62
+52 UNSAT  round 0 seconds 6.6
+48 UNSAT  round 0 seconds 11.89
+49 UNSAT  round 0 seconds 12.62
+51 UNSAT  round 0 seconds 11.3
+50 UNSAT  round 0 seconds 15.82
+53 UNSAT  round 0 seconds 9.57
+56 UNSAT  round 0 seconds 6.47
+59 UNSAT  round 0 seconds 5.21
+54 UNSAT  round 0 seconds 16.03
+55 UNSAT  round 0 seconds 14.9
+58 UNSAT  round 0 seconds 8.25
+57 UNSAT  round 0 seconds 13.35
+63 UNSAT  round 0 seconds 6.51
+60 UNSAT  round 0 seconds 11.3
+61 UNSAT  round 0 seconds 10.65
+62 UNSAT  round 0 seconds 10.4
+64 UNSAT  round 0 seconds 12.85
+68 UNSAT  round 0 seconds 7.58
+65 UNSAT  round 0 seconds 16.18
+70 UNSAT  round 0 seconds 6.18
+66 UNSAT  round 0 seconds 16.46
+67 UNSAT  round 0 seconds 16.35
+69 UNSAT  round 0 seconds 12.06
+73 UNSAT  round 0 seconds 6.64
+71 UNSAT  round 0 seconds 11.6
+72 UNSAT  round 0 seconds 11.31
+76 UNSAT  round 0 seconds 5.88
+74 UNSAT  round 0 seconds 13.07
+75 UNSAT  round 0 seconds 12.23
+78 UNSAT  round 0 seconds 8.15
+77 UNSAT  round 0 seconds 12.8
+79 UNSAT  round 0 seconds 10.84
+80 UNSAT  round 0 seconds 10.63
+82 UNSAT  round 0 seconds 6.94
+81 UNSAT  round 0 seconds 13.76
+86 UNSAT  round 0 seconds 4.82
+85 UNSAT  round 0 seconds 7.62
+83 UNSAT  round 0 seconds 11.29
+84 UNSAT  round 0 seconds 11.02
+88 UNSAT  round 0 seconds 5.23
+87 UNSAT  round 0 seconds 12.31
+92 UNSAT  round 0 seconds 5.28
+89 UNSAT  round 0 seconds 10.94
+90 UNSAT  round 0 seconds 12.03
+94 UNSAT  round 0 seconds 5.06
+91 UNSAT  round 0 seconds 13.04
+95 UNSAT  round 0 seconds 5.61
+93 UNSAT  round 0 seconds 11.32
+97 UNSAT  round 0 seconds 6.29
+99 UNSAT  round 0 seconds 5.61
+96 UNSAT  round 0 seconds 11.88
+98 UNSAT  round 0 seconds 10.85
+101 UNSAT  round 0 seconds 6.39
+102 UNSAT  round 0 seconds 5.21
+104 UNSAT  round 0 seconds 6.17
+100 UNSAT  round 0 seconds 12.94
+106 UNSAT  round 0 seconds 6.53
+103 UNSAT  round 0 seconds 12.56
+107 UNSAT  round 0 seconds 6.41
+105 UNSAT  round 0 seconds 12.26
+108 UNSAT  round 0 seconds 6.73
+111 UNSAT  round 0 seconds 5.38
+112 UNSAT  round 0 seconds 5.72
+109 UNSAT  round 0 seconds 10.76
+110 UNSAT  round 0 seconds 8.67
+PASS the entire 43:3243 all-Wagner seed, no typed expansion

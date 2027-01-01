@@ -1,0 +1,18 @@
+Tranche 104, nibbles, 2026-12-31. Assertions enabled, single-threaded.
+Python 3.12.3, GCC 13.3.0.
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -mpopcnt linked104.cpp -o "$scratch/linked104"
+python3 -IB linked104.py "$scratch/linked104" "$prior/67.g"
+
+165730bb2d3cf429f7e8af36878cb671a6ce7ea6a2edcc85c7a4ae41691f6e77  linked104.cpp
+7350cba26aaf8fa659fce6bcd8568728f5b1f51aee168e90027e521155556fb7  linked104.py
+
+External placement and row bounds, no Lean decisions.
+67.g 7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727
+edges tables quadruples three-blanks records keys
+66 21493 56589545 979 875 436
+67 613285 1574090642 121234 100381 9605
+private alternatives one-six two-sixes after §879, row bounds, common allocation
+21 84927 245 324 230 171 230 78
+22 109185 324 174 163 47 150 25
+Exit 0. Row bounds leave 401 + 210 = 611. One allocation leaves 308 + 175 = 483.
+327 further exclusions from 810 under the external hypotheses. Both profiles survive.

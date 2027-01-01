@@ -1,0 +1,7 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+mid/high D0,Q0 groups ["0101","0121","1010","1012","1210","2101"]
+mid/high D0,Q2 group/label/exception-low/single [["0000","01","0000",0],["0110","23","0000",0],["1001","23","0000",0],["1111","01","0000",0]]
+mid/high D1,Q4 group/mates/exception-low/singles-by-pair [["2000","03/13","0000",0,2],["2000","03/13","0020",0,2],["2001","01/13","0000",0,0]]
+mid/high D1,Q2,R1 mask and capacity controls {"parity":42,"allCounts":27,"accepted":0}
+mid/high exact protected and ordinary link controls PASS

@@ -1,0 +1,5 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+P3 protected twin bounds [nonhigh,high-low] {"nonhigh":1,"highLow":1}
+P3 four statuses [reciprocals,Q,R,spares] relaxed case counts {"low-low":{"2,0,0,0":3},"low-mid":{"1,0,0,0":32,"2,0,0,1":3,"2,2,0,0":3},"low-high":{"0,0,0,0":37,"1,0,0,1":23,"1,2,0,0":21,"2,0,0,2":2,"2,2,0,1":1,"2,2,1,0":1},"mid-mid":{"0,0,0,0":45,"1,0,0,1":32,"1,2,0,0":32,"2,0,0,2":3,"2,2,0,1":3,"2,2,1,0":3,"2,4,0,0":1}}
+P3 exceptional h2/l1 and h3/l2, ordinary witness matching controls PASS

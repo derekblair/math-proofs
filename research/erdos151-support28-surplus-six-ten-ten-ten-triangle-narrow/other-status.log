@@ -1,0 +1,50 @@
+atlas 10 494 335
+exception caps [ 5, 5, 5 ]
+triangle statuses 222 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 222 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 222 fixed-exception signed-isomorphism reps 0
+triangle statuses 222 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 222 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 223 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 223 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 223 fixed-exception signed-isomorphism reps 0
+triangle statuses 223 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 223 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 233 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 233 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 233 fixed-exception signed-isomorphism reps 0
+triangle statuses 233 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 233 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 333 packet mode 0 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 333 packet mode 1 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 333 fixed-exception signed-isomorphism reps 0
+triangle statuses 333 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 333 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 224 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 224 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 224 fixed-exception signed-isomorphism reps 0
+triangle statuses 224 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 224 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 234 packet mode 0 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 234 packet mode 1 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 234 fixed-exception signed-isomorphism reps 0
+triangle statuses 234 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 234 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 334 packet mode 0 raw 7 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 334 packet mode 1 raw 7 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 334 fixed-exception signed-isomorphism reps 0
+triangle statuses 334 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 334 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 244 packet mode 0 raw 7 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 244 packet mode 1 raw 7 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+triangle statuses 244 fixed-exception signed-isomorphism reps 0
+triangle statuses 244 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 244 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+triangle statuses 344 packet mode 0 raw 34 {"d0/0/c0/2":1,"d0/2/0c0/1":1} unique 2 sha256 760d3a50b76d786537d29b61ba0d7b40f8a09af648e07e3d43fa98621b6c3cd3
+triangle statuses 344 packet mode 1 raw 34 {"d0/0/c0/2":1,"d0/2/0c0/1":1} unique 2 sha256 760d3a50b76d786537d29b61ba0d7b40f8a09af648e07e3d43fa98621b6c3cd3
+triangle statuses 344 fixed-exception signed-isomorphism reps 2
+triangle statuses 344 completion mode 0 {"nodes":1853658,"max":25,"cap":0,"whole":0}
+triangle statuses 344 completion mode 1 {"nodes":1902418,"max":25,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay triangle

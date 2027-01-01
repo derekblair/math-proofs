@@ -1,0 +1,47 @@
+# Six degree-nine exceptions: exactly four with two high spokes is impossible
+
+Apply the [pinned support-29 local sieve](https://github.com/derekblair/math-proofs/blob/eb77c6722ffe8bcb69d1424dd7a44ab41a8d5aef/research/erdos151-support29-local-sieve/PROOF.md) under its ambient hypotheses: K4-free G of order 62, maximum degree at most twelve, no-free-13, and a selected edge-minimal triangle-Ramsey F on support 29. Suppose F has six degree-nine exceptions E and 23 degree-eight vertices. An edge of F is low/mid/high if its F-triangle codegree is 2/3/4. Let r count degree-nine vertices with two incident highs. This packet excludes the entire r=4 subcase. Other r values are not checked by this packet. The graph reduction and finite exact replay are not formalized end-to-end in Lean.
+
+## 1. Literal source and receiver profiles
+
+The reconstructed surplus-six link atlas at Δ=6−2(f−8) has seven degree-eight rows and exactly four degree-nine rows, with (number of highs, number of lows) (2,1), (2,1), (2,3), (3,0). These are the same surplus-six charts as the earlier packets. High slots are independent in every one of these charts. Ordinary high-bearing vertices each have two high slots and exactly two common low neighbors. If an ordinary high-bearing row has other low slots, each sees at least one of its own high slots (the runner checks this). A degree-nine h2 row has exactly one common low neighbor for l1 or exactly two for l3, and any remaining low sees neither of its own high slots. These facts follow by literal checking of the regenerated link lists.
+
+Every ordinary high-bearing vertex sends a low bridge to each of the two common low slots of its high pair. Every degree-nine h2 vertex sends one bridge for an l1 row or two for an l3 row, again the common low slots. The two high neighbors are the exact witnesses of each designated bridge. No edge can be sent both ways: its two witnesses would each have adjacent high slots at both ends of the bridge, impossible in this roster. No designated bridge can enter a high-bearing ordinary vertex; if it is not itself one of the receiver's own designated bridges, it sees at least one of the receiver's high slots, and that common high witness would have adjacent high slots, also impossible. For a degree-nine h2 receiver the only possible incoming designated bridge is its extra low in an l3 row; that low sees neither high slot.
+
+Let x be the number of high edges internal to E. Classify high-bearing ordinary vertices as P/Q/R if they have two/one/zero exceptional high neighbors, and let u=P+Q+R. Let H,L be the total numbers of high and low F-edges. Counting high incidences, designated lows, and all triangle incidences gives
+```
+2P+Q = 18−r−2x,
+H = u+(18−r)/2 = 2P+3Q/2+R+x,
+2u+r ≤ L ≤ H,   H−L ≡ 0 mod 3.
+```
+The upper L≤H is the pinned Seymour count. Therefore r is even, u≤9−3r/2, and Q/2+R+r≤x. The stronger lower L≥2u+Σ b(e) holds where b(e)=1 or 2 is the chosen degree-nine h2 sending capacity. The solver uses that stronger count after choosing capacities.
+
+## 2. Complete projection enumeration and packet grammar
+
+Initially specify only the high graph on the six exceptions. Nonhigh exceptional pairs remain free to be absent, low or mid unless forced otherwise. This high graph has maximum degree three, is triangle-free, and obeys r≤x≤9; omit x=0 only in r=0 runs, which is handled by the separately sealed structural gate. Minimize the fifteen-bit word over all 720 permutations. Independently check these exact outer-mask identities.
+
+Every P type is an unordered pair of distinct exceptional vertices that is not an initial high edge; if the P group is nonempty the parent pair must actually be nonadjacent, as a pair of high slots at its ordinary center. Its cardinality is at most three. Recursively choose the P group cardinalities respecting every exceptional high-incidence cap. The equation for 2P+Q determines Q. Then assign exceptional high-parent labels to the Q endpoints under their high-incidence caps, choosing an ordered length list for the ordinary paths, ordering endpoints by parent label, and sorting equal-length paths. This loses no graph: the high graph induced on Q,R has degree one at Q and two at R, so consists of paths with Q endpoints and R interiors, and cycles with only R. Cycles have length at least four, so at most two can occur; the source actually represents every nondecreasing cycle-length multiset within the true residual R budget. The total high count at every exception must be two or three, and the number of twos must be r.
+
+Any automorphism of the chosen exceptional high-mask preserves its F-degree roles. It acts jointly on P group multiplicities and on the endpoint labels of all paths. The signed-row generator uses a key minimizing the transported P count vector and transported (path length, ordered endpoints) multiset together with the cycle multiset. The same permutation pushes each P count at pair (a,b) to the pair of its two images and maps every Q endpoint by its vertex image. Equal keys therefore identify attainable high skeletons up to relabeling. Source capacities (one or two sent bridges for each degree-nine h2) are chosen after this normalization and every such choice is tried, so the normalization does not place additional conditions on which low chart is used.
+
+Mark all H edges, and mark nonedges between every pair of high neighbors at a center. For each named or anonymous low receiver and every allowed spare degree, choose a subset of the designated sources, respecting residual source capacities. A named ordinary vertex is already high-bearing and may not receive a designated bridge. An anonymous receiver is no-high ordinary. A packet is admitted only if its named high neighbors and all incoming sources/witnesses inject into a literal chart with the correct typed degrees. For each incoming source, its low slot is adjacent inside the named set precisely to the two named witnesses. For a degree-nine h2 receiver, that slot sees neither of its own two high slots. In the first packet mode the highs are mapped first and this restriction is checked immediately; the second packet mode reverses the mapping order and checks it at completion of the injection. All real packets are admitted in both modes.
+
+After choosing packets at all fixed labels, add anonymous receiver packets by least residual source, allowing repeated packet types at distinct receivers. Their order can be normalized by nondecreasing key among packets consuming the current least source, so this loses no graph. Add extra anonymous spare-only receivers for every partition of their remaining incidence count into 2 and 4. For each selected bridge insert the two known witness adjacencies and mark its two destinations nonadjacent when applicable (both are common neighbors of one of the source's high slots). A positive but untyped witness edge may also be chosen as a spare. Enumerate every simple spare graph with the selected degrees and no conflict with typed highs/lows or forced nonedges. Because the possible total L is H,H−3,⋯ down to the chosen bridge count, every actual low skeleton is generated. The congruence accounts for all L values, not just the maximum. Every ordinary source already has at least two low incidences; each extra anonymous low-bearing vertex has at least two. Thus at most L−u≤9 new low receivers were added, and total seed width is at most 24.
+
+## 3. Signed completion
+
+Compare the two full sorted lists of seed words, not just digests. Quotient by exact signed isomorphism preserving the exceptional set and all adjacency/high/low/forced-mid signs; color refinement is only a bucket. Every low and high is marked in a seed, so any unmarked positive is necessarily mid. For every candidate complete each star from its compatible literal chart, placing precisely its known neighbors, arbitrary eligible existing labels, and/or fresh no-high all-mid labels. Propagate exact codegrees and incompatible signs, and require final width 29 and all exact degree/codegree types. Charts may reduce identical slot placements by their actual automorphisms. An exact additional partial-link injection check at sufficiently known open exceptional stars is only a necessary test; the memoization key carries the full local signed adjacency, center degree/h/l, and ordered neighbor types. Completion mode 0 inserts saturated positive common witnesses, mode 1 omits that insertion. Both reconstruct the induced-19 Fano flag control as the exact 21-vertex all-mid graph. A smaller fully closed graph cannot hide undeclared active components because the active edge-minimal core is connected.
+
+The r=4 run gives all 24 independently enumerated high-mask orbits, 175 high skeleton representatives and 439 capacity-labelled skeletons per packet order. Both modes agree on all 524 signed words, reduced to 333 exact signed-isomorphism representatives. Completion modes visit 133,185 and 166,466 nodes, max width 22, no cap or closed smaller branch. All representatives are rejected.
+
+## Replay
+
+```sh
+set -euo pipefail
+sha256sum -c SOURCE.sha256
+unset ONE NOGEN NOREC MASK
+R9=4 node control.js | diff -u REPLAY.log -
+R9=4 node roster.js < REPLAY.log | diff -u ROSTER.log -
+```
+
+Node v24.22.3. The independent roster verifier enumerates each high-mask orbit by deleting every image of its least numeric word, and compares all mask names and both-mode records.

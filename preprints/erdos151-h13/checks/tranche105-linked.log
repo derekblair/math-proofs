@@ -1,0 +1,51 @@
+Tranche 105, nibbles. Python 3.12.3, GCC 13.3.0. External only.
+Single-threaded, assertions enabled. Reproduce in the checks directory:
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -mpopcnt linked104.cpp -o "$scratch/linked104"
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -mpopcnt -mavx2 linked105.cpp -o "$scratch/linked105"
+python3 -IB linked105.py "$scratch/linked105" "$scratch/linked104" "$prior/67.g"
+
+Staged run. The 66 and 67 placements and bounded row search ran in a separate
+translation unit while the record comparison was being written. The
+unfiltered records matched the separate raw census. The combined source
+replayed the first 800 tables of the 67 row search and
+the two record comparisons. The inherited inputs were regenerated from
+the unfiltered projections and passed the linked104 input digest checks.
+The compatibility search allows repeated rows and budget overruns to
+pass conservatively. A survivor need not give an actual graph.
+
+21246a2912cdf632577b81b63f3d035f39d6659fab77258855d56d97a5696e09  linked105.cpp
+2920c2822eecb97dbe4bdf7484a97f1efbc50070ac5947d568e74364e82d67e2  linked105.py
+165730bb2d3cf429f7e8af36878cb671a6ce7ea6a2edcc85c7a4ae41691f6e77  linked104.cpp
+7350cba26aaf8fa659fce6bcd8568728f5b1f51aee168e90027e521155556fb7  linked104.py
+
+staged 66 traversal counts 21493 56589545 574 3 2 0 2
+66 records, rows 875
+staged full traversal counts 613285 1574090642 61166 1085 509 64 445
+67 prefix matched counts 800 2047054 142
+66 rows and counts f9f4b3987e537030a77ecf867cf59079e14180a9b77bb2201c84f9b0fa526325
+67 rows and counts 484a275a8ec92926e38b0ee72fc1d5d0fd34c0bec7e9bb165049e4c6312bee54
+External record comparison, no Lean decisions.
+67.g 7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727
+edges tables quadruples placements allow-six allow-seven keys
+66 21493 56589545 875 5 4 436
+67 613285 1574090642 100381 1513 674 9605
+private old-alternatives new-alternatives one-six two-sixes after §879, row bounds, common allocation
+21 84927 4998 245 324 0 0 0 0
+22 109185 514 324 174 0 0 0 0
+
+Exit 0. Both profiles excluded externally under the preceding assumptions.
+
+Full rerun using the combined sources above, including all 613,285 tables.
+The complete stdout matched the staged result byte for byte.
+External record comparison, no Lean decisions.
+67.g 7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727
+edges tables quadruples placements allow-six allow-seven keys
+66 21493 56589545 875 5 4 436
+67 613285 1574090642 100381 1513 674 9605
+private old-alternatives new-alternatives one-six two-sixes after §879, row bounds, common allocation
+21 84927 4998 245 324 0 0 0 0
+22 109185 514 324 174 0 0 0 0
+	User time (seconds): 753.05
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 13:24.62
+	Maximum resident set size (kbytes): 51832
+	Exit status: 0

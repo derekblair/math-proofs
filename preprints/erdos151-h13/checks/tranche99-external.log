@@ -1,0 +1,330 @@
+Tranche 99. External replays only. No Lean build or axiom audit.
+Numerical checkpoint through section 855.
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Python 3.12.3
+
+67.counts
+14 8 4 1 18352 2560 9
+14 9 7 1 13550 13550 198
+14 9 8 3 9463 8558 864
+14 9 9 11 8655 2492 378
+14 10 10 1 3125 3125 23
+14 10 11 2 5796 4382 330
+14 10 12 10 10526 2765 387
+14 total 1588
+19 13 15 1 164500 38900 449
+19 13 16 4 466715 456 25
+19 14 20 1 80656 80656 9837
+19 14 21 16 540228 484631 86053
+19 14 22 177 874788 310482 58406
+19 14 23 1588 842158 1587 143
+19 15 25 1 18400 18280 1839
+19 15 26 7 69165 29056 15716
+19 15 27 101 252253 581 232
+19 total 172534
+25 18 30 1 1536 1536 128
+25 18 31 15 89825 14714 6123
+25 18 32 382 837387 1076 337
+25 19 37 11 89452 89452 56724
+25 19 38 417 844341 769301 374601
+25 19 39 10447 2286806 658569 157268
+25 19 40 172534 2974054 6083 698
+25 20 44 15 125648 118842 79870
+25 20 45 479 481400 121235 80861
+25 20 46 10119 763902 1093 507
+25 total 613285
+
+67.reverse
+18/30 inputs 1 used 1 roots 128 lists 1536 tables 128
+18/31 inputs 15 used 14 roots 7037 lists 14714 tables 6123
+18/32 inputs 382 used 104 roots 868 lists 1076 tables 337
+19/37 inputs 11 used 11 roots 58547 lists 89452 tables 56724
+19/38 inputs 417 used 405 roots 573055 lists 769301 tables 374601
+19/39 inputs 10447 used 8601 roots 603370 lists 658569 tables 157268
+19/40 inputs 172534 used 2483 roots 5938 lists 6083 tables 698
+20/44 inputs 15 used 15 roots 85055 lists 118842 tables 79870
+20/45 inputs 479 used 467 roots 116410 lists 121235 tables 80861
+20/46 inputs 10119 used 334 roots 1076 lists 1093 tables 507
+tables 613285 tied 343715 lists 1781901
+
+67.free
+32502 70805 71964 311608 1074225 2624014 4718791 8782378 16916579
+32502 70805 311608 1055004 1074225 2624014 4718791 8782378 16916579
+32502 71964 311608 1074225 2163861 2624014 4718791 8782378 16916579
+32502 311608 1055004 1074225 2163861 2624014 4718791 8782378 16916579
+101906 204972 263962 535566 1474597 4767751 8393144 11534449 16794195
+144119 151736 197913 787533 1359922 4720812 7340582 8429843 16785991
+177475 427052 559274 1057363 2646027 4261172 8389554 10620941 16846933
+179356 298036 393585 1057419 2688044 4219155 8913129 12589078 16847374
+
+positive.log
+distinct 67 cuts, graphs at 129, 130, 131 5 1 3 7
+graph, maximal rows, sevens, accepted, rejected 0 676 674 4 []
+graph, maximal rows, sevens, accepted, rejected 1 628 622 1 []
+graph, maximal rows, sevens, accepted, rejected 2 625 614 1 [(17825792, 2)]
+graph, maximal rows, sevens, accepted, rejected 3 621 614 1 []
+graph, maximal rows, sevens, accepted, rejected 4 616 606 1 []
+RamseyPositive97.lean matches
+
+cover.log
+RamseyPeel98Q0.lean 29745
+RamseyPeel98Q1.lean 27543
+RamseyPeel98Q2.lean 27542
+RamseyPeel98Q3.lean 27233
+RamseyPeel98Q4.lean 27110
+
+1939.log
+19/39 range 0 128 of 10447 2389271 252015 202503
+19/39 range 128 1152 of 10447 5685687 669234 490931
+19/39 range 1152 2176 of 10447 1561993 249650 219368
+19/39 range 2176 3200 of 10447 885846 133458 123580
+19/39 range 3200 4224 of 10447 1121901 156301 139667
+19/39 range 4224 5248 of 10447 2409551 266437 221853
+19/39 range 5248 6272 of 10447 1006687 167621 157136
+19/39 range 6272 7296 of 10447 1502306 202172 178431
+19/39 range 7296 8320 of 10447 943653 179149 164390
+19/39 range 8320 9344 of 10447 337140 67390 63635
+19/39 range 9344 10368 of 10447 604892 99906 90734
+19/39 range 10368 10447 of 10447 13798 2334 2304
+complete inputs 10447 spoke checks 18462725 assigned 2445667 outputs 2054532 distinct 1097404 overlap 957128
+
+1939.score
+order edges tables minimum unique-root 19 39 1097404 78 404831
+degree mask 32 tables 1097404
+minimum low 4 surplus 0 34
+
+1939.reverse
+19/39 inputs 10447 used 9828 roots 2306832 lists 2445667 tables 1097404
+tables 1097404 tied 692573 lists 2445667
+
+1834.log
+18/34 range 0 128 of 160573 831629 19551 18347
+18/34 range 128 512 of 160573 8707 671 604
+18/34 range 512 1024 of 160573 14382 1528 1460
+18/34 range 1024 2048 of 160573 245766 17764 16696
+partial inputs 2048 spoke checks 1100484 assigned 39514 outputs 37107 distinct 36008 overlap 1099
+
+leaf.log
+leaf inputs 62 spoke checks 3995472 assigned 35189 outputs 23041 distinct 22996
+intersection 18192 union 40812
+
+extreme.log
+18/34 range 0 160573 of 160573
+extreme inputs 2498
+spoke checks 3865304 assigned lists 142478 tables 90516
+
+combined.log
+prefix, leaf, three twos, two sixes 2048 62 1511 1025 covered 4573 remaining 156000
+extreme 3865304 142478 90516 shared tables 14524 union 116804
+
+combined.score
+order edges tables minimum unique-root 18 34 116804 80 0
+degree mask 64 tables 9
+degree mask 96 tables 116795
+minimum low 5 surplus 0 26
+
+combined.reverse
+18/34 inputs 160573 used 45595 roots 612910 lists 673479 tables 116804
+prefix 39514 leaf 35189 both 19111 covered 116804
+extreme 142478 common 4 checked 198066
+19/40 inputs 172534 used 71082 roots 645969 lists 657976 tables 116795
+tables 116804 tied 116804 lists 1331455
+
+check99.log
+14 branches, cores, lists, minimum, numbered 7 29 69467 37432 1588
+19 branches, cores, lists, minimum, numbered 9 1896 3308863 964629 172534
+25 branches, cores, lists, minimum, numbered 10 194420 8494351 1781901 613285
+67 unrestricted 613285 2625 19213570 8 370518502 2634
+table 32502 layout 0 rows 676 passing 4 rejected 0
+table 101906 layout 3 rows 621 passing 1 rejected 0
+table 144119 layout 4 rows 616 passing 1 rejected 0
+table 177475 layout 2 rows 625 passing 1 rejected 1
+table 179356 layout 1 rows 628 passing 1 rejected 0
+1939-pre budgeted 202503 1306 61449 0
+1939 budgeted 894901 969 395480 0
+1939 unrestricted 1097404 3573 132275837 0 593011457 3638
+1834 budgeted 36008 6 56 0
+both budgeted 40812 6 56 0
+both unrestricted 40812 33 45006 0 21661181 33
+extreme budgeted 90516 6 61 0
+extreme unrestricted 90516 21 8832 0 48160692 26
+covered 18/34 inputs 4573 of 160573, lists 198066 tables 116804
+
+SHA-256
+d25b5971c20722c620ec7dae2e94e0fe50815b3a965158aa1916f2ff162ee01e  67.in
+c09e8ec91ba5d81c5d5b179129b1bccc619f2b5bf6aec2210471e7f0e3d5540d  67.counts
+7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727  67.g
+933cee5fa09f981a31feb594dddf131ccde62fc3798df003eb3d57e50cef1d83  67.progress
+ab6ecc9df399936daa995aa2b034009b1034aef95ad7e7996f7a3edccb8537a2  67.free
+47efdc25dfb17f781137a3565a1b4ef8bccf062c8d4846783802580eeed09bc1  1834.cores
+14bcb3a8c52ea137dfd4fe5a76c0263eea4cab9a80c70d6cc84b3ea068527e71  1939.cores
+b1c4865b704ce8ddcf8eb7f7fbb4ac44de757633a1a7a6a88cc86496ececc07a  1940.cores
+33786e32e234106af5de434f2e7bf5b326901fb45993902e66cf7d0973f60f0d  1939-pre.g
+c95de82865ec0c6926dc6289f8386406aa458ea749aaa1775b026bf9366d94ff  1939-pre.filtered
+0a25a9dcc03b17a9a3646b543ce488d8d442ccb8966b0793038bacb55fc1e4ca  1939.g
+2772d4f4ff3d3381c9ef844c01be7d344839d2adbdd7df16a521c0cae41784a1  1939.rest
+6dc24b25a0d962c80243c78ca233dce38b1582cf458e023f6293e03d796bbd80  1939.progress
+fc48285ce5e86fa053266f99ff65a2f18068182f99857fd6f0386436508287c7  1834-pre.g
+30e02bf1f1ce84ec25e00f4c288de9ea3d5961ab5145134ff98cb61008a0f26b  1834-pre.filtered
+660d413b77206036b323382e67291ca5b30c4fa4a0366f80e2114f1c34a1c422  1834.g
+cbdcbf96817713c3a486791035767602fe9cc38e39c7711193e0ab0cf8f8b467  both.g
+354cafb1807f05554c49b4031ff0a81f07cdad352262b8aaa25e2d3dea671643  extreme.g
+5463bb42725a5f2800610c5a0fd20d2ac2b7e38d3f3eec90f64b2be2d345c6bb  combined.g
+
+models99.log
+rooted controls at 72, 74, 76 60 30 30
+model (1, 4) cuts 66..70 [0, 4, 9, 8, 1] edges [(1, 4), (2, 21), (5, 18), (7, 23), (11, 19), (13, 16)]
+model (1, 7) cuts 66..70 [0, 4, 10, 8, 0] edges [(1, 7), (5, 21), (13, 19)]
+model (2, 18) cuts 66..70 [0, 4, 8, 8, 2] edges [(2, 18), (4, 23), (11, 16)]
+model (15, 25) cuts 66..70 [2, 0, 12, 8, 0] edges [(15, 25)]
+RamseyModels99.lean matches
+
+Completion of 18/34 and classification through section 861.
+remaining 156000 row tests 10778275 assigned 1220776 range outputs 1124752
+complete inputs 160573 assigned 1418842 tables 279649 overlap 961907
+order edges tables minimum unique-root 18 34 279649 80 0
+degree mask 64 tables 47
+degree mask 96 tables 279602
+minimum low 5 surplus 0 26
+18/34 inputs 160573 used 60537 roots 1334053 lists 1418842 tables 279649
+prefix 39514 leaf 35189 both 19111 covered 116804
+extreme 142478 common 4 checked 198066
+remaining 0 13453
+remaining 2000 24276
+remaining 4000 11610
+remaining 6000 29108
+remaining 8000 19283
+remaining 10000 21945
+remaining 12000 28634
+remaining 14000 25606
+remaining 16000 20863
+remaining 18000 47896
+remaining 20000 23421
+remaining 22000 25860
+remaining 24000 14572
+remaining 26000 18691
+remaining 28000 19676
+remaining 30000 32237
+remaining 32000 22800
+remaining 34000 2019
+remaining 36000 17189
+remaining 38000 9629
+remaining 40000 13128
+remaining 42000 7997
+remaining 44000 25294
+remaining 46000 16599
+remaining 48000 8903
+remaining 50000 12593
+remaining 52000 11455
+remaining 54000 7602
+remaining 56000 6907
+remaining 58000 6321
+remaining 60000 29378
+remaining 62000 12742
+remaining 64000 12773
+remaining 66000 11786
+remaining 68000 12028
+remaining 70000 3086
+remaining 72000 7343
+remaining 74000 4951
+remaining 76000 4162
+remaining 78000 30968
+remaining 80000 10921
+remaining 82000 10013
+remaining 84000 9855
+remaining 86000 11174
+remaining 88000 7178
+remaining 90000 3748
+remaining 92000 3961
+remaining 94000 4279
+remaining 96000 32492
+remaining 98000 23895
+remaining 100000 12990
+remaining 102000 15840
+remaining 104000 7055
+remaining 106000 5020
+remaining 108000 5651
+remaining 110000 9580
+remaining 112000 29543
+remaining 114000 21704
+remaining 116000 11756
+remaining 118000 13845
+remaining 120000 5779
+remaining 122000 6632
+remaining 124000 8495
+remaining 126000 42877
+remaining 128000 25081
+remaining 130000 12689
+remaining 132000 9516
+remaining 134000 6599
+remaining 136000 7693
+remaining 138000 38325
+remaining 140000 10357
+remaining 142000 6027
+remaining 144000 21454
+remaining 146000 7253
+remaining 148000 16366
+remaining 150000 16225
+remaining 152000 19316
+remaining 154000 34808
+19/40 inputs 172534 used 91967 roots 1571736 lists 1599508 tables 279602
+tables 279649 tied 279649 lists 3018350
+
+Plain enumeration, zero-based table index and leaf count
+candidate 63093 16
+candidate 63094 16
+candidate 97948 8
+candidate 152053 4
+candidate 157318 12
+candidate 180581 2
+candidate 180582 2
+candidate 224713 1
+candidate 253509 4
+candidate 273024 4
+candidate 273025 4
+candidate 275388 6
+candidate 277023 8
+candidate 277359 19
+candidate 277360 18
+tables 15 lists 124 rejected by independent nines, cut sizes [(6, 124)]
+
+check99.py
+14 branches, cores, lists, minimum, numbered 7 29 69467 37432 1588
+19 branches, cores, lists, minimum, numbered 9 1896 3308863 964629 172534
+25 branches, cores, lists, minimum, numbered 10 194420 8494351 1781901 613285
+67 unrestricted 613285 2625 19213570 8 370518502 2634
+table 32502 layout 0 rows 676 passing 4 rejected 0
+table 101906 layout 3 rows 621 passing 1 rejected 0
+table 144119 layout 4 rows 616 passing 1 rejected 0
+table 177475 layout 2 rows 625 passing 1 rejected 1
+table 179356 layout 1 rows 628 passing 1 rejected 0
+1939-pre budgeted 202503 1306 61449 0
+1939 budgeted 894901 969 395480 0
+1939 unrestricted 1097404 3573 132275837 0 593011457 3638
+1834 budgeted 36008 6 56 0
+both budgeted 40812 6 56 0
+both unrestricted 40812 33 45006 0 21661181 33
+extreme budgeted 90516 6 61 0
+extreme unrestricted 90516 21 8832 0 48160692 26
+first selection of 18/34 inputs 4573 of 160573, lists 198066 tables 116804
+18/34 inputs 160573 used 60537 roots 1334053 lists 1418842 tables 279649
+19/40 inputs 172534 used 91967 roots 1571736 lists 1599508 tables 279602
+tables 279649 tied 279649 lists 3018350
+all 78 remaining range counts recovered
+all18 budgeted 279649 15 124 0
+all18 unrestricted 279649 55 70408 0 146771620 64
+
+SHA-256
+438ca7a66b879329d9c75154ae55d678cc4d87e4766ba896f3bea418c9f7c4b8  all18.g
+7b0818a95f76b2960f2f59e01ef90071a2bfc6cad88389396174426f3464ad64  all18.cnt
+769daf8227caaaa999387be41bd3c07dcbf18458ccd1eb8afe0c73080217591a  all18.progress
+de23c719a1f6c2d84fd1f563755952765112de08cc72df8b10e97fd94a7bbe1c  all18.reverse
+31ee545b49cfead7a0fca2cf995ba92d15d69bb0ada4c33e0563fcaf702ec9dc  all18.trace
+e09994dd6414a8784647fdd78b401593c25122cd6354aa6a6113530ecbb7bf43  all18.nines
+
+131 edges, arithmetic and paired controls (endpoint99.py)
+admissible neighbor degree multisets 419
+fives, sixes, sevens and minimum number of cuts at 69 {(0, 0, 10): 12, (0, 1, 8): 18, (0, 2, 6): 22}
+source 22 filtered 19 removed [(3, 24, 41), (4, 23, 40), (4, 24, 40)]
+after previous external checks 16 [(0, 24, 44), (1, 23, 43), (1, 24, 42), (1, 24, 43), (2, 22, 42), (2, 23, 41), (2, 23, 42), (2, 24, 40), (2, 24, 41), (2, 24, 42), (3, 21, 41), (3, 22, 40), (3, 22, 41), (3, 23, 40), (3, 23, 41), (3, 24, 40)]
+paired controls at 131, numbered forms 15 cuts at 68 [(4, 12), (6, 24), (7, 12), (8, 18)]

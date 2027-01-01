@@ -1,0 +1,8 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Erdos151OneAnchor.support34_boundary' depends on axioms: [propext, Quot.sound]
+'Erdos151OneAnchor.support33_boundary' depends on axioms: [propext, Quot.sound]
+'Erdos151OneAnchor.r54_boundary' depends on axioms: [propext, Quot.sound]
+'Erdos151OneAnchor.r55_remaining_edges' depends on axioms: [propext, Quot.sound]
+'Erdos151OneAnchor.r56_boundary' depends on axioms: [propext, Quot.sound]
+'Erdos151OneAnchor.edge_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151OneAnchor.actual_wing_deficit' depends on axioms: [propext, Quot.sound]

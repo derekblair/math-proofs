@@ -1,0 +1,11 @@
+14 (2, 3) (6, 7) (4, 4) edges 9 admissible 476 blocked 36 [98, 100, 102, 108, 110, 114, 140, 146]
+    automorphisms 2 obstruction orbits [98, 100, 102, 108, 110, 114, 140, 148, 150, 158] always-repair edges [(0, 4), (1, 8), (4, 7), (6, 8)] radius 1 one-edge exits {5: 4, 6: 16, 7: 12, 8: 4}
+25 (2, 3) (7, 8) (4, 4) edges 8 admissible 246 blocked 10 [76, 78, 92, 94, 106, 149, 161, 163]
+    automorphisms 2 obstruction orbits [76, 78, 92, 106] always-repair edges [(0, 4), (0, 7), (1, 5), (1, 7), (4, 8), (5, 8)] radius 1 one-edge exits {6: 8, 8: 2}
+33 (2, 3) (7, 8) (4, 4) edges 9 admissible 482 blocked 30 [152, 154, 156, 158, 170, 184, 186, 188]
+    automorphisms 1 obstruction orbits [152, 154, 156, 158, 170, 184, 186, 188, 190, 194, 198, 212, 214, 226, 230] always-repair edges [(0, 4), (0, 7), (1, 7), (4, 8), (5, 8)] radius 1 one-edge exits {5: 2, 6: 16, 7: 8, 8: 4}
+38 (2, 3) (7, 8) (4, 4) edges 8 admissible 246 blocked 10 [76, 78, 92, 94, 106, 149, 161, 163]
+    automorphisms 2 obstruction orbits [76, 78, 92, 106] always-repair edges [(0, 4), (0, 8), (1, 5), (1, 7), (4, 7), (5, 8)] radius 1 one-edge exits {6: 8, 8: 2}
+43 (2, 3) (6, 7) (3, 4) edges 8 admissible 250 blocked 6 [50, 74, 122, 133, 181, 205]
+    automorphisms 2 obstruction orbits [50, 122] always-repair edges [(0, 4), (0, 5), (1, 5), (1, 7), (1, 8), (4, 7), (4, 8), (6, 8)] radius 1 one-edge exits {8: 6}
+Counter({(4, 4): 0, (3, 4): 0}) Counter({(4, 4): 4, (3, 4): 1})

@@ -1,0 +1,164 @@
+Tranche 100, nibbles, 2026-12-30. External checks only. Lean UNVERIFIED.
+Individual invocations collected in replay100.sh. Python 3.12.3, GCC 13.3.0 with assertions.
+No Lean invocation, build or new axiom audit. Lane memory.max 12884901888. Required -M24576.
+
+Input SHA-256 from the prior replay
+d25b5971c20722c620ec7dae2e94e0fe50815b3a965158aa1916f2ff162ee01e  67.in
+c09e8ec91ba5d81c5d5b179129b1bccc619f2b5bf6aec2210471e7f0e3d5540d  67.counts
+b1c4865b704ce8ddcf8eb7f7fbb4ac44de757633a1a7a6a88cc86496ececc07a  1940.cores
+7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727  67.g
+
+seed100.py, including readback from the committed source
+6_4 via 4 2 inputs 1 records 4 images 1
+10_13 via 7 6 inputs 1 records 80 images 5
+10_13 via 7 7 inputs 2 records 122 images 27
+10_13 via 6 3 inputs 1 records 204 images 6
+10_13 via 6 4 inputs 1 records 116 images 26
+11_17 via 8 10 inputs 1 records 64 images 8
+11_17 via 7 6 inputs 1 records 120 images 6
+11_17 via 7 7 inputs 2 records 97 images 18
+14 via 11 15 cores 1 nonempty 1 lists 709 images 105
+14 via 11 16 cores 6 nonempty 6 lists 2186 images 723
+14 via 11 17 cores 19 nonempty 19 lists 1704 images 906
+14 via 10 10 cores 1 nonempty 1 lists 3125 images 23
+14 via 10 11 cores 2 nonempty 2 lists 5796 images 436
+14 via 10 12 cores 10 nonempty 10 lists 10526 images 1512
+14 via 10 13 cores 32 nonempty 32 lists 8321 images 1506
+14 via 9 7 cores 1 nonempty 1 lists 13550 images 198
+14 targets 1588
+modules 14 small maps 807 split inputs 55 bands 502 largest list 100
+14/23 ordered tables 1588 sha256 5bf0b660e935b0fa03d86d471a10d936eb0a283411a31fb47b24a187b0101642
+
+raw100.py
+20/46 inputs 303 maps 247403 targets 10119 split 191 intervals 2281 peak 616
+19/39 inputs 304 maps 278466 targets 10447 split 229 intervals 2407 peak 934
+18/32 inputs 22 maps 19093 targets 382 split 19 intervals 212 peak 113
+modules 925 bytes 24106137 sha256(stem+LF+source) 8338c49283d4688469757ba212663efbbc5ca8547942bad4f4714a736c500e84
+
+maps100.cpp
+13/15 inputs 1 used 1 roots 513 codes 38900
+13/16 inputs 4 used 4 roots 46 codes 456
+14/20 inputs 1 used 1 roots 10259 codes 80656
+14/21 inputs 16 used 16 roots 130055 codes 484631
+14/22 inputs 177 used 177 roots 219015 codes 310482
+14/23 inputs 1588 used 560 roots 1722 codes 1587
+15/25 inputs 1 used 1 roots 1839 codes 18280
+15/26 inputs 7 used 7 roots 17456 codes 29056
+15/27 inputs 101 used 86 roots 479 codes 581
+targets 172534 codes 964629
+18/30 inputs 1 used 1 roots 128 codes 1536
+18/31 inputs 15 used 14 roots 7037 codes 14714
+18/32 inputs 382 used 104 roots 868 codes 1076
+19/37 inputs 11 used 11 roots 58547 codes 89452
+19/38 inputs 417 used 405 roots 573055 codes 769301
+19/39 inputs 10447 used 8601 roots 603370 codes 658569
+19/40 inputs 172534 used 2483 roots 5938 codes 6083
+20/44 inputs 15 used 15 roots 85055 codes 118842
+20/45 inputs 479 used 467 roots 116410 codes 121235
+20/46 inputs 10119 used 334 roots 1076 codes 1093
+targets 613285 codes 1781901
+
+pairs100.cpp
+tables maximal-rows independent-sevens eights reserved-tables reserved-rows unresolved-reservations
+613285 370518502 364924205 454 2634 3362 0
+
+guards100.py, original exhaustive pass and default fast pass
+All 2639 exceptional records match byte for byte in both modes and in guards100.txt.
+plain 610646 guarded 2634 reserved 3362 eight 454 overlap 449
+guards per table [(1, 1906), (2, 728)]
+extra tests per negative [(0, 2185), (1, 449)]
+sizes of extra tests [(6, 449)]
+{'negative': 2634, 'lists': 5932, 'largest': 124}
+
+stream100.py
+19 {'intervals': 12217, 'max': 354, 'codes': 964629, 'inputs': 1896} targets 172534
+25 {'intervals': 210119, 'max': 499, 'codes': 1781901, 'inputs': 194420} targets 613285
+modules 37614 bytes 415051762 sha256(stem+LF+source) 246e10f15415cd3452f41753bc6d35b52a948656c0dd726cc31576886efd747e
+
+decode100.py | decode100.cpp
+13/15 decoded 38900
+13/16 decoded 456
+14/20 decoded 80656
+14/21 decoded 484631
+14/22 decoded 310482
+14/23 decoded 1587
+15/25 decoded 18280
+15/26 decoded 29056
+15/27 decoded 581
+19 sources 1896 intervals 12217 lists 964629 targets 172534
+18/30 decoded 1536
+18/31 decoded 14714
+18/32 decoded 1076
+19/37 decoded 89452
+19/38 decoded 769301
+19/39 decoded 658569
+19/40 decoded 6083
+20/44 decoded 118842
+20/45 decoded 121235
+20/46 decoded 1093
+25 sources 194420 intervals 210119 lists 1781901 targets 613285
+
+contact-final
+closed masks 34 possible extra edges 13
+target recursion by depth [1, 9, 54, 266, 1004, 3143, 8833]
+independent sets by size [1, 34, 432, 2710, 9335, 18408, 20638, 12192]
+largest relaxed coverage [0, 10, 18, 25, 30, 31, 33, 34]
+persistent independent dominating sevens 10 Lean witness (0, 2, 9, 11, 20, 23, 25)
+
+endpoint-final
+edges, tables, independent quadruples, least blanks 65 396 1069478 4
+edges, tables, independent quadruples, least blanks 66 2 5280 5
+blanks, private, inventories, minimum gain 2 24 188 29
+  private spares, double spares, H+J lower, upper 0 0 21 12
+  private spares, double spares, H+J lower, upper 1 0 17 12
+  private spares, double spares, H+J lower, upper 2 0 13 12
+  private spares, double spares, H+J lower, upper 0 1 14 9
+  private spares, double spares, H+J lower, upper 1 1 10 9
+  private spares, double spares, H+J lower, upper 0 2 7 5
+blanks, private, inventories, minimum gain 3 22 857 21
+  private spares, double spares, H+J lower, upper 0 0 15 13
+  private spares, double spares, H+J lower, upper 1 0 11 10
+  private spares, double spares, H+J lower, upper 0 1 8 7
+blanks, private, inventories, minimum gain 3 23 736 20
+  private spares, double spares, H+J lower, upper 0 0 16 13
+  private spares, double spares, H+J lower, upper 1 0 12 10
+  private spares, double spares, H+J lower, upper 0 1 9 7
+blanks, private, inventories, minimum gain 3 24 737 19
+  private spares, double spares, H+J lower, upper 0 0 17 12
+  private spares, double spares, H+J lower, upper 1 0 13 9
+
+triples-final
+edges, tables, independent quadruples, least blanks 56 51 126543 4
+edges, tables, independent quadruples, least blanks 57 3419 8279517 4
+inventories, graphs, row prices, demands, assignments, matches
+3591 175339 30 7 422 0
+
+link-final
+private, inventories, after order cutoff, one six, two linked sixes
+21 2450 2450 245 324
+22 3483 3482 324 174
+
+bounds
+profile (2, 24, 40) bounds 165 least doubled gap 2
+profile (3, 22, 40) bounds 101 least doubled gap 2
+profile (3, 23, 40) bounds 39 least doubled gap 4
+profile (3, 24, 40) bounds 10 least doubled gap 8
+remaining [(0, 24, 44), (1, 23, 43), (1, 24, 42), (1, 24, 43), (2, 22, 42), (2, 23, 41), (2, 23, 42), (2, 24, 41), (2, 24, 42), (3, 21, 41), (3, 22, 41)]
+
+SHA-256 of scratch streams and committed guard data
+5bf0b660e935b0fa03d86d471a10d936eb0a283411a31fb47b24a187b0101642  14.g
+9c202aed5166f185c8563974a1bb64085b1002e365625b0b3edd629d020de401  19.codes
+69bd6a23ca6086604623dd45b812db847e1c2c07fdadbcb94d32f7fb450677e0  25.codes
+0620b92f02f6460a4e8d1eea1e62b5a3c9104a4ee5a01daf89e0990d0da077e7  pairs.out
+692bbf18c5101998f4c6930dc722cac9fc45278bc913acdbce4c4a72f7db94c4  24.txt
+97a50618e45752967ee932d7826ba7b61b2f2583ad8c6ae85ccad353adabc725  guards100.txt
+
+Static checks
+static local files 10781 prohibited shortcut matches 0
+new Lean files 19 extra axiom or implementation matches 0, missing direct local imports 0
+new Python sources parsed 10
+new numbered sections 864 879
+
+Pycairo main 438 pages and cached Tectonic supplement 217 pages
+b6610a1fb24fbd3af64faab4e3b616e4e7a794dce1181708855f59678f97d683  paper.pdf
+710c993068b8aa3445610bf9099dcb2ce05dac7e763140f22bb1e6ce44d7acc5  active-transfers.pdf

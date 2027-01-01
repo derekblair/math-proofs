@@ -1,0 +1,130 @@
+[
+  {
+    "excess": [
+      4
+    ],
+    "path": "erdos151-support29-local-sieve/PROOF.md",
+    "git_blob": "ed32394054ea3452799e894c1931e978acfed996"
+  },
+  {
+    "excess": [
+      3,
+      1
+    ],
+    "path": "erdos151-support29-nine-eleven-pair/PROOF.md",
+    "git_blob": "cbd64bd7506d8e53dfbd21faa8e79978b40211f7"
+  },
+  {
+    "excess": [
+      2,
+      2
+    ],
+    "path": "erdos151-support29-two-degree-ten-closed/README.md",
+    "git_blob": "052b632a26b728094f9ba9e893946df71e0443ee"
+  },
+  {
+    "excess": [
+      2,
+      1,
+      1
+    ],
+    "path": "erdos151-support29-exception-path-high-high/PROOF.md",
+    "git_blob": "9df020be493e6f936aa677ba34a989dd0a1ba06b"
+  },
+  {
+    "excess": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "path": "erdos151-support29-quartet-all-dense/PROOF.md",
+    "git_blob": "063f0bc81929afa0a306e05a7870189d2f87f2c0"
+  },
+  {
+    "excess": [
+      4,
+      2
+    ],
+    "path": "erdos151-support29-ten-twelve/PROOF.md",
+    "git_blob": "d83087c99a591782524900693726305b19195e19"
+  },
+  {
+    "excess": [
+      4,
+      1,
+      1
+    ],
+    "path": "erdos151-support29-excess6-9912/PROOF.md",
+    "git_blob": "1f145f1cdec45402349685a1f00fd19cd9615b82"
+  },
+  {
+    "excess": [
+      3,
+      3
+    ],
+    "path": "erdos151-support29-eleven-eleven/PROOF.md",
+    "git_blob": "fcb24ba8a9f2f1559170d616f24d8941ef28c78f"
+  },
+  {
+    "excess": [
+      3,
+      2,
+      1
+    ],
+    "path": "erdos151-support29-excess6-91011-closed/PROOF.md",
+    "git_blob": "ad657d8952d2966d3743b13aef638dea7f98faa2"
+  },
+  {
+    "excess": [
+      3,
+      1,
+      1,
+      1
+    ],
+    "path": "erdos151-support29-excess6-99911/PROOF.md",
+    "git_blob": "8012a3e076af668fa5bbebe9a563f97e6fd4faeb"
+  },
+  {
+    "excess": [
+      2,
+      2,
+      2
+    ],
+    "path": "erdos151-support29-excess6-101010-closed/README.md",
+    "git_blob": "59a99e2affb10651526a7b667257d23ea3c846e8"
+  },
+  {
+    "excess": [
+      2,
+      2,
+      1,
+      1
+    ],
+    "path": "erdos151-support29-quartet-roster-closed/PROOF.md",
+    "git_blob": "aabab31892089c247afa38094c2e71de5ccc77a7"
+  },
+  {
+    "excess": [
+      2,
+      1,
+      1,
+      1,
+      1
+    ],
+    "path": "erdos151-support29-excess6-999910/PROOF.md",
+    "git_blob": "3127a5c6c675be36b1109a00178a7a225ab1e616"
+  },
+  {
+    "excess": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "path": "erdos151-support29-excess6-six9-r0/PROOF.md",
+    "git_blob": "c2e465b326ed40bacc911d2ad4ba7f991e54f657"
+  }
+]

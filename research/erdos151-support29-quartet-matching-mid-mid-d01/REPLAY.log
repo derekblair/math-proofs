@@ -1,0 +1,10 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+mid/mid D=0 odd-group roster {"2":["0110","1001"],"4":["2110","1201","1021","0112"],"6":["1221","2112"]}
+mid/mid D=1 Q=2 relaxed group/label/low/single rows [["2001","02","0000",0],["2002","02","0101",2],["2111","13","0000",0]]
+high-four-low adjacent mid partners and degree-nine witness coincidence PASS
+paired mid/mid D0 completion mode 0 {"nodes":175,"complete":0,"cap":0,"maxn":22}
+Fano flag positive completion passes mode 0
+paired mid/mid D0 completion mode 1 {"nodes":242,"complete":0,"cap":0,"maxn":21}
+Fano flag positive completion passes mode 1
+PASS mid/mid matching with at most one reciprocal

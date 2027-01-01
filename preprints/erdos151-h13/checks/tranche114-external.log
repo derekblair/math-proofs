@@ -1,0 +1,83 @@
+Tranche 114 | 2027-01-01 | independent Python checks with assertions
+External evidence on stated inputs. Forward coverage remains open.
+3eda3596c9a11dcbe958bba16f8389f65d17033bee3b0bed21b8db0581cbdc61  weights114.py
+d1a9db9c0e3b9cc07e386789933ce4d9888c87c5ff2a6e5d13be55071fbdf8b0  trees114.py
+0273b6b71ce8afd744a8ee75f47ec1de5ffc4301171bfff8f16d598a84ea203b  pocket113.py
+0bc53157458830f3a3aa29af4ec8930afe09ac5c8ce915ce262f22c5563979b0  exceptions114.py
+df8b29e9e5c1e1393c8e691a377ee7d4871319d93196d3dafb10489a4dd90a62  layouts114.py
+de66c838524fab6c9e97f60987b839149168a83ee14764317f17ac65a7caa34b  sixes114.py
+81c9aadacbaf4690677ec0e550b94b1c52eb38b46a4f233503f48541bc3e9969  root69_114.py
+
+python3 -IB pocket113.py (output identical to pocket113.log)
+33 tables, independent sets, maximal, terms, weight 320553 16946 999 1208
+33 price lists match Lean e0b17f98c10974d41c068991974d5581c434fba4df6e4071ab7280673828a966
+
+python3 -IB weights114.py
+14 rows 495 terms 62 triples 4 scale 57 minimum 342 tight rows 96 allowance 678
+19 degree 4 budget 12 gap 6
+20a degree 5 budget 18 gap 6
+15 rows 573 terms 62 triples 0 scale 11 minimum 76 tight rows 100 allowance 146
+20b degree 4 budget 14 gap 4
+21 degree 5 budget 20 gap 14
+python3 -IB trees114.py
+7 tables 33 leaves 8825 maximum depth 20
+8 tables 2 leaves 3063 maximum depth 26
+python3 -IB exceptions114.py
+terms weight floor six-times-floor 31 257 43 258
+table edges independent eights maximal minimum tight-maximal
+first 132 61126 2424 2524 43 93
+second 132 61045 2412 2515 43 90
+intersection 130 64936 2847 2630 43 94
+python3 -IB sixes114.py
+index test sets maximal sevens terms weight bound six-times-bound
+0 obstruction 11084 662 661 123 739 123 738
+1 obstruction 11084 662 661 116 2043 340 2040
+2 price 11072 660 659 128 2693 449 2694
+5 obstruction 11072 660 659 133 3433 572 3432
+8 price 11012 652 651 137 2218 370 2220
+9 obstruction 11012 652 651 137 6853 1142 6852
+12 price 11072 660 659 137 34151 5692 34152
+14 price 11072 660 659 126 1277 213 1278
+index test maximal terms weight bound six-times-bound added-memberships
+0 enlarged 662 140 10451 1742 10452 1481
+1 enlarged 662 135 14477 2413 14478 1093
+5 enlarged 660 136 1463 244 1464 1086
+9 enlarged 652 152 2117 353 2118 1142
+python3 -IB layouts114.py
+indices, independent fours, limit, within limit, (blanks, frequency), min sum for two
+[19166] 2640 22 2335 [(5, 78), (6, 793), (7, 1077), (8, 387)] None
+[19167] 2640 22 2335 [(5, 78), (6, 793), (7, 1077), (8, 387)] None
+[0] 2811 24 2442 [(3, 1), (4, 12), (5, 122), (6, 895), (7, 986), (8, 426)] 27
+[1, 4, 10, 11] 2811 24 2449 [(3, 1), (4, 11), (5, 125), (6, 899), (7, 986), (8, 427)] 27
+[2, 3, 6, 7] 2810 24 2456 [(3, 1), (4, 17), (5, 134), (6, 901), (7, 977), (8, 426)] 26
+[5] 2810 24 2449 [(3, 1), (4, 16), (5, 129), (6, 901), (7, 978), (8, 424)] 26
+[8] 2802 24 2475 [(3, 1), (4, 13), (5, 134), (6, 929), (7, 985), (8, 413)] 27
+[9, 13] 2802 24 2456 [(3, 1), (4, 13), (5, 129), (6, 923), (7, 980), (8, 410)] 27
+[12] 2810 24 2446 [(3, 1), (4, 14), (5, 125), (6, 910), (7, 972), (8, 424)] 26
+[14] 2810 24 2449 [(3, 1), (4, 15), (5, 129), (6, 904), (7, 974), (8, 426)] 26
+
+python3 -IB root69_114.py
+After the matching census, columns give index / maximal rows / zero signatures / cumulative packs of lengths 55 and 56 / passing / distinct images
+edges, matchings, retained, models, roots, tables 131 66 0 0 0 0
+edges, matchings, retained, models, roots, tables 132 166 14 6 166 19
+0 581 0 0 1 1 1
+1 573 0 0 2 2 2
+2 590 0 0 5 3 3
+3 584 0 0 9 7 7
+4 585 0 0 13 11 11
+5 598 0 0 21 15 14
+6 591 0 0 25 19 17
+7 599 0 0 27 21 18
+8 601 1 88 24728 31 21
+9 602 0 88 24744 35 21
+10 593 0 88 24750 39 21
+11 564 0 88 24751 40 22
+12 555 0 88 24753 41 23
+13 548 0 88 24755 42 24
+14 558 0 88 24756 43 25
+15 562 0 88 24757 44 26
+16 580 1 330 35044 53 30
+17 574 0 330 35046 55 30
+18 581 0 330 35051 57 30
+all 19 controls and six input models recovered
+30 tables match Lean a68e8753bf68aa1a49d428f200084fe0330b0f73af35412706a512f2bdc44a8f

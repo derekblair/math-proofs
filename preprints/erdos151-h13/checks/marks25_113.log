@@ -1,0 +1,7 @@
+External scan of RamseyLocal66Spoke0000–1074, tables 0–21492
+Normalized adjacency stream SHA-256 0a8d2787d4717a9b8f5a92664616c3c7e2e15aca3d9eea7ec1dcfc0cf10c3366
+Distinct numbered triangle-free 25/66 tables of cap seven 21493
+Independent quadruples 56589545
+Blank counts from zero through three 0 0 0 979
+Two blanks with cost 22, below 24, at least 24 0 0 0
+Three blanks by cost [(20, 6), (21, 53), (22, 293), (23, 456), (24, 153), (25, 18)]

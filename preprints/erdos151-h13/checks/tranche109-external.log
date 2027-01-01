@@ -1,0 +1,76 @@
+Tranche 109. External checks only. Assertions enabled. Exit status 0.
+Three arithmetic lines followed by the two searches and full checks. Quick replay matched all 49 shared lines.
+2317cb5ea2bf2565150965a9c1737d2dc294e7c9f054b9f2138c8b695c2e4c70  apply109.py
+b707d257c31bbe7cb1a01db5b179d54da56303c526466534bcfa5124660c07dd  cores109.py
+97ed55ac2463f603639735ada7e78bb0919aa7a18a20db7ef9aa0bb9740f7354  elementary109.py
+36e74dcfd71c05be8a8230ef2e478eeb7e035d2aaaccecbea2309daf5709359e  last109.py
+c05ce6b7f489fa1719a198dd7d3981cf308915192b1d358a45e1447ccf0bdfcb  linked109.py
+146e64ba3a8d29c8441b788c24123c0046d95e4247844d732ff238d288134528  pairs109.py
+6fcf6bf91b0377fea08c1122510a7e9085447f87c1407abafe25cf9e4e35d24a  pockets109.py
+22b100b612ce0891e8ea9ae5b9e26a976db6fb851a15fa4830746319ec4335a9  pockets109.txt
+1af564c6143e89dc656dd8b1a99ce0f1c42b07ea727f04f92a518b827eb46e11  cut109.cpp
+8117225d72bd88de21603b067bdaba5427fb65680c2b70f666ff3ef78b0e6f4a  replay109.sh
+c77392b066926411952cc67a66af3a9a5d8d023db58d66099b615fae1a309d96  replay106.sh
+ea9bf3cf6e95155b2a2b8aaf0f1381e09ea7ba239a3a6dad5821cbe9d2b17528  replay74.cpp
+a2599ac831e789b17cb081664f005271e2b0c6d6ede1b050ae5a31b57fc60a72  short_pockets.py
+2d1922134b6600d5f4e7c72fc75386118f357fb4216c4ecfc9a8bf838d5b127e  last108.py
+970d5cfc2e0330b443f52e1d91f8258461ebb80390ee87fe883f1179853cd181  cut75.py
+863dde0e2d6e376a073973df1fd1ea75afd2e547078bfb51b310d350807cb97f  cut83.py
+5be360357dbf157776ad34950ed1660d8a7cda04572267753c3eb9b5fff63403  seven_extensions.py
+519ebdd4a7ca6fb4eba48e351a5e1cea564e7d59094a4affde128f24e36114ce  good_six.py
+degree and edge-count comparisons 688
+common-neighbor cases and compatible degree lists 140 69
+k p B before omitting a double, after [(0, 1, 13)] 0
+order edges cores lists minima quadruples blank0 blank1 blank2
+19 37 11 0 0 0 0 0 0
+19 38 417 0 0 0 0 0 0
+19 39 10447 0 0 0 0 0 0
+20 44 15 0 0 0 0 0 0
+20 45 479 0 0 0 0 0 0
+20 46 10119 0 0 0 0 0 0
+21 51 4 0 0 0 0 0 0
+order edges cores lists roots quadruples blank0 blank1 blank2
+19 37 11 0 0 0 0 0 0
+19 38 417 0 0 0 0 0 0
+19 39 10447 0 0 0 0 0 0
+20 44 15 0 0 0 0 0 0
+20 45 479 8 8 25064 0 0 0
+20 46 10119 8 8 25064 0 0 0
+21 51 4 0 0 0 0 0 0
+21 52 70 8 8 25064 0 0 0
+27/85 witness independent sets by size 0 to 7 1 27 266 1257 3133 4195 2833 750
+27/85 witness quadruples by blanks 5 to 8 189 1107 1308 529
+22/60 budget 21 excluded, degree and mark-count pairs 36
+unmarked orbits 7 labelled 1455
+t p s, at 108, fail blank 85 loss, survive no-six unlinked linked
+0 24 44 7 0 0 0 3 4 0
+unmarked orbits 23 labelled 1467
+t p s, at 108, fail blank 85 loss, survive no-six unlinked linked
+1 23 43 23 0 0 0 4 18 1
+unmarked orbits 11 labelled 2800
+t p s, at 108, fail blank 85 loss, survive no-six unlinked linked
+1 24 42 11 3 0 3 2 3 0
+unmarked orbits 14 labelled 857
+unmarked orbits 97 labelled 3075
+t p s, at 108, fail blank 85 loss, survive no-six unlinked linked
+2 22 42 10 0 3 0 7 0 0
+left 42
+21/51 tables, five enlarged rows, 22/60 degrees 4 0 [(5, 12), (6, 10)]
+labelled inventories excluded, linked 2265 360
+degree and contact cases with zero, one internal edge 6 1
+F order, graphs, pair and triple masks
+4 18 267 60
+5 12 120 0
+17 cap five, F size, minimum and maximum cross edges [(4, 15, 12), (5, 13, 10)]
+independent doubles, row sizes, F degree demand and budget (2, 3, 3, 3, 3) 26 24
+positive internal edge count, degrees, oriented deletions 1 (4, 4, 5, 5, 5) 4
+layout multiplicity sevens packs of sizes 0 through 6
+0 10 539 1 546 26348 58426 8738 31 0
+1 8 539 1 544 26032 54013 8688 7 0
+triple graphs by x=12..18 [2, 48, 504, 3036, 11568, 29004, 48278]
+records by gap [(0, 100), (1, 2664), (2, 31332)] distinct pocket graphs after renaming [222, 6552, 54462]
+through 79 9 gap cases {'joins': 133765, 'matched': 115589, 'triangle_free': 9272, 'degrees': 9272, 'cuts': 18, 'edges79': 18}
+seven-row survivors 0
+special 80 15 gap cases {'joins': 746781, 'matched': 641818, 'triangle_free': 48668, 'missed': 47431, 'degrees': 47431}
+seven-row survivors 0
+raw pocket multiset matched 18

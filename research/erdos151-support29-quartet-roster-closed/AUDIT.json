@@ -1,0 +1,66 @@
+{
+  "previous_total": 953,
+  "previous_disjoint_additions": 17,
+  "final_words": {
+    "003300": {
+      "seeds": 3377,
+      "digest": "308a8306d34a0baae5ab9b5b256340a307c336a2423b851267be0eb51d74d183",
+      "orbit_representatives": 907,
+      "completion": [
+        {
+          "nodes": 640497,
+          "max": 23,
+          "cap": 0,
+          "whole": 0
+        },
+        {
+          "nodes": 708823,
+          "max": 23,
+          "cap": 0,
+          "whole": 0
+        }
+      ]
+    },
+    "303300": {
+      "seeds": 11977,
+      "digest": "1cf8dad20ae03356752d2096b39547b304d3ebda9843533f254aff77319a7271",
+      "orbit_representatives": 4423,
+      "completion": [
+        {
+          "nodes": 381633,
+          "max": 21,
+          "cap": 0,
+          "whole": 0
+        },
+        {
+          "nodes": 583865,
+          "max": 22,
+          "cap": 0,
+          "whole": 0
+        }
+      ]
+    },
+    "033330": {
+      "seeds": 1374,
+      "digest": "753f8ec24c11c7401cb5cc4487aece721e48cdb7c97dd399f1f300459d97252a",
+      "orbit_representatives": 180,
+      "completion": [
+        {
+          "nodes": 15150922,
+          "max": 25,
+          "cap": 0,
+          "whole": 0
+        },
+        {
+          "nodes": 15500545,
+          "max": 25,
+          "cap": 0,
+          "whole": 0
+        }
+      ]
+    }
+  },
+  "total_excluded": 973,
+  "remaining": [],
+  "solver_sha256": "c0ce66de36bd3921b73a53f02cec964b8f3daf4c260801851e3efaf3052d6468"
+}

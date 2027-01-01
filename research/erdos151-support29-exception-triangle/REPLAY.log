@@ -1,0 +1,8 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+F-link types at degree 10 189
+terminal chart amalgam {"state":[8,2,3],"aligned":576,"degree":576,"link":576} distinct 19-vertex seeds 16
+with propagation {"nodes":10748,"complete":0,"cap":0,"maxn":23,"local":0,"states":0}
+without propagation {"nodes":18491,"complete":0,"cap":0,"maxn":23,"local":0,"states":0}
+Fano flag positive completion and double-cone squares 42
+PASS exact terminal; exceptional triangle excluded by combined argument

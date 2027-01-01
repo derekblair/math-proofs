@@ -1,0 +1,4 @@
+'Residual48.seven_neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Residual48.deletion_union_at_most_sixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Residual48.residual_degree_impossible' depends on axioms: [propext, Quot.sound]
+'Residual48.universal_anchor_cut_impossible' depends on axioms: [propext, Quot.sound]

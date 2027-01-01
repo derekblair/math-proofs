@@ -1,0 +1,5 @@
+'Erdos151TightStar.initialLoneBound' depends on axioms: [propext, Quot.sound]
+'Erdos151TightStar.pairingLoneBound' depends on axioms: [propext, Quot.sound]
+'Erdos151TightStar.localLoneDegree' depends on axioms: [propext, Quot.sound]
+'Erdos151TightStar.activeCap' depends on axioms: [propext, Quot.sound]
+'Erdos151TightStar.noActiveStarBudget' depends on axioms: [propext, Quot.sound]

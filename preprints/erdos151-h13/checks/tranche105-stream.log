@@ -1,0 +1,95 @@
+External source generation only. No Lean elaboration, kernel decisions or axiom audit.
+
+SHA-256 of inputs in the two modes
+b1c4865b704ce8ddcf8eb7f7fbb4ac44de757633a1a7a6a88cc86496ececc07a  1940.cores
+7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727  67.g
+97a50618e45752967ee932d7826ba7b61b2f2583ad8c6ae85ccad353adabc725  guards100.txt
+Default
+9c202aed5166f185c8563974a1bb64085b1002e365625b0b3edd629d020de401  19.codes
+69bd6a23ca6086604623dd45b812db847e1c2c07fdadbcb94d32f7fb450677e0  25.codes
+maps100 --ties
+1e80b2d7a0d35cbbe7e963ee561fa181ef87e5726469a28d7fbca30945f1ca0c  19.codes
+ef6abb50d4669881389e53d016b0823fbdce38563752ecc10d93c5be3f54ddde  25.codes
+
+python3 -IB stream100.py "$original" "$prior"
+19 {'intervals': 12217, 'max': 354, 'codes': 964629, 'inputs': 1896} targets 172534
+25 {'intervals': 210119, 'max': 499, 'codes': 1781901, 'inputs': 194420} targets 613285
+modules 37614 bytes 415051762 sha256(stem+LF+source) 246e10f15415cd3452f41753bc6d35b52a948656c0dd726cc31576886efd747e
+
+python3 -IB stream100.py "$ties" "$prior" --ties
+19 {'intervals': 8336, 'max': 282, 'codes': 605969, 'pages': 565, 'inputs': 1896, 'empty_inputs': 1414} targets 172534
+25 {'intervals': 202070, 'max': 292, 'codes': 829272, 'pages': 4703, 'inputs': 194420, 'empty_inputs': 186998} targets 613285
+modules 36530 bytes 361762627 sha256(stem+LF+source) 8b0f3d7540117a5f073101bb74ae1489813a9df47cdae98ae51730ed0aae69bb
+
+Code-family mismatch tests
+--ties rejected the other pair before source generation.
+default rejected the other pair before source generation.
+
+Replayed maps100 --ties, matching codes and counts in both runs
+13/15 inputs 1 used 1 roots 312 codes 23460
+13/16 inputs 4 used 0 roots 0 codes 0
+14/20 inputs 1 used 1 roots 9905 codes 77848
+14/21 inputs 16 used 16 roots 88604 codes 352549
+14/22 inputs 177 used 174 roots 67493 codes 106685
+14/23 inputs 1588 used 202 roots 456 codes 408
+15/25 inputs 1 used 1 roots 1839 codes 18280
+15/26 inputs 7 used 7 roots 15911 codes 26385
+15/27 inputs 101 used 80 roots 288 codes 354
+targets 172534 codes 605969
+18/30 inputs 1 used 1 roots 102 codes 1224
+18/31 inputs 15 used 2 roots 109 codes 188
+18/32 inputs 382 used 0 roots 0 codes 0
+19/37 inputs 11 used 11 roots 56910 codes 86471
+19/38 inputs 417 used 402 roots 378481 codes 514342
+19/39 inputs 10447 used 6275 roots 167443 codes 192977
+19/40 inputs 172534 used 548 roots 1026 codes 1021
+20/44 inputs 15 used 15 roots 22633 codes 31502
+20/45 inputs 479 used 161 roots 1225 codes 1533
+20/46 inputs 10119 used 7 roots 25 codes 14
+targets 613285 codes 829272
+
+Read the generated source literals back through decode100.py and decode100.cpp.
+Both decoders ran with --ties. Exit 0.
+13/15 decoded 23460
+13/16 decoded 0
+14/20 decoded 77848
+14/21 decoded 352549
+14/22 decoded 106685
+14/23 decoded 408
+15/25 decoded 18280
+15/26 decoded 26385
+15/27 decoded 354
+19 sources 1896 intervals 8336 lists 605969 targets 172534
+18/30 decoded 1224
+18/31 decoded 188
+18/32 decoded 0
+19/37 decoded 86471
+19/38 decoded 514342
+19/39 decoded 192977
+19/40 decoded 1021
+20/44 decoded 31502
+20/45 decoded 1533
+20/46 decoded 14
+25 sources 194420 intervals 202070 lists 829272 targets 613285
+Default generator and decoders without --ties. Exit 0.
+13/15 decoded 38900
+13/16 decoded 456
+14/20 decoded 80656
+14/21 decoded 484631
+14/22 decoded 310482
+14/23 decoded 1587
+15/25 decoded 18280
+15/26 decoded 29056
+15/27 decoded 581
+19 sources 1896 intervals 12217 lists 964629 targets 172534
+18/30 decoded 1536
+18/31 decoded 14714
+18/32 decoded 1076
+19/37 decoded 89452
+19/38 decoded 769301
+19/39 decoded 658569
+19/40 decoded 6083
+20/44 decoded 118842
+20/45 decoded 121235
+20/46 decoded 1093
+25 sources 194420 intervals 210119 lists 1781901 targets 613285

@@ -1,0 +1,13 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+F-link types at degree 10 189
+adjacent protected-wing gate: degree nine 46 degree ten 121
+degree-nine three-high zero-low induced high-edge counts [0,1]
+ordinary triple low-neighborhood obstruction and four-low controls: PASS
+degree-nine three-high induced edges [0,0,1,1,1,1]
+max repeated low slots [all, no high parent] at f9/f10 [[2,1],[2,1]]
+four-low/high independent low slots and adjacent mid partners; no-high two-low witness matching checked
+PASS local receipts for no-exception-high exclusion
+X2 degree/high/bridge arithmetic profiles 15
+X2 ordinary six-low, witness matching, exact endpoint markings and K2,2: PASS
+PASS high/high path local atlas receipts

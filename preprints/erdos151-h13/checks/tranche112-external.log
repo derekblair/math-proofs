@@ -1,0 +1,29 @@
+Tranche 112. External checks only. Assertions enabled. Completed component runs exited 0.
+Lines 3-13 give SHA-256 of the driver, checks and core generators. Only the four stated offsets were counted.
+4e18bf1750c207c08c002ccde2b703f8ac2132d73a5d2772f009ce8500a939c8  replay112.sh
+aaa1b9de26d3ae9d02a217a75dc72a3ddf2c882ae052794863aaef6a51e2dd54  prices112.py
+cc44758f3a39208afe0d326885a2cbabf12a8863e1531cb342d5434f217e9204  reverse112.py
+9fca3e420c59206760edea52b5bea445ac2919b9ab612b28881d4a01efd61f56  linkedgraph110.py
+baed8f467367df3fe82855dab1787492368e4d25a9f69e076ea123dac5524df7  separation111.py
+a8db1bc07d66537d3f143b1e7128e5cb4457ffc87f1bcc9446af9ffad202dac7  quiet111.cpp
+10dbc9d88d9712581eedff9bc6fd5dbfa376b260165a2acdbfc855f3e285eb50  restore94.cpp
+ea9bf3cf6e95155b2a2b8aaf0f1381e09ea7ba239a3a6dad5821cbe9d2b17528  replay74.cpp
+2d3da43385067446b7e3f63fc48427fae155d6ce3f8d7421ad9ff92380b993f8  number94.hpp
+7e1788bcc99995149cd0622146970ed6faa437a93639bc81ef20e136ae77bef7  seeds95.py
+77e633937e9f9f3cc4f6b0932285cfdc1d8b4ecbadce28ce0f9e92cfe97a3d1c  outer96.py
+row layouts, good sixes, ordered restorations at 25,26,27 2625 5640 12720 14040 1440
+degree cases, low minima after order and separation, all passes, negative control 186624 14664 13968 19800 36
+minimum degree sums at 0,1,2 internal edges 25 24 24
+nine-price upper bounds at 0 through 5 contacts 104 105 106 107 108 108
+linked good pairs, possible edges, edges needing the shared correction 360 160740 1800
+strict minima by order and edges [(18, 30), (18, 31), (18, 32), (19, 37), (19, 38), (19, 39), (19, 40), (20, 44), (20, 45), (20, 46)]
+equality without tied sevens, profiles, low profiles [(5, 47, 0), (6, 41, 0), (7, 34, 2)] [(12, 4, 10)] [(2, 3, 2)]
+cores: OK
+d5af992819fa7122e23a9b7e5017682210dbd91dabc4191cd4adbc247436f799  cores
+offsets 0 64 128 192
+q c cores lists minima five pairs degrees quiet passed
+18 33 34 1894 0 0 0 0 0 0
+18 33 34 1152 0 0 0 0 0 0
+18 33 34 119 0 0 0 0 0 0
+18 33 34 1306 0 0 0 0 0 0
+reversed first batch agrees

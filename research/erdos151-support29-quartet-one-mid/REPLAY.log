@@ -1,0 +1,6 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+single-mid exceptional edge: relaxed integer rows {"0,0,0,0":99,"1,0,0,1":67,"1,2,0,0":65,"2,0,0,2":10,"2,2,0,1":8,"2,2,1,0":8,"2,4,0,0":2}
+two shared P low witnesses: other pair adjacent in the independent-low four-low row
+degree-nine three-high zero-low with reciprocal high pair: all mid slots see that pair
+PASS single-mid exceptional quartet local and integer controls

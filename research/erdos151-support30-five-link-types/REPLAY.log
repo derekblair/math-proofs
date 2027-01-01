@@ -1,0 +1,15 @@
+degree sieve 8 165392 1561 not asserted
+degree sieve 9 50120 0 1
+degree sieve 10 7584 0 -1
+degree sieve 11 498 0 -1
+degree sieve 12 12 0 -1
+refined chart 8 3849 [ 111919, 0, 15759, 0 ] cubic 516
+refined chart 9 1 [ 29, 0, 1, 0 ] cubic 0
+refined chart 10 145 [ 219564, 53823, 145, 145 ] cubic 0
+refined chart 12 6 [ 1760856, 976714, 54, 54 ] cubic 0
+ordinary F-link 40,80,224,193,130,5,14,28 low 4 high 0
+ordinary F-link 168,112,224,65,130,7,14,21 low 2 high 0
+ordinary F-link 168,112,192,65,130,3,14,21 low 4 high 0
+ordinary F-link 56,112,224,193,131,7,14,28 low 0 high 0
+ordinary F-link 48,192,96,96,193,141,30,50 low 4 high 2
+PASS full support30 local sieve and incidence inputs

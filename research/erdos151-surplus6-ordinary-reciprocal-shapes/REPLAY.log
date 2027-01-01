@@ -1,0 +1,21 @@
+f 10 atlas rows 19 all induced degree-at-most-two high-slot shapes 18
+f 11 atlas rows 61 all induced degree-at-most-two high-slot shapes 27
+shape empty ordinary group size 0 reciprocal edges 0
+shape 1:0 ordinary group size 1 reciprocal edges 0
+shape 1:0,1:0 ordinary group size 2 reciprocal edges 0
+shape 1:0,1:0,1:0 ordinary group size 3 reciprocal edges 0
+shape 1:0,1:0,1:0,1:0 ordinary group size 4 reciprocal edges 0
+shape 1:0,1:0,2:1 ordinary group size 4 reciprocal edges 1
+shape 1:0,1:0,3:2 ordinary group size 5 reciprocal edges 2
+shape 1:0,1:0,4:4 ordinary group size 6 reciprocal edges 4
+shape 1:0,2:1 ordinary group size 3 reciprocal edges 1
+shape 1:0,3:2 ordinary group size 4 reciprocal edges 2
+shape 1:0,4:3 ordinary group size 5 reciprocal edges 3
+shape 1:0,4:4 ordinary group size 5 reciprocal edges 4
+shape 2:1 ordinary group size 2 reciprocal edges 1
+shape 2:1,2:1 ordinary group size 4 reciprocal edges 2
+shape 3:2 ordinary group size 3 reciprocal edges 2
+shape 4:3 ordinary group size 4 reciprocal edges 3
+shape 4:4 ordinary group size 4 reciprocal edges 4
+shape 5:5 ordinary group size 5 reciprocal edges 5
+PASS independent subset and include-exclude shape sets agree
