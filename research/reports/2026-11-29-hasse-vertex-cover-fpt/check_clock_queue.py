@@ -6,6 +6,8 @@ certificate prefixes and the positive sum before the final clocks.
 Repeated --prefix N arguments insert earlier audits before module 830.
 --counts-first instead audits the bit total and exact clocks before
 unrelated imports. Here prefixes must precede the prerequisite audit.
+--defer-batches instead audits all modules independent of the visit and
+tail checks first. Prefixes then come before that additional audit.
 Requires an installed compiler and prebuilt pinned dependencies.
 No Lake calls, package updates, kernel
 replay or controller execution. See check-machine.py for the other phases.
@@ -22,7 +24,8 @@ import subprocess
 from tempfile import mkdtemp
 from time import monotonic
 
-from check_clock_lean import DRIVER, count_stages, counts_first_scopes, prefix_stages, scope
+from check_clock_lean import (DRIVER, count_stages, counts_first_scopes, deferred_scopes,
+                              prefix_stages, scope)
 
 
 LEAN = DRIVER["LEAN"]
@@ -246,12 +249,19 @@ def queue(work, stages, state, env, fd, *, resume=False):
     return chain
 
 
-def audit_stages(milestones, prefixes=(), *, counts_first=False):
+def audit_stages(milestones, prefixes=(), *, counts_first=False, defer_batches=False):
+    if counts_first and defer_batches:
+        raise ValueError("choose only one audit order")
     if counts_first:
         early, exact, full = counts_first_scopes()
+    elif defer_batches:
+        before, early, full = deferred_scopes()
     else:
         early, full = scope([], stage="independent"), scope([], stage="complete")
-    stages = [(f"PrefixAudit{len(a.files)}", a) for a in prefix_stages(early, prefixes)]
+    first = before if defer_batches else early
+    stages = [(f"PrefixAudit{len(a.files)}", a) for a in prefix_stages(first, prefixes)]
+    if defer_batches:
+        stages.append(("BeforeBatchesAudit", before))
     stages.append(("PrerequisiteAudit" if counts_first else "IndependentAudit", early))
     if milestones or counts_first:
         points = [1, 2, 4, 8, 16, 32, 64, "positive"] if milestones else ["positive"]
@@ -270,7 +280,9 @@ def main():
     parser.add_argument("--packages", type=Path, default=LEAN / ".lake/packages")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--milestones", action="store_true")
-    parser.add_argument("--counts-first", action="store_true", help="prioritize the bit total and exact clocks")
+    order = parser.add_mutually_exclusive_group()
+    order.add_argument("--counts-first", action="store_true", help="prioritize the bit total and exact clocks")
+    order.add_argument("--defer-batches", action="store_true", help="audit unrelated work before grid checks")
     parser.add_argument("--prefix", type=int, action="append", default=[], metavar="N",
                         help="insert an earlier audit after N modules (repeat in increasing order)")
     args = parser.parse_args()
@@ -289,10 +301,13 @@ def main():
         pin = (LEAN / "lean-toolchain").read_text().strip().split(":v")[-1]
         if not version.startswith(f"Lean (version {pin},"):
             raise ValueError(f"wrong compiler version {version}")
-        stages = audit_stages(args.milestones, args.prefix, counts_first=args.counts_first)
+        stages = audit_stages(args.milestones, args.prefix, counts_first=args.counts_first,
+                              defer_batches=args.defer_batches)
         inputs = dict(state, version=version, milestones=args.milestones, prefixes=args.prefix)
         if args.counts_first:
             inputs["counts_first"] = True
+        if args.defer_batches:
+            inputs["defer_batches"] = True
         chain = queue(work, stages, inputs, env, fd, resume=args.resume)
         if snapshot(compiler, args.packages) != state:
             raise ValueError("inputs changed during the audit")

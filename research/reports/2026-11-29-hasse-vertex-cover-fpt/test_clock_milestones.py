@@ -100,6 +100,53 @@ class MilestoneTests(TestCase):
         with self.assertRaisesRegex(ValueError, "increase strictly"):
             list(prefix_stages(stages[0][1], [369]))
 
+    def test_deferred_order(self):
+        paths, graph, _ = self.plan
+        with redirect_stderr(StringIO()):
+            stages = queue.audit_stages(True, [265, 594], defer_batches=True)
+        self.assertEqual([k for k, _ in stages[:3]],
+                         ["PrefixAudit265", "PrefixAudit594", "BeforeBatchesAudit"])
+        self.assertEqual([a.files for _, a in stages[:2]], [paths[:265], paths[:594]])
+        before = stages[2][1]
+        checks = {"HasseEdgeVisitChecks", "HasseEdgeTailChecks"}
+        ready = [p for p in paths if checks.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
+        self.assertEqual(before.files, ready)
+        self.assertEqual((len(ready), len(before.names), before.minimum), (817, 4559, 4195))
+        self.assertNotIn("example :", before.source)
+        ready_set = set(ready)
+        self.assertEqual(stages[-1][1].files, ready + [p for p in paths if p not in ready_set])
+        for (key, audit), (old_key, old) in zip(stages[3:], self.stages, strict=True):
+            self.assertEqual(key, old_key)
+            self.assertEqual(set(audit.files), set(old.files))
+            self.assertEqual(audit.source.rsplit("#eval", 1)[0], old.source.rsplit("#eval", 1)[0])
+            self.assertNotEqual(audit.marker, old.marker)
+        for key, audit in stages:
+            roots = DRIVER["imports"](DRIVER["cleaned"](Path(key+".lean"), audit.source))
+            self.assertEqual(DRIVER["dependency_closure"](graph, roots), {p.stem for p in audit.files})
+
+    def test_deferred_guards(self):
+        paths, graph, requests = self.plan
+        with self.assertRaisesRegex(ValueError, "one audit order"):
+            queue.audit_stages(False, counts_first=True, defer_batches=True)
+        missing = {k: v for k, v in graph.items() if k != "HasseEdgeTailChecks"}
+        with patch.dict(DRIVER, plan=lambda: (paths, missing, requests)):
+            with self.assertRaisesRegex(ValueError, "missing grid batch checks"):
+                queue.deferred_scopes()
+        with patch.dict(DRIVER, plan=lambda: (paths[::-1], graph, requests)):
+            with self.assertRaisesRegex(ValueError, "invalid build order"):
+                queue.deferred_scopes()
+        with redirect_stderr(StringIO()), self.assertRaisesRegex(ValueError, "before module 817"):
+            queue.audit_stages(False, [817], defer_batches=True)
+
+    def test_deferred_restart(self):
+        with redirect_stderr(StringIO()):
+            stages = queue.audit_stages(False, defer_batches=True)
+        before, early, full = stages
+        remaining = [p.stem for p in early[1].files[len(before[1].files):]]
+        self.assertEqual(remaining[:2], ["HasseEdgeVisitChecks", "HasseEdgeTailChecks"])
+        expected = [*remaining, early[0], *(p.stem for p in full[1].files[len(early[1].files):]), full[0]]
+        self.check_restart(stages, expected, stop=remaining[0], completed=before[0])
+
     def test_bad_count_imports(self):
         paths, graph, requests = self.plan
         for name, deps, message in (("HasseEdgePositiveTotal", [], "positive sum imports"),
@@ -145,7 +192,7 @@ class MilestoneTests(TestCase):
         self.check_restart(self.prioritized, ["HasseEdgeExact", "ExactAudit",
                                              *(p.stem for p in rest), "CompleteAudit"])
 
-    def check_restart(self, stages, expected):
+    def check_restart(self, stages, expected, *, stop="HasseEdgeExact", completed="CountAuditpositive"):
         names = dict(stages)
         calls = []
         owners = DRIVER["source_owners"](self.full.files)
@@ -168,7 +215,7 @@ class MilestoneTests(TestCase):
                          "Axiom union [propext]"]
                 requests = audit.names
             else:
-                if name == "HasseEdgeExact" and calls.count(name) == 1:
+                if name == stop and calls.count(name) == 1:
                     raise InterruptedError
                 logs = []
                 (out / command[-2]).write_text("fixture "+name)
@@ -183,8 +230,8 @@ class MilestoneTests(TestCase):
             work = Path(tmp) / "fixture"
             with self.assertRaises(InterruptedError):
                 queue.queue(work, stages, state, {}, None)
-            self.assertTrue((work / "done/CountAuditpositive/receipt.json").is_file())
-            self.assertFalse((work / "done/HasseEdgeExact").exists())
+            self.assertTrue((work / "done" / completed / "receipt.json").is_file())
+            self.assertFalse((work / "done" / stop).exists())
             before = len(calls)
             chain = queue.queue(work, stages, state, {}, None, resume=True)
             self.assertEqual(calls[before:], expected)
