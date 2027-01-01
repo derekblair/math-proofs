@@ -283,6 +283,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphWork \
         URMPostorderGraphExtent \
         URMPostorderGraphBitmap \
+        URMPostorderGraphPacked \
+        URMPostorderGraphExactRows \
+        URMPostorderGraphSignedRows \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \
