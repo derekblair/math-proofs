@@ -362,13 +362,13 @@ The 168 live returns from [probes 121 through 123](../../VERIFY-187.md#reproduci
 
 ### Tranche 115
 
-[Group 15](../../VERIFY-187.md#certificate-group-15) adds 816 verified slices. The [eight groups](../../VERIFY-187.md#eight-groups-and-the-four-grids) account for **578,533,053,370 positive set bits** and **1,381,072,007,314 signed inspections** at 321 bits. Lean checks both grid tables on 32 of 256 batches. The combined calculation takes the seven earlier certificates as explicit hypotheses.
+[Group 15](../../VERIFY-187.md#certificate-group-15) adds 816 verified slices. The [eight groups](../../VERIFY-187.md#eight-groups-and-the-four-grids) account for **578,533,053,370 positive set bits** and **1,381,072,007,314 signed inspections** at 321 bits. The combined calculation takes the seven earlier certificates as explicit hypotheses. [Group 30](../../VERIFY-187.md#certificate-group-30) adds 816 more verified slices. The nine proved subtotals add to **824,079,416,204 positive set bits**.
 
-Lean verifies [all 256 batches in both grid calculations](../../VERIFY-187.md#both-grids-and-a-46-bit-test). The sum of field widths reduces the eight exact predictions to matching the low 46 bits of any one clock. That observation, 56 further groups, the 45-bit refinement and the full audit remain open.
+Lean verifies [all 256 batches in both grid calculations](../../VERIFY-187.md#both-grids-and-a-46-bit-test). The sum of field widths reduces the eight exact predictions to matching the low 46 bits of any one clock. That observation, 55 further groups, the 45-bit refinement and the full audit remain open.
 
 The 840 live returns in [samples 31 through 35](../../VERIFY-187.md#coverage-and-next-job-after-restart-108) added 23,588,481,409,440,339 positions. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-108) matched all 103 published restarts. Calculated entries and shared control leave continuous physical replay open. Two [paper builds](../../VERIFY-187.md#tranche-115-manuscript) matched byte for byte.
 
-The [joint Lean audit](../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks) covers 825 modules with only the three standard axioms. Overlapping audits cover 843 of 902 modules.
+The [joint Lean audit](../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks) covers 825 modules with only the three standard axioms. Overlapping audits cover 844 of 902 modules.
 
 ## Reproduction
 

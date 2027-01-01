@@ -163,6 +163,10 @@ matched. Reconstructing earlier inputs adds no physical observations.
 * [`span15`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof15.lean)
   checks 816 slices across batches 60 to 63 and gives 237,597,514,929
   additional positive set bits.
+* [`span30`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof30.lean)
+  verifies 245,546,362,834 set bits across batches 120 to 123.
+  [Nine certificates](../../VERIFY-187.md#certificate-group-30) account for
+  824,079,416,204 positive set bits in total.
 * [`Sparse.checked`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSparseRows.lean)
   checks both tables over the four batches of each of eight groups.
   [`Sparse.charge_eq`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSparseCosts.lean)
@@ -175,11 +179,12 @@ matched. Reconstructing earlier inputs adds no physical observations.
   [`Sparse.portion_eq`](../../VERIFY-187.md#full-width-inspection-costs-by-group)
   accounts for the first point, extra endpoints and all replicated sign
   bits in any of the eight groups given its positive certificate.
-  The [latest calculation](../../VERIFY-187.md#eight-groups-and-the-four-grids)
+  The [eight-group calculation](../../VERIFY-187.md#eight-groups-and-the-four-grids)
   uses the [seven earlier spans](../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
   and group 15. The totals are **578,533,053,370** positive set bits
   and **1,381,072,007,314** short-width inspections. The four residue
-  tests now concern the sums over the other 56 groups.
+  tests in this decomposition still include group 30 among the
+  other 56 groups.
 * [`certify`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCertificates.lean)
   now checks the fit of the single codes in each ordinary row.
   This removes the visit and tail reductions from the imports of the
@@ -290,7 +295,7 @@ The [first deferred stage](../../VERIFY-187.md#auditing-all-824-modules-before-t
 passed on all 824 modules with eight typed examples. Adding
 [group 15](../../VERIFY-187.md#certificate-group-15) gives a joint
 audit of 825 modules and 4,577 named reports. Adding the earlier
-groups and the [visit and tail audits](../../VERIFY-187.md#all-256-visit-batches)
-brings coverage to 843 distinct modules. The 59 remaining modules
-are 56 group proofs, the balanced digit proof, the positive total and
+groups, group 30 and the [visit and tail audits](../../VERIFY-187.md#all-256-visit-batches)
+brings coverage to 844 distinct modules. The 58 remaining modules
+are 55 group proofs, the balanced digit proof, the positive total and
 the exact clocks.

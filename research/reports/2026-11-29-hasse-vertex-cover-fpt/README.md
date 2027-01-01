@@ -249,6 +249,9 @@ The [inspection calculation](../../../VERIFY-187.md#eight-groups-and-the-four-gr
 gives **1,381,072,007,314** signed inspections at 321 bits and
 the corresponding contributions to the full-width grids. The combined
 calculation uses seven previously verified spans as hypotheses.
+Separately, [group 30](../../../VERIFY-187.md#certificate-group-30)
+adds 245,546,362,834 positive set bits. The nine groups cover
+**824,079,416,204** positive set bits.
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
@@ -278,8 +281,8 @@ used `-M49152` in a 48 GiB user scope. The [tranche 114 audit](../../../VERIFY-1
 covers 510 modules under the same limit. The two scopes together
 cover 520 distinct modules. The [joint audit](../../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks)
 includes all 824 modules of the first deferred stage and group 15.
-With the seven earlier groups and the [visit and tail audits](../../../VERIFY-187.md#all-256-visit-batches)
-the total is **843 distinct modules**.
+With the seven earlier groups, group 30 and the [visit and tail audits](../../../VERIFY-187.md#all-256-visit-batches)
+the total is **844 distinct modules**.
 
 To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks),
 start a new serial queue with `--counts-first --milestones`. The
@@ -1451,7 +1454,7 @@ first point and 16 proposed counts. For each ordinary row, `certify`
 compares the ordered job list with the uncancelled codes and checks
 that each polynomial fits its code and field width. These local tests
 let the positive sum stand independently of the visit and tail tables.
-The [remainder identity](HasseEdgeRemainder.lean) still needs both.
+The verified [remainder identity](HasseEdgeRemainder.lean) uses both.
 Groups 0 through 62 compare
 each full natural count with its 29-bit entry by kernel decision.
 The [smallest group](HasseEdgeProof63.lean) has one job and three empty
@@ -1466,7 +1469,7 @@ $152584961755931\le S\le230547687755321$.
 
 #### Recovering all four grids before the batch calculations
 
-The [proposed proof](HasseEdgeWindows.lean) counts the 26,025 visits
+The [proof](HasseEdgeWindows.lean) counts the 26,025 visits
 per point from the column and row masks. With 321 bits per signed
 word, each short inspection contributes between one and 321. All
 wider words add the same number of bits per negative result. The
@@ -1485,8 +1488,8 @@ of 133 bits, only the stated split and its reversal use at most
 49 bits per observation.
 Those inequalities allow hypothetical counts. They give no lower
 bound for a different algorithm or for a test with stronger information.
-Verification of the residues remains open. The Lean implications are
-**UNVERIFIED**.
+The [Lean audit](../../../VERIFY-187.md#audit-of-the-reading-test) verified
+the implications. The actual residues remain open.
 
 #### Recovering a clock from its low bits
 
@@ -1501,9 +1504,9 @@ any one clock would therefore suffice to test all eight predictions.
 
 The [residue calculation](check_edge_windows.py) checked three bounds
 per clock using the proposed counts. The [24 results](../../../VERIFY-187.md#one-clock-residue-for-all-eight-predictions)
-agree. The new Lean statements `edge_residues_49` and `edge_residues_46`
-are conditional and **UNVERIFIED**. Neither statement supplies the
-missing clock residue.
+agree. Lean verifies `edge_residues_49`, the [order refinement](../../../VERIFY-187.md#counting-by-determinant-order)
+`edge_residues_48` and the [width refinement](../../../VERIFY-187.md#both-grids-and-a-46-bit-test)
+`edge_residues_46`. The clock residue itself remains open.
 
 #### Pairing digits in eight progressions
 
@@ -1599,10 +1602,10 @@ Batch 251 is empty. All 160 new slice equalities passed. Applying
 `Span.join` to the two groups gives [`Span 248 8 61650599653`](../../../VERIFY-187.md#batches-248-through-255).
 [Groups 31, 47, 55, 59 and 61](../../../VERIFY-187.md#five-new-certificate-groups)
 add 800 slice checks. [Group 15](HasseEdgeProof15.lean) adds 816
-across batches 60 through 63. This leaves 56 positive groups.
-Lean has checked every batch of both grids.
-The next group by source size is
-[30](HasseEdgeProof30.lean), with 51 jobs in batches 120 to 123.
+across batches 60 through 63. [Group 30](HasseEdgeProof30.lean) adds
+816 more across batches 120 to 123. This leaves 55 positive groups,
+9,944 jobs and 159,104 slices. Lean has checked every batch of both
+grids. The next group by source size is [46](HasseEdgeProof46.lean).
 
 ### Literal replay budgets
 
