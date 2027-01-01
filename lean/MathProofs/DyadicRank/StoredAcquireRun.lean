@@ -82,7 +82,7 @@ theorem dispatch_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x)
   have fee (cap need : ℕ) : (fits cap need).2 = bits cap+2 := congrArg Prod.snd (fits_eq _ _)
   dsimp only [dispatch]
   simp only [guard hs₁,guard hd,Bool.and_self,ite_true,hx]
-  rw [dif_pos (guard hd')]
+  rw [dite_eq_left (guard hd')]
   simp only [fee,hv.size,hc,hf]
   exact ⟨hz,add_price hu le_rfl⟩
 

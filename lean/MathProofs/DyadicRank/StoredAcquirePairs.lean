@@ -54,7 +54,7 @@ theorem gate_spec {x y c : ℕ} (hn : n < 2^w) (hx : x < 2^w) (hy : y < 2^w)
     below_spec _ _ _ hx hy,below_spec _ _ _ hy hx,below_spec _ _ _ hx hn,
     Bool.and_eq_true,Bool.or_eq_true,Bool.not_eq_true',decide_eq_false_iff_not,
     decide_eq_true_eq,ht,Nat.add_zero]
-  exact ⟨by omega,rfl,by unfold testFee; omega⟩
+  exact ⟨by omega,trivial,by unfold testFee; omega⟩
 
 theorem gate_ok (a : Item n) (hn : n < 2^w) (ha : n < 2^A)
     (hc : (f n).length ≤ n) (hd : a.1.val ≠ a.2.val) :
@@ -64,8 +64,8 @@ theorem gate_ok (a : Item n) (hn : n < 2^w) (ha : n < 2^A)
   obtain ⟨hh,hz,hp⟩ := gate_spec hn (hx.trans_lt hn) (a.2.isLt.trans hn) (hc.trans_lt ha)
   refine Prod.ext (hh.mpr ⟨hx,a.2.isLt,hd⟩) (Prod.ext (hz.trans ?_) hp)
   by_cases h : n = a.1.val
-  · simp only [prepend,if_pos h,if_neg (by omega : ¬ a.1.val < n),List.length_cons]
-  · simp only [prepend,if_neg h,if_pos (by omega : a.1.val < n),Nat.add_zero]
+  · simp only [prepend,ite_eq_left h,ite_eq_right (by omega : ¬ a.1.val < n),List.length_cons]
+  · simp only [prepend,ite_eq_right h,ite_eq_left (by omega : a.1.val < n),Nat.add_zero]
 
 def finish (A n c : ℕ) :=
   let l := below A n c

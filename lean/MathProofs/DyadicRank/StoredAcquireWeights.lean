@@ -26,10 +26,10 @@ theorem good_spec (M : ℕ) (x : Word (bits M+1)) :
     ((good M x).1 = true ↔ t.1.val ≤ M ∧ (t.1.val = 0 → t.2.val = 0)) ∧
       (good M x).2 = bits M+bits M+4 := by
   intro t
-  simp only [good,below_spec _ _ _ (lt_two_pow M) t.1.isLt,
-    Bits.zeroTest_spec _ t.1.isLt,Bool.and_eq_true,Bool.or_eq_true,
+  simp only [good,t,below_spec _ _ _ (lt_two_pow M) (splitWord (bits M) 1 x).1.isLt,
+    Bits.zeroTest_spec _ (splitWord (bits M) 1 x).1.isLt,Bool.and_eq_true,Bool.or_eq_true,
     Bool.not_eq_true',decide_eq_false_iff_not,decide_eq_true_eq]
-  exact ⟨by omega,rfl⟩
+  exact ⟨by omega,trivial⟩
 
 theorem good_field {z : ℤ} (hz : |z| ≤ (M : ℤ)) : (good M (field (bits M) z)).1 = true := by
   rw [Int.abs_eq_natAbs] at hz
@@ -37,7 +37,7 @@ theorem good_field {z : ℤ} (hz : |z| ≤ (M : ℤ)) : (good M (field (bits M) 
   apply (good_spec M _).1.mpr
   simp only [field,split_concat,narrow_ok _ _ (h.trans_lt (lt_two_pow M))]
   refine ⟨h,fun he => ?_⟩
-  rw [sign,if_neg (show ¬ z < 0 by omega)] <;> rfl
+  rw [sign,ite_eq_right (show ¬ z < 0 by omega)]
 
 def recover (M : ℕ) (x : Word (bits M+1)) : ℤ :=
   let t := splitWord (bits M) 1 x
@@ -55,9 +55,9 @@ theorem good_sound (x : Word (bits M+1)) (h : (good M x).1 = true) :
     apply Fin.ext
     change (sign (if t.2.val = 0 then (t.1.val : ℤ) else -(t.1.val : ℤ))).val = t.2.val
     by_cases hz : t.2.val = 0
-    · rw [if_pos hz,sign,if_neg (by omega),hz] <;> rfl
+    · rw [ite_eq_left hz,sign,ite_eq_right (by omega),hz]
     · have hp : t.1.val ≠ 0 := fun he => hz (hi.2 he)
-      rw [if_neg hz,sign,if_pos (by omega)]
+      rw [ite_eq_right hz,sign,ite_eq_left (by omega)]
       change 1 = t.2.val
       omega
   have ht : narrow (bits M) t.1.val = t.1 := Fin.ext (narrow_ok _ _ t.1.isLt)
@@ -134,9 +134,8 @@ theorem weights_sound (h : front n p M < 2^B) (hd : front n p M ≤ u.size)
       |decoded n p M u j.1 j.2| ≤ (M : ℤ) ∧
       field (bits M) (decoded n p M u j.1 j.2) =
         MomentPacked.view 0 (sites n p) (bits M+1) u (StoredBias.number j) := by
-    apply good_sound
-    rw [MomentPacked.view,Nat.zero_add]
-    exact hh _ (StoredBias.number j).isLt
+    refine good_sound (M := M) (MomentPacked.view 0 (sites n p) (bits M+1) u (StoredBias.number j)) ?_
+    simpa only [MomentPacked.view,Nat.zero_add] using hh _ (StoredBias.number j).isLt
   exact ⟨⟨by rw [StoredTraffic.top,Nat.zero_add]; exact hd,fun i => (hs i).2.symm⟩,
     fun i x => (hs (i,x)).1⟩
 

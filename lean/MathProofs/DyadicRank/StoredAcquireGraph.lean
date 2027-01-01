@@ -26,7 +26,7 @@ theorem exact_stop (N : Route.Input n) (p M : ℕ) :
     have hz : n = 0 := by omega
     subst n
     simp [size,Arena.entries,stop]
-  · rw [size,pitch,max_eq_right (by omega)] <;> rfl
+  · rw [size,pitch,max_eq_right (by omega)]; rfl
 
 def acquire (B n e : ℕ) (u m : Bank) :=
   let A := width n e
@@ -69,7 +69,7 @@ theorem acquire_spec (h : Graph p M o N u) (hu : u.size < 2^B)
   rw [hlen,← hi] at hok hs he hp
   have hx := (hw'.widen le_rfl hb).trans he
   have hy := image xs hg ho (hd.trans_eq hx.size.symm) hf hs
-  rw [hc] at hp
+  conv at hp => rhs; rw [hc]
   dsimp only [acquire]
   rw [setup_eq]
   exact ⟨hok,hx,hy,congrArg (· + setupFee A) hp⟩

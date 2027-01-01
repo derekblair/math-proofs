@@ -65,31 +65,33 @@ theorem frame_spec (h : Fits B n p M D) (hd : front n p M ≤ D) :
     Wide.multiply_spec B (sites n p) B (bits M+1) h.count h.weight h.base
   have hr : r < 2^B := (Nat.sub_le _ _).trans_lt h.stop
   have hk : k < 2^B := (Nat.div_le_self _ _).trans_lt hr
-  have hp : 0 < pitch n := le_max_left _ _
-  have hq := Bits.divide_spec B (pitch n) hp h.pair.le B r hr
+  have hp : 0 < pitch n := le_max_left 1 (bits n + bits n)
+  have hq : Bits.divide B (pitch n) B r = (k,r%pitch n,B*(B+1)) :=
+    Bits.divide_spec B (pitch n) hp h.pair.le B r hr
   have hm := (Nat.mod_lt r hp).trans h.pair
   have hy : (Barrel.subtractWord B k n).2 = B := by
     have hx : 2^B-1-n < 2^B := by have := Nat.two_pow_pos B; omega
     simp only [Barrel.subtractWord,Bits.adc_spec B _ _ 1 hk hx (by decide)]
   simp only [frame,ht,hv,below_spec _ _ _ h.stop h.base,decide_eq_false (not_lt.mpr hd),
-    Bool.false_eq_true,ite_false,Barrel.subtractWord_spec h.stop hd,narrow_ok _ _ hr,
-    hq,below_spec _ _ _ hk h.host,Bits.zeroTest_spec B hm,hy,Bool.or_eq_true,
+    Bool.false_eq_true,ite_false,Barrel.subtractWord_spec h.stop hd]
+  rw [narrow_ok _ _ hr,hq]
+  simp only [below_spec _ _ _ hk h.host,Bits.zeroTest_spec B hm,hy,Bool.or_eq_true,
     decide_eq_true_eq,Bool.not_eq_true',decide_eq_false_iff_not]
   refine ⟨?_,by unfold frameFee; ring⟩
   by_cases hs : k < n ∨ r%pitch n ≠ 0
-  · simp only [if_pos hs]
+  · simp only [ite_eq_left hs]
   · have hn : n ≤ k := by omega
-    simp only [if_neg hs,Barrel.subtractWord_spec hk hn,
+    simp only [ite_eq_right hs,Barrel.subtractWord_spec hk hn,
       narrow_ok _ _ ((Nat.sub_le k n).trans_lt hk)]
 
 theorem frame_ok (h : Fits B n p M (size n p M e)) :
     frame B n p M (size n p M e) = (some (e,sites n p,front n p M),frameFee B) := by
   obtain ⟨hz,hc⟩ := frame_spec h (Nat.le_add_right _ _)
-  have hp : 0 < pitch n := le_max_left _ _
+  have hp : 0 < pitch n := le_max_left 1 (bits n + bits n)
   have hq := (Nat.div_mod_unique hp).mpr
     (show 0+pitch n*(e+n) = (e+n)*pitch n ∧ 0 < pitch n from
       ⟨by rw [Nat.zero_add,Nat.mul_comm],hp⟩)
   refine Prod.ext ?_ hc
-  rw [hz,size,Nat.add_sub_cancel_left,hq.1,hq.2,if_neg (by omega),Nat.add_sub_cancel]
+  rw [hz,size,Nat.add_sub_cancel_left,hq.1,hq.2,ite_eq_right (by omega),Nat.add_sub_cancel]
 
 end DyadicRank.StoredAcquire

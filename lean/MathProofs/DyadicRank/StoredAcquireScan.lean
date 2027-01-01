@@ -45,7 +45,7 @@ theorem scan_spec (hn : n < 2^w) (hw : w ≤ A) (hs : Tape v w u as)
     simp only [List.foldl_nil] at hl
     simp only [List.length_nil,atCell,Nat.zero_mul,Nat.add_zero] at h ⊢
     simp only [scan,hl,finish_spec hN hN,decide_true,List.foldl_nil]
-    exact ⟨rfl,h,Window.refl _ _ _,rfl⟩
+    exact ⟨trivial,h,Window.refl _ _ _,trivial⟩
   | cons a as ih =>
     have ht := gate_ok a hn hN ((grows (a::as) f).trans_eq hl)
     rw [List.length_cons,stop_succ] at hi

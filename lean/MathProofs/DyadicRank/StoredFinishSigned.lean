@@ -81,6 +81,8 @@ theorem signed_spec (o : Order (Fin n)) (hn : ∀ x, x ∉ N x) (e r L : ℕ)
   intro i
   have he := hread (StoredBias.offset i).1
   simp only [StoredBias.offset_eq,target,StoredBias.locate_number] at he
+  unfold query
+  rw [StoredBias.offset_eq]
   exact he
 
 end DyadicRank.StoredFinish

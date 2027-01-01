@@ -56,7 +56,7 @@ def expected (n e p r M : ℕ) : Plan :=
 theorem plan_eq (n e p M : ℕ) {r : ℕ} (hr : 1 ≤ r) :
     plan n e p r M = expected n e p r M := by
   dsimp only [plan]
-  rw [scales_spec hr] <;> rfl
+  rw [scales_spec hr]; rfl
 
 theorem spans_fit (n e p r M : ℕ) :
     let t := plan n e p r M
