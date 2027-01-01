@@ -22,7 +22,9 @@ theorem strict_width (I : Input) (h : (Exec.core I).length = 0) (a b depth : ℕ
   let p := Tandem.reach I a b (widthBoundary I.n)
   obtain ⟨v,_,pass,_,time,_⟩ := checked_width I h a b depth
   obtain ⟨u,ok,same,last,_,_,miss,hit⟩ := p.strict_index depth pass
-  have first := Tandem.predict_width I h 0 (by unfold finishCost; omega)
+  have first := Tandem.predict_width I h 0 (by
+    unfold finishCost
+    exact Nat.add_pos_right _ (Nat.zero_lt_succ 66283))
   have bound := (List.getElem?_eq_some_iff.mp first).1
   rw [(capture_all I).2] at bound
   have start : p.time = widthBoundary I.n := by

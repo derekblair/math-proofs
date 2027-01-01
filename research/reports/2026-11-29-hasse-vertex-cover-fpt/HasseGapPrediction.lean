@@ -41,7 +41,8 @@ theorem correct (eq : rows.map decode = xs.map (reference I))
   cases found : rows.find? (covers i) with
   | none => exact ((miss eq fits order i).mp found hit).elim
   | some r =>
-    have pair : r.1.1 ≤ i ∧ i < r.1.2 := of_decide_eq_true (List.find?_some found)
+    have pair : r.1.1 ≤ i ∧ i < r.1.2 := by
+      simpa only [covers,decide_eq_true_eq] using List.find?_some found
     have mem := List.mem_of_find?_eq_some found
     obtain ⟨x,atStep,_,word⟩ := (inspect eq fits order mem 0 (i-r.1.1)).2 (by omega)
     rw [Nat.add_sub_of_le pair.1] at atStep

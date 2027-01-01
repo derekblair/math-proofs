@@ -33,7 +33,6 @@ private theorem zeros_pull {n : ℕ} {t : Tape} (ok : Zeros n t) :
     exact decide_eq_true ⟨base,diff⟩
   refine ⟨(false,r) :: tail,?_⟩
   rw [pull]
-  dsimp only
   rw [ite_eq_right live,ite_eq_left pos]
 
 variable {K L : Type} [DecidableEq K] {P : Program K L} {eq : MatchPC L}
@@ -57,7 +56,7 @@ theorem many_zeros (code : P l = .take X f) (second : f (some false) = .take Y g
     rw [second,issue,strip_read_other (by assumption : Y ≠ X),hy]
     change prepend a X 1 (prepend a Y 1 (issue 0 a (g (some false)) src)) = _
     rw [backTo,issue,issue,issue]
-    simp [prepend,dst,out,*]
+    simp [prepend,dst,out, *]
   have pos : a.positive 0 = true := by simp [a,Span.positive,Span.val,hn]
   have full := (compiledIssue_eq P l 0 a v (Span.pos pos le_rfl)).trans path
   have ret : Replay.Batch.back eq l (some l) = true := same

@@ -54,7 +54,7 @@ theorem receive_width (p : Tandem I) (h : (Exec.core I).length = 0)
     ∃ v, p.receive (submission 66283 I.n) = some v ∧ v.acc.steps = p.time + finishCost 66283 I.n := by
   have fits : 0 + ((submission 66283 I.n).flatMap Packet.words).length ≤ finishCost 66283 I.n := by
     rewrite [Nat.zero_add,submission_size]; exact le_rfl
-  have pass := window p (submission 66283 I.n) h 0 start fits
+  have pass := window p (submission 66283 I.n) h 0 (by rw [Nat.add_zero]; exact start) fits
   dsimp only at pass
   rw [submission_size] at pass
   apply pass.mpr
@@ -73,7 +73,9 @@ theorem checked_width (I : Input) (h : (Exec.core I).length = 0) (a b depth : �
       cfg q.lead.state.pc (memory q.lead.state.stacks 0) = cfg v.pc (memory v.stacks 0) ∧
       q.lead.state.acc.runs = v.acc.runs := by
   let p := Tandem.reach I a b (widthBoundary I.n)
-  have first := Tandem.predict_width I h 0 (by unfold finishCost; omega)
+  have first := Tandem.predict_width I h 0 (by
+    unfold finishCost
+    exact Nat.add_pos_right _ (Nat.zero_lt_succ 66283))
   have bound := (List.getElem?_eq_some_iff.mp first).1
   rw [(capture_all I).2] at bound
   have start : p.time = widthBoundary I.n := by

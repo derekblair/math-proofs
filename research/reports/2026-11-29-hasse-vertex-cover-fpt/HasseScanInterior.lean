@@ -80,6 +80,7 @@ theorem sample_compiled (k : ℕ) (h : k < 196)
     apply Replay.Actions.number_injective
     exact eq
   refine ⟨x,hit,step,?_,by rw [prediction k j h lt,eq]⟩
-  simpa only [List.reverse_reverse] using congrArg List.reverse digits
+  rewrite [← List.reverse_reverse (x.result.2.2.map Prod.snd),digits]
+  rfl
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.Interior

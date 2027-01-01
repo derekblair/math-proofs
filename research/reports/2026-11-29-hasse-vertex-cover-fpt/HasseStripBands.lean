@@ -31,7 +31,6 @@ private theorem marks_first (m : ℕ) (hn : 0 < n) :
       omega
     refine ⟨[(true,rest)],?_⟩
     rw [unitMarks,ite_eq_right hn.ne',pull]
-    dsimp only
     rw [ite_eq_right live,ite_eq_left pos]
 
 private theorem repeated {ds : Path K} {u w : File K}
@@ -66,7 +65,7 @@ private theorem fork_issue {a : Span} {r : Tape} (code : P l = .take X f)
   rw [code,issue,hx]
   change prepend a X 2 (issue m a (f (some true)) (writeTape X r v)) = _
   rw [go,issue,issue,issue]
-  simp [strip_read_other,prepend,push,*]
+  simp [strip_read_other,prepend,push, *]
 
 theorem band_fork (code : P l = .take X f)
     (go : f (some true) = .put T true (.put Y true (.jump l)))

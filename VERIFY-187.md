@@ -788,6 +788,23 @@ constants. The width interval is positive because its final summand
 is 66,284. Reassociating appends identifies the two copies in the
 [width submission](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWidthSubmission.lean).
 
+### Tranche 115 focused checks
+
+**317 distinct tests passed without skips.** We repeated the
+[focused selection](#tranche-113-focused-checks) with the new split
+and batch tests. These comprise 46 audit and queue tests, 110 edge
+tests, 66 caller and replay tests, and 95 phase, resource, input
+and receipt tests. Native tests used local binaries. Restart tests
+for the compiler queue used synthetic logs. During one repeat,
+`test_grid_last_restart` detected the concurrent edit to
+`HasseStripBands` and refused to resume. All 46 tests passed on
+the next run with the sources held fixed.
+
+The [time-bound check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-time-bounds.py)
+verified 94 size bindings and fields, analyzed 229 definitions and
+checked 50 polynomial differences with 11,316 nonzero coefficients.
+Both `check.sh` and `check-jump.sh` passed `bash -n`.
+
 ### Tranche 115 static checks
 
 The source check covers 902 modules and three drivers. It lists 8,936

@@ -360,6 +360,14 @@ On one edge with three through six labels, Lean now proves the [first sufficient
 
 The 168 live returns from [probes 121 through 123](../../VERIFY-187.md#reproducing-restarts-91-through-93) finished the scheduled interiors of sample 30. They added 4,717,696,281,887,436 positions, bringing coverage with calculated entries and shared control to **210,122,394,482,082,314** positions with **72,885 gaps**. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-93) matched all 88 published restarts. Two [four-page builds](../../VERIFY-187.md#tranche-114-manuscript) matched byte for byte.
 
+### Tranche 115
+
+[Group 15](../../VERIFY-187.md#certificate-group-15) adds 816 verified slices. The [eight groups](../../VERIFY-187.md#eight-groups-and-the-four-grids) account for **578,533,053,370 positive set bits** and **1,381,072,007,314 signed inspections** at 321 bits. Lean checks both grid tables on 32 of 256 batches. The combined calculation takes the seven earlier certificates as explicit hypotheses.
+
+On three through six labels, [129 selected bits](../../VERIFY-187.md#selecting-129-clock-bits) of four actual halt times suffice to recover all eight predictions. The choice of controller may vary with the size. Lean proves the equivalence. The bit matches, 56 further groups, both complete grid calculations and the full audit remain open.
+
+The 504 live returns in [samples 31 through 33](../../VERIFY-187.md#reproducing-restarts-94-through-102) added 14,153,088,845,663,625 positions. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-102) matched all 97 published restarts. Calculated entries and shared control leave continuous physical replay open. Two [paper builds](../../VERIFY-187.md#tranche-115-manuscript) matched byte for byte.
+
 ## Reproduction
 
 The [Lean build record](../../VERIFY-187.md#all-input-machine-checks) gives the exact compiler flags, import lists, audit commands and hashes. The three scopes cover the headline types, production definitions and sharpness proof.
@@ -380,11 +388,3 @@ SOURCE_DATE_EPOCH=1797292800 tectonic --only-cached --untrusted paper.tex
   howpublished = {Research preprint, math-proofs, PR 187}
 }
 ```
-
-### Tranche 115
-
-[Group 15](../../VERIFY-187.md#certificate-group-15) adds 816 verified slices. The [eight groups](../../VERIFY-187.md#eight-groups-and-the-four-grids) account for **578,533,053,370 positive set bits** and **1,381,072,007,314 signed inspections** at 321 bits. Lean checks both grid tables on 32 of 256 batches.
-
-On three through six labels, [129 selected bits](../../VERIFY-187.md#selecting-129-clock-bits) of four actual halt times suffice to recover all eight predictions. The choice of controller may vary with the size. Lean proves the equivalence. The bit matches, 56 further groups, both complete grid calculations and the full audit remain open.
-
-The 504 live returns in [samples 31 through 33](../../VERIFY-187.md#reproducing-restarts-94-through-102) added 14,153,088,845,663,625 positions. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-102) matched all 97 published restarts. Calculated entries and shared control leave continuous physical replay open. Two [paper builds](../../VERIFY-187.md#tranche-115-manuscript) matched byte for byte.

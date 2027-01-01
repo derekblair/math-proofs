@@ -244,7 +244,8 @@ this accounts for **578,533,053,370** positive set bits. Lean
 [checks both tables](HasseEdgeSparseRows.lean) on the 32 batches.
 The [inspection calculation](../../../VERIFY-187.md#eight-groups-and-the-four-grids)
 gives **1,381,072,007,314** signed inspections at 321 bits and
-the corresponding contributions to the full-width grids.
+the corresponding contributions to the full-width grids. The combined
+calculation uses seven previously verified spans as hypotheses.
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
