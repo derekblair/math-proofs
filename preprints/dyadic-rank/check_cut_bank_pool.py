@@ -1,6 +1,7 @@
 """Exercise recursive pool construction, selection and projection on one bank.
 
-Run with python3 -B and --emit, then give the Lean stdout to --verify.
+Run with no arguments for the Python reference. For a separate comparison,
+run --emit and give the resulting Lean program’s stdout to --verify.
 The input contains the source rows and their names. All directory entries,
 selected names, temporary rows and coefficient words start dirty.
 """
@@ -197,27 +198,31 @@ def factor(q, n, d, w, base, names, blocks, stats, bank, cursor, directory, dst,
     return [a, len(xs), len(ys), probes], bits
 
 
-def verify(path):
+def check(lines=None):
     stats = Counter()
-    with path.open() as lines:
-        for i, case in enumerate(cases()):
-            expected, bits = reference(*case, stats)
+    for i, case in enumerate(cases()):
+        expected, bits = reference(*case, stats)
+        if lines is not None:
             actual = list(map(int, next(lines).split()))
             assert actual == expected, ('counts', i, case, actual, expected)
             assert json.loads(next(lines)) == bits, ('bank', i, case)
+    if lines is not None:
         assert next(lines, None) is None
-    print('pool', dict(sorted(stats.items())))
+    print('pool comparison' if lines is not None else 'pool Python', dict(sorted(stats.items())))
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
+    mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--emit', action='store_true')
     mode.add_argument('--verify', type=Path)
     args = parser.parse_args()
     if args.emit:
         emit()
+    elif args.verify:
+        with args.verify.open() as lines:
+            check(lines)
     else:
-        verify(args.verify)
+        check()

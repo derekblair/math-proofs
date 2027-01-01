@@ -2,6 +2,12 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
+**PARTIAL · [Tranche 121 on nibbles](../../VERIFY-182.md#tranche-121-on-nibbles).** [Sections 684–697](paper.pdf#page=687) take the original length-prefixed lists and a permutation. [Preparation](../../lean/MathProofs/DyadicRank/StoredLabelPrepare.lean) indexes the rows and renames the targets once. Each [directed call](../../lean/MathProofs/DyadicRank/StoredLabelCall.lean) extracts its source interval, removes repetitions and builds its pools by passing the selected identifiers from each child to its parent. The same bank retains the selected names, a support index for $B$ and the matrix $C$ with $CB=A$.
+
+The written allowance is $w(16n+6e)$ probes once and $225wQL^3$ for the directed calls at one prime, where $Q=re+(n+1)r^2$, $L=2+\beta(n+e+1)+\beta(M)$ and $e$ counts repetitions. For the supplied doubled input use $2n,e+2n$. The counts exclude generating the grouped program, address computation, arithmetic and control. Full bit time remains open.
+
+The new Lean statements are **UNVERIFIED**. The last whole-family run was tranche 112. The [checks](../../VERIFY-182.md#tranche-121-checks) include 31 hosts with 300 directed calls and two sets of 767 panel tests. Both builds of the [700-page paper](paper.pdf) matched byte for byte.
+
 **PARTIAL · [Tranche 120 on nibbles](../../VERIFY-182.md#tranche-120-on-nibbles).** [Sections 671–683](paper.pdf#page=674) start with compacted rows in pool order. Each row gives its length and its targets. The [selector](../../lean/MathProofs/DyadicRank/StoredOrderPlace.lean) emits the interval hits, sorts them using one spare buffer, copies the identifiers and selects a basis. It needs no hit count as input.
 
 To [form both factors](../../lean/MathProofs/DyadicRank/StoredProjectRows.lean) of a panel $A$ at a prime, supply the original rows, the rows of the ordered merge basis $B$ and the identifiers for $B$. The program searches the sorted keys, reads its pivot records and writes $C$ in row order. The bank retains both $C$ and an index for entries of $B$, with $CB=A$. The [combined bound](../../lean/MathProofs/DyadicRank/StoredProjectHost.lean) per prime is $254w(re+(n+1)r^2)L^3$ bit probes for the selection and factor calls with those inputs, where $w$ is word width, $r\ge1$ bounds rational sibling rank, $e$ counts raw entries, and $L=2+\beta(n+e+1)+\beta(M)$ uses binary length and the weight bound $M$. For the doubled host use $2n,e+2n$. Permutation, compaction, transfer of child pools, construction of the grouped program and full bit time remain open.
@@ -533,8 +539,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 683) | `c2ee5b90641bd9f899b2e94d405d51f33e49eb8f4dbaaed2bdc0eff1f5b648b8` |
-| [paper.pdf](paper.pdf) (Section 683) | `441ef85c9b7803fa936c4a6128c036593408d6910a66da080e961699ebd22546` |
+| [paper.tex](paper.tex) (Section 697) | `7f375c032cf925f00722f4fb59d085d445898c53f7709ce2f005e0e2f26e93ed` |
+| [paper.pdf](paper.pdf) (Section 697) | `f30a36c813a0b64562b58c14672e8a244ba617adef8eece403a34e522a83b6e9` |
 
 ## Citation
 

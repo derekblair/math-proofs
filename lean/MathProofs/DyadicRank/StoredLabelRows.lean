@@ -55,7 +55,7 @@ theorem rows_spec {G : Route.Input n} (ht : Table o tab w b)
     have h₁ : shuffled o G x = pos js := dif_pos (hx x List.mem_cons_self)
     have h₂ : Raw.positioned o G x = js.map (fun y => o.vertices.idxOf y) :=
       dif_pos (hx x List.mem_cons_self)
-    have h₃ : (pos js).length = js.length := List.length_map
+    have h₃ : (pos js).length = js.length := List.length_map _
     rw [Emit.serial,h₁,h₃] at hp
     obtain ⟨he,hs⟩ := Emit.packed_cons.mp hp
     obtain ⟨hu,hv⟩ := Emit.packed_append.mp hs

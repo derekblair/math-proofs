@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–683. [Tranche 120](../VERIFY-182.md#tranche-120-on-nibbles) adds [selection from compacted rows](MathProofs/DyadicRank/StoredOrderPlace.lean), [packed factor formation](MathProofs/DyadicRank/StoredProjectRows.lean) and [aggregate probe bounds](MathProofs/DyadicRank/StoredProjectHost.lean) for both hosts. Supplying the row files, generating the grouped program and proving full bit time remain open. The new checks are scoped. [Tranche 112](../VERIFY-182.md#tranche-112-on-nibbles) remains the last whole-family run.
+For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–697. [Tranche 121](../VERIFY-182.md#tranche-121-on-nibbles) adds [permutation and indexing](MathProofs/DyadicRank/StoredLabelPrepare.lean), [raw compaction](MathProofs/DyadicRank/StoredRawFile.lean), [packed source recursion](MathProofs/DyadicRank/StoredPoolMerge.lean) and [directed factor calls](MathProofs/DyadicRank/StoredLabelCall.lean). The general grouped compiler and full bit time remain open. [Tranche 112](../VERIFY-182.md#tranche-112-on-nibbles) remains the last whole-family run.
 
 ## Building the Lean library
 
