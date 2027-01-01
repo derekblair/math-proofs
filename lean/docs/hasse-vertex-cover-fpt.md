@@ -116,6 +116,7 @@ The 12 GiB lane blocked a fresh `-M24576` build on resume.
 
 Each order finishes with the same 896 modules and 38 typed examples.
 With `--milestones` the queue also checks typed `Span` examples after
-1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. All 161,712
-slice entries still require proof. The order and restart tests use
-synthetic logs.
+1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. The numerical
+check covers all 161,712 slice entries with repetitions. The 64
+group proofs still need Lean verification. The order and restart
+tests use synthetic logs.

@@ -553,6 +553,40 @@ also passed that screen. No new elaboration or axiom result is implied.
   `split_remainder`. The imported `HasseCounting.batch` takes a
   class count as its first argument instead of a price function.
 
+### Tranche 106 focused checks
+
+**192 distinct tests passed without skips.** They cover 77 phase and
+receipt tests, 38 driver and queue tests, 43 numerical tests, 18
+live-return and point tests, five reverse checks and 11 zero-word
+tests. The native tests used three executables and all five shared
+libraries, built locally with warnings as errors. Both shell drivers
+passed `bash -n`. The time-bound check covered 94 size bindings and
+fields, 229 definitions and 50 polynomial differences with 11,316
+nonzero coefficients.
+
+The [milestone tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_clock_milestones.py)
+also generated the 883- and 891-module scopes and confirmed that they
+request `positive_bits` and omit `split_remainder` and `edge_tail_exact`.
+The [phase test](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_verify_phases.py)
+checks the change from comparison in sample 22 to second rewind in
+sample 23 using the clock cuts.
+
+All 14 outputs from the [numerical replay commands](#tranche-105-focused-checks)
+matched the previous run byte for byte. The entry, projection,
+witness and packed checks agreed on sizes zero through five. The
+inspection check covered 256 batches and 624,600 oriented determinants.
+The nonlinear check covered 256 batches and 9,970 distinct polynomial
+ranges. The absolute clock check matched all four grid predictions and
+all eight predicted halt times. The following checks exercise the new
+certificate conditions, the pilot and the added regression cases.
+
+```bash
+python3 -B check_edge_certificates.py
+python3 -B check_edge_certificates.py --pilot
+python3 -B -m unittest -v test_clock_milestones test_edge_block252
+python3 -B check_verify_phases.py -v ReceiptTests.test_next_probe_phase
+```
+
 ### Probe 90 and restart 68
 
 [Job 67](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)

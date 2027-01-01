@@ -9,7 +9,7 @@ from unittest import TestCase, main
 from unittest.mock import patch
 
 import check_clock_queue as queue
-from check_clock_lean import DRIVER, audit_tail, count_stages, prefix_stages
+from check_clock_lean import DRIVER, audit_tail, count_stages, prefix_stages, scope
 
 
 class MilestoneTests(TestCase):
@@ -138,6 +138,23 @@ class MilestoneTests(TestCase):
         for key, audit in stages:
             roots = DRIVER["imports"](DRIVER["cleaned"](Path(key+".lean"), audit.source))
             self.assertEqual(DRIVER["dependency_closure"](graph, roots), {p.stem for p in audit.files})
+
+    def test_positive_sum_without_grid_reductions(self):
+        """The independent modules can be joined with all 64 groups before either grid."""
+        paths, graph, _ = self.plan
+        tail = "HasseEdgeTailChecks"
+        for avoid, expected in (({tail, "HasseEdgeVisitChecks"}, (883, 4627, 4263)),
+                                ({tail}, (891, 4673, 4309))):
+            files = [p for p in paths if avoid.isdisjoint(DRIVER["dependency_closure"](graph, [p.stem]))]
+            owners = {p.stem for p in files}
+            roots = sorted(owners - {dep for name in owners for dep in graph[name]})
+            with patch.dict(DRIVER, plan=lambda: self.plan):
+                audit = scope(roots)
+            self.assertEqual(files, audit.files)
+            self.assertEqual((len(files), len(audit.names), audit.minimum), expected)
+            self.assertIn("HasseCounting.Stack.Minor.Tails.positive_bits", audit.names)
+            self.assertNotIn("HasseCounting.Stack.Minor.Tails.split_remainder", audit.names)
+            self.assertNotIn("HasseCounting.Stack.edge_tail_exact", audit.names)
 
     def test_deferred_guards(self):
         paths, graph, requests = self.plan
