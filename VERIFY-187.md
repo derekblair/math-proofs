@@ -425,6 +425,133 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 107 on nibbles
+
+**PARTIAL. New Lean work UNVERIFIED.** The clean checkout, fetched PR
+branch and draft PR all started at `66df1111da5075425250c3d2ba15c0b3bd70b5fc`.
+Three CI checks were queued. The [serial guard](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+reported `cgroup limit 12884901888 bytes is below -M24576`. Physical
+RAM was 32,386,544 KiB with 20,236,816 KiB available at preflight.
+No Lean process started. No lower cap was used. All three
+[tranche 97 fingerprints](#matching-the-earlier-audit-to-current-sources)
+matched again. The last combined Lean result covers 488 modules.
+
+### Checking the recursive exclusions
+
+The [driver](lean/HasseCoverAudit.lean) checks that each partial
+recursive companion comes from a safe definition in the same module.
+The [log checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py) used to
+split the record on whitespace for one check and match a different
+pattern for ownership. Extra spaces could bypass the second check.
+Commit `b3542fe356` parses the line once and requires an owned
+non-theorem record in the same module for **both** names. Definition
+safety still comes from Lean. Tests reject missing and moved originals,
+a theorem in place of a definition, duplicate companions and malformed
+spacing. The saved tranche 104 driver log at 265 modules passed the
+stricter check with 54 companions and 2,682 named axiom reports.
+
+### Running both grid reductions last
+
+The [serial queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+now supports `--grid-last`. It checks every module independent of
+both grid reductions, including the positive sum, before visits. It
+then checks every module independent of the tail reduction. These
+were [static import closures](#audits-before-visits-and-before-tails)
+in tranche 106. The new order gives each a driver, a checkpoint
+and a test of restart after interruption. The tests used synthetic
+compiler logs and objects. They confirmed that resuming retries the
+interrupted module and that a second resume runs nothing.
+
+| Stage | Modules | Requests | Public proofs | Typed examples | Driver SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Before batches | 818 | 4,562 | 4,198 | 6 | `874cc64634c4e3f98ddfe78b266abd1a1c076032d1430b95e536d60af43002ed` |
+| Positive sum | 883 | 4,627 | 4,263 | 71 | `bdd09f8ec9ade95d70d6e095b5e0d1c0ee4d2f108a1bb60203cc3f5f7d4f13e4` |
+| Before tails | 891 | 4,673 | 4,309 | 24 | `0352749ba549b5848148c0dddd6e8b3f543b409d0b7c4ccd2491a50253935cbc` |
+| Complete | 896 | 4,695 | 4,331 | 38 | `73084ac91c6b04a287c266837f8e957f90a1891cbb5e3eea3d742ba97db2b68a` |
+
+The first six examples cover retention, the node list, two sign
+statements, determinant timing and the first advance. The 883-module
+driver adds all 64 group statements and their joint sum. The next
+driver requests the sum again by name and checks the 24 visit-stage
+examples. The complete driver still checks the original 38 examples.
+To reproduce the fingerprints in the report directory without Lean,
+run
+
+```bash
+set -euo pipefail
+for stage in before-batches positive before-tails complete; do
+  python3 -B check_clock_lean.py --grid-last --stage "$stage" --driver | sha256sum
+done
+```
+
+On a worker meeting the memory requirements, the corresponding fresh
+queue uses a new private directory, the installed pinned compiler and
+prebuilt packages. The queue passes `-M24576 -j2 --trust=0 -DwarningAsError=true`.
+
+```bash
+python3 -B check_clock_queue.py "$work/queue" --compiler "$compiler" \
+  --packages "$packages" --grid-last --prefix 265 --prefix 594 --milestones
+```
+
+Use `--resume` only with the same inputs and order. The alternative
+`--defer-batches` keeps the 64 groups after both grid checks, with
+audits at 818, 826, 830 and 896. The smaller `--counts-first` order
+still reaches the sum at 428 and exact clocks at 494.
+
+### Signed batches and the one-edge predictions
+
+In [`edge_tail_split`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeInspections.lean)
+the 60,555,267-term sum also occurs on the right when the affine
+test fails. Commit `56029688f5` applies `Affine.split_cost` by
+transitivity to the left side alone, leaving the right branch intact.
+This proof edit has only been reviewed statically.
+
+The [batch comparison](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_join.py)
+expands polynomial determinants along the last column. For an
+augmented minor on $n+1$ sorted rows, moving row $i$ to the end
+contributes the sign $(-1)^{n-i}$ with zero-based indices. The check
+matches the signed multiplicities in **each** batch before cancelling
+opposite pairs. It checks the initial signs directly and uses the
+signs of all forward differences at 21 thereafter. The paired
+charge subtracts the valuations from $322$ per point. The remaining
+polynomials must give exactly that batch's normalized jobs.
+
+All 26,025 visits matched. Both 256-row tables, the 64 group sources
+and their join matched. With the **submitted** 16 slice amounts per
+job, the nonlinear charge was 186,901,709,434,827. Adding affine
+visits gave 189,863,551,316,776. The calculation formed all four
+grid costs and all eight halt times before comparing with the saved
+clocks. Every digit matched. The 256 rows of visit metrics, tail
+metrics, positive bits and inspection charges have SHA-256
+`70e8e22c7221e9a6ef123acbe080a43df79185308c6b509f4d557f0a967bf0a0`.
+
+### Probe 93 and restart 70
+
+From restart 69 the [live caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+ran job 69, the second rewind of sample 23. Each of 56 serial slices
+used 12 OpenMP threads. The first used the caller's tapes and every
+later slice used the preceding return. The run took 6 minutes 18 seconds.
+Both source tapes were read over
+$[506558596617823828872521040060993,506558596617823829862666218781772)$.
+Per source, 120,867,331,368 pages of 8,192 positions, 560 vectors of
+256 and 10,763 single reads added **990,145,178,720,779** positions.
+
+The [incremental update](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py)
+and [rebuild from the tranche 90 stream](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_checkpoint.py)
+matched at both stops. The 71,725,172-byte restart has 9,975 interiors
+and 46,762 runs. Replaying the 4,256 logged division returns and
+2,123 point rows reproduced all 9,800 caller rows and sample clocks.
+The live replay uses calculated states for the earlier jobs 0 through
+2 and 9 through 27, whose coverage comes from the prior checkpoint.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 93 | `9a6346db95aa68315b237a09893cc7fdcb48a60635e30a0d72aa0245e8476260` |
+| Probe-only, two terms, 140,250,624,040,932,728 positions, 6,717 gaps | `e8d55d805d79d157522436e5c66898bc251234d7b58a842bf874d677fb29c4b0` |
+| Probe-only, first halt, 145,376,045,384,244,680 positions, 72,912 gaps | `dbef0d1801418829edb3588ece88cfe24d51c4945b209b30043df2268c9729af` |
+| Combined, two terms, 158,887,934,556,359,230 positions, 6,716 gaps | `18b800677f40b2f62bc1c89f2f9fac49dd8e1d0b38aa4afda75e0ec4d19b7002` |
+| Combined, first halt, 164,013,355,899,671,182 positions, 72,911 gaps | `d6880e31c921187a8282b4072589da1d87d49b7d03f81c6a6c2762ee0e02b8e1` |
+
 ## Tranche 106 on nibbles
 
 **PARTIAL. New Lean work UNVERIFIED.** The worktree and fetched PR
