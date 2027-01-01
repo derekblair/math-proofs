@@ -669,7 +669,7 @@ python3 -B check_edge_join.py
 
 ### Tranche 108 focused checks
 
-**237 distinct tests passed without skips.** These were 100 phase
+**238 distinct tests passed without skips.** These were 101 phase
 and receipt tests, 41 driver and queue tests, 60 numerical tests,
 18 live-return and point tests, seven reverse and destination checks
 and 11 zero-word tests. The last group ran separately after an
@@ -682,7 +682,8 @@ The tests include a borrow from a higher difference, nonzero high
 words away from the value row, wraparound, and every native output word.
 
 The [lead test](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_verify_phases.py)
-is separate. After a signal 15 interruption, four workers ran the
+passed in 21 minutes 13 seconds in an unmodified serial run.
+After an earlier signal 15 interruption, four workers also ran the
 [literal replay](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_scan_replay.py)
 on all 10,098 distinct windows. The 600 short inputs equalled the
 first 600 long inputs. A local harness saved each probe and run-length
@@ -691,7 +692,15 @@ these results to the [coverage check](research/reports/2026-11-29-hasse-vertex-c
 and verified the multiplicities of all 10,698 requests. The test
 matched the short prefix and counted **2,304,000** lead positions
 at two terms and **38,776,320** through first halt. These windows
-are already included in the historical coverage.
+are already included in the historical coverage. Reproduce the
+serial check in the report directory with
+
+```bash
+python3 -B check_verify_phases.py -v ReceiptTests.test_lead_coverage
+python3 -B -m unittest -v test_edge_join test_probe_history
+python3 -B check-time-bounds.py
+python3 -B check-machine.py
+```
 
 ### Tranche 108 static checks
 
