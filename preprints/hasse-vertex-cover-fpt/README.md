@@ -314,6 +314,8 @@ The [new audit order](../../VERIFY-187.md#running-both-grid-reductions-last) inc
 
 The [ordered calculation](../../VERIFY-187.md#signed-representatives-in-mask-order) matched both cancellation rules in all 256 batches. The 7,776 negative representatives and their opposites cost 149,623,119,670,333 inspections at 321 bits. The numerical check matched all sixteen column totals and all eight predictions. The [Lean change](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCancellation.lean) is **UNVERIFIED**. The 12 GiB cgroup blocked `-M24576`. The last combined audit covers 488 of 896 modules.
 
+The [backward count](../../VERIFY-187.md#backward-counts-for-the-middle-degrees) matched the proposed amounts and an independent polynomial sum on 132,800 distinct slices in degrees three through five. With degrees two and six from tranche 107 this checks all 159,520 distinct slices. Counting repetitions gives 37,278,589,560,845 set bits.
+
 ## Reproduction
 
 The [Lean build record](../../VERIFY-187.md#all-input-machine-checks) gives the exact compiler flags, import lists, audit commands and hashes. The three scopes cover the headline types, production definitions and sharpness proof.

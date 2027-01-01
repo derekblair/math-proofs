@@ -87,7 +87,9 @@ single point that reproduces every digit of each prediction for three
 through six labels on both machines. This agreement is numerical.
 Checking [each slice separately](../../VERIFY-187.md#counting-at-individual-slice-boundaries)
 gave 4,497,133,635,836 set bits in degrees two and six together,
-including repeated jobs. Each slice also passed an integer sum check
+including repeated jobs. The [remaining three degrees](../../VERIFY-187.md#backward-counts-for-the-middle-degrees)
+gave 32,781,455,925,009 bits in 132,800 more distinct slices. Every
+one of the 159,520 distinct slices also passed an integer sum check
 using forward differences at its left endpoint.
 
 The [signed batch check](../../VERIFY-187.md#signed-batches-and-the-one-edge-predictions)

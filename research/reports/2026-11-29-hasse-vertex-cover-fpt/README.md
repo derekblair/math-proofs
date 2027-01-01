@@ -284,9 +284,11 @@ to cancellation.
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
 The [slice check](check_edge_low256.py) compared each of the 16 counts
-per job for degrees two and six. Across 26,720 distinct slices,
-the [backward scan](check_edge_low256.c) matched both the proposed
-counts and an independent sum of the polynomial values. The
+per job for [degrees two and six](../../../VERIFY-187.md#counting-at-individual-slice-boundaries)
+and [degrees three through five](../../../VERIFY-187.md#backward-counts-for-the-middle-degrees).
+Across all 159,520 distinct slices the [backward scan](check_edge_low256.c)
+matched both the proposed counts and an independent sum of the polynomial
+values. With repetitions this gives 37,278,589,560,845 set bits. The
 [signed comparison](check_edge_join.py) matched all 26,025 ordered
 minors by expanding along the last column and decoding a first-row
 expansion. Using the submitted amounts in all five degrees reproduced

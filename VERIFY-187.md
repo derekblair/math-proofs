@@ -19,7 +19,9 @@ positions with **72,908 gaps**. **New Lean work UNVERIFIED.** The
 covers 488 modules. The full 896-module audit and exact one-edge
 clocks remain open. The [ordered cancellation check](#signed-representatives-in-mask-order)
 reproduced the signed representatives and valuation sums in every
-batch. Two builds of the [updated paper](#tranche-108-manuscript)
+batch. [Degrees three through five](#backward-counts-for-the-middle-degrees)
+complete the numerical check of all 159,520 distinct slices.
+Two builds of the [updated paper](#tranche-108-manuscript)
 gave identical PDFs.
 
 The [degree-six computation](#the-last-degree-six-job)
@@ -605,15 +607,32 @@ slices, in order. The argument and bit totals include repeated jobs.
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 3 | 2,378 | 38,048 | 38,400 | 145,332,640,790 | 7,245,504,249,343 |
 | 4 | 4,410 | 70,560 | 70,560 | 267,048,725,727 | 17,936,313,941,237 |
+| 5 | 1,512 | 24,192 | 24,192 | 91,559,563,497 | 7,599,637,734,429 |
 
 | Degree | SHA-256 of ordered jobs, multiplicities, word counts and sums |
 | ---: | --- |
 | 3 | `92e31b86f3149f74f7bfe6dfde72a95619523ee6b3685f5675cce54f63d3e641` |
 | 4 | `3f0e2f5e9848204919bc815ca488f17640ee26f45b8b9aa88d50d758ec89c3d3` |
+| 5 | `1db2917782e5f8befe2de0a888c5d46f886b61e656ae787e644af6c5392d2d66` |
 
 The degree-three and degree-four runs took 15 minutes 39 seconds
-and 24 minutes 36 seconds respectively. In the report directory
-with a private `work`, run
+and 24 minutes 36 seconds respectively. A signal 15 interruption
+stopped the first degree-five run. The retry started from scratch
+and saved each completed job with a checksum in private memory.
+The keys included the job, native library and both scanner sources.
+After another interruption it resumed from 79 saved jobs. The final
+pass took 16 minutes 37 seconds. Rereading all 1,512 records independently
+reproduced every Newton sum, slice count and the ordered digest.
+
+These three degrees contribute **32,781,455,925,009** bits in
+503,940,930,014 values across 132,800 distinct slices. Together with
+[degrees two and six in tranche 107](#counting-at-individual-slice-boundaries)
+this covers 9,970 distinct jobs and **159,520 distinct slices**.
+With multiplicity the 161,712 slices contain **37,278,589,560,845**
+set bits in 612,032,081,495 values. The [ordered comparison](#signed-representatives-in-mask-order)
+also matched all 65 generated sources. The 64 Lean group reductions
+remain open. To reproduce the counts directly without the retry
+cache, run in the report directory with a private `work`.
 
 ```bash
 set -euo pipefail
@@ -621,6 +640,7 @@ cc -O3 -mpopcnt -std=c11 -Wall -Wextra -Werror -fPIC -shared \
   -o "$work/tops256.so" check_edge_low256.c
 python3 -B check_edge_low256.py "$work/tops256.so" --slices 3 --workers 4
 python3 -B check_edge_low256.py "$work/tops256.so" --slices 4 --workers 8
+python3 -B check_edge_low256.py "$work/tops256.so" --slices 5 --workers 6
 python3 -B check_edge_join.py
 ```
 
