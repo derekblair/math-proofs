@@ -64,7 +64,6 @@ theorem Prepared.probe {I : Input} {p : ℕ} (h : Prepared I (p/4)) (bound : p <
   have fits := (List.getElem?_eq_some_iff.mp hit).1
   change (allCodes I).drop (Probes.start p) = _ at words
   have code := congrArg (fun xs : List ℕ => xs[i-Probes.start p]?) words
-  dsimp only at code
   rw [List.getElem?_drop,Nat.add_sub_of_le (early.trans low),List.getElem?_append_left fits] at code
   exact code.trans hit
 

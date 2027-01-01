@@ -31,7 +31,7 @@ theorem sample_hits (p : ℕ) (bound : p < 196) (aligned : Aligned I s)
   rw [← time,← size] at r
   have fits := (MiddleCycle.live entry ok).1.le.trans_eq (paired_log I).2
   rw [MiddleCycle.clock] at fits
-  rw [cycle_count entry ok 793 (lo p) (hi p) (by rwa [time]) o.le r]
+  rw [cycle_count entry ok 793 (lo p) (hi p) (time.le.trans l) o.le r]
   exact (full_iff 793 0 0 (r.trans fits)).mpr (UnitPackets.probes p bound aligned dispatch pass 0 0)
 
 theorem sample_bin (p : ℕ) (bound : p < 196) (aligned : Aligned I s)

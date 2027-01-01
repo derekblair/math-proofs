@@ -54,7 +54,8 @@ theorem checked (a b : ℕ) :
   change _ = some ((WidthPackets.readWord (WidthPackets.plan 66283) j).getD 0)
   rw [WidthPackets.readWord_eq,WidthPackets.plan_words 66283 (by decide),word]
   have start : widthBoundary 0+j = i := Nat.add_sub_of_le left
-  exact (congrArg (fun k => (allCodes (Points.antichain 0))[k]?) start.symm).trans index
+  rewrite [← start,Option.getD_some]
+  exact index
 
 /-- The normalized union up to the end of width construction includes
 the header prefix and both earlier restarts. The three doublings are
@@ -67,6 +68,11 @@ theorem residual :
     let stop := widthBoundary 0 + finishCost 66283 0
     Issued.count stop windows = some 582451004713422 ∧
       Issued.gaps stop windows = [(582446611078478,10774800961130038)] := by
+  have sorted : windows.mergeSort (fun a b => decide (a.1 ≤ b.1)) = windows := by
+    apply List.mergeSort_of_pairwise
+    decide +kernel
+  unfold Issued.count Issued.gaps
+  rw [sorted]
   decide +kernel
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.Cube

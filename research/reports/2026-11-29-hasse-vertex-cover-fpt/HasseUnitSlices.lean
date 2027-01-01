@@ -28,7 +28,7 @@ theorem slice_eq (h : 3 ≤ w) (entry : Aligned I s) (pass : check w s = some u)
     rw [codes,List.take_append_of_le_length fits,exact_words w h]
   have shift : (allCodes I).drop a = ((allCodes I).drop s.acc.steps).drop (a-s.acc.steps) := by
     rw [List.drop_drop,Nat.add_sub_of_le left]
-  rw [shift,block,List.take_drop,List.take_drop,
+  rw [shift,block,List.take_drop,List.take_drop (i := b-a),
     show a-s.acc.steps+(b-a) = b-s.acc.steps by omega,pre]
 
 /-- Both tables must contain exactly the summaries of this same

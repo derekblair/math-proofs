@@ -36,7 +36,8 @@ theorem locate_some (p i : ℕ) (lt : p < 196) (x : Lane) :
   · rw [locate,Option.map_eq_some_iff]
     rintro ⟨s,found,rfl⟩
     have bound := List.mem_range.mp (List.mem_of_find?_eq_some found)
-    have span : boundary p s ≤ i ∧ i < boundary p (s+1) := of_decide_eq_true (List.find?_some found)
+    have span : boundary p s ≤ i ∧ i < boundary p (s+1) := by
+      simpa only [containsBit,decide_eq_true_eq] using List.find?_some found
     refine ⟨bound,?_,?_,?_,span.2⟩ <;> dsimp only [DivisionGaps.offset] <;> omega
   · rintro hit
     obtain ⟨s,page,vec,bit⟩ := x
@@ -49,7 +50,8 @@ theorem locate_some (p i : ℕ) (lt : p < 196) (x : Lane) :
     cases found : (List.range (parts p)).find? (containsBit p i) with
     | none => simp [found] at present
     | some t =>
-      have span : boundary p t ≤ i ∧ i < boundary p (t+1) := of_decide_eq_true (List.find?_some found)
+      have span : boundary p t ≤ i ∧ i < boundary p (t+1) := by
+        simpa only [containsBit,decide_eq_true_eq] using List.find?_some found
       have same : t = s := Tandem.adjacent_unique (monotone p) span ⟨low,hit.2.2.2.2⟩
       subst t
       rw [Option.map_some,Option.some.injEq]

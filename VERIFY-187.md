@@ -788,6 +788,33 @@ constants. The width interval is positive because its final summand
 is 66,284. Reassociating appends identifies the two copies in the
 [width submission](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWidthSubmission.lean).
 
+### Checking the interior words and coverage counts
+
+We used the checked reversed digits in the [interior scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseScanInterior.lean)
+to recover the four actions in forward order. In
+[unit slices](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseUnitSlices.lean)
+the two blocks have the same length. Fixing that length on the
+second rewrite preserves the shared prefix for the comparison.
+The lookup in [probe bits](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeBits.lean)
+uses the predicate of the selected slice before eliminating the
+Boolean decision. We also specialized the
+[width window](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWidthAcceptance.lean)
+at offset zero and checked its [strict index](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStrictWidth.lean).
+
+For the [cube windows](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCubeCoverage.lean)
+we proved the four intervals are already sorted. The count and gap
+then reduce in the kernel. The [doubling union](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDoubleUnion.lean)
+proves that the 350 slices cover the remaining gap. These are
+theorems about Lean's predicted intervals and checker. They do not
+supply any new native observations.
+
+The [final division lookup](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFinalActions.lean)
+originally failed with deep kernel recursion after 180.633 seconds.
+We proved the lookup identity for a variable operand and arbitrary
+cut before substituting the product of squared factorials. The file
+compiled in 2.666 seconds. The theorem about the four ordered actions
+still requires the live receipt comparison.
+
 ### Tranche 115 focused checks
 
 **317 distinct tests passed without skips.** We repeated the

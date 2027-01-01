@@ -15,13 +15,18 @@ def digit (k i : ℕ) : Bool :=
 theorem prediction (k i : ℕ) (right : i < hi k) :
     Interior.predictSplit (pivot k) 793 (suffix k) i =
       if digit k i then 923 else 793 := by
-  by_cases hit : i < pivot k
-  · rewrite [Interior.predictSplit,digit,ite_eq_left hit,ite_eq_left hit]; rfl
-  · have lt : i-pivot k < (List.range (hi k-pivot k)).length := by
-      rw [List.length_range]
-      omega
-    rewrite [Interior.predictSplit,digit,ite_eq_right hit,ite_eq_right hit,suffix,List.getElem?_map,
-      List.getElem?_eq_getElem lt,List.getElem_range]; rfl
+  have split (cut stop value : ℕ) (lt : i < stop) :
+      Interior.predictSplit cut 793 ((List.range (stop-cut)).map fun j =>
+        if value.testBit (8414-j) then 923 else 793) i =
+        (if (if i < cut then false else value.testBit (8414-(i-cut))) then 923 else 793) := by
+    by_cases hit : i < cut
+    · rewrite [Interior.predictSplit,ite_eq_left hit,ite_eq_left hit]; rfl
+    · have bound : i-cut < (List.range (stop-cut)).length := by
+        rw [List.length_range]
+        exact Nat.sub_lt_sub_right (not_lt.mp hit) lt
+      rewrite [Interior.predictSplit,ite_eq_right hit,ite_eq_right hit,List.getElem?_map,
+        List.getElem?_eq_getElem bound,List.getElem_range]; rfl
+  exact split (pivot k) (hi k) operand right
 
 /-- The nonzero divisor case reads one and zero and pushes one
 and zero. The four action digits determine their order. -/

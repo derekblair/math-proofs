@@ -48,7 +48,7 @@ theorem CopySite.four (s : CopySite P eq X Y T l j k) (ne : [X,Y,T].Nodup)
   refine ⟨a,b,c,band_fork code go s.same (by nodup_intro) hn hx ht,
     band_miss code stop ?_,band_move back move s.restore (by assumption) hn ?_ ?_,
     band_miss back done ?_⟩
-  all_goals simp [a,b,c,strip_read_other,read_set,*]
+  all_goals simp [a,b,c,strip_read_other,read_set, *]
 
 theorem CopySite.row (s : CopySite P eq X Y T l j k) (ne : [X,Y,T].Nodup)
     (hn : 0 < n) (hx : read X v = unitMarks n) (ht : read T v = []) (m : ℕ) :
@@ -75,12 +75,11 @@ theorem Stable.copyOut (h : Stable v) (X Y T : K) (n y : ℕ) :
 
 theorem push_marks (m : ℕ) (hn : 0 < n) (y : ℕ) :
     push m ⟨n,0⟩ true (unitMarks y) = unitMarks (n+y) := by
-  have add : n+y ≠ 0 := by omega
   by_cases h : y = 0
   · subst y
     simp [unitMarks,hn.ne',push]
   · have pos : 0 < y := by omega
-    simp [unitMarks,h,add,push,Span.positive,Span.val,Span.add,pos]
+    simp [unitMarks,h,push,Span.positive,Span.val,Span.add,pos]
 
 theorem CopySite.flat (s : CopySite P eq X Y T l j k) (ne : [X,Y,T].Nodup)
     (hn : 0 < n) (hx : read X v = unitMarks n) (hy : read Y v = unitMarks y)
@@ -94,13 +93,13 @@ theorem CopySite.flat (s : CopySite P eq X Y T l j k) (ne : [X,Y,T].Nodup)
   intro i
   by_cases a : i = X
   · subst i
-    simp [copied,strip_read_other,read_set,*]
+    simp [copied,strip_read_other,read_set, *]
   by_cases b : i = T
   · subst i
-    simp [copied,read_set,*]
+    simp [copied,read_set, *]
   by_cases c : i = Y
   · subst i
-    simp [copied,strip_read_other,read_set,*]
-  · simp [copied,strip_read_other,*]
+    simp [copied,strip_read_other,read_set, *]
+  · simp [copied,strip_read_other, *]
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.WidthPackets
