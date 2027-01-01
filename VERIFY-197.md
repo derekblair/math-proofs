@@ -10,6 +10,73 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Nibbles math-formalize97-197
+
+**PARTIAL, 1 January 2027.** [PacketReply.run](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPacketReply.lean)
+runs from a valid packet and suffix to a presence bit and a payload
+or zero padding. It is a program family for given fixed-width row
+rules. Two descriptor sweeps, gate setup and keyed update are macro
+transitions. Their internal list costs are excluded. The signed
+matching interpretation and the uniform bit bound remain open.
+
+After fetching I confirmed the reused checkout was clean at the
+draft PR head `ce2f9012fff0`. GitHub reported three queued builds.
+Checkpoints went together to `research/general-urm-treewidth-ethtight`
+and `lane/math-formalize97-197`. I used the existing worktree and
+a private memory-backed output directory. No dependency installations,
+new worktrees, staging checkouts or project build caches were needed.
+
+### From the address file to the reply
+
+* `8acbfa0b5d`, `ab8381a169` and `f9714f6d18` split the trimmed
+  preorder by a pending-root count. On each child support the parent
+  junction agrees with that child's exterior. This gives the
+  [ordered descriptor traversal](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFringeWalk.lean)
+  with a finite directory and reversed unary slots. The [payload pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphGathered.lean)
+  copies both masks and the signed word by record position.
+  `d53cc216b9` adds the endpoint reader and
+  [Routed.produces](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRouted.lean).
+  No tree or writer fields need be supplied.
+* `f9714f6d18` and `d53cc216b9` bound each frame and the waiting
+  stack, use [both operand readers](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAttended.lean)
+  on every offer and identify the [saved root](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSession.lean).
+  The cursor advances only on the last offer of a command, even on
+  a miss. The reversed frame scan returns the first table hit. A
+  present zero payload retains its flag. `8b22aa35bc` connects all
+  phases for a supplied query and adds the [slot audit](research/reports/2026-11-29-general-urm-treewidth/urm-routed-audit.py).
+* `292cc793ff` counts the score width and spent node marks during
+  execution. The [terminal counters](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRuler.lean)
+  write the zero query and $u+1+(D+1)(2J+H+2+DH)$ padding marks.
+  `206fe7a0ba` lifts local ordered enumeration and competition laws
+  to [typed tables and answers](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRefine.lean).
+  `7ee088c016` constructs the local functions by
+  [indexing bounded alternatives](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOrdinal.lean)
+  for decodable fixed-width formats. It preserves order and
+  multiplicity without requiring commutative competition.
+
+**Verification in progress.** The 28 new Lean modules are **UNVERIFIED**
+pending completion of the serial build, replay and axiom checks.
+
+**Paper.** The [proof map](lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
+and [resource account](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-addresses-to-all-five-fields)
+track [pages 58–62](preprints/general-urm-treewidth/paper.pdf#page=58).
+Two [cached Tectonic renders](preprints/general-urm-treewidth/README.md#rebuild)
+using `SOURCE_DATE_EPOCH=1798632000` produced identical 144-page
+PDFs, TeX logs and extracted text. No TeX warnings, missing glyphs,
+undefined references or overfull or underfull boxes appeared.
+I inspected pages 1, 58–62 and 143–144. The PDF SHA-256 is
+`6379b2c3371ba92b14f64282e38889b3190693dec7d87fadafec1963a1a5fa7f`.
+
+**Remaining work.** Charge the descriptor sweeps including their
+stack, directory operations and selectors. Replace gate setup and
+the update call by elementary implementations of command decoding,
+proposal extraction, classification, branch generation, forest and
+canonical tests, arithmetic, insertion and zero detection. Make the
+program uniform in the score and slot widths. Supply a bounded
+matching representation, establish the necessary order and width
+laws and connect the typed answer on this numbered tree to the
+matching solver. The exhaustive solver retains its factorial bound.
+
 ## Nibbles math-formalize96-197
 
 **PARTIAL, 1 January 2027.** [Trimmed.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTrimmed.lean)

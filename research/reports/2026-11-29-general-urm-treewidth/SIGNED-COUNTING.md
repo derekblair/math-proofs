@@ -463,10 +463,16 @@ $T_0=3A+3B+5R+16+H+1$. The worker retains the action and close bit.
 the ordinary ordered alternatives with pass and forest scan results
 as parameters. [Close.transfer](URMPostorderTrialClose.lean) derives
 the next arity and switches operand tapes after accumulation. Empty
-tables and single empty rows have different encodings. The remaining
-work includes forest operations, canonicalization, arithmetic,
-insertion, service integration, reply generation and identification
-of the keyed row rules with the matching solver.
+tables and single empty rows have different encodings. A separate
+[service proof](URMPostorderGraphSession.lean) connects the two operand reads, list update
+and physical close across every offer. [The terminal scan](URMPostorderGraphPacketReply.lean)
+generates the zero key and padding clock from the run, with a separate
+presence bit even when all stored coefficients cancel.
+[The typed construction](URMPostorderGraphOrdinal.lean) implements the ordered recurrence for
+decodable fixed-width rows and bounded local lists. Applying it to
+matching still requires bounded encodings, forest operations,
+canonicalization and signed arithmetic. The [proof map](../../../lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
+lists the missing elementary costs, including insertion.
 
 ### Full endpoint cells and the solver
 

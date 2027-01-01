@@ -2687,3 +2687,56 @@ def main : IO Unit := do
   IO.println s!"{cases} typed tables with {terms} rows and {probes} probes"
 LEAN
 check_lean "$out/OrdinalTest.log" -DwarningAsError=true --run "$out/OrdinalTest.lean"
+cat > "$out/Labels.lean" <<'LEAN'
+import URMPostorderGraphLabelFile
+open URMBitRun URMBitRun.Graph URMSeparator
+
+def check (p m : Nat) (xs : List Nat) : IO (Nat × Nat) := do
+  let es : List (Row p 1) := (List.range m).map fun i =>
+    ((BitVec.ofNat p (2*i+1),BitVec.ofNat p (i+1)),true,false,0)
+  let q := Shape.chain xs
+  let l := Trim.code q
+  let rs := xs.map (Trim.row es)
+  let mut y := LabelFile.start p l (LabelFile.bank es)
+  let bound := 2*m*p+2*l.length+(xs.sum+xs.length)*(3*p+2)+xs.length+4
+  let mut n := 0
+  for _ in [:bound+1] do
+    unless LabelFile.cells y ≤ LabelFile.space m p xs.length l do
+      throw (IO.userError "paired endpoint storage")
+    let some next := LabelFile.step y | break
+    y := next
+    n := n+1
+  let expected := rs.flatMap fun e => [(names e).1,(names e).2]
+  unless y == LabelFile.finish p xs.length l (LabelFile.bank es) (LabelFile.bank rs) &&
+      LabelFile.decode p y.count y.out == expected && n == bound do
+    throw (IO.userError "endpoint order, decoding, restoration or time")
+  if xs.isEmpty then return (n,0)
+  let r : Trim.File := [none,some true,some false,some false]
+  let mut z := Slice.start (l ++ r)
+  let mut k := 0
+  for _ in [:2*l.length+3] do
+    unless Slice.cells z ≤ 3*l.length+r.length+5 do throw (IO.userError "split peak")
+    let some next := Slice.step z | break
+    z := next
+    k := k+1
+  unless z == Slice.State.done l r && k == 2*l.length+2 do throw (IO.userError "split")
+  return (n,k)
+
+def main : IO Unit := do
+  let mut count := 0
+  let mut labels := 0
+  let mut splits := 0
+  let mut splitSteps := 0
+  for p in [:5] do
+    for m in [:5] do
+      for n in [:5] do
+        for i in [:m^n] do
+          let xs := (List.range n).map fun k => i / m^k % m
+          let (a,b) ← check p m xs
+          count := count+1
+          labels := labels+a
+          if b > 0 then splits := splits+1
+          splitSteps := splitSteps+b
+  IO.println s!"{count} paired endpoint runs in {labels} steps, {splits} splits in {splitSteps} steps"
+LEAN
+check_lean "$out/Labels.log" -DwarningAsError=true --run "$out/Labels.lean"

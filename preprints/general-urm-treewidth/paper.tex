@@ -29,9 +29,9 @@ A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
 numbered recurrence. Lean verifies the construction of a numbered
 plan from packet bits and its evaluation for parameterized row rules.
-From packet bits a machine searches, groups and writes a trimmed
-preorder of row addresses. Local slot assignment, command writing
-and table switching need prepared inputs. The bit bound is conditional.
+A machine for fixed-width row rules runs from packet bits through
+the initial query. Its traversal and update still use list operations.
+The matching interpretation and bit bound are conditional.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -3838,9 +3838,9 @@ tag and index stacks. An edge also pushes one row of payload
 bits. At a fork the right traversal pushes above the left.
 Thus induction with arbitrary initial stacks gives
 \texttt{Edits.routed}. The three payload stacks are the columns
-of the rows in trimmed leaf order, last row on top. Fetching these
-rows, forming junctions and producing the requests, selectors and
-fields by traversal still require a bit proof.
+of the rows in trimmed leaf order, last row on top. Pages~\pageref{sec:fringe}--\pageref{sec:gathered}
+give a traversal and a stack pass for these rows. The traversal
+itself still needs a bit bound.
 
 \paragraph{Producing the reverse script from a preorder file.}
 \label{sec:serial}
@@ -3920,8 +3920,8 @@ alone, now ending at the preorder file, and $R=E(N)+s$,
  &2+\max\{6N+s+27+Z,M_*,R+X,D+a+2+P\}.
 \end{split}
 \]
-The service still has to realize the keyed events. The root table
-conclusion uses the command decoder on the actual tape.
+The root table conclusion uses the command decoder on the actual
+tape. Page~\pageref{sec:attend} supplies a service for given local rules.
 
 \paragraph{From the dictionary to the trial handler.}
 \label{sec:handoff}
@@ -3943,8 +3943,8 @@ trimming, routing and writing in at most $Q+U+Y+4$ steps and
 $H_0+2S+L+3(2Y+1)+4$ bits, with $H_0,S,Q$ as on
 page~\pageref{sec:trimmed}. The four transitions enter trimming,
 routing, writing and the output state. Only the packet stacks and
-preorder file reach the serial pass. This composition is conditional
-on routing.
+preorder file reach the serial pass. Page~\pageref{sec:gathered} supplies the routing
+with two list operations.
 
 Write $U_0,M_0$ for these two conditional bounds. Let $T_g,B_g$
 be the time and three-bit unit bounds of \texttt{Allocate.pass}.
@@ -4064,13 +4064,249 @@ index costs no step and zero costs at most the close time plus one.
 The trial word and slot marks stay parked. The extra reserve is
 the initial close charge plus three control bits.
 
-The open bit costs include traversing the trimmed file, forming
-junctions, routing inherited indices and generating the writer
-inputs. The event service still needs row layouts, branch generation,
-forest and canonical tests, arithmetic, insertion and integration
-with the return handler. Emitting the reply remains open. Identifying
-the keyed rules with the matching solver is also open. The overall
-bit theorem remains a written result.
+\paragraph{Reading the trimmed file without an exterior list.}
+\label{sec:fringe}
+The routing problem admits a smaller interface than the recursive
+definition suggests. At a fork with exterior $O$ and child supports
+$A,B$, write
+\[
+ J_*=(A\cap B)\cup\bigl((A\cup B)\cap O\bigr).
+\]
+For $x\in A$, membership in $J_*$ is equivalent to membership in
+$O\cup B$. For $x\in B$ it is equivalent to membership in $O\cup A$.
+Consequently each child can take the same parent directory as
+its exterior test. At the root this directory is empty. The test
+need only be right on the current support. The algorithm filters
+the concatenated endpoint sequences before discarding all but the
+last occurrence of each surviving name. It therefore preserves the
+\emph{order} of the junction. This matters when several new names
+compete for the least vacant slot.
+
+For a pair of subtrees, initialize a unary counter to one just
+after the fork. A fork increases it, an address terminator decreases
+it, and an address tick leaves it alone. Stop when the counter first
+vanishes. Induction on the left subtree shows that exactly its file
+has moved to the reverse stack. Turn this stack onto a fresh one.
+For lengths $l,r$ the split takes $2l+2$ transitions and uses at most
+$l+r+3+(2l+2)$ cells of up to two bits each. A nonempty trimmed child always has a symbol.
+The empty grouping occurs separately at the root.
+
+For a file of $l$ symbols containing $z$ leaf addresses, let
+$A_0=\sum(i+1)$ over those addresses. Move the two endpoint columns
+in parallel and consume the $p$ name marks for each visited row.
+A terminator copies both names. Rewind every visited row after
+the copy. The explicit count $z$ distinguishes zero-bit names.
+With $m$ packet rows, \texttt{LabelFile.pass} uses
+\[
+ 2mp+2l+A_0(3p+2)+z+4\quad\text{steps},\qquad
+ p+z+4+2(l+mp+zp)\quad\text{active bits}.
+\]
+This works for repeated addresses in range. The two descriptor
+sweeps use the single-address specialization.
+
+The first sweep measures the largest junction or leaf, keeping at
+least one slot. The second carries the current junction list and
+the reversed slot words returned by the allocator. Look up each
+inherited name in the parent directory and issue a fresh request for
+each miss. Select the internal names for drops and the names absent
+from each child for additions. At a leaf look up both endpoints
+in their original order, even when they coincide. After the left
+subtree resume with the same parent directory for the right subtree.
+Induction with arbitrary earlier fields gives
+\texttt{Fringe.correct}. It reconstructs the tags and slot words
+of \texttt{Edits.route} without a supplied tree or a total slot map.
+
+\paragraph{Routing the three payload columns.}
+\label{sec:gathered}
+Put $\tau=m(m+1)/2$ and $\ell=\max(0,m-1)+\tau$. The full file has
+$\ell$ symbols because the leaves permute the record positions.
+Turn both masks and the signed column into record order. For an
+address $i$, skip $i$ records and copy the next record. Spend and
+restore the $u$ width marks for each signed field of $u+1$ bits.
+The forward scan costs $(i+1)(2u+4)$ steps and the return costs
+$(i+1)(u+3)+1$. Each fork costs one step. Counting both full turns,
+the address rewind and a separate copy of the width gives
+\[
+ \begin{split}
+ G&=2m(u+3)+2\ell+\tau(3u+6)+m+2u+6,\\
+ L_g&=H_0+2\ell+m(u+3)+u+4.
+ \end{split}
+\]
+Here $G$ is the exact duration of \texttt{Gathered.pass} and $L_g$
+bounds its peak in bits. Its result restores the packet and addresses,
+with the payloads in precisely the order needed for the writer.
+Selections depend on position, so equal or reversed records require
+no convention for resolving ties.
+
+For descriptor cost $U_d,L_d$, park the result, run this pass and
+discard the address file one symbol at a time. The routing contract
+on page~\pageref{sec:handoff} holds with
+\[
+ U=U_d+G+\ell+4,\qquad L=L_d+3L_g+4.
+\]
+In \texttt{Routed.produces} the two descriptor sweeps count as two
+calls. Their boundary storage is the packet, twice the address
+length, three bits per tag and slot symbol, $b$ slot marks and two
+control bits. This accounting excludes internal list work and space
+during either call. In particular, the local access charges above
+alone do not pay for the recursive traversal.
+
+\paragraph{One desk for all offers.}
+\label{sec:attend}
+Let $J,H$ denote key and proposal widths, $a=2J+H$, and let every
+successful proposal have a $V$-bit payload. Require competition of
+two such payloads to return $V$ bits. Put $F=2^J(J+V+1)$ and let
+$C$ be the initial script length in two-bit symbols. At a command
+boundary and after every offer, keys are distinct within each
+stored table and within the accumulator. Each uses at most $F$ symbols. The two dummy
+operands fit as well. The remaining script length in commands plus
+the table depth never exceeds $D$. Indeed a close consumes one
+command and creates at most one additional table. It also leaves a
+suffix of the correctly decoded script. These properties are
+preserved by misses, competitive updates and first insertions.
+
+Start the first command with two dummy rows. Transfer the two live
+operand heads into the lookup gate. The script, accumulator and
+waiting tables stay parked. At the gate return both operand tapes
+and the trial word have been restored. Use the two optional results
+and the proposal field of the restored word. Only two hits can give
+a branch. The local update call reads the command, performs that
+branch and the keyed insertion if required, then supplies the zero
+test. It leaves exactly the post-update desk on
+page~\pageref{sec:commit}. The lookup bound on a frame is
+$B=(2J+3)F+2F+2$, since each row costs at least one symbol.
+A conservative allowance for this worker and return is
+\[
+ \begin{split}
+ P_0&=(b-1)+20+2C+7F+3D(F+1),\\
+ P&=P_0+2a+3+6F+8,\\
+ T&=(3a+5+2B)+3C+5F+12 .
+ \end{split}
+\]
+Here $P$ excludes the shared trial word. The time $T$ includes
+an allowance for the first mount and for closing even on a positive
+offer. The clock pays for the final return. Only zero closes. Within each block of
+$2^a$ offers the positive indices preserve the current command.
+Zero occurs last. Induction over the blocks gives the exact final
+desk with one saved root table and no accumulator rows, including
+when the root has no entries. The operand reads are stack steps.
+Initializing the gate and performing the update are macro operations.
+
+\paragraph{Reading and interpreting the reply.}
+\label{sec:rootread}
+The saved frame is reversed. Its last row therefore arrives first,
+with the key and payload in forward bit order. Start with $V$ zero
+bits. Compare the query to each key, restoring the query between
+rows. On a hit discard the provisional payload and save the new
+one in reverse. The last hit is the first in ordinary table order.
+Each provisional bit is charged once for its subsequent disposal
+or delivery. Consume the frame delimiter, clear the query and
+prepend a presence bit. For $z$ rows, $c$ frame symbols before the
+delimiter and $r$ deeper symbols, \texttt{Readout.pass} takes at most
+\[
+ 2V+J+2c+2z+3\quad\text{steps},\qquad
+ 3(c+1+r)+V+J+6\quad\text{bits}.
+\]
+It preserves the deeper stack. This local statement permits repeated
+keys and variable payloads. For the actual root $c=z(J+V+1)$ and
+$z\le2^J$. First-hit insertion implies that the reply is the ordered
+right fold of competition over the root proposals at the queried key.
+An empty or cancelling payload is still a hit. Only the absence of
+such proposals gives a zero presence bit.
+
+For a parked query and $V$ marks, \texttt{Integrated.run} joins the
+packet machine to this scan. If the solve uses $M$ bits including its
+suffix of length $s$, allow
+\[
+ \begin{split}
+ &b+a+2+2V+J+2F+2\cdot2^J+3\quad\text{additional steps},\\
+ &\max\{M+J+V+2,\ s+a+b+3(F+1)+V+J+8\}\quad\text{bits}.
+ \end{split}
+\]
+The suffix remains parked in reverse order. These bounds refer to
+the supplied fixed-width rules and count the macro calls as above.
+
+For the initial query we can dispense with both parked inputs.
+Count the $u$ ticks of the score width while reading the packet.
+Count a node whenever the trial clock takes a node mark. Determinism
+identifies the first part of the run with the reader prefix. During
+the solve, spent and remaining node marks sum to $D$. Thus these
+two observers leave $u,D$ marks when the worker stops. They advance
+with the observed transitions.
+
+To build the padding clock, generate two copies of $J$ marks and
+one copy of $H$ from the $b$ slots. Split the pulses of the trial
+clock on page~\pageref{sec:clocks} into simultaneous writes to the
+two key stacks and separate writes to the proposal stack. The first
+sweep uses $45$ double writes and $28$ single writes per slot, then
+six double and five single writes. The later sweeps use $15$ double
+and seven single writes per slot, then two double and one single
+write. Including the divisions, allow
+$Q'=76b+16+\lfloor\log_2(b+1)\rfloor(27b+10)$ steps.
+Consume the two copies of $J$ together to write the zero query.
+Turn the final trial bits into $a$ marks and add two. Sweep the
+$H$ marks $D$ times, then sweep the resulting $y=a+2+DH$ marks
+$D+1$ times starting from $u+1$. This gives precisely
+$V=u+1+(D+1)y$, the payload width of the signed algorithm.
+For $p(x,z)=x(2z+3)$ the time and space allowances are
+\[
+ \begin{split}
+ A&=Q'+(b+J+a+3)+p(D,H)+1+p(D+1,y)+1+(H+D+1+y+1),\\
+ B'&=18+b+D+u+a+2A.
+ \end{split}
+\]
+The second bound follows since a step adds at most two cells.
+Thus \texttt{PacketReply.run} starts with the packet and suffix
+alone for the given instance of the rules. It emits $V+1$ bits.
+Allow $A+2+2V+J+2F+2\cdot2^J+3$ steps beyond the solve, and
+\[
+ \max\{M+D+u+2,\ s+3(F+1)+B'+2,\ s+3(F+1)+V+J+8\}
+\]
+bits overall, still with the macro convention.
+
+\paragraph{What suffices for the typed recurrence.}
+\label{sec:typedreply}
+Take a table of typed keys and values, an injective encoding of
+keys in $J$ bits and a payload encoder. Require encoded competition
+to agree with typed competition. For a leaf, a single typed operand
+or a pair, enumerate the $2^H$ proposal indices in increasing order.
+After misses are removed the list must equal the encoded typed
+branches in order, including each repetition and the factors from
+both child values where applicable. For a pair with values $x,y$
+and local factor $z$ the specified product is $x(yz)$.
+
+Insertion commutes with encoding by injectivity and the competition
+law. Thus so does collection by a right fold. Induction on the
+numbered tree now identifies the complete ordered tables, since
+concatenation over child rows preserves the local list equalities.
+The first-hit scan commutes with encoding as well. In particular,
+if the initial key encodes to zero, \texttt{PacketReply.typed}
+gives the reply of this recurrence. The proof uses neither
+commutativity nor cancellation.
+
+For bounded typed formats one can construct the local rules.
+Suppose the key and payload encoders have left inverses, every
+payload has width $V$ and each local list has length at most $2^H$.
+Decode the operands, then propose position $i$ if it exists in
+the typed list. By induction on the padded length, filtering out
+the absent positions recovers the original list. Encode the result
+of typed competition on decoded payloads and keep the left word
+if decoding fails. This gives the width and order laws even for
+a noncommutative competition. The conclusion of \texttt{Ordinal.run}
+requires no separately supplied row worker. It charges indexed
+selection and evaluation of the lists as part of the update call.
+
+Two gaps remain in applying this result to the bit theorem.
+First, give elementary steps and bounds for the descriptor walks,
+including their recursion stack, directory tests, requests and
+selectors. Do the same for mounting the lookup gate and for the
+update, including decoding, forest and canonical tests, arithmetic,
+insertion and zero detection. The existing program family still
+uses the score and slot widths as parameters. Second, give the matching
+state encoding, prove the local ordered branch and competition laws
+and identify the typed recurrence on this tree with the numbered
+matching solver. The signed interpretation and the uniform overall
+bit bound remain written results.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set
@@ -10142,10 +10378,10 @@ terminal control and size tests
 through cleanup (pages~\pageref{sec:cutclient}--\pageref{sec:firstcall}).
 Pages~\pageref{sec:repeat}--\pageref{sec:checkedgroup} charge
 retries, recursive planning, grouping and physical trimming.
-The slot allocator and preorder writer on page~\pageref{sec:allot}
-need their input streams. Pages~\pageref{sec:clocks}--\pageref{sec:commit}
-cover the clocks, setup handoff, operand service and return.
-The worker must still compute the updates.
+Pages~\pageref{sec:allot}--\pageref{sec:typedreply} cover slot assignment,
+writing, table service and the reply. The traversal and update
+still need elementary bounds and the matching rules need a proof
+of the local encoding laws.
 
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,

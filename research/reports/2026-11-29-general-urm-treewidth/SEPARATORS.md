@@ -506,9 +506,80 @@ execution theorem to a handler with a script, unary slot count and
 optional table storage. The parked suffix is inaccessible to the
 worker. [Commit.event](URMPostorderGraphCommit.lean) takes the
 restored word, zero flag and updated accumulator. The cursor and
-switch advance only at zero, including on misses. The worker,
-its integration across all calls, reply and graph matching
-interpretation remain open.
+switch advance only at zero, including on misses. The next passes supply
+this service for fixed-width local rules.
+
+### From addresses to all five fields
+
+At a fork with exterior $O$ and child supports $A,B$, form
+$J_*=(A\cap B)\cup((A\cup B)\cap O)$. On $A$, membership in $J_*$
+is membership in $O\cup B$. The symmetric statement holds on $B$.
+A child therefore needs only the parent directory. The root starts
+with an empty directory. Keep the last occurrence after filtering
+the ordered endpoint lists. This gives the same order for assigning
+vacancies. [Fringe.correct](URMPostorderGraphFringeWalk.lean) first measures the width,
+then carries this directory and its reverse slot words through both
+subtrees. The two sweeps use list operations.
+
+For a left file of length $l$, [Slice.pass](URMPostorderGraphSlice.lean) reaches its boundary
+and restores it in $2l+2$ steps. Forks increase the pending count,
+address terminators decrease it. For a file of $l$ symbols with $z$
+addresses, write $A_0=\sum(i+1)$ over the addresses. [LabelFile.pass](URMPostorderGraphLabelFile.lean)
+reads paired $p$-bit names from $m$ rows, even on repeated indices.
+It takes $2mp+2l+A_0(3p+2)+z+4$ steps and
+$p+z+4+2(l+mp+zp)$ active bits.
+
+For the whole file let $\tau=m(m+1)/2$ and
+$\ell=\max(0,m-1)+\tau$. The permutation of positions fixes both
+the length $\ell$ and the sum $\tau$. For scores of $u+1$ bits,
+[Gathered.pass](URMPostorderGraphGathered.lean) copies the other three columns in leaf order
+and restores the packet, address file and width. Its exact time
+and space allowance, with $H$ the restored packet size, are
+
+$$
+G=2m(u+3)+2\ell+\tau(3u+6)+m+2u+6,\qquad
+L_g=H+2\ell+m(u+3)+u+4.
+$$
+
+If descriptors cost $U_d,L_d$, [RouteFields.routes](URMPostorderGraphRouteFields.lean)
+supplies $U=U_d+G+\ell+4$ and $L'=L_d+3L_g+4$ above.
+[Routed.produces](URMPostorderGraphRouted.lean) takes $U_d=2$ and counts the boundary
+states for $L_d$. Charging the internal work of the sweeps, including
+the recursion stack, directory tests, requests and selectors, remains open.
+
+### The service and reply
+
+Use $J,H$ now for key and proposal widths, $a=2J+H$ and $C$ for the
+initial script size. Require successful offers and competition of
+two $V$-bit values to produce $V$ bits. Each operand, saved table and
+accumulator occupies at most $F=2^J(J+V+1)$ symbols before the table
+delimiter. The remaining command count plus waiting depth is at most
+$D$, the original node count. [Attend.worker](URMPostorderGraphAttend.lean) runs the two
+readers on the operand tapes. Gate initialization and the computation
+after they return are each one macro transition. The latter decodes
+the command, selects the proposal, calls the rule on two hits and
+updates the accumulator. [Dispatch.service](URMPostorderGraphDispatch.lean) handles the first
+mount and every close. Set $B=(2J+3)F+2F+2$. An allowance per offer,
+excluding the return already in the clock, and a desk allowance
+excluding the shared word, are
+
+$$
+T=3a+5+2B+3C+5F+12,\qquad
+P=b-1+20+2C+7F+3D(F+1)+2a+3+6F+8.
+$$
+
+[Session.execute](URMPostorderGraphSession.lean) identifies the saved root and suffix.
+[Readout.pass](URMPostorderGraphReadout.lean) traverses the reversed frame, keeping the
+last hit seen. Each provisional bit pays for its later replacement
+or delivery. On the root allow $2V+J+2F+2\cdot2^J+3$ steps.
+[Ruler.generate](URMPostorderGraphRuler.lean) writes the zero key and
+$V=u+1+(D+1)(a+2+DH)$ unary marks. [PacketReply.run](URMPostorderGraphPacketReply.lean)
+returns a presence bit and $V$ bits of payload or zero padding.
+[Pages 60–62](../../../preprints/general-urm-treewidth/paper.pdf#page=60)
+give the full allowances. [Ordinal.run](URMPostorderGraphOrdinal.lean) realizes the typed
+recurrence by indexing bounded branch lists with decodable fixed-width
+rows. An elementary update, a uniform program and the matching
+interpretation of the typed rules remain open.
 
 ## Reference implementation and written bound
 

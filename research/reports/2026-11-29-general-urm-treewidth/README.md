@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [137-module check](urm-bit-pass-check.sh) starts with
+The separate [165-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -879,21 +879,34 @@ The [stack audit](urm-address-audit.py) checks every address,
 join and step count on the graph fixtures and synthetic masks.
 It also tests inherited slots interleaved with fresh requests.
 
-[Pages 41–58](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+[Pages 41–62](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
 give the bounds. [Local slot allocation](URMPostorderGraphOccupy.lean)
 starts with unary requests and a slot count. [Writing the numbered
 preorder](URMPostorderGraphWrite.lean) starts with five field stacks
-and two unary widths. The [setup handoff](URMPostorderGraphPipeline.lean)
-requires the traversal that connects them. The [execution theorem](URMPostorderGraphService.lean)
-uses a desk with the script, slot count and local storage. The
-[return handler](URMPostorderGraphCommit.lean) closes at zero even
-on a miss. The service must still compute the update and reach
-this handler. The [edge alternatives](URMPostorderTrialBranches.lean)
-preserve skip and select order given the finished branch results.
-The [table switch](URMPostorderTrialClose.lean) now runs inside
-the return handler. Its preconditions must hold after each update. The
-[proof map](../../../lean/docs/general-urm-treewidth.md#direct-bit-algorithm-from-graph-input)
-identifies the remaining gap to the matching recurrence.
+and two unary widths. The [traversal](URMPostorderGraphRouted.lean)
+supplies those inputs from the trimmed file and restored columns.
+At a fork the child tests exterior membership against the parent
+junction. [Two list sweeps](URMPostorderGraphFringeWalk.lean) compute the width and generate
+the tag and slot stacks. [The payload pass](URMPostorderGraphGathered.lean) reads each mask
+and score by record position with explicit stack costs.
+
+[Both row readers](URMPostorderGraphAttend.lean) now run at each offer. The [handler](URMPostorderGraphDispatch.lean)
+and [service invariant](URMPostorderGraphSession.lean) link the last offer of each command
+to the physical close, even on a miss. [PacketReply.run](URMPostorderGraphPacketReply.lean)
+starts from packet bits and a suffix for given fixed-width local rules.
+It ends with a flag and the payload at the zero key, using zero padding
+on a miss. [Ordinal.run](URMPostorderGraphOrdinal.lean) obtains the rules by indexing bounded
+typed branch lists with decodable rows. The [proof map](../../../lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
+distinguishes the stack passes from the remaining list operations.
+The descriptor walks, gate setup and row updates need elementary
+costs. The program still depends on widths. Its equivalence to the
+matching solver remains open.
+
+The [slot audit](urm-routed-audit.py) decodes the emitted script,
+uses live slot numbers to run signed tables and checks the optimum
+and size histogram by enumerating matchings on the original names.
+This tests the layout and signed semantics independently of the
+generic Lean service.
 
 The [packet audit](urm-column-audit.py) checks signed fields,
 orientations, masks and suffixes on 1,041 packets. It measures widths,
