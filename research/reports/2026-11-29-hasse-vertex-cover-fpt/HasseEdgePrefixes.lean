@@ -1,4 +1,5 @@
 import HasseEdgePredictions
+import HasseEdgeWindows
 
 /-! Consequences independent of the value of the remaining inspection
 sum. The two literal clocks have the predicted leading digits and
@@ -128,5 +129,22 @@ theorem edge_residues_49 :
     EdgeResidues 0 edgePaired3 (2^49) ∧ EdgeResidues 1 edgePaired4 (2^49) ∧
     EdgeResidues 2 edgePaired5 (2^49) ∧ EdgeResidues 3 edgePaired6 (2^49) :=
   edge_residues_of_bounds edge_tail_bounds (by decide) (by decide)
+
+/-- After the visit reduction the four grid tests all measure the same
+remaining sum. This direction needs neither tails nor slice counts. -/
+theorem edge_windows_iff : GridResidues ↔ edgeRemainder = 186901709434827 := by
+  rw [edge_grid_windows, edge_grid_3, edge_grid_4, edge_grid_5, edge_grid_6, edge_tail_split]
+  omega
+
+/-- The first inspection residue now implies the other three. -/
+theorem edge_first_window :
+    Layout.gridInspections 2 3 % 2^49 = 282483455509612 ↔ GridResidues := by
+  refine ⟨fun h => edge_windows_iff.mpr ?_, fun h => h.1⟩
+  have bounds := edge_tail_bounds
+  rw [edge_inspections_3] at h
+  have decomp := Nat.mod_add_div (319706126567308333380 + edgeTail) (2^49)
+  rw [h] at decomp
+  rw [edge_tail_split] at bounds decomp
+  omega
 
 end HasseCounting.Stack.SampleSweep.Segment

@@ -1302,7 +1302,7 @@ open Lean
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Replay scope {checked-companions} eligible, {companions} recursive companions"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 4337 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 4340 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -4469,6 +4469,7 @@ example (rest : edgeRemainder = 186901709434827) :
   edge_absolute_predictions rest
 example : EdgeResidues 0 edgePaired3 (2^49) ∧ EdgeResidues 1 edgePaired4 (2^49) ∧
     EdgeResidues 2 edgePaired5 (2^49) ∧ EdgeResidues 3 edgePaired6 (2^49) := edge_residues_49
+example : Layout.gridInspections 2 3 % 2^49 = 282483455509612 ↔ GridResidues := edge_first_window
 example : edgeVisits 1 zeroVisit = 5 := Minor.Residue.first_zeros
 example : 1575950823675 ≤ edgeTail ∧ edgeTail ≤ 505880214399675 := edge_tail_bounds
 example : gridTicks 2 3 = 710165170465262000342192978781978 + edgeTail := edge_grid_3
@@ -4533,6 +4534,9 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_increases
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_absolute_predictions
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_residues_of_bounds
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_windows_iff
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_first_window
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_grid_residues
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_residues_49
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unsigned_3
 #print axioms HasseCounting.Stack.Minor.one_bit
@@ -4568,6 +4572,7 @@ example : gridTicks 2 3 = 710165170465262000532056530098754 ∧
     gridTicks 2 4 = 710165205647893852300841982062874 ∧
     gridTicks 2 5 = 710165240830526866069319012620044 ∧
     gridTicks 2 6 = 710165276013161041837506810872637 := edge_grids_exact
+example : GridResidues := edge_grid_residues
 example : EdgeBudgets 0 edgePaired3 ∧ EdgeBudgets 1 edgePaired4 ∧
     EdgeBudgets 2 edgePaired5 ∧ EdgeBudgets 3 edgePaired6 := edge_budgets_exact
 example : EdgeLiteral 0 edgePaired3 4810 3 3 ∧ EdgeLiteral 1 edgePaired4 9323 6 12 ∧

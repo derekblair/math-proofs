@@ -27,6 +27,10 @@ theorem edge_grids_exact :
   rw [edge_grid_3, edge_grid_4, edge_grid_5, edge_grid_6, edge_tail_exact]
   exact ⟨rfl, rfl, rfl, rfl⟩
 
+/-- Discharge the earlier four assumptions from the certificate route. -/
+theorem edge_grid_residues : GridResidues :=
+  edge_windows_iff.mpr edge_remainder_exact
+
 theorem edge_budgets_exact :
     EdgeBudgets 0 edgePaired3 ∧ EdgeBudgets 1 edgePaired4 ∧
     EdgeBudgets 2 edgePaired5 ∧ EdgeBudgets 3 edgePaired6 :=
