@@ -44,7 +44,7 @@ private theorem count (a b : Packet.State) (e : Packet.step a = some b) :
   unfold Packet.step at e
   split at e <;> repeat' split at e
   all_goals simp only [Option.some.injEq,reduceCtorEq] at e
-  all_goals first | contradiction | (subst b; simp [mark,*])
+  all_goals first | contradiction | (subst b; simp [mark, *])
 
 private theorem debit (a b : Trial.State) (e : Trial.step a = some b) :
     a.nodes = b.nodes + wrap a := by
@@ -146,7 +146,9 @@ private theorem launch (write : Produces a es tail U L) :
   have stage (s : StoreOf σ β) : g (.setup s) =
       match Setup.prep (Clocks.step make) s with
       | some t => some (.setup t)
-      | none => some (.solve s.2) := rfl
+      | none => some (.solve s.2) := by
+    cases eq : Setup.prep (Clocks.step make) s <;>
+      unfold make at eq <;> simp only [g,Handoff.run,Setup.run,Process.step,eq]
   have packet := Packet.read p w es.length (Graph.payload es) tail (length_payload es)
   have first := lift (f := g) packet (fun s => ⟨.input s,0,s.w⟩) (by
     intro s t e

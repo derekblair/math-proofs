@@ -79,7 +79,7 @@ theorem scan (es : List (Row p w)) (q : Shape Nat) (ok : ∀ i ∈ q.rows, i < e
         Nat.add_mul]
       omega
     simp only [l,code,List.cons_append,List.append_assoc,List.reverse_cons,List.reverse_append,
-      List.singleton_append,Trim.fetch,Shape.rows,gather,List.foldr_append]
+      Trim.fetch,Shape.rows,gather,List.foldr_append]
     exact .next rfl (a.append b)
 
 private theorem rewind (u v : File) (w : Nat) (a c : Fields) :
@@ -159,8 +159,8 @@ def finish (r : Release.State) (o : File) (c : Columns) : State :=
 
 def packetState (s : State) : Release.State :=
   let a := s.pick.src
-  {s.park with w := s.pick.clock,
-    data := {s.park.data with required := a.required, allowed := a.allowed, score := a.score}}
+  let c := {s.park.data with required := a.required, allowed := a.allowed, score := a.score}
+  {s.park with w := s.pick.clock, data := c}
 
 theorem restored (r : Release.State) (o : File) (c : Columns) :
     packetState (finish r o c) = r ∧ (finish r o c).pick.tape = o ∧

@@ -114,7 +114,7 @@ theorem mono (s z : State) (e : step s = some z) : cells s ≤ cells z := by
     cases e
     simp only [cells,Fields.size, *,emit,extra,List.length_cons,List.length_nil]
   all_goals repeat' split
-  all_goals try simp only [List.length_cons,extra]
+  all_goals try simp only [List.length_cons]
   all_goals omega
 
 theorem bound {s z : State} {n L : Nat} (r : Run step s n z) (h : cells z ≤ L) :

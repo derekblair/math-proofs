@@ -84,6 +84,7 @@ theorem walk_eq (es : List (Row p w)) (q : Shape Nat) (trim : q.Trim)
       have right := u trim.2.2.2 k (by omega) j (out++x) s
       have il (g : Fields) := left g c.1 ls
       have ir (g : Fields) := right g c.2 us
+      dsimp only [s,j,x,y] at act drop add il ir
       rw [walk,pair _ _ _ trim]
       simp only [show (file parent r).keys = parent from rfl,localize h,act,drop,
         add,il,ir]

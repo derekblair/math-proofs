@@ -47,7 +47,7 @@ theorem lookup (x : Nat) (j : List Nat) (s : Map t) (h : x ∈ j) :
       find,split]
     by_cases eq : x = y
     · subst y; simp [Tape.slot]
-    · exact (if_neg eq).trans (ih ((List.mem_cons.mp h).resolve_left eq))
+    · exact (ite_eq_right eq).trans (ih ((List.mem_cons.mp h).resolve_left eq))
 
 def requests (d : Book) : List Nat → Word
   | [] => []
@@ -66,8 +66,8 @@ theorem inheritSlots (j parent out : List Nat) (r : Map t) (h : Agrees j parent 
     have a := ih (fun y hy => h y (List.mem_cons_of_mem _ hy))
     rw [requests,Allot.requests,a]
     by_cases m : x ∈ parent
-    · rw [if_pos (show x ∈ (file parent r).keys from m),if_pos (e.mp m),lookup _ _ _ m]
-    · rw [if_neg (show x ∉ (file parent r).keys from m),if_neg (mt e.mpr m)]
+    · rw [ite_eq_left (show x ∈ (file parent r).keys from m),ite_eq_left (e.mp m),lookup _ _ _ m]
+    · rw [ite_eq_right (show x ∉ (file parent r).keys from m),ite_eq_right (mt e.mpr m)]
 
 def allocate (t : Nat) (d : Book) (j : List Nat) : Book :=
   let input := Occupy.State.seed (requests d j) (t+1) []

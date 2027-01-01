@@ -75,7 +75,7 @@ theorem conserve (s t : State) (e : step s = some t) : cells t ≤ cells s := by
   unfold step at e
   split at e <;> repeat' split at e
   all_goals simp only [Option.some.injEq,reduceCtorEq] at e
-  all_goals first | contradiction | (subst t; simp [cells,*] <;> omega)
+  all_goals first | contradiction | (subst t; simp [cells, *] <;> omega)
 
 private def bits (xs : Word) : Stack := (xs.map some).map some
 
@@ -221,7 +221,7 @@ private theorem scan (q : BitVec j) (v : Nat) (xs : List (Entry j)) (s : Stack) 
     rw [cons,length_cons,List.length_cons,find]
     by_cases eq : x.1 = q
     · rw [ite_eq_left eq]
-      rw [decide_eq_true eq,if_pos rfl] at cmp
+      rw [decide_eq_true eq,ite_eq_left rfl] at cmp
       have c := clear t (word q) d h
       have p := copy s (word q) x.2 []
       rw [List.append_nil] at p
@@ -229,7 +229,7 @@ private theorem scan (q : BitVec j) (v : Nat) (xs : List (Entry j)) (s : Stack) 
       simp only [d,List.length_reverse,length_word,payload,Option.getD_some] at le ⊢
       omega
     · rw [ite_eq_right eq]
-      rw [decide_eq_false eq,if_neg (by decide : false ≠ true)] at cmp
+      rw [decide_eq_false eq,ite_eq_right (by decide : false ≠ true)] at cmp
       have p := skip s (word q) x.2 d h
       refine ⟨_,false,?_,prev.append (.next rfl (cmp.append p))⟩
       rw [length_word]

@@ -188,7 +188,7 @@ theorem scan (es : List (Row p w)) (q : Shape Nat) (ok : ∀ i ∈ q.rows, i < e
         Nat.add_mul]
       omega
     simp only [l,code,List.cons_append,List.append_assoc,List.reverse_cons,List.reverse_append,
-      List.singleton_append,fetch,Shape.rows,append,List.length_append,← Nat.add_assoc]
+      fetch,Shape.rows,append,List.length_append,← Nat.add_assoc]
     exact .next rfl (a.append b)
 
 private theorem rewind (p k : Nat) (u v : File) (a c : Tape) :
@@ -332,10 +332,10 @@ theorem lookup_eq (es : List (Row p w)) (tail : Word) :
   funext i
   by_cases h : i < es.length
   · have ok : ∀ j ∈ (Shape.edge i).rows, j < es.length := by simpa [Shape.rows] using h
-    rw [lookup,if_pos (show i < (Release.start es tail).m from h),
+    rw [lookup,ite_eq_left (show i < (Release.start es tail).m from h),
       read_spec es tail _ ok,Fringe.vertices]
     rfl
-  · rw [lookup,if_neg (show ¬i < (Release.start es tail).m from h)]
+  · rw [lookup,ite_eq_right (show ¬i < (Release.start es tail).m from h)]
     simp only [Fringe.ends,Function.comp_apply,Trim.row,
       List.getElem?_eq_none (Nat.le_of_not_lt h),Option.getD_none]
     rfl

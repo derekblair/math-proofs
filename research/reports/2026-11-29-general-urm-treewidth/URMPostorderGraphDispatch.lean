@@ -74,7 +74,8 @@ theorem fits (v : σ → Nat) (P : Nat) (d : DeskOf σ) (g : Good w t j R D C d)
   cases g with
   | fresh cs s _ =>
     have q : (Trial.Cursor.file w cs).length ≤ C := s.tape
-    rw [Handoff.cells,Teller.space]; omega
+    change 2*(Trial.Cursor.file w cs).length+(t+1)+0 ≤ Teller.space t j R D C
+    unfold Teller.space; omega
   | loaded e x s => exact Nat.le_trans (Teller.capacity v w e x false).1 (Teller.reserve s)
 
 private theorem agree (f : Worker σ) (z y : Port σ) (eq : step f z = some y) :
@@ -114,11 +115,11 @@ theorem loaded (lim : Limited best branch R)
   dsimp only [act]
   rw [decoded e x s.safe s.code]
   by_cases live : e.1 = []
-  · rw [if_pos (by simp [live])]
+  · rw [ite_eq_left (by simp [live])]
     refine ⟨.loaded _ _ s,0,Nat.zero_le _,.ret
       (Nat.add_le_add_left (fits v P _ (.loaded _ _ s)) _) ?_⟩
     rw [result,live]; rfl
-  · rw [if_neg (by simp [live])]
+  · rw [ite_eq_right (by simp [live])]
     refine ⟨.loaded _ _ (advance s live lim h (value u)),?_⟩
     obtain ⟨n,le,a⟩ := run e x s live u len
     have updated : Valid w j R D C e ((work best branch).add j h e (value u) x) :=

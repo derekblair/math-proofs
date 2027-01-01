@@ -25,7 +25,7 @@ theorem eval_run {f : α → Option α} {s z : α} (h : Run f s m z)
   | next e _ ih =>
     cases n with
     | zero => omega
-    | succ k => rw [eval,e]; exact ih (by omega)
+    | succ k => rw [eval,e]; exact ih stop (by omega)
 
 inductive State where
   | read (k : Nat) (input back : File)
@@ -49,8 +49,7 @@ def cells : State → Nat
 
 theorem growth (s z : State) (e : step s = some z) : cells z ≤ cells s+1 := by
   unfold step at e
-  split at e <;> first | contradiction | (cases e; simp only [cells,List.length_cons,
-    List.length_nil]; omega)
+  split at e <;> cases e <;> simp only [cells,List.length_cons,List.length_nil] <;> omega
 
 private theorem read (a : Shape Nat) (trim : a.Trim) (live : a ≠ .nil)
     (k : Nat) (xs ys : File) :
@@ -69,7 +68,7 @@ private theorem read (a : Shape Nat) (trim : a.Trim) (live : a ≠ .nil)
   | fork a b ia ib =>
     obtain ⟨ha,hb,ta,tb⟩ := trim
     simp only [code,List.length_cons,List.length_append,List.reverse_cons,List.reverse_append,
-      List.append_assoc,List.singleton_append,List.cons_append]
+      List.append_assoc,List.cons_append]
     exact .next rfl ((ia ta ha (k+1) _ _).append (ib tb hb k _ _))
 
 private theorem turn (x l r : File) :
@@ -96,7 +95,7 @@ theorem pass (a : Shape Nat) (trim : a.Trim) (live : a ≠ .nil) (r : File) :
     unfold time l; omega
   rw [eq]
   exact (h.append (.next rfl z)).span growth (by
-    simp only [start,cells,List.length_append,List.length_nil,l]; omega)
+    simp only [cells,List.length_append,List.length_nil,l]; omega)
 
 def divide (xs : File) : File × File :=
   match eval step (time xs) (start xs) with

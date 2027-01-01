@@ -146,11 +146,22 @@ theorem operands (s : Valid w j R D C e x) :
   have mem : ∀ y ∈ e.2, Switch.size y ≤ frame j R := fun y m => size (s.tables y m)
   obtain ⟨cs,ts⟩ := e
   clear s
-  unfold args
-  split
-  · exact ⟨mem _ List.mem_cons_self,dummyFit⟩
-  · exact ⟨mem _ (List.mem_cons_of_mem _ List.mem_cons_self),mem _ List.mem_cons_self⟩
-  · exact ⟨dummyFit,dummyFit⟩
+  cases cs with
+  | nil => exact ⟨dummyFit,dummyFit⟩
+  | cons c cs =>
+    cases c with
+    | leaf => exact ⟨dummyFit,dummyFit⟩
+    | one =>
+      cases ts with
+      | nil => exact ⟨dummyFit,dummyFit⟩
+      | cons => exact ⟨mem _ List.mem_cons_self,dummyFit⟩
+    | join =>
+      cases ts with
+      | nil => exact ⟨dummyFit,dummyFit⟩
+      | cons y ts =>
+        cases ts with
+        | nil => exact ⟨dummyFit,dummyFit⟩
+        | cons => exact ⟨mem _ (List.mem_cons_of_mem _ List.mem_cons_self),mem _ List.mem_cons_self⟩
 
 theorem waiting (s : Valid w j R D C e x) :
     (Switch.stack (args e).2.2).length ≤ D*(frame j R+1) := by

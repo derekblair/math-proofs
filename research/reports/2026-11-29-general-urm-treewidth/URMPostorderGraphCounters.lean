@@ -199,7 +199,7 @@ theorem generate (b : Nat) :
   rw [eq]
   refine ⟨_,?_,bounded ((r.append s).append body) ?_⟩
   · unfold time; omega
-  · simp only [space,time,cells]; omega
+  · simp only [space,time,cells,start]; omega
 
 end URMBitRun.Graph.Counters
 
