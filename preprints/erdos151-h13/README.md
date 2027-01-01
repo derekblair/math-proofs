@@ -1,10 +1,16 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 445 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-102-2026-12-31)
+[Manuscript, 450 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-103-2026-12-31)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §883. The TeX supplement has 219 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §895. The TeX supplement has 225 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 103 · Local bounds and conditional reductions
+
+**PARTIAL.** Sections 887–895 give a direct mass bound, the parity argument at 131 edges and integer contradictions at 132. The [kernel log](checks/tranche103-lean.log) covers the last 30 modules of the 189-module framework replay, the list-based spoke check, all five positive layouts and a short Seed100 replay. The independent domination number of every triangle-free spanning extension of the reference is exactly seven.
+
+The [isolated replay](checks/README.md#replaying-tranche-103) checks the copy proof with ten branch inputs and reductions for [all four open tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-103). The full copy stage and the original bridge, contact and endpoint import chains are **UNVERIFIED**. The [external replay](checks/tranche103-external.log) removes 257 of 1,067 inventories at 131 edges. Both profiles survive. General Erdős #151 is open.
 
 ## Tranche 102 · A colour-bounded spoke certificate
 

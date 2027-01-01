@@ -1,6 +1,28 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §886](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-102-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §895](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-103-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 103 · Copy, contact and endpoint reductions
+
+**PARTIAL.** The [log](../../preprints/erdos151-h13/checks/tranche103-lean.log) records the resumed framework, checked implications and their axiom audit. The [replay](../../preprints/erdos151-h13/checks/replay103.sh) keeps its generated modules in an isolated directory. It reuses selected definitions from the full chains. They must stay separate from modules declaring the same names.
+
+| Source | What the result establishes |
+| --- | --- |
+| [RamseyColor103](../MathProofs/Erdos151/RamseyColor103.lean) | `maskFun_eq` and `spokeCheck_of_lists` allow separate decisions for rows, signatures and clique exclusion. The synthetic case exercises all three. The five positive tables use catalogue membership and checked relabellings. No ordinary 25/67 colour decision is claimed. |
+| [Copy replay](../../preprints/erdos151-h13/checks/focus103.py) | `stagesOfBranches` takes ten coverage and image pairs. `copy67OfStages` uses `Guard100.copy`. A zero-premise copy proof still needs the generated stages. |
+| [RamseyMass103](../MathProofs/Erdos151/RamseyMass103.lean) | At degrees 6, 7 and 8, deletion floors of 82, 76 and 68 imply at least 130 edges. With no copy the last follows from 67 and the tight-cut implication. The bridge replay proves equality up to renumbering at 129 edges under these inputs. |
+| [RamseyParity103](../MathProofs/Erdos151/RamseyParity103.lean) | At mass 262 a unit of neighbor deficit everywhere and two at every eight exclude all degrees below six and allow at most two sixes. The local label budget gives the nineteen-profile inequality. |
+
+### Four Lean hypotheses after tranche 103
+
+| Open hypothesis | Verified reduction and missing inputs |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Independent domination is exactly seven in every triangle-free spanning extension of the reference, excluding a short pocket with a copy. The tail at 260 still needs proof with the copy and floor inputs. The alternative uses a census through 130 and the tail at 262. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | The [sparse replay](../../preprints/erdos151-h13/checks/sparse103.py) uses the tight-cut count at 129. The copy test, local floors at 130 (or the active inputs) and `Sparse130` remain hypotheses. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | The parity step and [partition](../../preprints/erdos151-h13/checks/endpoint103.py) reduce to the upper and lower estimates on four profiles, the other four, and eleven remaining. The deletion floors and copy tests at 67 and 68 are inputs. The [external filter](../../preprints/erdos151-h13/checks/linked103.py) leaves 810 inventories across two of the eleven profiles. |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | The [integer replay](../../preprints/erdos151-h13/checks/integer103.py) checks all 72 certificates. A passing layer must still be placed into one of the sixteen systems, including two conditional triangle bounds in six systems. |
+
+The original `RamseyCopy100`, `RamseyCopy67Bridge`, `RamseyContact100` and `RamseyEndpoint100` remain **UNVERIFIED** in full. The order-free theorem in tranche 98 is independent of these tests. General Erdős #151 is open.
 
 ## Tranche 102 · The colour-bounded spoke search · verified · its kernel cost UNVERIFIED
 

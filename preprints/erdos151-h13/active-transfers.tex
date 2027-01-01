@@ -10,9 +10,9 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--879}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--895}
 \author{Math Proofs project}
-\date{30 December 2026}
+\date{31 December 2026}
 
 \begin{document}
 \maketitle
@@ -12985,5 +12985,203 @@ stands; this partial replay adds nothing to it.
 The four tests of Section 169 are unchanged. The finite stages that would
 supply the copy implication remain UNVERIFIED, the interval pages and the
 raw maps were not touched, and general Erd\H{o}s \#151 remains open.
+
+\section*{A common graph for six marks (Sections 887--889)}
+
+Work under the cut, placement and common-neighbor hypotheses of
+Sections 862, 876 and 878, with $(t,s)=(3,41)$, $p\in\{21,22\}$.
+There are $b=p-21$ triples. The $10-b$ vertices $i$ of $Z$ have weights
+$q_i=|L_i|-1$ summing to ten. Write $\ell_i$ for the sum of neighbor
+weights and $Z_a$ for the vertices of $Z$ carrying mark $a$. Let
+$e_a$ denote the sum of $\ell_i-2$ on the private group at $a$, and
+$e_0^*$ the analogous sum over the blanks. Each summand is nonnegative.
+Since the degrees on $Z$ are $8-q_i$,
+\[
+ \sum_i\ell_i=\sum_{i\in Z}q_i(8-q_i)=70-2b,\qquad
+ E=e_0^*+\sum_a e_a=B-\sum_{i\in Z}\ell_i,\quad B=22-4b .
+\]
+Indeed there are $24+b$ vertices outside $Z$.
+
+\begin{lemma}
+For any set $U$ of marks let $r_i=|L_i\cap U|-1$. With $A_a$
+as in Section 878 and $F_Z$ the set of edges inside $Z$, one has
+\[
+ \sum_{a\in U} A_a \le B+\sum_{ij\in F_Z}(r_iq_j+r_jq_i).
+\]
+\end{lemma}
+\begin{proof}
+The row inequality of Section 876 gives
+$A_a\le e_a+\sum_{i\in Z_a}\ell_i$ for every mark, regardless of
+row length. Summing gives at most $E+\sum_{i\in Z}(1+r_i)\ell_i$.
+Substitute the formula for $E$ and group the remaining terms by edge.
+\end{proof}
+
+Put $D_a=\max(0,A_a-\sum_{i\in Z_a}\ell_i)$. When $b=1$, let $C_a$
+count doubles disjoint from the triple whose union with it misses $a$,
+with neither an edge to the triple nor a common neighbor in $Z$.
+When $b=0$ put $C_a=0$.
+\begin{lemma}
+One has $\sum_a\max(D_a,C_a)\le E$.
+\end{lemma}
+\begin{proof}
+For each counted pair choose one common neighbor outside $Z$.
+Its label is empty or $\{a\}$. Each vertex chosen for $j>0$ pairs
+sees the same triple and $j$ different doubles. Its excess is at
+least $j$. Private witnesses at $a$ account for at most $e_a$ pairs,
+so $\sum_a\max(0,C_a-e_a)\le e_0^*$. Add $\sum_a e_a$ and use
+$D_a\le e_a$.
+\end{proof}
+
+First test the preceding edge bound for all 63 nonempty subsets,
+replacing the edge sum by the sum of positive terms on all disjoint
+pairs. Next require a single triangle-free graph without isolates on
+$Z$ satisfying the second lemma. In a fixed vertex order, choose all
+forward neighbors of one vertex at a time. A triangle closes precisely
+when a new edge has an earlier common neighbor. An isolate costs at
+least one further unit of load. At any intermediate stage use the
+actual edge contribution for decided pairs and the positive part
+for undecided pairs. Rows with $A_a\le |Z_a|$ need no individual
+excess. The search stops at the first passing graph for each inventory.
+\[
+\begin{array}{c|rr|rr|rr}
+ &\multicolumn{2}{c|}{\text{Section 879}}&
+   \multicolumn{2}{c|}{\text{edge bound}}&
+   \multicolumn{2}{c}{\text{one graph}}\\
+ p&1&2&1&2&1&2\\\hline
+ 21&245&324&245&319&245&293\\
+ 22&324&174&324&151&198&74
+\end{array}
+\]
+The headings count rows of length six. This external enumeration
+removes 257 representatives in the convention of Section 183.
+Both profiles survive. A passing graph need not extend to a layer.
+
+\section*{Integer implications at 132 edges (Section 890)}
+
+In the sixteen systems of Sections 736--741 order the columns as
+$h_0,\ldots,h_7$, $u_0,\ldots,u_5$, $e_{ab}$ for $a<b$ in
+lexicographic order, and $X(i,a)$ at index $29+6i+a$, starting
+at zero. A row has coefficients equal to a common sign on its
+support, encoded by a mask of at most 77 bits. A nonnegative
+combination with nonpositive coefficients and positive right side
+is impossible on nonnegative variables. To derive an integer cut
+$S\ge d$, include the opposite row $-S\ge 1-d$ and prove such a
+contradiction. This step uses integrality.
+
+The eight systems in family 7 each use one certificate. The eight
+in family 9 each have seven cuts followed by a final contradiction.
+Two of the latter final combinations already suffice on the base
+rows. The other six use two bounds following the cuts,
+\begin{align*}
+ h_0+h_1+h_3+X(0,2)+X(1,1)+X(3,0)&\ge7,\\
+ h_5+h_6+h_7+X(5,5)+X(6,4)+X(7,3)&\ge7.
+\end{align*}
+These are sums at doubles. They do not count private contacts with
+blanks. The 72 certificates contain 1,734 weighted entries.
+Given a numbering of the doubles by $0,\ldots,7$ and of the marks
+by $0,\ldots,5$, take the actual neighbor and edge counts of
+Section 736 in that order. Nonnegativity is then automatic.
+The implication from a layer to a listed system and the two
+triangle arguments remain separate from the integer arithmetic.
+
+\section*{Local floors and independent domination (Sections 891--893)}
+
+\begin{proposition}
+Let $A$ be a triangle-free graph on 34 vertices with $\alpha(A)\le8$.
+Suppose deleting a vertex and all its neighbors leaves at least
+82, 76 and 68 edges at degrees six, seven and eight, respectively.
+Then $A$ has at least 130 edges.
+\end{proposition}
+\begin{proof}
+Write $M=2|E(A)|$, $d_x=\deg x$, and $m_x=2|E(A-N[x])|$.
+The surviving order is below 30, since independence is at most seven
+there. At degrees four and five the basic bounds are 97 and 86 edges.
+These five cases give $14d_x+152\le m_x+2d_x^2$. Since $N(x)$ is
+independent, $m_x=M-2\sum_{y\sim x}d_y$. Summing gives
+$5168\le20M$. Evenness gives $M\ge260$.
+\end{proof}
+
+For a residual without a copy, a floor of 67 at degree eight
+suffices if the tight cut implies a copy. At mass 258 such a
+copy would exhaust all directed edges, proving equality after
+renumbering. In the short pocket the independent five dominates.
+Sections 870--871 rule this out for every triangle-free spanning
+extension of the reference. The lower bound allows all thirteen
+possible new edges for coverage and the upper bound uses the
+persistent seven $\{0,2,9,11,20,23,25\}$. Thus the contact test
+starting at 258 follows from its tail at 260 and the indicated floors
+and copy implication. A census through 130 gives the alternative
+tail at 262. In either reduction a tail is still needed.
+
+For the sparse test the hypothesis at 129 edges includes at least
+four tight cuts, so one application of the copy implication suffices.
+At 130 edges use the three further floors 100, 92 and 83 at degrees
+four through six. Equality at 83 is forbidden by the joint limits.
+At seven use 76, and at eight use 68 after excluding the copy.
+The neighbor deficit is $c+8d-130$ if $c$ edges survive at degree $d$,
+so it is always at least two. This is the loss hypothesis in the
+130-edge test.
+
+At 131 edges use the cap of Section 862. Here let $a$ count
+\emph{all} degrees at most five. Put $b$ equal to the number of
+sixes. For each $d\le8$,
+\begin{align*}
+ {\bf1}_{d<8}+2{\bf1}_{d\le5}+{\bf1}_{d=6}+d &\le8,\\
+ d\min(2,8-d)+7d+11{\bf1}_{d\le5}+2{\bf1}_{d=6}&\le56 .
+\end{align*}
+Thus $|T|+2a+b\le10$ and the sum of capped loads is at most
+$70-11a-2b$. Floors of 100, 92, 84, 76 and 69 at degrees four
+through eight suffice. The last follows from the floor 67 with
+the copy implications at 67 and 68. The uncapped load $c+8d-131$
+is at least one everywhere and at least two at an eight, so the
+same holds with the cap. Write $m=2|E(T)|$. As in Section 862,
+\[
+ |T|\le m,\qquad m+b+2(34-|T|)\le70-11a-2b.
+\]
+It follows that $13a+4b\le12$. Equality at $b=3$ forces
+$m=|T|=7$, impossible. Thus $a=0$, $b\le2$. Counting each label
+at least twice, the degree budget gives $s+2t+p\le68+b$.
+The nineteen profiles partition into
+four with the incompatible upper and lower requirements of
+Sections 872--875, four others and eleven remaining. To apply this
+partition one still needs the graph estimates, the stated floors and
+copy implications, and the two residual tests.
+
+\section*{The list of masks and scope of the checks (Sections 894--895)}
+
+For a nonempty candidate mask below $2^{1024}$, halve the interval
+of possible highest bit positions until its length is one. Reject
+a candidate mask beyond this range. For each position of the
+signature list the corresponding entry of the disjointness list
+equals the value of the mask function of Section 884. Outside
+the list use that function directly. This equality allows separate
+kernel decisions on the list of maximal rows, the map to signatures
+and the clique check. It gives no estimate of the cost of reduction.
+
+On $K_{7,7}$ the maximal rows have signatures $2,1$. The generated
+proof passes at eight. The tests at two, on a zero signature, and on
+a mask with bit 1024 all return false. Externally the four pages
+$0,34,1354,25553$ give 83 ordinary tables and 50,607 signatures,
+one reserved row case and one catalogue case. The final page has
+thirteen entries. The default stream of 37,614 modules is unchanged.
+
+All thirty outstanding modules of the 189-module framework replay
+passed. A shorter seed replay checks the $9/7$ proof, the small
+families and the tables, and one interval in each of ten blocks.
+The full seed proof retains the evidence of Section 881. Each of
+the five positive tables has a checked bijection to the catalogue
+entry, including all 625 adjacency equalities. The ten pairs
+of branch hypotheses in the copy implication are explicit inputs.
+
+The separate replay includes both domination bounds, the local
+floor and parity arguments, the conditional reductions and the
+72 integer certificates. Of 227 modules, 160 were retained after
+source comparison and 67 were built in this tranche. The audit
+of all 7,626 constants found only propositional extensionality,
+classical choice and quotient soundness. Neither a complete
+ordinary colour decision on a real table nor the full generated
+stage is claimed. The original full import chains for the bridge,
+contact and endpoint arguments remain unverified. All four tests
+of Section 169 and general Erd\H{o}s \#151 remain open.
 
 \end{document}

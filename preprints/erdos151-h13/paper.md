@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Earlier verification notes describe the checks available at those stages. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–895 sharpen the 131-edge filter and separate checked implications from the remaining finite tests. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
 
 ### 1   From a free set to a transversal
 
@@ -9770,6 +9770,113 @@ The colour-bounded search replaces the filter steps by colouring steps and scan 
 The framework of tranche 101 was rebuilt on this host as far as the lane allowed. The 189-module import closure of the ten roots without the Seed100 blocks was built with the lane flags; the first 159 modules passed with no OOM event ([log](checks/tranche102-lean.log)). The build ran beside a kernel micro-benchmark that was not part of the plan, took 7.5 hours and 10.3 GB of swapped pages, and was stopped by the coordinator. Its elapsed times measure the swap pressure and are not comparable with §881. Two modules started afterwards were stopped to return to one build at a time, and the last 30 modules of the list, the Seed100 blocks and the interval and cut pages were not attempted. The verification of the framework in §881 stands; this partial replay adds nothing to it.
 
 The four tests of §169 are unchanged. The finite stages that would supply the copy implication remain UNVERIFIED, the interval pages and the raw maps were not touched, and general Erdős #151 remains open.
+---
+# Sharing the load at 131 edges
+
+## A single graph for all six marks
+
+### 887   Charging the two ends of each edge
+
+Return to §879, with three blanks, 41 marks and p = 21 or 22 private vertices. We retain the external cut and placement assumptions of §§862 and 876. There are b = p − 21 triples. A vertex i of Z has weight q(i) equal to the size of its label less one. Write l(i) for the sum of the weights of its neighbors in Z. The ten units of weight give total neighbor weight 70 − 2b, since each vertex of Z has degree 8 − q(i).
+
+Each of the 24 + b vertices outside Z sees at least two units. The total excess there is therefore
+
+> E = B − Σ over Z of l,    where B = 22 − 4b.
+
+Let e(a) be the part on private vertices of mark a. The count of §876 applies to all six marks. Thus A(a) of §878 is at most e(a) plus the sum of l on Z(a). For a subset U of the marks set r(i) equal to the number of marks of U on i minus one. Summing and removing one copy of every load gives
+
+> Σ over U of A ≤ B + Σ over edges ij in Z of (r(i)q(j) + r(j)q(i)).
+
+A first bound keeps every positive contribution on a possible edge, meaning a pair of disjoint labels. Test all 63 nonempty subsets. This charges both ends together even if one coefficient is negative.
+
+### 888   Paying for a missing common neighbor
+
+For a fixed graph on Z subtract the sum of l on Z(a) from A(a) and let D(a) be the positive part of the result. Then e(a) ≥ D(a). When there is a triple, count its disjoint doubles that are neither adjacent to it nor joined to it by a path of length two in Z. Let C(a) count those pairs omitting mark a. Without a triple take C(a) = 0.
+
+By the common-neighbor condition of §876 each counted pair has a witness outside Z. Choose one per pair. The witness is blank or private on a. A vertex chosen for j pairs sees the triple and j distinct doubles, hence pays at least j excess units. Private excess can pay for both requirements at once. The blank excess must cover the sum of the positive parts of C(a) − e(a). Consequently
+
+> Σ over the six marks of max(D(a), C(a)) ≤ E.
+
+---
+## The two surviving profiles
+
+### 889   An external enumeration
+
+For each inventory passing §887, search the subgraphs of the disjointness graph on Z. Fix all edges from each vertex to later vertices in turn. Forbid an edge with an earlier common neighbor and require a neighbor at each completed vertex. These tests enforce triangle freedom and the positive load condition of §862. Apply §888 at completion. Stop on the first witness for an inventory.
+
+The search can stop early on a failure of §887 using actual contributions on fixed edges. Each remaining isolate must still receive a unit. For the bound at a single mark, any such unit outside its row is unavailable to the row. These estimates only relax the completion problem.
+
+| Private | After §879 | After §887 and then §888 |
+| 21 | 245 + 324 | 245 + 319, then 245 + 293 |
+| 22 | 324 + 174 | 324 + 151, then 198 + 74 |
+
+In each entry the first summand counts inventories with one six-entry row, the second those with two. The external check linked103.py removes 257 of the 1,067 representatives in the enumeration of §183. The remaining 810 inventories need only a witness to these necessary conditions. Neither profile is excluded and eleven profiles remain at 131 edges.
+
+### 890   Integer certificates at 132 edges
+
+Use the systems of §§736–741. Index the eight h, six u, fifteen e and forty-eight x variables by 0 through 76. Each inequality uses one sign and a subset of the indices. For an integral sum S, failure of S ≥ b implies −S ≥ 1 − b. This permits a proof of a cut by contradiction using nonnegative combinations of the earlier rows and this single opposite row.
+
+integer103.py translates 72 certificates for sixteen systems. Each final contradiction uses the selected base inequalities and nonnegativity. Ten need nothing further. In six, two triangle bounds are required after seven integer cuts. The cuts are proved in sequence. For a numbering of the eight doubles and six marks the replay defines the 77 counts directly on the graph. It still needs a numbering satisfying one system, including any required triangle implications. The arithmetic alone cannot prove the 132-edge test.
+
+---
+# From deletion bounds to a contact test
+
+## Three local floors
+
+### 891   A direct comparison at order 34
+
+Let A be triangle-free on 34 vertices with independence number at most eight. Put M = 2|E(A)|. Write m(x) for twice the number of edges left after deleting x and its neighbors, and d for the degree of x. Suppose the following lower bounds hold.
+
+| Degree | Edges left | Twice the bound plus 2d² |
+| 6 | 82 | 236 |
+| 7 | 76 | 250 |
+| 8 | 68 | 264 |
+
+The remaining graph has independence number at most seven and order below 30. Thus 4 ≤ d ≤ 8. At degrees four and five the basic edge table gives at least 97 and 86 edges, respectively. Consequently
+
+> 14d + 152 ≤ m(x) + 2d².
+
+Each deleted edge has exactly one end in the open neighborhood of x. Summing m(x) over x therefore gives 34M less twice the sum of the degree squares. It follows that 34 · 152 ≤ 20M. Since M is even, M ≥ 260.
+
+On a residual without a spanning copy it suffices to start with 67 at degree eight and use the copy implication at equality. This bypasses a global 129-edge estimate and the count of tight deletions. The local floors themselves are inputs to RamseyMass103.
+
+### 892   What a spanning copy forbids
+
+Every triangle-free spanning extension of the reference graph has independent domination number seven. The lower bound uses the relaxed neighborhoods and six-step search of §870. The seven vertices 0, 2, 9, 11, 20, 23 and 25 remain independent and dominate in every extension. The short pocket would supply an independent dominating five, so it has no copy.
+
+The comparison in §891 therefore reduces the contact test starting at mass 258 to its tail starting at 260, given the copy implication and the three starting floors. A census through 130 edges reduces it instead to the tail starting at 262. This standalone test has no upper cutoff.
+
+---
+## Keeping the assumptions visible
+
+### 893   Two reductions for the long layer
+
+In the sparse test the 129-edge case already comes with at least four tight cuts. The copy implication excludes this case directly. At 130 edges suppose degrees four, five and six leave at least 100, 92 and 83 edges, respectively. The joint conditions exclude equality at 83. At seven use the given floor 76 and at eight raise 67 to 68 by the copy implication. If c edges survive deletion at degree d, the sum of 8 minus degree over the neighbors is c + 8d − 130. Each bound gives at least two. This supplies the loss condition for the separate 130-edge test.
+
+At 131 edges repeat §862 allowing any degrees below six. Let a count vertices of degree at most five and b count sixes. Then |T| ≤ 10 − 2a − b and the total capped neighbor weight is at most 70 − 11a − 2b. Floors of 100, 92, 84, 76 and 69 at degrees four through eight supply the required loads. The last uses the two copy tests at 67 and 68. The parity argument gives a = 0 and b ≤ 2. The degree budget then gives s + 2t + p ≤ 68 + b by counting each label of size zero or one as two.
+
+The nineteen profiles of §863 split into the four of §872, four others and the eleven remaining. The upper and lower numerical requirements of §§873–875 are incompatible on the first four. The reduction still needs the two graph estimates, the tests on the other groups and the local floors and copy tests.
+
+### 894   A list of signatures and its masks
+
+RamseyColor103 searches for the highest set bit by halving the range of positions below 1,024. A wider candidate mask fails the check. On the signature list, lookup in the list of disjointness masks agrees pointwise with the mask function of §884. The check therefore implies the original spoke test. The generator can now prove three statements separately, identifying the maximal rows, identifying their signatures and checking the signatures.
+
+On a complete bipartite graph with parts of size seven the rows give signatures 2 and 1. The kernel accepts the generated proof for eight and rejects the test for two. A zero signature and a mask with bit 1,024 also fail. These are small checks of the decision procedure.
+
+The external replay checks 50,607 signatures on 83 ordinary tables from pages 0, 34, 1,354 and 25,553. It also checks the ban at 839 and the layout at 32,502. The last page contains only thirteen tables. The default stream of 37,614 sources is unchanged.
+
+---
+## What remains to be checked
+
+### 895   Scope of the replay
+
+The kernel accepted the missing 30 modules of the 189-module framework replay. All 206 original framework source hashes still agree with §881. For the seed computations a shorter import chain checked the 9/7 proof, the small families and the tables, followed by one interval from each of the ten blocks. The full seed computation retains its earlier verification.
+
+Each of the five positive tables in §869 has a checked bijection to its catalogue entry. All 625 ordered pairs agree under each bijection. The ten branches of the final copy proof were checked with their coverage and image statements as explicit inputs.
+
+The separate replay checks the domination theorem, the reductions in §§891–893 and the integer contradictions in §890. Of 227 modules, 160 were retained after source comparison and 67 were built in this tranche. The axiom audit covers all 7,626 constants and uses only propositional extensionality, classical choice and quotient soundness.
+
+These checks leave the finite copy stage and the original full import chains unverified. No ordinary colour decision on a real 25/67 table is claimed. The four formal tests of §169 and general Erdős #151 remain open. The order-free theorem for the hosts of §§842–843 is independent of these tests.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
