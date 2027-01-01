@@ -36,16 +36,18 @@ private theorem row_upper (xs : List ℤ) (ok : xs.all (fun x => fits x (job x))
     exact Nat.add_le_add (job_upper ok.1) (ih ok.2)
 
 theorem count_upper : totalJobs Job.count ≤ 77962725999390 := by
-  rw [totalJobs, ← width_total]
+  rewrite [totalJobs, ← width_total]
   exact Finset.sum_le_sum fun b hb =>
     row_upper (Residue.singleCodes b) (Bool.and_eq_true_iff.mp (codes_valid b hb)).2
 
 end Minor.Tails
 
 theorem edge_tail_tight : 152584961755931 ≤ edgeTail ∧ edgeTail ≤ 230547687755321 := by
-  rw [edge_tail_split, Minor.Tails.split_remainder]
-  have upper := Minor.Tails.count_upper
-  omega
+  have by_width (x : ℕ) (upper : x ≤ 77962725999390) :
+      152584961755931 ≤ 2961841881949 + (149623119873982 + x) ∧
+        2961841881949 + (149623119873982 + x) ≤ 230547687755321 := by omega
+  rewrite [edge_tail_split, Minor.Tails.split_remainder]
+  exact by_width _ Minor.Tails.count_upper
 
 namespace SampleSweep.Segment
 

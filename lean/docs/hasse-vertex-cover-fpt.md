@@ -121,7 +121,14 @@ matched. Reconstructing earlier inputs adds no physical observations.
   agreement modulo $2^{48}$ is equivalent to the common remainder
   equality needed by `edge_absolute_predictions`. This is a proved
   equivalence. The observation remains open.
-
+* [All 256 tail batches](../../VERIFY-187.md#both-grids-and-a-46-bit-test)
+  passed. [`edge_remainder_iff`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRemainder.lean)
+  reduces the missing equality to 37,278,589,560,845 set bits on
+  612,032,081,495 positive values. [`edge_bit_test_iff`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePacked.lean)
+  gives the same target with packed arithmetic at any block size.
+  [`edge_residues_46`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailBounds.lean)
+  uses the sum of all field widths to lower the modulus to $2^{46}$.
+  `edge_leading_3` fixes one more leading digit on three labels.
 * [`edge_first_window`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
   reduces the four inspection tests to the first one after
   the visit check. `edge_windows_iff` identifies their conjunction
@@ -236,7 +243,7 @@ the representatives still need Lean verification.
 The [driver](../HasseCoverAudit.lean) requests 4,723 axiom reports,
 including all 4,359 public proofs identified by the source scan.
 The [log check](../../VERIFY-187.md#matching-source-declarations-to-modules)
-compares 8,947 named source declarations with the owner, theorem status
+compares 8,948 named source declarations with the owner, theorem status
 and axioms recorded for compiled constants. The
 [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
 was extended to [512 modules](../../VERIFY-187.md#batches-248-through-255),
@@ -283,7 +290,7 @@ The [first deferred stage](../../VERIFY-187.md#auditing-all-824-modules-before-t
 passed on all 824 modules with eight typed examples. Adding
 [group 15](../../VERIFY-187.md#certificate-group-15) gives a joint
 audit of 825 modules and 4,577 named reports. Adding the earlier
-groups and the [visit and order audits](../../VERIFY-187.md#all-256-visit-batches)
-brings coverage to 839 distinct modules. The 63 remaining modules
-are 56 group proofs, five modules for the tail and residue calculations,
-the positive total and the exact clocks.
+groups and the [visit and tail audits](../../VERIFY-187.md#all-256-visit-batches)
+brings coverage to 843 distinct modules. The 59 remaining modules
+are 56 group proofs, the balanced digit proof, the positive total and
+the exact clocks.

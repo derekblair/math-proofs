@@ -30,21 +30,21 @@ decimal digits. The [split test](#selecting-129-clock-bits) uses **129 bits**
 of four halt times in place of [133 low bits](#low-bits-of-the-actual-halt-times).
 Lean [verifies](#audit-of-the-split-clock-test) that a match is
 equivalent to all eight predictions. The actual bit matches remain open.
-After the visit calculation Lean proves that [48 low bits](#counting-by-determinant-order)
-of any one clock suffice. With both reductions, [pairing digits](#a-45-bit-test-from-balanced-digits)
-reduces the test to **45 low bits of any one clock**. A [direct scan](#checking-the-selected-bits)
-matched 5,725,672,701,952 selected set bits. The
-[remaining sum](#splitting-the-last-slice) is still a Lean proof
-obligation. Two [paper builds](#tranche-115-manuscript) matched byte for byte.
+The visit check reduces the test to [48 bits](#counting-by-determinant-order).
+With [both grids checked](#both-grids-and-a-46-bit-test), Lean
+proves that **46 low bits of any one clock** suffice. The
+[45-bit test](#a-45-bit-test-from-balanced-digits) still awaits Lean
+verification. A [direct scan](#checking-the-selected-bits) matched
+5,725,672,701,952 selected set bits numerically. Two [paper builds](#tranche-115-manuscript) matched byte for byte.
 
 [Group 15](#certificate-group-15) adds 237,597,514,929 positive
 set bits to the seven earlier certificates. The [eight groups](#eight-groups-and-the-four-grids)
 cover 32 batches in both tables with **578,533,053,370 positive set bits**
 and **1,381,072,007,314 signed inspections** at 321 bits. There are
-56 groups, 224 tail batches and four remaining residue matches.
+56 groups left. The actual halt residues remain open.
 The [joint audit](#auditing-all-824-modules-before-the-batch-checks)
-passed on **825 modules**. The [full visit table](#all-256-visit-batches)
-passed in the resumed build. Overlapping checks cover **839 of 902**.
+passed on **825 modules**. The [resumed checks](#all-256-visit-batches)
+include both full tables. Overlapping checks cover **843 of 902**.
 Across the tranche, [323 distinct focused tests](#native-rejection-checks-after-the-hold) passed.
 
 The [direct scalar count](#direct-signed-inspection-count) and a
@@ -1030,6 +1030,9 @@ added axioms. The axiom union was exactly `Classical.choice`,
 | Predictions | 504 | 3,668 | 3,308 | 18,496 | 18,452 | 11,909 | 18,315 | 137 |
 | Order | 507 | 3,684 | 3,324 | 18,775 | 18,731 | 12,169 | 18,594 | 137 |
 | Drains | 509 | 3,689 | 3,329 | 18,787 | 18,743 | 12,179 | 18,606 | 137 |
+| Tails | 515 | 3,704 | 3,343 | 19,222 | 19,176 | 12,532 | 19,032 | 144 |
+| Remainder | 518 | 3,717 | 3,356 | 19,300 | 19,254 | 12,575 | 19,110 | 144 |
+| Bounds | 520 | 3,724 | 3,363 | 19,313 | 19,267 | 12,587 | 19,123 | 144 |
 
 | Scope | Driver SHA-256 | Compiler log SHA-256 |
 | --- | --- | --- |
@@ -1038,11 +1041,14 @@ added axioms. The axiom union was exactly `Classical.choice`,
 | Predictions | `99d60388f4600fbb047f1722ba101abc00f955c69b31e1a5947b3fda64d4409d` | `128bcedb4b5e426aa75df46af53a24ac8553edc3c57c47c5cda1c8f10324e027` |
 | Order | `8ab4dfab1e4f32dfaa42e17f3bdb22c533fdd5ade3e658683cec0a04d5928c12` | `e39698277f74285166571fe6fe52260d19e1edda33c193b115814f2508fb16d7` |
 | Drains | `6456266bb60ef81eb22674d99f09c192f155ff0dafb23faa77fe3033997e6263` | `34d62a9b22fb7bcbbf2bb207fc89d52020987886477352ef15d0416953ae5384` |
+| Tails | `4c5133146300833045900ec06da9fbeadccd7761a627663de7fdda574bb1fd8b` | `3a83c1ec9ca8fa4458e131917a53ff58b06674d75cc89fe70b439baf61401cdb` |
+| Remainder | `46ac9b70979c0df9ce8ee798e73d0ad6fc407b439fde914bf3dd00e77a0ad450` | `cc86cfde5d6501e1ebb9e20decd2e8f8c5b80b53c30f79b01d011e462178f067` |
+| Bounds | `61b567204871f7fbd4e15b117dc32da6ce47bdb64fcefbb8704ca2f6a6b638ad` | `3aca09e230c4e30d37d022e4f549f97ebd4c9bbe9711785c468b3fff4d3211d4` |
 
-Comparing `Drains` with the [earlier union](#auditing-all-824-modules-before-the-batch-checks)
-matched all 6,415 names and 3,638 requests from 502 overlapping
-modules. Together the checks cover **839 distinct modules**, 8,563
-names and 4,635 requests, including 4,271 public proofs.
+Comparing `Bounds` with the [earlier union](#auditing-all-824-modules-before-the-batch-checks)
+matched all 6,482 names and 3,657 requests from 509 overlapping
+modules. Together the checks cover **843 distinct modules**, 8,606
+names and 4,651 requests, including 4,287 public proofs.
 
 For `Totals`, add [the grid formulas](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeGridTotals.lean)
 and their imports. The same `edgeTail` enters each of the four
@@ -1078,6 +1084,36 @@ recursion errors. We kept the range length symbolic through the
 sum inequality and specialized it only at the end. We removed a
 redundant `change` rejected by the linter in the suffix proof.
 Only successful, warning-free receipts enter the tables.
+
+`Tails` extends `Drains` with
+[the complete tail check](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailChecks.lean)
+and its imports. The five missing prerequisites were
+`HasseEdgePairCodes`, `HasseEdgePositive`, `HasseEdgeSingleCosts`,
+`HasseEdgeCancellation` and `HasseEdgeTailData`. Their sources
+matched the earlier build. The 256-row check passed in 3,067.888
+seconds with peak RSS 10,856,916 KiB and the same profiling
+options as the visit check.
+
+| Tail check | SHA-256 |
+| --- | --- |
+| Source | `bbeee3a648c85206704c8f57ba5d5eefca667249489d9d814c03fb6843ae7857` |
+| Object | `579186503583d33457138a30d3aa8edbae3d6ce0def2874893aab07089c25253` |
+| Compiler log | `363382a339ae0df9b29d5a1c772fad6123c932f280d1bf9066396e5b9c9e76ee` |
+
+`Remainder` adds [the nonlinear sum](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRemainder.lean)
+and its imports, including `HasseEdgeCertificates`. Four attempts
+were interrupted as memory grew during reduction. Two failed on
+recursion, arithmetic or a type mismatch. The corrected proof
+combines columns with arbitrary summands and then specializes the
+identities. It compiled in 2.572 seconds with peak RSS 7,039,476 KiB.
+
+`Bounds` adds the [packed test](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePacked.lean)
+and [width bound](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailBounds.lean).
+The audit used 32 fresh objects and 488 matched objects. All eight
+drivers from `Visits` through `Bounds` regenerated byte for byte and
+passed the log checks with the same three standard axioms. The
+[earlier audit](#auditing-all-824-modules-before-the-batch-checks)
+and these checks overlap. They do not constitute one complete build.
 
 ### Counting by determinant order
 
@@ -1120,10 +1156,55 @@ prediction in each 48-bit class in the translated interval. The
 $2^{47}$. These are alternatives allowed by this bound alone.
 The 46 clock and queue tests and 25 bound tests passed.
 
+### Both grids and a 46-bit test
+
+**VERIFIED in Lean.** [All 256 tail batches](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailChecks.lean)
+passed all six numerical columns, the paired-code tests and the
+single-code tests. This closes the second [watchdog stop](#auditing-before-the-batch-reductions).
+The independent command `python3 -B check_edge_tails.py` also matched
+all six totals, 9,970 normalized ranges, widths 52 through 218 and
+the eight decimal prefixes.
+
+| Quantity | Total |
+| --- | ---: |
+| Opposite pairs | 7,776 |
+| Clipped valuation sum | 1,999,517,823,491 |
+| Single jobs with repetitions | 10,107 |
+| Exceptional evaluations | 2,074 |
+| Exceptional inspection charge | 203,649 |
+| Width of all positive fields, in bits | 77,962,725,999,390 |
+
+There are 612,032,081,495 positive evaluations with repetitions.
+Write $Q$ for the number of set bits in those fields. The
+[remainder proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRemainder.lean)
+sums the pair costs to 149,623,119,670,333. Adding the exceptional
+charge and then the affine term gives the two identities
+
+$$
+R=149623119873982+Q,\qquad
+S=2961841881949+R=152584961755931+Q.
+$$
+
+Here $R$ is `edgeRemainder` and $S$ is `edgeTail`. The
+[packed count](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePacked.lean)
+equals $Q$ at any block size. The prediction $R=186901709434827$
+is equivalent to $Q=37278589560845$. This equality remains open.
+
+Since $0\le Q\le77962725999390$, both endpoints of the interval
+for $S$ lie within $2^{46}$ of 189,863,551,316,776. The
+[width proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeTailBounds.lean)
+therefore reduces the eight predictions to **matching the low 46
+bits of any one of the eight actual halt times**. It gives one more
+leading digit at three labels. On three through six labels respectively,
+both clocks have 730 of 745, 1,029 of 1,044, 1,030 of 1,045 and
+1,030 of 1,046 predicted leading digits. The stronger
+[45-bit argument](#a-45-bit-test-from-balanced-digits) remains
+unverified in Lean.
+
 ### Tranche 115 static checks
 
-The source check covers 902 modules and three drivers. It lists 8,947
-names, including 1,141 private proofs and 325 private definitions.
+The source check covers 902 modules and three drivers. It lists 8,948
+names, including 1,142 private proofs and 325 private definitions.
 The 4,723 named requests include all 4,359 public proofs, of which
 1,788 are sample proofs. The table identifies the generated plans.
 A driver hash alone does not verify a plan.
@@ -1132,16 +1213,16 @@ A driver hash alone does not verify a plan.
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `--defer-batches` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `114ba138524050630688b8678568158cc03eb299f8853af4e0182abf6e251700` |
 | `--defer-batches` | BeforeTailsAudit | 831 | 4,627 | 4,263 | 29 | `e2124e0765fd45a92724edd730ba7ed895edae402c4409c3cae04f274cd5ae48` |
-| `--defer-batches` | IndependentAudit | 836 | 4,650 | 4,286 | 42 | `ee77908d67fbc05f17a702fc16b801c2edede62a930f5c723dfcfd03ff0b7f01` |
-| `--defer-batches` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `43bf0293bb21266b5412f68d8820cb9961b3138c42c8d1ebf7f67f89b5658a4c` |
+| `--defer-batches` | IndependentAudit | 836 | 4,650 | 4,286 | 42 | `af22cbe799309a5db28bc9f0d4793e2c0dc480694e8593c170f306ccca8a3415` |
+| `--defer-batches` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `d5be56bcda68696b1fc4bd99ab2056fb97415783c811cf5c13c41112b6351f95` |
 | `--grid-last` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `114ba138524050630688b8678568158cc03eb299f8853af4e0182abf6e251700` |
 | `--grid-last` | CountAuditpositive | 889 | 4,641 | 4,277 | 73 | `0659707978139a5d51828cc34591103b9cce8eedb13720785539725ba4e08e21` |
 | `--grid-last` | BeforeTailsAudit | 896 | 4,692 | 4,328 | 29 | `29ac56d6ca796a1ad876e778711ea422f3ed5b77458a1b2b344730d7b003c005` |
-| `--grid-last` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `1dd309340740efb07f02f0f316b2eb56893ae7c83631fe76645ca4e5ada3f885` |
+| `--grid-last` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `336e264ebd5ef0a05b79f1a6d74a6d87b54d826afb6167c8db183517e99607cb` |
 | `--counts-first` | PrerequisiteAudit | 363 | 3,130 | 2,782 | 0 | `effe484c35c922f65ac40039fd2c8c2cb7d086023ed2c8aa508be7895e4c66ba` |
 | `--counts-first` | CountAuditpositive | 428 | 3,195 | 2,847 | 65 | `1e690811e63a82368134febf6251073923a57fa9c6e130b51efdbbdb4f08940b` |
-| `--counts-first` | ExactAudit | 497 | 3,450 | 3,089 | 9 | `8950ecfcdc3ab7d20ef774667608ac84ce589c0ffa210d4e9b7154f6f27bd84c` |
-| `--counts-first` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `7cee7259afb1d577bcf08f8f38a1aa2d939001aee715b1488d216e4317083ea7` |
+| `--counts-first` | ExactAudit | 497 | 3,450 | 3,089 | 9 | `d262ecbbc260a203e56554cdf4788c20c525e25bb94c235d0353720f515f9058` |
+| `--counts-first` | CompleteAudit | 902 | 4,723 | 4,359 | 51 | `1c4b3fb95b37de7582eb7251bee8a782d96c4a22ab7f100563e1813a8e408e6a` |
 
 ### Probe 125 and restart 94
 
@@ -1649,7 +1730,10 @@ observations are credited for reconstructed inputs.
 Each advance passed 31 restart tests and matched the reconstruction
 from the ordered complement. The incremental, six-log and
 `--save-base` paths gave the same 71,721,004 bytes at restart 108.
-All six regenerated streams and the 14 manifest checksums matched.
+All six regenerated streams and the 14 manifest checksums matched. Applying all fifteen original live
+logs to `direct93` in one step also reproduced `direct108` byte
+for byte. Each source supplied 2,879,453,296,720 pages, 10,080
+vectors and 129,619 individual bits in those logs.
 
 | Saved file | SHA-256 |
 | --- | --- |

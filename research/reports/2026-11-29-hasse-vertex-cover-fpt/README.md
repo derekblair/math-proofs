@@ -234,9 +234,9 @@ These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 
 For one edge on three through six labels, Lean verifies the
 [doubling thresholds](HasseEdgeReplay.lean) and
-[the 256 visit batches](../../../VERIFY-187.md#all-256-visit-batches).
+[both full grid calculations](../../../VERIFY-187.md#both-grids-and-a-46-bit-test).
 The actual halt times have exactly the predicted differences.
-Matching the [low 48 bits](../../../VERIFY-187.md#counting-by-determinant-order)
+Matching the [low 46 bits](../../../VERIFY-187.md#both-grids-and-a-46-bit-test)
 of any one clock is equivalent to all eight predictions. The match
 remains open.
 
@@ -255,7 +255,7 @@ was rebuilt on bakkie.
 The [audit plan](check_clock_lean.py) has 4,650 named requests in
 the first 836 modules and 4,723 across all 902. These include every
 public proof identified by the source scan. The [declaration check](check-machine.py)
-also identifies 8,947 named declarations, including 1,141 private
+also identifies 8,948 named declarations, including 1,142 private
 proofs. It compares the module, theorem status and axiom dependencies
 of each against the compiled audit log when available. Each smaller
 driver now uses the public proof count of its actual imports.
@@ -278,8 +278,8 @@ used `-M49152` in a 48 GiB user scope. The [tranche 114 audit](../../../VERIFY-1
 covers 510 modules under the same limit. The two scopes together
 cover 520 distinct modules. The [joint audit](../../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks)
 includes all 824 modules of the first deferred stage and group 15.
-With the seven earlier groups and the [visit and order audits](../../../VERIFY-187.md#all-256-visit-batches)
-the total is **839 distinct modules**.
+With the seven earlier groups and the [visit and tail audits](../../../VERIFY-187.md#all-256-visit-batches)
+the total is **843 distinct modules**.
 
 To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks),
 start a new serial queue with `--counts-first --milestones`. The
@@ -1416,7 +1416,7 @@ within each batch. This gives 7,776 pairs and 10,107 singles.
   at 318 also gives the correct cost of four at zero. The
   [parity recursion](HasseEdgeValuations.lean) removes a common factor
   of two for the entire interval, or substitutes $2u$ and $2u+1$.
-  A child with odd constant term then contributes zero. The proposed
+  A child with odd constant term then contributes zero. The verified
   valuation total is 1,999,517,823,491, giving 149,623,119,670,333
   transitions for the pairs.
 * For a [single](HasseEdgePositive.lean), divide out a common power
@@ -1599,8 +1599,8 @@ Batch 251 is empty. All 160 new slice equalities passed. Applying
 `Span.join` to the two groups gives [`Span 248 8 61650599653`](../../../VERIFY-187.md#batches-248-through-255).
 [Groups 31, 47, 55, 59 and 61](../../../VERIFY-187.md#five-new-certificate-groups)
 add 800 slice checks. [Group 15](HasseEdgeProof15.lean) adds 816
-across batches 60 through 63. This leaves 56 groups and 224 batches
-of the tail calculation. Lean has checked every visit batch.
+across batches 60 through 63. This leaves 56 positive groups.
+Lean has checked every batch of both grids.
 The next group by source size is
 [30](HasseEdgeProof30.lean), with 51 jobs in batches 120 to 123.
 
@@ -1635,11 +1635,11 @@ verifies all four thresholds. Counting exactly 26,025 visits per
 point bounds the inspection term on both sides. The
 [reading audit](../../../VERIFY-187.md#audit-of-the-reading-test)
 verifies the fourth column without either grid calculation.
-The last column uses the [visit proof](HasseEdgeVisitChecks.lean) alone.
+The last column uses [both grids](../../../VERIFY-187.md#both-grids-and-a-46-bit-test).
 
-| Labels | Count | First successful exponent $k$ | Before both calculations | With the visit proof |
+| Labels | Count | First successful exponent $k$ | Before either calculation | After both calculations |
 | ---: | ---: | ---: | ---: | ---: |
-| 3 | 3 | 2,472 | 723 of 745 | 729 of 745 |
+| 3 | 3 | 2,472 | 723 of 745 | 730 of 745 |
 | 4 | 12 | 3,468 | 1,022 of 1,044 | 1,029 of 1,044 |
 | 5 | 60 | 3,470 | 1,023 of 1,045 | 1,030 of 1,045 |
 | 6 | 360 | 3,472 | 1,024 of 1,046 | 1,030 of 1,046 |
