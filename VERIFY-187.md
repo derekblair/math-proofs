@@ -815,6 +815,55 @@ cut before substituting the product of squared factorials. The file
 compiled in 2.666 seconds. The theorem about the four ordered actions
 still requires the live receipt comparison.
 
+### Later audits of the restart proofs
+
+Two compiler children in this run were interrupted during sustained
+reduction with swap activity. The attempt on `HasseWidthMatch` ran
+for 746.304 seconds and the attempt on `HasseDoubleWords` for 112.702
+seconds. Neither yielded a successful receipt. The queue continued
+through all independent proofs. The next checks used only successful
+builds, retaining the same memory limit and serial order.
+
+For each scope below, take the first 824 modules in the deferred
+order and group 15. Exclude the listed files and all their importers,
+then use the [same driver construction](#expanding-the-audit-before-the-batch-checks).
+The regenerated drivers and all named reports matched. Each axiom
+union consisted of `Classical.choice`, `Quot.sound` and `propext`.
+
+| Scope | Files omitted with their importers |
+| --- | --- |
+| Independent | `HasseDoubleWords`, `HasseGuideTurn`, `HasseProbeInverse`, `HasseProbeOrder`, `HasseProbeProgression`, `HasseWidthMatch` |
+| Slices | `HasseDoubleWords`, `HasseGuideLine`, `HasseProbeActions`, `HasseProbeProgression`, `HasseWidthMatch` |
+
+| Scope | Modules | Requests | Public proofs | Stored entries | Declarations | Theorem entries | Replay eligible | Companions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Independent | 795 | 4,495 | 4,131 | 24,135 | 23,996 | 15,742 | 23,779 | 217 |
+| Slices | 800 | 4,513 | 4,149 | 24,214 | 24,075 | 15,803 | 23,858 | 217 |
+
+| Scope | Driver SHA-256 | Compiler log SHA-256 |
+| --- | --- | --- |
+| Independent | `2b3f5204564e16ae410201b7a28398055d7d02b7908502be401ad4f16392f3fc` | `1891da5339967db505563229a63729abd75059e9db02ed7bbe5805f6807b7fca` |
+| Slices | `14173bbc2e6c20ca796c6c032397cc6c867d2b096f7818c0c8a561a2cf6c20fb` | `967caf5e2af0d1b213332495bc8a411bf34ed6887e28498b5a23329acbb63aab` |
+
+The [doubling-word proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDoubleWords.lean)
+now computes the preceding length at an arbitrary width $m$ as
+$2m^3+6m^2+12m+11$. It locates each word using lengths before
+specializing to $m=66{,}283$. This gives the preceding length
+582,446,609,986,315 without expanding the list. The revised file
+compiled in 2.651 seconds.
+
+The [inverse calculation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeInverse.lean)
+normalizes successor indices before comparing the scaled bounds.
+For the [chronological order](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeOrder.lean)
+the strict inequality between probes implies the required separation
+of at least one position. The [restart proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseProbeProgression.lean)
+encountered deep kernel recursion in the induction on prefixes,
+including after rewriting the induction step. We retained the check
+of the 147 individual increments and used `decide +kernel` to verify
+the cumulative sum for every prefix length from 0 through 147.
+The module compiled in 3.642 seconds. These checks concern scheduled
+lengths only.
+
 ### Tranche 115 focused checks
 
 **317 distinct tests passed without skips.** We repeated the

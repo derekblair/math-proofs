@@ -29,7 +29,7 @@ theorem candidate_eq (lt : p < 196) (hit : lo p ≤ i ∧ i < hi p) : candidate 
   rw [Nat.zero_mul]
   apply Nat.le_antisymm
   · apply Nat.le_of_lt_succ
-    rw [Nat.div_lt_iff_lt_mul pos]
+    rw [Nat.div_lt_iff_lt_mul pos,Nat.succ_eq_add_one p]
     omega
   · rw [Nat.le_div_iff_mul_le pos]
     omega
@@ -40,13 +40,16 @@ theorem sliceNumber_eq (lt : p < 196) (left : boundary p j ≤ i)
   have count : 0 < parts p := by unfold parts; split <;> decide
   unfold boundary at left right
   have low : (hi p-lo p)*j/parts p < i-lo p+1 := by omega
-  have high : i-lo p+1 ≤ (hi p-lo p)*(j+1)/parts p := by omega
+  have high : i-lo p+1 ≤ (hi p-lo p)*(j+1)/parts p := by
+    have base : lo p ≤ i := (Nat.le_add_right _ _).trans left
+    rw [← Nat.add_sub_of_le base] at right
+    exact Nat.succ_le_of_lt (Nat.lt_of_add_lt_add_left right)
   rw [Nat.div_lt_iff_lt_mul count,Nat.mul_comm (hi p-lo p) j] at low
   rw [Nat.le_div_iff_mul_le count,Nat.mul_comm (hi p-lo p) (j+1)] at high
   unfold sliceNumber
   apply Nat.le_antisymm
   · apply Nat.le_of_lt_succ
-    rw [Nat.div_lt_iff_lt_mul pos]
+    rw [Nat.div_lt_iff_lt_mul pos,Nat.succ_eq_add_one j]
     omega
   · rw [Nat.le_div_iff_mul_le pos]
     omega

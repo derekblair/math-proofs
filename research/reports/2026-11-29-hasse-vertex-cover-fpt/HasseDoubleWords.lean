@@ -62,10 +62,11 @@ private def earlierWords (m : ℕ) :=
   ((((copyWords 0 ++ [9]) ++ productWords m 1) ++ copyWords m) ++
     productWords m m) ++ productWords (m*m) m
 
-private theorem earlier_length : (earlierWords 66283).length = 582446609986315 := by
+private theorem earlier_length (m : ℕ) :
+    (earlierWords m).length = 2*m^3 + 6*m^2 + 12*m + 11 := by
   simp only [earlierWords,productWords,copyWords,List.length_append,turns_length,
     List.length_cons,List.length_nil,run_length]
-  decide +kernel
+  ring
 
 private theorem five (n : ℕ) : (twiceWords n).length = 5*(n+1) := by
   simp only [twiceWords,copyWords,List.length_append,run_length]
@@ -73,27 +74,33 @@ private theorem five (n : ℕ) : (twiceWords n).length = 5*(n+1) := by
 
 private theorem at_level {u j z : ℕ} (level : u < 3) (ok : (twiceWords (height u))[j]? = some z) :
     (widthWords 66283 0)[start u+j-widthBoundary 0]? = some z := by
-  let m := 66283
-  let c := m*m*m
-  let rest := runWords (m*m) 7 ++ runWords m 7 ++ runWords m 7 ++ runWords 1 7 ++ runWords m 7
-  have layout : widthWords 66283 0 =
-      (((earlierWords m ++ twiceWords c) ++ twiceWords (2*c)) ++ twiceWords (2*(2*c))) ++ rest := by
-    dsimp only [widthWords,earlierWords,rest,m,c]
-    simp [List.append_assoc]
-  have first : widthBoundary 0 = 1092163 := by decide +kernel
-  have pre : (earlierWords m).length = 582446609986315 := earlier_length
-  rw [layout,first]
-  apply left
-  interval_cases u
-  · refine align (left (left (right ok))) ?_
-    rw [pre]
-    norm_num [start] <;> omega
-  · refine align (left (right ok)) ?_
-    rw [List.length_append,pre,five]
-    norm_num [start,c,m] <;> omega
-  · refine align (right ok) ?_
-    simp only [List.length_append,pre,five]
-    norm_num [start,c,m] <;> omega
+  -- Keep the long product rows abstract until only the index remains.
+  have locate (m : ℕ) (v : ℕ) (lt : v < 3)
+      (hitWord : (twiceWords (m^3*2^v))[j]? = some z) :
+      (widthWords m 0)[(earlierWords m).length + 5*(m*m*m*(2^v-1)+v) + j]? = some z := by
+    let rest := runWords (m*m) 7 ++ runWords m 7 ++ runWords m 7 ++ runWords 1 7 ++ runWords m 7
+    have layout : widthWords m 0 =
+        (((earlierWords m ++ twiceWords (m*m*m)) ++ twiceWords (2*(m*m*m))) ++
+          twiceWords (2*(2*(m*m*m)))) ++ rest := by
+      simp only [widthWords,earlierWords,rest,Nat.zero_add,Nat.mul_one,List.append_assoc]
+    rewrite [layout]
+    apply left
+    interval_cases v
+    · rw [show m^3*2^0 = m*m*m by ring] at hitWord
+      refine align (left (left (right hitWord))) ?_
+      rw [show (2:ℕ)^0-1 = 0 from rfl]
+      ring
+    · rw [show m^3*2^1 = 2*(m*m*m) by ring] at hitWord
+      refine align (left (right hitWord)) ?_
+      rw [List.length_append,five,show (2:ℕ)^1-1 = 1 from rfl]
+      ring
+    · rw [show m^3*2^2 = 2*(2*(m*m*m)) by ring] at hitWord
+      refine align (right hitWord) ?_
+      simp only [List.length_append,five,show (2:ℕ)^2-1 = 3 from rfl]
+      ring
+  refine align (locate 66283 u level ok) ?_
+  rw [earlier_length,show widthBoundary 0 = 1092163 by decide +kernel,start]
+  omega
 
 theorem loop_word (u k j : ℕ) (level : u < 3) (loop : k < 5) (le : j ≤ height u) :
     Cube.want (start u + k*(height u+1) + j) = if j < height u then liveWord k else 5 := by

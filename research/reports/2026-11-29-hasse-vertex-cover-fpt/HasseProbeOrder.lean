@@ -11,7 +11,6 @@ theorem chronological (m n : ℕ) : (segment m n).Pairwise (· < ·) := by
   rw [segment,List.pairwise_map]
   refine List.pairwise_lt_range.imp ?_
   intro i j lt
-  change number (m+i) < number (m+j)
   unfold number
   omega
 
@@ -30,8 +29,8 @@ theorem spacing {ps : List ℕ} {a stop : ℕ}
       (fun q h => late q (List.mem_cons_of_mem _ h))
     intro q hq
     have step := Nat.mul_le_mul_right (width*width) (Nat.succ_le_of_lt (before q hq))
-    unfold lo at next ⊢
-    omega
+    exact (Nat.succ_le_of_lt next).trans
+      (Nat.add_le_add_right (Nat.add_le_add_left step (width*width/3 + width/5)) 1)
 
 theorem in_order {m n limit : ℕ} {cuts : Issued.Ranges}
     (le : m ≤ n) (last : n ≤ 147) (order : Issued.Spaced 0 limit cuts)

@@ -33,13 +33,11 @@ theorem price_step (j : ℕ) (h : j < 147) :
 
 theorem price_prefix (n : ℕ) (h : n ≤ 147) :
     Issued.volume (ranges (later n)) = price n := by
-  induction n with
-  | zero => decide +kernel
-  | succ j ih =>
-    rw [(segment_spec (Nat.le_succ j) h).2.2.2.2,ih (by omega),price_step j h]
-    have one : segment j (j+1) = [number j] := by
-      simp [segment]
-    simp [one,Issued.volume,ranges]
+  have prefixes : (List.range 148).all (fun k =>
+      decide (Issued.volume (ranges (later k)) = price k)) = true := by
+    decide +kernel
+  have checked := List.all_eq_true.mp prefixes n (List.mem_range.mpr (Nat.lt_succ_of_le h))
+  exact of_decide_eq_true checked
 
 theorem price_segment {m n : ℕ} (le : m ≤ n) (last : n ≤ 147) :
     Issued.volume (ranges (segment m n)) = price n-price m := by

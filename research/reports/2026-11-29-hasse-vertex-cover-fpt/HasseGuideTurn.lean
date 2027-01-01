@@ -40,10 +40,10 @@ theorem ProductSite.turn (site : ProductSite P eq X S Y Z T l j k r o)
     have test := band_counter (eq := eq) code go site.enter (by assumption) pa
     rw [pb] at test
     exact test
-  have ys : read Y u = unitMarks n := by simp [u,strip_read_other,*]
-  have ts : read T u = [] := by simp [u,strip_read_other,*]
+  have ys : read Y u = unitMarks n := by simp [u,strip_read_other, *]
+  have ts : read T u = [] := by simp [u,strip_read_other, *]
   have zs : push m ⟨n,0⟩ true (read Z u) = c := by
-    rw [show read Z u = read Z v by simp [u,strip_read_other,*],pc]
+    rw [show read Z u = read Z v by simp [u,strip_read_other, *],pc]
   have distinct : [Y,Z,T].Nodup := by nodup_intro
   constructor
   · obtain ⟨p,q,t,h₁,h₂,h₃,h₄⟩ := site.body.four distinct hn ys ts m
@@ -61,8 +61,8 @@ theorem pull_mark (m n : ℕ) :
   cases n with
   | zero => simp [unitMarks,pull,Span.one,Span.sub,Span.empty,Span.val]
   | succ n =>
-    simp [unitMarks,pull,Span.one,Span.sub,Span.empty,Span.positive,Span.val] <;>
-      (try split_ifs) <;> omega
+    simp [unitMarks,pull,Span.one,Span.sub,Span.empty,Span.positive,Span.val]
+    omega
 
 theorem ProductSite.fixed (site : ProductSite P eq X S Y Z T l j k r o)
     (ne : [X,S,Y,Z,T].Nodup) (hn : 0 < n) (hy : read Y v = unitMarks n) (ht : read T v = [])

@@ -51,7 +51,8 @@ theorem lookup_eq (eq : rows.map GapPackets.decode = xs.map (GapPackets.referenc
   cases found : (List.range n).find? (covers i) with
   | none => rw [GapPackets.predict,outside i found,GapPackets.predict]
   | some k =>
-    have span : lo k ≤ i ∧ i < hi k := of_decide_eq_true (List.find?_some found)
+    have span : lo k ≤ i ∧ i < hi k := by
+      simpa only [covers,decide_eq_true_eq] using List.find?_some found
     have lt := List.mem_range.mp (List.mem_of_find?_eq_some found)
     obtain ⟨mem,test⟩ := accepted eq le ok k lt 0 0
     have word := (Tandem.check_interval I 0 0 _ _ _).mp test i span.1 span.2

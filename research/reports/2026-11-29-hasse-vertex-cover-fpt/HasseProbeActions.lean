@@ -58,6 +58,7 @@ theorem compiled {I : Input} {rows kept : List GapPackets.Receipt}
     have rev : (x.result.2.2.map Prod.snd).reverse = [3,3,1,1] := by
       apply Replay.Actions.number_injective
       exact code
-    simpa only [List.reverse_reverse] using congrArg List.reverse rev
+    rewrite [← List.reverse_reverse (x.result.2.2.map Prod.snd),rev]
+    rfl
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.DivisionGaps.ProbeBatch

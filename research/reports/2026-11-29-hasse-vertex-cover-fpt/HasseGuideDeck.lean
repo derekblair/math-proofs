@@ -26,7 +26,7 @@ theorem deck_turn (ne : [X,S,Y,Z,T].Nodup) (n : ℕ) (a b c : Tape) (v : File K)
   · intro i hi
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
     rcases hi with rfl|rfl|rfl|rfl|rfl <;> simp [turned,copied,mem_set]
-  all_goals simp [turned,copied,strip_read_other,read_set,*]
+  all_goals simp [turned,copied,strip_read_other,read_set, *]
 
 theorem turn_other (n : ℕ) (a b c : Tape) (v : File K) {i : K}
     (hi : i ∉ [X,S,Y,Z,T]) : read i (turned X S Y Z T n a b c v) = read i v := by
