@@ -1,4 +1,5 @@
 import MathProofs.HasseJump.BagLeafComposeFork
+import MathProofs.HasseJump.BagLeafCatalogue
 
 /-! # A sound restricted scan over an arbitrary binary guide
 
@@ -12,7 +13,7 @@ namespace HasseJump.Frontier.Detour.Leaf.Port.Interior
 open Finset Guide
 
 variable {n k : ℕ} {G : Fin n → Fin n → Bool} {U P Z : Area n}
-  {d l r : GuideTree n} {s : Target n}
+  {d l r : GuideTree n} {s : Offer n}
 
 abbrev Prices (n : ℕ) := Area n → Area n → Area n → ℕ
 
@@ -22,13 +23,18 @@ def site (G : Fin n → Fin n → Bool) (k : ℕ) (price : Prices n) (P U : Area
     (l r : GuideTree n) : Config n :=
   ⟨G,U,U ∩ l.bag,U ∩ r.bag,P ∩ U,price (GuideTree.fork U l r).names (P ∩ U),k+1⟩
 
-def relay (pool : Pools n) (c : Config n) (s t : Target n) :=
-  ((roots c (pool c s t) s t).filter fun v =>
-    c.second ⊆ v.bag ∧ c.outgoing ⊆ v.bag).image fun v => v.out.target
+abbrev Offer (n : ℕ) := Target n × Area n
+
+def relay (pool : Pools n) (c : Config n) (x y : Offer n) :=
+  ((roots c (pool c x.1 y.1) x.1 y.1).filter fun v =>
+    c.second ⊆ v.bag ∧ c.outgoing ⊆ v.bag).image fun v =>
+      (v.out.target,(x.2 ∪ v.bag) ∪ y.2)
 
 def guideRecords (G : Fin n → Fin n → Bool) (k : ℕ) (price : Prices n) (pool : Pools n) :
-    GuideTree n → Area n → Finset (Target n)
-  | .tip U, P => (catalogue G U (P ∩ U) k).image Prod.snd
+    GuideTree n → Area n → Finset (Offer n)
+  | .tip U, P =>
+    (catalogue G U (P ∩ U) k).biUnion fun q =>
+      (Leaf.roots G U (P ∩ U) k q.2).image (Prod.mk q.2)
   | .fork U l r, P =>
     let a := guideRecords G k price pool l U
     let b := guideRecords G k price pool r U
@@ -59,17 +65,15 @@ variable {price : Prices n} {pool : Pools n}
 theorem guide_sound (sym : ∀ i j, G i j = G j i) (link : d.Linked)
     (lift : P ∩ d.names ⊆ d.bag) (inside : d.Inside G P)
     (hit : s ∈ guideRecords G k price pool d P) :
-    ∃ g, Whole G d.names k g ∧ Realizes d.names (P ∩ d.bag) k s g := by
+    ∃ g, Whole G d.names k g ∧ Realizes d.names (P ∩ d.bag) k s.1 g ∧ g.bag = s.2 := by
   induction d generalizing P s with
   | tip U =>
     rw [guideRecords] at hit
-    obtain ⟨⟨q,t⟩,m,rfl⟩ := mem_image.mp hit
-    have pass : passes G U (P ∩ U) k t = true := (mem_filter.mp (mem_catalogue.mp m).2).2
-    rw [passes,decide_eq_true_eq,← nonempty_iff_ne_empty] at pass
-    obtain ⟨_,a⟩ := pass
-    obtain ⟨g,p,l,all,c,_⟩ := (Leaf.mem_roots sym).mp a
+    obtain ⟨q,_,x⟩ := mem_biUnion.mp hit
+    obtain ⟨B,a,rfl⟩ := mem_image.mp x
+    obtain ⟨g,p,l,all,c,root⟩ := (Leaf.mem_roots sym).mp a
     obtain ⟨u,e,f⟩ := p
-    exact ⟨g,⟨l,all,c,f.small⟩,u,e,f⟩
+    exact ⟨g,⟨l,all,c,f.small⟩,⟨u,e,f⟩,root⟩
   | fork U l r il ir =>
     obtain ⟨ll,lr,ul,ur,both⟩ := link
     have el : l.Inside G U := inside.child (r := r) rfl rfl lift both
@@ -81,8 +85,8 @@ theorem guide_sound (sym : ∀ i j, G i j = G j i) (link : d.Linked)
     obtain ⟨b,mb,res⟩ := mem_biUnion.mp j
     obtain ⟨v,m,rfl⟩ := mem_image.mp res
     obtain ⟨h,second,out⟩ := mem_filter.mp m
-    obtain ⟨g,x,p⟩ := il ll ul el ma
-    obtain ⟨w,y,q⟩ := ir lr ur er mb
+    obtain ⟨g,x,p,ga⟩ := il ll ul el ma
+    obtain ⟨w,y,q,wb⟩ := ir lr ur er mb
     have share : l.names ∩ U ⊆ U ∩ l.bag := by
       rw [inter_comm]
       exact subset_inter inter_subset_left ul
@@ -91,14 +95,14 @@ theorem guide_sound (sym : ∀ i j, G i j = G j i) (link : d.Linked)
       obtain ⟨u,i⟩ := mem_inter.mp m
       have j : z ∈ U := (mem_union.mp u).elim (fun b => both (mem_inter.mpr ⟨b,i⟩)) id
       exact mem_inter.mpr ⟨j,ur (mem_inter.mpr ⟨j,i⟩)⟩
-    obtain ⟨z,ok,_,_,_,f⟩ := relay_fork (c := site G k price P U l r) sym rfl h
+    obtain ⟨z,ok,root,_,_,f⟩ := relay_fork (c := site G k price P U l r) sym rfl h
       share common second out (side_cut sym el subset_rfl)
       (side_cut_flip sym er subset_union_right) p q x y
     have names : (GuideTree.fork U l r).names = (l.names ∪ U) ∪ r.names := by
       rw [GuideTree.names]
       ac_rfl
     rw [names]
-    exact ⟨z,ok,f⟩
+    exact ⟨z,ok,f,by rw [root,combined,ga,wb]⟩
 
 theorem guide_width (sym : ∀ i j, G i j = G j i) (link : d.Linked)
     (all : d.names = univ) (edges : d.Covers G)
