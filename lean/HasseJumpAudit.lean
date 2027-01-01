@@ -22450,6 +22450,409 @@ example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x
 
 end Tranche102
 
+-- Tranche 103
+
+-- BagSelectMass
+#check HasseJump.Frontier.Detour.Select.Mass.Table
+#print axioms HasseJump.Frontier.Detour.Select.Mass.Table
+#check HasseJump.Frontier.Detour.Select.Mass.eval
+#print axioms HasseJump.Frontier.Detour.Select.Mass.eval
+#check HasseJump.Frontier.Detour.Select.Mass.collect
+#print axioms HasseJump.Frontier.Detour.Select.Mass.collect
+#check HasseJump.Frontier.Detour.Select.Mass.eval_collect
+#print axioms HasseJump.Frontier.Detour.Select.Mass.eval_collect
+#check HasseJump.Frontier.Detour.Select.Mass.collect_card
+#print axioms HasseJump.Frontier.Detour.Select.Mass.collect_card
+#check HasseJump.Frontier.Detour.Select.Mass.combine
+#print axioms HasseJump.Frontier.Detour.Select.Mass.combine
+#check HasseJump.Frontier.Detour.Select.Mass.eval_combine
+#print axioms HasseJump.Frontier.Detour.Select.Mass.eval_combine
+#check HasseJump.Frontier.Detour.Select.Mass.combine_card
+#print axioms HasseJump.Frontier.Detour.Select.Mass.combine_card
+
+-- BagSelectColour
+#check HasseJump.Frontier.Detour.Select.Colour.Closed
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Closed
+#check HasseJump.Frontier.Detour.Select.Colour.Touch
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Touch
+#check HasseJump.Frontier.Detour.Select.Colour.Whole
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Whole
+#check HasseJump.Frontier.Detour.Select.Colour.Closed.link
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Closed.link
+#check HasseJump.Frontier.Detour.Select.Colour.Closed.contains
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Closed.contains
+#check HasseJump.Frontier.Detour.Select.Colour.liveSide_closed
+#print axioms HasseJump.Frontier.Detour.Select.Colour.liveSide_closed
+#check HasseJump.Frontier.Detour.Select.Colour.liveSide_whole
+#print axioms HasseJump.Frontier.Detour.Select.Colour.liveSide_whole
+#check HasseJump.Frontier.Detour.Select.Colour.mem_fullParts
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mem_fullParts
+#check HasseJump.Frontier.Detour.Select.Colour.mem_triples_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mem_triples_iff
+
+-- BagSelectCube
+#check HasseJump.Frontier.Detour.Select.Colour.cube
+#print axioms HasseJump.Frontier.Detour.Select.Colour.cube
+#check HasseJump.Frontier.Detour.Select.Colour.mask
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mask
+#check HasseJump.Frontier.Detour.Select.Colour.paste
+#print axioms HasseJump.Frontier.Detour.Select.Colour.paste
+#check HasseJump.Frontier.Detour.Select.Colour.mem_cube
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mem_cube
+#check HasseJump.Frontier.Detour.Select.Colour.mask_mem
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mask_mem
+#check HasseJump.Frontier.Detour.Select.Colour.mask_sub
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mask_sub
+#check HasseJump.Frontier.Detour.Select.Colour.mask_eq
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mask_eq
+#check HasseJump.Frontier.Detour.Select.Colour.paste_mask
+#print axioms HasseJump.Frontier.Detour.Select.Colour.paste_mask
+#check HasseJump.Frontier.Detour.Select.Colour.mask_paste
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mask_paste
+#check HasseJump.Frontier.Detour.Select.Colour.pairs
+#print axioms HasseJump.Frontier.Detour.Select.Colour.pairs
+#check HasseJump.Frontier.Detour.Select.Colour.pair_masks
+#print axioms HasseJump.Frontier.Detour.Select.Colour.pair_masks
+#check HasseJump.Frontier.Detour.Select.Colour.sum_cube
+#print axioms HasseJump.Frontier.Detour.Select.Colour.sum_cube
+
+-- BagSelectUnrank
+#check HasseJump.Frontier.Detour.Select.Index.Key
+#print axioms HasseJump.Frontier.Detour.Select.Index.Key
+#check HasseJump.Frontier.Detour.Select.Index.bit
+#print axioms HasseJump.Frontier.Detour.Select.Index.bit
+#check HasseJump.Frontier.Detour.Select.Index.keys
+#print axioms HasseJump.Frontier.Detour.Select.Index.keys
+#check HasseJump.Frontier.Detour.Select.Index.keys_length
+#print axioms HasseJump.Frontier.Detour.Select.Index.keys_length
+#check HasseJump.Frontier.Detour.Select.Index.mem_keys
+#print axioms HasseJump.Frontier.Detour.Select.Index.mem_keys
+#check HasseJump.Frontier.Detour.Select.Index.fromBits
+#print axioms HasseJump.Frontier.Detour.Select.Index.fromBits
+#check HasseJump.Frontier.Detour.Select.Index.fromBits_eq
+#print axioms HasseJump.Frontier.Detour.Select.Index.fromBits_eq
+#check HasseJump.Frontier.Detour.Select.Index.separate
+#print axioms HasseJump.Frontier.Detour.Select.Index.separate
+#check HasseJump.Frontier.Detour.Select.Index.recover
+#print axioms HasseJump.Frontier.Detour.Select.Index.recover
+#check HasseJump.Frontier.Detour.Select.Index.recover_eq
+#print axioms HasseJump.Frontier.Detour.Select.Index.recover_eq
+#check HasseJump.Frontier.Detour.Select.Index.rank
+#print axioms HasseJump.Frontier.Detour.Select.Index.rank
+#check HasseJump.Frontier.Detour.Select.Index.unrank
+#print axioms HasseJump.Frontier.Detour.Select.Index.unrank
+#check HasseJump.Frontier.Detour.Select.Index.unrank_none
+#print axioms HasseJump.Frontier.Detour.Select.Index.unrank_none
+#check HasseJump.Frontier.Detour.Select.Index.probes
+#print axioms HasseJump.Frontier.Detour.Select.Index.probes
+#check HasseJump.Frontier.Detour.Select.Index.probes_length
+#print axioms HasseJump.Frontier.Detour.Select.Index.probes_length
+#check HasseJump.Frontier.Detour.Select.Index.probes_suffice
+#print axioms HasseJump.Frontier.Detour.Select.Index.probes_suffice
+#check HasseJump.Frontier.Detour.Select.Index.requests
+#print axioms HasseJump.Frontier.Detour.Select.Index.requests
+#check HasseJump.Frontier.Detour.Select.Index.requests_spec
+#print axioms HasseJump.Frontier.Detour.Select.Index.requests_spec
+#check HasseJump.Frontier.Detour.Select.Index.directory
+#print axioms HasseJump.Frontier.Detour.Select.Index.directory
+#check HasseJump.Frontier.Detour.Select.Index.inverse
+#print axioms HasseJump.Frontier.Detour.Select.Index.inverse
+#check HasseJump.Frontier.Detour.Select.Index.directory_eq
+#print axioms HasseJump.Frontier.Detour.Select.Index.directory_eq
+
+-- BagSelectTrace
+#check HasseJump.Frontier.Detour.Select.Colour.Graph
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Graph
+#check HasseJump.Frontier.Detour.Select.Colour.Trace
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Trace
+#check HasseJump.Frontier.Detour.Select.Colour.Traces
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Traces
+#check HasseJump.Frontier.Detour.Select.Colour.edgeOr
+#print axioms HasseJump.Frontier.Detour.Select.Colour.edgeOr
+#check HasseJump.Frontier.Detour.Select.Colour.Supported
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Supported
+#check HasseJump.Frontier.Detour.Select.Colour.stamp
+#print axioms HasseJump.Frontier.Detour.Select.Colour.stamp
+#check HasseJump.Frontier.Detour.Select.Colour.traces
+#print axioms HasseJump.Frontier.Detour.Select.Colour.traces
+#check HasseJump.Frontier.Detour.Select.Colour.mem_traces
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mem_traces
+#check HasseJump.Frontier.Detour.Select.Colour.wholeBit
+#print axioms HasseJump.Frontier.Detour.Select.Colour.wholeBit
+#check HasseJump.Frontier.Detour.Select.Colour.wholeBit_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.wholeBit_iff
+#check HasseJump.Frontier.Detour.Select.Colour.joinStamp
+#print axioms HasseJump.Frontier.Detour.Select.Colour.joinStamp
+#check HasseJump.Frontier.Detour.Select.Colour.joinTraces
+#print axioms HasseJump.Frontier.Detour.Select.Colour.joinTraces
+#check HasseJump.Frontier.Detour.Select.Colour.mem_joinTraces
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mem_joinTraces
+#check HasseJump.Frontier.Detour.Select.Colour.closed_edgeOr
+#print axioms HasseJump.Frontier.Detour.Select.Colour.closed_edgeOr
+#check HasseJump.Frontier.Detour.Select.Colour.joinTraces_eq
+#print axioms HasseJump.Frontier.Detour.Select.Colour.joinTraces_eq
+
+-- BagSelectTally
+#check HasseJump.Frontier.Detour.Select.Colour.Tally
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Tally
+#check HasseJump.Frontier.Detour.Select.Colour.tally
+#print axioms HasseJump.Frontier.Detour.Select.Colour.tally
+#check HasseJump.Frontier.Detour.Select.Colour.addMarks
+#print axioms HasseJump.Frontier.Detour.Select.Colour.addMarks
+#check HasseJump.Frontier.Detour.Select.Colour.addMarks_eq
+#print axioms HasseJump.Frontier.Detour.Select.Colour.addMarks_eq
+#check HasseJump.Frontier.Detour.Select.Colour.addMarks_inter
+#print axioms HasseJump.Frontier.Detour.Select.Colour.addMarks_inter
+#check HasseJump.Frontier.Detour.Select.Colour.hits
+#print axioms HasseJump.Frontier.Detour.Select.Colour.hits
+#check HasseJump.Frontier.Detour.Select.Colour.hits_subset
+#print axioms HasseJump.Frontier.Detour.Select.Colour.hits_subset
+#check HasseJump.Frontier.Detour.Select.Colour.hits_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.hits_iff
+#check HasseJump.Frontier.Detour.Select.Colour.hits_local
+#print axioms HasseJump.Frontier.Detour.Select.Colour.hits_local
+#check HasseJump.Frontier.Detour.Select.Colour.hits_join
+#print axioms HasseJump.Frontier.Detour.Select.Colour.hits_join
+#check HasseJump.Frontier.Detour.Select.Colour.edgeOr_supported
+#print axioms HasseJump.Frontier.Detour.Select.Colour.edgeOr_supported
+
+-- BagSelectTraceBound
+#check HasseJump.Frontier.Detour.Select.Colour.visibleLabel
+#print axioms HasseJump.Frontier.Detour.Select.Colour.visibleLabel
+#check HasseJump.Frontier.Detour.Select.Colour.labelled_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.labelled_iff
+#check HasseJump.Frontier.Detour.Select.Colour.same_label_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.same_label_iff
+#check HasseJump.Frontier.Detour.Select.Colour.ByClasses
+#print axioms HasseJump.Frontier.Detour.Select.Colour.ByClasses
+#check HasseJump.Frontier.Detour.Select.Colour.byClasses_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.byClasses_iff
+#check HasseJump.Frontier.Detour.Select.Colour.split_mask_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.split_mask_iff
+#check HasseJump.Frontier.Detour.Select.Colour.TraceCode
+#print axioms HasseJump.Frontier.Detour.Select.Colour.TraceCode
+#check HasseJump.Frontier.Detour.Select.Colour.traceCode
+#print axioms HasseJump.Frontier.Detour.Select.Colour.traceCode
+#check HasseJump.Frontier.Detour.Select.Colour.labelledNames
+#print axioms HasseJump.Frontier.Detour.Select.Colour.labelledNames
+#check HasseJump.Frontier.Detour.Select.Colour.labelledNames_eq
+#print axioms HasseJump.Frontier.Detour.Select.Colour.labelledNames_eq
+#check HasseJump.Frontier.Detour.Select.Colour.expandTraces
+#print axioms HasseJump.Frontier.Detour.Select.Colour.expandTraces
+#check HasseJump.Frontier.Detour.Select.Colour.expandTraces_eq
+#print axioms HasseJump.Frontier.Detour.Select.Colour.expandTraces_eq
+#check HasseJump.Frontier.Detour.Select.Colour.traceUniverse
+#print axioms HasseJump.Frontier.Detour.Select.Colour.traceUniverse
+#check HasseJump.Frontier.Detour.Select.Colour.mem_traceUniverse
+#print axioms HasseJump.Frontier.Detour.Select.Colour.mem_traceUniverse
+#check HasseJump.Frontier.Detour.Select.Colour.traceUniverse_card
+#print axioms HasseJump.Frontier.Detour.Select.Colour.traceUniverse_card
+#check HasseJump.Frontier.Detour.Select.Colour.traces_card
+#print axioms HasseJump.Frontier.Detour.Select.Colour.traces_card
+
+-- BagSelectRules
+#check HasseJump.Frontier.Detour.Select.Colour.Query
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Query
+#check HasseJump.Frontier.Detour.Select.Colour.Legal
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Legal
+#check HasseJump.Frontier.Detour.Select.Colour.closed_local
+#print axioms HasseJump.Frontier.Detour.Select.Colour.closed_local
+#check HasseJump.Frontier.Detour.Select.Colour.bit_mask
+#print axioms HasseJump.Frontier.Detour.Select.Colour.bit_mask
+#check HasseJump.Frontier.Detour.Select.Colour.legal_local
+#print axioms HasseJump.Frontier.Detour.Select.Colour.legal_local
+#check HasseJump.Frontier.Detour.Select.Colour.closed_or
+#print axioms HasseJump.Frontier.Detour.Select.Colour.closed_or
+#check HasseJump.Frontier.Detour.Select.Colour.legal_join
+#print axioms HasseJump.Frontier.Detour.Select.Colour.legal_join
+
+-- BagSelectState
+#check HasseJump.Frontier.Detour.Select.Colour.State
+#print axioms HasseJump.Frontier.Detour.Select.Colour.State
+#check HasseJump.Frontier.Detour.Select.Colour.summary
+#print axioms HasseJump.Frontier.Detour.Select.Colour.summary
+#check HasseJump.Frontier.Detour.Select.Colour.agree
+#print axioms HasseJump.Frontier.Detour.Select.Colour.agree
+#check HasseJump.Frontier.Detour.Select.Colour.merge
+#print axioms HasseJump.Frontier.Detour.Select.Colour.merge
+#check HasseJump.Frontier.Detour.Select.Colour.summary_local
+#print axioms HasseJump.Frontier.Detour.Select.Colour.summary_local
+#check HasseJump.Frontier.Detour.Select.Colour.common
+#print axioms HasseJump.Frontier.Detour.Select.Colour.common
+#check HasseJump.Frontier.Detour.Select.Colour.agree_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.agree_iff
+#check HasseJump.Frontier.Detour.Select.Colour.merge_summary
+#print axioms HasseJump.Frontier.Detour.Select.Colour.merge_summary
+
+-- BagSelectProduct
+#check HasseJump.Frontier.Detour.Select.Colour.Counts
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Counts
+#check HasseJump.Frontier.Detour.Select.Colour.start
+#print axioms HasseJump.Frontier.Detour.Select.Colour.start
+#check HasseJump.Frontier.Detour.Select.Colour.start_counts
+#print axioms HasseJump.Frontier.Detour.Select.Colour.start_counts
+#check HasseJump.Frontier.Detour.Select.Colour.attach
+#print axioms HasseJump.Frontier.Detour.Select.Colour.attach
+#check HasseJump.Frontier.Detour.Select.Colour.Counts.attach
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Counts.attach
+#check HasseJump.Frontier.Detour.Select.Colour.Counts.mass
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Counts.mass
+#check HasseJump.Frontier.Detour.Select.Colour.Counts.weight
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Counts.weight
+
+-- BagSelectSweep
+#check HasseJump.Frontier.Detour.Select.Colour.clip
+#print axioms HasseJump.Frontier.Detour.Select.Colour.clip
+#check HasseJump.Frontier.Detour.Select.Colour.clip_supported
+#print axioms HasseJump.Frontier.Detour.Select.Colour.clip_supported
+#check HasseJump.Frontier.Detour.Select.Colour.covered
+#print axioms HasseJump.Frontier.Detour.Select.Colour.covered
+#check HasseJump.Frontier.Detour.Select.Colour.covered_supported
+#print axioms HasseJump.Frontier.Detour.Select.Colour.covered_supported
+#check HasseJump.Frontier.Detour.Select.Colour.covered_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.covered_iff
+#check HasseJump.Frontier.Detour.Select.Colour.covered_eq
+#print axioms HasseJump.Frontier.Detour.Select.Colour.covered_eq
+#check HasseJump.Frontier.Detour.Select.Colour.sweep
+#print axioms HasseJump.Frontier.Detour.Select.Colour.sweep
+#check HasseJump.Frontier.Detour.Select.Colour.sweep_counts
+#print axioms HasseJump.Frontier.Detour.Select.Colour.sweep_counts
+#check HasseJump.Frontier.Detour.Select.Colour.sweep_full
+#print axioms HasseJump.Frontier.Detour.Select.Colour.sweep_full
+
+-- BagSelectPass
+#check HasseJump.Frontier.Detour.Select.Colour.accept
+#print axioms HasseJump.Frontier.Detour.Select.Colour.accept
+#check HasseJump.Frontier.Detour.Select.Colour.Test
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Test
+#check HasseJump.Frontier.Detour.Select.Colour.pass
+#print axioms HasseJump.Frontier.Detour.Select.Colour.pass
+#check HasseJump.Frontier.Detour.Select.Colour.ready
+#print axioms HasseJump.Frontier.Detour.Select.Colour.ready
+#check HasseJump.Frontier.Detour.Select.Colour.accept_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.accept_iff
+#check HasseJump.Frontier.Detour.Select.Colour.pass_eq
+#print axioms HasseJump.Frontier.Detour.Select.Colour.pass_eq
+#check HasseJump.Frontier.Detour.Select.Colour.ready_near_iff
+#print axioms HasseJump.Frontier.Detour.Select.Colour.ready_near_iff
+
+-- BagSelectIndex
+#check HasseJump.Frontier.Detour.Select.Colour.single_charge
+#print axioms HasseJump.Frontier.Detour.Select.Colour.single_charge
+#check HasseJump.Frontier.Detour.Select.Colour.count
+#print axioms HasseJump.Frontier.Detour.Select.Colour.count
+#check HasseJump.Frontier.Detour.Select.Colour.count_eq
+#print axioms HasseJump.Frontier.Detour.Select.Colour.count_eq
+#check HasseJump.Frontier.Detour.Select.Colour.count_weight
+#print axioms HasseJump.Frontier.Detour.Select.Colour.count_weight
+#check HasseJump.Frontier.Detour.Select.Colour.count_bits
+#print axioms HasseJump.Frontier.Detour.Select.Colour.count_bits
+#check HasseJump.Frontier.Detour.Select.Colour.index_inverse
+#print axioms HasseJump.Frontier.Detour.Select.Colour.index_inverse
+#check HasseJump.Frontier.Detour.Select.Colour.index_screen
+#print axioms HasseJump.Frontier.Detour.Select.Colour.index_screen
+
+-- BagSelectSupport
+#check HasseJump.Frontier.Detour.Select.Mass.Packed
+#print axioms HasseJump.Frontier.Detour.Select.Mass.Packed
+#check HasseJump.Frontier.Detour.Select.Mass.collect_packed
+#print axioms HasseJump.Frontier.Detour.Select.Mass.collect_packed
+#check HasseJump.Frontier.Detour.Select.Mass.Packed.combine
+#print axioms HasseJump.Frontier.Detour.Select.Mass.Packed.combine
+#check HasseJump.Frontier.Detour.Select.Colour.start_packed
+#print axioms HasseJump.Frontier.Detour.Select.Colour.start_packed
+#check HasseJump.Frontier.Detour.Select.Colour.sweep_packed
+#print axioms HasseJump.Frontier.Detour.Select.Colour.sweep_packed
+#check HasseJump.Frontier.Detour.Select.Colour.Counts.support
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Counts.support
+
+-- BagSelectCapacity
+#check HasseJump.Frontier.Detour.Select.Colour.marksUniverse
+#print axioms HasseJump.Frontier.Detour.Select.Colour.marksUniverse
+#check HasseJump.Frontier.Detour.Select.Colour.tally_mem
+#print axioms HasseJump.Frontier.Detour.Select.Colour.tally_mem
+#check HasseJump.Frontier.Detour.Select.Colour.alphabet
+#print axioms HasseJump.Frontier.Detour.Select.Colour.alphabet
+#check HasseJump.Frontier.Detour.Select.Colour.summary_mem
+#print axioms HasseJump.Frontier.Detour.Select.Colour.summary_mem
+#check HasseJump.Frontier.Detour.Select.Colour.limit
+#print axioms HasseJump.Frontier.Detour.Select.Colour.limit
+#check HasseJump.Frontier.Detour.Select.Colour.cube_card
+#print axioms HasseJump.Frontier.Detour.Select.Colour.cube_card
+#check HasseJump.Frontier.Detour.Select.Colour.alphabet_card
+#print axioms HasseJump.Frontier.Detour.Select.Colour.alphabet_card
+#check HasseJump.Frontier.Detour.Select.Colour.Counts.card
+#print axioms HasseJump.Frontier.Detour.Select.Colour.Counts.card
+#check HasseJump.Frontier.Detour.Select.Colour.covered_sym
+#print axioms HasseJump.Frontier.Detour.Select.Colour.covered_sym
+#check HasseJump.Frontier.Detour.Select.Colour.sweep_card
+#print axioms HasseJump.Frontier.Detour.Select.Colour.sweep_card
+
+-- BagSelectWork
+#check HasseJump.Frontier.Detour.Select.Colour.visits
+#print axioms HasseJump.Frontier.Detour.Select.Colour.visits
+#check HasseJump.Frontier.Detour.Select.Colour.nodes
+#print axioms HasseJump.Frontier.Detour.Select.Colour.nodes
+#check HasseJump.Frontier.Detour.Select.Colour.perNode
+#print axioms HasseJump.Frontier.Detour.Select.Colour.perNode
+#check HasseJump.Frontier.Detour.Select.Colour.limit_mono
+#print axioms HasseJump.Frontier.Detour.Select.Colour.limit_mono
+#check HasseJump.Frontier.Detour.Select.Colour.start_card
+#print axioms HasseJump.Frontier.Detour.Select.Colour.start_card
+#check HasseJump.Frontier.Detour.Select.Colour.visits_le
+#print axioms HasseJump.Frontier.Detour.Select.Colour.visits_le
+#check HasseJump.Frontier.Detour.Select.Colour.queryVisits
+#print axioms HasseJump.Frontier.Detour.Select.Colour.queryVisits
+#check HasseJump.Frontier.Detour.Select.Colour.queryVisits_le
+#print axioms HasseJump.Frontier.Detour.Select.Colour.queryVisits_le
+#check HasseJump.Frontier.Detour.Select.Colour.rankVisits_le
+#print axioms HasseJump.Frontier.Detour.Select.Colour.rankVisits_le
+
+-- BagSelectIndexed
+#check HasseJump.Frontier.Exact.Corridor.indexed
+#print axioms HasseJump.Frontier.Exact.Corridor.indexed
+#check HasseJump.Frontier.Exact.Corridor.indexed_eq
+#print axioms HasseJump.Frontier.Exact.Corridor.indexed_eq
+#check HasseJump.Frontier.Exact.Corridor.indexed_spec
+#print axioms HasseJump.Frontier.Exact.Corridor.indexed_spec
+
+namespace Tranche103
+open Finset HasseJump HasseJump.Frontier.Detour Guide Select
+
+example {n k b : ℕ} {G : Fin n → Fin n → Bool} {L : Finset (Area n)}
+    (sym : ∀ x y, G x y = G y x) (t : GuideTree n) (links : t.Linked)
+    (all : t.names = univ) (cov : t.Covers G) (apart : Apart L) (U : Area n) :
+    (range (Colour.count G t L b k U [])).card = (triples G L b k U).card := by
+  rw [card_range,Colour.count_weight sym links all cov apart,triples_weight sym]
+
+#eval show IO Unit from do
+  let g := fun _ _ : Fin 2 => false
+  let t : GuideTree 2 := .fork ∅ (.tip {0}) (.tip {1})
+  let c := Colour.count g t ∅ 0 0 univ
+  unless c [] == 2 && c [((0,false),true)] == 1 &&
+      c [((0,false),true),((0,false),false)] == 0 &&
+      (Index.unrank c 2).isNone && Index.directory c == {∅} &&
+      (Index.requests c 1).length == 5 && (Index.requests c 2).length == 1 do
+    throw (IO.userError "rank interval or incompatible decisions")
+  for i in [0:2] do
+    let some z := Index.unrank c i | throw (IO.userError "missing ordered sides")
+    unless Index.rank c z == i && decide (z ∈ triples g ∅ 0 0 univ) do
+      throw (IO.userError "ordered sides")
+  IO.println "tranche 103 checked both ranks, conditioning, projection and invalid input"
+
+#eval show IO Unit from do
+  let g := fun x y : Fin 3 => x.val + 1 == y.val || y.val + 1 == x.val
+  let t : GuideTree 3 := .fork {1} (.tip {0,1}) (.tip {1,2})
+  let small := Colour.pass g univ ∅ 1 [] t (fun j _ => decide (j = 0))
+  let large := Colour.pass g univ {1} 1 [] t (fun j h => decide (j = 1 ∧ h = 0))
+  let c := Colour.count g t {{1}} 0 1 univ
+  unless small == 0 && large == 2 && c [((0,true),false)] == 1 &&
+      Colour.count g t ∅ 1 0 {0,2} [((1,true),true)] == 0 do
+    throw (IO.userError "shared cut name, quota or absent name")
+  IO.println "tranche 103 checked contact from separate children and a charged separator"
+
+end Tranche103
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -22472,5 +22875,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1395 || decls == 0 then throwError "Expected 1395 project modules, found {mods}"
+  if mods != 1412 || decls == 0 then throwError "Expected 1412 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
