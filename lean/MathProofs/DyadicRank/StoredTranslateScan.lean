@@ -11,7 +11,7 @@ open StoredReserve (Files Program localRun)
 open StoredBatch.Packed (encode stride guard_eq)
 open Tape (Code)
 open Tape.Ram (addrBits halt Record SimpleCode instruction framePort)
-open StoredSource (expand expand_end expand_gate width Saved)
+open StoredSource (expand_end expand_gate width Saved)
 open Cache.Slots.Deferred (advance advance_spec)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
 variable {ws : List ℕ} {m b B : ℕ} {I : Type} [Fintype I]
@@ -24,7 +24,7 @@ def scan (I : Type) [Fintype I] (src : Block ws m (width (addrBits I)))
     if h : i.val < m then
       let j : Fin m := ⟨i.val,h⟩
       chain (src.get j) fun v =>
-        match expand I neg v with
+        match StoredSource.expand I neg v with
         | none => dst.put j (encode (halt I b))
         | some r =>
           chain (dst.put j (encode r)) fun _ =>

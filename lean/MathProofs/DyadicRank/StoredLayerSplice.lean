@@ -54,7 +54,7 @@ def Flow.seq {b : Net J O} (v : Flow a r) (w : Flow b u) : Flow (a.seq b) (r+u) 
       rw [hy.sound]
       have h := hz.sound code
       dsimp only [g] at h
-      rw [hy.cursor,hy.connect_eq ha] at h
+      conv at h => lhs; rw [hy.cursor,hy.connect_eq ha]
       exact h
     · intro o
       refine (hz.names o).trans ?_
@@ -84,7 +84,7 @@ def Flow.bind {b : Net (I ⊕ J) O} (v : Flow a r) (w : Flow b u) :
       rw [hy.sound]
       have h := hz.sound code
       dsimp only [g] at h
-      rw [hy.cursor,hy.connect_eq ha] at h
+      conv at h => lhs; rw [hy.cursor,hy.connect_eq ha]
       exact h
     · intro o
       refine (hz.names o).trans ?_

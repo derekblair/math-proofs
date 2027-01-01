@@ -32,9 +32,9 @@ theorem probe_spec (hp : PanelAt A s (panel N xs ys).1 u) (hi : Image b xs f m)
   have hm : (lookup A s.mem u x).1.1 = decide (x ∈ xs) :=
     he.trans (StoredStream.present N (Route.mask ys) xs x)
   by_cases hx : x ∈ xs
-  · simp only [probe,hm,decide_eq_true hx,if_true,read_spec hi hx,ite_eq_left hx]
+  · simp only [probe,hm,decide_eq_true hx,ite_true,read_spec hi hx,ite_eq_left hx]
     exact ⟨by trivial,Nat.add_le_add_right (Nat.add_le_add_right hc 1) _⟩
-  · simp only [probe,hm,decide_eq_false hx,Bool.false_eq_true,if_false,ite_eq_right hx,
+  · simp only [probe,hm,decide_eq_false hx,Bool.false_eq_true,ite_false,ite_eq_right hx,
       Nat.add_zero]
     exact ⟨by trivial,Nat.add_le_add_right hc 1⟩
 

@@ -43,9 +43,9 @@ def Flow.fork (l : Flow a r) (h : Flow b u) (w : Flow c v) :
     refine ⟨out,?_,?_,hd.fits,?_,flow_add (flow_add hy.budget hz.budget) hd.budget⟩
     · intro code
       have hright := hz.sound
-      rw [hy.cursor] at hright
+      conv at hright => intro code'; lhs; rw [hy.cursor]
       have hlast := hd.sound code
-      rw [he,hg] at hlast
+      conv at hlast => lhs; rw [he,hg]
       dsimp only [Net.seq,Net.both,out]
       rw [hy.sound,hright]
       exact hlast

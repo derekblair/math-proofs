@@ -92,7 +92,7 @@ theorem unpack_spec (h : Input o N m) :
   rw [hlen] at hs he hp
   have hx := (hu.widen le_rfl hb).trans he
   have hy := image xs hg ho (hr.trans_eq hx.size.symm) hf hs
-  rw [hc] at hp
+  conv at hp => rhs; rw [hc]
   dsimp only [unpack]
   rw [setup_eq]
   exact ⟨hx,hy,congrArg (· + setupFee A) hp⟩

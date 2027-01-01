@@ -50,7 +50,7 @@ theorem write_run (s : Block ws t (StoredSource.width (width n p k))) (A D : ℕ
     obtain ⟨hb,he,_⟩ := step hd i h v (f s.slot)
     have ht : u.2.1.val + ps.length < t := by dsimp only [u]; rw [he]; omega
     have hz := ih (i := u.2.1) (f := f') (c := c+(pack j g).2+u.2.2) ht
-    rw [write,dif_pos h,chain_run,Block.put_run,StoredSink.emit_cons]
+    rw [write,dite_eq_left h,chain_run,Block.put_run,StoredSink.emit_cons]
     change ( (localRun A (write s ps u.2.1) f').1,
       (localRun A (write s ps u.2.1) f').2.1,
       s.rate A + (localRun A (write s ps u.2.1) f').2.2 ) =

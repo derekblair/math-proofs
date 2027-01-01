@@ -30,7 +30,7 @@ def Line.seq (v : Line a r) (w : Line b u) : Line (a.seq b) (r+u) where
       rw [hy.sound]
       have h := hz.sound code
       dsimp only [g] at h
-      rw [he,connect_eq hy ha] at h
+      conv at h => lhs; rw [he,connect_eq hy ha]
       exact h
     · intro o
       refine (hz.names o).trans ?_
