@@ -1,6 +1,6 @@
 """The guide recovered from a tree of calls.
 
-Finite checks for the two Lean modules of tranche 97.
+Finite checks for the guide and layout recovery of tranche 97.
 
 Part one runs the guide search of tranche 96 as a tree of calls from the empty
 boundary, with the first padding of the boundary and the deterministic tests of
@@ -21,6 +21,8 @@ children lies in the bag above), that they are connected (an occurrence whose
 parent lacks the name is the highest occurrence), that every name has a highest
 occurrence, that every node is ordinary or an additional leaf with at most ``p``
 private names, and that a child shares exactly its boundary with the bag above.
+The replay also partitions the names by their highest occurrences, splitting
+ordinary bags into singletons, and checks the crossing covers of that layout.
 
 Part two shows what can go wrong without confinement: dropping a recursed component with more
 than ``p`` names off the marks and a bag above the ordinary size as a leaf, which a
@@ -199,17 +201,72 @@ def spine_children(tree):
         tree = tree[3]
 
 
+def check_layout(adj, tree, t, p):
+    """Recover a binary layout and check each cut in the graph of this call."""
+    assert p >= 1
+    limit = 5*t+1
+    assert bag(tree).bit_count() <= limit
+    full = names(tree)
+    blocks = []
+
+    def guard(region, cover):
+        assert cover.bit_count() <= limit
+        assert not (region | cover) & ~full
+        for u in bits(region & ~cover):
+            assert not adj[u] & full & ~region & ~cover
+
+    def leaf(block, cover):
+        assert 0 < block.bit_count() <= p
+        guard(block, cover)
+        blocks.append(block)
+        return block
+
+    def join(left, right, cover):
+        # Suppress empty branches. Each nonempty operand is a layout region.
+        assert not left & right
+        guard(left, cover)
+        guard(right, cover)
+        guard(left | right, cover)
+        return left | right
+
+    def visit(sub, parent):
+        here = bag(sub)
+        fresh = here & ~parent
+        if here.bit_count() > limit:
+            assert sub[0] == 'tip'
+            return leaf(fresh, parent)
+        local = 0
+        for v in bits(fresh):
+            local = join(local, leaf(v, here), here)
+        if sub[0] == 'fork':
+            children = join(visit(sub[2], here), visit(sub[3], here), here)
+            local = join(local, children, here)
+        assert local == names(sub) & ~parent
+        guard(local, parent)
+        return local
+
+    assert visit(tree, 0) == full
+    seen = 0
+    for block in blocks:
+        assert not seen & block
+        seen |= block
+    assert seen == full
+    # The empty graph uses one empty leaf.
+    return blocks if full else [0]
+
+
 def check_guide(adj, tree, region, boundary, t, p, stats):
     assert names(tree) == region
     assert subset(boundary, region) and subset(boundary, bag(tree))
     assert bag(tree).bit_count() <= 5*t+1
     assert linked(tree) and covers(adj, tree) and sized(tree, t, p, 0) \
         and connected(tree) and highest(tree)
+    stats['recovered blocks'] += len(check_layout(adj, tree, t, p))
     stats['guides'] += 1
     for _, sub in positions(tree):
         stats['bags'] += 1
         if sub[0] == 'tip' and bag(sub).bit_count() > 5*t+1:
-            stats['additional leaves'] += 1
+            stats['oversized leaves'] += 1
 
 
 def check_tree(adj, tree, boundary, t, p, stats):
@@ -306,6 +363,7 @@ def control_checks(stats):
     on nine through twelve vertices at budget one with blocks of one or two names,
     with one recursed component of more than ``p`` names off the marks and a bag
     above the ordinary size left as a leaf."""
+    assert check_layout({}, ('tip', 0), 0, 1) == [0]
     # Integer order would wrongly accept 0b01 as a subset of 0b10.
     assert not subset(1, 2)
     assert not linked(('fork', 2, ('tip', 1), ('tip', 1)))
@@ -335,7 +393,7 @@ def main():
     print('residual components through five vertices', dict(sorted(stats.items())))
     stats = Counter()
     recovery_checks(stats)
-    assert stats['guides'] and stats['additional leaves']
+    assert stats['guides'] and stats['oversized leaves']
     print('recovered guide trees through six vertices', dict(sorted(stats.items())))
     stats = Counter()
     control_checks(stats)

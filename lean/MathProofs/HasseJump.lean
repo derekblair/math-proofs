@@ -1170,3 +1170,4 @@ import MathProofs.HasseJump.BagGuideCalls
 import MathProofs.HasseJump.BagGuideSearch
 import MathProofs.HasseJump.BagGuideTree
 import MathProofs.HasseJump.BagGuideRecover
+import MathProofs.HasseJump.BagGuideLayout
