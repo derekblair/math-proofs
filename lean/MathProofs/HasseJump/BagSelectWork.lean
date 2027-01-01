@@ -30,7 +30,8 @@ def perNode (n a : ℕ) := 8^a + 8^a * limit n a + (8^a * limit n a) * limit n a
 
 theorem limit_mono {i : ℕ} (h : i ≤ a) : limit n i ≤ limit n a := by
   unfold limit
-  gcongr <;> omega
+  gcongr
+  omega
 
 theorem start_card : (start G A U C p).card ≤ 8^A.card := by
   rw [start,collect_card,← cube_card]

@@ -39,6 +39,7 @@ def limit (n a : ℕ) : ℕ :=
 
 theorem cube_card (A : Area n) : (cube A).card = 8^A.card := by
   simp only [cube,card_product,card_powerset,← mul_pow]
+  rfl
 
 theorem alphabet_card (A : Area n) : (alphabet A).card ≤ limit n A.card := by
   unfold alphabet
