@@ -32,7 +32,7 @@ def empty_arm (d : World c k L R) : Armed c k L R blank none none (.tip ∅) := 
   have hr : h.names ∩ c.localBag ⊆ ∅ :=
     (subset_inter inter_subset_left ((inter_subset_inter fh.2.2 subset_rfl).trans d.right)).trans nh.le
   have gate : Gate ∅ g h :=
-    ⟨inter_subset_left,inter_subset_left,(subset_inter inter_subset_left
+    ⟨by simp,by simp,(subset_inter inter_subset_left
       ((inter_subset_inter fg.2.2 fh.2.2).trans d.apart)).trans gl⟩
   have choice : (∅ : Area n) ∈ choices ((L ∪ c.localBag) ∪ R) c.outgoing k ∅ 0 := by
     simp [choices]
