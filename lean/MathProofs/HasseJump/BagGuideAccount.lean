@@ -33,7 +33,7 @@ theorem splitCharge_le (sym : ∀ u v, G u v = G v u) (pos : 0 < p)
       _ = (queries W t).card * ((3*n+n*n)*(t+1)+n) := by simp
       _ ≤ _ := Nat.mul_le_mul_right _ (queries_le W t)
   have flow := (arcWork_le G U W t).trans (Nat.mul_le_mul_right _ (trials_le W t))
-  have trees := growVisits_le (W := W) (t := t) (induced_sym sym) pos
+  have trees := growVisits_le (G := induced G U) (W := W) (t := t) (induced_sym sym) pos
   have bound := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (card_colours W).le mat) flow) trees
   rw [marks] at bound
   exact bound
@@ -84,7 +84,6 @@ theorem charge_le (sym : ∀ u v, G u v = G v u) (pos : 0 < p) (k : ℕ)
       apply le_trans _ (Nat.mul_le_mul_right (splitLimit n t p) room)
       rw [add_mul, one_mul]
       apply Nat.add_le_add bound
-      dsimp only
       cases e : chooseSplit G U (padMarks U B t) t p with
       | none => exact Nat.zero_le _
       | some q =>

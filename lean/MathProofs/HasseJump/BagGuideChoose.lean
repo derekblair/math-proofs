@@ -29,7 +29,7 @@ def chooseSplit (G : Fin n → Fin n → Bool) (U W : Area n) (t p : ℕ) :=
 theorem chooseSplit_none (sym : ∀ u v, G u v = G v u) (pos : 0 < p) (inside : W ⊆ U) :
     chooseSplit G U W t p = none ↔ ¬ (First (induced G U) W t ∨ Second (induced G U) W t p) := by
   rw [← flowSets_iff inside, ← growSets_iff (induced_sym sym) pos, ← backups_iff]
-  unfold chooseSplit
+  simp only [chooseSplit]
   split <;> simp_all only [pickPair_none, image_nonempty, true_or, not_true_eq_false,
     false_or]
 
@@ -40,7 +40,7 @@ def SplitOK (G : Fin n → Fin n → Bool) (U W : Area n) (t p : ℕ) (S Y : Are
 theorem chooseSplit_ok (sym : ∀ u v, G u v = G v u) (pos : 0 < p) (inside : W ⊆ U)
     (marks : W.card = 4*t+1) (e : chooseSplit G U W t p = some (S,Y)) :
     SplitOK (induced G U) U W t p S Y := by
-  unfold chooseSplit at e
+  simp only [chooseSplit] at e
   split at e
   · obtain ⟨X, hx, eq⟩ := mem_image.mp (pickPair_some e)
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq
@@ -71,7 +71,7 @@ theorem SplitOK.child (ok : SplitOK G U W t p S Y) (inside : W ⊆ U)
   have size := ok.2.1
   have bound := (ok.2.2 D hD).1 miss
   have fits : ((D ∩ W) ∪ S).card ≤ 4*t := (card_union_le _ _).trans (by omega)
-  refine ⟨sub', card_lt_card (ssubset_iff_subset_ne.mpr ⟨sub', ?_⟩),
+  refine ⟨sub', card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨sub', ?_⟩),
     union_subset_union inter_subset_left (subset_refl _), fits⟩
   intro eq
   have all : W ⊆ (D ∩ W) ∪ S := by
