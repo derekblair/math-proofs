@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 121 on nibbles](#tranche-121-on-nibbles).** [Sections 684–697](preprints/dyadic-rank/paper.pdf#page=687) give the directed factor procedure from the original adjacency lists and a permutation, including compaction and the recursive pools. The new Lean statements are **UNVERIFIED**. The last whole-family run was tranche 112. [Evidence](#tranche-121-evidence) and [checks](#tranche-121-checks) describe the scope. Two renders of the 700-page paper matched. General grouped compilation, complete physical costs and unrestricted fast bit time remain open.
+**PARTIAL · [Tranche 121 on nibbles](#tranche-121-on-nibbles).** [Sections 684–697](preprints/dyadic-rank/paper.pdf#page=687) give the directed factor procedure from the original adjacency lists and a permutation, including compaction and the recursive pools. All 28 new modules compiled. The scoped audit found only standard axioms across 10,597 declarations in 325 modules. Kernel replay passed all 6,382 theorems. The enlarged whole family remains **UNVERIFIED**. [Evidence](#tranche-121-evidence) and [checks](#tranche-121-checks) describe the scope. Two renders of the 700-page paper matched. General grouped compilation, complete physical costs and unrestricted fast bit time remain open.
 
 **PARTIAL · [Tranche 120 on nibbles](#tranche-120-on-nibbles).** [Sections 671–683](preprints/dyadic-rank/paper.pdf#page=674) prove selection from compacted rows and packed modular factor formation given the ordered merge output. All 25 additions compiled. The [scoped audit](#tranche-120-evidence) found only standard axioms across 10,156 declarations in 297 modules. Kernel replay passed all 6,088 theorems in scope. [Eight checks](#tranche-120-checks) passed. Two renders of the 686-page paper matched. Full-family verification remains **UNVERIFIED**. Generating the pool files and the grouped body, full physical costs and unrestricted fast bit time remain open.
 
@@ -2293,11 +2293,36 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 **Directed calls.** [Extraction](lean/MathProofs/DyadicRank/StoredLabelSlice.lean) uses the prepared names and directory. For $x$ rows with raw volume $v$, [compaction](lean/MathProofs/DyadicRank/StoredRawFile.lean) uses a shared spare run, suppresses equal neighbors and writes the new lengths. The [source recursion](lean/MathProofs/DyadicRank/StoredPoolMerge.lean) keeps the left result live while running the right child. The two selected lists now occupy one prefix. The parent reads their names and follows their pointers to the compacted rows. A [last gather](lean/MathProofs/DyadicRank/StoredPoolSource.lean) produces exactly the three inputs requested in Section 671. The [directed call](lean/MathProofs/DyadicRank/StoredLabelCall.lean) returns the selected names, rank, two hit counts, coefficients $C$ and a support index for $B$ with $CB=A$ on the original indicator panel. The prepared host stays below its write window.
 
-**Limits.** The width $w>0$ must hold the headers and identifiers. Require $n,q,hx\le 2^w$ for a prime $q$ and target endpoint $h\le n$. The source interval lies in the host and each directory start is at most $2^w$ because its pointers are absolute bit addresses. Section 692 gives the separate layout constraints including a sufficient $3v+3x^2+4x$ words for the shared selector and table. The [per-prime sum](lean/MathProofs/DyadicRank/StoredPoolHost.lean) for all directed calls on this host is at most $225wQL^3$ with $r\ge1$ bounding rational sibling rank, $Q=re+(n+1)r^2$ and $L=2+\beta(n+e+1)+\beta(M)$ as in Section 681. Use $2n,e+2n$ for the supplied doubled input. This includes repeated compaction and extraction at each cut. It excludes building the doubled input, dispatch, keeping all outputs for later use, general grouped program generation, control, arithmetic and address computation. No full physical cost or unrestricted running time follows.
+**Limits.** The width $w>0$ must hold the headers and identifiers. Require $n,q,hx\le 2^w$ for a prime $q$ and target endpoint $h\le n$. The source interval lies in the host and each directory start is at most $2^w$ because its pointers are absolute bit addresses. Section 692 gives the separate layout constraints including a sufficient $3v+3x^2+4x$ words for the shared selector and table. At source recursion depth $\lceil\log_2 n\rceil$ (zero for the empty host), the [per-prime sum](lean/MathProofs/DyadicRank/StoredPoolHost.lean) for all directed calls on this host is at most $225wQL^3$ with $r\ge1$ bounding rational sibling rank, $Q=re+(n+1)r^2$ and $L=2+\beta(n+e+1)+\beta(M)$ as in Section 681. Use $2n,e+2n$ for the supplied doubled input. This includes repeated compaction and extraction at each cut. It excludes building the doubled input, dispatch, keeping all outputs for later use, general grouped program generation, control, arithmetic and address computation. No full physical cost or unrestricted running time follows.
 
 ### Tranche 121 evidence
 
-The serial dependency build is in progress. All 28 additions, their axiom reports and kernel replay are **UNVERIFIED** at this checkpoint.
+**Build.** The checked Lean revision is `5610e1abb55de3c75e55a47b9448882ea3dfe381`. The family tree is `b4fe7dcb7dbe17cc3839a6c68c636e864fa082bf`, umbrella blob `e998c4899502730e79d23cc279425096b19f5b89` and audit blob `d44abecd3a8900165520be4bc86d7eeadafbedf2`. The final successful builds of the 28 additions took 133.60 seconds in total with peak RSS 3,380,756 KiB. With disk below the 100 GB floor, the build used a small private memory-backed output directory and the existing checkout.
+
+The driver checked package revisions against the manifest. Each call used Lean 4.35.0 with `LEAN_NUM_THREADS=1` and `-M24576 -j1 -DElab.async=false --trust=0 -DwarningAsError=true` within the 12 GiB cgroup. Before launching, the driver required the shared build lock, at least 16 GiB available on the host, under 2 GiB of anonymous lane memory and no visible Lean process. Other jobs occasionally started during a compile. This lane ran one invocation at a time.
+
+The `StoredLabelCall` closure contains 325 modules. The driver compiled 148 fresh, including all 28 additions, and checked their source, log and object digests and transitive traces. The remaining 177 objects had matching sources, traces and successful logs with the required memory flag.
+
+**Axioms and kernel.** The 73 new `#print axioms` reports matched their requested names in order. The new modules contributed 441 declarations. The named reports and the scoped audit found only `propext`, `Classical.choice` and `Quot.sound`. Kernel replay from 60 external imports followed the exact scoped order. It checked 10,326 declarations including all 6,382 theorems, excluding only 271 generated `._unsafe_rec` implementations with `unsafe=false partial=true`. Replay took 66.23 seconds with peak RSS 3,597,456 KiB.
+
+```text
+MODULES=325 DECLARATIONS=10597 THEOREMS=6382
+AXIOMS=3 NONSTANDARD=0
+MODULES=325 DECLARATIONS=10597 THEOREMS=6382 EXCLUDED=271 OTHER=0
+```
+
+The SHA-256 digests below cover the build records, ordered imports, generated sources and logs with commands and timings.
+
+```text
+c2d90d41f8ec7d013083daa5474423a62bae63a3378a96eca7b7958353e52ae5  compiles.json
+c31b0e7375da05fc34d4fbee0856b29abfbc3c212803d75bc9bb0bffa00243bb  retained
+9c4f74c7d20990885e291abae99730f6036588385cae863aac38b6084f35e7b9  order.txt
+d9be6c408e6cc98b1e6a393e446d34032b0a5328838138032cb327df0e405c01  external
+3657927d1edd45b826f1f7817d0b36c19d9ecb9fe7eb3ca05816a1356fe2ce9c  Audit.lean
+2debede5b7d74c2ab8bba8c9b9ac17d96f8ad6cfd8caf1ca5e95b894f7342737  audit.log
+0949b725070e7107ce639dc280a9f9b88178e81c44eb04607639cbc87f75dbd8  Replay.lean
+bab460a8b8ce261dcece591cde7b9a8ed2bbdc7b74c982bd10bf93128a12c509  replay.log
+```
 
 **Static scope.** The [serial order](#reproduction-and-evidence) includes all 2,350 family sources exactly once, respecting 3,549 family import edges. The umbrella reaches all sources through 2,242 direct imports. Its audit guard expects 2,351 modules. The 7,855 named queries cover 7,821 distinct declarations. Static scans found zero occurrences of the tokens `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` and `csimp` in the family, umbrella, audit and preserved research source. The enlarged full-family build, audit and replay are **UNVERIFIED**. [Tranche 112](#tranche-112-on-nibbles) remains the last whole-family run.
 
@@ -2320,7 +2345,16 @@ From [the paper directory](preprints/dyadic-rank/) run each script without argum
 
 **Reference checks.** Each panel mode visits 3,209 nodes in 767 cases with 1,221 joins, 15 empty joins, 16 zero ranks, three rank drops and 7,108 coefficients. The repeated-input model removes 10,977 duplicate targets from 18,296 occurrences. Its measured 19,332,184 probes fit the summed local budget of 30,548,621. The host test uses one bank per host across the two directions at every split. It checks 31 hosts and 300 calls, 108 of rank zero, against the supplied lists and permutation. Its 331 images contain 3,575,404 bits.
 
-**Lean comparisons.** For each of the first three scripts save its `--emit` output as a private Lean source. Run that file with the same flags and checked objects, then give the plain stdout file to `--verify`. The three comparisons are **UNVERIFIED** at this checkpoint.
+**Lean comparisons.** For each of the first three scripts save its `--emit` output as a private Lean source. Run that file with the same flags and checked objects, then give the plain stdout file to `--verify`. All three comparisons passed. The compacted and repeated runs matched on 712,159 and 1,957,152 bank bits respectively. Their probe counts were 11,874,902 and 19,332,184. The host calls matched on all 331 images and 1,741,519 probes including preparation. These SHA-256 digests cover the generated programs and plain Lean stdout.
+
+```text
+f9e0b849e7302607b95539c6aeb3a97cf9ec025725e681463dd2c40042aed194  Pool.lean
+43103aed0e8f970c729144bae7ad6ffdbe5b8c033e434db1f599a1ddf5712b11  pool
+160c781e602bbc0c33fa62609cf5f5c6fb4cb7863e05de867387368885e6207e  Raw.lean
+bb05853c071b6a4d349ed3f1d3243a05cb0424635a6c9ca25c9ffa50d7d43851  raw
+c25d3d2f6274a04e03f1f8faf4029ae79c7fc0522202930d41e8fea24f801c19  Order.lean
+1744b3ab6d03813361901b6d98fae6cd895005dc73fa0e2f6e9a75d6970a5af1  order
+```
 
 **Paper.** At `931f116277`, [Sections 684–697](preprints/dyadic-rank/paper.pdf#page=687) occupy pages 687–700. Two cached untrusted renders with Tectonic 0.17.0 and `SOURCE_DATE_EPOCH=1797292800` produced byte-identical 1,925,447-byte PDFs. Both renders and the tracked file passed libqpdf with all 24 fonts embedded. Neither TeX log contained warnings, box diagnostics or missing characters. Layout text on pages 1–686 matched the incoming PDF.
 
