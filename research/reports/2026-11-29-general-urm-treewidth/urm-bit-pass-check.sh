@@ -86,6 +86,8 @@ modules=(
     URMPostorderGraphSpool
     URMPostorderGraphFan
     URMPostorderGraphChildren
+    URMPostorderGraphExpand
+    URMPostorderGraphFrame
     URMPostorderGraphRun
     URMPostorderGraphVacant
     URMPostorderGraphReslot
@@ -133,6 +135,8 @@ roots=(
     URMPostorderGraphSpool
     URMPostorderGraphFan
     URMPostorderGraphChildren
+    URMPostorderGraphExpand
+    URMPostorderGraphFrame
 )
 
 check_lean() {
@@ -231,6 +235,8 @@ import URMPostorderGraphScatter
 import URMPostorderGraphSpool
 import URMPostorderGraphFan
 import URMPostorderGraphChildren
+import URMPostorderGraphExpand
+import URMPostorderGraphFrame
 open Lean
 run_cmd do
   let env ← getEnv
@@ -249,7 +255,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 103 do throwError "unexpected module count"
+  unless nmods == 105 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
