@@ -154,8 +154,9 @@ class MilestoneTests(TestCase):
             queue.audit_stages(False, [818], defer_batches=True)
         text = DRIVER["AUDIT"].read_text()
         for marker in ("-- Begin tail checks", "-- End tail checks"):
-            with self.assertRaisesRegex(ValueError, "unpack"):
-                audit_tail(text.replace(marker, ""), [], "before-tails")
+            for replacement in ("", marker+"\n"+marker):
+                with self.assertRaisesRegex(ValueError, "invalid tail check markers"):
+                    audit_tail(text.replace(marker, replacement), [], "before-tails")
 
     def test_deferred_restart(self):
         with redirect_stderr(StringIO()):

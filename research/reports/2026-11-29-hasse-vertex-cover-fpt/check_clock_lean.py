@@ -108,8 +108,11 @@ def audit_tail(text, names, stage):
     tail = text[text.index("\n#print axioms ")+1:].rstrip()
     if stage in ("independent", "before-tails"):
         block = "tail" if stage == "before-tails" else "exact count"
-        before, rest = tail.split(f"-- Begin {block} checks\n")
-        _, after = rest.split(f"-- End {block} checks\n")
+        begin, end = (f"-- {side} {block} checks\n" for side in ("Begin", "End"))
+        if tail.count(begin) != 1 or tail.count(end) != 1 or tail.index(end) <= tail.index(begin):
+            raise ValueError(f"invalid {block} check markers")
+        before, rest = tail.split(begin)
+        _, after = rest.split(end)
         wanted = set(names)
         tail = "\n".join(line for line in (before+after).splitlines()
                          if not line.startswith("#print axioms ") or line.removeprefix("#print axioms ") in wanted)

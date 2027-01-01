@@ -6,9 +6,9 @@ certificate prefixes and the positive sum before the final clocks.
 Repeated --prefix N arguments insert earlier audits before module 830.
 --counts-first instead audits the bit total and exact clocks before
 unrelated imports. Here prefixes must precede the prerequisite audit.
---defer-batches instead audits all modules independent of the visit and
-tail checks first, then all work independent of the tail checks.
-Prefixes then come before both additional audits.
+--defer-batches keeps the bit counts last and audits the largest
+remaining prefix before each of the visit and tail checks. Prefixes
+then come before both additional audits.
 Requires an installed compiler and prebuilt pinned dependencies.
 No Lake calls, package updates, kernel
 replay or controller execution. See check-machine.py for the other phases.
