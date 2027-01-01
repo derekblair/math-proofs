@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.BagLeafCompare
 import MathProofs.HasseJump.BagLeafPort
 
 /-! # Composition of comparisons into a retained tree
