@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1042}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1054}
 \author{Math Proofs project}
 \date{1 January 2027}
 
@@ -182,7 +182,9 @@ and select two roots at 131 edges. Sections 1011--1022
 derive the linked cut and count the ties at 131.
 Sections 1023--1042 give two marked tests, complete the five
 external searches and combine the conditional implications.
-The four formal tests remain open.
+Sections 1043--1054 supply the three floors and the pocket
+prices. Three coverage assumptions suffice for all four
+formal tests, which remain open.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -16720,5 +16722,258 @@ bridge, contact and endpoint chains remain unverified.
 The four formal tests of Section 169 and general Erd\H{o}s
 \#151 remain open. The order-free result of Section 843
 is unchanged.
+
+\section*{Two prices for four extensions (Sections 1043--1044)}
+
+\begin{proposition}
+A triangle-free graph with independence number at most six
+has at least $37,44,51$ edges at orders $19,20,21$, respectively.
+\end{proposition}
+\begin{proof}
+Use the previously proved bounds $36,43,50$ at these orders.
+In the equality cases the tight cut counts give at least
+seven cuts at $14/20$, four cuts in the pair $14/20,15/25$,
+or one cut at $15/25$, respectively. Here a cut deletes
+a vertex and all its neighbors. The two inner numberings
+are given by the tight graph classification at cap five.
+
+Fix such a numbering. The $d$ neighbors of the root are
+independent. Their neighborhoods on the cut give independent
+rows of combined length $t$, the original edge count less
+the cut edge count and $d$. Give independent sets $J$ on the
+cut weights $w_J\geq 0$. Check for every independent row $X$
+that
+\[
+ c|X|+\sum_{J\cap X=\varnothing}w_J\geq b.
+\]
+No more than $6-|J|$ rows can miss a given $J$, since their
+row vertices together with $J$ are independent. Thus
+\[
+ db\leq ct+A,\qquad A=\sum_J(6-|J|)w_J .
+\]
+At $14/20$ use $(c,b)=(57,342)$. Four triples have total
+weight 36 and 58 fives have total weight 570, so $A=678$.
+At $15/25$ use $(c,b)=(11,76)$. All 62 terms are fives and
+$A=146$. The lists in \texttt{weights114.py} attain their
+minima on 96 of 495 and 100 of 573 independent rows.
+The four contradictions are displayed below.
+\[
+\begin{array}{c|c|rr|r}
+ n/e&\text{cut}&d&t&db-ct-A\\ \hline
+ 19/36&14/20&4&12&6\\
+ 20/43&14/20&5&18&6\\
+ 20/43&15/25&4&14&4\\
+ 21/50&15/25&5&20&14
+\end{array}
+\]
+The integer comparisons and the reductions to these four
+cases are checked in the same isolated proof.
+\end{proof}
+
+\section*{Checking the pocket lists (Sections 1045--1046)}
+
+\begin{lemma}
+Put $p(X)=\sum_{J\cap X=\varnothing} w_J$ with all weights
+nonnegative. A binary tree starts with all columns available.
+At a fork labelled $i$ the two children of the available set
+$U$ are $U\setminus\{i\}$ and $U\setminus N(i)$. If each leaf
+has $p(U)\geq b$, then $p(X)\geq b$ for every independent row.
+\end{lemma}
+\begin{proof}
+Maintain $X\subseteq U$. If $i\notin X$ go left. Otherwise
+independence permits the right branch. At a leaf every set
+missed by $U$ is missed by $X$.
+\end{proof}
+
+The generator branches at a vertex of largest positive
+degree in the current set. Such a choice is unnecessary for
+soundness. The proof also checks each priced set by following
+its bits through the row enumeration. Each selected bit must
+be free, the final size and mask must agree and all columns
+must then be blocked. Symmetry and a zero diagonal ensure
+independence along every accepting path of the enumeration.
+
+For Section 1040 this gives 33 trees with a total of 8825
+leaves and maximum depth 20. The lists price 999 occurrences
+of sevens with total weight 1208. On each table the checks
+give the required minimum and a total strictly below seven
+times that minimum. Consequently pocket numbering through
+80 edges suffices for the contact test. Direct enumeration
+on the same tables counts 320553 independent sets of which
+16946 are maximal.
+
+\section*{Graph numberings for placements (Sections 1047--1048)}
+
+In the placement of Section 1025 the four marks have total
+degree $2n-28$ in the graph on the $n$ columns. Visit the
+columns in decreasing order. At a choice, block it and all
+its neighbors. The two branches, skipping a column and
+choosing it if free, cover every independent four. When
+the fourth is chosen the unblocked columns are exactly the
+blanks. If the sum is at most $2n-28$, check that three
+columns are still free. This contradicts the required two.
+
+At $25/66$ the two tables of Section 721 give 5280 independent
+fours. Of these, 4670 meet the degree limit and all leave
+at least five blanks. At $26/76$ the fifteen numbered records
+of Section 954 have eight underlying graph types. On one
+representative each there are 22466 independent fours, with
+19622 meeting the limit. Each of the latter leaves at least
+three blanks. There is exactly one four with two blanks on
+each representative, of degree sum 26 or 27. These are direct
+counts. The implication excluding a placement on any of
+the ten graphs is checked in Lean.
+
+For the first numbering hypothesis restrict to actual cuts
+from a cap-eight graph of order 33. For the second require an
+independent four with exactly two blanks. In both cases use
+the minimum windows of Section 1025. A graph isomorphism now
+suffices, without any prescribed image of the four.
+
+\section*{Excluding six rows (Sections 1049--1050)}
+
+\begin{lemma}
+Suppose each class in a nonnegatively weighted family of maximal rows has
+the property that any two members, including a repetition,
+miss a common independent seven. If each maximal row belongs
+to classes of total weight at least $b$ and all classes together
+have weight below $6b$, six independent row vertices cannot
+be restored at cap eight.
+\end{lemma}
+\begin{proof}
+Enlarge each actual row separately to a maximal one. If two
+use the same class then a common missed seven together with
+the corresponding row vertices gives an independent nine.
+Thus the cost of the six rows is at most the total weight.
+\end{proof}
+
+On the eight tables of Section 1047 use indices starting at
+zero in the original list of fifteen. For $2,8,12,14$ it
+suffices to use classes defined by missing a fixed seven.
+For the others the following external certificates explain
+why the more general classes help. Weight the maximal rows
+with total $W$ so that each seven is missed by weight at
+most $u$. Then fixed-seven classes with minimum charge
+$b>0$ would have total weight at least $bW/u>6b$.
+The last two columns give successful enlarged classes.
+\[
+\begin{array}{r|rr|rr}
+ i&W&u&\text{class weight}& b\\ \hline
+ 0&739&123&10451&1742\\
+ 1&2043&340&14477&2413\\
+ 5&3433&572&1463&244\\
+ 9&6853&1142&2117&353
+\end{array}
+\]
+The check allows the missed seven to vary with the pair.
+
+For the two exceptions at 132 edges a single ordinary list
+works with eights in place of sevens and cap nine in the
+restored layer. The 31 eights have weight 257 and each row
+misses weight at least 43. Two rows missing the same eight
+give an independent ten. As $257<6\cdot43$, neither graph
+admits a successful layer. The two checked trees have 3063
+leaves altogether, with maximum depth 26. This argument
+keeps both exceptions in the graph catalogue.
+
+\section*{A common root condition (Sections 1051--1052)}
+
+\begin{lemma}
+Let a triangle-free graph on 34 vertices have cap eight and
+131 edges. Suppose sevens leave at least 76 edges and eights
+leave at least 69. Put $q_x=8-d_x$. The number of eights
+leaving exactly 69 edges is at least
+\[
+ 12+\sum_x\max\{0,q_x(q_x+1)-3\}.
+\]
+\end{lemma}
+\begin{proof}
+At $x$ put $L_x=\sum_{y\sim x}q_y$. The cut has
+$131-8d_x+L_x$ edges since the neighbors are independent.
+Let $I_x$ indicate an eight leaving 69. At degree eight
+we have $L_x\geq2$ with $I_x=1$ at equality. At seven we
+have $L_x\geq1$. At smaller degrees $q_x(q_x+1)\geq6$.
+In all cases
+\[
+ 3+\max\{0,q_x(q_x+1)-3\}
+ \leq L_x+q_x(q_x+1)+I_x.
+\]
+Sum over $x$. Since $\sum q_x=10$ and
+$\sum L_x=\sum d_x q_x$, the first two terms on the
+right sum to $9\cdot10=90$. Subtract this from $3\cdot34$.
+\end{proof}
+
+At 132 edges assume the maximal cover of Section 1039,
+a successful layer and absence of a base copy. Every eight
+leaves at least 68 by the degree bound. If equality occurs,
+enlarge only the rows at that root to a maximal triangle-free
+graph. A numbering inside the envelope would put the original
+graph there as well and give a copy. In the exceptional case
+both graphs have 132 edges, hence are equal, contradicting
+Section 1050. Thus every eight leaves at least 69.
+The endpoint inequality on the eighteen eights outside the
+doubles and the two good groups gives $2n_{68}+n_{69}\geq4$,
+where $n_j$ counts those leaving $j$ edges. This gives at least
+four qualifying roots. Exact payment at each vertex and label
+sizes at most two give minimum degree seven.
+
+\section*{A sufficient coverage test (Sections 1053--1054)}
+
+Start with the 129-edge base $B$ of Section 1037. Among the
+thirteen allowed extra edges use matchings of size two or
+three. Require every eight to leave at least 69 edges and
+at least twelve or four to leave exactly 69, respectively.
+No size-two matching among 66 passes. For size three,
+14 of 166 pass. These give six graph types and 166 qualifying
+roots with nineteen cuts up to isomorphism.
+
+For each cut enumerate eight maximal rows with no pair
+missing a common seven. A row missing no seven may repeat
+twice. On these tables it misses a six so it cannot repeat
+three times. This gives 330 packs of length 55 and 35051 of
+length 56. For each independent set $J$ of columns require
+$|J|$ plus the number of rows missing $J$ to be at most eight.
+This suffices for sets avoiding the root. Sets containing
+the root have size at most eight by the cut cap. The 57
+survivors have length 56 and give 133 edges. They yield
+thirty graph types numbered inside the envelope. Removing
+a single cross edge recovers all nineteen cut types and
+all six input types. The calculation uses known copies
+as starting points and gives no input at 131.
+
+\begin{proposition}
+Call an eight leaving 69 edges reached if some maximal
+triangle-free enlargement of its rows has one of those
+thirty numberings. Keep its neighbors and the induced cut
+fixed. In addition to the pocket cover and the maximal cover
+of Section 1039, assume the following bounds on unreached
+eights leaving 69 in triangle-free graphs of order 34 and
+cap eight.
+\begin{itemize}
+\item Under the hypotheses of the preceding lemma the count
+is strictly below the displayed lower bound.
+\item At 132 edges, with minimum degree seven and every eight
+leaving at least 69, the count is below four.
+\end{itemize}
+Then the four tests of Section 169 hold.
+\end{proposition}
+\begin{proof}
+Use Sections 1045--1046 for contact and the maximal cover
+as in Section 1039 for the sparse test. At 131, absence of
+a copy raises the floor at eights to 69 while the given
+floor at sevens is 76. The lemma gives a reached root.
+At 132 the argument above gives a reached root in any
+successful layer outside the copy case. In either case
+the thirty checked inclusions put the original graph
+inside the envelope. Section 1037 gives a copy.
+\end{proof}
+
+The isolated Lean replay checks 183 modules and audits
+4273 constants. The three forward coverage hypotheses
+remain open. Alternatively the original coverage assumptions
+of Section 1041 now suffice without any price or floor
+assumptions. The full generated copy, bridge, contact and
+endpoint chains remain unverified. The four tests and general
+Erd\H{o}s \#151 remain open. Section 843 is unchanged.
 
 \end{document}

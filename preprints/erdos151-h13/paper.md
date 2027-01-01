@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–992 study the copy, contact and endpoint tests, including a counterexample to the unrestricted budget 56 in §925 and a correction to §967. Sections 993–1022 give the linked cut, the single-blank comparison and a choice of a root at 131 edges. Sections 1023–1042 reduce three marked tests to two, complete five external searches and give one conditional proof of all four tests in §169. Those tests and general Erdős #151 remain open.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–992 study the copy, contact and endpoint tests, including a counterexample to the unrestricted budget 56 in §925 and a correction to §967. Sections 993–1042 give a conditional proof of the four tests of §169. Sections 1043–1054 prove the three floors and the price inequalities and reduce the four tests to three coverage hypotheses. Those tests and general Erdős #151 remain open.
 
 ### 1   From a free set to a transversal
 
@@ -11438,6 +11438,136 @@ The two uses of 26/76 have different inputs. At 132 the placement keeps four mar
 The kernel checks on the numbered graphs transfer the listed witnesses to arbitrary numberings. They give no enumeration theorem. In particular, the empty list at 25/66 requires a proof excluding every two-blank record. The searches of §§1033–1035 exhaust their input streams externally. They do not by themselves prove the coverage hypotheses.
 
 The full generated copy proof and the original bridge, contact and endpoint chains remain unverified. The four formal tests of §169 and general Erdős #151 remain open. The order-free result of §843 is unchanged.
+
+---
+# The three cap-six floors
+
+## Paying for missing sets as well as row lengths
+
+### 1043   A single inequality for four extensions
+
+The floors in §1025 can be supplied unconditionally. Use the tight inner graphs at 14/20 and 15/25. Here and below n/e gives the order and edge count. For a root of degree d each neighbor gives an independent row X on the remaining graph. The lengths of the rows sum to t, the number of edges left after accounting for the cut and the d edges at the root.
+
+Assign a nonnegative integer weight w(J) to each of a selection of independent sets J of the cut. Suppose every independent row X has charge at least b, where its charge is c times its length plus the weight of the sets it misses. A set J can be missed by at most 6 − |J| rows. Otherwise those neighbors of the root together with J are independent of size at least seven. Put A = Σ (6 − |J|) w(J). Thus db ≤ ct + A, even with repetitions.
+
+### 1044   The two lists
+
+At 14/20 use c = 57 and b = 342. There are four triples of total weight 36 and 58 fives of total weight 570, giving A = 678. At 15/25 use c = 11 and b = 76. The 62 fives give A = 146. The minima are attained on 96 of 495 rows and 100 of 573 rows, respectively.
+
+| Order | Cut | d and t | db − ct − A |
+| 19/36 | 14/20 | 4 and 12 | 6 |
+| 20/43 | 14/20 | 5 and 18 | 6 |
+| 20/43 | 15/25 | 4 and 14 | 4 |
+| 21/50 | 15/25 | 5 and 20 | 14 |
+
+The earlier floor witnesses force one of these cases if a bound fails. The tight graph numberings and the two integer lists therefore prove the bounds 37, 44 and 51 at orders 19, 20 and 21.
+
+---
+# Prices on all pocket rows
+
+## A binary proof of the minimum charge
+
+### 1045   Branching on an available column
+
+Consider the charge of §1040, which uses only misses. Keep a set U of columns containing the unknown independent row X. Initially all columns are available. When the weight missed by U is at least b, stop. Every subset misses at least as much. In particular there is no need to make U independent.
+
+Otherwise choose a column i in U. If X omits i it is contained in U without i. If it contains i it lies in U without the neighbors of i. Check both smaller problems. This proves the bound by induction on the tree. To choose short trees the generator takes a column of largest positive degree in U. Only the two branches and the leaf inequalities enter the proof.
+
+### 1046   Membership and the total price
+
+For each priced seven follow its bits through the original row enumeration. A selected bit must be free when visited. Check the resulting mask and size, and require every column to be selected or adjacent to a selected column. This certifies membership among the maximal independent rows. In the opposite direction symmetry and the absence of loops ensure that every row of the enumeration is independent.
+
+The 33 trees have 8,825 leaves in all, with maximum depth 20. The lists have 999 entries of total weight 1,208. The direct enumeration gives 320,553 independent sets including the empty sets and 16,946 maximal rows. The proof checks each tree on its own table at its own threshold.
+
+For each table the total weight is strictly below 7b. Two row vertices cannot miss the same independent seven at cap eight. Seven rows would therefore cost at least 7b while using each price at most once. The price hypothesis of §1041 is discharged. Contact still requires numbering the relevant cuts through 80 edges.
+
+---
+# Forgetting the positions of the marks
+
+## A graph test on two small families
+
+### 1047   Testing every possible four
+
+In a placement the sum of degrees of the four marks is twice the order of the cut minus 28. It is 22 or 24 in the two cases of §1025. Select four pairwise nonadjacent columns in decreasing order, blocking each choice and all its neighbors. The unblocked columns are exactly the blanks. If the degree sum is within the limit, require three unblocked columns. This contradicts the two blanks of the placement.
+
+At 25/66 retain the two tables of §721 on which seven enlarged rows survive. At 26/76 forget the marked positions of the fifteen records. They give eight graph types. Direct counts on one representative of each type give the following totals, including all choices before imposing any blank count.
+
+| Cut | Fours | Within limit and minimum blanks there |
+| 25/66 | 5,280 | 4,670 with at least five blanks |
+| 26/76 | 22,466 | 19,622 with at least three blanks |
+
+Neither small table at order 25 has any four leaving exactly two blanks. Each representative at order 26 has just one. Its degree sum is 26 or 27.
+
+### 1048   Two possible coverage statements
+
+At 25/66 ask for a numbering by one of the pair only for a cut coming from a cap-eight graph of order 33. At 26/76 ask for one of the eight graphs in the presence of an independent four with two blanks. The minimum windows apply by §1044. Neither numbering must carry specified marks to specified columns.
+
+These are sufficient hypotheses. The incidence proof also works with the original marked hypotheses in §1041. It now needs no separate assumptions about the three floors.
+
+---
+# Six row vertices
+
+## Two ways of charging pairs
+
+### 1049   Enlarging a price class at 26/76
+
+Give classes of maximal rows nonnegative weights. A class is usable if any two members, allowing repetition, miss a common independent seven. At most one of six row vertices can then use that class at cap eight. Enlarge each actual row to a maximal row before assigning charges. Any witness missed by the enlarged rows was missed originally. If each maximal row belongs to classes of combined weight at least b, a total weight below 6b is impossible.
+
+On four of the eight graphs in §1047 one can use just the classes missing a fixed seven. On the others this restricted choice fails. Weight the rows so that each fixed seven is missed by weight at most u. If total row weight W exceeds 6u, double counting gives bW at most u times the total class weight, precluding such prices.
+
+| Index | W and u | Enlarged class weight and b |
+| 0 | 739 and 123 | 10,451 and 1,742 |
+| 1 | 2,043 and 340 | 14,477 and 2,413 |
+| 5 | 3,433 and 572 | 1,463 and 244 |
+| 9 | 6,853 and 1,142 | 2,117 and 353 |
+
+These external checks use indices starting at zero. The enlarged classes may use a different common seven for each pair.
+
+### 1050   A shared price at 132
+
+The two exceptions of §1039 have a common list of 31 independent eights of total weight 257. Every independent row misses weight at least 43. Two of the six row vertices missing the same eight would give an independent ten. Since 6 · 43 = 258, neither numbered exception can support a successful layer. The trees of §1045 use 3,063 leaves and have depth at most 26.
+
+---
+# A common cut at the two endpoints
+
+## Counting eights that leave 69 edges
+
+### 1051   A lower bound without a minimum degree
+
+At 131 edges suppose each seven leaves at least 76 edges and each eight at least 69. For a vertex of degree d write q = 8 − d, and let L be the sum of the deficits q at its neighbors. Deleting the closed neighborhood leaves 131 − 8d + L edges by triangle freedom. Let I be one for an eight leaving exactly 69 edges and zero otherwise.
+
+For an eight we have L ≥ 2, with I = 1 at equality. For a seven we have L ≥ 1. At smaller degrees q(q + 1) ≥ 6. In every case
+
+> 3 + max(0, q(q + 1) − 3) ≤ L + q(q + 1) + I.
+
+We have Σ q = 10 and Σ L = Σ dq. Thus the sum of the first two terms on the right is 90. It follows that there are at least 12 qualifying roots, plus the sum of the maxima on the left. In particular each six adds three and each five adds nine.
+
+### 1052   What happens at 132
+
+Assume the maximal coverage of §1039 and work outside the copy case. An eight leaving 68 edges would give a maximal enlargement in the envelope or a numbered exception. In the first case the original graph lies in the envelope too. In the second case both graphs have 132 edges, so inclusion gives equality. Section 1050 excludes this for a successful layer.
+
+An eight leaves at least 68 edges by the degree bound. In the remaining case it therefore leaves at least 69. The two good rows give 18 eights for which twice the count leaving 68 plus the count leaving 69 is at least four. Hence at least four qualify. The degree budget is exact and no label has size above two, giving minimum degree seven.
+
+---
+# Thirty graphs inside the envelope
+
+## A reverse calculation and a forward question
+
+### 1053   Restoring the controls at 25/69
+
+Start with B of §1037. Try matchings of two or three of the thirteen extra edges. Require every eight to leave at least 69 edges, with at least twelve equalities at 131 or four at 132. None of 66 matchings at 131 pass. At 132 the 166 matchings give fourteen successes in six graph types. Their 166 qualifying roots give nineteen distinct cuts up to isomorphism.
+
+On these cuts enumerate eight maximal rows. Two cannot miss the same independent seven. A row missing no seven can repeat twice, but a third occurrence would miss a common six on these tables. The pair test gives 330 lists of total length 55 and 35,051 of length 56. For each independent set of columns add the number of rows missing it to its size and require at most eight.
+
+Exactly 57 lists pass, all of length 56. They give graphs with 133 edges in thirty types inside U. Undoing one cross edge recovers all nineteen cuts and all six input models. This external calculation starts with known copies. At 131 it supplies no examples.
+
+### 1054   A sufficient forward bound
+
+Say a qualifying root is reached if some maximal enlargement of its rows, keeping the root, its neighbors and the induced cut fixed, has one of the thirty numberings. Under §1051 require fewer unreached roots than its lower bound. At 132 with minimum degree seven and every eight leaving at least 69 require fewer than four unreached roots.
+
+Either bound suffices for one reached root. Lean checks the thirty inclusions in U, so the original graph gives a copy by §1037. Thus pocket coverage, §1039 and these new bounds suffice for all four tests.
+
+The isolated replay checks 183 modules and audits 4,273 constants. The three coverage hypotheses remain open. The full generated copy, bridge, contact and endpoint chains remain unverified. General Erdős #151 is open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
