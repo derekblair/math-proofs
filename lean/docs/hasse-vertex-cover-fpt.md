@@ -81,45 +81,31 @@ the scalar count, not a Lean proof.
 The [driver](../HasseCoverAudit.lean) requests 4,695 axiom reports,
 including all 4,331 public proofs identified by the source scan.
 The [log check](../../VERIFY-187.md#matching-source-declarations-to-modules)
-compares 8,815 named source declarations with the owner, theorem
-status and axioms recorded for compiled constants. The
-[audit plan](../../VERIFY-187.md#coverage-of-the-declaration-audit)
-checks 830 modules before the long reductions. Optional stages check
-typed `Span` examples after 1, 2, 4, 8, 16, 32 and 64 groups, then
-`positive_bits` in module 895. The complete driver adds the final
-clock module and checks 38 typed examples. These new Lean checks are
-**UNVERIFIED**. The [488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
-remains the last combined Lean result. On nibbles the
-[pinned compiler](../../VERIFY-187.md#fresh-lean-under-the-12-gib-cgroup-in-tranche-104)
-chained 351 of the 369 prerequisites with only the standard axioms in
-their local reports. The 352nd, `HasseEdgeDrainBounds`, needs more than
-the 12 GiB lane holds and was stopped; it is in no earlier receipt. A
-[default-order queue](../../VERIFY-187.md#the-default-order-queue-and-the-first-stage-driver)
-then ran the `PrefixAudit265` stage driver, the first on that host, with
-2,682 named axiom reports on 265 modules including both all-input
-machine theorems and only the standard axioms; two further runs repeated
-the driver and stopped at three latent compile failures, in
-`HasseSiteFrame`, `HassePackedStep` and `HasseStepOverlay`, all fixed
-and verified by standalone builds. A [pre-scan](../../VERIFY-187.md#the-pre-scan-after-step-335)
-of the remaining default order then reached 248 of 488 modules and
-found fourteen genuine proof errors, in `HasseSiteProjection`,
-`HasseStepRestore` and twelve others, that with their importers block
-230 of the 830 modules of the independent scope until repaired.
+compares 8,815 named source declarations with the owner, theorem status
+and axioms recorded for compiled constants. The
+[488-module receipt](../../VERIFY-187.md#tranche-97-verification-totals)
+remains the last combined Lean result. All three
+[fingerprints](../../VERIFY-187.md#rechecking-prior-receipts) match.
+The two tranche 104 queues chained 334 and 351 modules in overlapping
+orders. The 265-module driver reported only standard axioms.
 
-The [alternative order](../../VERIFY-187.md#checking-the-bit-total-before-unrelated-imports)
-uses `--counts-first`. It starts with the 369 prerequisites of the
-64 certificate groups. The positive sum comes at 434 and the eight
-exact clock examples at 494. The last 402 modules bring the final
-scope to the same 896 modules. This changes when a compiler can
-report each result. All 161,712 slice entries still require proof.
+[Tranche 105](../../VERIFY-187.md#tranche-105-on-nibbles) addressed the
+original fourteen proof failures and the latest errors in
+[`HasseAffineRun`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAffineRun.lean),
+[`HasseRestoreWindow`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRestoreWindow.lean),
+[`HasseWidthResume`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWidthResume.lean)
+and [`HasseWitnessCompact`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWitnessCompact.lean).
+The last scan skipped 245 importers. The 12 GiB lane blocked a fresh
+`-M24576` build on resume. **All new Lean work remains UNVERIFIED.**
 
-The [source comparison](../../VERIFY-187.md#matching-the-earlier-audit-to-current-sources)
-matched all three earlier fingerprints. The default order can audit prefixes
-of 265, 618 and 724 modules before the 830-module stage. The prefix
-of 618 includes every module of the earlier receipt and 130 more.
-The 12 GiB lane limit is below the `-M24576` cap; the queue's guard
-refuses it, and a [launcher](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue_host.py)
-logs the limit in place of the guard while leaving every flag, receipt
-and log check unchanged. The lane also enforces a 9 GiB `memory.high`;
-a module above it pages to the host's swap rather than failing, so the
-queue was stopped by hand once that module had 8.7 GiB in swap.
+| [Serial queue](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py) order | First scheduled audit without optional prefixes | Later checks |
+| --- | --- | --- |
+| [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 830 modules before the 64 certificate groups | Positive sum at 895, exact clocks at 896 |
+| [`--defer-batches`](../../VERIFY-187.md#auditing-before-the-batch-reductions) | 817 modules with 4,559 named requests before `HasseEdgeVisitChecks` and `HasseEdgeTailChecks` | Rejoins the default scope at 830 |
+| [`--counts-first`](../../VERIFY-187.md#checking-the-bit-total-before-unrelated-imports) | 369 prerequisites of the 64 groups | Positive sum at 434, exact clocks at 494 |
+
+Each order finishes with the same 896 modules and 38 typed examples.
+With `--milestones` the queue also checks typed `Span` examples after
+1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. All 161,712
+slice entries still require proof. The order and restart tests use
+synthetic logs.

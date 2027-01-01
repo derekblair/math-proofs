@@ -261,6 +261,13 @@ The positive sum comes at 434 and the exact clocks at 494. The final
 driver retains all 896 modules and all 4,695 named requests. The
 ordering and restart tests passed with simulated compiler output.
 
+To [audit before the two batch reductions](../../../VERIFY-187.md#auditing-before-the-batch-reductions),
+use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
+keeps the first 594 files in default order and checks 817 modules
+before the visit and tail checks. The next 13 modules restore the
+830-module scope. The final 66 include all 64 certificate groups, the
+positive sum and the exact clocks. Each order needs its own directory.
+
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
 The one-edge lower bound used for sharpness avoids those reductions.
@@ -3681,7 +3688,7 @@ replay open.
 
 The tranche 103 receipts bind a removed checkout path and the
 earlier head, so the [fresh counts-first queue](../../../VERIFY-187.md#fresh-lean-under-the-12-gib-cgroup-in-tranche-104)
-rebuilt every module from the current head. At `-M24576` under the
+started again at the tranche 104 head. At `-M24576` under the
 12 GiB cgroup it chained **351 of the 369** prerequisite modules of the
 certificate groups, each with only the standard axioms in its local
 reports. The 352nd, `HasseEdgeDrainBounds`, exceeded the lane's 9 GiB
@@ -3696,16 +3703,27 @@ fixes are verified by standalone builds, the first two also in queue
 receipts. A [pre-scan](../../../VERIFY-187.md#the-pre-scan-after-step-335)
 of the remaining default order reached 248 of 488 modules and found
 fourteen genuine proof errors, starting with `HasseSiteProjection` and
-`HasseStepRestore`, that with their importers block 230 of the 830
-modules of the independent scope. The 896-module audit remains
-**UNVERIFIED** until they are repaired.
+`HasseStepRestore`, that with their importers blocked 230 of the 830
+modules of the independent scope at that revision.
 
-Continue from [restart 66](../../../VERIFY-187.md#reproducing-restart-66)
-at **job 66, probe 89**, the comparison in sample 22. The restart
+The next job after [restart 66](../../../VERIFY-187.md#reproducing-restart-66)
+is **job 66, probe 89**, the subtraction in sample 22. The restart
 contains division coverage alone. To count the zero words and point
 move once, pass `--historical --completed-move` to the [union](check_zero_union.py).
 The combined coverage is **158,305,514,439,065,283** positions
 with **72,915 gaps** through first halt.
+
+### Individual coverage in tranche 105
+
+The [sixth diagnostic pass](../../../VERIFY-187.md#accounting-for-the-scan)
+left four errors, two timeouts and 245 skipped importers. Tranche 105
+addressed the original fourteen proof errors, the latest four and
+the remaining strict linter reports in source. The four latest failures
+and their importers account for 172 modules. The two timeouts and
+their importers account for 79 more. The [deferred order](check_clock_lean.py)
+puts those 79 last. The 12 GiB lane blocked fresh Lean at `-M24576` on
+resume. **New Lean work remains UNVERIFIED.** All 147 edited Lean
+modules lie outside the [488-module receipt](../../../VERIFY-187.md#rechecking-prior-receipts).
 
 ## Near-optimal jump score histograms
 

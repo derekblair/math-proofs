@@ -11,49 +11,31 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 104](#tranche-104-on-nibbles) dispatched [probes 58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82, 83, 85, 86 and 87](#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-83-85-86-and-87)
-serially from the live caller, each slice starting at the preceding
-return. The **36,751,425,076,347,607** new positions bring coverage to
-**158,305,514,439,065,283** positions with **72,915 gaps**, including
-81 later sample interiors and 17 final division gaps. The [combined audit](#tranche-97-verification-totals)
-covers 488 modules with only the standard axioms. Its source and
-driver fingerprints [still match](#matching-the-earlier-audit-to-current-sources).
-The [degree-six computation](#the-last-degree-six-job)
-proves one subtotal of 6,150,368,727 set bits. The [direct scalar count](#direct-signed-inspection-count)
-matched all **37,278,589,560,845** positive tail bits numerically.
-The [whole total](#the-whole-positive-total-in-one-word) fits in one
-256-bit word; a native residue count reproduces every bit and fixes
-every digit of all eight one-edge predictions for both machines at
-three through six labels. On nibbles the [pinned compiler](#fresh-lean-under-the-12-gib-cgroup-in-tranche-104)
-ran the counts-first queue at `-M24576` under the 12 GiB cgroup from a
-fresh directory at this head and chained **351 of the 369** prerequisite
-modules with only the standard axioms in their local reports. The
-352nd, `HasseEdgeDrainBounds`, outgrew the lane at 8.9 GiB resident and
-8.7 GiB swapped and was stopped by signal. A [default-order queue](#the-default-order-queue-and-the-first-stage-driver)
-then ran the `PrefixAudit265` stage driver twice, the first on this
-host, with 2,682 named axiom reports on 265 modules including both
-all-input machine theorems, and chained 332 modules before two latent
-compile errors in `HasseSiteFrame` and `HassePackedStep` stopped it;
-both [fixes](#the-default-order-queue-and-the-first-stage-driver) are
-verified by standalone builds; a fourth queue chained the first two in
-its receipts and stopped at a third, `HasseStepOverlay`, also fixed and
-verified. A [pre-scan](#the-pre-scan-after-step-335) of the remaining
-default order found two genuine proof errors, in `HasseSiteProjection`
-and twelve other modules, that block at least 230 modules of the
-independent scope until repaired. The full Lean reduction and
-896-module audit remain open. **Later
-Lean stages UNVERIFIED.** For one edge on
-three labels, the [first sufficient power of two](#three-label-threshold)
+[Tranche 105](#tranche-105-on-nibbles) addressed the fourteen original
+proof failures and four more in the last scan. **New Lean work
+UNVERIFIED.** The 12 GiB lane could not run the required guarded
+`-M24576` build. The [last combined audit](#tranche-97-verification-totals)
+still covers 488 modules. Its [fingerprints](#rechecking-prior-receipts)
+match the current sources. A new [audit order](#auditing-before-the-batch-reductions)
+can check 817 modules before the two slow batch reductions. The full
+896-module audit and the exact one-edge clocks remain open.
+
+[Restart 66](#reproducing-restart-66) covers **158,305,514,439,065,283**
+positions with **72,915 gaps** including the zero words and the
+completed point move. The [degree-six computation](#the-last-degree-six-job)
+proves a subtotal of 6,150,368,727 set bits. The
+[direct scalar count](#direct-signed-inspection-count) and a
+[256-bit residue count](#the-whole-positive-total-in-one-word)
+give **37,278,589,560,845** positive tail bits numerically and reproduce
+all eight one-edge predictions for three through six labels. On three
+labels the [first sufficient power of two](#three-label-threshold)
 is $2^{2472}$ for both machines.
 
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 104. The [exact one-edge clocks](#tranche-59-positive-bit-counts-and-literal-cutoffs)
-still lack a full verification receipt. The [paper source](preprints/hasse-vertex-cover-fpt/paper.tex)
-and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf) were updated
-and [rebuilt twice](#tranche-104-manuscript) on nibbles. Earlier status
-statements concern their own revisions.
+`sorryAx`. This receipt precedes tranches 89 through 105. Earlier
+status statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
 encoded input, [algebraic bounds](#what-the-bounds-measure), the [controller](#the-controller-and-its-uniform-bound),
@@ -441,6 +423,139 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 105 on nibbles
+
+**PARTIAL. New Lean work UNVERIFIED.** The clean resume at
+`223c8557987630f55df3264064437c366da32e06` matched both remote branches.
+The [serial queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+refused a fresh build. The lane had `memory.max` 12,884,901,888 bytes,
+below `-M24576`. The host also had only 32,386,544 KiB of physical RAM
+and 21,548,024 KiB available at preflight. The resume ran no Lean
+process, used no smaller cap and added no compilation or axiom receipt.
+The [488-module audit](#tranche-97-verification-totals) remains the
+last combined Lean result.
+
+### Accounting for the scan
+
+The first two commits, `aed466d24f` and `68fa121669`, addressed all
+fourteen [original proof failures](#the-pre-scan-after-step-335).
+The next eight commits through `223c855798` addressed the initial
+linter reports, two large elaborations and failures uncovered in
+successive importers. The checkpoint changed 65 Lean modules.
+For all 65, the saved standalone object matched the copy used by the
+diagnostic scan and the saved compiler log was empty. These files
+carry no new stage audit. In particular `72d7a27f54` reports an 8 GiB
+limit for the two standalone runs below. Their timings describe the
+earlier diagnostic run only.
+
+| Module | Change | Seconds | Peak RSS in KiB |
+| --- | --- | ---: | ---: |
+| `HasseEdgeDrainBounds` | Distribute over an abstract range before instantiating the bound | 7.64 | 6,834,740 |
+| `HasseEntryHalt` | Separate unfolding the outside cost from rewriting the clocks | 5.68 | 6,861,316 |
+
+The sixth pass started with 628 distinct diagnostic objects. Of the
+remaining 268 modules, 13 passed the strict scan, four produced objects
+only with linters disabled, four had proof or elaboration failures,
+two reached the watchdog and 245 were skipped. This accounts for the
+240 previously unscanned modules in the independent scope as well.
+Of those, 55 gained objects, four failed, two timed out and 179 were
+skipped. Across both tranches the 645 distinct diagnostic objects
+include eight built only with relaxed linters and eleven more that
+depend on them. The remaining 626 are **not a combined audit**.
+
+| Failure at the checkpoint | Modules including transitive importers | Source change on resume |
+| --- | ---: | --- |
+| [`HasseAffineRun`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAffineRun.lean) | 159 | Qualify `Replay.Batch.Finishes` for the boot configuration. |
+| [`HasseRestoreWindow`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRestoreWindow.lean) | 11 | Use `List.nil` where update notation shadows the empty list and close the three register cases. |
+| [`HasseWidthResume`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWidthResume.lean) | 8 | Prove positivity of `finishCost` by addition and apply `Nat.sub_lt`. |
+| [`HasseWitnessCompact`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWitnessCompact.lean) | 1 | Substitute the zero label count before checking the small final sum. |
+
+The union contains **172 modules**, the four failures and 168 skipped
+importers. Commits `d9e21c7f4c` and `a7c02b31ad` addressed these four
+failures and all eight outstanding strict linter reports. Four reports
+came from the last pass, one from an earlier pass and three from the
+tranche 104 logs. Commits `91e57471d8` and `281e024009` applied the
+recurring repairs to 70 skipped importers by source inspection. Changes
+include qualifying a `Flow.call` pattern, avoiding a reserved binder,
+replacing deprecated conditional lemmas and sequencing rewrites on
+single goals. All **147** Lean files changed since `40dcfc74a2` lie
+outside the earlier 488. None of the 245 skipped modules has a new
+compiler result. Additional errors may surface in those files.
+
+### Auditing before the batch reductions
+
+The `HasseEdgeVisitChecks` and `HasseEdgeTailChecks` runs each stopped
+at 1,500.6 seconds. Their last recorded anonymous resident memory plus
+swap was 1,359 and 1,865 MiB respectively. Both are watchdog stops.
+Their importers account for the other 77 skipped modules. Along with
+the two checks they form a disjoint set of **79** modules, 13 of them
+in the 830-module stage and 66 in the final certificate and clock stages.
+
+Commit `844b0482c4` added `--defer-batches` to the
+[driver generator](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+and serial queue. It preserves the first 594 files in the default order.
+It then schedules all remaining modules that depend on neither check,
+preserving the relative order within each part. This permits an audit
+of **817** modules, including all 488 of the earlier receipt and 329
+more, before attempting the two slow checks. The visit and tail modules
+come next. The 830- and 896-module stages retain the original import
+sets, named requests and examples. Only the ordered source fingerprints
+change. The following are generated driver hashes at `281e024009`.
+
+| Stage | Modules | Named requests | Public proofs | SHA-256 of source |
+| --- | ---: | ---: | ---: | --- |
+| `PrefixAudit594` | 594 | 3,924 | 3,560 | `1b500b7ecef3de279c2622dc85d7fff9fbc219801be89741bd4d2760d430933f` |
+| `BeforeBatchesAudit` | 817 | 4,559 | 4,195 | `764e8940eb760978e06078ed9dd31437d20b020352d747c92201e879fe435f47` |
+| `IndependentAudit` | 830 | 4,623 | 4,259 | `3c43beebc5380c4130713acc3765906599fc6f9faf6151b89443af8b91891822` |
+| `CompleteAudit` | 896 | 4,695 | 4,331 | `0edd5e9c8cd86333558ab34a33c013e181fda3ce2ca092703e541f544b6d6d3f` |
+
+From the report directory the following commands inspect the proposed
+order and driver without starting Lean.
+
+```bash
+python3 -B check_clock_lean.py --defer-batches --stage before-batches --order
+python3 -B check_clock_lean.py --defer-batches --stage before-batches --driver | sha256sum
+```
+
+For a fresh build on a worker meeting the memory requirements, use the
+installed pinned compiler, prebuilt packages and a new private directory.
+The queue runs serially with `-M24576 -j2 --trust=0 -DwarningAsError=true`.
+
+```bash
+python3 -B check_clock_queue.py "$work/queue" --compiler "$compiler" \
+  --packages "$packages" --defer-batches --prefix 265 --prefix 594 --milestones
+```
+
+Use `--resume` only for the same head, inputs and order. In the
+[synthetic restart test](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_clock_milestones.py)
+the first attempt at module 818 was interrupted. The queue retained
+the 817-module audit, retried 818 and ran the remaining stages. A
+second restart did no work. The [CLI test](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_clock_queue.py)
+in `980a23376d` also rejected both other orders with identical fixture
+stages. These tests use synthetic objects and logs throughout.
+
+### Rechecking prior receipts
+
+The [three fingerprints](#matching-the-earlier-audit-to-current-sources)
+for the 488 modules and their 3,292 named checks still match. A separate
+replay checked the tranche 104 receipt chains against their saved
+inputs, compiler hash, commands, return codes, source and object hashes,
+logs and local axiom reports. The default-order chain ends at
+`HasseStepActions` after 334 modules. It has 259 local reports, 254
+with named axioms and five with none. The `PrefixAudit265` driver was
+identical and its 2,682 named reports passed the axiom checks again.
+The counts-first chain ends at `HasseEdgeBlock252` after 351 modules
+with 162 local reports. The nonempty dependencies were confined to
+`propext`, `Classical.choice` and `Quot.sound`. The two chains overlap.
+
+| Last historical receipt | SHA-256 |
+| --- | --- |
+| Default order | `6f858db85a01627c12106bc1293e1be3efb226f7507f8cb22db185c11a3a7b25` |
+| Counts first | `e853802a4c5e5d4502bfd8030bdd0b029154186b16df635a4baf45af7eaf5707` |
+
+The full reduction of `positive_bits`, the exact one-edge clocks and
+the combined declaration audit still need fresh Lean receipts.
+
 ## Tranche 104 on nibbles
 
 **PARTIAL. The first stage driver ran on nibbles; the counts-first
@@ -614,7 +729,8 @@ again from the third checkpoint, head `6700762f5445487efc79bb10196c9fa58efa4868`
 with recorded inputs
 `3d5ea94dff4a9c191bad1a59b711ea73b9f01abb4e30b143029351c10079638a`.
 It chained 334 modules in 5,492 seconds of compiler time, at most
-6.66 GiB of resident memory and 254 local axiom reports, all standard,
+6.66 GiB of resident memory and 259 local reports (254 with only
+standard axioms and five with no axioms),
 under a host whose swap another lane had filled for part of the run.
 It ran the `PrefixAudit265` driver a third time with byte-identical
 source and output, in a receipt with SHA-256
@@ -829,8 +945,8 @@ python3 -B check_probe_history.py "$work/direct66" --checkpoint 66
 python3 -B check_zero_union.py "$work/direct66" --checkpoint 66 --historical --completed-move
 ```
 
-Continue from the probe-only `direct66` at **job 66, probe 89**, the
-comparison in sample 22. Select `--run-probe 89 --jobs 1` with fresh
+The next probe after the probe-only `direct66` is **job 66, probe 89**,
+the subtraction in sample 22. Select `--run-probe 89 --jobs 1` with fresh
 output names, then `--first 66 --end 67` for the receipt. The digests of
 restarts 44 through 66 are in `BASES` of [check_probe_resume.py](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_resume.py).
 
@@ -846,8 +962,7 @@ modules and screened the report sources, three standalone drivers and
 all 11 generated drivers. All eleven [counts-first driver hashes](#checking-the-bit-total-before-unrelated-imports)
 and all three [488-module fingerprints](#matching-the-earlier-audit-to-current-sources)
 matched tranche 103. `check_probe_resume.py` gained the twenty-three restart entries. Three Lean
-sources changed: the line break and five linter fixes above. Two Lean
-sources changed: the two line breaks and four linter fixes above.
+sources changed for the line break and five linter fixes above.
 
 ```bash
 ulimit -c 0
