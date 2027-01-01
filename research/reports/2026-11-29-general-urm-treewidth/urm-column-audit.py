@@ -234,8 +234,17 @@ def physical(case, width, script):
     matrix = d*d + 1
     mbits = "".join("1" if ((a, b) in directed or (b, a) in directed) else "0"
                     for a in order for b in order)
+    # Links moves each right name three times per pair and each left name
+    # three times per row. Add one read per pair, two exits per row, two
+    # final exits and two tagged register copies for every retained pair.
+    arcs = [(a, b) for a in order for b in order if (a, b) in directed or (b, a) in directed]
+    links = d*d*(6*p+7) + d*(6*p+8) + 2 + len(arcs)*(4*p+8)
+    # Newest arc first. Each doubled cell contributes both bits, with
+    # the output node above the input node and each tag above its name.
+    words = "".join("11" + low(a, p) + "10" + low(b, p) for a, b in reversed(arcs))
+    lbits = "".join(bit * 2 for bit in words)
     return [list(reversed(names)), index, symbols, ticks, bits, switches, serial, pending, queries, qbits, moves,
-            sweeps, sbits, matrix, mbits]
+            sweeps, sbits, matrix, mbits, links, lbits]
 
 
 def check(case, line):
@@ -268,10 +277,12 @@ def check(case, line):
     if not (0 <= trials <= k*n*3**(3*k+1)) or (trials == 0) != (n <= 4):
         raise ValueError(f"unexpected trial count {trials}")
     joins = replay(script, width, tree, rows)
-    if len(receipt) != 15:
-        raise ValueError("expected fifteen receipt fields")
+    if not isinstance(receipt, list) or len(receipt) != 17:
+        raise ValueError("expected seventeen receipt fields")
+    if type(receipt[15]) is not int:
+        raise ValueError("expected an integer links step count")
     if receipt != physical(case, width, script):
-        raise ValueError("distinct labels, script, setup, switch, query, cursor, sweep or matrix charge mismatch")
+        raise ValueError("distinct labels, script, setup, switch, query, cursor, sweep, matrix or links mismatch")
     return k, len(script), joins, receipt
 
 
@@ -284,6 +295,7 @@ def main():
     guesses = Counter()
     totals = Counter()
     instructions = joins = asked = answered = swept = hits = joined = symmetrized = 0
+    arcs = tape_bits = 0
     with open(output) as source:
         for i, (case, line) in enumerate(zip(cases(), source, strict=True), 1):
             try:
@@ -294,12 +306,15 @@ def main():
                 totals["moves"] += receipt[10]
                 totals["sweeps"] += receipt[11]
                 totals["matrix"] += receipt[13]
+                totals["links"] += receipt[15]
                 asked += len(receipt[9])
                 answered += receipt[9].count("1")
                 swept += len(receipt[12])
                 hits += receipt[12].count("1")
                 joined += len(receipt[14])
                 symmetrized += receipt[14].count("1")
+                arcs += len(receipt[16]) // (4*case[0]+8)
+                tape_bits += len(receipt[16])
                 guesses[k] += 1
                 instructions += steps
                 joins += forks
@@ -311,6 +326,7 @@ def main():
     print("PASS name moves between dictionary tapes and register stacks on every packet")
     print(f"PASS {swept} enumerated pairs with {hits} hits through the physical sweep on every packet")
     print(f"PASS {joined} symmetrized entries with {symmetrized} hits through the matrix pass on every packet")
+    print(f"PASS {arcs} tagged links arcs in stack order, {tape_bits} output bits on {guesses.total()} packets")
     print("PASS Lean packet columns, typed records, suffixes and groupings",
           guesses.total(), dict(guesses))
     print(f"PASS {guesses.total()} numbered scripts, {instructions} instructions, {joins} joins")

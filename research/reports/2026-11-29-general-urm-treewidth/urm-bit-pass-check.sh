@@ -49,6 +49,7 @@ modules=(
     URMPostorderGraphCursor
     URMPostorderGraphSweep
     URMPostorderGraphMatrix
+    URMPostorderGraphLinks
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -76,6 +77,7 @@ roots=(
     URMPostorderGraphCursor
     URMPostorderGraphSweep
     URMPostorderGraphMatrix
+    URMPostorderGraphLinks
 )
 
 check_lean() {
@@ -150,6 +152,7 @@ import URMPostorderGraphQuery
 import URMPostorderGraphCursor
 import URMPostorderGraphSweep
 import URMPostorderGraphMatrix
+import URMPostorderGraphLinks
 open Lean
 run_cmd do
   let env ← getEnv
@@ -168,7 +171,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 70 do throwError "unexpected module count"
+  unless nmods == 71 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -189,6 +192,7 @@ import URMPostorderGraphQuery
 import URMPostorderGraphCursor
 import URMPostorderGraphSweep
 import URMPostorderGraphMatrix
+import URMPostorderGraphLinks
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -789,6 +793,59 @@ def matrixTest : IO Unit := do
     (Graph.Matrix.step ⟨Graph.Matrix.Mode.read, [], [true], []⟩).isNone) "matrix stall"
   IO.println s!"PASS {tested} matrix passes with {pairs} symmetrized entries against links"
 
+-- Exercise every directed relation on the two low-bit classes. Vary both
+-- dictionary lengths independently, including empty and repeated names.
+open URMBitRun.Graph URMSeparator.VertexCut in
+def linksTest : IO Unit := do
+  let mut tested := 0
+  let mut emitted := 0
+  let mut stalled := 0
+  for p in [:4] do
+    for d in [:4] do
+      let xs := (List.range d).map fun i => BitVec.ofNat p (3*i+1)
+      for e in [:4] do
+        let ys := (List.range e).map fun i => BitVec.ofNat p (3*i+1)
+        for mask in [:16] do
+          let adj := fun (x y : Nat) => mask.testBit (2*(x%2)+y%2)
+          let tab := Links.grid adj xs ys
+          let mut want : List (Node × Node) := []
+          for x in xs do
+            for y in ys do
+              if adj x.toNat y.toNat || adj y.toNat x.toNat then
+                want := (.output x.toNat, .input y.toNat) :: want
+          if d == e then
+            expect (want.reverse == links adj (xs.map BitVec.toNat)) "square links"
+          let steps := d*(e*(6*p+7)+6*p+8)+2+(4*p+8)*want.length
+          expect (steps == Links.time p d e want.length) "links cost"
+          let mut s := Links.start p xs ys tab
+          let base := Links.cells s - tab.length
+          let limit := Links.space p d e tab
+          for _ in [:steps] do
+            expect (Links.cells s ≤ limit && Links.cells s == base + s.tab.length + 2*s.out.length)
+              "links peak or lost name cells"
+            let some t := Links.step s | throw (IO.userError "links halted")
+            s := t
+          expect (s == Links.finish p xs ys (Links.flat p want) && (Links.step s).isNone &&
+            Links.cells s ≤ limit) "links order or restoration"
+          tested := tested+1
+          emitted := emitted+want.length
+    -- Leave the only table entry out. Both names must load before the stall.
+    let x := BitVec.ofNat p 5
+    let s := Links.eval (2*Links.move p) (Links.start p [x] [x] [])
+    expect (s.pc == .read && (Links.step s).isNone) "short links table"
+    stalled := stalled+1
+    for k in [:p] do
+      let short := (Dict.entry x).take k
+      let a := Links.start p [x] [x] [true]
+      let b := Links.eval k {a with t := {a.t with a := short}}
+      expect (b.clock == p-k && b.t.a == [] && (Links.step b).isNone) "short links dictionary"
+      stalled := stalled+1
+      for side in [Links.Side.left, Links.Side.right] do
+        let c := Links.eval k {s with pc := .cpop side, t := Links.T.putReg side s.t short}
+        expect (c.clock == p-k && Links.T.reg side c.t == [] && (Links.step c).isNone) "short links copy"
+        stalled := stalled+1
+  IO.println s!"PASS {tested} links passes, {emitted} arcs, exact steps, peak and restoration, {stalled} stalls"
+
 -- The search reads the adjacency only through its symmetric closure.
 def dumpBags : URMSeparator.Bags → String
   | .empty => "null"
@@ -813,6 +870,7 @@ def main : IO Unit := do
   cursorTest
   sweepTest
   matrixTest
+  linksTest
   congrTest
   queryTest
   probeTests
@@ -855,6 +913,7 @@ import URMPostorderGraphQuery
 import URMPostorderGraphCursor
 import URMPostorderGraphSweep
 import URMPostorderGraphMatrix
+import URMPostorderGraphLinks
 import URMPostorderGraphRun
 import URMPostorderGraphReslot
 import URMPostorderTrialClose
@@ -1059,8 +1118,22 @@ def physical {p w t : Nat} (es : List (Row p w)) (tail : Packet.Bits)
     msteps := msteps+1
   unless y == Graph.Matrix.finish (Graph.Matrix.sym es xs xs) && (Graph.Matrix.step y).isNone do
     throw (IO.userError "matrix output")
-  let mbits := String.ofList ((Graph.Matrix.sym es xs xs).map fun b => if b then '1' else '0')
-  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\",{qsteps},\"{qbits}\",{csteps},{ssteps},\"{sbits}\",{msteps},\"{mbits}\"]"
+  let mbits := String.ofList (y.out.map fun b => if b then '1' else '0')
+  -- Read the actual matrix output. The receipt preserves both bits of
+  -- every cell, including the tags, with the last arc on top.
+  let arcs := VertexCut.links (Build.graph Graph.names es) ns
+  let mut l := Links.start p xs xs y.out
+  let limit := Links.space p ns.length ns.length y.out
+  let mut lsteps := 0
+  for _ in [:Links.time p ns.length ns.length arcs.length] do
+    unless Links.cells l ≤ limit do throw (IO.userError "links peak")
+    let some v := Links.step l | throw (IO.userError "links halt")
+    l := v
+    lsteps := lsteps+1
+  unless l == Links.finish p xs xs (Links.flat p arcs.reverse) && (Links.step l).isNone &&
+      Links.cells l ≤ limit do throw (IO.userError "links output or restoration")
+  let lbits := String.ofList (l.out.flatMap fun z => [if z.1 then '1' else '0', if z.2 then '1' else '0'])
+  return s!"[{Index.vertices a},{n},{C},{k},{s.2.1.bits.length},{j},{q},\"{pending}\",{qsteps},\"{qbits}\",{csteps},{ssteps},\"{sbits}\",{msteps},\"{mbits}\",{lsteps},\"{lbits}\"]"
 
 def main (args : List String) : IO Unit := do
   let [file] := args | throw (IO.userError "expected binary lines")

@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """Reject corrupted packet receipts.
 
-Argument: the columns.jsonl written by urm-bit-pass-check.sh. Every
-corruption must be rejected by urm-column-audit.check: one extra sweep or
-matrix step, a flipped, dropped or swapped sweep answer, a flipped or
-swapped matrix entry, one extra query step, a flipped query answer, one
-move added and one move removed, and on every packet a receipt truncated
-to the thirteen earlier fields.
+Argument: the columns.jsonl written by urm-bit-pass-check.sh. Check the
+original before testing altered step counts, query, sweep and matrix
+bits, the links tape and truncation to thirteen or fifteen fields.
 """
 import copy
 import json
@@ -24,6 +21,7 @@ def main():
     packets = 0
     with open(output) as source:
         for i, (case, line) in enumerate(zip(audit["cases"](), source, strict=True), 1):
+            audit["check"](case, line)
             record = json.loads(line)
             receipt = record[-1]
             named = bool(receipt[12])
@@ -50,9 +48,29 @@ def main():
                                                   + bits[hi+1:]) if hi > lo else bits
                             if bad[-1][field] != bits:
                                 corruptions.append(bad)
+            # Links always takes at least the two exit steps. For a real
+            # arc, damage just one copy bit, swap the nodes, drop one arc
+            # or interchange two whole arcs without changing their tags.
             bad = copy.deepcopy(record)
-            bad[-1] = receipt[:13]
+            bad[-1][15] += 1
             corruptions.append(bad)
+            tape = receipt[16]
+            node = 2*case[0]+4
+            arc = 2*node
+            if tape:
+                changes = ["0" + tape[1:], tape[node:arc] + tape[:node] + tape[arc:], tape[arc:]]
+                if len(tape) >= 2*arc:
+                    changes.append(tape[arc:2*arc] + tape[:arc] + tape[2*arc:])
+            else:
+                changes = ["1111" + "0"*(node-4) + "1100" + "0"*(node-4)]
+            for altered in changes:
+                bad = copy.deepcopy(record)
+                bad[-1][16] = altered
+                corruptions.append(bad)
+            for length in (13, 15):
+                bad = copy.deepcopy(record)
+                bad[-1] = receipt[:length]
+                corruptions.append(bad)
             for bad in corruptions:
                 try:
                     audit["check"](case, json.dumps(bad))
