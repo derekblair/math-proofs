@@ -2,6 +2,10 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §916](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-105-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 106 · Correction at budget 56
+
+**PARTIAL.** The unrestricted `Next 56` in the alternative below has [two explicit counterexamples](../../preprints/erdos151-h13/checks/critical106.py) from §789. Either would contradict [next_cut](../MathProofs/Erdos151/RamseyStages104.lean) at 132 edges. The conditional Lean implication in tranche 105 still stands. Use the reduction to `Last104 Hot105.Many` or retain an exception for the subgraph on sevens. The examples do not challenge budgets 54 and 55.
+
 ## Tranche 105 · Two starting floors and the endpoint comparisons
 
 **PARTIAL.** [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-105) · [Kernel log](../../preprints/erdos151-h13/checks/tranche105-lean.log) · [Stream](../../preprints/erdos151-h13/checks/tranche105-stream.log) · [Inventory search](../../preprints/erdos151-h13/checks/tranche105-linked.log)
