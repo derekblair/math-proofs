@@ -1,10 +1,44 @@
-"""Check the byte and high-bit bounds independently on small intervals."""
+"""Check byte and high-bit bounds and the one-edge doubling thresholds."""
 from contextlib import redirect_stdout
 from io import StringIO
 import json
 from unittest import TestCase, main
 
 from check_edge_bounds import HERE, check_amounts, check_clocks, extrema, ranges
+from check_edge_thresholds import threshold
+
+
+class ThresholdTests(TestCase):
+    def test_closed_upper_endpoint(self):
+        for k in (2, 3, 2472, 3468, 3470, 3472):
+            self.assertEqual(threshold(2**(k-1)+1, 2**k), k)
+            self.assertEqual(threshold(2**k, 2**k), k)
+
+    def test_crossing_power(self):
+        for k in (2, 3, 2472, 3468, 3470, 3472):
+            with self.assertRaises(AssertionError):
+                threshold(2**(k-1), 2**k)
+            with self.assertRaises(AssertionError):
+                threshold(2**k, 2**k+11)
+        for a, b in ((1, 2), (3, 2)):
+            with self.assertRaises(AssertionError):
+                threshold(a, b)
+
+    def test_literal_doubling(self):
+        def attempts(t):
+            fuel = 1
+            k = 0
+            while fuel < t:
+                fuel *= 2
+                k += 1
+            return k
+        for lo in range(2, 130):
+            for hi in range(lo, 130):
+                if attempts(lo) == attempts(hi):
+                    self.assertEqual(threshold(lo, hi), attempts(lo))
+                else:
+                    with self.assertRaises(AssertionError):
+                        threshold(lo, hi)
 
 
 class BoundsTests(TestCase):

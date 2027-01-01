@@ -487,6 +487,86 @@ python3 -B -m unittest -v test_edge_packed
 python3 -Bu check_edge_packed.py
 ```
 
+### Doubling budgets before grid reductions
+
+The [proposed proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReplay.lean)
+no longer imports the clock predictions. For $n=m+3$, write $F$
+for the paired time with the data-dependent grid inspections
+omitted. The charge at an unsigned root is the unit price plus
+$m$ times the first advance and $\binom m2$ times the slope.
+The [pivot signs](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePivots.lean)
+determine which roots pay extra. The exact inspection count $I$
+then enters the paired budget as $F+I$. Its adaptive counterpart
+is $F+I+11$. Each of $G=n+60{,}555{,}265$ points has $2^{16}$
+masks, each with at most seven words. With grid width $w$, the
+[inspection bound](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeThree.lean)
+gives $I\le U=G\,2^{16}\,7(w+3)$.
+
+The [arithmetic check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_thresholds.py)
+read the first-advance polynomial, computed $F$ and $U$, and found
+$2^{k-1}<F\le F+U+11\le2^k$ in each case. It counted permutations
+satisfying the edge directly. Only then did it compare the proposed
+statements, the fixed grid charges and the eight stored times.
+
+| Labels | Digits of $F$ | $U$ | Exponent $k$ | Count |
+| ---: | ---: | ---: | ---: | ---: |
+| 3 | 745 | 18,504,402,695,640,517,705,728 | 2,472 | 3 |
+| 4 | 1,044 | 18,504,403,306,797,619,412,992 | 3,468 | 12 |
+| 5 | 1,045 | 18,504,403,917,954,731,212,800 | 3,470 | 60 |
+| 6 | 1,046 | 18,504,404,529,111,853,105,152 | 3,472 | 360 |
+
+The bracket records have SHA-256
+`53c942d75cf5e8db09168a8ecab3f885690b781c99b22ff13c8b0e599ad5e4e5`.
+The endpoint tests include exact powers, a crossing caused by the
+extra 11 steps and all intervals with endpoints from 2 to 129.
+The [earlier Lean check](#three-label-threshold) covers the three-label
+threshold. The uncut replay proof and the larger cases are
+**UNVERIFIED**. The inequalities leave the exact times open.
+
+```bash
+python3 -B -m unittest -v test_edge_bounds.ThresholdTests
+python3 -Bu check_edge_thresholds.py
+```
+
+### Tranche 109 static checks
+
+The [source check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+passed across 896 modules and three drivers. It identified 8,817
+declarations, including 1,080 private proofs and 297 private definitions,
+and found no forbidden proof shortcuts. All three [earlier fingerprints](#matching-the-earlier-audit-to-current-sources)
+matched. The stand-alone `HasseEdgeReplay` driver requests 3,211
+axiom reports, including 2,861 public proofs, across 390 modules.
+Its imports exclude both long grid checks, the clock predictions
+and every certificate group. Its SHA-256 is
+`5abaf9348e108436ee3e145c1692f7d5fb437503271a17b19cbc2d5559ba889e`.
+
+The [main audit](lean/HasseCoverAudit.lean) now tests the replay
+statement before either grid reduction. The four principal stages
+in each of the three alternative orders passed source and request
+checks. With `--grid-last` the command line and the queue generated
+matching drivers.
+
+| Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Before batches | 819 | 4,563 | 4,199 | 7 | `dcbb077eaed3da212b00f04f6fe68c8d76f9771859875f36e803a30d3d62b8b9` |
+| Positive sum | 884 | 4,628 | 4,264 | 72 | `6893a95c269f69322b2437b26b9bf20fb490f1c12301d2df22d051575919f39c` |
+| Before tails | 891 | 4,673 | 4,309 | 24 | `42fd38b9d8e747952e0a75633d12968162d3aa9c687a7457f867f34cf6407e74` |
+| Complete | 896 | 4,695 | 4,331 | 38 | `47ca98c37cd86403b8955343188a76a591b1917d98c7017f31a9a1205c920c3e` |
+
+With `--defer-batches` the four sizes are 819, 826, 830 and 896.
+With `--counts-first` they remain 363, 428, 494 and 896.
+Run these static checks in the report directory. The drivers
+contain requests only. They supply no new kernel or axiom log.
+
+```bash
+set -euo pipefail
+python3 -B check-machine.py
+python3 -B check_clock_lean.py HasseEdgeReplay --driver | sha256sum
+for stage in before-batches positive before-tails complete; do
+  python3 -B check_clock_lean.py --grid-last --stage "$stage" --driver | sha256sum
+done
+```
+
 ### Counting the interiors in sample 25
 
 Probe 100 was already represented in the original schedule. Each
