@@ -10,6 +10,167 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Nibbles math-formalize99-197
+
+**PARTIAL, 1 January 2027.** The new [signed packet theorem](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPlan.lean)
+returns the same optional maximum as the exhaustive record reference
+on simple files. Its list and padded evaluators work for every slot
+count. The new proof uses sets of possible rivals and has a doubly
+exponential table bound in the slot count. The smaller forest
+recurrence and the overall bit bound remain open for this controller.
+The [proof map](lean/docs/general-urm-treewidth.md#pending-jobs-and-signed-optimization)
+and [cost formulas](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#pending-jobs-and-signed-tables)
+give the scope of the checked results.
+
+I fetched and confirmed the reused checkout was clean at PR 197 head
+`c080648f77443894c8b5a4e36c09620a50c80eda`. The PR was draft and
+mergeable with three queued checks at entry and again at `64cfccfde3`.
+I pushed checkpoints to `research/general-urm-treewidth-ethtight`
+and `lane/math-formalize99-197`. I used the existing toolchain
+and private memory-backed build output. There were no installations,
+new worktrees, staging checkouts or project build trees.
+
+### What changed
+
+* `ffe1d516ae`, `ffb8418d35`, `d8008b1a53` and `fc678b2019` give
+  [witnesses for each rival entry](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWitnesses.lean) and prove
+  [Profiles.equivalent](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOptimal.lean). Only the candidate obeys
+  the masks. The rival must pass every comparison at a dropped slot.
+  Its agreement bit distinguishes the candidate itself from a different
+  choice with the same degrees. Every stored score is attained and
+  every live candidate has an equal-key representative of at least
+  its score. The result includes infeasibility and negative optima.
+* `ffb8418d35`, `d8008b1a53` and `1ccf317281` implement both
+  [descriptor walks](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPending.lean) with pending jobs. Their
+  [writer](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingCost.lean) measures width and passes the
+  directory to both children, delaying additions until each child's
+  turn. For $m$ records the walks take at most $4m+5$ job transitions.
+  Separate bounds cover the [total limits](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingFuel.lean)
+  supplied to four kinds of subroutines and [storage](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingSpace.lean)
+  at every job boundary, including directory copies and output fields.
+* `d8008b1a53` and `2180881f8a` count [first-hit insertion](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTariff.lean)
+  and [work on the computed tree](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphExtent.lean). Write
+  $L=2^{b+1}$ and $S=2^{b+L}$ for $b$ slots. With $D$ nodes the list
+  recurrence uses $Q\le DS^2$ operand requests and $a\le2Q$ offers.
+  It uses at most $2a$ additions and $aS$ key comparisons. Competitions
+  plus the sum of table lengths equal $a$.
+* `2180881f8a`, `be4ea30d36` and `a9c6bb0c20` prove [exact packed
+  tables](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphExactRows.lean) and [ordered branch and answer laws](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedRows.lean).
+  The sign position is independent of padding. Translation maps the
+  accepting key to zero. One proposal bit suffices. The list evaluator
+  and complete padded schedule both recover the suffix and optimum
+  from packet bits. The [physical controller](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPacket.lean)
+  uses the new writer and a family parameterized by two score lengths.
+  Its key field fits the $b+L$ bits through eight slots. At nine slots
+  the bitmap needs 1,033 bits and the controller allows 822.
+* `d7556e75cd` supplies a separate [bit-stack competition](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDuel.lean).
+  Given a unary clock for the bits below the sign, it compares two
+  padded $R$-bit scores and returns the larger in $2R+2$ transitions.
+
+### Verification and reproduction
+
+The [Init driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh) includes these four new
+runtime checks and the earlier suites. To reproduce the full driver
+use a new absolute private output path for `out` from the repository root.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+tc="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$tc" "$out"
+python3 -B "$d/urm-repair-log.py" --self-test
+~~~
+
+I ran the module, root, replay, audit and new runtime stages separately,
+starting with an empty object directory. A lock serialized the work.
+The runner waited for other Lean processes on the host to clear.
+Every Lean invocation used `-M24576 -j1 --trust=0`, with warnings
+fatal for module builds and the new runtime scripts. I built the
+179 prerequisites fresh, then added 20 modules. Source hashes and
+dependency timestamps controlled rebuilds. The first combined replay
+detected a duplicate `Typed.pair.eq_1`. A diagnostic identified 18
+repeated generated equation declarations. `225ea0b578` shares the
+earlier equations through imports. After rebuilding the affected
+modules and dependents, replay passed with duplicate rejection intact.
+
+* All 199 Init modules compiled, with 278 ordered local imports.
+  All 138 root checks passed. The 1,064 distinct `#print axioms`
+  reports matched in order, 987 with dependencies and 77 without.
+  The module sources contain none of `sorry`, `sorryAx`, `admit`,
+  `native_decide`, `axiom` or `unsafe`.
+* Of 19,904 declarations, kernel replay over Init checked 19,786
+  and skipped 118 generated unsafe or partial declarations. The
+  separate axiom audit covered all 19,904, including 1,034 in the
+  20 new modules. Both inventories agreed per module. Only `propext`,
+  `Classical.choice` and `Quot.sound` occurred. All 199 source
+  hashes and 199 object hashes checked.
+* Both drivers passed `bash -n` and all 123 Python files parsed.
+  The synthetic log self-test covered 6,762 queries with eight
+  acceptances and 110 rejections. The Mathlib driver lists 1,662
+  distinct modules with 2,342 ordered local imports. **I did not run
+  the Mathlib build.** This checkout lacks the dependency build tree
+  and the disk floor precludes creating it.
+
+### Runtime evidence
+
+The four new scripts matched the driver and their outputs agreed
+on both runs. I retained the earlier suites at their recorded results.
+
+| Check | Observed result |
+|---|---|
+| `PendingTest` | 336 descriptors, 4,560 job transitions, 468,234 units of supplied subroutine limits and 412,053 writer transitions. The tests check descriptor order, retained input, deferred edit credit, duration, boundary peak and final script, including zero-bit names and repeated records. |
+| `ProfilesTest` | 1,024 files from all 64 simple graphs on four vertices, eight mask settings and two orientations and orders. Of these, 232 were infeasible, 184 had negative optima and 78 had magnitude above $2^{96}$. The oracle counts forbidden rivals among the three possible disjoint pairs. Independent degree-vector enumeration reproduced these totals. |
+| `GridTest` | Three fully padded empty-graph runs with 2,048 events each, input score widths of 1, 4 and 97 bits including the sign, and a preserved suffix. |
+| `DuelTest` | 10,992 competitions in 214,704 steps with 5,364 right winners. The inputs cover all pairs at widths 1 through 6 and selected 97-bit extremes, with zero or five padding bits. Independent totals agreed. |
+
+`ProfilesTest` compared each list answer with the oracle, checked
+the ordered packed rows, and tested the controller's score format
+using one proposal bit and present operands. It recorded 26,542
+requests, 26,288 offers, 27,033 additions, 10,619 key tests, 962
+competitions and 25,326 retained rows across nodes. It did not run
+the full physical controller grid on nonempty graphs.
+
+**Paper.** `dd6a1b6521` and `64cfccfde3` update the paper, READMEs,
+catalogue and proof map. [Pages 64–66](preprints/general-urm-treewidth/paper.pdf#page=64)
+give the bounds, rival invariant and signed encoding. Two final
+[cached Tectonic builds](preprints/general-urm-treewidth/README.md#rebuild)
+with `SOURCE_DATE_EPOCH=1798632000` produced byte-identical 148-page
+PDFs, TeX logs and extracted text. There were no TeX warnings, missing
+glyphs, undefined references or overfull or underfull boxes. I inspected
+pages 1, 64–66 and 147–148. The PDF SHA-256 is
+`7e412e7605e6db36f1ea3bf92686846598921a55b0c1c8d64ac600f24014e8ba`.
+
+**Evidence on nibbles.** The private directory
+`~/projects/math/math-formalize99-197.ByZiEXb9/` retains the logs,
+scripts and hashes. All 331 manifest entries verified. The 12 GiB
+cgroup recorded no memory-limit or OOM events. I removed the
+192 MiB private memory-backed build and render directory. Relative
+links in seven documents and the catalogue entry resolved. The diff
+from `c080648f7744` passed `git diff --check`.
+
+| File | SHA-256 |
+|---|---|
+| `evidence/sources.sha256` | `449ab9426da4b278a21ac18597c7a7160b3feca4ab7ff1bac9fa2df010cb7dca` |
+| `evidence/objects.sha256` | `6a24afed132f6121b28011e86bfd1d9c1be84e7e3802dcb3e5b3326826738eec` |
+| `evidence/checked.log` | `8c332aefe34d3fb4aff53ffff542eccedbc8daaa381987189a63b10ac72910b5` |
+| `evidence/Replay.log` | `c54e2f579caf983de801ca610935199f12d43a8caf1d08583b81381cb1424994` |
+| `evidence/Audit.log` | `73f7d5044381f981efe327c85ee3347a9c5541ce29c37a0061cecde5a21eaf4c` |
+| `evidence/DuelTest.log` | `0bdd9ad6f0a020e5a058580a6d375e66941faeeb59aebdf4e6e2c6b475dd8e75` |
+| `evidence/GridTest.log` | `d51264944c130c5328201c48f8eefee7357493a4c141f9afaf9cb4cc9a38167a` |
+| `evidence/PendingTest.log` | `eb55e935c3759ed88d3bc17bfcee5688814b5dfd48dbf6b7a5b086c0e6ecbbad` |
+| `evidence/ProfilesTest.log` | `9b18e8fa1e2378c6c77985b91c39d2c495e7972dbe72528a4425470ce7d71027` |
+| `validate.log` | `78c2f225df40dfb024e85f1e5af29458b6540163bdbd123a5154c8c293950bd7` |
+| `SHA256SUMS` | `d1d50fba7858864f830ec437b8f83fed492b85ef0b22902d277a4d49941278c9` |
+
+**Remaining work.** Account for elementary tape routing, copies,
+lookups, inherited requests, edit flags and temporary space inside
+the jobs. Integrate the competition pass with its clock. Implement
+proposal generation, normalization and signed addition with bit
+costs. The rival sets prove a score for the record criterion. They
+do not prove histogram counts or the sharper forest table bound.
+Prove the smaller representation and ordered forest rules, connect
+them to the graph solver and show simultaneous space and total
+bit bounds. The separate exact-width search remains factorial.
+
 ## Nibbles math-formalize98-197
 
 **PARTIAL, 1 January 2027.** [Response.typed](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphResponse.lean)
