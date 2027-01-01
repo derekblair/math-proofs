@@ -1,4 +1,5 @@
 import MathProofs.HasseJump.BagLeafWeaveRegions
+import MathProofs.HasseJump.BagLeafWeaveRoute
 
 /-! # Returning an attachment or an extra copy from either input -/
 
@@ -18,8 +19,9 @@ structure Joint (c : Config n) (k : ℕ) (L R : Area n) (v : Cell n)
   first : Keeps g z
   second : Keeps h z
 
-def Merged (c : Config n) (k : ℕ) (L R : Area n) (v : Cell n)
-    (s : Target n) (t g h : GuideTree n) := ∃ z, Joint c k L R v s t g h z
+abbrev Merged (c : Config n) (k : ℕ) (L R : Area n) (v : Cell n)
+    (s : Target n) (t g h : GuideTree n) :=
+  {z // Joint c k L R v s t g h z}
 
 theorem Joint.zone (j : Joint c k L R v s t g h z) (w : World c k L R)
     (f : Frame c L R v g h) : Zone c.localBag L R v.seen g.names h.names z.names :=
@@ -30,9 +32,10 @@ theorem Joint.rootZone (j : Joint c k L R v s t g h z) (w : World c k L R)
   rw [j.root]
   exact f.root w
 
-theorem Joint.raise {u : Target n} (j : Joint c k L R v s t g h z) (e : Raises s u) :
+def Joint.raise {u : Target n} (j : Joint c k L R v s t g h z) (e : Raises s u) :
     Merged c k L R v u t g h := by
-  obtain ⟨_,p,q⟩ := transport e j.realizes j.linked
+  have p := fit_realizes e j.realizes j.linked
+  have q := fit_lift ((L ∪ c.localBag) ∪ R) c.outgoing k u j.linked
   exact ⟨_,q.root.trans j.root,q.names.trans j.names,q.linked,p,j.localKeep.trans q.keeps,
     j.first.trans q.keeps,j.second.trans q.keeps⟩
 
@@ -44,7 +47,7 @@ theorem Socket.covers (m : Socket B x y z) (d : D ⊆ B) (a : Keeps g x) (b : Ke
     exact ⟨_,hit,d.trans m.bag.ge⟩
   exact (mem_union.mp u).elim ((a.trans m.left) W) ((b.trans m.right) W)
 
-theorem attach (link : (GuideTree.fork D x y).Linked)
+def attach (link : (GuideTree.fork D x y).Linked)
     (p : Realizes U A k s z) (lz : z.Linked)
     (choice : B ∈ choices U A k s.mask (load (some s)))
     (sub : D ⊆ B) (up : B ∩ z.names ⊆ z.bag)
@@ -59,7 +62,7 @@ theorem side_off (sub : y.names ⊆ L) (a : L ∩ U ⊆ A) (off : y.names ∩ A 
   rw [inter_comm]
   exact (subset_inter inter_subset_left ((inter_subset_inter sub s).trans a)).trans off
 
-theorem Joint.extendLeft (j : Joint c k L R v s t x h z) (w : World c k L R)
+def Joint.extendLeft (j : Joint c k L R v s t x h z) (w : World c k L R)
     (bs : v.bag ⊆ v.seen) (f : Frame c L R v x h) (u : Frame c L R v (.fork D x y) h)
     (link : (GuideTree.fork D x y).Linked)
     (choice : combined v (.fork D x y) h ∈ choices ((L ∪ c.localBag) ∪ R)
@@ -93,7 +96,7 @@ theorem Joint.extendLeft (j : Joint c k L R v s t x h z) (w : World c k L R)
   simp only [mem_union]
   tauto
 
-theorem Joint.extendRight (j : Joint c k L R v s t g x z) (w : World c k L R)
+def Joint.extendRight (j : Joint c k L R v s t g x z) (w : World c k L R)
     (bs : v.bag ⊆ v.seen) (f : Frame c L R v g x) (u : Frame c L R v g (.fork D x y))
     (link : (GuideTree.fork D x y).Linked)
     (choice : combined v g (.fork D x y) ∈ choices ((L ∪ c.localBag) ∪ R)

@@ -10,7 +10,7 @@ variable {n k : ℕ} {L R : Area n} {c : Config n} {v x y : Cell n}
   {pool : List (Cell n)} {a : Kids (Cell n)}
 
 structure Armed (c : Config n) (k : ℕ) (L R : Area n) (v : Cell n)
-    (p q : Slot n) (t : GuideTree n) : Prop where
+    (p q : Slot n) (t : GuideTree n) where
   projections : Projections c k v p q
   bag : v.bag ⊆ v.seen
   seen : v.seen ⊆ c.localBag
@@ -28,7 +28,7 @@ theorem Armed.frame (m : Armed c k L R v p q t) (d : World c k L R)
     (fg : Feed L c.first k p g) (fh : Feed R c.second k q h) : Frame c L R v g h :=
   frame_of d m.projections m.bag m.seen m.charges fg fh
 
-theorem fire (d : World c k L R) (rule : a ∈ (system c pool).rules v)
+def fire (d : World c k L R) (rule : a ∈ (system c pool).rules v)
     (base : Keeps t (.fork v.bag l r))
     (il : Armed c k L R (left a) p q l) (ir : Armed c k L R (right a) e f r) :
     Armed c k L R v (consume v.fst p e) (consume v.snd q f) t := by
@@ -40,13 +40,13 @@ theorem fire (d : World c k L R) (rule : a ∈ (system c pool).rules v)
     rw [ok.2.1]
     exact union_subset ok.1 (union_subset il.seen ir.seen)
   let result := fun g h => Merged c k L R v (rawTarget c v (left a) (right a)) t g h
-  have step (g h : GuideTree n) (u : Feed L c.first k (consume v.fst p e) g)
+  let step (g h : GuideTree n) (u : Feed L c.first k (consume v.fst p e) g)
       (w : Feed R c.second k (consume v.snd q f) h) : result g h := by
-    refine Feed.induct (P := fun z => result z h) u (port_follows one)
-      il.projections.first.reads ir.projections.first.reads ?_ ?_
+    refine foldFeed (P := fun z => result z h) (port_follows one)
+      il.projections.first.reads ir.projections.first.reads ?_ ?_ g u
     · intro G a₁ a₂ fG first
-      refine Feed.induct (P := result G) w (port_follows two)
-        il.projections.second.reads ir.projections.second.reads ?_ ?_
+      refine foldFeed (P := result G) (port_follows two)
+        il.projections.second.reads ir.projections.second.reads ?_ ?_ h w
       · intro H b₁ b₂ fH second
         obtain ⟨_,j⟩ := il.run first.left second.left
         obtain ⟨_,m⟩ := ir.run first.right second.right

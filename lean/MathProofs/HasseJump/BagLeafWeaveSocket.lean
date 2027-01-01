@@ -48,10 +48,10 @@ def Output (U A B : Area n) (k : ℕ) (g : GuideTree n) : Slot n → Prop
   | none => Small k g ∧ g.names ∩ A ⊆ B
   | some s => Realizes U A k s g
 
-def Mounted (U A B : Area n) (k : ℕ) (s : Target n) (l r : GuideTree n) :=
-  ∃ z, Socket B l r z ∧ Realizes U A k s z
+abbrev Mounted (U A B : Area n) (k : ℕ) (s : Target n) (l r : GuideTree n) :=
+  {z // Socket B l r z ∧ Realizes U A k s z}
 
-theorem mount_one (c : B ∈ choices U A k C i) (a : Realizes U A k s l)
+def mount_one (c : B ∈ choices U A k C i) (a : Realizes U A k s l)
     (b : Output U A B k r none) (ll : l.Linked) (lr : r.Linked) (gate : Gate B l r) :
     Mounted U A B k (.fork C i s (.tip ∅ 0)) l r := by
   have temp := socket (B := B) ll (r := .tip ∅) trivial
@@ -59,7 +59,7 @@ theorem mount_one (c : B ∈ choices U A k C i) (a : Realizes U A k s l)
   exact ⟨_,socket_more rfl (by rw [temp.names,GuideTree.names,union_empty])
     temp.linked temp.left lr gate,(pair c a pad).hide b.1 b.2⟩
 
-theorem mount_none (c : B ∈ choices U A k C i) (a : Output U A B k l none)
+def mount_none (c : B ∈ choices U A k C i) (a : Output U A B k l none)
     (b : Output U A B k r none) (ll : l.Linked) (lr : r.Linked) (gate : Gate B l r) :
     Mounted U A B k (.tip C i) l r := by
   have temp := socket (B := B) (l := .tip B) trivial ll
@@ -68,7 +68,7 @@ theorem mount_none (c : B ∈ choices U A k C i) (a : Output U A B k l none)
   exact ⟨_,socket_more rfl (by rw [temp.names,GuideTree.names,← union_assoc,union_idempotent])
     temp.linked temp.right lr gate,(seed.hide a.1 a.2).hide b.1 b.2⟩
 
-theorem mount_slots (c : B ∈ choices U A k C i) (a : Output U A B k l p)
+def mount_slots (c : B ∈ choices U A k C i) (a : Output U A B k l p)
     (b : Output U A B k r q) (ll : l.Linked) (lr : r.Linked) (gate : Gate B l r) :
     Mounted U A B k (expandAt C i p q) l r := by
   cases p with
@@ -85,7 +85,7 @@ theorem mount_slots (c : B ∈ choices U A k C i) (a : Output U A B k l p)
 
 /-- A terminal may hide the previous tree in its entirety. At a fork
 prepend a bare copy and carry the old attachment at that copy. -/
-theorem mount_copy (c : B ∈ choices U A k s.mask (load (some s)))
+def mount_copy (c : B ∈ choices U A k s.mask (load (some s)))
     (a : Realizes U A k s l) (b : Output U A B k r none)
     (ll : l.Linked) (lr : r.Linked) (gate : Gate B l r) : Mounted U A B k s l r := by
   cases s with

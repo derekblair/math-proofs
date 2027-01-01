@@ -1,5 +1,6 @@
 import MathProofs.HasseJump.BagLeafWeaveRule
 import MathProofs.HasseJump.BagLeafInteriorTree
+import MathProofs.HasseJump.BagLeafInteriorRows
 
 /-! # The complete local read has one joint realization -/
 
@@ -17,7 +18,7 @@ theorem nil_feed {A : Area n} (m : Feed L A k none g) :
   change g.bag ∩ A = ∅ at e
   exact ⟨by rw [← sdiff_union_inter g.bag A,off,e,empty_union],boundary m.1⟩
 
-theorem empty_arm (d : World c k L R) : Armed c k L R blank none none (.tip ∅) := by
+def empty_arm (d : World c k L R) : Armed c k L R blank none none (.tip ∅) := by
   have charge : Charges c blank := by
     refine ⟨Nat.zero_le _,by simp [blank],by simp [blank],?_⟩
     intro _
@@ -43,30 +44,55 @@ theorem empty_arm (d : World c k L R) : Armed c k L R blank none none (.tip ∅)
   exact fun _ e => ⟨w.bag,by cases w <;> simp [GuideTree.bag,GuideTree.bags],
     by rw [show _ = (∅ : Area n) from mem_singleton.mp e]; exact empty_subset _⟩
 
-theorem arm (world : World c k L R) (b : Builds (system c pool) d v z) :
-    Armed c k L R v (project Cell.fst z) (project Cell.snd z) (localTree z) := by
+def History (c : Config n) (pool : List (Cell n)) : Discovery.Tree (Cell n) → Prop
+  | .tip u => Kids.stop ∈ (system c pool).rules u
+  | .one u a => Kids.one (label a) ∈ (system c pool).rules u ∧ History c pool a
+  | .two u a b => Kids.two (label a) (label b) ∈ (system c pool).rules u ∧
+      History c pool a ∧ History c pool b
+
+theorem history (b : Builds (system c pool) d v z) : History c pool z := by
   induction b with
   | old _ ih => exact ih
-  | tip _ m =>
-    refine fire world m ?_ (empty_arm world) (empty_arm world)
-    intro W h
-    exact ⟨W,mem_insert.mpr (.inl (mem_singleton.mp h)),subset_rfl⟩
-  | one _ m _ ih => exact fire world m (.refl _) ih (empty_arm world)
-  | two _ m _ _ il ir => exact fire world m (.refl _) il ir
+  | tip _ m => exact m
+  | one _ m a ih => rw [History,label_eq a]; exact ⟨m,ih⟩
+  | two _ m a b il ir => rw [History,label_eq a,label_eq b]; exact ⟨m,il,ir⟩
 
-theorem together (world : World c k L R) (hit : v ∈ roots c pool s t)
+def runTree (world : World c k L R) (pool : List (Cell n)) :
+    (w : Discovery.Tree (Cell n)) → History c pool w →
+      Armed c k L R (label w) (project Cell.fst w) (project Cell.snd w) (localTree w)
+  | .tip u, m => fire (a := .stop) (v := u) (pool := pool) world m
+      (fun W h => ⟨W,mem_insert.mpr (.inl (mem_singleton.mp h)),subset_rfl⟩)
+      (empty_arm world) (empty_arm world)
+  | .one u a, m => fire (a := .one (label a)) (v := u) (pool := pool) world m.1
+      (.refl _) (runTree world pool a m.2) (empty_arm world)
+  | .two u a b, m => fire (a := .two (label a) (label b)) (v := u) (pool := pool) world m.1
+      (.refl _) (runTree world pool a m.2.1) (runTree world pool b m.2.2)
+
+def arm (world : World c k L R) (b : Builds (system c pool) d v z) :
+    Armed c k L R v (project Cell.fst z) (project Cell.snd z) (localTree z) :=
+  (label_eq b) ▸ runTree world pool z (history b)
+
+theorem fitted {A : Area n} {u : Slot n} (m : Reads (some s) u)
+    (p : Realizes L A k s g) (link : g.Linked) (sub : g.names ⊆ L) :
+    Feed L A k u (fit L A k g (body u)) := by
+  cases m with
+  | on e => exact request e p link sub
+
+def together (world : World c k L R) (hit : v ∈ roots c pool s t)
     (p : Realizes L c.first k s g) (q : Realizes R c.second k t h)
     (x : Whole c.graph L k g) (y : Whole c.graph R k h) :
     Merged c k L R v v.out.target (localTree ((scan c pool).read v)) g h := by
-  obtain ⟨key,_⟩ := mem_filter.mp hit
+  have key := (mem_filter.mp hit).1
   have b : Builds (system c pool) pool.toFinset.card v ((scan c pool).read v) := read_builds key
-  have a := arm world b
-  obtain ⟨_,_,_,u,w,e,f⟩ := replay hit
-  obtain ⟨g',m,j,_⟩ := lift_supply e p x.linked
-  obtain ⟨h',r,l,_⟩ := lift_supply f q y.linked
-  rw [u,w] at a
-  obtain ⟨z,hz⟩ := a.run (g := g') (h := h')
-    ⟨m,j.linked,(j.names.trans x.names).le⟩ ⟨r,l.linked,(l.names.trans y.names).le⟩
+  let a := arm world b
+  have f := a.projections.first.reads
+  have e := a.projections.second.reads
+  rw [(mem_filter.mp hit).2.2.1] at f
+  rw [(mem_filter.mp hit).2.2.2] at e
+  let tr := (scan c pool).read v
+  have j := fit_lift L c.first k (body (project Cell.fst tr)) x.linked
+  have l := fit_lift R c.second k (body (project Cell.snd tr)) y.linked
+  obtain ⟨z,hz⟩ := a.run (fitted f p x.linked x.names.le) (fitted e q y.linked y.names.le)
   exact ⟨z,by rw [hz.root,combined,combined,j.root,l.root],
     by rw [hz.names,j.names,l.names],hz.linked,hz.realizes,hz.localKeep,
     j.keeps.trans hz.first,l.keeps.trans hz.second⟩

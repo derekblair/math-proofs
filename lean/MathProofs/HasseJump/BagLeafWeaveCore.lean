@@ -41,7 +41,7 @@ theorem joinedGate (d : World c k L R) (ok : graphOK c v x y)
   exact (root.root d).cross mr (hr.trans (subset_union_right.trans subset_union_left))
     (one.2.1.trans (subset_union_left.trans subset_union_left)) (two.2.1.trans subset_union_right)
 
-theorem joinCore (d : World c k L R) (ok : graphOK c v x y) (ch : Charges c v)
+def joinCore (d : World c k L R) (ok : graphOK c v x y) (ch : Charges c v)
     (base : Keeps t (.fork v.bag l r))
     (root : Frame c L R v g h) (left : Frame c L R x a u) (right : Frame c L R y b w)
     (one : Divide L c.first k p q g a b) (two : Divide R c.second k e f h u w)
