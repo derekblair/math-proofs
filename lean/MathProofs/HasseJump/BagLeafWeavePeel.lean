@@ -1,4 +1,5 @@
-import MathProofs.HasseJump.BagLeafComposeFork
+import MathProofs.HasseJump.BagLeafStretch
+import MathProofs.HasseJump.BagLeafConsume
 
 /-! # Induction on one block of a realization, including its attachments -/
 
@@ -103,10 +104,12 @@ theorem transport (e : Raises s t) (f : Realizes U A k s g) : Transport U A k t 
     intro _ _ _ _ _ _ _ eq c h p
     cases eq
     exact again (choices_le le c) h p
-  | right le _ ih =>
+  | @right C i j _ _ _ le _ ih =>
     intro link
     obtain ⟨z,h,p⟩ := ih f link
-    have c := choices_le le (supplied_choice f)
+    obtain ⟨_,e,r⟩ := f
+    have ch : g.bag ∈ choices U A k C i := by cases e <;> exact r.root
+    have c := choices_le le ch
     rw [← p.root] at c
     exact ⟨_,pair c h pad,p.more⟩
 
