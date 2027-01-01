@@ -5,11 +5,11 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from endpoint132_110 import RESULT
 from focus103 import replace
+from endpoint103 import _read
 
 
 HEADER = """import MathProofs.Erdos151.RamseyCover110
 import MathProofs.Erdos151.RamseyWindow111
-import MathProofs.Erdos151.RamseyBlank111
 import MathProofs.Erdos151.RamseySeparation111
 
 /-! Isolated endpoint applications. Both 26/77 exclusions are inputs. -/
@@ -43,7 +43,10 @@ def source():
     local = replace(local, 'endpoint132_110', 'endpoint132_111')
     local = replace(local, 'Cut (Point', 'Separation111.Cut (Point')
     local = replace(local, 'graphData.impossible cuts', 'Separation111.impossible graphData cuts')
-    return HEADER + '\n\n' + local
+    # Cover110 already inlines PocketCover110 in the isolated chain.
+    blank = _read('Blank111').split('/-!', 1)[1]
+    header = HEADER.replace('/-!', '/-!' + blank + '\n/-!', 1)
+    return header + '\n\n' + local
 
 
 if __name__ == '__main__':

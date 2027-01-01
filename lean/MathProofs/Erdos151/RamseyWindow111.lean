@@ -1,5 +1,5 @@
 import MathProofs.Erdos151.RamseyQuiet111
-import MathProofs.Erdos151.RamseyWindow94
+import MathProofs.Erdos151.RamseyTie111
 
 /-! Unmarked 26/77 test. Index the seven rows by N. The two
 six-entry rows are indexed by D and the low columns form L. -/
@@ -89,12 +89,12 @@ def early : List (ℕ × ℕ) :=
   [(7,30),(7,31),(6,37),(4,51),(5,44),(7,32),(6,38),(5,45)]
 
 def later : List (ℕ × ℕ) :=
-  [(7,33),(6,39),(6,40),(6,41),(5,46),(5,47)]
+  [(6,39),(6,40),(6,41),(5,46),(5,47)]
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 4000000 in
-theorem window {S : Finset V} (h : Thin A S 7) (n : S.card = 26) (m : mass A S = 154) :
-    Minimum A S 10 (early ++ later) := by
+private theorem allMinima {S : Finset V} (h : Thin A S 7) (n : S.card = 26) (m : mass A S = 154) :
+    Minimum A S 10 ((7,33) :: (early ++ later)) := by
   refine Window94.choose (a := 10) (n := 26) (k := 6) (e := 77) (b := 95) (f := raised)
     h n m (by decide) (by decide) ?_ (by decide +kernel)
   intro T t
@@ -106,6 +106,38 @@ theorem window {S : Finset V} (h : Thin A S 7) (n : S.card = 26) (m : mass A S =
   split
   next i => exact tight_six_floors.2.2 t i
   exact (edge_bounds 6 (by decide) t).2
+
+private theorem tied {d c : ℕ} (hi : d ≤ 7) (ne : d ≠ 7)
+    (row : 154 ≤ 2*c + 2*(d*7)) (eq : 94 + 10*d = 2*c + 2*(d*d)) :
+    (d,c) ∈ early ++ later := by
+  have a : (d = 4 ∧ c = 51) ∨ (d = 5 ∧ c = 47) ∨ (d = 6 ∧ c = 41) := by
+    interval_cases d <;> omega
+  rcases a with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> decide
+
+/-- If the first minimum found is 18/33, change to a different
+minimizer. This needs no cover of the 18/33 cores. -/
+theorem window {S : Finset V} (h : Thin A S 7) (n : S.card = 26) (m : mass A S = 154) :
+    Minimum A S 10 (early ++ later) := by
+  obtain ⟨x,i,c,b,e,least⟩ := allMinima h n m
+  rcases List.mem_cons.mp b with a|a
+  · simp only [Prod.mk.injEq] at a
+    obtain ⟨d,rfl⟩ := a
+    have base : score A S x = 164 := by rw [score,e,d]
+    have low (y) (j : y ∈ S) : 94 + 10*(neighborsIn A S y).card ≤ score A S y := by
+      have t := least y j
+      rw [base,d] at t
+      omega
+    obtain ⟨y,j,hit,ne⟩ := nonseven h n m low
+    obtain ⟨k,f⟩ := mass_even A (dual A S y)
+    refine ⟨y,j,k,?_,f,?_⟩
+    · have := h.rowsum_le y
+      have := h.mass_split j
+      rw [score,f] at hit
+      exact tied (h.deg j) ne (by omega) hit
+    intro w l
+    have := low w l
+    omega
+  exact ⟨x,i,c,a,e,least⟩
 
 def Exclude (batch : List (ℕ × ℕ)) : Prop :=
   ∀ {A : SimpleGraph V} {S N D L : Finset V}, Extension A S N D L → ¬ Minimum A S 10 batch

@@ -23,6 +23,6 @@ def emit(batch):
 
 
 if __name__ == '__main__':
-    if not __debug__ or sys.argv[1:] not in ([], ['--quick']):
-        raise SystemExit('usage: python3 -IB quiet111.py [--quick]')
-    emit(BATCH[:5] if sys.argv[1:] else BATCH)
+    if not __debug__ or sys.argv[1:] not in ([], ['--quick'], ['--direct']):
+        raise SystemExit('usage: python3 -IB quiet111.py [--quick|--direct]')
+    emit(BATCH[:2] if sys.argv[1:] == ['--direct'] else BATCH[:5] if sys.argv[1:] else BATCH)

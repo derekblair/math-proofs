@@ -67,7 +67,7 @@ if [[ ${2-} == --sources ]]; then
         (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Blank,Contact,FortyTwo,Linked,LinkedGraph,LinkedRows,PocketCover,PocketPrices,Sparse}110.lean)
     fi
     if [[ $audit == Audit111 ]]; then
-        (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Quiet,Separation,Window}111.lean)
+        (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Blank,Quiet,Separation,Tie,Window}111.lean)
     fi
     exit 0
 fi
@@ -129,8 +129,9 @@ if [[ $audit == Audit11[01] ]]; then
             Erdos151.MarkSums.{sparse110,clean110,endpoint131_shared,endpoint131_110,Bridge132_110.order,Bridge132_110.prices,endpoint132_110})
 fi
 if [[ $audit == Audit111 ]]; then
-    named+=(Erdos151.Quiet111.{indicator,hits,many,cut,extend,window,impossible}
+    named+=(Erdos151.Quiet111.{indicator,hits,many,cut,extend,nonseven,window,impossible}
             Erdos151.Separation111.{degree_sum,impossible}
+            Erdos151.Blank111.{four,price}
             Erdos151.MarkSums.{unmarked111,endpoint131_111,endpoint132_111})
 fi
 python3 -IB "$checks/audit101.py" --scratch "$scratch" --lean "$lean" --name "$audit" --roots "$root" --list "modules" --named "$(IFS=,; echo "${named[*]}")" | tee audit.out
