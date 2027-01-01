@@ -20,10 +20,12 @@ reaches **200,687,001,918,307,685** positions with **72,891 gaps**.
 The [reverse audit](#reverse-audit-through-restart-87) matched
 both stops of all 82 published restarts.
 
-**New Lean work UNVERIFIED.** The 12 GiB cgroup blocked `-M24576`.
-The [last combined audit](#tranche-97-verification-totals) covers
-488 modules. The [898-module audit](#tranche-112-static-checks)
-and exact one-edge clock proofs remain open.
+[Tranche 113](#first-audit-on-bakkie-in-tranche-113) verified the four
+doubling thresholds on bakkie. The combined audit covers **508 modules**,
+20 fresh and 488 from matched earlier builds. Both machines first
+succeed at powers of two with exponents **2472, 3468, 3470 and 3472**
+on three through six labels respectively. Exact one-edge halt clocks
+and the full audit remain open.
 
 Before either grid reduction, [133 low bits](#four-inspection-sums-from-133-bits)
 of four inspection sums recover all eight predictions numerically.
@@ -434,6 +436,63 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 3. The consumer is built from a term stage ([HasseConsumer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseConsumer.lean)), the term stage from an interpolation stage ([HasseStage](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStage.lean)), the interpolation stage from a points stage ([points stages](#points-stages-and-the-grid-stage-in-a-round)), and the points stage from an evaluation stage and the Lagrange stage ([evaluation stage](#pairs-the-lagrange-stage-and-the-evaluation-stage)). The remaining witness is exactly one **bounded evaluation stage** (`EvalStageBounded` in [HasseEvaluation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEvaluation.lean)). It is an evaluation stage: a flow that, in a round `j < rounds I` with `valid I j = true` on the core order `c = pick (Exec.core I) (tuple I j)`, starts from the store `gridded r ρ I j Wd (interpWidth I.n) b`: the round's store with the grid's bits, sizes, counts and tables of `c` on the layout stacks `ρ`, the bit length `n²+2` on `Wd`, and `Out` and the scratch stacks empty. It ends in the evaluated store within `cost I`: on the Lagrange stage's four input stacks, the number of retained points, a record per point holding the point and the numerator of its value over a common denominator, the denominator's word and the pair width; the grid's stacks empty again and every other stack restored. Its points must be the retained grid points of the order, and its pairs the evaluator's point values `Exec.point (perturb D B t) 1 (signed census)`, with `D` and `B` the round's tables. Its count, pair width and cost must be bounded by primitive-recursive factors of the cover bound times one power of the input length and one, as `bcount k (L+1)^e`, `bpwidth k (L+1)^e` and `bcost k (L+1)^e`. The [point reader](#the-point-reader) provides its points and their count on stacks, with `hinj`, `hpos` and `himage` and the bound on the count. The empty-core branch now has a concrete preparation, frame, width, magnitude estimates and uniform bound. For larger alphabets, supply a `PositiveSolver`. Supply the continuation from the completed initial bank in `positiveOfBanks`. It must compute the active base value, update successor levels, construct the scaled rows and determinant tables on stacks, and feed the bounded divider. Restore the suspended state with the numerator on `total`. The wrapper returns it to the sample traversal. Width preparation is proved. Bound the intermediate arithmetic and supply the uniform cost proof for one solver call. The general sweep uses denominator one even for empty cores. The empty branch now supplies that normalization on the shared bank. The Leibniz flow works on prepared tables. The recursive solves can normalize after each cell, while the Lagrange stage uses unreduced pairs. Its widths must come from the input, with every intermediate value bounded. The Lagrange stage, the points stage from the two stages, and the headline from a bounded evaluation stage are done.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
+
+## Tranche 113 on bakkie
+
+**PARTIAL.** The clean worktree and fetched draft head both started at
+`7b34815f16b3cf97839be8d1b9ed0bed65147358`. Three hosted builds were
+queued. The lane's effective limit was 24 GiB. A separate user scope
+for the serial build had a verified limit of 51,539,607,552 bytes.
+Every compiler invocation, including the version check, used Lean
+4.35.0 at `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and
+`-M49152 -j2 --trust=0 -DwarningAsError=true`. All nine prebuilt
+package revisions matched the manifest with no tracked changes.
+The [queue](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+now selects this cap on bakkie and rejects a smaller effective limit.
+
+### First audit on bakkie in tranche 113
+
+The [508-module check](lean/HasseCoverAudit.lean) used 20 fresh module
+builds and 488 unchanged dependencies from the [tranche 97 build](#tranche-97-verification-totals).
+For each dependency we compared the source SHA-256, compiler path and flags,
+successful log and local axiom reports, checked import closure and copied
+the object into a private search directory with a byte digest check.
+Only this directory and the pinned package libraries were on the search path.
+The fresh driver checked all owned declarations, including private ones.
+It matched 3,653 named reports, including all 3,292 public proofs in scope.
+The union was exactly `Classical.choice`, `Quot.sound` and `propext`.
+There were 18,370 stored entries, 18,324 declarations, 11,676 theorem
+entries, 18,180 replay-eligible declarations and 144 recursive companions.
+No separate kernel replay is claimed. The source scan excluded proof
+placeholders, native decision calls and new axioms.
+
+The [pivot proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePivots.lean)
+checks the signs of the order-168 determinant. At retained points it is
+positive exactly at 2 and 4. The [writer price](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeWritePrice.lean)
+and [first advance](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeAdvance.lean)
+now give the cost at every width. The [doubling proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReplay.lean)
+uses these results and a grid bound. Its first successful powers of two
+and exact returned counts are unconditional for both machines.
+
+| Labels | First sufficient fuel | Returned count |
+| ---: | ---: | ---: |
+| 3 | $2^{2472}$ | 3 |
+| 4 | $2^{3468}$ | 12 |
+| 5 | $2^{3470}$ | 60 |
+| 6 | $2^{3472}$ | 360 |
+
+At half each budget the machine is still running. At or above the
+displayed power the observer reports first halt and the replay accepts
+the count. These statements do not supply the exact halt clocks.
+The [certificate rule](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCertificates.lean)
+and both input tables also compiled. Table definitions by themselves
+do not certify their entries.
+
+| First scoped audit | SHA-256 |
+| --- | --- |
+| Driver | `6adb6ce4962e88d41952b43cb9394e1b1054cb525156c3779e21e9f0a74232d0` |
+| Lean output | `35c7623209061c68f7c00b337122098d0ba1f2ef5d0457eaf1707c0d8a8521ad` |
+| Driver body and ordered inputs | `03557e586cb6657f99f9c29013e113fa16910c0fd3b3fff88c9a0ba8f65b3685` |
 
 ## Tranche 112 on nibbles
 

@@ -77,12 +77,13 @@ and both original orders matched.
 * [`Segment.three_threshold`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeThree.lean)
   bounds the inspection term without evaluating it. On three labels
   the first sufficient power of two for both programs is $2^{2472}$.
-* The proposed [`Segment.edge_power_replays`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReplay.lean)
+* [`Segment.edge_power_replays`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeReplay.lean)
   uses the fixed charge and a bound of seven words per mask. Its
   390-module scope omits both long grid reductions and the 64 groups.
   The [numerical check](../../VERIFY-187.md#doubling-budgets-before-grid-reductions)
   recovered exponents 2,472, 3,468, 3,470 and 3,472 on three through
-  six labels for both machines. The revised proof is **UNVERIFIED**.
+  six labels for both machines. The [508-module audit](../../VERIFY-187.md#first-audit-on-bakkie-in-tranche-113)
+  verifies all four thresholds.
 * [`Minor.Fixed.visits_per_point`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeWindows.lean)
   counts the 26,025 visits without either batch table. In the same
   module, `Segment.edge_grid_windows` would identify the four grid
@@ -206,7 +207,7 @@ The [static review](../../VERIFY-187.md#static-review-of-the-skipped-proofs)
 matched all 621 public proofs in the 245 skipped importers to driver
 requests and found a reserved word and shadowed names in 15 files.
 The 12 GiB lane blocked a fresh `-M24576` build on resume.
-**All new Lean work remains UNVERIFIED.**
+[Tranche 113](../../VERIFY-187.md#tranche-113-on-bakkie) resumed with 48 GiB on bakkie.
 
 | [Serial queue](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py) order | First scheduled audit without optional prefixes | Later checks |
 | --- | --- | --- |
