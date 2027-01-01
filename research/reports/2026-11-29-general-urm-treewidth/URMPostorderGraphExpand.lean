@@ -87,7 +87,7 @@ private theorem write {z n : Nat} {g i bits : Links.Tape} {D : List Nat} {f : Na
   have u := Segment.stage (g := step) (Q := Fits b) r (State.write {x with clock := 0})
     (by intro y v; simp only [Fits,File.cells] at room ⊢; omega)
     (by intro a c e; simp only [step,e])
-    (z := .done k x (.fork j.bank)) (by rw [step,Fan.halt]; simp [Fan.finish,Scatter.start,← width])
+    (z := .done k x (.fork j.bank)) (by subst p; rfl)
   rw [dispatch,width]
   refine ⟨_,j,eq,by omega,u,?_⟩
   simp only [Fits,Reply.cells,Fan.finish,Fan.credit,Scatter.start,Scatter.credit,

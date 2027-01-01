@@ -88,6 +88,7 @@ modules=(
     URMPostorderGraphChildren
     URMPostorderGraphExpand
     URMPostorderGraphFrame
+    URMPostorderGraphAgenda
     URMPostorderGraphRun
     URMPostorderGraphVacant
     URMPostorderGraphReslot
@@ -137,6 +138,7 @@ roots=(
     URMPostorderGraphChildren
     URMPostorderGraphExpand
     URMPostorderGraphFrame
+    URMPostorderGraphAgenda
 )
 
 check_lean() {
@@ -237,6 +239,7 @@ import URMPostorderGraphFan
 import URMPostorderGraphChildren
 import URMPostorderGraphExpand
 import URMPostorderGraphFrame
+import URMPostorderGraphAgenda
 open Lean
 run_cmd do
   let env ← getEnv
@@ -255,7 +258,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 105 do throwError "unexpected module count"
+  unless nmods == 106 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -1788,6 +1791,119 @@ def main : IO Unit := do
   IO.println s!"PASS 2 packet leaves and 9 nonleaves, nonleaf totals {total} steps, {offers} offers, {launches} launches and clean returns, {erased} scratch pops, {resets} reset pops, {hits} answers"
 LEAN
 check_lean "$out/Separate.log" --run "$out/Separate.lean"
+cat > "$out/Writers.lean" <<'LEAN'
+import URMPostorderGraphExpand
+open URMBitRun.Graph URMSeparator
+
+def check (b : Bool) (msg : String) : IO Unit := unless b do throw (IO.userError msg)
+
+-- Encode the five reference lists directly, including all nine unary counts.
+def expected (p : Nat) (j : First.Fork) : Scatter.Bank :=
+  let file := fun (x i : List Nat) => Scatter.File.mk (x.length+i.length) x.length i.length
+    (Dict.file ((x++i).map (BitVec.ofNat p)))
+  ⟨file j.bag [],file j.leftBorder j.leftInterior,file j.rightBorder j.rightInterior⟩
+
+def writer (p k : Nat) (u z e : List Nat) (f : Nat → Bool) : IO Nat := do
+  let v := u.filter fun x => decide (x ∉ z)
+  let bits := v.map fun x => (decide (x ∈ e),f x)
+  let want := expected p (First.fork u (3*k+1) (z++e) f)
+  let ticks := Fan.time p k u.length v.length
+  let mut s := Fan.start p k z.length (Dict.file (z.map (BitVec.ofNat p)))
+    v.length (Dict.file (v.map (BitVec.ofNat p))) bits
+  let mut credit := Fan.credit s
+  check (credit ≤ Fan.space p k u.length && ticks ≤ Children.time p k u.length) "writer bound"
+  for _ in [:ticks] do
+    let some t := Fan.step s | throw (IO.userError "short write")
+    let c := Fan.credit t
+    check (c ≤ credit) "writer credit increased"
+    credit := c
+    s := t
+  check (s == Fan.finish p k want && (Fan.step s).isNone) "wrong files, clocks or halt"
+  return ticks
+
+def synthetic : IO Unit := do
+  let u : List Nat := [6,1,4,3,7,0,5,2]
+  let mut count := 0
+  let mut ticks := 0
+  -- Zero or one deletion, at every position. Keep both possible side
+  -- bits of an extra deletion. Initial deletions have no physical bit.
+  for del in ([] :: u.map (fun x => [x])) do
+    let z := (u.take 4).filter fun x => decide (x ∈ del)
+    let e := (u.drop 4).filter fun x => decide (x ∈ del)
+    for mask in [:256] do
+      let f := fun x => mask.testBit x
+      if z.any f then continue
+      if [true,false].any (fun b => decide ((Build.slice del f b (u.take 4)).length > 2)) then
+        continue
+      let n ← writer 3 1 u z e f
+      ticks := ticks+n
+      count := count+1
+  check (count == 864) "side-mask coverage"
+  -- Synthetic repeated zero-width names exercise counters without data bits.
+  let zero ← writer 0 1 [0,0,0,0,0] [] [] (fun _ => true)
+  let a ← writer 3 2 u [6,1] [] (fun x => x.testBit 2)
+  let b ← writer 4 2 (u++[12,9]) [] [2,12] (fun x => x.testBit 0)
+  IO.println s!"PASS {count+3} synthetic writers including width zero, {ticks+zero+a+b} exact steps, all credits and counted files"
+
+def expand {p : Nat} (k : Nat) (U : List (BitVec p)) (edges : List (Nat × Nat))
+    (cuts : Option (List Nat × List Nat)) : IO (Nat × Nat) := do
+  let es : List (Row p 2) := edges.map fun (x,y) =>
+    ((BitVec.ofNat p x,BitVec.ofNat p y),false,true,BitVec.ofNat 3 (x+y))
+  let x := Preparation.file es U
+  let d := U.length
+  let q := 3*k+1
+  let u := Reply.ids U
+  let ans := if d ≤ q then (0,none) else TerminalSearch.run (Build.graph names es) u (u.take q) k
+  let bound := Expand.time p es.length d k ans.1
+  let mut state := Expand.start k x
+  let mut n := 0
+  let mut spent := 0
+  let mut want := 0
+  let mut credit := Fan.space p k d
+  for _ in [:min 20000000 bound+1] do
+    match state with
+    | .call (.done _ _ (.found z gone v live bits)) =>
+      let a := Index.read p z gone
+      let b := Recover.decode (Index.read p v live) bits
+      check (cuts == some (a,b) && want == 0) "wrong initial or residual deletion"
+      want := Fan.time p k d v+1
+    | .write parked s =>
+      let c := Fan.credit s
+      check (parked == {x with clock := 0} && c ≤ credit &&
+        parked.cells+c+2 ≤ Expand.space p es.length d k) "writer prefix or parked source"
+      credit := c
+      spent := spent+1
+    | _ => pure ()
+    let some t := Expand.step state | break
+    n := n+1
+    state := t
+  let .done j y out := state | throw (IO.userError "expansion did not finish")
+  check (j == k && y == x && (Expand.step state).isNone && n ≤ bound && spent == want &&
+    j+y.cells+out.cells+2 ≤ Expand.space p es.length d k) "expansion exit or time"
+  if d ≤ q then
+    check (out == .leaf && want == 0 && cuts.isNone) "expected leaf"
+  else
+    match ans.2 with
+    | none => check (out == .failed && want == 0 && cuts.isNone) "expected exhaustion"
+    | some (del,f) =>
+      let bank := expected p (First.fork u q del f)
+      check (out == .fork bank && want > 0 && cuts.isSome) "wrong child files"
+  return (n,spent-1)
+
+def main : IO Unit := do
+  synthetic
+  let (l,_) ← expand 1 ([0] : List (BitVec 0)) [(0,0)] none
+  let (r,_) ← expand 1 ([0,1,2,3,4] : List (BitVec 3))
+    [(0,1),(0,2),(0,3),(1,2),(1,3),(2,3),(0,4)] none
+  let (s,i) ← expand 1 ([6,1,4,3,7,0,5,2] : List (BitVec 3))
+    [(6,7),(7,4),(1,5),(0,3)] (some ([],[7]))
+  -- At k=2 the first size-admissible assignment has a direct cross edge.
+  -- The next deletes terminal 13 and must cut the path through 5.
+  let (t,j) ← expand 2 ([10,2,14,1,7,8,13,5,4,11] : List (BitVec 4))
+    [(10,13),(2,5),(5,7),(14,4),(11,8)] (some ([13],[5]))
+  IO.println s!"PASS 4 expansions, leaf, exhaustion and two forks, {l+r+s+t} steps including {i+j} writer steps"
+LEAN
+check_lean "$out/Writers.log" -DwarningAsError=true --run "$out/Writers.lean"
 cat > "$out/Residual.lean" <<'LEAN'
 import URMPostorderGraphCut
 open URMBitRun.Graph URMSeparator.VertexCut
