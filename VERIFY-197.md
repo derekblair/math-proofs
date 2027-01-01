@@ -104,15 +104,33 @@ only missing, failed, changed or dependent modules were built.
   **not run**. This checkout lacks a Mathlib build tree and the
   disk constraint rules out creating one.
 
+### Runtime evidence
+
+I ran the exports and checks from `Columns` onward. The driver used
+the fresh columns for the comparisons. The other older runtime
+harnesses were outside this run. The checks exercise individual
+phases and small trial widths. They do not exhaust the large
+$2^{2J+H}$ trial space of the signed algorithm on a graph packet.
+
+| Check | Observed result |
+|---|---|
+| Regression data | The columns, grouping, ownership and address exports and three input files matched tranche 96 byte for byte. The independent consumers checked 1,041 packets, 1,029 ownership files, 3,385 trimmed trees and 3,776 slot assignments. |
+| `Events` | The width generator took 415,585 transitions over slot counts 0 through 64. For 144 scripts with trial fields of zero to two bits, 18,228 offers took 891,514 transitions. Both lookups ran inside the worker. The decoded script and physical banks agreed at every return, including misses and nested joins. The branch and competition functions here are synthetic. |
+| `Replies` | 16,196 readouts took 483,844 steps. Tests cover all lists through three rows on zero-, one- and two-bit keys with three payloads, before and after directional collection. First-hit order, the presence flag and the deeper stack agreed. Two terminal handoffs distinguish absence from a present zero. |
+| `Routed` and [slot script audit](research/reports/2026-11-29-general-urm-treewidth/urm-routed-audit.py) | Parse 1,041 packets and use the list ownership output to start physical trimming. The descriptor sweeps, mask and score transfers and disposal took 534,994 routing transitions. The serial pass took 530,485 steps. Every symbol, slot count and time agreed with the independently reweighted named scripts, covering 35,758 commands. |
+| Signed interpretation of the slot scripts | On all 1,024 simple five-vertex graphs and five sparse cases with wide signed scores, the Python table operations used just the live slots, including 4,133 joins. Scores and size histograms matched direct enumeration on the original names in all 1,029 comparisons, with 17 infeasible and 379 tied cases. This is runtime evidence for the missing matching interpretation. |
+
 **Paper.** `e8c24e9c7d` updates the [proof map](lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
 and [resource account](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-addresses-to-all-five-fields)
 track [pages 58–62](preprints/general-urm-treewidth/paper.pdf#page=58).
-Two [cached Tectonic renders](preprints/general-urm-treewidth/README.md#rebuild)
+The final [serial bound](preprints/general-urm-treewidth/paper.pdf#page=56)
+uses $b=w+1$ for the actual measured width. The launch estimate in
+the map uses one script count. Two [cached Tectonic renders](preprints/general-urm-treewidth/README.md#rebuild)
 using `SOURCE_DATE_EPOCH=1798632000` produced identical 144-page
 PDFs, TeX logs and extracted text. No TeX warnings, missing glyphs,
 undefined references or overfull or underfull boxes appeared.
-I inspected pages 1, 58–62 and 143–144. The PDF SHA-256 is
-`6379b2c3371ba92b14f64282e38889b3190693dec7d87fadafec1963a1a5fa7f`.
+I inspected pages 1, 56, 58–62 and 143–144. The PDF SHA-256 is
+`dbbbd0c071ccfc326757b4c6fcf8e07a68f0a3add244da25309cf33c34e6673a`.
 
 **Remaining work.** Charge the descriptor sweeps including their
 stack, directory operations and selectors. Replace gate setup and

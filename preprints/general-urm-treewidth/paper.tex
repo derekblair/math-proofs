@@ -3860,11 +3860,11 @@ mark into the join frame. The unary header fills the slot count.
 A leaf costs four transitions, a unary command $2\lvert c\rvert+4$
 and a join eight, so the pass takes at most
 \[
- (t+2)+6\bigl((t+2)+D(2(t+1)+u+6)\bigr)
+ (b+1)+6\bigl((b+1)+D(2b+u+6)\bigr)
 \]
 steps. Every symbol popped from the file has been pushed to the
 park or the output, so reserve two bits per symbol of the file and
-one per slot mark: at most $2((t+2)+C)+6$ bits. \texttt{Serial.produce}
+one per slot mark, at most $2((b+1)+C)+6$ bits. \texttt{Serial.produce}
 and \texttt{Clocks.produce} reach the cleanup handoff in the serial
 mode of the setup with at most $3N+s+2C+2b+X+30$ bits, counting the
 restored packet stacks, the columns and the client. No planner step
