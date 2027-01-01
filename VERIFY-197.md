@@ -124,15 +124,15 @@ $2^{2J+H}$ trial space of the signed algorithm on a graph packet.
 | `Labels` | 2,495 endpoint passes took 274,660 steps, including repeated addresses and zero-width names. The 2,470 nonempty files split in 59,250 steps. All final stacks, times and storage checks agreed. |
 
 The verification wrapper exited while waiting after the signed audit.
-I reran only the outstanding three harnesses. Their joint exit status
-was zero. All six additions, four regression harnesses and the two
+I ran the three remaining harnesses in a separate serial call, which
+exited successfully. All six additions, four regression harnesses and the two
 declaration checks matched the source driver text. An independent
 calculation reproduced the endpoint and typed-table totals and all
 1,041 routed records.
 
 **Paper.** `e8c24e9c7d` updates the [proof map](lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
 and [resource account](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-addresses-to-all-five-fields)
-track [pages 58–62](preprints/general-urm-treewidth/paper.pdf#page=58).
+to cover [pages 58–62](preprints/general-urm-treewidth/paper.pdf#page=58).
 `c5a806ea68` corrects the slot notation.
 The final [serial bound](preprints/general-urm-treewidth/paper.pdf#page=56)
 uses $b=w+1$ for the actual measured width. The launch estimate in
