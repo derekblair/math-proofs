@@ -906,7 +906,13 @@ The [driver](urm-bit-pass-check.sh) writes Lean trees and groupings
 to `groups.jsonl` in its output directory. Pass that file to
 [urm-group-audit.py](urm-group-audit.py) to check the bags and widths
 and replay the signed tables on all 1,024 five-vertex graphs and five
-sparse-label inputs. See the [receipt](../../../VERIFY-197.md) for commands.
+sparse-label inputs. On the same cases, the driver runs the
+post-search machine on frames encoded from the list search. Its
+[ownership audit](urm-owner-audit.py) locates the first covering
+bag independently for each occurrence and compares every physical
+symbol, exact time, file volume and interpreted shape. It also
+tests changes to every output symbol and seven other corruptions
+per case. See the [receipt](../../../VERIFY-197.md) for commands.
 
 From this directory run the following independent checks. The first
 compares bag and grouping widths with elimination on every six-vertex

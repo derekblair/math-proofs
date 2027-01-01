@@ -339,6 +339,9 @@ charge [grouping by occurrence](../../research/reports/2026-11-29-general-urm-tr
 The output tape identifies each row by position even when all its
 fields coincide with those of another row. Forming a trimmed tree
 and numbering it use list operations in this interpretation.
+The [ownership audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-owner-audit.py)
+compares every claim against an independent search over the exported
+bags, then checks the reconstructed shape by occurrence index.
 
 ### A checked search from records
 

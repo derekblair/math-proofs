@@ -2133,3 +2133,67 @@ check_lean "$out/groups.jsonl" --run "$out/Group.lean" "$out/edges" > /dev/null
 test -s "$out/groups.jsonl"
 # Run the independent (slower) signed-table check on these exact outputs.
 echo "Group replay: python3 -B $src/urm-group-audit.py $out/groups.jsonl"
+
+# Replay the post-search transitions on the same cases as Group.lean.
+# The independent consumer compares raw tapes, costs and trimmed shapes.
+cat > "$out/Ownership.lean" <<'LEAN'
+import URMPostorderGraphAllocate
+open URMBitRun.Graph URMSeparator
+
+def frame (p : Nat) (fork : Bool) (s : List Nat) (t : Frame.Stack) : Frame.Stack :=
+  Frame.save fork (Frame.item (s.map (BitVec.ofNat p))) t
+
+def encode (p : Nat) : Bags → Frame.Stack → Frame.Stack
+  | .empty,t => t
+  | .bag s _ .empty .empty,t => frame p false s t
+  | .bag s _ l r,t => encode p r (encode p l (frame p true s t))
+
+def code : Mask.Symbol → Char
+  | .row b => if b then '1' else '0'
+  | .head b => if b then 'F' else 'L'
+
+-- Carry the occurrence index in a five-bit payload, independent of orientation.
+def dump {p : Nat} : Shape (Row p 4) → String
+  | .nil => "null"
+  | .edge e => toString e.2.2.2.toNat
+  | .fork l r => "[" ++ dump l ++ "," ++ dump r ++ "]"
+
+def runCase (edges : List (Nat × Nat)) : IO Unit := do
+  let largest := edges.foldl (fun n e => max n (max e.1 e.2)) 0
+  let p := if largest == 0 then 0 else largest.log2+1
+  unless edges.length ≤ 32 do throw (IO.userError "short occurrence field")
+  let es : List (Row p 4) := edges.zipIdx.map fun ((x,y),i) =>
+    ((BitVec.ofNat p x,BitVec.ofNat p y),i%3 == 1,i%2 == 0,BitVec.ofNat 5 i)
+  let labels := Build.labels names es
+  let ans := Build.search (Build.graph names es) labels
+  let t := encode p ans.2.2 []
+  let tail := [true,true,false]
+  let mut s := Groups.start es tail ans.2.1 t
+  let mut n := 0
+  let mut sample := Groups.cells s
+  for _ in [:min 5000000 (Groups.time ans.2.1 labels.length es.length p t.length)+1] do
+    let some y := Groups.step s | break
+    n := n+1
+    -- Avoid walking 257-bit columns to measure every transition in the observer.
+    if p ≤ 8 || n % 1024 == 0 then
+      unless Groups.cells y ≤ Groups.cells s+1 do throw (IO.userError "growth")
+      sample := max sample (Groups.cells y)
+    s := y
+  let .done r o := s | throw (IO.userError "no grouped file")
+  unless (Groups.step s).isNone && r == Release.start es tail do
+    throw (IO.userError "packet stacks")
+  let ([],[q]) := Owners.read es o | throw (IO.userError "shape")
+  IO.println s!"[{p},{n},{sample},{t.length},\"{String.ofList (o.map code)}\",{dump q}]"
+
+def main (args : List String) : IO Unit := do
+  let [file] := args | throw (IO.userError "expected graph file")
+  for line in ← IO.FS.lines file do
+    let mut edges := []
+    for pair in line.splitOn " " do
+      if pair != "" then
+        let [x,y] := pair.splitOn "," | throw (IO.userError "bad pair")
+        edges := (x.toNat!,y.toNat!)::edges
+    runCase edges.reverse
+LEAN
+check_lean "$out/ownership.jsonl" -DwarningAsError=true --run "$out/Ownership.lean" "$out/edges" > /dev/null
+python3 -B "$src/urm-owner-audit.py" "$out/groups.jsonl" "$out/ownership.jsonl" | tee "$out/ownership-audit.log"

@@ -145,7 +145,9 @@ from the replayed instructions. For the first three incident names
 it checks every bit of the tagged link stack and the exact step count.
 The switch tests use synthetic tables. A [second audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-group-audit.py)
 uses the Lean shapes in Python signed tables and compares the resulting
-histograms with direct enumeration. A [cut audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-residual-audit.py)
+histograms with direct enumeration. An [ownership audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-owner-audit.py)
+checks the post-search traces against every first covering bag and
+the trimmed shapes on the same 1,029 inputs. A [cut audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-residual-audit.py)
 enumerates every source side on small directed multigraphs and checks
 the step count and returned words against a separate execution model.
 
