@@ -1,5 +1,47 @@
 # Independent finite checks
 
+## Replaying tranche 114
+
+[Verification](../../../VERIFY-179.md#tranche-114-2027-01-01) · [Build and axiom log](tranche114-lean.log) · [External checks](tranche114-external.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-114)
+
+### Serial replay of the joint proof
+
+From this directory set `scratch` to a new absolute directory outside the checkout and `deps` to a Lean project with matching pins and built dependency packages. Run one build at a time.
+
+```bash
+set -euo pipefail
+umask 077
+python3 -IB replay114.py "$scratch" "$deps"
+```
+
+[replay114.py](replay114.py) uses the setup, single-process runner and audit template from the previous replay. Every call uses `-M49152 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false`. The first entry of `LEAN_PATH` is a fresh project object tree. Only the dependency packages come from the pinned build. Regenerate the isolated modules from [tranche 113](replay113.py), then add the following.
+
+| Generator | What it checks or supplies |
+| --- | --- |
+| [floors114.py](floors114.py) | Reconnect the tight numberings, the rest of the completion argument and the floor witnesses to the isolated definitions. |
+| [weights114.py](weights114.py) | Keep the necessary budget lemmas. Generate `RamseyPriced114` from the surrounding proof in `RamseyTightFloors` with integer certificates in place of the four empty searches. |
+| [trees114.py](trees114.py) | Read the pocket and exception tables. Emit one proof per table, two joins and the [shared weights](exceptions114.py). The [Lean checker](../../../lean/MathProofs/Erdos151/RamseyPriceTree114.lean) proves both membership and the price comparisons. |
+| [apply114.py](apply114.py) | Emit `RamseyFour114` with the original coverage route, the unmarked graph route and the joint theorem using 25/69. |
+
+The [log](tranche114-lean.log) names the 65 generated sources and records the SHA-256 of every source. The import closure of the joint theorem contains 118 checkout modules as well. Only that closure is built. The driver rejects proof placeholders and native decisions, prints 59 named axiom reports, then checks all constants transitively against the three standard axioms. Expect `AUDITED 183 modules 4273 constants`. The replay does not run the old interval or full copy chains.
+
+### Independent checks on the supplied inputs
+
+Run from the same directory with assertions enabled. These commands do not launch Lean or require a linear optimizer.
+
+```bash
+set -euo pipefail
+python3 -IB pocket113.py | cmp - pocket113.log
+python3 -IB weights114.py
+python3 -IB trees114.py
+python3 -IB exceptions114.py
+python3 -IB sixes114.py
+python3 -IB layouts114.py
+python3 -IB root69_114.py
+```
+
+[layouts114.py](layouts114.py) verifies the literals, isomorphisms and independent fours by direct enumeration. [sixes114.py](sixes114.py) checks both the lower bounds obstructing ordinary prices and the enlarged classes of §1049. The latter is an external alternative for the eight tables. [root69_114.py](root69_114.py) starts at the base, generates the nineteen cut types, restores maximal rows, tests all independent subsets and checks the thirty output literals. Its progress goes to standard error. The last four columns count packs of length 55, packs of length 56, survivors and image types cumulatively. The reverse calculation establishes no forward coverage.
+
 ## Replaying tranche 113
 
 [Verification](../../../VERIFY-179.md#tranche-113-2027-01-01) · [Build log](tranche113-lean.log) · [External results](tranche113-external.log) · [Batch counters](tranche113-batches.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-113)

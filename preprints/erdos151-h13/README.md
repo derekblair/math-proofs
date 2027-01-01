@@ -1,10 +1,18 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 528 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-113-2027-01-01)
+[Manuscript, 534 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-114-2027-01-01)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §1042. The TeX supplement has 288 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §1054. The TeX supplement has 292 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 114 · The three floors and all pocket prices
+
+**PARTIAL.** [Sections 1043–1054](paper.md) prove the edge bounds 37, 44 and 51 for triangle-free graphs of independence number at most six and orders 19, 20 and 21. Two integer lists suffice for the four possible tight extensions. A binary tree argument checks all 33 pocket price lists and a shared list for the two 132-edge exceptions. The [fresh serial Lean build and audit](checks/tranche114-lean.log) cover 183 modules and 4,273 constants.
+
+The [joint proof](checks/apply114.py) now has a route through three [forward coverage statements](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-114). One concerns the pockets, one concerns maximal restorations at 25/67 and 25/68, and one asks for enough roots reaching the thirty graphs at 25/69. Here 25/69 means 25 vertices and 69 edges after deleting a vertex and its neighbors. At 131 edges at least twelve such roots are forced under the cut floors. At 132 at least four are forced in the remaining layer case. The [reverse calculation](checks/tranche114-external.log) starts from known copies and supplies no example at 131.
+
+[Replay](checks/README.md#replaying-tranche-114) · [Verification and remaining work](../../VERIFY-179.md#tranche-114-2027-01-01). All four tests remain conditional. The full generated copy proof and original bridge, contact and endpoint chains remain **UNVERIFIED**. General Erdős #151 is open.
 
 ## Tranche 113 · Two marked tests and five completed searches
 

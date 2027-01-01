@@ -1,6 +1,31 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §1042](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-113-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §1054](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-114-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 114 · Three coverage statements suffice
+
+**PARTIAL.** [Joint implications](../../preprints/erdos151-h13/checks/apply114.py) · [Serial build and audit](../../preprints/erdos151-h13/checks/tranche114-lean.log) · [External checks](../../preprints/erdos151-h13/checks/tranche114-external.log) · [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-114)
+
+The isolated closure of `RamseyFour114` contains 183 modules and 4,273 audited constants. `MarkSums.four69_114` gives the four original conclusions under three hypotheses. Each hypothesis is a statement about arbitrary graphs. The inclusions and comparisons on the listed graphs are checked. The order-free result of §843 is unchanged. The full generated copy proof and original bridge, contact and endpoint chains remain **UNVERIFIED**. General Erdős #151 is open.
+
+### Four Lean hypotheses after tranche 114
+
+| Open test | Checked step | Remaining input on the 25/69 route |
+| --- | --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | `PriceTree114.contact` uses [the tree checker](../MathProofs/Erdos151/RamseyPriceTree114.lean) and all 33 lists | [Pocket113.Cover](../MathProofs/Erdos151/RamseyPocket113.lean) through 80 edges |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | `sparse113` uses the 129 and 130 censuses with `Catalog113.expand` | [Catalog113.Cover](../MathProofs/Erdos151/RamseyCatalog113.lean) at 25/67 and 25/68 |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | `at131_114` uses [Roots114.twelve](../MathProofs/Erdos151/RamseyRoots114.lean) without a minimum degree hypothesis | The same catalogue and the 131 clause of [Roots114.Cover69](../MathProofs/Erdos151/RamseyThirty114.lean) |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | `at132_114` uses [Special114.no68 and four69](../MathProofs/Erdos151/RamseySpecial114.lean) with the common price `blocked114` | The same catalogue and the 132 clause of `Roots114.Cover69` |
+
+The first cover asks for a numbering of each eligible 26-vertex pocket. The second concerns cap-eight maximal restorations with at least 129 edges, allowing the two exceptional graphs only at 132. For the third, a root is an eight leaving 69 edges. Count a root as reached if a maximal enlargement of the cross edges at that root has one of the thirty numberings. The [envelope proof](../MathProofs/Erdos151/RamseyEnvelope113.lean) transfers a checked inclusion to the original graph.
+
+At 131 the count of unreached roots must be below 12 plus the sum of `max(0, q(q+1) − 3)` with `q = 8 − degree`, under cut floors 76 at sevens and 69 at eights. At 132 it must be below four under minimum degree seven and the floor 69 at eights. The [reverse controls](../../preprints/erdos151-h13/checks/root69_114.py) give nineteen cut types from known 132-edge graphs. They do not supply either forward bound.
+
+### What was discharged in the earlier proof
+
+[The integer lists](../../preprints/erdos151-h13/checks/weights114.py) prove `tight_six_floors` using [the tight numberings](../MathProofs/Erdos151/RamseyTightChain.lean), [floor witnesses](../MathProofs/Erdos151/RamseyFloorWitness.lean) and [Weight97.empty](../MathProofs/Erdos151/RamseyWeighted97.lean). The three conclusions are exactly [Select113.Floors](../MathProofs/Erdos151/RamseySelect113.lean). [The generated trees](../../preprints/erdos151-h13/checks/trees114.py) prove `PriceTree114.prices : Pocket113.Prices`. Thus `MarkSums.original114` supplies two bundles of premises to `four113`. The six original coverage assumptions remain sufficient.
+
+For another route, `MarkSums.four114` retains the two 26-vertex restoration covers at 131 and replaces the two marked hypotheses at 132 by `PairCover` and `OctetCover`. [Blanks114.exclude](../MathProofs/Erdos151/RamseyBlanks114.lean) applies to every choice of marks on the [pair](../MathProofs/Erdos151/RamseyPair114.lean) and [octet](../MathProofs/Erdos151/RamseyOctet114.lean). At 25/66 require a deletion from a cap-eight graph of order 33. At 26/76 require the independent four with two blanks. Both use the minimum windows. The choice of numbering need not preserve marks.
 
 ## Tranche 113 · One implication for the four tests
 

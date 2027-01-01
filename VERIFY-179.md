@@ -1,5 +1,7 @@
 # PR #179 · Erdős #151 at H = 13
 
+**Tranche 114 · PARTIAL.** [The joint proof](#tranche-114-2027-01-01) supplies all three cap-six floors and all 33 pocket price checks. Three forward coverage hypotheses suffice for the four tests. The [fresh isolated build and audit](preprints/erdos151-h13/checks/tranche114-lean.log) cover 183 modules and 4,273 constants. Both PDFs reach §1054. The full chains remain **UNVERIFIED**. General Erdős #151 remains open.
+
 **Tranche 113 · PARTIAL.** The [joint Lean implication](#tranche-113-2027-01-01) reduces the 132-edge endpoint to two marked cuts and shares one maximal graph cover between the sparse test and 131. The [five external runs](preprints/erdos151-h13/checks/tranche113-external.log) finish all 2,191,870 supplied cores. The [fresh isolated audit](preprints/erdos151-h13/checks/tranche113-lean.log) covers 115 modules and 3,355 constants. Both PDFs reach §1042. The full chains remain **UNVERIFIED**. The [four hypotheses](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-113) and general Erdős #151 remain open.
 
 **Tranche 112 · PARTIAL.** The [fresh serial build and axiom audit](preprints/erdos151-h13/checks/tranche112-lean.log) cover **94 modules and 2,621 constants**. The 132-edge endpoint reduces to [three marked deletions](lean/MathProofs/Erdos151/RamseyPlaced112.lean) in a graph of order 33. The linked restoration and contact bound are proved. The [131-edge reduction](#tranche-112-2027-01-01) changes the choice at a tie. Both PDFs reach §1022. The full chains remain **UNVERIFIED**. All [four formal tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-112) and general Erdős #151 are open.
@@ -27,6 +29,62 @@
 **Tranche 101, previous · Copy framework and 19/40 tables verified in Lean · certificates measured · PARTIAL.** The hand-written modules of tranches 99 and 100 pass the pinned Lean 4.35.0 at trust level 0: [Guard100.copy](lean/MathProofs/Erdos151/RamseyGuard100.lean) turns the stages at 25/67 into `Copy67`, [Seed100.of_images](lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) turns the 19/40 images into a known family, and the slope-two 14/23 cover and the 172,534 numbered 19/40 tables are complete. The [build log and axiom audit](preprints/erdos151-h13/checks/tranche101-lean.log) cover 380 modules and 7,683 constants with the standard axioms only. The 19/40 interval pages, the whole 25/67 stage and [the four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101) remain UNVERIFIED or open; one page of each certificate kind was measured. General Erdős #151 is open.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-112) · [Build log, tranche 112](preprints/erdos151-h13/checks/tranche112-lean.log) · [Build log, tranche 105](preprints/erdos151-h13/checks/tranche105-lean.log) · [Build log, tranche 104](preprints/erdos151-h13/checks/tranche104-lean.log) · [Build log, tranche 103](preprints/erdos151-h13/checks/tranche103-lean.log) · [Build log, tranche 102](preprints/erdos151-h13/checks/tranche102-lean.log) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 114 (2027-01-01)
+
+**PARTIAL.** Started clean on bakkie at fetched draft head `1558ba9f529236e9faea97dc47539fe36d518f1a`. All three CI jobs were queued at entry. Checkpoints went to `peter/erdos151-polarized-lone-tiles-20261129` and `lane/math-formalize114-179`. The order-free proof and extension in §843 are unchanged.
+
+[Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-114) · [Build and audit](preprints/erdos151-h13/checks/tranche114-lean.log) · [External record](preprints/erdos151-h13/checks/tranche114-external.log) · [Four open hypotheses](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-114)
+
+### What changed in the joint proof
+
+[MarkSums.original114](preprints/erdos151-h13/checks/apply114.py) instantiates two of the eight inputs to `four113`. The three cap-six floors and the price comparisons on the 33 pockets are now theorems in this replay. Six forward coverage statements suffice for that route. `MarkSums.four114` offers a different choice of the last two. `MarkSums.four69_114` replaces all four endpoint coverage statements by one condition with two clauses, while retaining the pocket and catalogue inputs.
+
+| Forward statement still needed for `four69_114` | Exact scope | Applications |
+| --- | --- | --- |
+| [Pocket113.Cover](lean/MathProofs/Erdos151/RamseyPocket113.lean) | Number every eligible cap-seven pocket of order 26 with at most 80 edges by one of the 33 tables. The four independent centers have degree seven. Six vertices realize the six pairs and all others outside the centers meet one center. | Contact |
+| [Catalog113.Cover](lean/MathProofs/Erdos151/RamseyCatalog113.lean) | For a cap-eight graph on 34 vertices with at least 129 edges, maximal under adding cross edges at an eight leaving 67 or 68 edges, supply one of the 39 enclosed numberings or, at 132 only, one of the two exceptions. | Sparse and both endpoints |
+| [Roots114.Cover69](lean/MathProofs/Erdos151/RamseyThirty114.lean) | Bound the number of eights leaving 69 edges with no maximal enlargement numbered by the thirty tables. Use the separate thresholds below. | Both endpoints |
+
+Each graph is triangle-free. Maximality keeps the root, its neighbors and the induced cut fixed. All three statements remain open. In particular the reverse controls do not show that the lists cover graphs with no known copy. The four tests of §169 remain conditional. The complete generated copy proof and original bridge, contact and endpoint chains remain **UNVERIFIED**. General Erdős #151 is open.
+
+### Three floors and 33 price lists
+
+[The floor witnesses](lean/MathProofs/Erdos151/RamseyFloorWitness.lean) reduce the three raised bounds to four extensions of [the tight inner graphs](lean/MathProofs/Erdos151/RamseyTightChain.lean). For each independent row X charge its length times c and the weight of the independent sets J missed. A set J admits at most 6 − |J| misses. Thus the sum over d rows of combined length t is between db and ct + A, where b is the minimum charge and A the sum of weights multiplied by their miss allowances. [The two lists](preprints/erdos151-h13/checks/weights114.py) have 62 terms each. The first includes four triples of total weight 36, so its weight 606 gives allowance 678.
+
+| Outer graph | Inner graph | d | t | c | b | A | Contradiction db − ct − A |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 19/36 | 14/20 | 4 | 12 | 57 | 342 | 678 | 6 |
+| 20/43 | 14/20 | 5 | 18 | 57 | 342 | 678 | 6 |
+| 20/43 | 15/25 | 4 | 14 | 11 | 76 | 146 | 4 |
+| 21/50 | 15/25 | 5 | 20 | 11 | 76 | 146 | 14 |
+
+The 495 and 573 independent rows include 96 and 100 tight rows. `RamseyPriced114` uses [Weight97.empty](lean/MathProofs/Erdos151/RamseyWeighted97.lean) and the original completion theorem. It proves `Erdos151.tight_six_floors` and the three cascade bounds. The replay keeps the surrounding argument of `RamseyTightFloors` and replaces its four direct empty searches. The original long searches were not rerun.
+
+[PriceTree114](lean/MathProofs/Erdos151/RamseyPriceTree114.lean) verifies each priced mask by a path in the original maximal row enumeration. Its binary tree bounds the charge from misses on every independent subset of the available columns. Branch by omitting a column or removing its neighbors. A leaf need only certify the minimum on the full set of available columns. The 33 generated trees have 8,825 leaves with maximum depth 20. [The external replay](preprints/erdos151-h13/checks/pocket113.log) matches byte for byte, covering 999 terms of weight 1,208 and 320,553 independent sets including 16,946 maximal rows. `PriceTree114.prices` supplies both conjuncts of `Pocket113.Prices`.
+
+### Coverage at the endpoints
+
+[Blanks114](lean/MathProofs/Erdos151/RamseyBlanks114.lean) checks all independent fours within the degree budgets of the two placement tests. [Independent enumeration](preprints/erdos151-h13/checks/layouts114.py) matches both 25/66 tables of §721 and the eight graph types of the fifteen 26/76 records. Of 5,280 and 22,466 fours respectively, 4,670 meet the limit of 22 and 19,622 meet the limit of 24. They leave at least five and three blanks respectively, excluding exactly two. The graph numberings in `PairCover` and `OctetCover` need no prescribed image of the marks. [Six-row prices](preprints/erdos151-h13/checks/sixes114.py) also work externally on all eight graphs, using enlarged classes on four where an exact obstruction rules out ordinary prices.
+
+[Special114](lean/MathProofs/Erdos151/RamseySpecial114.lean) excludes a successful layer on either 132-edge exception using `MarkSums.blocked114`. A shared list of 31 independent eights costs 257 and charges at least 43 per row. The two trees have 3,063 leaves with maximum depth 26. [External checks](preprints/erdos151-h13/checks/exceptions114.py) also bound the charge on every independent row of the intersection and check independence of the priced masks in the union. This last comparison uses the fixed numbering. Under the catalogue and absence of a base copy, a maximal extension at a 25/68 cut of a successful 132-edge layer would have to equal the original graph by edge count. This excludes 68. The two good rows then force at least four eights leaving 69, and the exact degree payments give minimum degree seven.
+
+At 131, under cut bounds 76 on sevens and 69 on eights, [Roots114.twelve](lean/MathProofs/Erdos151/RamseyRoots114.lean) gives at least 12 eights leaving 69 plus the sum of the excesses of q(q+1) over 3, truncated below at zero, where q is eight minus the degree. This uses no minimum degree assumption. The two clauses of `Cover69` ask for fewer unreached roots than this lower bound at 131 and fewer than four at 132 under the hypotheses of §1054. One reached root gives a copy via the [envelope](lean/MathProofs/Erdos151/RamseyEnvelope113.lean).
+
+[The reverse calculation](preprints/erdos151-h13/checks/root69_114.py) finds no retained 131-edge example among 66 two-edge matchings. At 132, fourteen of 166 matchings give six graph types and nineteen cut types. Of 330 packs of length 55 and 35,051 of length 56, exactly 57 pass all subset tests. They have 133 edges, giving thirty maximal graph types. Deleting one cross edge recovers all six inputs and all nineteen cuts. Lean checks that every listed graph lies in the envelope. It does not assume that the reverse calculation is exhaustive.
+
+### Fresh verification and paper
+
+The [serial driver](preprints/erdos151-h13/checks/replay114.py) builds the import closure of `RamseyFour114`. [floors114.py](preprints/erdos151-h13/checks/floors114.py) restores the missing completion lemmas and reconnects the classification to the isolated definitions. The private project object directory started empty. The log assembles successful individual invocations from development in dependency order. After an elaboration timeout the root proof was split into counting, numbering and copy lemmas. The revised module passed in 3.710 seconds. A separate emission reproduced the 65 generated module hashes and the audit file hash. All 118 checkout module hashes also matched. Each successful module log was empty. All 96 new or updated local links and anchors resolved.
+
+Lean 4.35.0 and all nine manifest revisions matched, including mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Every invocation used `-M49152`, trust zero, one thread, synchronous elaboration and warnings as errors. Only one Lean process ran at a time in this worktree. The successful module invocations took 592.883 seconds summed, with peak module RSS 5,440,668 KiB. The axiom audit took 2.654 seconds. All 183 sources passed the scan for `sorry`, `sorryAx`, `admit` and `native_decide`. The 59 named reports and transitive audit of all 4,273 constants use only `propext`, `Classical.choice` and `Quot.sound`.
+
+Rebuilt and inspected both PDFs through §1054. The main renderer used existing DejaVu Serif, Fira Sans and Fira Mono via a private font configuration. Cached Tectonic emitted Fontconfig compatibility warnings. The TeX log has no missing characters or overfull or underfull boxes. Both extracted texts contain the twelve new sections or their six paired ranges.
+
+| PDF | Pages | SHA-256 |
+| --- | ---: | --- |
+| [Main](preprints/erdos151-h13/paper.pdf) | 534 | `75182f54d01208235e4a41dbe74f221d981e319d107c79b20ba6361a77c99c9c` |
+| [Supplement](preprints/erdos151-h13/active-transfers.pdf) | 292 | `c0b07889f6458377383888949750f79a3f27b35fb3c7c13fd3cf0bd88fc434e6` |
 
 ## Tranche 113 (2027-01-01)
 
