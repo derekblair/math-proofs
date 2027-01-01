@@ -44,13 +44,14 @@ empty tests. [Probes 50 through 57](../../VERIFY-187.md#probes-50-51-53-54-55-an
 and [58, 59, 61, 62, 63, 65, 66, 67, 69, 70, 71, 73, 74, 75, 77, 78, 79, 81, 82, 83, 85, 86 and 87](../../VERIFY-187.md#probes-58-59-61-62-63-65-66-67-69-70-71-73-74-75-77-78-79-81-82-83-85-86-and-87)
 each passed the live tapes down all 56 slices. Entry was grouped and
 control shared. A continuous physical run remains open. The
-[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-106)
+[coverage record](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/README.md#individual-coverage-in-tranche-107)
 counts only observed positions. [Probe 89](../../VERIFY-187.md#probe-89-and-restart-67)
 closed the subtraction in sample 22. [Probe 90](../../VERIFY-187.md#probe-90-and-restart-68)
 and [probe 91](../../VERIFY-187.md#probe-91-and-restart-69) closed its first
-rewind and comparison. Coverage reaches 163,023,210,720,950,403 positions
-with 72,912 gaps. The [reverse check](../../VERIFY-187.md#probe-91-and-restart-69)
-matched both stops of all 64 published restarts.
+rewind and comparison. [Probes 93 through 95](../../VERIFY-187.md#probe-95-and-restart-72)
+closed the remaining interiors in sample 23. Coverage reaches
+167,740,907,002,835,859 positions with 72,909 gaps. The [reverse check](../../VERIFY-187.md#probe-95-and-restart-72)
+matched both stops of all 67 published restarts.
 
 ## One edge
 

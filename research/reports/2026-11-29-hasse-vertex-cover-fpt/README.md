@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **163,023,210,720,950,403** distinct positions on empty input.
-The **72,912** [remaining gaps](#individual-coverage-in-tranche-106)
-include 78 later sample interiors and 17 gaps in the final division.
+Native checks cover **167,740,907,002,835,859** distinct positions on empty input.
+The **72,909** [remaining gaps](#individual-coverage-in-tranche-107)
+include 75 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3777,6 +3777,25 @@ in the [preceding logs](../../../VERIFY-187.md#reproducing-restarts-68-and-69).
 Use `--first 69 --end 70` for the next [restart](check_probe_resume.py).
 To recover the current combined total, use `--checkpoint 69 --historical
 --completed-move` in the [union check](check_zero_union.py).
+
+### Individual coverage in tranche 107
+
+[Probe 93](../../../VERIFY-187.md#probe-93-and-restart-70) checked the
+second rewind of sample 23, [probe 94](../../../VERIFY-187.md#probe-94-and-restart-71)
+its subtraction and [probe 95](../../../VERIFY-187.md#probe-95-and-restart-72)
+its first rewind. Together they added **4,717,696,281,885,456** positions.
+Each slice started from the live caller or the preceding slice's return.
+Replaying the returns matched all 9,800 caller rows and all 49 sample
+clocks. With the earlier zero words and point move the combined coverage
+is **167,740,907,002,835,859** positions with **72,909 gaps**. Calculated entry
+states and shared control leave continuous replay open.
+
+Resume with **job 72, probe 97**, the subtraction in sample 24.
+Use the probe-only `direct72` and include `probe93.log`, `probe94.log`
+and `probe95.log` in the [preceding logs](../../../VERIFY-187.md#reproducing-restarts-70-through-72).
+Use `--first 72 --end 73` for the [restart](check_probe_resume.py).
+The [union](check_zero_union.py) takes `--checkpoint 72 --historical
+--completed-move` to recover the combined total at this stop.
 
 ## Near-optimal jump score histograms
 

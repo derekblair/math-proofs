@@ -228,17 +228,18 @@ all denominators still gives an unreduced sum of at most $C(k)x^3$ bits.
 Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
-\boxnote{{\bf Formal scope.} Lean proves exact counting in $C(k)(L+1)^4$ steps
-on two binary-stack TM2 machines, with $L=n^2+n+1$. One edge with isolates
-forces degree four. The adaptive machine skips interpolation for $h\in\{0,n\}$
-and otherwise adds $3h+5$ steps per accepted tuple.
+\boxnote{{\bf Formal scope.} Lean proves that both binary-stack TM2 machines return
+the exact count within $C(k)(L+1)^4$ steps for $L=n^2+n+1$. One edge with isolates
+forces degree four. The adaptive machine skips interpolation for
+$h\in\{0,n\}$ and otherwise adds $3h+5$ steps per accepted tuple.
 On empty input the paired machine returns one at step
 $54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$.
-With calculated states and shared control, physical checks cover
-163,023,210,720,950,403 positions with 72,912 gaps.
-For one edge on three labels, Lean proves that $2^{2472}$ is the least
-sufficient power of two for both machines. Scalar and 256-bit residue
+With calculated states and shared control, replay covers
+167,740,907,002,835,859 positions with 72,909 gaps.
+For one edge on three labels, Lean proves $2^{2472}$ is the least
+sufficient power of two for both. Scalar and 256-bit residue
 counts agree on 37,278,589,560,845 set bits in unpaired positive tails.
-Lean verifies 6,150,368,727 in one job. The proposed proof checks bounds
-row by row. Exact one-edge times still need both grid checks and all 64 groups.}
+Lean verifies 6,150,368,727 in one job. Two numerical expansions agree
+on all 26,025 signed minors. Exact one-edge times still need both grid
+checks and all 64 groups in Lean.}
 \end{document}

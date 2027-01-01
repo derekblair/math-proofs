@@ -11,19 +11,20 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 106](#tranche-106-on-nibbles) separated the positive bit
-sum from both grid reductions and added an audit after the visit
-branch. **New Lean work UNVERIFIED.** The 12 GiB cgroup blocked
+[Tranche 107](#tranche-107-on-nibbles) added an [audit order](#running-both-grid-reductions-last)
+with 883 modules before the visit reduction and 891 before the tail
+reduction. **New Lean work UNVERIFIED.** The 12 GiB cgroup blocked
 `-M24576`. The [last combined audit](#tranche-97-verification-totals)
-covers 488 modules. The [new stages](#audits-before-visits-and-before-tails)
-cover 818 and 826 modules by source. The full 896-module audit and
-the exact one-edge clocks remain open.
+covers 488 modules. The full 896-module audit and the exact one-edge
+clocks remain open. The [numerical checks](#signed-batches-and-the-one-edge-predictions)
+matched all 26,025 signed visits and [recounted](#counting-at-individual-slice-boundaries)
+26,720 distinct slices of degrees two and six.
 
-[Probe 90](#probe-90-and-restart-68) and [probe 91](#probe-91-and-restart-69)
-closed the first rewind and comparison in sample 22. Including earlier
-zero words and the completed point move, physical replay covers
-**163,023,210,720,950,403** positions with **72,912 gaps**. Two builds
-of the [updated paper](#tranche-106-manuscript) matched byte for byte.
+[Probes 93 through 95](#probe-95-and-restart-72) closed the remaining
+division interiors in sample 23. Including the earlier zero words and
+completed point move, physical replay covers **167,740,907,002,835,859**
+positions with **72,909 gaps**. Two builds of the
+[updated paper](#tranche-107-manuscript) matched byte for byte.
 The [degree-six computation](#the-last-degree-six-job)
 proves a subtotal of 6,150,368,727 set bits. The
 [direct scalar count](#direct-signed-inspection-count) and a
@@ -36,7 +37,7 @@ is $2^{2472}$ for both machines.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 106. Earlier
+`sorryAx`. This receipt precedes tranches 89 through 107. Earlier
 status statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -639,6 +640,150 @@ restart 69, restart 70 or the tranche 90 stream gave the same
 | Probe-only, first halt, 146,948,610,811,539,832 positions, 72,911 gaps | `e1632d703afea11006c703ac8f7e463ea751afff24f2ebcd2e5263fe0528e279` |
 | Combined, two terms, 160,460,499,983,654,382 positions, 6,715 gaps | `c1f545ac4db462ab473b82e32c7891756c45a42a04202fbf758fe2a4f148101c` |
 | Combined, first halt, 165,585,921,326,966,334 positions, 72,910 gaps | `d708fb42a53a283350e0f65aea173a4f0d05430a0c9f2c1062698a7acadde5e3` |
+
+### Probe 95 and restart 72
+
+The first rewind in sample 23 used the live caller with the logs
+from probes 93 and 94. Its 56 serial slices took 17 minutes with
+12 threads per slice. Each source covered
+$[517413423688205768052662143801025,517413423688205770207647819670550)$
+in 263,059,774,880 pages, 168 vectors and 9,557 single reads. This
+added **2,154,985,675,869,525** positions. The caller returned the
+same 9,800 rows with SHA-256
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 95 | `2b06a120976e7315a49817c54415f756b63d599055d60a542c88868a219d24ce` |
+| Probe-only, two terms, 143,978,175,144,097,405 positions, 6,715 gaps | `429f9ef8723ef91a0389e5382ddf45519a53bb9a58152c15a4d171cc8affc86b` |
+| Probe-only, first halt, 149,103,596,487,409,357 positions, 72,910 gaps | `312542aa854b69f26391eb19c255baf8bf175bbd464f26fdfef684d4df7ed22f` |
+| Combined, two terms, 162,615,485,659,523,907 positions, 6,714 gaps | `2c232db0be3a23396651aff41bdbf39e1bd897a7239302b6aa06e272e172c84b` |
+| Combined, first halt, 167,740,907,002,835,859 positions, 72,909 gaps | `28b257803add8a3174acdb343814635f27e86a099ca19687f2d21e9d53830600` |
+
+The replay of 4,368 logged division returns and 2,123 point rows
+matched all 49 sample clocks and the same caller rows. The three paths
+from restart 69, restart 71 and the original ordered stream gave the
+same 71,724,952 bytes with 9,973 interiors and 46,760 ordered runs.
+The 168 new slices added **4,717,696,281,885,456** positions.
+The [union check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+assumes the two historical zero-word logs and the completed point
+move. Together they add 18,637,310,515,426,502 positions to the
+probe-only restart, counted once.
+
+The first gap remains $[29412253309150451,36401296292042942)$.
+Of the 908 sample gaps, 588 are padding, 245 lie between windows
+and 75 are later interiors. Final division has 12 padding gaps and
+five between windows. Grouped entry and shared control leave
+**54,806,021,878,359,603,098,958,574,583,002,026** positions unchecked
+through first halt. The physical run remains partial.
+
+The [reverse check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+recreated the published digests for 5,600 sample slices and 224 final
+slices by prediction. It recovered the same grouped first halt and
+return digest, matched both stops of all **67 published restarts**
+and recovered both original orders. This adds no observations.
+
+### Reproducing restarts 70 through 72
+
+Start in the report directory with a fresh private `work` directory.
+Use just the definitions of `base`, `first` and `later` in
+[restart 66](#reproducing-restart-66). Set `t101` through `t106` to
+the corresponding output directories and `ordered90` to the original
+tranche 90 stream. Keep `direct69` as the input. The loop checks the
+three missing interiors in sample 23 in order. It compares each live
+stream with the earlier caller stream and with the replay of its
+logged returns. The rebuild can start reading the original stream
+while the native check runs, provided it receives only completed
+logs. The commands below run these checks in sequence.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=12 OMP_WAIT_POLICY=PASSIVE
+later+=("$t104"/probe{58,59,61,62,63,65,66,67,69,70,71,73,74,75,77,78,79,81,82,83,85,86,87}.log "$t105/probe89.log" "$t106"/probe{90,91}.log)
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/check_div_gap" check_div_gap.c
+logs=()
+for p in 93 94 95; do
+  end=$((p-23))
+  nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --run-probe "$p" --exe "$work/check_div_gap" --jobs 1 \
+    --log "$work/probe$p.log" --save "$work/live$p.rows" > "$work/live$p.log"
+  cmp "$t102/live49.rows" "$work/live$p.rows"
+  sed -n "s/^ProbeReturn $p /Division $p /p" "$work/live$p.rows" | cmp - "$work/probe$p.log"
+  later+=("$work/probe$p.log")
+  logs+=("$work/probe$p.log")
+  python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --save "$work/mixed$end.rows" > "$work/mixed$end.log"
+  cmp "$work/live$p.rows" "$work/mixed$end.rows"
+  tail -n+3 "$work/mixed$end.log" | cmp - <(tail -n+4 "$work/live$p.log")
+  python3 -B check_probe_resume.py "$t106/direct69" "${logs[@]}" \
+    --first 69 --end "$end" --save "$work/direct$end"
+  python3 -B check_probe_checkpoint.py "$ordered90" --first 69 --end "$end" \
+    --logs "${logs[@]}" --save "$work/rebuilt$end"
+  cmp "$work/direct$end" "$work/rebuilt$end"
+  python3 -B check_zero_union.py "$work/direct$end" --checkpoint "$end" --historical --completed-move
+  if ((end > 70)); then
+    python3 -B check_probe_resume.py "$work/direct$((end-1))" "$work/probe$p.log" \
+      --first "$((end-1))" --end "$end" --save "$work/step$end"
+    cmp "$work/step$end" "$work/direct$end"
+  fi
+done
+python3 -B check_probe_history.py "$work/direct72" --checkpoint 72
+```
+
+Continue from the probe-only `direct72` with **job 72, probe 97**.
+Probe 96 is already in the initial windows. Job 72 checks subtraction
+in sample 24 over 990,145,178,720,887 positions. Use all three new
+logs in `later`, fresh output paths, `--run-probe 97 --jobs 1` and
+`--first 72 --end 73` for the incremental check.
+
+### Tranche 107 focused checks
+
+**210 distinct tests passed without skips.** This includes 85 phase
+and receipt tests, 41 driver and queue tests, 50 numerical tests,
+18 live-return and point tests, five reverse checks and 11 zero-word
+tests. Three executables and five shared libraries were built with
+warnings as errors for these tests. The five reverse checks and
+13 restart tests passed again with all three new receipts in place.
+Both shell drivers passed `bash -n`. The time-bound check covered
+94 size bindings and fields, 229 definitions and 50 polynomial
+differences with 11,316 nonzero coefficients.
+
+The [static check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
+covered all 896 modules and three drivers with 8,815 named declarations
+including 1,079 private proofs and 296 private definitions. The four
+`--grid-last` driver hashes above matched through both the queue and
+the command line. No forbidden proof shortcuts were found. All 14
+outputs of the [numerical replays](#tranche-105-focused-checks)
+matched tranche 106 byte for byte. The certificate check matched both
+17-point endpoint blocks of all 9,970 distinct jobs and three full
+slices per degree. The pilot recomputed group 63 and enumerated slices
+0, 7 and 15 directly.
+
+```bash
+python3 -B check-machine.py
+python3 -B check-time-bounds.py
+python3 -B check_edge_certificates.py
+python3 -B check_edge_certificates.py --pilot
+python3 -B -m unittest -v test_clock_lean test_clock_milestones test_clock_queue test_edge_join test_probe_history
+python3 -B check_verify_phases.py -v ReceiptTests.test_next_probe_phase
+```
+
+### Tranche 107 manuscript
+
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[paper](preprints/hasse-vertex-cover-fpt/paper.pdf) report the combined
+physical coverage and the numerical comparison of all ordered minors.
+Two isolated Tectonic builds with `SOURCE_DATE_EPOCH=1797292800` and
+`--only-cached --untrusted --keep-logs` produced byte-identical PDFs
+and identical layout text. Both logs were free of warnings, errors
+and overfull or underfull boxes. The four US Letter pages use 14
+embedded fonts. The final page was inspected after rendering.
+
+| File | SHA-256 |
+| --- | --- |
+| TeX | `d49d162563ffb39dfa5a09f924362ef8f4c9fe66fb9d83e6db375d8c29be2317` |
+| PDF, 58,251 bytes | `5f0768cb8b015b12cafa6973f6b6e906cf15d110be495a99d4aedc32ea14239c` |
 
 ## Tranche 106 on nibbles
 
