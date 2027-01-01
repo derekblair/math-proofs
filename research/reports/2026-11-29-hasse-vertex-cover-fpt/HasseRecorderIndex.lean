@@ -37,9 +37,9 @@ theorem preview_literal (p : Recorder I keep) (depth other j : ℕ)
     ((p.seek other j).observe_spec 1).2,seek_time]
   have head (xs : List ℕ) : (xs.take 1).head? = xs.head? := by cases xs <;> rfl
   rw [head,List.head?_drop,List.getElem?_drop]
-  rcases le_total (p.state.acc.steps+j) (pairedTicks I) with fits | over
+  rcases le_total (p.state.acc.steps+j) (pairedTicks I) with fits | pastHalt
   · rw [min_eq_left fits]
-  · rw [min_eq_right over,List.getElem?_eq_none ((capture_all I).2.le.trans over),
+  · rw [min_eq_right pastHalt,List.getElem?_eq_none ((capture_all I).2.le.trans pastHalt),
       List.getElem?_eq_none (capture_all I).2.le]
 
 end HasseCounting.Stack.SampleSweep.Segment.Witness.Recorder

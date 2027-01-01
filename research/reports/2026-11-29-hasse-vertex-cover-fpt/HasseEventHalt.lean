@@ -55,10 +55,10 @@ theorem run_spec (I : Input) (keep : ℕ → Bool) (depth budget : ℕ) :
   refine ⟨halt,last,time,?_,events⟩
   change p.finish.2.1 = _
   rw [words,cut]
-  rcases le_total budget (pairedTicks I) with fits | over
+  rcases le_total budget (pairedTicks I) with fits | pastHalt
   · rw [min_eq_left fits]
-  · rw [min_eq_right over,List.drop_eq_nil_of_le (capture_all I).2.le,
-      List.drop_eq_nil_of_le ((capture_all I).2.le.trans over)]
+  · rw [min_eq_right pastHalt,List.drop_eq_nil_of_le (capture_all I).2.le,
+      List.drop_eq_nil_of_le ((capture_all I).2.le.trans pastHalt)]
 
 /-- At the driver's final cut, irrespective of the selected words, the
 literal continuation contains exactly 94 instructions on the empty input. -/

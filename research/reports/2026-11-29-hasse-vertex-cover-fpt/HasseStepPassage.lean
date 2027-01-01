@@ -57,10 +57,10 @@ def issue (p : Recorder I keep) (len : ℕ) : Passage p :=
     have tail : (allCodes I).drop r.1.state.acc.steps =
         (allCodes I).drop (p.state.acc.steps+len) := by
       rw [time]
-      rcases le_total (p.state.acc.steps+len) (pairedTicks I) with fits | over
+      rcases le_total (p.state.acc.steps+len) (pairedTicks I) with fits | pastHalt
       · rw [min_eq_left fits]
-      · rw [min_eq_right over,List.drop_eq_nil_of_le (capture_all I).2.le,
-          List.drop_eq_nil_of_le ((capture_all I).2.le.trans over)]
+      · rw [min_eq_right pastHalt,List.drop_eq_nil_of_le (capture_all I).2.le,
+          List.drop_eq_nil_of_le ((capture_all I).2.le.trans pastHalt)]
     have words : r.2 = ((allCodes I).drop p.state.acc.steps).take len := (p.observe_spec len).2
     rw [List.flatMap_singleton,Strip.words,words,tail,← List.drop_drop,List.take_append_drop]⟩
 
