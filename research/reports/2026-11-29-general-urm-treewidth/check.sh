@@ -177,6 +177,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphScratch \
         URMPostorderGraphAttempt \
         URMPostorderGraphSchedule \
+        URMPostorderGraphReset \
+        URMPostorderGraphSeparate \
         URMPostorderGraphSimple \
         URMPostorderGraphLabels \
         URMPostorderGraphSupport \

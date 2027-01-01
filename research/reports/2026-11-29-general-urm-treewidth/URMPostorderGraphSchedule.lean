@@ -193,7 +193,7 @@ theorem pass (es : List (Row p w)) (q k : Nat) (nd : (ids U).Nodup) :
   obtain ⟨n,t,tr,b,out⟩ :=
     Terminals.search (Build.graph names es) (ids U) (ids (U.take q)) k
   obtain ⟨m,le,h,ok,len⟩ := lift (es := es) (q := q) (k := k) nd tr rfl
-    (idle _ _ _ _ _ rfl (by simp [start]))
+    (idle _ _ _ _ _ rfl (by simp))
   dsimp only
   refine ⟨m,t,by unfold time; omega,h,ok,?_,?_⟩
   · cases e : (TerminalSearch.run (Build.graph names es) (ids U) (ids (U.take q)) k).2 <;>
