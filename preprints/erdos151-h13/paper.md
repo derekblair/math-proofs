@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–930 reduce the census to two floors, exclude two more profiles externally at 131 and give a local test at 132. Section 925 refutes the unrestricted budget-56 premise. Sections 931–942 give a direct bound on sixes and leave seven profiles externally at 131. Sections 943–962 give a placement argument at 132 and reduce the seven to four at 131 under the stated coverage and cut assumptions. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–930 reduce the census to two floors, exclude two more profiles externally at 131 and give a local test at 132. Section 925 refutes the unrestricted budget-56 premise. Sections 931–942 give a direct bound on sixes and leave seven profiles externally at 131. Sections 943–962 give a placement argument at 132 and reduce the seven to four at 131 under the stated coverage and cut assumptions. Sections 963–978 give the conditional floor 85 at order 27, a different count at 132 and two layouts for the short contact test. The four tests of §169 and general Erdős #151 remain open.
 
 ### 1   From a free set to a transversal
 
@@ -10631,6 +10631,173 @@ Enumerating labels under mark permutations, including a spare position when need
 The last price is used only through a six by §954. The four profiles remain open. Of 189 inventories up to permutation, 51 pass these necessary conditions under the stated coverage and cut assumptions.
 
 The finite calculations are external. The new Lean proofs and isolated applications have no kernel build or axiom audit. The full copy, bridge, contact and endpoint chains remain unverified. Section 843 is unchanged. All four tests in §169 and general Erdős #151 remain open.
+
+---
+# The minimum at 27 vertices
+
+## A line of slope twelve at cap seven
+
+### 963   Seven possible deletions
+
+Take a triangle-free graph H on 27 vertices with independence cap seven. Start at 84 edges by §§574–575 under the earlier coverage assumptions. Suppose there are exactly 84. For degree d let c count the edges remaining on deleting the closed neighborhood. The mean of 2c + 2d² − 12d is 15 · 168 / 27 by §22. Some value is below 94.
+
+Every neighborhood is independent, so d ≤ 7 and c ≥ 84 − 7d. This already excludes d ≤ 4 at the selected vertex. At degrees 5,6,7 the respective lower bounds on c are 51,44,37. Thus the remaining order q and count c belong to the following seven cases.
+
+| Order | Counts | Tables respectively | Lists |
+| 19 | 37, 38, 39 | 11, 417, 10,447 | 0 |
+| 20 | 44, 45, 46 | 15, 479, 10,119 | 0 |
+| 21 | 51 | 4 | 0 |
+
+### 964   The exact budget
+
+The d neighbors of the root give independent rows on the table with 84 − c − d entries in total. Repetitions are allowed. For each j from one to d, no independent set of size 8 − j may miss j of the rows. Conversely these tests suffice since an independent set using the root takes at most six more vertices.
+
+The 21,492 numbered inputs give no exact list, even before comparison with other roots. The same answer results on first discarding tables admitting no list of enlarged maximal rows at any budget. Subject to the stated covers the floor rises to 85.
+
+---
+## A witness and a restriction on four marks
+
+### 965   Eight selected cases at 85
+
+Increase the budget by one in §964 and include the 70 tables at 21/52. No minimum condition is imposed. Exactly eight lists occur at each of 20/45, 20/46 and 21/52. All other cases give zero. Among 75,192 independent quadruples on these outputs, counted with multiplicity, every one leaves at least three blanks. These eight cases need not cover all graphs at 85.
+
+For example take table 99 at 20/45, numbering from zero as in cores109.py. Adjoin the six independent rows with integer masks
+
+> 524372, 5387, 131635, 25621, 196834, 266692.
+
+Add the root adjacent just to these six vertices. Direct counting gives 1, 27, 266, 1,257, 3,133, 4,195, 2,833 and 750 independent sets in sizes zero through seven and none larger. This triangle-free graph has 85 edges.
+
+### 966   Loss on the doubles
+
+At 85 let four independent marks of degree seven leave t ≤ 2 blanks. Put w = 7 − d and let r count marked neighbors. Write R for the sum of w where r = 2 outside the marks. The minimum degree is four by §95. For degrees four through seven the respective floors on c are now 61,53,47,40 by §§733 and 965. Thus the loss on the neighbors of any unmarked vertex is c + 7d − 85 ≥ 4 − [d = 5].
+
+Reverse the count over the 23 unmarked vertices. Marks pay nothing. For 0 ≤ r ≤ d ≤ 7 we have
+
+> (d − r)w + [d = 5] + [r = 2]w ≤ 5w + [r = 0].
+
+The total loss is 19. Summing gives 92 + R ≤ 95 + t.
+
+---
+# Nine fewer inventories at 131
+
+## Using the full cost of a linked pair
+
+### 967   One blank and a spare
+
+Apply §961 at (t,p,s) = (1,24,42). A spare on the blank is impossible. It would have degree seven, need a neighbor in each of six full groups and also need two low neighbors, all lows being doubles. This removes three orbits.
+
+Let two rows of length six share a double. Their union U has size eleven. The restoration has 27 vertices with six distinct double labels on four full groups, so all four marks have degree seven. Suppose it has 85 edges. The six surviving doubles have loss R equal to their contacts with U less twelve, since each regains two marks.
+
+The sum of the loads of §955 on U is 22 plus its expense e. Deduct twice the edges among deleted lows. These can go only between the two rows outside their common double. If the spare is deleted there are at most two such edges. Thus R ≥ 22 − 4 − 12 = 6. Otherwise there is at most one such edge. The surviving spare sees at most four members of U by minimum degree four in the restoration. Hence R ≥ 4 + e. Section 966 requires R ≤ 4.
+
+### 968   The simultaneous test
+
+In §961 use gain two at 27. Raise it to three in §967 if the spare is deleted or e is positive. With one blank and 23 private vertices the same calculation applies when all four remaining groups are full and there are six surviving doubles. Here four deleted lows give at most two internal edges, as in the deleted spare case. Try the same expense positions as before. Of the nine new exclusions, three come from the blank, three from the floor 85 at two blanks and three from §967. The final columns distinguish no six-entry row, sixes with no linked pair and a linked pair.
+
+| Blanks | p, s | Passing at §961 | Final split |
+| 0 | 24, 44 | 7 | 3, 4, 0 |
+| 1 | 23, 43 | 23 | 4, 18, 1 |
+| 1 | 24, 42 | 11 | 2, 3, 0 |
+| 2 | 22, 42 | 10 | 7, 0, 0 |
+
+---
+# A different route at 132 edges
+
+## Avoiding the order-25 tables with 67 edges
+
+### 969   A good six must meet a six
+
+Use §714 at (2,24,40). For a good six a the five unions have total size 62, each between eleven and thirteen. At orders 25,26,27 use floors 67,77,84 by §§729, 954 and 574–575. The link prices are 12,13,11. Sections 714–715 give an upper bound of 53 + f, where f sums the internal degrees of the two doubles on a among all doubles.
+
+If no partner of a is a six, the orders must be 25,25,26,26,26. Each double on a is disjoint in its labels from at most four others, since at least three use its other mark. This gives 63 ≤ 53 + 8, impossible.
+
+A six cannot have two partners of length six by §731. With two eights, every good six already uses both as partners. With one eight there are three sixes, and with none there are two. The links among sixes form a matching. Since at least two good sixes need links, some two good sixes are linked. Of 2,625 labelled inventories, 2,265 fail the first test and 360 reach this case.
+
+### 970   The shared double
+
+Use a,b and the notation of §§731–732. Through each of them the orders are 25,25,25,26,27. Put 84 + p for the edge count at 27. Then M(a,b) = 11 + p. The nine-pair lower bound in §732 rises to
+
+> 2(3 · 12 + 13) + 11 + p = 109 + p.
+
+Thus B + 2k + p ≤ 8 + t + g. Disjoint labels on the five surviving doubles C form a matching of possible edges. The common double z cannot meet both ends of any edge. Hence t + k ≤ 5 and B + 3k + p ≤ 14.
+
+---
+## The five doubles cannot fit
+
+### 971   A minimum degree sum
+
+Let D = 10 + B + 2k be the degree sum on C in the 27-vertex restoration. Two doubles sharing a mark are nonadjacent. Deleting both closed neighborhoods leaves at most seventeen vertices at cap five. Since their common mark was deleted only once, their degrees sum to at least nine.
+
+Each double shares a mark with at least three others. At a double of minimum degree d on C, we obtain
+
+> D ≥ max(5d, 2d + 3(9 − d)) ≥ 23.
+
+In particular k + p ≤ 1 by §970. Use §964 to get p ≥ 1. Hence k = 0 and B ≤ 13.
+
+### 972   Omitting one of the five
+
+Put O equal to the sixteen remaining private vertices and the two blanks. Omit any one double from C. The other four are independent. The vertices of O they miss, together with the omitted double, have cap three and hence number at most eight. Thus each four sees at least eleven vertices of O.
+
+Each edge from C to O is counted in four of the five choices. We obtain 4B ≥ 55, contradicting B ≤ 13. This argument needs no enumeration of placements at 25 vertices and 67 edges. It uses the earlier marked prices at 25 and 26 and the seven exclusions at 27/84.
+
+The next argument retains only the previous floor 84 at 27. It uses the cap-five order bound and counts sets with a unique neighbor.
+
+---
+# Keeping the previous floor
+
+## Counting contacts at two below the cap
+
+### 973   A partition by sole neighbors
+
+Take disjoint C,O with C independent of size m and cap m + 2 on their union. Let F be the f vertices of O missing C. Group the vertices with a unique neighbor in C according to that neighbor. Write U for one group and u for the total size of all groups. If B counts edges between C and O then
+
+> 2|O| ≤ 2f + u + B.
+
+Adjoining C shows that F has cap two, so f ≤ 5. Omitting one member of C shows that F with its group U has cap three. Each U is independent by triangle freedom, so |U| ≤ 3. A pair in U misses at most two vertices of F. A triple in U receives at least 2f − 3 edges from F by the maximum independent set inequality. Consequently the total number of edges from F to the groups is at least 3u − 4m at f = 4 and 4u − 5m at f = 5.
+
+### 974   Seventeen vertices
+
+At cap five on seventeen vertices, degree below four must be three. Its deletion leaves thirteen vertices O of cap four, each of degree four there since cap three permits at most eight. They see at most one of the three deleted neighbors C. Thus f + u = 13 and f is four or five.
+
+At f = 4 the groups require at least fifteen edges from F. At f = 5 they require seventeen. But the minimum internal edge counts two and five in F leave room for only twelve and ten respectively. This proves minimum degree four. In particular two fours at order 22 and cap six cannot share a neighbor. Deleting one leaves the other at degree at most three among seventeen.
+
+---
+## The two possibilities for internal edges
+
+### 975   If the doubles are independent
+
+Return to §971 with p ≥ 0. For k = 0 we have B ≤ 14. Apply §973 with m = 5 and |O| = 18. Each private vertex sees its mark and so has degree at most six within O. Each blank had degree eight and met both deleted private groups by §35. Thus the same upper bound holds for it.
+
+Since u ≤ 15 we have f ≥ 4. At f = 4 we need u ≥ 14, hence at least 22 edges from F to the groups. At f = 5 we need u ≥ 12, hence at least 23 edges. In both cases the degree budget left after internal edges is at most twenty.
+
+### 976   If two doubles are adjacent
+
+Now k = 1 and D = 23. Equality in §971 requires degrees 4,4,5,5,5. We have B = 11. Omitting either endpoint of the edge leaves an independent four. These four must meet at least ten vertices of O by cap three on the missed vertices. Thus either endpoint has at most one neighbor in O. With its two marks and the other endpoint it has degree four.
+
+Delete one such endpoint and its neighbors. This leaves 22 vertices at cap six and minimum degree four by the cap-five order bound. The three surviving doubles each lose a mark, since the unique disjoint label was at the other endpoint. They now have degree four. Two must share one of the two remaining marks, contradicting §974.
+
+This proves the same exclusion as §972 with the original 84-edge input. A separate loss calculation in the supplement uses the four tables at 21/51 and the minimum degree on the tight 22/60 table.
+
+---
+# Two layouts for the short contact test
+
+## The cut alone and the six required rows
+
+### 977   Passing the first nine gap cases
+
+Return to §255. Four independent centers of degree seven on the cut of order 26 have six pair vertices, one per pair. Every remaining vertex sees just one center. Thus each center has four private neighbors. Replay the nine gap cases through 79 edges. The eighteen outputs are relabellings of just two graphs. Verify the permutations on every adjacency mask.
+
+In each graph a maximal independent row misses at least one of the 539 independent sevens. Two rows are compatible if no seven misses both. Thus repetitions are impossible. Count unordered families in increasing index order.
+
+| Copies | Rows | Pairs, triples, fours | Fives |
+| 10 | 546 | 26,348, 58,426, 8,738 | 31 |
+| 8 | 544 | 26,032, 54,013, 8,688 | 7 |
+
+There is no compatible six. The seven neighbors of the deleted root would supply six such rows even after dropping one and enlarging the rest. At 80 edges the special test of §255 again has no survivor. Neither calculation uses the ambient edge count.
+
+### 978   Verification boundary
+
+The two layouts, the special exclusion and the row decisions are external. The 131-edge tests retain 42 of 189 inventories in all four profiles. The arguments at 132 still depend on the stated cut bounds and covers. The new Lean sources have no fresh build or axiom audit. The full chains, all four formal tests of §169 and general Erdős #151 remain open. The results in §843 are unchanged.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
