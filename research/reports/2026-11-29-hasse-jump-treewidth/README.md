@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 96 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [guide search, its tests, its budget, its deletion tree and its calls](#tranche-96-replays) are checked on all labelled graphs through five vertices with every layout and every set of marks, with all sets of protected marks and budgets at most two, and as a tree of calls on every graph with a layout through five vertices and, once per graph with a layout, through six vertices at budget one with single blocks and at budget zero with blocks of three names. The same statements are [Lean modules](../../../lean/docs/hasse-jump.md#tranche-96), and the kernel replayed every object of the library and of the three audit roots over the imported base. The unrestricted sharper bound remains open. See the [checks](../../../VERIFY-196.md#tranche-96-checks).
+**Tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [finite checks](#tranche-97-replays) recover 253,979 blocks from 56,464 guides and compare split-vertex flow with exhaustive cuts on 106,716 admissible colourings. See the [verification record](../../../VERIFY-196.md#tranche-97-checks) for the scope of the proofs.
+
+**Historical checkpoint, tranche 96 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [guide search, its tests, its budget, its deletion tree and its calls](#tranche-96-replays) are checked on all labelled graphs through five vertices with each layout in the generated block order and every set of marks, with all sets of protected marks and budgets at most two, and as a tree of calls on every graph with a layout through five vertices and, once per graph with a layout, through six vertices at budget one with single blocks and at budget zero with blocks of three names. The same statements are [Lean modules](../../../lean/docs/hasse-jump.md#tranche-96), and the kernel replayed every object of the library and of the three audit roots over the imported base. The unrestricted sharper bound remains open. See the [checks](../../../VERIFY-196.md#tranche-96-checks).
 
 **Historical checkpoint, tranche 95 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [centroid of a marked layout, the covered cut and the branching](#tranche-95-replays) are checked on every binary tree through six leaves under every assignment of six marks, on all labelled graphs through four vertices with all regions and covers, and on the same graphs with all protected marks and deletion sets. The same three statements are [Lean modules](../../../lean/docs/hasse-jump.md#tranche-95), and the kernel replayed every object of the library and of the three audit roots. The unrestricted sharper bound remains open. See the [checks](../../../VERIFY-196.md#tranche-95-checks).
 
@@ -1490,6 +1492,42 @@ python3 -B jump_width_disjoint_replay.py
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. It does not compute either count by the fast method, which remains on paper.
 
+## Tranche 97 replays
+
+Run from this directory with assertions enabled.
+
+```bash
+python3 -B jump_guide_recover_replay.py
+python3 -B jump_guide_first_replay.py
+```
+
+### From calls to blocks
+
+[Guide recovery](jump_guide_recover_replay.py) uses the first boundary padding and deterministic tests from tranche 96. For one to five vertices it visits every labelled graph and uses the partition generator's block order with all binary tree shapes on that order, for $t=0,1$ and $p=1,2,3$. At six vertices it takes one case per graph with a witness in singleton order for $(1,1)$ and one per graph with components of size at most three for $(0,3)$. Cases count witnesses where the generator can return several. Other permutations of the blocks are outside this enumeration.
+
+Each call gets its own guide. The checks compare its names with the current set, its root and each child's intersection with the prescribed boundary, and its bags with the edges and size limits. A second traversal checks parents and highest occurrences by paths. The layout traversal assigns each name once and tests disjointness, block sizes and the crossing cover at each join in the induced graph.
+
+| Check | Observations |
+|---|---|
+| 46,590 layout cases | 56,464 guides, 83,252 bag occurrences and 2,826 occurrences of leaves above the ordinary size |
+| Layouts from those guides | 253,979 blocks |
+| Paths on 9–12 names, $t=1$, $p=1,2$ | 44 guides, 258 blocks and six modified trees that lose the size guarantee when a recursive child is dropped |
+| All labelled graphs on 1–5 names, every deletion set | 33,866 graph and deletion pairs, 83,506 oriented surviving edges, 17,151 pairs of distinct residual components |
+
+The old integer comparison accepted mask 1 as a subset of mask 2. The replay now tests for an empty bit difference. Negative controls cover the two directions of a parent gap and a shared name missing from the fork. The empty graph gets a single empty leaf. The oversized-leaf count omits small private leaves that also satisfy the ordinary bound.
+
+### First-test cuts
+
+[First-test replay](jump_guide_first_replay.py) compares the original existential search with ternary assignments and additional cuts disjoint from all marks. On each admissible assignment it compares the minimum affordable cut size with unit augmentation in the split network. On success it checks the reachable input and output copies against the high-capacity constraints and checks the extracted cut in the graph. On rejection it checks that exhaustive enumeration finds no affordable cut.
+
+| Inputs | Cases | Accepted | Colourings | Admissible | Extra cuts tried | Residual searches | Allowance |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Labelled graphs on 1–5 vertices and all sets of $4t+1$ marks | 6,429 | 786 | 265,047 | 92,160 | 92,160 | 112,320 | 112,640 |
+| Bipartite controls at $t=1,2$ including proper regions | 6 | 4 | 40,338 | 14,556 | 29,126 | 20,580 | 20,600 |
+| Total | 6,435 | 790 | 305,385 | 106,716 | 121,286 | 132,900 | 133,240 |
+
+The first group tests 786 witnesses with a cut overlapping the deleted colour. The controls include a cut using a name outside the current set, 40 colourings with minimum additional cost one and 420 with minimum two. The controls matter because all five vertices are marked at $t=1$ in the small-graph group. These comparisons test one finite flow implementation. They give no general running-time verification. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-97) and [verification record](../../../VERIFY-196.md#tranche-97-checks).
+
 ## Tranche 96 replays
 
 Run from this directory with Python assertions enabled.
@@ -1500,9 +1538,9 @@ python3 -B jump_guide_search_replay.py
 
 | Replay | Comparison | Coverage |
 |---|---|---|
-| [Guide search, tests, budget, deletion tree and calls](jump_guide_search_replay.py) | Enumerate every layout (every partition into blocks and every binary tree over them whose fork sides have a cover of size at most $t$) and every set of $4t+1$ marks; check that the first test (a colouring of the marks into deleted names and two sides of at most $3t$ marks and a cut off both sides within the budget) or the second test ($2t+1$ protected marks and a set of at most $t$ names off them with residual components of at most $p$ vertices at the marks) succeeds, and that a successful test gives a bag of at most $5t+1$ names, residual components of at most $3t$ marks with boundaries of at most $4t$ names, private components of at most $p$ vertices and other components of at most $2t$ marks with boundaries of at most $3t$ names. Run the deletion tree with a finder that grows $p+1$ vertices breadth first from the first protected mark with too large a component; check that every returned set is a solution, that every solution of size at most the budget covers a returned one, and that the visited nodes are at most $(t+1)(p+1)^t$. Run the search as a tree of calls from the empty boundary over every padding of the boundary; check that every call succeeds, that every child lies on a strictly smaller set with a boundary of at most $4t$ names, that a tree has at most $|U\setminus B|$ nonterminal calls and that a call has at most $|U|$ children. | All labelled graphs through five vertices with $t\le1$ and $p\le3$ for the tests and the budget; the same graphs with all sets of $2t+1$ protected marks, $t\le2$ and every $p$ for the deletion tree; every graph through five vertices with a layout, and through six vertices once per graph with a layout at budget one with single blocks and at budget zero with blocks of three names, for the calls. |
+| [Guide search, tests, budget, deletion tree and calls](jump_guide_search_replay.py) | Enumerate each generated layout (every partition into blocks and every binary tree shape in the generated block order whose fork sides have a cover of size at most $t$) and every set of $4t+1$ marks; check that the first test (a colouring of the marks into deleted names and two sides of at most $3t$ marks and a cut off both sides within the budget) or the second test ($2t+1$ protected marks and a set of at most $t$ names off them with residual components of at most $p$ vertices at the marks) succeeds, and that a successful test gives a bag of at most $5t+1$ names, residual components of at most $3t$ marks with boundaries of at most $4t$ names, private components of at most $p$ vertices and other components of at most $2t$ marks with boundaries of at most $3t$ names. Run the deletion tree with a finder that grows $p+1$ vertices breadth first from the first protected mark with too large a component; check that every returned set is a solution, that every solution of size at most the budget covers a returned one, and that the visited nodes are at most $(t+1)(p+1)^t$. Run the search as a tree of calls from the empty boundary over every padding of the boundary; check that every call succeeds, that every child lies on a strictly smaller set with a boundary of at most $4t$ names, that a tree has at most $|U\setminus B|$ nonterminal calls and that a call has at most $|U|$ children. | All labelled graphs through five vertices with $t\le1$ and $p\le3$ for the tests and the budget; the same graphs with all sets of $2t+1$ protected marks, $t\le2$ and every $p$ for the deletion tree; graphs through five vertices with a generated layout, and at six vertices once per graph with a generated layout at budget one with singleton blocks and at budget zero with blocks of three names, for the calls. |
 
-**Scope.** The statements are Lean theorems for arbitrary graphs, layouts, marks and budgets, so the replay checks the reading of the tests, the components, the deletion tree and the calls rather than the proofs. The calls use one deterministic finder and every padding, not every finder allowed by `Grows`. The replay does not recover a usable guide from the tree of calls, which remains on paper.
+**Scope.** The statements are Lean theorems for arbitrary graphs, layouts, marks and budgets, so the replay checks the reading of the tests, the components, the deletion tree and the calls rather than the proofs. The calls use one deterministic finder and every padding, not every finder allowed by `Grows`. Recovery from the tree of calls was checked in [tranche 97](#tranche-97-replays).
 
 ## Tranche 95 replays
 

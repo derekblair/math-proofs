@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 96 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 97 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 96 · PARTIAL, Lean verified on nibbles, kernel replay passed.** [Five new modules](#tranche-96) prove the two tests of the guide search of [Section 16.2](paper.pdf#page=211) and their success from a layout, the deletion tree of the second test with its node bound, the budget of the two tests, the call bound and the existence of a tree of calls from a layout. The full audit swept 28,382 declarations in 1,295 project modules with only the three standard axioms, and the kernel replayed every object of the library and of the three audit roots over the imported base. The recovery of a usable guide, the linked decomposition, the complete leaf procedures and the end-to-end time bounds remain written arguments, and the unrestricted sharper bound remains open. See the [checks](../../VERIFY-196.md#tranche-96-checks).
+**Tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [221-page paper](paper.pdf) includes [guide and layout recovery](#tranche-97), a count of the colourings and a characterization of affordable cuts. The [checks](../../VERIFY-196.md#tranche-97-checks) distinguish formal results, finite replays and remaining time bounds.
+
+**Historical checkpoint, tranche 96 · PARTIAL, Lean verified on nibbles, kernel replay passed.** [Five new modules](#tranche-96) prove the two tests of the guide search of [Section 16.2](paper.pdf#page=211) and their success from a layout, the deletion tree of the second test with its node bound, the budget of the two tests, the call bound and the existence of a tree of calls from a layout. The full audit swept 28,382 declarations in 1,295 project modules with only the three standard axioms, and the kernel replayed every object of the library and of the three audit roots over the imported base. The recovery of a usable guide, the linked decomposition, the complete leaf procedures and the end-to-end time bounds remain written arguments, and the unrestricted sharper bound remains open. See the [checks](../../VERIFY-196.md#tranche-96-checks).
 
 **Historical checkpoint, tranche 95 · PARTIAL, Lean verified on nibbles, kernel replay passed.** [Three new modules](#tranche-95) prove the centroid argument of [Lemma 16.4](paper.pdf#page=210), the separation of the two open sides of a covered cut and the branching rule of the second guide test. The full audit swept 28,235 declarations in 1,290 project modules with only the three standard axioms, and the kernel replayed every object of the library and of the three audit roots, first over the imported base and then from an empty environment through `Init`, `Lean` and Mathlib. The guide search itself, the linked decomposition, the complete leaf procedures and the end-to-end time bounds remain written arguments, and the unrestricted sharper bound remains open. See the [checks](../../VERIFY-196.md#tranche-95-checks).
 
@@ -84,8 +86,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 96) | `3a24e8cf2b67e5e86dcad5c5a4994fd1f1a6686a7f9d4d5636b8f842a0f8b52c` |
-| [paper.pdf](paper.pdf) (tranche 96) | `68d306a6ae2662e28abae181b71ed363ae97039b66f4dea5b25151500fcfde97` |
+| [paper.tex](paper.tex) (tranche 97) | `a5b696fe9d2669b9d42778fac6b6eaebb1b8bee5a6f2f4186f4638a497aa3b75` |
+| [paper.pdf](paper.pdf) (tranche 97) | `bf4520e06ddee1d6bc5df6f33ccd0c54c3e0e6ae8b508c28a2c4928d01c56b11` |
 
 ## Citation
 
@@ -94,7 +96,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2026},
-  note = {Preprint, 31 December 2026, tranche 96, math-proofs PR \#196},
+  note = {Preprint, 31 December 2026, tranche 97, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -820,6 +822,14 @@ For the time bound above, [§16.2](paper.pdf#page=210) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 97
+
+[Section 16.2](paper.pdf#page=211) now follows the call tree through to a layout. Given a symmetric graph, a tree of calls in which each omitted component is confined yields a usable guide. Each vertex belongs to the region of its highest occurrence. Ordinary bags contribute singletons, private leaves contribute their private blocks, and empty regions disappear. For $p\ge1$ the result has block size at most $p$ and crossing covers of size at most $5t+1$. The empty graph uses one empty leaf. The same block family can be used for selection and the weighted count.
+
+The first test has exactly $3^{|W|}$ colourings before filtering. A cut need only use additional names in $U\setminus W$, with budget $t-|Z|$ after deleting marks $Z$. The reference search enumerates affordable cuts. A separate criterion describes the source side of a split-vertex cut, and the two-test budget counts residual search allowances and deletion-tree visits. The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-97-replays) compare exhaustive cuts with split-vertex flow, including proper induced regions.
+
+[Section 16.1](paper.pdf#page=209) separates the numerical descent of the bag counts from the disjoint paths and modified decompositions needed to apply it. The latter, verification of the flow implementation and its cost, complete leaf procedures, fast counts and end-to-end time bounds remain outside the proofs. The unrestricted sharper bound remains open. See the [proof map](../../lean/docs/hasse-jump.md#tranche-97) and [verification record](../../VERIFY-196.md#tranche-97-checks).
 
 ## Tranche 96
 

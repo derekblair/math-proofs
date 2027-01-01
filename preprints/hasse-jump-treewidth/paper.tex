@@ -204,21 +204,20 @@ with its node bound, the budget of the two tests, the bound on the
 number of calls and the existence of a tree of calls from a layout
 (Section~\ref{sec:layout-guide}).
 
-For tranche 97 two new modules in \lean{Detour.Guide} compiled afresh on
-nibbles in the same way, together with the two changed modules of
-tranche 96, the changed umbrella and the full audit. The audit swept
-28,485 declarations in 1,297 project modules, including 20,119 theorems,
-and only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}
-occurred. The kernel then replayed every object of the library, the
-companion modules and the three audit roots over the imported external
-base of the second fresh replay of tranche 95: 30,371 constants
-including 21,582 theorems, of which 30,077 were checked by the kernel
-and 122 were repeated theorem entries. The replay excluded 172 unsafe
-or partial constants. The fresh replay from an empty
-environment was not repeated. The modules prove the recovery of a
-usable guide tree from a tree of calls that confines its leaves, and
-that the search from a layout produces such a tree
-(Section~\ref{sec:layout-guide}).
+Tranche 97 adds eight modules. The first checkpoint compiled the two
+modules on guide recovery and two changed modules of tranche 96.
+The resumed build compiled six further modules, the umbrella and the
+full audit with the same Lean version and memory setting.
+The final audit swept 28,615 declarations in 1,303 project modules,
+including 20,213 theorems. Only \lean{propext}, \lean{Classical.choice}
+and \lean{Quot.sound} occurred. Over the imported external base the
+kernel replay covered 30,501 constants, including 21,676 theorems.
+It checked 30,205 entries, recognized 122 repeats and skipped
+174 unsafe or partial entries. The external base was not
+rechecked. Sections~\ref{sec:select} and~\ref{sec:layout-guide}
+describe the numerical descent for the bag counts, the recovery of a
+guide and layout, the test enumerations, the split cut criterion and
+the search budgets.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -15534,6 +15533,14 @@ unchanged counts and this size has a strictly smaller count.
 This contradicts the choice of tree.
 \end{proof}
 
+The numerical comparison is isolated in \lean{Select.Fatness}.
+Since only members of $Y$ can be added, $h\le r$.
+With this and $u+h\le c+r$, \lean{Bounds.sizes} bounds the two copies,
+\lean{root\_shrinks} gives the strict inequalities at the root, and
+\lean{split\_profile} compares the counts at the largest changed
+size, retaining multiplicities. These lemmas assume the size bounds
+from the disjoint paths. They do not construct the two decompositions.
+
 If $D$ is one side of any layout cut and $X$ covers its crossing
 edges, apply \eqref{eq:layout-linked} off $X$. In particular
 \[
@@ -15782,47 +15789,108 @@ private leaf becomes a child on $D\cup S$, a set strictly smaller than
 $U$ since the component misses a mark, and the restricted layout serves
 the child. So the search never certifies failure when a layout exists.
 The proof is by induction on a bound on the size of the current set.
-The recovery of a usable guide from the tree of calls is proved in the
-next paragraph; the enumeration of the colourings and cuts of the first
-test and the running time remain written.
 
-\paragraph{Verified pieces (tranche 97).}
-Two further modules of \lean{Detour.Guide} prove existence of a guide
-for a symmetric graph. A \lean{GuideTree} is a rooted binary tree of bags;
-a fork of larger degree is a chain of forks sharing their bag, as in
-Section~\ref{sec:profiles}. \lean{Covers} states that every edge of the
-graph between two names of the tree lies in a bag, \lean{Linked} that a
-name of the bag of a node which occurs in a child lies in the bag of the
-child and that a name of two children lies in the bag of the node, and
-\lean{Sized} that every node is ordinary, with at most $5t+1$ names, or
-an additional leaf with at most $p$ names off the bag of its parent.
-\lean{linked\_connected} shows by induction on the tree that the
-occurrences of every name are connected: an occurrence whose parent
-lacks the name is the highest occurrence, so every occurrence lies in
-its subtree, and \lean{highest} gives such an occurrence for every name.
-\lean{Usable} joins these properties to the root being ordinary. A tree
-of calls confines its leaves (\lean{Call.Confined}) when every residual
-component that a call does not recurse into has at most $p$ vertices and
-lies inside the current set. \lean{Call.exists\_confined} shows that the
-search from a layout produces such a tree, the components meeting the
-protected marks being the confined leaves. A split records $S\subseteq U$
-and $|S|\le t$ separately from the proposition that a test succeeds.
-The recovery needs no identification of $S$ with the test witness.
-\lean{Call.recover} proves existence of a guide with $B\cap U$ in
-the root bag: a terminal
-call is one ordinary leaf, and a nonterminal call is a chain of forks
-with the bag $W\cup S$ and one child per residual component of $S$ at a
-name of $U$ off $S$, the guide tree of the child call or an additional
-leaf $D\cup S$ (\lean{exists\_spine}). Every name of $U$ occurs and every
-edge between two names of $U$ lies in a bag, since an edge with both ends
-off $S$ has both ends in one residual component (\lean{sideOf\_edge}) and
-distinct residual components are disjoint (\lean{sideOf\_eq\_of\_mem}). A
-child on the component $D$ shares exactly its boundary $(D\cap W)\cup S$
-with the bag above, which links the occurrences.
-\lean{GuideTree.exists\_of\_layout} gives a usable guide tree on all
-names from a layout. This argument uses choice. The recovery of a layout with $5t+1$ in place of
-$t$, the enumeration of the colourings and cuts of the first test and
-the running time remain written.
+\paragraph{Guide recovery (tranche 97).}
+A \lean{GuideTree} is a rooted binary tree of bags.
+\lean{Usable} requires an ordinary root, edge coverage (\lean{Covers}),
+the ordinary or private size bound (\lean{Sized}) and two linking rules
+(\lean{Linked}). A parent name occurring in a child subtree belongs to
+the child root. A name shared by both subtrees belongs to the parent.
+By \lean{linked\_connected} and \lean{highest}, each name has a highest
+occurrence and occurs throughout the path up to it from any other
+occurrence.
+
+In \lean{Call.Confined} every component omitted from recursion lies
+in the current set and has size at most $p$. A split records
+$S\subseteq U$ and $|S|\le t$ separately from test success.
+Recovery needs no identification of $S$ with the test witness.
+For a symmetric graph \lean{Call.recover} gives a usable guide on $U$
+with $B\cap U$ in the root bag. A terminal call gives one ordinary
+leaf. Otherwise \lean{exists\_spine} chains copies of $W\cup S$,
+one fork per residual component $D$. Attach the recursive guide or a
+leaf $D\cup S$. An edge off $S$ stays in one component
+(\lean{sideOf\_edge}), while $S$ occurs in each child root. Distinct
+components are disjoint, and the child on $D$ shares exactly
+$(D\cap W)\cup S$ with the parent. This gives the two linking rules.
+From a layout \lean{Call.exists\_confined} obtains confined calls,
+leaving the components meeting protected marks as private leaves.
+\lean{GuideTree.exists\_of\_layout} composes the proofs using choice.
+
+\paragraph{Back to a layout.}
+There is also a direct proof without forming the torso. Give a name
+to its highest occurrence. At a subtree with parent bag $P$, let $N$
+be the union of all bags in the subtree, taking $P=\varnothing$ at
+the root. Its assigned region is
+$N\setminus P$. Every edge from that region is covered inside the
+subtree. Indeed this holds at the root by coverage. At a fork with
+bag $C$, a name in the left subtree but outside $C$ occurs neither in
+the right subtree nor in $P$, by the two linking rules. An edge
+incident with it must therefore be covered in the left subtree.
+The argument for the right subtree is identical. In particular $C$
+covers the two child cuts and the cut of their union.
+
+Split $C\setminus P$ into singleton leaves at an ordinary bag, and
+join these to the two child regions. The three regions are disjoint
+and exhaust $N\setminus P$. Each intermediate cut has cover $C$.
+At an additional leaf take just the private part, of size at most $p$,
+as one block. Omit empty regions before joining and use one empty leaf
+for the empty graph. This proves the layout bound $5t+1$ for $p\ge1$.
+In Lean, \lean{GuideTree.Inside.child} passes edge coverage down the
+tree and \lean{GuideTree.Usable.packs} gives disjoint children and
+nonempty blocks for a nonempty graph. \lean{Call.selection} uses
+the same family of pairwise disjoint blocks for the descent and the
+weighted count of Section~\ref{sec:select}.
+
+\paragraph{The first test and its cost.}
+Choose the deleted class $Z\subseteq W$ and then $A\subseteq W\setminus Z$.
+The other class is $B=W\setminus(Z\cup A)$. There are exactly
+$\sum_{Z\subseteq W}2^{|W|-|Z|}=3^{|W|}$ choices before the size
+tests. An extra cut $X$ avoiding both sides may overlap $Z$ under
+the definition of \lean{First}. Replacing it by $(X\cap U)\setminus Z$
+preserves separation in $G[U]$, since every interior vertex of a
+route lies in $U$. This leaves a cut in $U\setminus W$ of size at most
+$t-|Z|$. The executable reference \lean{firstSets} enumerates these cuts
+in cardinality layers. For an admissible colouring the number before
+testing separation is
+$\sum_{i=0}^{t-|Z|}\binom{|U\setminus W|}{i}$.
+The equivalence \lean{firstSets\_iff} concerns this exhaustive search.
+
+For the faster test let $I,O\subseteq U\setminus Z$ be the names whose
+input and output copies are on the source side of an affordable
+split-vertex cut. The source feeds the inputs of $A$ and the outputs
+of $B$ feed the sink. No arc of capacity $t+1$ may leave the source
+side. Thus $A\subseteq I$,
+$B\cap O=\varnothing$, every neighbour in $U\setminus Z$ of a vertex of
+$O$ belongs to $I$, and $I\setminus O$ misses $W$. The remaining charge
+is $|I\setminus O|$. Conversely, given an affordable extra cut $X$,
+take $O$ to be the vertices reachable from $A$ after the deletions
+and $I=O\cup X$. These sets obey the stated constraints and the
+charge is $|X|$. In the reverse direction $Z\cup(I\setminus O)$ covers
+the crossing edges of $O$, so separates the classes.
+This proves \lean{first\_iff\_shore}.
+
+Sending one unit at a time needs at most $t-|Z|+1$ residual searches,
+including the last unsuccessful search or the first unit over budget.
+There are at most $2^{4t+1}$ guesses of protected marks in the second
+test. Summing the first allowances and the node counts of all second
+deletion trees over the calls from the empty boundary gives at most
+\[
+ n\left(3^{4t+1}(t+1)+2^{4t+1}(t+1)(p+1)^t\right).
+\]
+\lean{Call.work\_root} proves this sum bound for $p>0$.
+The split network has at most $2n+2$ vertices and $O((n+1)^2)$ arcs.
+Breadth-first search, unit augmentation and reading the reachable shore
+each take $O((n+1)^2)$ operations on adjacency lists with reverse arcs.
+If the sink is unreachable, every arc leaving the reachable shore
+is saturated and every entering arc has zero flow. Summing flow
+conservation over that shore gives equality of the sent amount and
+the cut capacity. Sending one unit over budget instead rules out
+every affordable cut by the same sum on an arbitrary source shore.
+Including the network construction and the scan of the colourings,
+the first test thus takes $O(3^{4t+1}(t+1)(n+1)^2)$ operations per
+nonterminal call, using a ternary counter and a fresh network for
+each admissible assignment. This last algorithm and its operation
+cost remain written. The exhaustive reference can try many more cuts.
 
 \subsection{Testing a leaf against a prescribed profile}\label{sec:layout-leaf}
 
@@ -16146,28 +16214,22 @@ sufficient conditions, without a lower bound on width decision.
 
 \subsection{Verification scope}
 
-These are written arguments. The \lean{Detour.Select} drafts,
-compiled in tranche 94 and replayed by the kernel in tranche 95, use the
-existence of a compatible decomposition. They
-address hereditary coverage, the descent in a binary layout,
-explicit lists and weighted certification against a filtered
-wide search. The \lean{Corridor} recovery draft still assumes
-linked bags at the optimum and a correct independent reviewer.
-The \lean{Profile.Arrow} draft treats the local direction laws
-given distance properties of a tree. The \lean{Detour.Guide} modules of
-tranche 95 prove the centroid argument of Lemma~\ref{lem:layout-guide},
-the separation of the two open sides of a covered cut and the branching
-rule of the second test. The five modules of tranche 96 prove the two
-tests and their success from a layout, the deletion tree of the second
-test with its node bound, the budget of the two tests, the call bound
-and the existence of a tree of calls from a layout. The two modules of
-tranche 97 prove that a tree of calls confining its leaves gives a
-usable guide tree, with every edge between its names in a bag, linked
-and connected occurrences and ordinary or additional nodes, and that the
-search from a layout produces such a tree. The fatness argument of
-Lemma~\ref{lem:layout-linked}, the recovery of a layout from the guide,
-the fast count, complete leaf algorithms and end-to-end time bounds
-have no Lean verification here.
+The \lean{Detour.Select} modules assume a compatible decomposition.
+They prove hereditary coverage, descent in a layout, explicit list
+bounds and weighted certification against a filtered wide search.
+The \lean{Corridor} recovery assumes linked bags at the optimum and a
+correct independent reviewer. \lean{Profile.Arrow} treats local
+directions given the tree distance laws. Tranches 95 and 96 prove
+the centroid and branching arguments, the tests and their success
+from a layout, the deletion-tree and call bounds, and existence of
+a tree of calls.
+Tranche 97 adds the confined calls, guide and layout recovery,
+the exhaustive first test, the split cut criterion and search counts.
+It also connects recovered layouts to the weighted count and proves
+the numerical part of Lemma~\ref{lem:layout-linked}. The disjoint
+paths and tree construction of that lemma, flow implementation,
+fast count, complete leaf algorithms and end-to-end time bounds
+remain outside the Lean proofs.
 
 In finite tests the hereditary search matched both minima and
 the tie tag on $5\,232$ shuffled orders through six names.
@@ -16189,7 +16251,10 @@ six vertices, counting $2\,826$ occurrences of leaves above ordinary
 size. A separate component check on all labelled graphs on one to five
 vertices with every deletion set examined $83\,506$ oriented edges
 with both ends off the deletions.
-
+The layout check counted $253\,979$ blocks in the recovered trees.
+On $6\,435$ first-test instances, exhaustive cuts and the flow
+implementation agreed on all $106\,716$ admissible colourings,
+including induced regions with one, two or three unmarked centres.
 
 \section{Scope of verification and open problems}\label{sec:open}
 
