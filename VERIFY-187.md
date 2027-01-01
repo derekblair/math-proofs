@@ -610,6 +610,23 @@ Adding this interval to the post-copy stops at restart 79 covers
 | With product, two terms, 180,631,931,397,908,720 positions, 6,705 gaps | `b322a2d0ac3ecddecd17b44e994a78acd64e11dc897bab891c57e1b16f70038e` |
 | With product, first halt, 185,757,352,741,220,672 positions, 72,900 gaps | `5b65a8b4a32a688f8bfc5a948634cd39eba98fd88749df6c67aa718114c1db6b` |
 
+### Probe 106 and restart 80
+
+Job 79 closed the first rewind in sample 26. The run took 20:54.18
+and read 191,963,553,096 pages, 1,288 vectors and 3,302 individual bits per
+source on $[577114972575306433543438214371201,577114972575306435116003641666663)$.
+It added **1,572,565,427,295,462** distinct positions. The caller replay used
+4,816 logged division returns. Both reconstruction paths gave
+the same 71,724,075 bytes with 9,965 interiors and 46,752 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 106 | `797ce218b7e522086400520255394a626eace4390f1a24ad7571b8c763897eb5` |
+| Probe-only, two terms, 155,976,278,313,885,825 positions, 6,707 gaps | `6ead8aea242d2339feed2c2f52e2175a1f897583d117946dc1ca0960122321fb` |
+| Probe-only, first halt, 161,101,699,657,197,777 positions, 72,902 gaps | `e50361f5778a010c38c9f7117abae615125fd1eeb7c435011de21c926b473153` |
+| With copy, two terms, 181,602,631,812,204,818 positions, 6,705 gaps | `66e6d99ca7a8ab87ef206765f21a51fbd5a2cf509facdb87119c31160062cc01` |
+| With copy, first halt, 186,728,053,155,516,770 positions, 72,900 gaps | `b13e6ca0ca6a5c6fde4c0729a6eb82aac3e3f99a35437489973eac43e0696cca` |
+
 ## Tranche 109 on nibbles
 
 **PARTIAL. Fresh Lean verification blocked.** The clean lane and
