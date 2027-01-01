@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–992 study the copy, contact and endpoint tests, including a counterexample to the unrestricted budget 56 in §925 and a correction to §967. Sections 993–1042 give a conditional proof of the four tests of §169. Sections 1043–1054 prove the three floors and the price inequalities and reduce the four tests to three coverage hypotheses. Those tests and general Erdős #151 remain open.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–992 study the copy, contact and endpoint tests, including a counterexample to the unrestricted budget 56 in §925 and a correction to §967. Sections 993–1042 give a conditional proof of the four tests of §169. Sections 1043–1054 prove three floors and the price inequalities. Sections 1055–1066 reduce the four tests to three local coverage hypotheses. Those tests and general Erdős #151 remain open.
 
 ### 1   From a free set to a transversal
 
@@ -11568,6 +11568,131 @@ Say a qualifying root is reached if some maximal enlargement of its rows, keepin
 Either bound suffices for one reached root. Lean checks the thirty inclusions in U, so the original graph gives a copy by §1037. Thus pocket coverage, §1039 and these new bounds suffice for all four tests.
 
 The isolated replay checks 183 modules and audits 4,273 constants. The three coverage hypotheses remain open. The full generated copy, bridge, contact and endpoint chains remain unverified. General Erdős #151 is open.
+
+---
+# Restrictions before joining pockets
+
+## Six pair vertices and sixteen private vertices
+
+### 1055   Counting contacts
+
+In the pocket cut of §253 let P be the six pair vertices and D the sixteen private vertices. Each p in P meets at most four vertices of D. Its private neighbors and its two centers are independent. We can add the complementary pair vertex, since each such private neighbor has its center in the complementary pair.
+
+Suppose P is independent. Write C for the number of edges between P and D and b for the number of private vertices with no neighbor in P. At most two private vertices have the same unique neighbor in P, since they can be added to the five other pair vertices. Hence
+
+> C + 2b ≥ 32 − 12 = 20.
+
+Equality requires two single contacts per pair vertex and all remaining contact counts zero or two. In the contact test also C ≥ 18. If b is positive, adjoin a blank to P. This independent seven sends at least 23 edges to the other fifteen outsiders. The blank sends at most six, and at most five if the boundary is 23.
+
+### 1056   Omitting pairs
+
+Omit a subset R of P leaving an independent complement. Let J be independent in D with all its pair contacts in R. Adjoining the complement gives
+
+> |J| ≤ 1 + |R|.
+
+For all R this is equivalent to cap seven on the outsiders. Given any independent set there, omit exactly the pairs outside it. Through three omissions a violation needs at most five private vertices. We may impose these tests before asking for coverage.
+
+---
+# A certificate for each pocket join
+
+## Stopping the enumeration before the independence test
+
+### 1057   The external lists
+
+Use the nine and fifteen gap prefixes of §255. The first search allows at most 79 edges. In the second, at 80, the contact test requires P independent and at least one blank. In both, the edge budget gives at least 76 edges plus the edges in P.
+
+The two searches try 133,765 and 746,781 joins. After the matching, triangle, degree and applicable blank tests, including the choices of pair edges, they supply 12,170 and 47,431 matrices. Grouping by the first failure in §1056 gives the following external counts.
+
+| Limit | Matrices | Failures at 0, 1, 2, 3, 4 omissions | Left |
+| 79 | 12,170 | 6,483    2,771    1,017    1,759    122 | 18 |
+| 80 | 47,431 | 33,255    7,628    2,446    3,758    344 | 0 |
+
+### 1058   The checked part
+
+Restore the centers. Put adjacency of i and j in bit 26i + j. For each rejected matrix give eight distinct indices. A single intersection with the mask of their ordered pairs checks that all are nonadjacent. Share this mask across matrices. Lean checks 12,152 and 47,431 rejections in 339 and 794 batches.
+
+For the eighteen survivors Lean checks a permutation and every ordered adjacency. Ten go to the first priced graph of §979 and eight to the second. Thus it suffices to number each eligible cut in the two lists before the independence test. Completeness of the joins is still required.
+
+---
+# Passing from 34 vertices to 25
+
+## What a maximal extension must supply
+
+### 1059   Eight rows on a fixed cut
+
+Take a triangle-free graph of order 34 and cap eight. Fix a root of degree eight, its neighbors and the graph on the remaining 25 vertices. This cut has cap seven. Add edges from neighbors to the cut until maximal subject to triangle freedom. The cap persists.
+
+Each neighbor gives a maximal independent row in the cut. Indeed a missing edge to a column without a common neighbor could be added. A common neighbor must be in the row, since the root misses the cut and the rows have independent origins.
+
+For a cut of c edges and total row length t the enlarged graph has c + 8 + t edges, with t ≤ 56. Sort the rows, excluding pairs that miss the same independent seven. For each independent column set J we still need
+
+> |J| + number of rows missing J ≤ 8.
+
+### 1060   Two lower tables
+
+For §1039 require c + t ≥ 121. Thus t starts at 54 for c = 67 and 53 for c = 68. Ask for a layout of each cut on which every candidate fails a subset test or has a listed record.
+
+Reverse controls supply five and 31 cut layouts respectively. Of nine records at 67, one has an independent nine and eight give enclosed numberings. Of 92 at 68, thirty have independent nines, 58 give enclosed numberings and four give exceptions at 132. Lean checks the slots for each nine or the numbering for each positive record. This proves the implication to §1039. The layout and list coverage remain open.
+
+---
+# Shared witnesses on nineteen cuts
+
+## Testing the lists of §1053
+
+### 1061   A rectangle of zeros
+
+At c = 69 the total length starts at 54 for 131 edges and 55 for 132. A failed subset test can be short even when the list of candidates is long. Give an independent set J of columns and flag at least 9 − |J| row positions. All entries in the indicated rectangle must be zero.
+
+Encode a pack by shifting each row mask by 25 times its position, starting at zero, and taking the bitwise union. Do the same with the mask of J repeated in the flagged positions only. Zero intersection implies every flagged row misses J. This implication needs no decoding theorem. Any shared bit in one position would survive both unions.
+
+### 1062   What the certificates cover
+
+On the nineteen controls the external search of §1053 gives 35,381 packs. Lean checks the following rejections, grouping the packed integers by cut, column set and row flags.
+
+| Total length | Rejected | Witness |
+| 55 | 330 | Six columns and three rows |
+| 56 | 34,986 | Six columns and three rows |
+| 56 | 8 | Five columns and four rows |
+
+There are 112 distinct certificates split across 188 blocks. On the other 57 packs Lean checks numberings onto the thirty graphs of §1053. In the forward test a cut layout must account for every candidate by a checked rejection, another failed subset test or a positive record. A successful layout suffices to reach the root in the sense of §1054.
+
+---
+# Counting only selected roots
+
+## Two short rows at 131 and one at 132
+
+### 1063   A minimum degree from two floors
+
+Under §1051 let a count degrees at most five and b count sixes. Put w = min(2, 8 − d). Each closed neighborhood has weight at least two. This follows from the loads at sevens and eights, and from the central weight at all smaller degrees. Summing and using total deficit ten gives
+
+> 68 ≤ Σ (d + 1)w ≤ 80 − 12a − 2b.
+
+Indeed the difference between 8(8 − d) and (d + 1)w is two at six and at least twelve below six. If a is positive then b vanishes. The cut floor of 84 at sixes now holds vacuously, so the earlier degree bound with all three floors rules out a positive a.
+
+### 1064   Discarding neighbors of sixes
+
+Thus the extra terms of §1051 sum to 3b. The earlier bound b ≤ 2 uses just the loads at sevens and eights. Each qualifying root has load two, so it sees one six or two sevens. At most 6b roots see a six. This leaves at least
+
+> 12 + 3b − 6b = 12 − 3b ≥ 6
+
+with two sevens. At 132, under §1052, each of at least four qualifying roots has load one and sees exactly one seven. These counts refer to the graph before enlarging any rows.
+
+---
+# Which edges must be critical?
+
+## The remaining forward bounds
+
+### 1065   Removing an edge in a cut
+
+Assume §1060 and work outside the copy case. Call an edge critical if deleting it permits an independent nine in the full graph. Every edge of a qualifying cut is critical. Otherwise its removal gives a cut with 68 edges in a graph with 130 or 131. The lower catalogue gives a copy, which persists on restoring the edge.
+
+At 131 with more than twelve qualifying roots every edge is critical. Each vertex sees at most seven roots, by the positive load at eights. With a six there are at least fifteen roots. Without one each vertex sees at most six roots, by the loads at sevens and eights. In either case some root sees neither endpoint of the given edge. Its cut contains that edge.
+
+### 1066   Three inputs to the four tests
+
+Use the pocket coverage of §1058 and the lower catalogue condition of §1060. At 131 under §§1063–1065 require fewer than 12 − 3b unaccounted roots with two seven-neighbors and critical cuts. At 132 with minimum degree seven and the floor of 69 at eights require fewer than four such roots with one seven-neighbor.
+
+In either case some selected root is accounted for by §1062. Its numbering gives a copy, a contradiction. Lean verifies this conditional reduction in 231 modules with 4,775 constants audited. All three coverage inputs remain open. The full generated copy, bridge, contact and endpoint chains remain unverified. Section 843 stands. General Erdős #151 is open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

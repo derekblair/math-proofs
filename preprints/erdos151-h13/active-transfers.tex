@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1054}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1066}
 \author{Math Proofs project}
 \date{1 January 2027}
 
@@ -183,8 +183,8 @@ derive the linked cut and count the ties at 131.
 Sections 1023--1042 give two marked tests, complete the five
 external searches and combine the conditional implications.
 Sections 1043--1054 supply the three floors and the pocket
-prices. Three coverage assumptions suffice for all four
-formal tests, which remain open.
+prices. Sections 1055--1066 reduce the four formal tests
+to three local coverage assumptions. The tests remain open.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -16975,5 +16975,325 @@ of Section 1041 now suffice without any price or floor
 assumptions. The full generated copy, bridge, contact and
 endpoint chains remain unverified. The four tests and general
 Erd\H{o}s \#151 remain open. Section 843 is unchanged.
+
+\section*{Restricted pocket coverage (Sections 1055--1056)}
+
+Write $P$ for the six pair vertices and $D$ for the sixteen
+private vertices of a pocket cut of order 26. There are four
+independent centers of degree seven. As before all graphs are
+triangle-free and the pocket cut has independence number at
+most seven. Write $C=e(P,D)$ and $n_i$ for the number of
+vertices of $D$ with $i$ neighbors in $P$.
+
+\begin{lemma}
+Every $p\in P$ has at most four neighbors in $D$.
+If $P$ is independent then $C+2n_0\ge20$. Equality implies
+$n_1=12$, two of these vertices at each $p$, and
+$n_i=0$ for $i>2$. In the contact test, if $P$ is independent,
+also $C\ge18$.
+\end{lemma}
+\begin{proof}
+The private neighbors of $p$ and its two centers are
+independent. Each of these private neighbors has its unique
+center among the other two. It shares that center with
+the complementary pair vertex and so misses that vertex.
+Adjoin the latter to get the first bound.
+
+For $P$ independent, the private vertices meeting $P$ just
+at $p$ form an independent set to which we can add
+$P\setminus\{p\}$. Hence $n_1\le12$. The identity
+\[
+ C+2n_0=32-n_1+\sum_{i\ge3}(i-2)n_i
+\]
+gives the bound and its equality conditions.
+If $n_0>0$, adjoin a blank $x$ to $P$. The remaining
+fifteen outsiders send at least $2\cdot15-7=23$ edges
+to this maximum independent seven. Indeed each has a
+neighbor in it and two with the same sole neighbor
+would allow an exchange increasing its size.
+At least one neighbor of $x$ is a center, so $x$ takes
+at most six of these edges. If there are only 23, the
+outside-sevens hypothesis of the contact test gives at most
+five at $x$. Both cases give $C\ge18$. For $n_0=0$ use
+the preceding inequality.
+\end{proof}
+
+For $R\subseteq P$ with $P\setminus R$ independent and $J$
+independent in $D$ with $N(J)\cap P\subseteq R$, require
+\[
+                 |J|\le 1+|R|.
+\]
+This follows by adjoining $P\setminus R$. Conversely for an
+independent $I$ among the outsiders take $J=I\cap D$ and
+$R=P\setminus I$ to get $|I|\le7$. The full equivalence
+uses $|P|=6$. We keep only the necessary tests with $|R|\le3$
+as an extra restriction in the coverage hypothesis.
+
+\section*{Matrices before the cap test (Sections 1057--1058)}
+
+Use the budget $e\ge76+e(P)$ of the contact test and its
+two alternatives. Either $e\le79$ or $e=80$ with $P$
+contained in an independent seven among the outsiders.
+The latter supplies a blank and makes $P$ independent.
+In the external calculation of Section 255 stop before the
+outsider independence check. For the nine and fifteen
+gap prefixes we obtain respectively 133765 and 746781
+joins. Testing the overlaps, triangle condition, degrees and
+the required blank, with all affordable pair edges included
+as choices, gives 12170 and 47431 distinct outsider matrices.
+The external counts of first failures are
+\[
+\begin{array}{c|rrrrr|r}
+ &0&1&2&3&4&\text{left}\\ \hline
+ \le79&6483&2771&1017&1759&122&18\\
+ 80&33255&7628&2446&3758&344&0
+\end{array}
+\]
+where the column is $|R|$. The two and eighteen matrices
+failing the contact floor respectively already fail at zero.
+There are 140 and 344 left through three omissions.
+
+Restore the four centers, and encode a matrix $A$ by setting
+bit $26i+j$ exactly for $A_{ij}=1$, indices starting at zero.
+To reject a batch give eight distinct indices in range and
+check the square mask on all their ordered pairs. Its
+intersection with each matrix must be zero. Pulling the
+indices back under any numbering gives an independent eight.
+The 12152 and 47431 rejections share 331 and 734 different
+witnesses respectively. Splitting at 400 matrices gives
+339 and 794 batches on 22 generated pages.
+For each remaining matrix check a permutation on 26 indices
+and compare adjacency on all ordered pairs. Ten map to the
+first graph of Section 979 and eight to the second.
+
+Thus the contact conclusion follows if each eligible cut
+subject to the preceding restrictions admits a numbering in
+the combined pool. The implication uses the checked prices
+of Sections 1045--1046. It does not require the unrestricted
+80-edge catalogue. The passage from an arbitrary eligible
+cut to one of the generated matrices remains open in Lean.
+
+\section*{Maximal rows on 25 columns (Sections 1059--1060)}
+
+Fix a degree-eight vertex $v$ in a graph of order 34 and
+cap eight. Let $Q$ be the complement of its closed
+neighborhood. We have $|Q|=25$ and $\alpha(Q)\le7$ since
+$v$ can be added to independent sets in $Q$. Keep these
+columns, the root and its neighbors fixed. Add cross edges
+from $N(v)$ to $Q$ until maximal subject to triangle freedom.
+Independence number cannot increase.
+
+\begin{lemma}
+The eight rows of the enlargement are maximal independent
+sets in $Q$. If $c=e(Q)$, they have total length $t\le56$
+and the enlargement has $c+8+t$ edges. In a layout of $Q$,
+these rows in order of length and then mask occur among the
+candidates of the row search. For every independent
+$J\subseteq Q$ they satisfy
+\[
+          |J|+\#\{i:X_i\cap J=\varnothing\}\le8 .
+\]
+\end{lemma}
+\begin{proof}
+For $u\in N(v)$ a missing edge to a column must have
+a common neighbor as witness. This neighbor cannot be $v$
+or another vertex of $N(v)$. Thus the independent row at
+$u$ is maximal in $Q$. Each length is at most seven and the
+edge count follows from independence of $N(v)$. The rows
+missing $J$ have origins that can all be added to $J$.
+In particular two rows cannot miss the same seven. This
+gives the pair condition in the complete ordered row search,
+including the possibility of repeating a row missing no
+seven. The full subset inequality also holds for each
+set in the column walk.
+\end{proof}
+
+For $c=67,68$ ask for some layout on each such cap-seven cut
+in which every candidate with $121\le c+t$ and $t\le56$
+either fails the displayed test or occurs in a record
+with matching table, ordered rows and edge count. The
+respective ranges are $54$--$56$ and $53$--$56$. The
+reverse controls give the following checked records.
+\[
+\begin{array}{c|rr|rrr}
+ c&\text{cuts}&\text{records}&\text{nine}&\text{enclosed}&
+ \text{exception}\\ \hline
+ 67&5&9&1&8&0\\
+ 68&31&92&30&58&4
+\end{array}
+\]
+A negative record gives nine distinct valid slots, with no
+link between any two. A positive record gives a permutation
+of the slots onto a numbered graph in the catalogue of
+Section 1039. The exception branch also checks 132 edges.
+All listed packs have $t=56$. Realization on actual rows
+excludes the first case and transfers either numbering in
+the other two. Hence the stated layout hypothesis implies
+the maximal coverage of Section 1039.
+
+\section*{Certificates of missed sets (Sections 1061--1062)}
+
+Use the same row search for $c=69$, with $54\le t\le56$
+at 131 edges and $55\le t\le56$ at 132. Call the root
+accounted for if there is a layout of its cut on which each
+candidate is covered in one of the following ways.
+\begin{itemize}
+\item A block with the same table and as many flags as
+rows lists the packed integer for these rows.
+\item The candidate fails a subset test.
+\item A positive record has the same table, rows and edge
+count $77+t$ and a numbering onto one of the thirty graphs
+of Section 1053.
+\end{itemize}
+
+The first alternative implies the second. To see this, let
+$X_i$ be the row masks, $J$ a column mask, and $F$ the
+set of flagged row indices. Starting at $i=0$, put
+\[
+ U=\bigvee_i (X_i\ll 25i),\qquad
+ V=\bigvee_{i\in F}(J\ll 25i).
+\]
+Here the operations are bitwise union and left shift. If
+$U\mathbin{\&}V=0$, each flagged row misses $J$. Any
+common bit at a flagged position would persist in both
+unions. Thus the implication needs no assumption about
+uniqueness of decoding. The checker follows a branch of
+the independent-set walk, certifying $(J,|J|)$ in the
+full walk. It verifies $|J|+|F|>8$ and the zero intersection
+for every listed integer. This yields the failed subset
+test even for an arbitrary pack with that integer and the
+required number of positions.
+
+On the nineteen layouts of Section 1053 the external search
+limits a row missing no seven to two occurrences, since on
+each of these tables it misses a six. Among its 35381 outputs
+the certificates use six columns for 330 packs of length 55
+and 34986 of length 56, and five columns for eight of length
+56. The 112 distinct certificates give 188 blocks on twelve
+pages. All 57 remaining packs have positive records. The
+maximal-row lemma transfers the numbering to the enlargement
+for any accounted root, so such a root is reached in the
+sense of Section 1054. This leaves open the coverage of all
+required packs and cuts.
+
+\section*{Counting short rows (Sections 1063--1064)}
+
+\begin{lemma}
+Assume Section 1051, with 131 edges in a graph of order
+34 and cap eight. Its minimum degree is at least six.
+Writing $b$ for the number of sixes, we have $b\le2$
+and at least $12-3b$ degree-eight vertices leaving 69 edges
+and adjacent to exactly two sevens.
+\end{lemma}
+\begin{proof}
+Write $q=8-d$, $w=\min(2,q)$ and let $a$ count vertices
+of degree at most five. At an eight the sum of the
+neighboring deficits is at least two, and at a seven
+at least one. Capping each at two preserves these lower
+bounds. Including the central vertex therefore gives
+weight at least two in every closed neighborhood. The
+inequality
+\[
+ (d+1)w+12{\bf1}_{d\le5}+2{\bf1}_{d=6}\le8(8-d)
+\]
+holds for each integer degree from zero to eight. Sum it
+and use $\sum q=10$ to obtain
+\[
+              68\le\sum(d+1)w\le80-12a-2b .
+\]
+If $a>0$ then $b=0$. Hence every six leaves at least 84
+edges vacuously. Together with the floors of 76 at sevens
+and 69 at eights, the degree bound
+$\texttt{Parity104.degrees}$ gives $a=0$, a contradiction.
+In particular this argument introduces no extra floor
+hypothesis at degree six.
+
+The two load inequalities also give $b\le2$ by
+$\texttt{Few107.few}$. Call a degree-eight vertex leaving
+69 edges a root. The extra terms of Section 1051 now sum
+to $3b$, so there are at least $12+3b$ roots. A root has
+neighboring deficit two. If it misses all sixes it sees
+exactly two sevens. At most $6b$ roots can meet a six,
+as required.
+\end{proof}
+
+At 132 edges and minimum degree seven a root has neighboring
+deficit one and hence sees exactly one seven. Section 1052
+gives at least four such roots for the successful layer
+outside the copy case, assuming the lower coverage.
+All counts are taken before enlargement.
+
+\section*{Critical edges and the forward test (Sections 1065--1066)}
+
+Call an edge critical if deleting it admits an independent
+nine in the full graph. Call a root critical if all edges
+internal to its cut are critical. This property concerns
+the extension as well as the induced cut.
+
+Assume the lower coverage of Section 1060. In either
+endpoint outside the copy case every root is critical.
+Otherwise delete a noncritical internal edge. The resulting
+graph is still triangle-free of cap eight, the neighborhood
+of the root is unchanged and the cut now has 68 edges.
+The full graph has 130 or 131 edges, so the lower catalogue
+and Section 1037 give a copy. Restoring the edge preserves it.
+
+At 131 edges under Section 1051, if all roots are critical
+and there are more than twelve, every edge is critical.
+Indeed any vertex sees at most seven roots since an eight
+has positive neighboring deficit. With a six present there
+are at least fifteen roots. Without one there are only
+sevens and eights by Section 1063, and their load bounds
+force at least one and two neighbors respectively of
+degree seven. So each sees at most six roots. In both cases
+the union of the root neighborhoods of the endpoints of
+any edge misses some root. It cannot be an endpoint since
+the endpoints are adjacent. The edge lies in its cut.
+
+As an external check, none of the 66 matchings at 131
+in Section 1053 meets the 69 floor. Of the fourteen retained
+matchings at 132, eight have no critical roots and six have
+two. The counts of roots with zero, one, two and three
+removable internal edges are $12,42,84,28$. The twelve
+critical roots share one cut type which also occurs at
+noncritical roots.
+
+\begin{proposition}
+Assume the coverage by the matrices of Section 1058 and the
+lower layout condition of Section 1060. For triangle-free
+graphs of order 34 and cap eight in which every eight leaves
+at least 69 edges assume the following two bounds.
+\begin{itemize}
+\item At 131 edges suppose every seven leaves at least 76,
+the minimum degree is at least six and $b\le2$. Suppose
+also that if there are more than twelve roots every edge
+is critical. Require fewer than $12-3b$ critical roots with
+two seven-neighbors unaccounted for in Section 1062.
+\item At 132 edges with minimum degree at least seven,
+require fewer than four critical roots with one
+seven-neighbor unaccounted for in Section 1062.
+\end{itemize}
+Then all four tests of Section 169 hold.
+\end{proposition}
+\begin{proof}
+The matrices give contact and the lower layout condition
+gives Section 1039, hence the sparse test. For the first
+endpoint outside the copy case, a cut of 68 at an eight
+would already give a copy. The remaining floor is 69
+and the seven floor is available. The preceding results
+apply and give at least $12-3b$ selected critical roots.
+At the second endpoint apply Section 1052 to a successful
+layer outside the copy case. There are at least four selected
+critical roots. In each case the strict bound yields an
+accounted root, hence a reached root and a copy.
+\end{proof}
+
+Alternatively count all unaccounted roots with the thresholds
+of Section 1054, using the same lower layout condition.
+Both implications pass the isolated Lean audit of 231 modules
+and 4775 constants. The three coverage inputs and the four
+tests remain open. The full generated copy, bridge, contact
+and endpoint chains remain unverified. Section 843 is
+unchanged. General Erd\H{o}s \#151 remains open.
 
 \end{document}
