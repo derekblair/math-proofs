@@ -270,6 +270,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphResponse \
         URMPostorderGraphDecision \
         URMPostorderGraphRival \
+        URMPostorderGraphReference \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \

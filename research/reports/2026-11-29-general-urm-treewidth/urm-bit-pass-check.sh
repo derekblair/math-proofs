@@ -167,6 +167,7 @@ modules=(
     URMPostorderGraphResponse
     URMPostorderGraphDecision
     URMPostorderGraphRival
+    URMPostorderGraphReference
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -283,6 +284,7 @@ roots=(
     URMPostorderGraphResponse
     URMPostorderGraphDecision
     URMPostorderGraphRival
+    URMPostorderGraphReference
 )
 
 check_lean() {
@@ -435,6 +437,7 @@ import URMPostorderGraphOperate
 import URMPostorderGraphResponse
 import URMPostorderGraphDecision
 import URMPostorderGraphRival
+import URMPostorderGraphReference
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
 open Lean
@@ -455,7 +458,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 178 do throwError "unexpected module count"
+  unless nmods == 179 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -2779,3 +2782,392 @@ def main : IO Unit := do
   IO.println s!"{count} paired endpoint runs in {labels} steps, {splits} splits in {splitSteps} steps"
 LEAN
 check_lean "$out/Labels.log" -DwarningAsError=true --run "$out/Labels.lean"
+cat > "$out/Banks.lean" <<'LEAN'
+import URMPostorderGraphJunction
+open URMBitRun URMBitRun.Graph URMSeparator
+
+def wordsOf (p n i : Nat) : List (BitVec p) :=
+  (List.range n).map fun j => BitVec.ofNat p (i / (2^p)^j)
+
+def ticks (p n d : Nat) := n*(3*p+d*(3*p+4)+8)+3
+
+def selectors {p : Nat} (xs ys : List (BitVec p)) : IO (Nat × Nat) := do
+  let j := xs.map BitVec.toNat
+  let d := ys.map BitVec.toNat
+  let expected := j.map fun x => !(d.contains x)
+  let start := Selector.start xs ys
+  let mut s := start
+  let time := ticks p xs.length ys.length
+  let mut n := 0
+  for _ in [:time+1] do
+    unless Selector.credit s ≤ Selector.space p xs.length ys.length do
+      throw (IO.userError "selector space")
+    let some z := Selector.step s | break
+    unless Selector.credit z ≤ Selector.credit s do throw (IO.userError "selector growth")
+    s := z
+    n := n+1
+  let stop := {start with pc := Selector.Mode.done, out := expected}
+  unless s == stop && n == time && (Selector.step s).isNone do
+    throw (IO.userError "selector flags, counters, restoration or duration")
+  let r : Slots.Map 4 := fun x => ⟨(3*x+1)%5,Nat.mod_lt _ (by decide)⟩
+  let u := (Directory.file j r).rev
+  let f : Write.Fields := ⟨[.pair true,.arc],[true,false],[false],[true],[false,true]⟩
+  let selected := j.filter fun x => !(d.contains x)
+  let slots := selected.reverse.flatMap fun x => Packet.unary ((3*x+1)%5)
+  let mut total := 0
+  for drop in [false,true] do
+    let g := {f with tags := List.replicate selected.length (.edit drop) ++ f.tags,
+                     slots := slots ++ f.slots}
+    let goal := Selector.Work.edit {stop with out := []} ⟨.done,drop,u,[],[],g⟩
+    let mut a := Selector.Work.test drop u f start
+    let budget := Selector.duration p xs.length ys.length 4
+    let mut k := 0
+    for _ in [:budget+1] do
+      unless Selector.area a ≤ Selector.limit p xs.length ys.length 4 f do
+        throw (IO.userError "combined edit peak")
+      let some z := Selector.move a | break
+      a := z
+      k := k+1
+    unless a == goal && k == time+2*u.length+j.length+3 && k ≤ budget &&
+        (Selector.move a).isNone && g == Directory.edits 4 drop (Directory.file j r) d f do
+      throw (IO.userError "combined edit order, restoration, data or time")
+    total := total+k
+  return (n,total)
+
+def joinCheck {p : Nat} (d : List (BitVec p)) (a b : List (Row p 0)) : IO Nat := do
+  let xs := Labels.labels (a++b)
+  let l := Labels.labels a
+  let r := Labels.labels b
+  let left := a.flatMap fun e => [(names e).1,(names e).2]
+  let right := b.flatMap fun e => [(names e).1,(names e).2]
+  let expected := (Shape.junction (d.map BitVec.toNat) left right).map (BitVec.ofNat p)
+  let mut s := Junction.start xs d l r
+  let n := xs.length
+  let time := ticks p n d.length+ticks p n l.length+ticks p n r.length+
+    n*(2*p+3)+expected.length*p+5
+  let mut k := 0
+  for _ in [:time+1] do
+    unless Junction.cells s ≤ Junction.space p n d.length l.length r.length do
+      throw (IO.userError "junction peak")
+    let some z := Junction.step s | break
+    s := z
+    k := k+1
+  unless s == Junction.finish expected d l r && k == time && (Junction.step s).isNone do
+    throw (IO.userError "junction order, time or directory restoration")
+  return k
+
+def main : IO Unit := do
+  let mut pairs := 0
+  let mut probes := 0
+  let mut edits := 0
+  let mut forks := 0
+  let mut steps := 0
+  for p in [:3] do
+    let radix := 2^p
+    for n in [:4] do
+      for i in [:radix^n] do
+        for m in [:3] do
+          for j in [:radix^m] do
+            let (a,b) ← selectors (wordsOf p n i) (wordsOf p m j)
+            pairs := pairs+1
+            probes := probes+a
+            edits := edits+b
+    for n in [:3] do
+      for i in [:radix^(2*n)] do
+        let rows : List (Row p 0) := (List.range n).map fun j =>
+          ((BitVec.ofNat p (i / radix^(2*j)),BitVec.ofNat p (i / radix^(2*j+1))),false,true,0)
+        for k in [:n+1] do
+          for d in [] :: ((List.range radix).map fun x => [BitVec.ofNat p x]) do
+            steps := steps + (← joinCheck d (rows.take k) (rows.drop k))
+            forks := forks+1
+  let a : List (Row 9 0) := [((300,7),false,true,0),((7,9),true,false,1)]
+  let b : List (Row 9 0) := [((8,300),false,false,1),((7,511),false,true,0)]
+  let d : List (BitVec 9) := [511,9,9,256]
+  let wide ← joinCheck d a b
+  IO.println s!"{pairs} selectors in {probes} steps, {2*pairs} linked edits in {edits} steps"
+  IO.println s!"{forks+1} junctions in {steps+wide} steps"
+LEAN
+check_lean "$out/Banks.log" -DwarningAsError=true --run "$out/Banks.lean"
+cat > "$out/SpliceTest.lean" <<'LEAN'
+import URMPostorderGraphSplice
+open URMBitRun URMBitRun.Graph URMBitRun.Graph.Script
+
+def compete : Keyed.Best := fun x y => List.zipWith (fun a b => a && !b) x y
+
+def trial {j : Nat} (v : Nat) (rows : List (Keyed.Entry j)) (z : Keyed.Entry j) : IO Nat := do
+  let old := rows.map Keyed.pack
+  let mut s := Splice.start (Trial.Lookup.encode old) (word z.1) z.2
+  let cap := Splice.space j v
+  let bound := Splice.time j v
+  let skipped := rows.takeWhile fun x => x.1 != z.1
+  let hit := decide (skipped.length < rows.length)
+  let cost := skipped.length*(4*j+3*v+5) + (if hit then 5*j+3*v+8 else j+v+4)
+  let mut n := 0
+  let mut calls := 0
+  unless Splice.cells s ≤ cap do throw (IO.userError "initial size")
+  for _ in [:bound+1] do
+    if s.pc == .compete then
+      calls := calls+1
+      unless s.payload == z.2 && rows[skipped.length]? == some (z.1,s.row) do
+        throw (IO.userError "competition argument order")
+    let some t := Splice.step compete s | break
+    unless Splice.cells t ≤ cap && Splice.cells t ≤ Splice.cells s + 2 do
+      throw (IO.userError "splice storage")
+    n := n+1
+    s := t
+  let expected := (Keyed.put compete z rows).map Keyed.pack
+  unless expected == Keyed.insert j compete (Keyed.pack z) old &&
+      s == Splice.finish (Trial.Lookup.encode expected) && (Splice.step compete s).isNone &&
+      calls == (if hit then 1 else 0) && n == cost && n ≤ bound do
+    throw (IO.userError s!"splice mismatch for {j} {v} {old} {Keyed.pack z}, steps {n}/{cost}")
+  return n
+
+def main : IO Unit := do
+  let mut count := 0
+  let mut repeated := 0
+  let mut hits := 0
+  let mut steps := 0
+  for j in [:3] do
+    for v in [:3] do
+      let radix := 2^j * 2^v
+      let entry : Nat → Keyed.Entry j := fun x =>
+        (BitVec.ofNat j x, word (BitVec.ofNat v (x / 2^j)))
+      for k in [:3] do
+        for code in [:radix^k] do
+          let rows := (List.range k).map fun i => entry ((code / radix^i) % radix)
+          let dup := decide ((rows.map Prod.fst).eraseDups.length < k)
+          for i in [:radix] do
+            let z := entry i
+            steps := steps + (← trial v rows z)
+            count := count+1
+            if dup then repeated := repeated+1
+            if rows.any (fun x => x.1 == z.1) then hits := hits+1
+  IO.println s!"{count} insertions, {repeated} on repeated keys, {hits} hits, {steps} steps"
+LEAN
+check_lean "$out/SpliceTest.log" -DwarningAsError=true --run "$out/SpliceTest.lean"
+cat > "$out/Guards.lean" <<'LEAN'
+import URMPostorderGraphFeasible
+import URMPostorderGraphRival
+open URMBitRun URMBitRun.Graph URMBitRun.Graph.Script
+
+-- The oracle uses the original endpoints and unencoded Int weights.
+structure E where
+  x : Nat
+  y : Nat
+  req : Bool
+  allow : Bool
+  cost : Int
+  deriving BEq
+
+def wire (e : E) : Row 4 104 :=
+  ((BitVec.ofNat 4 e.x,BitVec.ofNat 4 e.y),e.req,e.allow,BitVec.ofInt 105 e.cost)
+
+def samples : List (List E) := Id.run do
+  let mut data : List (List E) := [[]]
+  for k in [:64] do
+    for c in [0,3] do
+      let a : E := ⟨0,1,k.testBit 0,k.testBit 1,-7⟩
+      let b : E := ⟨2,1,k.testBit 2,k.testBit 3,0⟩
+      let d : E := ⟨2,c,k.testBit 4,k.testBit 5,-7⟩
+      data := [a,b,d] :: data
+  let r : E := ⟨1,0,true,true,-(2^100)⟩
+  let s : E := ⟨2,3,true,true,2^100⟩
+  let x : E := ⟨2,1,false,true,0⟩
+  let y : E := ⟨3,0,false,true,0⟩
+  let z : E := ⟨15,15,true,true,1⟩
+  return data ++ [[r],[r,s],[r,r],[x,x],[z],[{z with req := false}],
+    [{r with allow := false}],[r,{r with x := 0, y := 1}],
+    [r,x,s,y],[{r with req := false, cost := 0},x,{s with req := false, cost := 0},y],
+    [r,s,x,y,⟨4,5,true,true,-1⟩,⟨6,7,false,true,0⟩]]
+
+def main : IO Unit := do
+  let mut files := 0
+  let mut subsets := 0
+  let mut valid := 0
+  let mut absent := 0
+  let mut ties := 0
+  let mut negative := 0
+  let mut joins := 0
+  let mut rivals := 0
+  let mut pairs := 0
+  for xs in samples do
+    let es := xs.map wire
+    let d := tree es
+    let mut best : Option Int := none
+    let mut count := 0
+    for m in [:2^xs.length] do
+      let selected := (List.range xs.length).filterMap fun i =>
+        if m.testBit i then xs[i]? else none
+      -- A record predicate selects all equal occurrences together.
+      if xs.filter (fun e => selected.contains e) != selected then continue
+      let chosen := selected.map wire
+      let got := Degree.run (fun e => chosen.contains e) d
+      let endpoints := selected.flatMap fun e => [e.x,e.y]
+      let legal := xs.all (fun e => !e.req || selected.contains e) &&
+        selected.all (fun e => e.allow) && endpoints.eraseDups.length == endpoints.length
+      let sum := selected.foldl (fun z e => z+e.cost) (0 : Int)
+      unless got.ok == legal && got.total == sum &&
+          (List.finRange (width es+1)).all (fun i => got.load i == 0) do
+        throw (IO.userError s!"degree or signed score on file {files}, subset {m}")
+      for n in [:2^xs.length] do
+        let other := (List.range xs.length).filterMap fun i =>
+          if n.testBit i then xs[i]? else none
+        if xs.filter (fun e => other.contains e) != other then continue
+        let opposite := other.map wire
+        let cover := other.flatMap fun e => [e.x,e.y]
+        let same := (List.range 16).all fun i => endpoints.count i == cover.count i
+        let f := fun e => chosen.contains e
+        let g := fun e => opposite.contains e
+        unless Rival.same f g d == same && Rival.agree f g d == (selected == other) do
+          throw (IO.userError "comparison with unmasked rival")
+        pairs := pairs+1
+        if legal && same && selected != other then rivals := rivals+1
+      subsets := subsets+1
+      if legal then
+        valid := valid+1
+        if sum < 0 then negative := negative+1
+        if best.isNone || best.getD sum < sum then
+          best := some sum
+          count := 1
+        else if best == some sum then
+          count := count+1
+    let want := best.isSome
+    if !want then absent := absent+1
+    if count > 1 then ties := ties+1
+    let t := width es
+    let a := Feasible.algebra t
+    let tab := Typed.solve a d
+    unless Feasible.accepts es == want && tab == (if want then [(0,())] else []) do
+      throw (IO.userError s!"ordinary feasibility on file {files}")
+    -- One ordinal is enough. Test padded keys and both reply branches
+    -- without materializing the full trial grid.
+    let v := if es.length < 2 then PacketReply.field es else 3
+    let fmt := Feasible.format t v
+    let b := Ordinal.best fmt a
+    let f := Ordinal.branch fmt a
+    unless Readout.answer b f 0 (Ruler.query (t+1)) v d == (want :: List.replicate v false) do
+      throw (IO.userError s!"padded reply on file {files}")
+    joins := joins + ((emit d []).filter (· == .join)).length
+    files := files+1
+  unless rivals > 0 && absent > 0 && ties > 0 && negative > 0 && joins > 0 do
+    throw (IO.userError "missing guard cases")
+  IO.println s!"{pairs} profile pairs, {rivals} distinct rivals to legal candidates"
+  IO.println s!"PASS {files} files and replies, {joins} joins, {subsets} choices, {valid} ordinary matchings, {negative} negative, {absent} infeasible files, {ties} files with tied optima"
+LEAN
+check_lean "$out/Guards.log" -DwarningAsError=true --run "$out/Guards.lean"
+cat > "$out/OffersTest.lean" <<'LEAN'
+import URMPostorderGraphDecision
+open URMBitRun URMBitRun.Trial URMBitRun.Graph URMBitRun.Graph.Script
+
+def choose : Uniform.Family := fun _ c l r i =>
+  if i == 2 then none else
+  let a := match c with
+    | .leaf => 0
+    | .join => 1
+    | .one (.add j) => j.val
+    | .one (.drop j) => j.val + 1
+    | .one (.edge j k req allow v) => j.val+k.val+req.toNat+allow.toNat+v.natAbs
+  some (BitVec.ofNat _ (i%3),[decide (a%2 = 0),l.isEmpty, r.isEmpty != (i == 0)])
+
+def compete (x y : Word) : Word := x.zipWith (fun a b => a && !b) y
+
+def sample (w t : Nat) (c : Cmd t) (ts : List Table) (acc : Table) (i : Nat) :
+    IO (Nat × Bool × Bool × Bool) := do
+  let b := t+1
+  let j := Width.key b
+  let h := Width.proposal b
+  let u := word (BitVec.ofNat (Width.total b) i)
+  let e : Env t := (c::[.leaf,.join],ts)
+  let script := Trial.Cursor.file w e.1
+  let bound := Uniform.time b 3 script.length
+  let cap := u.length+Uniform.space t 3 12 script.length
+  let rule := Uniform.compile choose
+  let expected := (Ledger.work compete (choose t)).add j h e i acc
+  let mut x : Uniform.Port := (u,Commit.result w e acc)
+  let mut n := 0
+  while n < 50000 do
+    unless Uniform.cost x ≤ cap do throw (IO.userError "worker space")
+    let some y := Uniform.step compete rule x | break
+    x := y
+    n := n+1
+  let some (.post zero bank) := x.2.data | throw (IO.userError "missing post state")
+  unless x.1 == u && x.2.script == script && x.2.slots == b && zero == (i == 0) &&
+      bank == Commit.bank e expected && n ≤ bound && (Uniform.step compete rule x).isNone do
+    throw (IO.userError s!"wrong desk, slots {b}, weight {w}, index {i}, {repr c}")
+  let hit := (Uniform.candidate (choose t) e u).isSome
+  return (n,zero,hit,expected.length > acc.length)
+
+def main : IO Unit := do
+  let mut offers := 0
+  let mut ticks := 0
+  let mut closes := 0
+  let mut hits := 0
+  let mut fresh := 0
+  for t in [0,1,3] do
+    let j := Width.key (t+1)
+    let h := Width.proposal (t+1)
+    let a : Fin (t+1) := ⟨t,Nat.lt_succ_self _⟩
+    let rows := [Keyed.pack (j := j) (0,[true,false,true]),Keyed.pack (j := j) (1,[false,true,true])]
+    let tests := [0,1,2,5,2^h-1,2^h,2^(h+j),2^(h+j)+2^h+1,2^(h+j+1),2^(2*j+h)-1]
+    for w in [0,3,67] do
+      let cs : List (Cmd t × List Table) :=
+        [(.leaf,[]),(.one (.add a),[rows]),(.one (.drop 0),[[]]),(.join,[rows,rows]),
+         (.join,[rows,[],rows]),(.one (.edge 0 a true false (-(2^w))),[rows,rows]),
+         (.one (.edge a 0 false true (2^w-1)),[rows])]
+      for (c,ts) in cs do
+        for acc in [[],rows] do
+          for i in tests do
+            let (n,z,hit,newRow) ← sample w t c ts acc i
+            offers := offers+1
+            ticks := ticks+n
+            closes := closes+z.toNat
+            hits := hits+hit.toNat
+            fresh := fresh+newRow.toNat
+  IO.println s!"{offers} physical offers in {ticks} steps, {closes} close flags, {hits-fresh} competitions, {fresh} new rows, {offers-hits} misses"
+LEAN
+check_lean "$out/OffersTest.log" -DwarningAsError=true --run "$out/OffersTest.lean"
+cat > "$out/Optimum.lean" <<'LEAN'
+import URMPostorderGraphReference
+open URMBitRun URMBitRun.Graph
+
+-- Opposite edges occur in consecutive pairs. A two-edge matching
+-- on four vertices covers all four. It is uniquely restricted exactly
+-- when neither of the other two pairs is present in the graph.
+def ends : List (Nat × Nat) := [(0,1),(2,3),(0,2),(1,3),(0,3),(1,2)]
+
+def weight (i : Nat) : Int :=
+  ([-(2^90),-7,0,0,2^90,2^90+1] : List Int)[i]?.getD 0
+
+def check (graph req allow : Nat) : IO (Option Int × Bool) := do
+  let edges := (List.range 6).filter fun i => graph.testBit i
+  let file : List (Row 2 96) := edges.map fun i =>
+    let (x,y) := ends[i]?.getD (0,0)
+    ((BitVec.ofNat 2 x, BitVec.ofNat 2 y),req.testBit i,allow.testBit i,BitVec.ofInt 97 (weight i))
+  let pairs := [[0,1],[2,3],[4,5]].filter fun xs => xs.all edges.contains
+  let short := [] :: edges.map (fun i => [i])
+  let legal := fun xs : List Nat => xs.all (fun i => allow.testBit i) &&
+    edges.all (fun i => !req.testBit i || xs.contains i)
+  let candidates := short ++ (if pairs.length == 1 then pairs else [])
+  let scores := (candidates.filter legal).map fun xs => (xs.map weight).sum
+  let want := scores.max?
+  let got := Reference.solve file
+  unless got == want do
+    throw (IO.userError s!"graph {graph} required {req} allowed {allow}, {got} vs {want}")
+  return (got, want.isNone && (short ++ pairs).any legal)
+
+def main : IO Unit := do
+  let mut files := 0
+  let mut absent := 0
+  let mut negative := 0
+  let mut blocked := 0
+  for graph in [:64] do
+    for (req,allow) in [(0,63),(1,63),(3,3),(5,63),(16,15),(graph,graph)] do
+      let (res,diff) ← check graph req allow
+      files := files+1
+      absent := absent+res.isNone.toNat
+      negative := negative+(decide (res.getD 0 < 0)).toNat
+      blocked := blocked+diff.toNat
+  unless blocked > 0 && negative > 0 do throw (IO.userError "missing signed cases")
+  IO.println s!"{files} signed optima, {absent} infeasible, {negative} negative, {blocked} feasible only as ordinary matchings"
+LEAN
+check_lean "$out/Optimum.log" -DwarningAsError=true --run "$out/Optimum.lean"
