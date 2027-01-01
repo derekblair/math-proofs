@@ -32,7 +32,8 @@ theorem copies_append (es fs : List (Token I)) :
   induction es with
   | nil => exact (Nat.zero_add _).symm
   | cons e es ih =>
-    cases e <;> simp only [List.cons_append,copies,ih] <;> omega
+    cases e <;> simp only [List.cons_append,copies,ih]
+    omega
 
 theorem counts (a : Formula I) :
     (tokens a).length+1 ≤ 2*a.size ∧ moves (tokens a)+1 ≤ a.size ∧

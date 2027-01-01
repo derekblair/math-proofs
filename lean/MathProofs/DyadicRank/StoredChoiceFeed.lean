@@ -26,9 +26,9 @@ def binding (o : Order (Fin n)) (e p b r : ℕ) (d : Bank) (s : Space) :
   · let a : Fin n := ⟨0,h⟩
     let z := StoredMeter.plan (StoredPad.order o) (StoredPad.hostList (StoredRaw.read n e d).1 a)
       (e+2*n) p b r (StoredPath.source n e) s d
-    simp only [generate,StoredMeter.launch,dite_eq_left h,StoredThread.wrap,StoredNet.wrap_eq]
+    simp only [StoredMeter.generate,StoredMeter.launch,dite_eq_left h,StoredThread.wrap,StoredNet.wrap_eq]
     exact ⟨_,(stream_spec a (z.1.atPrime q x).out.1).2⟩
-  · simp only [generate,StoredMeter.launch,dite_eq_right h]
+  · simp only [StoredMeter.generate,StoredMeter.launch,dite_eq_right h]
     exact ⟨_,.leaf _⟩
 
 def issue (ρ : Rates) (L : ℕ) (a : Plan n p) (f : Binding a) :

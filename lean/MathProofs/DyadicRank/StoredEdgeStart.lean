@@ -34,6 +34,7 @@ theorem clear_spec (hm : c+t*A ≤ m.size) (ha : c+t*A < 2^A) (v : ℕ) :
     · intro i hi
       cases i with
       | zero =>
+        unfold resetFee at ht
         rw [Nat.zero_mul,Nat.add_zero,ht.read (Or.inl le_rfl),hz]
       | succ i =>
         rw [Nat.succ_mul,← Nat.add_assoc,Nat.add_right_comm]

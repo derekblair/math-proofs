@@ -4,7 +4,7 @@ import MathProofs.DyadicRank.StoredCoeffDigits
 its own biased digit and produces the exact typed copy operand. -/
 noncomputable section
 namespace DyadicRank.StoredCoeff
-open Rank48 (Ix left right splitIndex)
+open Rank48 (Ix splitIndex)
 open StoredNet (Cell Branch Sides preMix postMix)
 variable {X : Type} {q b m : ℕ}
 
@@ -28,14 +28,14 @@ theorem before_spec (hq : q ≤ 2^b) (z : Sides (Branch X) m) :
     Matches (before b q m z) (preMix X b q m z) := by
   cases z with
   | inl a =>
-    change Matches (port b m Sum.inl (lhs b q) a) (StoredNet.mixPort b q m Sum.inl left a)
+    change Matches (port b m Sum.inl (lhs b q) a) (StoredNet.mixPort b q m Sum.inl Rank48.left a)
     unfold port StoredNet.mixPort
     apply row_spec
     intro i
     rw [lhs_spec hq]
     exact ⟨rfl,by omega⟩
   | inr a =>
-    change Matches (port b m Sum.inr (rhs b q) a) (StoredNet.mixPort b q m Sum.inr right a)
+    change Matches (port b m Sum.inr (rhs b q) a) (StoredNet.mixPort b q m Sum.inr Rank48.right a)
     unfold port StoredNet.mixPort
     apply row_spec
     intro i

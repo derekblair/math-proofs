@@ -29,8 +29,8 @@ theorem digits_spec (I : Type) (b z : ℕ) :
   | succ b ih =>
     obtain ⟨he,hl⟩ := ih (z/2)
     by_cases hz : z%2 = 0 <;>
-      simp only [digits,numeral,hz,if_true,if_false,twice,tokens,size,he,
-        List.append_assoc,List.cons_append,List.nil_append] <;> omega
+      simp only [digits,numeral,hz,ite_true,ite_false,twice,tokens,size,he,
+        List.append_assoc,List.cons_append,List.nil_append,true_and] <;> omega
 
 def terms (b : ℕ) (w : A → ℕ × ℕ) (f : A → I) : List A → Packet I
   | [] => ([.lit 0],0)
