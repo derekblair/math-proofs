@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 106 · PARTIAL · Lean modules and focused audit passed on bakkie.** The [three new replays](#tranche-106-replays) cover edit budgets, first choices, nested cuts and guides with up to six incoming profiles. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-106) and [checks](../../../VERIFY-196.md#tranche-106-checks).
+**Tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [three new replays](#tranche-106-replays) cover edit budgets, first choices, nested cuts and guides with up to six incoming profiles. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-106) and [checks](../../../VERIFY-196.md#tranche-106-checks).
 
 **Historical checkpoint, tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-105-replays) check on-demand reconstruction, cut prices, numbered rules and separators with several exceptions. See the [module map](../../../lean/docs/hasse-jump.md#tranche-105) and [checks](../../../VERIFY-196.md#tranche-105-checks).
 

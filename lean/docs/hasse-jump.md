@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 106 · PARTIAL · Lean modules and focused audit passed on bakkie.** The [25 new modules](#tranche-106) give a bounded list with complete local root coverage, minimum-price cuts, a first-predecessor journal and a restricted joint guide reader. See the [checks](../../VERIFY-196.md#tranche-106-checks).
+**Tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [25 new modules](#tranche-106) give a bounded list with complete local root coverage, minimum-price cuts, a first-predecessor journal and a restricted joint guide reader. See the [checks](../../VERIFY-196.md#tranche-106-checks).
 
 **Historical checkpoint, tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [eighteen new modules](#tranche-105) address a complete reference directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
