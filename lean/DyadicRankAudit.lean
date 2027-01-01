@@ -8750,6 +8750,84 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.peak_tree
 #print axioms DyadicRank.StoredBit.FastLoop.peak_spec
 #print axioms DyadicRank.StoredReuse.Machine.observed_bits
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.power_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.inverse_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.difference
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.read_cell
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.initial
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.advance
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.head_mem
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.blocks
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.whole
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.column_perm
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.single
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.fibre_sum
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.fold_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.dot
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.sample_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.clear_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.sizes
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.norm_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.fixed
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.hits_length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.save_length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.zero_enough
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.lift_enough
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.retire
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.label_lt
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.missing
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.start_cover
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.pass_cover
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.clear_cover
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.transformed
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.correct
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.from_keys
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.unguarded
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.batch_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.load_length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.trace_length
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.transfers
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.correct_row
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.replay_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.row_mem
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.rows_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.rows_mono
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.rows_join
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.rank_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.rank_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.basis_of
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.picked
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.emit_exact
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.merge_rank
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.interpolate
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.factor
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.pos_finRange
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.interval_all
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.pos_left
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.pos_right
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Interval.split
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Interval.shore
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.rational_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.modular_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.direction
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.tree_rank
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.generated_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.observed_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.peak_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.ordered_simple
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.vertex_list
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.vertex_inj
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.ordered_mem
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.volume_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.rename_cut
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.rename_bound
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.ordered_bound
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.grid
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.screened_peak
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.ranked_bits
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.doubled_volume
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.doubled_rank
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.doubled_grid
 
 open Lean
 
@@ -8772,7 +8850,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2253 && checked > 0 do
+  unless modules == 2273 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
