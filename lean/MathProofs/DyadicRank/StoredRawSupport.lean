@@ -79,7 +79,7 @@ theorem compact_panel (K : Type) [Zero K] [One K] (n : ℕ) (N : Rows) (t : Shor
     (xs : List ℕ) : panel K n (compact N) t xs = panel K n N t xs := by
   have hs (x : ℕ) : supports n (compact N) t x = supports n N t x := by
     ext j
-    simp only [supports,Finset.mem_filter,hit,compact,clean_mem]
+    rw [supports,supports,Finset.mem_filter,Finset.mem_filter,hit,hit,compact,clean_mem]
   simp only [panel,hs]
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Raw

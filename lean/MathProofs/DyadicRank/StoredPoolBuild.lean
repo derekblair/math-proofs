@@ -78,7 +78,7 @@ theorem build_cells (hd : xs.Nodup) (hn : Packed names w b xs)
     · intro y hy
       exact (hfree y (fun h => hy (List.mem_cons_of_mem x h))).trans
         (hsame y (fun h => hy (List.mem_cons.mpr (.inl h))))
-    · rw [hcost,Nat.succ_mul]
+    · rw [hcost,Nat.succ_mul xs.length]
       omega
 
 theorem build_spec (hd : xs.Nodup) (hn : Packed names w b xs)

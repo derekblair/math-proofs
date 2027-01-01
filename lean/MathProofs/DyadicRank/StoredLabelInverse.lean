@@ -47,7 +47,7 @@ theorem scatter_spec (hd : xs.Nodup) (hp : Packed src w b (pos xs))
       · have hne : x ≠ y := fun h => hx (h ▸ hy)
         rw [hk _ (fun h => hne (Fin.ext h.symm)),pu y hy,List.idxOf_cons_ne _ hne]
         omega
-    · rw [cu,Nat.succ_mul]
+    · rw [cu,Nat.succ_mul xs.length]
       omega
 
 def Table (o : Order (Fin n)) (tab w : ℕ) (b : Bank) :=

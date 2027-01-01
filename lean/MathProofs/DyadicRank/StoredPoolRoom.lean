@@ -38,7 +38,8 @@ theorem peak_le (hx : xs.Nodup) (hy : ys.Nodup) (hs : ys ⊆ xs) (t : Shore) :
   simp only [Project.peak,Project.frame,Sort.high,Sort.endSort,layout,Project.line,
     Project.pos,limit,ceiling,max_le_iff,Nat.add_assoc,Nat.mul_assoc w,← Nat.mul_add w]
   exact ⟨Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _,
-    Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _,
+    ⟨Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _,
+      Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _⟩,
     Nat.add_le_add_left (Nat.mul_le_mul_left w (by omega)) _⟩
 
 structure Room (N : Rows) (t : Shore) (xs : List ℕ) (tmp out w top : ℕ) : Prop where
@@ -56,7 +57,7 @@ theorem Room.restrict (h : Room N t xs tmp out w top)
     have := Nat.pow_le_pow_left ha 2
     exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) _
 
-theorem Room.high (h : Room N t xs tmp out w top) (hd : xs.Nodup) :
+theorem Room.high (h : Room N t xs tmp out w top) :
     Sort.high (layout N t xs out w) ≤ top := by
   have hm := hits_le N t xs
   refine le_trans ?_ h.space
