@@ -27,9 +27,9 @@ theorem addressable (s : Shape) :
     File.front s.p s.n s.M + (s.e+s.n)*File.stride s.n < 2^s.machine.address := by
   obtain ⟨_,hw,hp⟩ := widths s
   obtain ⟨hf,hn⟩ := fields_fit s
-  have h₁ : base s.n s.e ≤ s.cells := by unfold base Shape.cells words; omega
+  have h₁ : base s.n s.e ≤ s.cells := by unfold base Shape.cells StoredBit.words; omega
   have h₂ : (s.p+2)*s.n + 2*(s.e+s.n) ≤ s.cells := by
-    unfold Shape.cells Shape.ledger words
+    unfold Shape.cells Shape.ledger StoredBit.words
     omega
   have hs : File.stride s.n ≤ 2*s.machine.word := by
     have := s.log_min
@@ -84,7 +84,7 @@ def price (p n M : ℕ) (u b : Bank) (G : Graph n) (y : Pattern.Weight p n) :=
 
 theorem price_eq (h : File.Valid M u N z) (hb : span (shape p n M u) ≤ b.size) :
     price p n M u b N z + 3*n*(shape p n M u).tariff = priced (shape p n M u) N z := by
-  dsimp only [price, priced, coarse]
+  dsimp only [price, priced, coarse, File.shape]
   rw [← saved h hb]
   ring
 

@@ -46,8 +46,8 @@ theorem fall_eq [NeZero q] (h : legal ((u :: t) ++ p))
   | leaf => rfl
   | gate a =>
     have hx := (bounds h.2.1).1
-    simp only [adjust, left, ite_eq_right hx.ne', param, decode_tag, binary, mulCost]
-    rfl
+    have he : left (.gate a) ≠ 0 := hx.ne'
+    simp only [adjust, ite_eq_right he, param, decode_tag, binary, mulCost]
 
 theorem fall_spec [NeZero q] (hq : q < 2^w) (h : legal ((u :: t) ++ p))
     (hs : spaced p (u :: t)) (hb : cursor ((u :: t) ++ p)*w ≤ b.size)

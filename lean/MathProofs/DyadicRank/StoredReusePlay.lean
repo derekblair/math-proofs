@@ -36,7 +36,7 @@ theorem play_spec [NeZero q] (hq : q < 2^w) (h : legal (t ++ p))
   obtain ⟨hn,hl,hx',hy',ha',hv',hd',ho'⟩ := reverse_spec hq h hs hc
     (hm.trans_eq he.symm) ht' (Nat.two_pow_pos w) hp (a.reads+1) (a.writes+1)
   simp only [play, hp', field, (ht.read hk).1, ZMod.natCast_zmod_val]
-  refine ⟨rfl,hn,hl,hx'.trans ?_,hy'.trans ?_,ha'.trans (he.trans ha),hv',hd',fun i hi =>
+  refine ⟨trivial,hn,hl,hx'.trans ?_,hy'.trans ?_,ha'.trans (he.trans ha),hv',hd',fun i hi =>
     (ho' i hi).trans ((he' i (hi.adjoint hk)).trans (ho i hi))⟩
   · rw [show a.reads = _ from hx]; omega
   · rw [show a.writes = _ from hy]; omega

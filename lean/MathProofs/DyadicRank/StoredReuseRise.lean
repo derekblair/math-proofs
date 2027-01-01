@@ -29,6 +29,7 @@ theorem compute_eq [NeZero q] (h : legal ((u :: t) ++ p))
     simp only [compute, left, right, param, ite_eq_right hx.ne', decode_tag,
       field, (ht.read h.2.1).1, (ht.read h.2.2).1, ZMod.natCast_zmod_val,
       eval, StoredBit.Heap.result]
+    cases a.coeff <;> rfl
 
 def storeRise (w : ℕ) (b : Bank) (j prev value : ℕ) :=
   set w (set w (set w b (j-4) prev) j value) (j+1) 0
@@ -64,7 +65,7 @@ theorem rise_spec [NeZero q] (hq : q < 2^w) (h : legal ((u :: t) ++ p))
   obtain ⟨ha,hp,hv,hz,ho⟩ := storeRise_spec hs.min
     (show last p t < 2^w by omega) ((ZMod.val_lt (eval u (values (t ++ p)))).trans hq) hb
   simp only [rise, hd.1, hd.2.1, hd.2.2.1, hd.2.2.2, compute_eq h ht, reads_eq h]
-  refine ⟨rfl,rfl,rfl,rfl,ha,?_,ho⟩
+  refine ⟨trivial,trivial,trivial,trivial,ha,?_,ho⟩
   rw [Trace]
   refine ⟨Trace.keep ht hs.1 (fun j hj => ho j (by omega) (by omega) (by omega))
     (fun _ hj => old_value hj u) (fun _ _ => rfl),

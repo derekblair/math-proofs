@@ -43,8 +43,9 @@ theorem measured (s : Shape) (N : Rows) (q : ℕ)
   have he := Nat.le_mul_of_pos_left s.e hr
   have hq := Nat.mul_le_mul_left (r^2) (Nat.le_succ s.n)
   rw [Nat.mul_comm (r^2) (s.n+1)] at hq
-  exact ⟨bounded (pick_selects q) hr hp hv, fee_le (pick_selects q) hr hp hv
-    (by omega) (by omega) (by omega) (by omega)⟩
+  exact ⟨bounded (pick_selects q) hr hp hv, fee_le (Q := r*s.e + (s.n+1)*r^2)
+    (pick_selects q) hr hp hv (hn.trans (Nat.le_add_left ..)) (he.trans (Nat.le_add_right ..))
+    (Nat.le_add_right ..) (hq.trans (Nat.le_add_left ..))⟩
 
 open Shape
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)

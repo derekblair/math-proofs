@@ -26,7 +26,7 @@ theorem runs_spec (a : ℕ) (keys : List ℕ) :
       exact ⟨congrArg (List.cons k) ih.1, Nat.succ_le_succ ih.2⟩
     | cons c cs =>
       rw [h] at ih
-      split
+      by_cases he : k/a = c.headD 0/a <;> simp only [he, ↓reduceIte]
       · exact ⟨congrArg (List.cons k) ih.1, Nat.le.step ih.2⟩
       · exact ⟨congrArg (List.cons k) ih.1, Nat.succ_le_succ ih.2⟩
 

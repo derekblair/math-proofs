@@ -36,7 +36,6 @@ theorem growth (n w d : ℕ) (u : Bank) (k j : ℕ) (s : Port) :
   | zero => exact le_rfl
   | succ k ih =>
     rw [scan]
-    dsimp only
     refine le_trans ?_ (ih _ _)
     split <;> dsimp only <;> omega
 
@@ -47,7 +46,6 @@ theorem scan_window {e : ℕ} (h : (scan n w d u k j s).used ≤ e)
   | zero => exact Window.refl ..
   | succ k ih =>
     rw [scan] at h ⊢
-    dsimp only at h ⊢
     by_cases hx : (Slab.fetch d j u).1.val < n
     · rw [ite_eq_left hx] at h ⊢
       have ht := (growth ..).trans h
