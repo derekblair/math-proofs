@@ -17852,6 +17852,67 @@ and size of their common realization follow from
 does not yet give executable Lean code for the merge.
 \end{proof}
 
+\paragraph{Arrows at a fixed expansion.}
+The two quantifiers over roots are worth distinguishing.
+In Lemma~\ref{lem:layout-arrow} fix the expanded target,
+including the padding. Form its finite tree metric by joining
+the root of each child tree to the new root by one edge.
+On each such join keep the old distances within the two trees
+and add one to the sum of the distances to the endpoints for a
+crossing pair. This works before assigning any real bags
+(\lean{Mark.frame\_exists}). The comparison of
+Lemma~\ref{lem:layout-arrow} now has the following precise form
+(\lean{Mark.Frame.test\_iff}):
+\[
+  \text{some assignment passes}
+   \quad\Longleftrightarrow\quad
+  \text{the fixed table contains }(B,U)\text{ for some }B.
+\]
+An assignment specifies the real bags with the required masks
+and loads, and one function on positions per name. A fixed point
+is an occupied position. For an unoccupied position require that
+the function moves one step, that every other neighbour points
+back to this position and that the chosen neighbour does not.
+At adjacent fixed points the real marks agree. Together these
+are the first edge check. The second forbids opposite steps of
+adjacent names.
+
+In the forward direction one can take $B$ to be the proposed
+root. The neutral test uses a row $(M_i,M_i\cup C)$ of the
+unrestricted branch table. This is equivalent to the filled
+neighbourhood test. In one direction restrict to $C$ and its
+neighbours, which have a common host in the row. In the other
+attach at a host of the neighbourhood under a new root $M_i$.
+During reconstruction keep already covered names outside the
+retained set closed under adjacency into the full covered set.
+A missing name then has its entire neutral component missing.
+Grafting at a retained host preserves the invariant. This gives
+a decomposition even when more than one position could host
+the same piece.
+
+For the reverse direction it suffices to minimize the number
+of \emph{distinct} retained names. If a component avoiding the
+boundary still meets the retained set, expose the deletion bag
+as a root and restrict to obtain the required unrestricted row.
+Erase the component everywhere and restore it by that row as
+a hidden branch. This reduces the count, preserves the target
+and can change the real root bag. Thus this argument makes no
+claim about keeping all roots. At a minimum, the neutral
+positions of a missing name form a connected set. Indeed at
+two such positions the components coincide, since neither
+component contains a retained name. Every neighbour outside
+the component is in both bags and hence all intervening bags.
+Choose any occupied position for each name and point to it
+from outside the occupied set. The choice gives the same
+function by uniqueness of the step towards a fixed point.
+For each component meeting the boundary the arrows agree
+throughout the component and move towards every retained
+occurrence of its boundary names
+(\lean{Mark.Prescribed.forced}). This proves the prescribed
+direction rule even though directions are represented by
+functions. The Lean equivalence concerns existence. It does
+not implement a separate search over arrow assignments.
+
 \paragraph{Counting the tests.}
 Put $a=|A|$, $h=\max(1,a)(2a+1)$. A preorder code writes a
 blank for an absent child, otherwise a mask with a terminal bit.
@@ -17985,7 +18046,7 @@ components.
 \begin{theorem}\label{thm:almost-ports}
 Suppose the cover graph $G$ of a numbered order has treewidth
 $w$ and a binary guide of maximum bag size $m$. Assume that each
-intersection of adjacent bags of size greater than $a$ induces
+intersection of size greater than $a$ between adjacent bags induces
 an almost-clique in $G_w$. One can find both optima, including
 the tape of $2n+1$ records, in time
 \[
@@ -18114,7 +18175,27 @@ subtrees would meet pairwise, forcing a bag of size at least
 $q\ell+1$. Thus no polynomial bag bound in the earlier sharper
 regime is possible on this family.
 
-\paragraph{Checks of the two changes.}
+\paragraph{Checks of the joins, rounding and splits.}
+For the exact join, $539$ graph and ordered split pairs through
+four vertices, up to relabelling and with intersections of size
+at most two, gave $1\,617$ trials at capacities one through
+three. Test each possible root independently by completing
+that root to a clique and using elimination. All $23\,961$
+membership tests agreed, with $10\,567$ positive answers.
+At capacity three on $K_{2,4}$ exactly twenty subsets passed.
+Two private singletons on different sides each passed but
+their union failed.
+
+On a fixed five-position expansion the arrow test agreed on
+existence with the full table on $16\,930$ targets. Among the
+$8\,536$ successes, $3\,776$ gave a strict subset of the
+possible roots. One isolated name already suffices. Take no
+boundary, allow load one at the root and zero at all other
+positions. The name can be real at the root and absent
+elsewhere in a decomposition, but then the adjacent neutral
+mark would disagree. Hiding the name gives an empty root
+accepted by both tests.
+
 For rounding, $255\,076$ tuples satisfying the three separation
 inequalities gave $602\,938$ local charge tests, including
 $118\,002$ strict increases. At room $128$ and $a=3$, the
@@ -18240,9 +18321,11 @@ for one constant mask. Tranche 104 treats the two inputs at a
 last join in Lemma~\ref{lem:port-pair}, the first derivation
 bound given decreasing indices, the load arithmetic of
 Lemma~\ref{lem:slack} for all bags of one suitable decomposition
-and the restricted word alphabet. The full profile composition of
-Section~\ref{sec:port-closure}, the original arrow formulation
-and the full time bounds still require further work in Lean.
+and the restricted word alphabet. It also treats the arrow
+equivalence of Lemma~\ref{lem:layout-arrow} for a fixed expansion.
+Interior joins with a prescribed outgoing profile, executable
+merging and the full time bounds still require further work
+in Lean.
 The unrestricted sharper simultaneous bound remains open.
 
 In finite tests the hereditary search matched both minima and
