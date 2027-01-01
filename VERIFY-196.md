@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [18 new modules](#tranche-103) add 361 declarations including 241 theorems. The partition counter and rank reader now give the selected directory on a guide. The [checks](#tranche-103-checks) cover 9,223 axiom reports, 75 Python replays and the 244-page paper. Full guide composition is a written argument. The unrestricted sharper bound remains open.
+**Tranche 104 · PARTIAL · Lean UNVERIFIED.** Individual builds passed for 29 of [30 modules](#tranche-104). The last proof and audit await host memory. The [checks](#tranche-104-checks) include static checks, 79 Python replays and two byte-identical builds of the paper.
+
+**Historical checkpoint, tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [18 new modules](#tranche-103) add 361 declarations including 241 theorems. The partition counter and rank reader now give the selected directory on a guide. The [checks](#tranche-103-checks) cover 9,223 axiom reports, 75 Python replays and the 244-page paper. Full guide composition is a written argument. The unrestricted sharper bound remains open.
 
 **Historical checkpoint, tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [29 new modules](#tranche-102) add 491 declarations and 321 theorems. Small-bag reconstruction and exact guide search now return witnesses. The [checks](#tranche-102-checks) cover 9,050 axiom reports, 71 Python replays and the 236-page paper. The unrestricted sharper bound remains open.
 
@@ -5995,3 +5997,134 @@ All 71 earlier Python regressions and [four new replays](research/reports/2026-1
 | `checkpoint/ReplayLibrary.lean` | `5cc53d9b282b719f927945ec815fccd3b3e8502ef69a744d3e07f81227b0a28f` |
 | `paper.tex` | `9d341992b11189ae035947b8267c48075df064c76d5bf50a41585cbefd246fab` |
 | `paper.pdf` | `808db2f29cbc249d8bdb4afe09849fd450f2564b7d0e82b394fcb051af8e897f` |
+
+## Tranche 104
+
+**PARTIAL · Lean UNVERIFIED.** The [paired profiles](preprints/hasse-jump-treewidth/paper.pdf#page=239) recover all feasible roots after a final join on induced sides that cover every edge. The two small-bag readers return actual trees. The existence proof gives a merged tree with at most $f+g-d$ forks, where $d$ counts an unexpanded target. The first-derivation bound $D\max(1,|U|)$ assumes decreasing discovery numbers and productive child steps.
+
+**Arrows.** The [fixed-expansion equivalence](preprints/hasse-jump-treewidth/paper.pdf#page=240) concerns existence. A passing assignment certifies its proposed root. In the converse, minimizing the distinct retained names may change the root. A one-name example gives strict inclusion. A finite metric for all choices of bags precedes the construction of the arrow functions. The [last module](lean/MathProofs/HasseJump/BagLeafArrowTest.lean) connects these arguments to full rows and states the component direction rule. The runner deferred before Lean started on this source.
+
+**Loads.** [One suitable optimum](lean/MathProofs/HasseJump/BagLeafSlackRead.lean) controls rounded projections of all its bags on all admissible guides. At most one child charges unused space at a fork. The [written proof](preprints/hasse-jump-treewidth/paper.pdf#page=242) gives the resulting cubic term in the intersection bound plus one and allows large almost-cliques after improvement.
+
+**Remaining work.** Finish local verification first. Formalize the interior join consuming child profiles and simultaneously producing an outgoing one, including rounding and the first discoveries. Implement joint reconstruction. Prove the almost-clique algorithm and charge actual operations and full algorithms on the machine. The unrestricted sharper simultaneous bound remains open. See the [module map](lean/docs/hasse-jump.md#tranche-104).
+
+### Tranche 104 checks
+
+**Start.** After fetching, the reused nibbles worktree was clean at `e96ca91a2b96ea11e6e9aef7db81c4169488d8e5`, matching draft [PR #196](https://github.com/derekblair/math-proofs/pull/196) on `research/hasse-jump-treewidth`. All three checks were queued at the start. The 32 changed Lean sources match `e425ffdf08`. All three GitHub builds were still queued at this implementation checkpoint. The PR remained a mergeable draft.
+
+**Build evidence and limits.** Earlier records matched the 1,357 retained objects. Lean 4.35.0 compiled 116 unchanged dependencies and 29 new modules afresh in private tmpfs at `-M24576 -j1` with warnings as errors. The 145 successful source and object digest pairs matched and the logs were clean. Eleven failed draft elaborations were retained separately. Fixes included explicit expansion indices, narrower rewrites, extracting the offer membership lemma from the guide induction and correcting tree distance inequalities.
+
+The serial runner took a lock and checked twice for at least 20,447,232 KiB available and no active Lean process. Other workloads could begin after those checks. Available memory fell below the launch threshold before the last module. Both ten-minute waits ended with exit 79 before the last module launched. The cap stayed unchanged. The 12 GiB lane cgroup recorded a peak of 4,274,520,064 bytes, with zero maximum, out-of-memory and kill events. The [last module](lean/MathProofs/HasseJump/BagLeafArrowTest.lean), umbrella, focused and full audits and kernel replay are outstanding. There are **no new verified axiom totals**. The table records successful compilations only.
+
+| Source | Record stem | Peak RSS (KiB) |
+|---|---|---:|
+| [BagLeafPort.lean](lean/MathProofs/HasseJump/BagLeafPort.lean) | `LeafPort4` | 3,323,332 |
+| [BagLeafDual.lean](lean/MathProofs/HasseJump/BagLeafDual.lean) | `LeafDual1` | 3,323,628 |
+| [BagLeafStretch.lean](lean/MathProofs/HasseJump/BagLeafStretch.lean) | `LeafStretch2` | 3,325,856 |
+| [BagLeafDualCode.lean](lean/MathProofs/HasseJump/BagLeafDualCode.lean) | `LeafDualCode1` | 3,320,144 |
+| [BagLeafDualBounds.lean](lean/MathProofs/HasseJump/BagLeafDualBounds.lean) | `LeafDualBounds1` | 3,325,172 |
+| [BagLeafOverlay.lean](lean/MathProofs/HasseJump/BagLeafOverlay.lean) | `LeafOverlay1` | 3,316,828 |
+| [BagLeafSynchronize.lean](lean/MathProofs/HasseJump/BagLeafSynchronize.lean) | `LeafSynchronize2` | 3,325,048 |
+| [BagLeafProjectPair.lean](lean/MathProofs/HasseJump/BagLeafProjectPair.lean) | `LeafProjectPair2` | 3,330,192 |
+| [BagLeafTwoSides.lean](lean/MathProofs/HasseJump/BagLeafTwoSides.lean) | `LeafTwoSides1` | 3,332,116 |
+| [BagLeafSlack.lean](lean/MathProofs/HasseJump/BagLeafSlack.lean) | `LeafSlack1` | 3,318,268 |
+| [BagLeafSlackCut.lean](lean/MathProofs/HasseJump/BagLeafSlackCut.lean) | `LeafSlackCut1` | 3,309,924 |
+| [BagLeafSlackGuide.lean](lean/MathProofs/HasseJump/BagLeafSlackGuide.lean) | `LeafSlackGuide2` | 3,323,084 |
+| [BagLeafSlackRead.lean](lean/MathProofs/HasseJump/BagLeafSlackRead.lean) | `LeafSlackRead1` | 3,314,732 |
+| [BagLeafPairedReader.lean](lean/MathProofs/HasseJump/BagLeafPairedReader.lean) | `LeafPairedReader1` | 3,336,996 |
+| [BagLeafSlackWords.lean](lean/MathProofs/HasseJump/BagLeafSlackWords.lean) | `LeafSlackWords1` | 3,323,716 |
+| [BagLeafPortCost.lean](lean/MathProofs/HasseJump/BagLeafPortCost.lean) | `LeafPortCost1` | 3,311,632 |
+| [BagLeafArrowAttach.lean](lean/MathProofs/HasseJump/BagLeafArrowAttach.lean) | `LeafArrowAttach1` | 3,307,700 |
+| [BagLeafArrowPieces.lean](lean/MathProofs/HasseJump/BagLeafArrowPieces.lean) | `LeafArrowPieces1` | 3,318,628 |
+| [BagLeafArrowSound.lean](lean/MathProofs/HasseJump/BagLeafArrowSound.lean) | `LeafArrowSound1` | 3,325,536 |
+| [BagLeafArrowTree.lean](lean/MathProofs/HasseJump/BagLeafArrowTree.lean) | `LeafArrowTree2` | 3,327,344 |
+| [BagLeafArrowFlow.lean](lean/MathProofs/HasseJump/BagLeafArrowFlow.lean) | `LeafArrowFlow1` | 3,320,640 |
+| [BagLeafArrowExpose.lean](lean/MathProofs/HasseJump/BagLeafArrowExpose.lean) | `LeafArrowExpose1` | 3,329,556 |
+| [BagLeafArrowTrace.lean](lean/MathProofs/HasseJump/BagLeafArrowTrace.lean) | `LeafArrowTrace1` | 3,329,080 |
+| [BagLeafArrowReduce.lean](lean/MathProofs/HasseJump/BagLeafArrowReduce.lean) | `LeafArrowReduce1` | 3,316,076 |
+| [BagLeafArrowOccupied.lean](lean/MathProofs/HasseJump/BagLeafArrowOccupied.lean) | `LeafArrowOccupied2` | 3,333,372 |
+| [BagLeafArrowDirect.lean](lean/MathProofs/HasseJump/BagLeafArrowDirect.lean) | `LeafArrowDirect1` | 3,334,820 |
+| [BagLeafArrowMetric.lean](lean/MathProofs/HasseJump/BagLeafArrowMetric.lean) | `LeafArrowMetric2` | 3,334,240 |
+| [BagLeafArrowSpan.lean](lean/MathProofs/HasseJump/BagLeafArrowSpan.lean) | `LeafArrowSpan1` | 3,329,968 |
+| [BagLeafArrowFrame.lean](lean/MathProofs/HasseJump/BagLeafArrowFrame.lean) | `LeafArrowFrame2` | 3,338,156 |
+
+**Static and finite checks.** All 32 changed sources were scanned for `sorry`, `admit`, `native_decide` and `sorryAx` with no hits. The [audit](lean/HasseJumpAudit.lean) now requests 9,434 axiom reports, including 211 new pairs of name and axiom requests. Its two new executions and two new examples await Lean. The [preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) and [joint plan](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) passed against companion #194 at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. They found 1,505 distinct sources and 43 matching shared sources with balanced delimiters, no import cycles and no forbidden markers.
+
+All 75 prior regressions and [four new replays](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-104-replays) passed with assertions enabled. Paired profiles matched 23,961 root checks. Arrows and full rows agreed on 16,930 targets with 3,776 strict root inclusions. Rounded profiles matched 528 width decisions and supplied 395 checked trees. Almost-clique splits preserved 22,560 decisions and 176,612 guide maps passed the transfer checks.
+
+**Paper.** Two cached Tectonic builds gave byte-identical [249-page PDFs](preprints/hasse-jump-treewidth/paper.pdf), TeX logs, extracted text and font reports. The diagnostic scan matched only the `infwarerr` package banner.
+
+**Checkpoints.** Both `research/hasse-jump-treewidth` and `lane/math-formalize104-196` received these commits. The PR remains a draft.
+
+| Commit | Change |
+|---|---|
+| `2691770170` | Synchronize independently expanded profiles with a shared fork bound (Lean pending) |
+| `09be964eb1` | Lift expanded witnesses, pair whole shapes and check almost-clique splitting (Lean pending) |
+| `8896d9bf6b` | Join hidden and visible branches, project a shared candidate, and count paired probes (Lean pending) |
+| `191b0d9a35` | Read complementary root sets and account for unused space across linked guide cuts (Lean audit pending) |
+| `36fcaac58f` | Prove the aligned union and projection, add small-bag readers and sparse words (audit pending) |
+| `cab0ee84e8` | Reduce the profile exponent by allocating slack once and split at almost-cliques after improvement |
+| `e784961c22` | Derive leaf acceptance from local arrows and attach each neutral component once |
+| `4381b75367` | Orient convex sets, trace real edges through grafts and cross-check all paired roots on small splits |
+| `0372a2fd8b` | Minimize retained names and recover prescribed graph marks on the fixed expansion |
+| `3f830b5808` | Build a finite position metric for each expansion before assigning real bags |
+| `1afc9ea183` | Distinguish arrow acceptance from exact root recovery on fixed expansions |
+| `a7ffb6607c` | Map the paired and arrow proofs and document finite comparisons (combined audit pending) |
+| `e425ffdf08` | Connect prescribed arrows to nonempty fixed rows and register all thirty modules (audit pending) |
+
+**Evidence.** Records are in `/home/derekblair/projects/math/math-formalize104-196.vMk44tRX` on nibbles. Each successful stem names a command and status (`.run`), resources (`.time`), diagnostics (`.log`) and source and object hashes (`.sha256`). The private tmpfs build directory and its scratch link were removed. The retained overlay was left intact.
+
+**Resume.** Start in a fresh private output directory on nibbles with the retained tranche 97 objects and tranche 103 records still available. The local scripts use the same checkout and resolve their outputs relative to the scripts. Keep this evidence directory unchanged. Use the ordered lists in `deps` and `modules` with `init.sh` and `check-new`. Confirm successful object digests for all 146 inputs before `finish`. That script builds the umbrella, runs the focused queries from `extra.lean`, builds the full audit, checks the plan and axiom names, then runs the earlier replay driver over the imported base. It does not replay the external base from an empty environment.
+
+| File | SHA-256 |
+|---|---|
+| `check-new` | `19d94f5fd96b02bc7fd85845161393b09c9c44bd90c34e1d9543388cfaa838ac` |
+| `finish` | `65d167ce799cb2c0103f46e2d82a8e7483c3ea960a7122e4f75e0b1dd81c5a79` |
+| `plan.py` | `6a2eb1482a48f8f4d0c7d3186e3bb4125680a843753f7b6a618f1d9954c00d1e` |
+| `check-axioms.py` | `7be3b0a8d661d49f1f79fc1a1ff33b66e4149621359229286b8050dae637b679` |
+| `extra.lean` | `87c3a65c7013ac5a750cbe1e635bda35438a7ed46f77df909aed8ebd87ba93b3` |
+| `final-compiled.log` | `818a52eb9dd6bec3f425c5791a6b288b1f8c70ed587209c4b98270247f39286d` |
+| `test-final.log` | `e3f12851d1cc55a185b5eef28f43ee26c4e56f80c8e32e8811d39c1b2bb66724` |
+| `pr-status.json` | `cc7f2918fd0991146dd4d17b18ae29c04ab6677540f34791c1c5c6ba618ad2ca` |
+| `one.sh` | `8e4b10afcd6fd8440b0a05180113c85c764d920b85f8b46dbdda3b561572adb1` |
+| `init.sh` | `a813ab5fe0f64f573b5299463a24eb9c0d22a8a703a72d7265809ec2e0e4cfdd` |
+| `priority.sh` | `5ac10a6007938ba06824cd2d8917c476449aa1ab2253614ff9735ecd99869702` |
+| `priority.py` | `ada76a8e560df1206b6ae0d1b68863f755de4b43f3b609444f7b3f7e9afdee5e` |
+| `priority.log` | `ee222fdb0f75cab618901111378e41f614e16908e572cc32c2cec7d126587a55` |
+| `verify-new` | `3aa370f32fb9c15a74055dcbab9915c8cb6945e84fd7cf7b070b0b27ef8df75c` |
+| `modules` | `b395ca9eef646b8d3f4a2d568c7b661203c4582bb9ab68039be9ab7410f8d5b1` |
+| `deps` | `7f00850f9db50a719d0ac8194a74c29e56dfce04b29077f92d4f3bdcb20002e0` |
+| `prior.log` | `91c1c81eef23c29a54fcbcee58d394ad8e760933b76920522f1564f373b1526c` |
+| `retained.log` | `7f2dac7ccaa3edfff9a1c31543967858f3454a93fdf7c5b14cfe1d5ab492c2c8` |
+| `dep.log` | `211a6f5641bdcf04455ced993f5688422338f7c74416f9f5f7b286236a7ddfb6` |
+| `deferred.log` | `4fa2649d2575f5590a1cf9e8235660671e65d23bd943b3c0059c3331609c27e7` |
+| `checklogs.py` | `747ef5e945f4385db7060ff4c7a8113f7f6edd75b320f86e5128e228bf51d3bc` |
+| `initial-check.log` | `818a52eb9dd6bec3f425c5791a6b288b1f8c70ed587209c4b98270247f39286d` |
+| `lean-sources.log` | `71666c55288ecf426c9ebcb46cbc472c03b1ee347bed7e5b301e8654393b46f5` |
+| `mkaudit.py` | `060a4fe227d0ed116f4af2cf942b642e74b791d7e27dfc060e3d4dd2182d0d3e` |
+| `probes` | `3ff102f6dd29cab62555575824aef1abda5033d0eb629d214ad76d08488118d0` |
+| `extra.lean` | `87c3a65c7013ac5a750cbe1e635bda35438a7ed46f77df909aed8ebd87ba93b3` |
+| `preflight.log` | `86c57feab8dc16d18e60ea70a17f75e0473b8f6413c0145032edaba48918a85e` |
+| `star.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `regress.sh` | `c73ef4bc828a8e56a283cef703f11e024d0486c282a91fbb2b1dac126994e81e` |
+| `regressions.log` | `e3aaa7748cc0daea824cc8766edfbc6bc29a59c6f3566c45e03ac01b55482a0e` |
+| `pair.log` | `bfb763b7c30c51865989a0bd20ec53fb47ba13bbdb676422d46d9b22c48b1a9e` |
+| `arrows.log` | `0a9c8ae794ba4a7429dab0fe495d3e8267a199b873699712938574009abffb85` |
+| `slack.log` | `bc33fde24a3f2da41e3acf4949dfb6992bf4635e951f3c5986dea37fe92c0e11` |
+| `almost.log` | `2dcad83c43379baa57dda13a53159290eb9e1f223a39cb06482e2447a9330c7e` |
+| `cgroup-start.log` | `8135c30931488e5e6e1afd08ca8d9e8eb61b52cfbb450ba5e5c001cfd1e05b1e` |
+| `cgroup.log` | `a49accf414795a7250417c5d2274bef395525b33ed7f451631b2194852ff2065` |
+| `render.sh` | `86a42ee912bd4c9f7282e6225d96c58a4aa3e5645ec1d5c6ce92465d160e0bbe` |
+| `provisional.log` | `5e56ce3dc7c97aef1201785049402b2db1b819970bb35f18186bd0dfb5064515` |
+| `provisional-pages.log` | `e33b47aae29ca29a31982e9ccb7756932b374f9e7eee66d21e17dc8b5fa13583` |
+| `paper.log` | `ac9b0ec745575f6cdf25e39439c41c57e89f142bde55e77f3bf17aefc165993a` |
+| `hashes.txt` | `99da43caf49bbdb7ece440b35651182a05fd22ac41c30a6b6bdf5a231d89652c` |
+| `fonts.log` | `43902b306436c6ab53f7e99e7270494741b58517268c588bd2ccd7daea0bdd93` |
+| `info.log` | `b43c406c61ca3f5387c2765bb26d7af40d9f264f4bb9d7d170460c44fb51a9d5` |
+| `jump_leaf_pair_roots_replay.py` | `ea1c1dbf176dc16eac70d1ec23e335450c60785e7ffbf71386db1678b549d417` |
+| `jump_leaf_arrows_replay.py` | `8f697a84d6568ecd7e38455724cd02ba9ce0f020d7608b45742b9e8160bfe299` |
+| `jump_leaf_slack_replay.py` | `9bd8bdd5ee2f5ed2109e8326b7b84528cd58053fc7952f729e05edaf7c200eb8` |
+| `jump_leaf_dual_replay.py` | `6de24be6bf2aa32834b08619952f842b464c5a65b769ba1ea8d87b1c4896c5bd` |
+| `jump_leaf_almost_replay.py` | `964a835d254923efa349383a546e3db9c14d549f705765bdaf80cbb3a390149c` |
+| `paper.tex` | `341f15eb792d65a604cc0c231ec150f36181c1df377bc5b06ee5a0e11d9f5a42` |
+| `paper.pdf` | `de7b846b293a3eb69aa130cffa5d705507a50b68579c75879a5f0fd787c7a7e1` |

@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [18 new modules](#tranche-103) add 361 declarations including 241 theorems. They count and read ordered triples by rank on a guide, bound the input products and reconstruct a joined block at complementary targets. The [checks](../../VERIFY-196.md#tranche-103-checks) cover 9,223 axiom reports and a 1,475-module kernel replay over imported dependencies.
+**Tranche 104 · PARTIAL · Lean UNVERIFIED.** The [30 new modules](#tranche-104) address the final join, the arrow equivalence and a smaller load alphabet. Individual builds passed for 29 modules. The last module and combined audit await a fresh run. See the [checks](../../VERIFY-196.md#tranche-104-checks).
+
+**Historical checkpoint, tranche 103 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [18 new modules](#tranche-103) add 361 declarations including 241 theorems. They count and read ordered triples by rank on a guide, bound the input products and reconstruct a joined block at complementary targets. The [checks](../../VERIFY-196.md#tranche-103-checks) cover 9,223 axiom reports and a 1,475-module kernel replay over imported dependencies.
 
 **Historical checkpoint, tranche 102 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [29 modules](#tranche-102) add 491 declarations and 321 theorems. They read leaf witnesses from small bags, compute bounded prefix weights and recover both optima by adaptive guide search. The [checks](../../VERIFY-196.md#tranche-102-checks) cover 9,050 axiom reports and a 1,457-module kernel replay over imported dependencies.
 
@@ -2257,6 +2259,8 @@ The first fresh compile of each module below failed. The repairs keep the statem
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
 
 ## Tranche 104
+
+The final module, `BagLeafArrowTest`, and the aggregate audit have not run. The theorem names below describe the submitted statements.
 
 All thirty modules live under `HasseJump.Frontier.Detour.Leaf`. Two comparisons have different conclusions. `Port.mem_jointRoots` gives **every possible root** after joining two induced subgraphs that cover the edges. `Mark.Frame.test_iff` gives **existence of a root** on a fixed expansion. The latter permits moving a component off the retained positions, which can change the root.
 
