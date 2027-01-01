@@ -188,6 +188,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphScatter \
         URMPostorderGraphSpool \
         URMPostorderGraphFan \
+        URMPostorderGraphChildren \
         URMPostorderGraphRun \
         URMPostorderGraphVacant \
         URMPostorderGraphReslot \
