@@ -30,8 +30,8 @@ decimal digits. The [split test](#selecting-129-clock-bits) uses **129 bits**
 of four halt times in place of [133 low bits](#low-bits-of-the-actual-halt-times).
 Lean [verifies](#audit-of-the-split-clock-test) that a match is
 equivalent to all eight predictions. The actual bit matches remain open.
-After the visit calculation [one inspection test](#joining-the-residue-tests-to-the-inspection-sum)
-would suffice. With both reductions, [pairing digits](#a-45-bit-test-from-balanced-digits)
+After the visit calculation Lean proves that [48 low bits](#counting-by-determinant-order)
+of any one clock suffice. With both reductions, [pairing digits](#a-45-bit-test-from-balanced-digits)
 reduces the test to **45 low bits of any one clock**. A [direct scan](#checking-the-selected-bits)
 matched 5,725,672,701,952 selected set bits. The
 [remaining sum](#splitting-the-last-slice) is still a Lean proof
@@ -44,7 +44,7 @@ and **1,381,072,007,314 signed inspections** at 321 bits. There are
 56 groups, 224 tail batches and four remaining residue matches.
 The [joint audit](#auditing-all-824-modules-before-the-batch-checks)
 passed on **825 modules**. The [full visit table](#all-256-visit-batches)
-passed in the resumed build. Overlapping checks cover **835 of 902**.
+passed in the resumed build. Overlapping checks cover **839 of 902**.
 All [317 focused tests](#tranche-115-focused-checks) passed.
 
 The [direct scalar count](#direct-signed-inspection-count) and a
@@ -1005,16 +1005,22 @@ added axioms. The axiom union was exactly `Classical.choice`,
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Visits | 494 | 3,630 | 3,270 | 17,962 | 17,918 | 11,413 | 17,781 | 137 |
 | Totals | 496 | 3,643 | 3,283 | 17,986 | 17,942 | 11,435 | 17,805 | 137 |
+| Predictions | 504 | 3,668 | 3,308 | 18,496 | 18,452 | 11,909 | 18,315 | 137 |
+| Order | 507 | 3,684 | 3,324 | 18,775 | 18,731 | 12,169 | 18,594 | 137 |
+| Drains | 509 | 3,689 | 3,329 | 18,787 | 18,743 | 12,179 | 18,606 | 137 |
 
 | Scope | Driver SHA-256 | Compiler log SHA-256 |
 | --- | --- | --- |
 | Visits | `15c47ea992bf5a66439efbc24fc60a82aa94cef558cb39bc4945e6de90bfc989` | `0f1f20a1461185d5c26c2d1964eb52194ead2ccefe2091cbae4e5c8254e175ed` |
 | Totals | `e48e49a04160c229643a316b7c43dab5562d32c4f0a71206084564a17bc47584` | `c179a7cbe3effbd886c98039201e364de02c77eb64787fa18d64824ccfd33453` |
+| Predictions | `99d60388f4600fbb047f1722ba101abc00f955c69b31e1a5947b3fda64d4409d` | `128bcedb4b5e426aa75df46af53a24ac8553edc3c57c47c5cda1c8f10324e027` |
+| Order | `8ab4dfab1e4f32dfaa42e17f3bdb22c533fdd5ade3e658683cec0a04d5928c12` | `e39698277f74285166571fe6fe52260d19e1edda33c193b115814f2508fb16d7` |
+| Drains | `6456266bb60ef81eb22674d99f09c192f155ff0dafb23faa77fe3033997e6263` | `34d62a9b22fb7bcbbf2bb207fc89d52020987886477352ef15d0416953ae5384` |
 
-Comparing `Totals` with the [earlier union](#auditing-all-824-modules-before-the-batch-checks)
-matched all 6,284 names and 3,621 requests from 493 overlapping
-modules. Together the checks cover **835 distinct modules**, 8,507
-names and 4,606 requests, including 4,242 public proofs.
+Comparing `Drains` with the [earlier union](#auditing-all-824-modules-before-the-batch-checks)
+matched all 6,415 names and 3,638 requests from 502 overlapping
+modules. Together the checks cover **839 distinct modules**, 8,563
+names and 4,635 requests, including 4,271 public proofs.
 
 For `Totals`, add [the grid formulas](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeGridTotals.lean)
 and their imports. The same `edgeTail` enters each of the four
@@ -1032,10 +1038,30 @@ and clock calculation. With `-DElab.async=false -Dprofiler=true
 -Dprofiler.threshold=1` the inspection and grid modules then compiled
 in 3.925 and 3.809 seconds respectively.
 
+For `Predictions`, `Order` and `Drains` add the dependencies of
+[the budgets](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePredictions.lean),
+[the order bound](#counting-by-determinant-order) and
+[the suffix proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeDrain.lean)
+in turn. The differences of the actual paired clocks equal the
+predicted differences, and the adaptive clocks are exactly 11 steps
+later. On three through six labels the decimal prefixes agree after
+dropping 16, 15, 15 and 16 digits respectively. This uses only the
+visit calculation. The predictions for literal runs and drain
+suffixes at the published times still need the missing equality.
+
+The first budget proof failed during arithmetic normalization.
+One budget attempt and one order attempt were interrupted as
+reductions grew. The order proof also exposed simplification and
+recursion errors. We kept the range length symbolic through the
+sum inequality and specialized it only at the end. We removed a
+redundant `change` rejected by the linter in the suffix proof.
+Only successful, warning-free receipts enter the tables.
+
 ### Counting by determinant order
 
-**PARTIAL, Lean UNVERIFIED.** The numerical checks passed. The [new Lean
-bound](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean) still awaits a compiler receipt.
+**VERIFIED in Lean.** The [order bound](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePrefixes.lean)
+and its consequence for the low bits passed the [Order audit](#all-256-visit-batches).
+The residue observation itself remains open.
 
 A mask selects $d$ columns and the same number of rows. The ordinary
 minor contributes a visit unless $d=0$. Each unused row contributes
@@ -1061,7 +1087,7 @@ $$
 Both ends of $[1575950823675,457271896512159]$ lie strictly within
 $2^{48}$ of the predicted common sum 189,863,551,316,776. The sum is
 the only unknown term in the eight times after fixing the visit
-columns. This would allow a test of **48 low bits of any one clock**
+columns. This gives a test of **48 low bits of any one clock**
 before checking the tail table. Matching those bits remains open.
 
 The [enumeration](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_inspections.py) matched all 256 rows

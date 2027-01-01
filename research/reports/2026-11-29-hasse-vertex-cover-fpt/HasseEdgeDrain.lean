@@ -36,7 +36,6 @@ theorem edge_drain_of_budgets {m p o : ℕ} (h : EdgeBudgets m p)
   have valid : Valid (oneEdge m) d := by rw [Valid, hd]; exact edge_trial m
   refine drain_trial _ _ valid ?_ hr fuel
   rw [literalCost_eq (interpolation_clock (oneEdge m)) valid]
-  change interpolationTicks (oneEdge m) d.index = p-o
   rw [hd]
   omega
 

@@ -120,7 +120,9 @@ theorem edge_residues_of_bounds {a b d : ℕ} (bounds : a ≤ edgeTail ∧ edgeT
       omega
     obtain ⟨paired, adaptive⟩ := edge_clocks h
     rw [EdgeResidues, paired, adaptive]
-    exact ⟨shifted 0, shifted 11⟩
+    have base := shifted 0
+    rewrite [Nat.add_zero, Nat.add_zero] at base
+    exact ⟨base, shifted 11⟩
   exact ⟨one edge_prediction_3 (by decide), one edge_prediction_4 (by decide),
     one edge_prediction_5 (by decide), one edge_prediction_6 (by decide)⟩
 
@@ -153,9 +155,9 @@ private theorem long_rows (d : Fin 11) :
 private theorem long_mask (P : ℕ → ℕ → ℤ) {u : List ℕ} (hu : u.length = 10)
     (v : List ℕ) : longVisits P (u ++ v) = longRows (picks u 0 10).length v := by
   by_cases h : (picks u 0 10).length ≤ 4
-  · simp only [longVisits, Fixed.col_mask hu, longRows, if_pos h]
+  · simp only [longVisits, Fixed.col_mask hu, longRows, ite_eq_left h]
   simp only [longVisits, roundValues, longRows, Fixed.col_mask hu, Fixed.row_mask hu,
-    Fixed.free_mask hu, List.length_eq_zero_iff, if_neg h]
+    Fixed.free_mask hu, List.length_eq_zero_iff, ite_eq_right h]
   split_ifs <;> simp only [List.length_append, List.length_map, List.length_singleton,
     List.length_nil]
 
@@ -221,12 +223,12 @@ private theorem order_point (t : ℕ) (ht : t ≤ 60555268) :
         54 * (((roundValues P 10 6 w).map negative).sum + longVisits P w) := by
     simp only [List.map_const', List.sum_replicate, smul_eq_mul, Nat.mul_one]
     by_cases small : (picks w 0 10).length ≤ 4
-    · rw [longVisits, if_pos small]
+    · rw [longVisits, ite_eq_left small]
       have h := cost_list (roundValues P 10 6 w) 0 (fun _ =>
         roundValues_range_of_size (u := 4) (W := 266) entries (by decide) (by decide) w
           (fun _ => ⟨by omega, fun _ _ => by omega⟩))
       simpa only [Nat.zero_mul] using h
-    · rw [longVisits, if_neg small]
+    · rw [longVisits, ite_eq_right small]
       simpa only [Nat.one_mul] using
         cost_list (roundValues P 10 6 w) 1 (fun h => False.elim (by omega))
   rw [← Fixed.visits_per_point t, ← long_count P]
@@ -238,16 +240,24 @@ private theorem order_point (t : ℕ) (ht : t ≤ 60555268) :
 /-- Use all the negatives of the first grid as an upper bound for
 those on its retained points. This needs no tail rows. -/
 theorem edge_tail_by_order : edgeTail ≤ 457271896512159 := by
+  have go (n : ℕ) (size : n = 60555267)
+      (neg : (∑ j ∈ Finset.range (n+1), edgeVisits (j+1) negative) = 479961055243) :
+      (∑ i ∈ Finset.range n, edgeVisits (i+2) (inspection 320)) ≤ 457271896512159 := by
+    rewrite [Finset.sum_range_succ'] at neg
+    have count : (∑ i ∈ Finset.range n, edgeVisits (i+2) negative) ≤ 479961055243 :=
+      (Nat.le_add_right _ (edgeVisits (0+1) negative)).trans_eq neg
+    have point (i : ℕ) (hi : i ∈ Finset.range n) :=
+      order_point (i+2) (by have := Finset.mem_range.mp hi; omega)
+    have bound := Finset.sum_le_sum point
+    rewrite [Finset.sum_add_distrib, Finset.sum_const, ← Finset.mul_sum,
+      Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul,
+      smul_eq_mul] at bound
+    exact bound.trans ((Nat.add_le_add_left
+      (Nat.mul_le_mul_left 54 (Nat.add_le_add_right count (n * 3234))) (n * (267 * 26025))).trans
+      (by rewrite [size]; exact Nat.le_refl _))
   have neg := Residue.edge_signs.negatives 3
   change (∑ j ∈ Finset.range (60555267+1), edgeVisits (j+1) negative) = 479961055243 at neg
-  rewrite [Finset.sum_range_succ'] at neg
-  have point (i : ℕ) (hi : i ∈ Finset.range 60555267) :=
-    order_point (i+2) (by have := Finset.mem_range.mp hi; omega)
-  have bound := Finset.sum_le_sum point
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum _ _ (54 : ℕ), Finset.sum_add_distrib,
-    Finset.sum_const, Finset.sum_const, Finset.card_range, smul_eq_mul, smul_eq_mul] at bound
-  unfold edgeTail
-  omega
+  exact go 60555267 rfl neg
 
 theorem edge_residues_48 :
     EdgeResidues 0 edgePaired3 (2^48) ∧ EdgeResidues 1 edgePaired4 (2^48) ∧

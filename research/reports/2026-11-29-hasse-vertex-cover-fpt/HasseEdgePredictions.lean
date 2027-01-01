@@ -42,11 +42,12 @@ private theorem of_prices {m o g b p : ℕ} (controller : outsideTicks (oneEdge 
     (eq : edgeTime m o g b = p - 189863551316776) :
     EdgeBudgets m (edgeAdjusted p) := by
   have prices := edge_prices (m := m) ((gridTicks_compact 2 (m+3)).symm.trans grid) base
-  have amount : edgeTime m o (g + edgeTail) b = edgeAdjusted p := by
-    rw [edgeAdjusted, ← eq]
+  have shift (t : ℕ) : edgeTime m o (g + t) b = edgeTime m o g b + t := by
     unfold edgeTime
-    ac_rfl
-  rw [← amount]
+    omega
+  have amount : edgeTime m o (g + edgeTail) b = edgeAdjusted p :=
+    (shift edgeTail).trans (congrArg (· + edgeTail) eq)
+  rewrite [← amount]
   exact edge_budgets controller prices
 
 /-- Compare the independently derived first advance with the charge
@@ -126,12 +127,13 @@ def edgePaired4 :=
 theorem edge_first_4 :
     edgeAdvance (Reader.pairWidth 2 4 - 1) =
       firstPrice (Reader.pairWidth 2 4) 1 edgeBase4 := by
-  rw [edge_first]
-  decide
+  rewrite [edge_first]
+  decide +kernel
 
 theorem edge_unsigned_4 : edgeUnsigned 1 = edgeBase4 := by
-  rw [edgeUnsigned, edge_unit_price_4, edge_work_total, edge_first_4]
-  decide
+  rewrite [edgeUnsigned, show (1:ℕ)+3 = 4 by decide,
+    edge_unit_price_4, edge_work_total, edge_first_4]
+  decide +kernel
 
 theorem edge_prediction_4 : EdgeBudgets 1 (edgeAdjusted edgePaired4) := by
   exact of_prices (o := 9323) edge_outside_prices.2.1 edge_grid_4 edge_unsigned_4 (by decide)
@@ -173,12 +175,13 @@ def edgePaired5 :=
 theorem edge_first_5 :
     edgeAdvance (Reader.pairWidth 2 5 - 1) =
       firstPrice (Reader.pairWidth 2 5) 2 edgeBase5 := by
-  rw [edge_first]
-  decide
+  rewrite [edge_first]
+  decide +kernel
 
 theorem edge_unsigned_5 : edgeUnsigned 2 = edgeBase5 := by
-  rw [edgeUnsigned, edge_unit_price_5, edge_work_total, edge_first_5]
-  decide
+  rewrite [edgeUnsigned, show (2:ℕ)+3 = 5 by decide,
+    edge_unit_price_5, edge_work_total, edge_first_5]
+  decide +kernel
 
 theorem edge_prediction_5 : EdgeBudgets 2 (edgeAdjusted edgePaired5) := by
   exact of_prices (o := 18074) edge_outside_prices.2.2.1 edge_grid_5 edge_unsigned_5 (by decide)
@@ -220,12 +223,13 @@ def edgePaired6 :=
 theorem edge_first_6 :
     edgeAdvance (Reader.pairWidth 2 6 - 1) =
       firstPrice (Reader.pairWidth 2 6) 3 edgeBase6 := by
-  rw [edge_first]
-  decide
+  rewrite [edge_first]
+  decide +kernel
 
 theorem edge_unsigned_6 : edgeUnsigned 3 = edgeBase6 := by
-  rw [edgeUnsigned, edge_unit_price_6, edge_work_total, edge_first_6]
-  decide
+  rewrite [edgeUnsigned, show (3:ℕ)+3 = 6 by decide,
+    edge_unit_price_6, edge_work_total, edge_first_6]
+  decide +kernel
 
 theorem edge_prediction_6 : EdgeBudgets 3 (edgeAdjusted edgePaired6) := by
   exact of_prices (o := 34024) edge_outside_prices.2.2.2 edge_grid_6 edge_unsigned_6 (by decide)
