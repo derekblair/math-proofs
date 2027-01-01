@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 106 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 107 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [261-page paper](paper.pdf) adds [a compact directory and two sufficient conditions for the sharper bound](#tranche-106). See the [checks](../../VERIFY-196.md#tranche-106-checks).
+**Tranche 107 · PARTIAL · focused Lean checks passed on bakkie.** The [265-page paper](paper.pdf) adds [direct joint reconstruction and a sharp bound for local reads](#tranche-107). See the [checks](../../VERIFY-196.md#tranche-107-checks).
+
+**Historical checkpoint, tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [261-page paper](paper.pdf) adds [a compact directory and two sufficient conditions for the sharper bound](#tranche-106). See the [checks](../../VERIFY-196.md#tranche-106-checks).
 
 **Historical checkpoint, tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [256-page paper](paper.pdf) adds [prices for individual masks, first discoveries and several exceptions](#tranche-105). See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
@@ -67,7 +69,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-106) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
+The automatic algorithm now starts with the order matrix. Its running time includes the search for a schedule and recovery of an optimal list. The [proof map](../../lean/docs/hasse-jump.md#tranche-107) and the paper’s closing section explain which results require a decision machine, which count selected subsets and which lower bounds assume ETH.
 
 ## Lean statement
 
@@ -103,6 +105,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
+| [paper.tex](paper.tex) (tranche 107) | `5792dc0f32db530741fe61b9f142ccffb316462a9eb1a9900220f0a6f9ce03fa` |
+| [paper.pdf](paper.pdf) (tranche 107) | `1033af3425291930a339de58031fdd53d1a212598e1e82501badab4860f36f9f` |
 | [paper.tex](paper.tex) (tranche 106) | `db810bef018d6c729b2c595eb790de20293b6f03895fef0010aeaad6403a4202` |
 | [paper.pdf](paper.pdf) (tranche 106) | `0517821213dcc71e96a2bfac500b662a10f132c4eda545d21842d908667d42b8` |
 | [paper.tex](paper.tex) (tranche 105) | `12a6ac2d5e9fa3079d0a3b6041f00419e8476a40787b79d94c810cf062b27075` |
@@ -115,7 +119,7 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
   author = {{Math Proofs project}},
   title = {Counting minimum-jump extensions is {W[1]}-hard already at height two},
   year = {2027},
-  note = {Preprint, 1 January 2027, tranche 106, math-proofs PR \#196},
+  note = {Preprint, 1 January 2027, tranche 107, math-proofs PR \#196},
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
@@ -841,6 +845,16 @@ For the time bound above, [§16.2](paper.pdf#page=213) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 107
+
+[**Lemma 16.31**](paper.pdf#page=257) removes both root-containment tests from positive binary reconstruction. The [direct reader](../../lean/MathProofs/HasseJump/BagLeafWeaveDirect.lean) takes both child trees to the same local fork, restores their hidden branches and fits the result to the outgoing target. The [origin theorem](../../lean/MathProofs/HasseJump/BagLeafWeaveOrigin.lean) accounts for the bags of all the chosen local derivations. With the compact lists, the [minimum-price scan](../../lean/MathProofs/HasseJump/BagLeafWeaveSearch.lean) accepts exactly the finite certificates specified in the lemma. The implication from a feasible global optimum to such a certificate is still open in Lean.
+
+[**Lemma 16.32**](paper.pdf#page=259) bounds a first read by the number of distinct local cells, with equality on a family of isolated vertices. The [machine proof](../../lean/MathProofs/HasseJump/BagLeafTraceTime.lean) starts with the compiled table and produces a postorder tape. From a supplied coded list, [rule generation and labelled output](../../lean/MathProofs/HasseJump/BagLeafTraceLabels.lean) require polynomial algorithms for cell comparison and the local predicate. The cost of generating the original list, implementing these tests, composing trees and finding both optima remains open.
+
+[**Section 16.19**](paper.pdf#page=260) derives a layout from a minor model and an explicit condition on unaffordable edges. It also gives local rounding, block alignment and a directory bound charging each intersection separately. Producing the model and edge condition by splitting and proving the full many-input algorithm remain open. The sharper simultaneous bound is still open in general.
+
+See the [proof map](../../lean/docs/hasse-jump.md#tranche-107), [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-107-replays) and [build record](../../VERIFY-196.md#tranche-107-checks).
 
 ## Tranche 106
 

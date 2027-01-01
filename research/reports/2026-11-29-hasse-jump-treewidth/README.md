@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [three new replays](#tranche-106-replays) cover edit budgets, first choices, nested cuts and guides with up to six incoming profiles. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-106) and [checks](../../../VERIFY-196.md#tranche-106-checks).
+**Tranche 107 · PARTIAL · focused Lean checks passed on bakkie.** The [two new replays](#tranche-107-replays) cover recovery from first choices, sharp examples, generated lists and private blocks. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-107) and [checks](../../../VERIFY-196.md#tranche-107-checks).
+
+**Historical checkpoint, tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [three new replays](#tranche-106-replays) cover edit budgets, first choices, nested cuts and guides with up to six incoming profiles. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-106) and [checks](../../../VERIFY-196.md#tranche-106-checks).
 
 **Historical checkpoint, tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [four new replays](#tranche-105-replays) check on-demand reconstruction, cut prices, numbered rules and separators with several exceptions. See the [module map](../../../lean/docs/hasse-jump.md#tranche-105) and [checks](../../../VERIFY-196.md#tranche-105-checks).
 
@@ -1509,6 +1511,21 @@ python3 -B jump_width_disjoint_replay.py
 | [Selected cuts as a disjoint union](jump_width_disjoint_replay.py) | Beyond size $3b$ a selected cut keeps at most $b$ names outside one block. Check that at most one of the pairwise disjoint blocks has this property, that the selected family equals the small cuts plus the disjoint union of the cuts charged to the blocks, and that both the weighted sum and the count split accordingly. A control with two overlapping blocks is charged twice. On graphs the weights are $f(S)(f(S)-1)$ for the $f(S)$ full sides of each genuine minimal separator. | Every family of pairwise disjoint blocks on up to six names (1,155 families) at three budgets, with all candidate sets and three random subfamilies under random weights: 190,803 candidate sets in the full families. On the 1,100 labelled graphs through five vertices, 6,794 layouts from recursive bisection with crossing covers of size $b\le2$ and blocks of size $p\le3$; 3,106 parameter choices admit no such layout. The 40,089 budget decisions cover 65,153 minimal separators, of which 357 are charged to a block. |
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. The fast method was a written argument at this checkpoint. The [partition replay](jump_select_partition_replay.py) now implements it.
+
+## Tranche 107 replays
+
+Run with assertions enabled in this directory.
+
+~~~sh
+python3 -B jump_leaf_backtrack_replay.py
+python3 -B jump_leaf_many_size_replay.py
+~~~
+
+[**Backtracking**](jump_leaf_backtrack_replay.py) compares the numbered first choices with direct trees and checks their postorder instructions. Across 109 tables it checked 3,721 witnesses with 13,853 positions. On 15 families of isolated names the final root used the entire list. An arbitrary two-row table can require three visits by asking twice for the same child. The [distinct-cell bound](../../../lean/MathProofs/HasseJump/BagLeafTraceSize.lean) uses the local productivity and intersection tests.
+
+[**Many inputs**](jump_leaf_many_size_replay.py) checks 40 generated directories, 44,444 products and 16,105 tuples of private blocks. Of these tuples 14,400 need last-bag padding. It checks capacity and outgoing loads under 257,680 roundings. These arithmetic tests use the smaller side count as the price. They do not run graph cuts or a complete many-input search.
+
+The [Lean audit](../../../lean/HasseJumpAudit.lean) also exercises a copied root, two guide forks that fail the previous filter, opposite active successors with private attachments, a postorder read with an unreachable cycle and duplicate cell addresses. See the [scope and results](../../../VERIFY-196.md#tranche-107-checks).
 
 ## Tranche 106 replays
 

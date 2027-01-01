@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [25 new modules](#tranche-106) give a bounded list with complete local root coverage, minimum-price cuts, a first-predecessor journal and a restricted joint guide reader. See the [checks](../../VERIFY-196.md#tranche-106-checks).
+**Tranche 107 · PARTIAL · focused Lean checks passed on bakkie.** The [35 new modules](#tranche-107) cover sound binary reconstruction without root containment, labelled local reads, conditional layout extraction and many-input bounds. See the [checks](../../VERIFY-196.md#tranche-107-checks).
+
+**Historical checkpoint, tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [25 new modules](#tranche-106) give a bounded list with complete local root coverage, minimum-price cuts, a first-predecessor journal and a restricted joint guide reader. See the [checks](../../VERIFY-196.md#tranche-106-checks).
 
 **Historical checkpoint, tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [eighteen new modules](#tranche-105) address a complete reference directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
@@ -2261,6 +2263,64 @@ The first fresh compile of each module below failed. The repairs keep the statem
 | ExpressionPendantRay, ExpressionPendantGrid, ExpressionPendantKernel | `Ray.strip` takes the length hypothesis once. Path positions compare by value. The constructor sets have fresh names and `Shortens.preserves` is renamed `shortens_preserves`. |
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
+
+## Tranche 107
+
+The modules below are under `HasseJump.Frontier.Detour.Leaf.Port`. See the [verification record](../../VERIFY-196.md#tranche-107-checks) and the [new lemmas](../../preprints/hasse-jump-treewidth/paper.pdf#page=257).
+
+### Direct binary reconstruction
+
+In `Interior.Weave` an offer consists of a target and the root of a tree realizing it. In the direction from a successful scan to a tree there is no containment filter on the second or outgoing intersection. Every binary guide here must be linked and cover the symmetric graph for a global width conclusion.
+
+| Module | Scope |
+|---|---|
+| [BagLeafWeavePeel](../MathProofs/HasseJump/BagLeafWeavePeel.lean) | `peel` inducts through hidden branches and repetitions. `transport` carries a supplied realization through a target comparison. |
+| [BagLeafWeaveSocket](../MathProofs/HasseJump/BagLeafWeaveSocket.lean) | `mount_slots` keeps both successors even if one or both are hidden on output. `mount_copy` restores an attachment at a copy or a terminal. |
+| [BagLeafWeaveFeed](../MathProofs/HasseJump/BagLeafWeaveFeed.lean) | `Feed` lets a padding realization carry private branches. `Divide` splits an input at its last copy and tracks the covering bags. |
+| [BagLeafWeaveDetect](../MathProofs/HasseJump/BagLeafWeaveDetect.lean) | `detect_sound` and `detect_complete` recognize realizations on the supplied tree. |
+| [BagLeafWeaveAdapt](../MathProofs/HasseJump/BagLeafWeaveAdapt.lean) | `adjust` searches by descending in the tree or target. Every trial preserves linkedness, names and the root. |
+| [BagLeafWeaveFit](../MathProofs/HasseJump/BagLeafWeaveFit.lean) | `fit_realizes` proves success within one plus the combined fork counts. `request` fits a supplied tree to a projected expansion. |
+| [BagLeafWeaveGrowth](../MathProofs/HasseJump/BagLeafWeaveGrowth.lean) | `fit_growth` bounds additional forks by the target fork count and preserves each original bag verbatim. `fit_fixed` gives equality on a realization. |
+| [BagLeafWeaveRoute](../MathProofs/HasseJump/BagLeafWeaveRoute.lean) | `foldFeed` sets aside one branch per step. `last_copy` assigns both successors, reversing the order for a sole right survivor. |
+| [BagLeafWeaveRegions](../MathProofs/HasseJump/BagLeafWeaveRegions.lean) | `feed_side` restricts shared names to the seen set. `Frame.choice` charges only private additions to the union bag. |
+| [BagLeafWeaveAttach](../MathProofs/HasseJump/BagLeafWeaveAttach.lean) | `Joint.extendLeft` and `Joint.extendRight` restore each side while preserving connectivity, coverage up to enlargement and the output comparison. |
+| [BagLeafWeaveCore](../MathProofs/HasseJump/BagLeafWeaveCore.lean) | `joinedGate` separates local names from private ones. `joinCore` assembles both input forks and the local fork at one position. |
+| [BagLeafWeaveRule](../MathProofs/HasseJump/BagLeafWeaveRule.lean) | `fire` applies both folds at one rule, restores the held branches and realizes the shortened outgoing target. |
+| [BagLeafWeaveRead](../MathProofs/HasseJump/BagLeafWeaveRead.lean) | `runTree` compiles a successful local derivation into an operation on the two inputs. `together` executes it on the first read, including inactive padding. |
+| [BagLeafWeaveGuide](../MathProofs/HasseJump/BagLeafWeaveGuide.lean) | `contains_old` embeds all earlier offers. `sound` works at an arbitrary subtree with its boundary conditions. `width` concludes treewidth at the top. |
+| [BagLeafWeaveOrder](../MathProofs/HasseJump/BagLeafWeaveOrder.lean) | `word_prefix` gives unique decoding of a target prefix. Sorting the combined key deterministically orders offers. |
+| [BagLeafWeavePick](../MathProofs/HasseJump/BagLeafWeavePick.lean) | `childRecords` chooses a compatible pair, then `chooseCell` selects the first matching cell in the supplied list. |
+| [BagLeafWeaveDirect](../MathProofs/HasseJump/BagLeafWeaveDirect.lean) | `read` queries the directional reader only at leaves. `solveGuide_spec` relates its optional result to acceptance and checks the returned tree. |
+| [BagLeafWeavePlay](../MathProofs/HasseJump/BagLeafWeavePlay.lean) | `Plays.support` puts any finite tree of passing local tests in a finite list. `compact_iff` removes this list and the clock from the criterion. |
+| [BagLeafWeaveSearch](../MathProofs/HasseJump/BagLeafWeaveSearch.lean) | `certificate` and `Certificate.accept` give the two directions for the compact list. `search_spec` uses computed minimum prices. |
+| [BagLeafWeaveOrigin](../MathProofs/HasseJump/BagLeafWeaveOrigin.lean) | `solve_origin` traces the selected leaf trees and first local derivations into a single output, keeping all their bags up to enlargement. |
+
+### Reading a local derivation on the tree machine
+
+| Module | Scope |
+|---|---|
+| [BagLeafTraceSize](../MathProofs/HasseJump/BagLeafTraceSize.lean) | `Interior.positions_pool` bounds the first read by the number of distinct cells. Ancestors use earlier discoveries on descent and sibling regions are disjoint. |
+| [BagLeafTraceReplay](../MathProofs/HasseJump/BagLeafTraceReplay.lean) | `Discovery.Numbered.Trace.backtrack_eq` reads the right child first and prepends instructions, producing left-first postorder with arities. |
+| [BagLeafTraceTime](../MathProofs/HasseJump/BagLeafTraceTime.lean) | `recover_eq` returns the exact tape or a negative with an empty tape. `recover_time` bounds the coded table computation on arbitrary inputs. |
+| [BagLeafTraceCompile](../MathProofs/HasseJump/BagLeafTraceCompile.lean) | `Program.make_eq` numbers and filters every ordered alternative, preserving duplicates and first indices under the stated comparison and test hypotheses. |
+| [BagLeafTracePipeline](../MathProofs/HasseJump/BagLeafTracePipeline.lean) | `lookup_eq` and `lookup_time` compose generation and recovery from an ordered coded list. The time claim requires polynomial programs for equality and the local predicate. |
+| [BagLeafTraceDecode](../MathProofs/HasseJump/BagLeafTraceDecode.lean) | `decode_recover` reconstructs the exact first ordered tree by a postorder stack fold. Binary instructions pop the right child first. |
+| [BagLeafTraceLabels](../MathProofs/HasseJump/BagLeafTraceLabels.lean) | `render_eq`, `render_tree` and `render_time` charge the labelled tape and prove it decodes to the same tree with every cell replaced by its code. |
+
+### Local bounds and a conditional layout
+
+| Module | Scope |
+|---|---|
+| [BagLeafMany](../MathProofs/HasseJump/BagLeafMany.lean) | `Many.simultaneous` uses one feasible tree for every finite family disjoint outside the local bag. Incoming charges may vary below their allowances. |
+| [BagLeafManySlots](../MathProofs/HasseJump/BagLeafManySlots.lean) | `choices_bound` counts an incoming generated record with a slot, including inactivity, repetitions and padding. |
+| [BagLeafManySize](../MathProofs/HasseJump/BagLeafManySize.lean) | `directory_bound` charges a separate cube for each intersection. It counts candidates before testing. |
+| [BagLeafManyBlock](../MathProofs/HasseJump/BagLeafManyBlock.lean) | `Block.connected` and `Block.fits` verify interval preservation and capacity when shorter supplied blocks repeat their last bags. |
+| [BagLeafLayoutCut](../MathProofs/HasseJump/BagLeafLayoutCut.lean) | `Price.Nested.Sep.minor_guard` transports the separator through connected fibres. `pack_fork` combines three crossing bounds. |
+| [BagLeafLayoutChoice](../MathProofs/HasseJump/BagLeafLayoutChoice.lean) | `assigned_apart` and `unassigned_local` validate descent using the least ordered cuts. |
+| [BagLeafLayoutMinor](../MathProofs/HasseJump/BagLeafLayoutMinor.lean) | `minor_layout` places representatives in the original bags and bounds a block by the size of its host. |
+| [BagLeafLayoutHost](../MathProofs/HasseJump/BagLeafLayoutHost.lean) | `Undivided.layout` obtains the host and a layout with crossing bound `3a` from a minor map and the condition at every unaffordable edge. |
+
+**Scope.** A binary rejection rules out the specified certificates when using the compact list. Deriving a certificate from every feasible optimum remains open. The machine proof still needs the concrete profile primitives, initial list generation, global search, tree assembly and the optimization passes. Producing the layout hypotheses by splitting, full many-input composition and the unrestricted sharper bound remain open.
 
 ## Tranche 106
 
