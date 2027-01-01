@@ -1202,3 +1202,4 @@ import MathProofs.HasseJump.BagSelectForget
 import MathProofs.HasseJump.BagSelectCertified
 import MathProofs.HasseJump.BagSelectGuided
 import MathProofs.HasseJump.BagLeafTable
+import MathProofs.HasseJump.BagLeafRepeat

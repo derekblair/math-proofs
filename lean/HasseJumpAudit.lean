@@ -20991,6 +20991,42 @@ end Tranche98
 #check HasseJump.Frontier.Detour.Leaf.table_card
 #print axioms HasseJump.Frontier.Detour.Leaf.table_card
 
+-- BagLeafRepeat
+#check HasseJump.Frontier.Detour.Leaf.Expansion
+#print axioms HasseJump.Frontier.Detour.Leaf.Expansion
+#check HasseJump.Frontier.Detour.Leaf.Rows
+#print axioms HasseJump.Frontier.Detour.Leaf.Rows
+#check HasseJump.Frontier.Detour.Leaf.mergeRows
+#print axioms HasseJump.Frontier.Detour.Leaf.mergeRows
+#check HasseJump.Frontier.Detour.Leaf.extend
+#print axioms HasseJump.Frontier.Detour.Leaf.extend
+#check HasseJump.Frontier.Detour.Leaf.rounds
+#print axioms HasseJump.Frontier.Detour.Leaf.rounds
+#check HasseJump.Frontier.Detour.Leaf.rounds_start
+#print axioms HasseJump.Frontier.Detour.Leaf.rounds_start
+#check HasseJump.Frontier.Detour.Leaf.rounds_closed
+#print axioms HasseJump.Frontier.Detour.Leaf.rounds_closed
+#check HasseJump.Frontier.Detour.Leaf.expanded
+#print axioms HasseJump.Frontier.Detour.Leaf.expanded
+#check HasseJump.Frontier.Detour.Leaf.Sound
+#print axioms HasseJump.Frontier.Detour.Leaf.Sound
+#check HasseJump.Frontier.Detour.Leaf.Sound.card
+#print axioms HasseJump.Frontier.Detour.Leaf.Sound.card
+#check HasseJump.Frontier.Detour.Leaf.Sound.fork
+#print axioms HasseJump.Frontier.Detour.Leaf.Sound.fork
+#check HasseJump.Frontier.Detour.Leaf.Sound.rounds
+#print axioms HasseJump.Frontier.Detour.Leaf.Sound.rounds
+#check HasseJump.Frontier.Detour.Leaf.expanded_sound
+#print axioms HasseJump.Frontier.Detour.Leaf.expanded_sound
+#check HasseJump.Frontier.Detour.Leaf.merge_mono
+#print axioms HasseJump.Frontier.Detour.Leaf.merge_mono
+#check HasseJump.Frontier.Detour.Leaf.Expansion.complete
+#print axioms HasseJump.Frontier.Detour.Leaf.Expansion.complete
+#check HasseJump.Frontier.Detour.Leaf.feasible
+#print axioms HasseJump.Frontier.Detour.Leaf.feasible
+#check HasseJump.Frontier.Detour.Leaf.feasible_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.feasible_iff
+
 namespace Tranche99
 open Finset HasseJump HasseJump.Frontier HasseJump.Frontier.Detour
 open Guide Select.Fatness
@@ -21025,6 +21061,26 @@ example (P : HasseTreedepth.Param.Poset) (t p : ℕ) :
     throw (IO.userError "retained leaf edge test")
   IO.println "tranche 99 retained tree, capacity failure and missing edge checked"
 
+#eval show IO Unit from do
+  let independent : Fin 2 → Fin 2 → Bool := fun _ _ => false
+  let t : Leaf.Target 2 := .fork ∅ 1 (.tip ∅ 0) (.tip ∅ 0)
+  unless !Leaf.accepts independent univ ∅ 0 t && Leaf.feasible independent univ ∅ 0 t &&
+      !Leaf.feasible independent univ ∅ 0 (.tip ∅ 1) &&
+      !Leaf.feasible (fun x y => x != y) univ ∅ 0 t do
+    throw (IO.userError "nonterminal repetition or spurious edge")
+  IO.println "tranche 99 strict gain from repetition and terminal restriction checked"
+
+#eval show IO Unit from do
+  let P := HasseJump.Clique.Search.Parts.chain 3
+  let some s := Exact.Corridor.guided P 1 1 | throw (IO.userError "missing guide")
+  unless s.1.1 == 0 && s.2.2.1 == 1 && s.2.2.2.length == 7 &&
+      Transfer.Traversal.solutionBit P s && (Exact.Corridor.guided P 0 1).isNone do
+    throw (IO.userError "chain optima, tape or failure")
+  let f := Exact.Corridor.guidedTotal P 0 0
+  unless f.1.1 == 0 && f.2.2.1 == 1 && Transfer.Traversal.solutionBit P f do
+    throw (IO.userError "fallback optima")
+  IO.println "tranche 99 guide, rejection and fallback on a chain checked"
+
 end Tranche99
 
 open Lean
@@ -21049,5 +21105,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1329 || decls == 0 then throwError "Expected 1329 project modules, found {mods}"
+  if mods != 1330 || decls == 0 then throwError "Expected 1330 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
