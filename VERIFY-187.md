@@ -732,6 +732,8 @@ python3 -B check_probe_history.py "$work/direct72" --checkpoint 72
 ```
 
 Continue from the probe-only `direct72` with **job 72, probe 97**.
+On nibbles the three probe logs, live rows, probe-only restarts and
+`restart-sha256.txt` are in `$base/math-formalize107-187.hzJMQsEa`.
 Probe 96 is already in the initial windows. Job 72 checks subtraction
 in sample 24 over 990,145,178,720,887 positions. Use all three new
 logs in `later`, fresh output paths, `--run-probe 97 --jobs 1` and
@@ -739,15 +741,23 @@ logs in `later`, fresh output paths, `--run-probe 97 --jobs 1` and
 
 ### Tranche 107 focused checks
 
-**210 distinct tests passed without skips.** This includes 85 phase
+**225 distinct tests passed without skips.** This includes 100 phase
 and receipt tests, 41 driver and queue tests, 50 numerical tests,
 18 live-return and point tests, five reverse checks and 11 zero-word
-tests. Three executables and five shared libraries were built with
+tests. Six native executables and five shared libraries were built with
 warnings as errors for these tests. The five reverse checks and
 13 restart tests passed again with all three new receipts in place.
 Both shell drivers passed `bash -n`. The time-bound check covered
 94 size bindings and fields, 229 definitions and 50 polynomial
 differences with 11,316 nonzero coefficients.
+
+An additional run of 119 historical receipt tests ended with signal
+15 during `test_lead_coverage`. No assertion failure was logged and
+the cgroup reported no out-of-memory kill. The total above excludes
+that interrupted run. It includes 15 checks run separately, covering
+the arithmetic, native cube rows, doubling loops, scalar zero-word
+prefix and clock pairs. The short lead check also matched 600 windows
+and 2,304,000 positions. The full lead check remains unverified here.
 
 The [static check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)
 covered all 896 modules and three drivers with 8,815 named declarations
