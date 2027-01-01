@@ -235,11 +235,11 @@ and otherwise adds $3h+5$ steps per accepted tuple.
 On empty input the paired machine returns one at step
 $54\,806\,021\,878\,359\,603\,266\,699\,481\,585\,837\,885$.
 With calculated states and shared control, physical checks cover
-158,305,514,439,065,283 positions with 72,915 gaps.
+159,295,659,617,785,950 positions with 72,914 gaps.
 For one edge on three labels Lean gives $2^{2472}$ as the first sufficient
 power of two for both machines. A scalar count gives 37,278,589,560,845
 set bits in the unpaired positive tails. A 256-bit residue count reproduces
-this sum and every digit of both predicted times. Lean verifies
-6,150,368,727 of them; a 12 GiB limit stops the full reduction at
-351 of 369 prerequisites.}
+this sum and both predicted times. Lean verifies a subtotal of
+6,150,368,727 bits. The full calculation still requires the visit and
+tail checks and all 64 certificate groups.}
 \end{document}

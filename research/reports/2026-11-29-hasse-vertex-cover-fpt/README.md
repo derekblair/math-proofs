@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **158,305,514,439,065,283** distinct positions on empty input.
-The **72,915** [remaining gaps](#individual-coverage-in-tranche-104)
-include 81 later sample interiors and 17 gaps in the final division.
+Native checks cover **159,295,659,617,785,950** distinct positions on empty input.
+The **72,914** [remaining gaps](#individual-coverage-in-tranche-105)
+include 80 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3714,6 +3714,19 @@ The combined coverage is **158,305,514,439,065,283** positions
 with **72,915 gaps** through first halt.
 
 ### Individual coverage in tranche 105
+
+[Probe 89](../../../VERIFY-187.md#probe-89-and-restart-67) ran the sample 22
+subtraction in 56 serial slices from the live tapes. Its **990,145,178,720,667**
+new positions bring physical coverage to **159,295,659,617,785,950** positions
+with **72,914 gaps**. The grouped replay matched all 9,800 returns and
+earns no additional positions. The [reverse check](check_probe_history.py)
+matched both stops of all 62 published restarts.
+
+Use the probe-only `direct67` for **job 67, probe 90**, the first rewind
+in sample 22. The [restart check](check_probe_resume.py) reports the next
+job from the actual clock cut. The [union](check_zero_union.py) adds the
+historical zero words and the completed point move once when given
+`--checkpoint 67 --historical --completed-move`.
 
 The [sixth diagnostic pass](../../../VERIFY-187.md#accounting-for-the-scan)
 left four errors, two timeouts and 245 skipped importers. Tranche 105
