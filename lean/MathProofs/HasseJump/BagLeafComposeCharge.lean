@@ -29,8 +29,7 @@ theorem rule_charges (m : a ∈ (system c pool).rules v) : Charges c v := by
   have off (x : Cell n) : keep v.bag c.outgoing x = none := by
     have h : x.seen ∩ c.outgoing ⊆ v.bag := inter_subset_right.trans all
     simp [keep,active,h]
-  rw [out,output,off,off]
-  rfl
+  simp only [out,output,off,send,Head.target]
 
 theorem build_charges (m : Builds (system c pool) d v w) : Charges c v := by
   induction m with
@@ -83,8 +82,8 @@ theorem combined_fit (hit : v ∈ roots c pool s t)
   obtain ⟨⟨_,_,b⟩,_⟩ := mem_roots.mp hit
   have fit := (build_charges b).fit
   refine ⟨?_,(combined_cost hit p q c.outgoing).trans (le_roundUp _ _ _)⟩
-  simpa only [raw,sdiff_empty] using
-    (combined_cost hit p q ∅).trans (by simpa only [raw,sdiff_empty] using fit :
-      raw v.bag ∅ v.fst v.snd ≤ c.cap)
+  have e := combined_cost hit p q ∅
+  rw [raw,sdiff_empty,sdiff_empty] at e
+  exact e.trans fit
 
 end HasseJump.Frontier.Detour.Leaf.Port.Interior
