@@ -69,13 +69,13 @@ theorem parts (A : SimpleGraph V) (C O : Finset V) :
     by_cases e : (neighborsIn A C x).card = 0
     · have u : x ∈ F := mem_sdiff.mpr ⟨i,fun j =>
         (Nat.ne_of_gt (card_pos.mpr (mem_filter.mp j).2)) e⟩
-      rw [if_pos u]
+      rw [ite_eq_left u]
       omega
     by_cases one : (neighborsIn A C x).card = 1
     · obtain ⟨y,r⟩ := card_eq_one.mp one
       have j : y ∈ C := (mem_neighbors.mp (r.symm.subset (mem_singleton_self _))).1
       have u : x ∈ U := mem_biUnion.mpr ⟨y,j,mem_filter.mpr ⟨i,r⟩⟩
-      rw [if_pos u]
+      rw [ite_eq_left u]
       omega
     omega
   have t := sum_le_sum line

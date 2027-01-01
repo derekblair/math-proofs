@@ -58,7 +58,7 @@ theorem many (h : Thin A univ 8) (m : mass A univ = 262)
       1 ≤ (if x ∈ B then 1 else 0) + (neighborsIn A B x).card +
         (if x ∈ quiet A then 1 else 0) := by
     by_cases bad : x ∈ B
-    · rw [if_pos bad]; omega
+    · rw [ite_eq_left bad]; omega
     by_cases seen : (neighborsIn A B x).Nonempty
     · have := card_pos.mpr seen
       omega
@@ -67,7 +67,7 @@ theorem many (h : Thin A univ 8) (m : mass A univ = 262)
       intro y j
       by_contra ne
       exact seen ⟨y,mem_neighbors.mpr ⟨mem_filter.mpr ⟨mem_univ _,ne⟩,(mem_neighbors.mp j).2⟩⟩
-    rw [if_pos good]; omega
+    rw [ite_eq_left good]; omega
   have t := sum_le_sum each
   rw [sum_const,smul_eq_mul,mul_one,ten,sum_add_distrib,sum_add_distrib,
     ← card_filter,← card_filter] at t

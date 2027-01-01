@@ -130,10 +130,10 @@ private theorem Data.line (h : Data G P) (g : Good G a) (ne : b ≠ a)
   dsimp only at price
   have := h.limits b
   by_cases e : G.Adj a b
-  · rw [if_pos e] at price ⊢
+  · rw [ite_eq_left e] at price ⊢
     have := away e
     omega
-  rw [if_neg e] at price ⊢
+  rw [ite_eq_right e] at price ⊢
   have : freq G b < 4 := by
     by_contra! big
     exact e (g.2 b big)
@@ -180,16 +180,16 @@ theorem Data.side (h : Data G P) (g : Good G a) (db : freq G b = 2) (e : G.Adj a
         P a c + freq G c + (if c = b then 14 else 0) := by
     by_cases eq : c = b
     · subst c
-      simp only [if_pos e,if_pos (show b = b from rfl),db]
+      simp only [ite_eq_left e,ite_eq_left (show b = b from rfl),db]
       omega
-    simp only [if_neg eq,add_zero]
+    simp only [ite_eq_right eq,add_zero]
     exact h.line g (mem_erase.mp i).1 fun f dc =>
       eq (matching h.size g.1 dc db f e)
   have low := sum_le_sum line
   have j : b ∈ univ.erase a := mem_erase.mpr ⟨e.ne.symm,mem_univ _⟩
   rw [sum_add_distrib,sum_add_distrib,sum_add_distrib,sum_add_distrib,
     sum_const,smul_eq_mul,card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin,
-    sum_ite_eq',if_pos j,sum_ite_eq',if_pos j] at low
+    sum_ite_eq',ite_eq_left j,sum_ite_eq',ite_eq_left j] at low
   obtain ⟨d,f⟩ := orders a h.size g.1
   unfold total
   omega
@@ -204,7 +204,7 @@ theorem Data.nine (h : Data G P) :
   rw [h.symm b a] at right
   have price := h.lower a ga b e.ne.symm
   dsimp only at price
-  rw [if_pos e,gb.1] at price
+  rw [ite_eq_left e,gb.1] at price
   have : 11 ≤ P a b := price.2.2 rfl
   omega
 

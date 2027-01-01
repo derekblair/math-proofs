@@ -44,7 +44,7 @@ theorem repeat_cost {y : V} (i : y ∈ O) (many : 2 ≤ (neighborsIn A C y).card
     by_cases e : x = y
     · subst x
       split_ifs <;> omega
-    rw [if_neg e,add_zero]
+    rw [ite_eq_right e,add_zero]
     split
     next h => exact card_pos.mpr h
     exact Nat.zero_le _

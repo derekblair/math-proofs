@@ -20,7 +20,8 @@ def credit (d r : ℕ) := 9*(7-d) + (if r = 1 then 1 else 0)
 
 theorem rate : ∀ d ≤ 7, ∀ r ≤ d, (r = 0 → d = 4) →
     debit d r ≤ credit d r ∧ (r = 1 → debit d r = credit d r → d = 6) := by
-  decide +kernel
+  intro d hd r hr
+  interval_cases d <;> interval_cases r <;> decide
 
 structure Data (A : SimpleGraph V) (S M : Finset V) (z : V) : Prop where
   thin : Thin A S 7
@@ -52,7 +53,7 @@ theorem Data.tight (h : Data A S M z) (d4 : (neighborsIn A S z).card = 4)
     (if r x = 0 then 3 else 0)
   let due (x : V) := 2*4 + (if r x = 0 then 3 else 0)
   have low (x) (i : x ∈ S \ M) : due x ≤ paid x := by
-    have a := need h.thin h.edges h.floor h.excluded h.small x i
+    have a := Windows109.need h.thin h.edges h.floor h.excluded h.small x i
     change 4 ≤ load A S x + (if d x = 5 then 1 else 0) at a
     unfold due paid
     omega
@@ -109,7 +110,7 @@ theorem Data.tight (h : Data A S M z) (d4 : (neighborsIn A S z).card = 4)
     have := sum_lt_sum low ⟨y,i,lt_of_le_of_ne (low y i) ne⟩
     omega
   unfold due paid at eq
-  rw [deg,if_neg (by decide : (6 : ℕ) ≠ 5)] at eq
+  rw [deg,ite_eq_right (by decide : (6 : ℕ) ≠ 5)] at eq
   omega
 
 /-- In the application each private has a neighbor in each of the

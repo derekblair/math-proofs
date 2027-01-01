@@ -120,7 +120,7 @@ theorem good (h : Double106.Layout A L) (small : ∀ x, (L x).card ≤ 2)
     ⟨x,mem_inter.mpr ⟨mem_filter.mpr ⟨mem_univ _,u⟩,i⟩⟩)
   rw [overlap h small ne] at pos
   by_contra no
-  rw [if_neg no] at pos
+  rw [ite_eq_right no] at pos
   omega
 
 /-- The other mark of a double through an unlinked six occurs at

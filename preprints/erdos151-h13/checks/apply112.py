@@ -1,0 +1,103 @@
+"""Isolated 132-edge endpoint with the linked restoration proved on the layer.
+
+Retain the original Endpoint117 predicate and all its inventory definitions.
+Generate only the part of the earlier reductions used at 132.
+"""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import endpoint103
+import endpoint132_110
+import four104
+import four105
+import result106
+from endpoint103 import _defs
+from focus103 import block, replace
+
+
+def definitions():
+    base = endpoint103.source().split('namespace DeepFloors', 1)[1].split('namespace Endpoint99', 1)[0]
+    return '\n\n'.join([
+        '''import MathProofs.Erdos151.RamseyHot105
+import MathProofs.Erdos151.RamseyInside
+
+noncomputable section
+open Finset
+open scoped Classical
+namespace Erdos151
+open Frozen''',
+        _defs('Long', 'LongRows'),
+        _defs('Inventory', 'LongInventory'),
+        _defs('ContactTests', 'ContactInventory'),
+        _defs('Boundary', 'BoundaryInventory'),
+        _defs('PartnerTests', 'PartnerInventory'),
+        'namespace ActiveCuts', _defs('ActiveFloors', 'seven'), 'end ActiveCuts',
+        'namespace MarkSums', _defs('MarkWeights', 'Point', 'Label'),
+        _defs('Floor129Limits', 'Cuts67'), 'end MarkSums',
+        'namespace DeepFloors' + base.rstrip(),
+        _defs('Endpoint128', 'only132'), four104.branches(), four105.LAST,
+    ])
+
+
+def prices():
+    layout = result106.END.split('theorem layout', 1)[1].split('/- The price', 1)[0]
+    return '\n\n'.join([
+        '''import MathProofs.Erdos151.RamseyTests112
+import MathProofs.Erdos151.RamseyLinkedGraph110
+
+noncomputable section
+open Finset
+open scoped Classical
+namespace Erdos151.MarkSums
+open Frozen
+namespace Price106
+open Parity104
+variable {A : SimpleGraph Point} {L : Point → Label} {a : Fin 6}''',
+        block('Hot105', 'private theorem contacts', 'theorem double_mass'),
+        block('GoodSixPrices', 'private theorem upper', 'theorem two_contacts'),
+        'theorem layout' + layout.rstrip(), 'end Price106',
+        'open LinkedRows110\nopen LinkedGraph110 (graph price)',
+        endpoint132_110.source().split('namespace Bridge132_110', 1)[1].split(
+            'def Local132_110', 1)[0].strip().replace('open Parity104 (V deg)',
+                                                     'namespace Bridge132_110\nopen Parity104 (V deg)'),
+        'end Erdos151.MarkSums\n',
+    ])
+
+
+def source():
+    local = endpoint132_110.RESULT.split('def Local132_110', 1)[1]
+    start, proof = local.split(' ∧\n      ∀ a b, Good (graph M)', 1)
+    proof = proof[proof.index('set_option synthInstance.maxSize'):]
+    proof = replace(proof, 'endpoint132_110', 'endpoint132_112')
+    proof = replace(proof, 'Local132_110', 'Local132_112')
+    proof = replace(proof, 'obtain ⟨floors,cuts⟩ :=', 'have floors :=')
+    proof = replace(proof, '(graphData.impossible cuts).elim',
+                    '(Restore112.impossible (residual_of_layer ok) ok all\n'
+                    '      (Hot104.small t p s) t graphData).elim')
+    return '''import MathProofs.Erdos151.RamseyPrices112
+import MathProofs.Erdos151.RamseyRestore112
+
+/-! Only the two marked floors remain as additional hypotheses. -/
+noncomputable section
+open Finset
+open scoped Classical
+namespace Erdos151.MarkSums
+open Frozen
+
+def Local132_112''' + start + '\n\n' + proof + '\n'
+
+
+def emit(folder):
+    for stem, fn in [('Tests', definitions), ('Prices', prices), ('Apply', source)]:
+        with (folder / f'Ramsey{stem}112.lean').open('x') as out:
+            out.write(fn())
+
+
+if __name__ == '__main__':
+    if not __debug__ or len(sys.argv) != 2:
+        raise SystemExit('usage: python3 -IB apply112.py /absolute/private/gen')
+    target = Path(sys.argv[1])
+    if not target.is_absolute() or target.resolve().is_relative_to(endpoint103.LEAN.parents[2]):
+        raise SystemExit('use private scratch outside the checkout')
+    emit(target)
