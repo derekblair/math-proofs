@@ -46,13 +46,21 @@ class BoundTests(TestCase):
             residues(damage, (1, 1, 1), 0, 1)
 
     def test_damaged_sum(self):
-        # All-zero data leave the endpoint table unchanged. Each of the
-        # eight sum fields must still be checked, including the top carry.
+        # Keep the left endpoint and popcount correct while perturbing
+        # each of the eight sum fields, including the top carry.
+        p = (1, 1, 1)
+        xs = [at(p, t) for t in range(5)]
+        def valid(d, n, table, out):
+            table[:] = list(backward(p, 0))
+            out[0] = sum(x.bit_count() for x in xs)
+            out[LIMBS] = sum(xs)
+        self.assertEqual(residues(valid, p, 0, 5)[1], sum(xs))
         for index in range(LIMBS, 3*LIMBS):
             def damage(d, n, table, out):
-                out[index] = 1
+                valid(d, n, table, out)
+                out[index] += 1
             with self.subTest(index=index), self.assertRaises(AssertionError):
-                residues(damage, (0, 0, 0), 0, 5)
+                residues(damage, p, 0, 5)
 
     def test_bad_slice_range(self):
         for job in [((MOD, 1, 1), 0, 40), ((3, -20, 1), 0, 40), ((0, 0, 1), 1, 2)]:
