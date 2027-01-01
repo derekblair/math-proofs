@@ -29,7 +29,7 @@ def blocks (g : GuideTree n) (p : ℕ) : Finset (Area n) :=
 
 /-- The accounting for an intermediate region allows an empty family. -/
 def Divides (G : Fin n → Fin n → Bool) (b p : ℕ) (L : Finset (Area n)) (A : Area n) :=
-  (A = ∅ ∨ Layout G b L A) ∧ Apart L ∧ (∀ C ∈ L, C ⊆ A ∧ C.card ≤ p) ∧ L.card ≤ A.card
+  (A = ∅ ∨ Layout G b L A) ∧ Select.Apart L ∧ (∀ C ∈ L, C ⊆ A ∧ C.card ≤ p) ∧ L.card ≤ A.card
 
 theorem Divides.join (l : Divides G b p L A) (r : Divides G b p R B)
     (apart : Disjoint A B) (a : Thin G b A) (c : Thin G b B) :
@@ -58,13 +58,13 @@ theorem Divides.join (l : Divides G b p L A) (r : Divides G b p R B)
   exact (card_union_le _ _).trans (Nat.add_le_add nl nr)
 
 theorem Divides.empty : Divides G b p ∅ ∅ := by
-  simp [Divides, Apart]
+  simp [Divides, Select.Apart]
 
 theorem Divides.one (small : A.card ≤ p) : Divides G b p (oneBlock A) A := by
   by_cases e : A = ∅
-  · rw [oneBlock, if_pos e, e]
+  · rw [oneBlock, ite_eq_left e, e]
     exact Divides.empty
-  rw [oneBlock, if_neg e]
+  rw [oneBlock, ite_eq_right e]
   refine ⟨.inr (.leaf (mem_singleton_self _)), ?_, ?_, ?_⟩
   · intro C h D k ne
     exact (ne ((mem_singleton.mp h).trans (mem_singleton.mp k).symm)).elim
@@ -85,7 +85,7 @@ theorem Divides.singles (pos : 1 ≤ p) (low : A.card ≤ b) :
     have first : Divides G b p (oneBlock {x}) {x} := Divides.one (by simpa using pos)
     have h := first.join (ih (by omega)) (disjoint_singleton_left.mpr hx)
       (thin_of_small (by rw [card_singleton]; omega)) (thin_of_small (by omega))
-    rw [oneBlock, if_neg (singleton_ne_empty _), singleton_union, singleton_union] at h
+    rw [oneBlock, ite_eq_right (singleton_ne_empty _), singleton_union, singleton_union] at h
     rw [singletons, image_insert]
     exact h
 
@@ -97,9 +97,9 @@ theorem pieces_spec (pos : 1 ≤ p) (links : g.Linked) (size : g.Sized t p P)
     change C.card ≤ 5*t+1 ∨ (C \ P).card ≤ p at size
     rw [pieces, names]
     by_cases fit : (C \ P).card ≤ p
-    · rw [if_pos fit]
+    · rw [ite_eq_left fit]
       exact Divides.one fit
-    rw [if_neg fit]
+    rw [ite_eq_right fit]
     exact Divides.singles pos ((card_le_card sdiff_subset).trans (size.resolve_right fit))
   | fork C l r il ir =>
     obtain ⟨ll, lr, upL, upR, both⟩ := links
@@ -132,7 +132,7 @@ theorem pieces_spec (pos : 1 ≤ p) (links : g.Linked) (size : g.Sized t p P)
 
 /-- The computed blocks supply both the layout and the disjoint weighted split. -/
 theorem Usable.blocks (h : g.Usable G t p) (all : g.names = univ) (pos : 1 ≤ p) :
-    Layout G (5*t+1) (g.blocks p) univ ∧ Apart (g.blocks p) ∧
+    Layout G (5*t+1) (g.blocks p) univ ∧ Select.Apart (g.blocks p) ∧
       (∀ C ∈ g.blocks p, C.card ≤ p) ∧ (g.blocks p).card ≤ max n 1 := by
   have inside : g.Inside G ∅ := fun x hx y e =>
     h.2.1 x (mem_sdiff.mp hx).1 y (by rw [all]; exact mem_univ _) e
@@ -142,11 +142,11 @@ theorem Usable.blocks (h : g.Usable G t p) (all : g.names = univ) (pos : 1 ≤ p
   have count : (univ : Area n).card = n := by simp
   unfold GuideTree.blocks
   by_cases z : n = 0
-  · rw [if_pos z]
+  · rw [ite_eq_left z]
     have nil : (univ : Area n) = ∅ := card_eq_zero.mp (count.trans z)
     rw [nil]
-    exact ⟨.leaf (mem_singleton_self _), by simp [Apart], by simp, by simp⟩
-  rw [if_neg z]
+    exact ⟨.leaf (mem_singleton_self _), by simp [Select.Apart], by simp, by simp⟩
+  rw [ite_eq_right z]
   obtain ⟨layout, apart, size, bound⟩ := out
   refine ⟨layout.resolve_left ?_, apart, fun C m => (size C m).2, ?_⟩
   · exact fun e => z (count.symm.trans (card_eq_zero.mpr e))

@@ -31,7 +31,7 @@ theorem Valid.covers (sym : ∀ x y, G x y = G y x) (v : Valid G Z g) : g.Covers
   intro x hx y hy e
   by_cases a : x ∈ g.bag
   · by_cases b : y ∈ g.bag
-    · exact ⟨g.bag,by cases g <;> simp [bag,bags],a,b⟩
+    · exact ⟨g.bag,by cases g <;> simp [GuideTree.bag,GuideTree.bags],a,b⟩
     obtain ⟨C,hc,i,j⟩ := inside y (mem_sdiff.mpr ⟨hy,b⟩) x
       (induced_iff.mpr ⟨sub hy,sub hx,(sym x y) ▸ e⟩)
     exact ⟨C,hc,j,i⟩
@@ -59,7 +59,7 @@ theorem valid_fork (sym : ∀ x y, G x y = G y x) :
       (edges.child (r := r) rfl rfl inter_subset_left both)
     obtain ⟨vr,ar⟩ := child_valid
       (fun _ h => sub (mem_union_right _ (mem_union_right _ h))) lr upR
-      (edges.child (r := l) (by rw [names,union_comm l.names]) (by rw [bags,union_comm l.bags])
+      (edges.child (r := l) (by rw [GuideTree.names,union_comm l.names]) (by rw [bags,union_comm l.bags])
         inter_subset_left (by rw [inter_comm]; exact both))
     exact ⟨fun _ h => sub (mem_union_left _ h),vl,vr,al,ar,both⟩
   rintro ⟨sub,vl,vr,al,ar,both⟩
@@ -127,7 +127,9 @@ theorem mem_table (sym : ∀ x y, G x y = G y x) (s : Target n) (v : Row n) :
     | @fork B _ _ _ _ a b m fl fr =>
       obtain ⟨_,vl,vr,ok⟩ := (valid_fork sym).mp valid
       refine ⟨B,m,row a,(il _).mpr ⟨a,fl,vl,rfl⟩,row b,(ir _).mpr ⟨b,fr,vr,rfl⟩,?_⟩
-      rw [combine,if_pos ok]
+      change allows G Z B (row a) = true ∧ allows G Z B (row b) = true ∧
+        (row a).2 ∩ (row b).2 ⊆ B at ok
+      rw [combine,ite_eq_left ok]
       exact mem_singleton_self _
 
 def accepts (G : Fin n → Fin n → Bool) (Z A : Area n) (k : ℕ) (s : Target n) :=

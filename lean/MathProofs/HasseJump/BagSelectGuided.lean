@@ -17,7 +17,7 @@ open Transfer.Traversal (Solution)
 variable {P : Poset} {t p : ℕ} {g : GuideTree P.code.N}
 
 theorem guide_blocks (pos : 0 < p) (found : guide (graph P) t p = some g) :
-    Layout (graph P) (5*t+1) (g.blocks p) univ ∧ Apart (g.blocks p) ∧
+    Layout (graph P) (5*t+1) (g.blocks p) univ ∧ Detour.Select.Apart (g.blocks p) ∧
     (∀ C ∈ g.blocks p, C.card ≤ p) ∧ (g.blocks p).card ≤ max P.code.N 1 := by
   have h := guide_spec (t := t) (graph_sym P) pos
   rw [found] at h

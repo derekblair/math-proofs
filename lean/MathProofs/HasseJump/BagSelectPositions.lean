@@ -47,7 +47,7 @@ theorem below_count (W : Area n) (a b : GuideTree n) (j : ℕ) :
 theorem tally_count (j : ℕ) (g : GuideTree n) :
     count g.positions (sizeAt g) j = tally j g := by
   induction g with
-  | tip W => simp [count, positions, sizeAt, bag, tally]
+  | tip W => simp [count, positions, sizeAt, GuideTree.bag, tally]
   | fork W a b ia ib =>
     change count (insert [] (below a b)) (sizeAt (fork W a b)) j = _
     have off : [] ∉ below a b := by simp [below]
@@ -69,8 +69,8 @@ theorem copy_tally (D X : Area n) (j : ℕ)
     (small : (copy D X (fork W a b)).bag.card < j) :
     tally j (copy D X (fork W a b)) =
       count (below a b) (sizeAt (copy D X (fork W a b))) j := by
-  rw [copy, bag] at small
-  rw [copy, tally, if_neg (ne_of_lt small), zero_add]
+  rw [copy, GuideTree.bag] at small
+  rw [copy, tally, ite_eq_right (ne_of_lt small), zero_add]
   rw [← below_tally ((W ∩ D) ∪ ((W ∪ (a.names ∪ b.names)) ∩ X)) (copy D X a) (copy D X b)]
   simp only [below, copy_positions]
 

@@ -33,7 +33,7 @@ theorem copy_small (small : ∀ U ∈ g.bags, U.card ≤ k+1)
 
 theorem copy_child_le (D X : Area n) (root : a.bag = W) :
     (copy D X a).bag.card ≤ (copy D X (fork W a b)).bag.card := by
-  rw [copy_bag, copy_bag, root, bag, names]
+  rw [copy_bag, copy_bag, root, GuideTree.bag, GuideTree.names]
   apply card_le_card
   exact union_subset_union (subset_refl _) (inter_subset_inter
     (fun _ h => mem_union_right _ (mem_union_left _ h)) (subset_refl _))
@@ -86,7 +86,7 @@ theorem improve (sym : ∀ x y, G x y = G y x) (ok : Feasible G k g)
     (below_tally W a b j).trans (counts j (by omega))
   have new (j) (hi : W.card ≤ j) : tally j (joined D X t) =
       count (below a b) (sizeAt (copy D X t)) j + count (below a b) (sizeAt (copy Dᶜ X t)) j := by
-    rw [joined, tally, if_neg (ne_of_lt (cut.trans_le hi)), zero_add,
+    rw [joined, tally, ite_eq_right (ne_of_lt (cut.trans_le hi)), zero_add,
       copy_tally D X j (left.trans_le hi), copy_tally Dᶜ X j (right.trans_le hi)]
   obtain ⟨i,hi,drop,same⟩ := dec
   refine ⟨i,hi,?_,?_⟩

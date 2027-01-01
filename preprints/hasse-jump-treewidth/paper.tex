@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 98)}
+\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 99)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -229,6 +229,11 @@ and skipped 185 unsafe or partial entries.
 Section~\ref{sec:select} gives the rooted split by separator exchange.
 Section~\ref{sec:layout-guide} gives an executable guide with
 bounds for specified operations. The formalization remains partial.
+
+The tranche 99 drafts concern the global choice of linked bags,
+the resulting two outputs, the counters and the test of a fixed
+retained tree in Section~\ref{sec:layout}. Their verification is
+pending. The last full audit above covers tranche 98.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -15595,9 +15600,64 @@ and every edge survives in at least one closed side.
 The statement \lean{split\_root} includes edge coverage, connected
 occurrences, the two strict root decreases, and both size and tie
 bounds at every old position. The extra joining bag contributes
-nothing at sizes at least $|W|$. Passing from this rooted step
-to the choice of a globally optimal tree with the property at
-every bag still requires a separate argument in Lean.
+nothing at sizes at least $|W|$.
+
+\paragraph{Rerooting a binary tree without losing the strict decrease.}
+To apply this argument away from the root, one detail matters.
+Simply changing the orientation of the edges may give the new root
+three children. We describe the accounting for the binary representation
+in \lean{Select.Fatness}. Start from the binary schedule at the given
+width, dropping its routing lists. The two regions at a fork intersect
+only in its bag, and a name shared with a child occurs at the child's
+root. Thus positions containing a given name are connected.
+
+Put an empty tip above the root. Cutting this new edge gives a pair
+of rooted trees. Every name shared between them occurs at both ends
+of the cut. Move the cut toward the occurrence of $W$. When entering
+one child, the old root takes the other child and the old exterior
+as its two children. The shared-name condition persists. Indeed a name
+shared by the chosen child and its new exterior was in the old root,
+the other child or the old exterior. In the latter two cases it was
+also in the old root by connectedness. Conversely the old exterior
+retains every name it shared with the old root. This accounts for
+both ends of each new edge. The two trees still contain exactly
+the original multiset of bags and the empty tip (\lean{expose}).
+
+At the target insert a new fork with bag $W$ above the two trees.
+One child also has bag $W$, at the original occurrence. Apply
+\lean{split\_root} to this fork. In either copy the child's new
+bag is contained in the fork's new bag, since their original bags
+agree and the child's set of subtree names is smaller or equal.
+Thus both copies of the original occurrence shrink strictly.
+The two copied forks and the joining bag all have size below $|W|$.
+Apply the profile comparison only to positions strictly below
+the inserted fork, matching each position to the same address
+in the copies. At every size at least $|W|>0$ the old count on
+these positions agrees with the count \emph{before} rerooting.
+This proves strict decrease relative to the initial tree
+(\lean{improve}), even for repeated equal bags.
+
+To minimize over the possibly infinite family of feasible trees,
+first take the least attained count at size $n$, restrict to its
+minimizers and repeat through size zero (\lean{minimal\_counts}).
+No bound on the number of occurrences is needed. The preceding
+decrease is impossible at a minimizer. Finally take all valid
+binary addresses as nodes, ordered by reverse prefix, and the
+highest occurrence as the home of each name. Along the path to
+its home the name never disappears. This returns a decomposition
+in the original forest representation without changing a bag.
+Thus \lean{linked\_decomposition} applies at every feasible width,
+in particular at the optimum of Lemma~\ref{lem:layout-linked}.
+
+The starting width matters. In $K_{b,2b-1}$ with $b\ge2$, let $A$
+be the larger part and $B$ the smaller. The bags $A\cup\{v\}$
+for $v\in B$ in any path order have width $2b-1$. Each satisfies
+\eqref{eq:layout-linked}. If both open sides are nonempty, they
+lie in a single part. In $B$ at most one name of the bag can be
+on the two sides together. In $A$ the smaller side has at most
+$b-1$ names, and $B$ lies in the separator with $b-1$ names
+outside the bag. Yet interchanging the two parts gives width $b$.
+Testing all bags therefore does not certify minimum width.
 
 If $D$ is one side of any layout cut and $X$ covers its crossing
 edges, apply \eqref{eq:layout-linked} off $X$. In particular
@@ -15620,8 +15680,15 @@ names in it with at most $t$ arbitrary names. This gives
 \[
    q\le (n+1)^{3t}+|\mathcal L|(p+1)^k(n+1)^t .
 \]
-At each prefix restrict the precomputed lists to subsets of
-that prefix. The row cutoff still applies. Alternatively, directly list the allowed
+At each prefix one can restrict the precomputed lists to subsets of
+that prefix. The row cutoff still applies. In the formal version
+the offers can even include future names. The coverage argument
+only uses the required offers, and every successful output is
+checked on the original graph. Since one optimal decomposition
+works for all layouts, the offers for any nonempty finite family
+of valid layouts may also be intersected at each budget. Every
+needed separator belongs to every list. The resulting search
+still recovers both optima (\lean{common\_both}). Alternatively, directly list the allowed
 bags with $k+1$ in place of $k$ and take all their subsets.
 
 \paragraph{Counting with a restriction.}
@@ -15653,9 +15720,17 @@ on every prefix, and the number of selected cuts is at most the
 number of small cuts plus the numbers of charged cuts. The drafts
 \lean{Near.unique}, \lean{sum\_filter\_near},
 \lean{card\_filter\_near} and \lean{total\_split} in
-\lean{Detour.Select} prove these statements. Neither the fast
-computation of either sum nor the charge at forget steps is
-formalized.
+\lean{Detour.Select} prove these statements. For the two counters take the parent bag $P$ to be empty above
+the root. At a bag $M$ add $|(M\setminus P)\cap S|$ to the sum
+of the child counters. In a subtree with name set $N$ this counts
+exactly $|(N\setminus P)\cap S|$ by disjointness of the two child
+regions off $M$ and the parent intersection condition. For the
+second counter replace $S$ by $S\setminus D$. Consequently the
+root returns $|S|,|S\setminus D|$ and the extra coordinate uses at
+most $k+1$ values for $|S|\le k$. The identity
+\lean{total\_counters} uses these charges on the reference family.
+Computing the weighted sum without listing the wide family still
+requires the partition table of Section~\ref{sec:patch-count}.
 
 Let $Q$ now denote the maximum number of qualifying minimal
 separators of size at most $k$ on a prefix. Using a separate
@@ -16025,6 +16100,30 @@ success. The implementation takes the graph and the two budgets as
 input. It requires neither a witness layout nor a separate confinement
 hypothesis.
 
+\paragraph{Using the computed blocks.}
+The function \lean{GuideTree.blocks} takes singletons at a fork.
+At a tip it keeps the nonempty private part whole whenever it
+fits the block budget, including at an ordinary tip. Otherwise
+the tip is ordinary and its private names can be separated into
+singletons. Omitting empty parts and treating the empty graph
+separately gives at most $\max(n,1)$ blocks. This rule reads
+only the guide and $p$.
+
+Given a numbered order and $t,p$ with $p\ge1$, \lean{guided}
+runs the search on its cover graph. A failure rules out the
+layout promise. On success apply the selective lists of
+Section~\ref{sec:select} at $5t+1$ to these very blocks. For
+each width budget the test is exact (\lean{guide\_decides}).
+For recovery, scan budgets from zero in the fixed name order.
+At the first success the extension and decomposition are feasible
+and both numbers are minimum. The tape has $2n+1$ records.
+The independent exhaustive reviewer proves this specification
+without entering the computation of the output. The total variant
+\lean{guidedTotal} takes $p-1$ as its second budget and uses the
+unrestricted proposal search if the guide fails. These are
+correctness statements for the list algorithm. Its bound on the
+number of proposals still contains $(n+1)^{3(5t+1)}$.
+
 \paragraph{Operations counted.}
 On a list of $m$ entries a residual search inspects at most $m$
 entries per scan. It charges one further unit per discovery unwound.
@@ -16119,6 +16218,26 @@ because disjoint connected occurrence sets have a separating
 tree edge. With three statuses per name the table has at most
 $3^{m+a}$ entries per position. This gives $2^{O(m+a)}$ cost
 up to polynomial factors, including the guesses and piece tests.
+
+\paragraph{A table on the given positions.}
+In \lean{Detour.Leaf} the set $Z$ and its required graph are
+inputs, as are the masks and upper bounds of the expanded tree.
+Use binary forks, padding a unary step by an empty tip of load
+zero. The invariant for a state $(M,F)$ asks that every edge
+of the required graph incident with $F\setminus M$ be witnessed
+in the subtree. Indeed if $x$ is private to a child across its
+edge to the parent, the local edge test places every neighbour
+in that child. The child invariant supplies a covering bag unless
+both ends belong to the child's root bag, in which case that bag
+suffices. Conversely a private name cannot occur in the parent
+or the other child, so its edges must be witnessed on its own side.
+The two inclusions above give connected occurrences in both
+directions. At the root $F=Z$ makes this equivalent to coverage
+of the required graph (\lean{Leaf.accepts\_iff}).
+The sets $M,F\setminus M$ are disjoint subsets of $Z$ and
+determine the row, proving the bound $3^{|Z|}$.
+The choice of $Z$, verification of hidden pieces and the search
+over expansions are separate from this table.
 
 \paragraph{A test using bags of size at most $K$.}
 We next avoid guessing a subset of the whole private set.
@@ -16367,11 +16486,9 @@ sufficient conditions, without a lower bound on width decision.
 
 \subsection{Verification scope}
 
-The \lean{Detour.Select} modules assume a compatible decomposition.
-They prove hereditary coverage, descent in a layout, explicit list
-bounds and weighted certification against a filtered wide search.
-The \lean{Corridor} recovery assumes linked bags at the optimum and a
-correct independent reviewer. \lean{Profile.Arrow} treats local
+The initial \lean{Detour.Select} modules prove hereditary coverage,
+descent in a layout, explicit list bounds and weighted certification
+against a filtered wide search, given a compatible decomposition. \lean{Profile.Arrow} treats local
 directions given the tree distance laws. Tranches 95 and 96 prove
 the centroid and branching arguments, the tests and their success
 from a layout, the deletion-tree and call bounds, and existence of
@@ -16382,10 +16499,12 @@ It also connects recovered layouts to the weighted count and proves
 the numerical part of Lemma~\ref{lem:layout-linked}. Tranche 98 gives
 a residual search with explicit arc charges, a deterministic
 deletion finder, the recursive guide construction and an exchange
-argument for the two copies at a deficient root. The build status
-is recorded at the start of the paper. The full existence proof
-of Lemma~\ref{lem:layout-linked}, the fast count, complete leaf
-algorithms and end-to-end time bounds remain outside the Lean proofs.
+argument for the two copies at a deficient root. Tranche 99 treats
+the global argument of Lemma~\ref{lem:layout-linked}, removing
+the compatible-tree hypothesis from layout recovery. It also
+treats the two counters and the fixed retained tree. See the start
+of the paper for the build status. The fast count, complete leaf
+algorithms and end-to-end time bounds still require further work.
 
 In finite tests the hereditary search matched both minima and
 the tie tag on $5\,232$ shuffled orders through six names.
@@ -16423,6 +16542,16 @@ An independent search over binary splits tested the layout promise
 on $6\,243$ instances. The Python replay of the guide succeeded on
 all $1\,972$ promised instances and $269$ others. It failed on the
 remaining $4\,002$.
+
+On all $1\,100$ labelled graphs through five vertices the global
+replay checked $11\,910$ positions for rerooting. Starting at
+optimum width, it made $517$ splits away from the root, including
+$482$ at repeated bags. All final trees retained optimum width.
+Four runs starting with a single full bag ended above the optimum.
+On $692$ shuffled orders through six names the computed lists
+gave both minima, also after intersection with the component
+layout. The fixed-tree table agreed with direct enumeration on
+$3\,065$ targets. The same tests checked $34\,199$ counter pairs.
 
 \section{Scope of verification and open problems}\label{sec:open}
 
