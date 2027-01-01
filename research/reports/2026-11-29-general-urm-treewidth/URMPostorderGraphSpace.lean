@@ -307,7 +307,7 @@ private theorem startOp {c : Nat} (le : c+m ≤ n) (h : Held m s)
   | round a =>
     cases e
     exact .ready m (by omega) (searching a)
-  | @drain r xs a =>
+  | @drain _ r xs a =>
     cases r <;> cases e
     · exact .ready m (by omega) (.done a)
     · exact .ready m (by omega) (.drain (by omega))

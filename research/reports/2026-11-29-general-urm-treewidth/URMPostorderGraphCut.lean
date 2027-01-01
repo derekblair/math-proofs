@@ -61,6 +61,11 @@ private theorem drained (r : Nat) (xs : Tape) :
     Ticks p (.drain r xs) (r+1) (.done true xs) :=
   ⟨r+1,Nat.le_mul_of_pos_right _ (by unfold Port.cost; omega),drain r _⟩
 
+private theorem successBound {a b r : Nat} (h : 0 < b) (l : a ≤ b+r) : a ≤ (r+1)*b := by
+  have := Nat.le_mul_of_pos_right r (show 0 < b by omega)
+  rw [Nat.succ_mul]
+  omega
+
 theorem complete (h : Valid p es) (r : Nat) :
     let z := Flow.decideCut es source sink r
     Ticks p (beginRound p es r) ((r+1)*bill es.length) (finish p z) ∧ post p es z := by
@@ -83,10 +88,9 @@ theorem complete (h : Valid p es) (r : Nat) :
       refine ⟨?_,fun ys he => ?_⟩
       · refine Ticks.le (Ticks.seq (a _) (Ticks.seq (removeArcs _ _ lt)
           (Ticks.seq (removeArcs _ _ startLen) (Ticks.seq (removeArcs _ _ lh)
-          (Ticks.seq (forget source _) (Ticks.seq (forget sink _) (drained r _))))))) ?_
-        have room : r ≤ r * bill es.length := Nat.le_mul_of_pos_right _ (by unfold bill; omega)
-        rw [Nat.succ_mul r (bill es.length)]
-        unfold bill at *
+          (Ticks.seq (forget source _) (Ticks.seq (forget sink _) (drained _ _))))))) ?_
+        apply successBound (by unfold bill; omega)
+        unfold bill
         omega
       · cases Option.some.inj he
         exact ⟨vx,lx⟩
