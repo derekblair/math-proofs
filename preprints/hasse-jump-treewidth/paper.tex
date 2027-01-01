@@ -247,7 +247,14 @@ bounds remain outside this verification.
 Tranche 100 adds sixteen modules for the leaf catalogue of
 Lemma~\ref{lem:leaf-catalogue}. They prove the exact decision,
 including all hidden branches, all root bags and the generation
-of shapes and typical words. The formalization remains partial.
+of shapes and typical words. The new modules, umbrella and full
+audit compiled afresh on nibbles at \texttt{-M24576}. The audit
+swept 29,753 declarations in 1,346 project modules, including
+20,917 theorems. All 8,659 axiom reports matched their queries
+and used only the same three axioms. Kernel replay over the
+imported external base covered 31,631 constants in 1,408 modules.
+It checked 31,281 entries, recognized 145 repeats and skipped
+205 unsafe or partial entries. The formalization remains partial.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its

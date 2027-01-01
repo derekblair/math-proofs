@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 99 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 100 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 99 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [225-page paper](paper.pdf) now includes the [global linked decomposition and selective recovery](#tranche-99), the two counters and a retained-tree test with arbitrary positive repetitions. See the [checks](../../VERIFY-196.md#tranche-99-checks).
+**Tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [227-page paper](paper.pdf) gives [a direct leaf procedure](#tranche-100) deciding all proposed profiles and generating the complete catalogue of root bags. See the [checks](../../VERIFY-196.md#tranche-100-checks).
+
+**Historical checkpoint, tranche 99 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [225-page paper](paper.pdf) now includes the [global linked decomposition and selective recovery](#tranche-99), the two counters and a retained-tree test with arbitrary positive repetitions. See the [checks](../../VERIFY-196.md#tranche-99-checks).
 
 **Historical checkpoint, tranche 98 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [223-page paper](paper.pdf) describes [a guide constructed from the graph](#tranche-98), a residual search with an explicit operation count and an exchange argument at a deficient bag. See the [checks](../../VERIFY-196.md#tranche-98-checks).
 
@@ -811,11 +813,11 @@ $$
 
 For a minimum-width tape of $2n+1$ records and a minimum-jump list, set $k=w$ and add $O((w+1)\log(w+2))$ to the exponent. This includes unsuccessful budgets. It gives the sharper simultaneous bound for $t=O(\sqrt{\log(w+2)})$ and $p=(w+2)^{O(1)}$. The exponent outside the polynomial factor is subquadratic in $w$ whenever $t=o(\sqrt w)$ and $\log(p+2)=o(w)$. The order matrix suffices. The algorithm tries the parameter choices in parallel and needs no layout.
 
-**Two ways to use a block.** [Section 16.1](paper.pdf#page=208) selects just the prefix separators belonging to a hereditary family containing the bags of one optimal decomposition. Test the family on the original graph. One can choose an optimal decomposition with well-linked bags. Any such bag of size greater than $3t$ has at most $t$ vertices outside one block. This permits counting the selected separators directly with an extra counter in the table of §15.
+**Two ways to use a block.** [Section 16.1](paper.pdf#page=209) selects just the prefix separators belonging to a hereditary family containing the bags of one optimal decomposition. Test the family on the original graph. One can choose an optimal decomposition with well-linked bags. Any such bag of size greater than $3t$ has at most $t$ vertices outside one block. This permits counting the selected separators directly with an extra counter in the table of §15.
 
-For the time bound above, [§16.2](paper.pdf#page=210) constructs a guide with ordinary bags of size at most $5t+1$ and at most $p$ private vertices per additional leaf. [Section 16.3](paper.pdf#page=211) tests a proposed profile at such a leaf. One test guesses which private vertices occur on the retained tree and completes the attachment sets of hidden components to cliques. The other infers directions for missing vertices from their components after deleting one proposed bag. It allows several possible attachment sites when a component has no boundary vertex. The two tests give the two terms inside the minimum.
+For the time bound above, [§16.2](paper.pdf#page=213) constructs a guide with ordinary bags of size at most $5t+1$ and at most $p$ private vertices per additional leaf. [Section 16.3](paper.pdf#page=218) tests a proposed profile at such a leaf. One test guesses which private vertices occur on the retained tree and completes the attachment sets of hidden components to cliques. The other infers directions for missing vertices from their components after deleting one proposed bag. It allows several possible attachment sites when a component has no boundary vertex. The two tests give the two terms inside the minimum.
 
-**Limits.** Both earlier parallel-arm families fit the sharper regime. [Lemma 16.6](paper.pdf#page=215) shows why filtering for well-linked separators alone is insufficient. With a biclique at each end there can be too many such cuts even in the sharper regime. On unrestricted height-two examples their number can reach $2^{\Omega(k^2)}$ for $n=2^{O(k)}$. This concerns explicit enumeration. The unrestricted sharper time bound remains open.
+**Limits.** Both earlier parallel-arm families fit the sharper regime. [Lemma 16.7](paper.pdf#page=224) shows why filtering for well-linked separators alone is insufficient. With a biclique at each end there can be too many such cuts even in the sharper regime. On unrestricted height-two examples their number can reach $2^{\Omega(k^2)}$ for $n=2^{O(k)}$. This concerns explicit enumeration. The unrestricted sharper time bound remains open.
 
 **Verification.** The [proof map](../../lean/docs/hasse-jump.md#tranche-93) gives the hypotheses of the drafts. The construction of the linked decomposition, the efficient guide, the full leaf tests and the time analysis remain written arguments. See the [seven replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-93-replays) and the [verification record](../../VERIFY-196.md#tranche-93-checks).
 
@@ -826,6 +828,19 @@ For the time bound above, [§16.2](paper.pdf#page=210) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 100
+
+**[The leaf catalogue, Lemma 16.5](paper.pdf#page=220).** Give the algorithm the graph on the leaf, the boundary and a width. It generates pruned shapes and typical words, decides the targets and returns exactly the feasible root bags. A common table of unrestricted hidden branches replaces the retained-set guess. An attachment requires every boundary name in that branch to be in the attachment bag. Positive repetitions and attachments can be combined at the same position.
+
+**Comparison.** A step advancing only the proposed word duplicates the current bag without changing the row. A step advancing only the actual word uses closure under another copy. Thus shortening a group preserves all rows, including partial ones. On the whole graph, for any boundary, catalogue nonemptiness is equivalent to feasible width in the original forest model.
+
+**Checks and limits.** The [sixteen modules](../../lean/docs/hasse-jump.md#tranche-100) add 420 declarations and 249 theorems. The [record](../../VERIFY-196.md#tranche-100-checks) covers fresh serial compilation at `-M24576`, 8,659 standard-only axiom reports, 1,408 kernel-replayed modules over imported dependencies, [59 Python runs](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-100-replays) and two byte-identical renders. The catalogue proves witness existence. Executable reconstruction, the directional alternative, integration through arbitrary guides, fast weighted counts and full machine-time bounds remain incomplete. The unrestricted sharper bound for simultaneous recovery remains open.
+
+| File | SHA-256 |
+|---|---|
+| [Source](paper.tex) | `400c2dc4c5dc75a4b254bcb8d15bc85c76ab8cacb3fe73e737b6371316cc62c9` |
+| [Paper](paper.pdf) | `fedaa89ca4ce19ccd04c0931e6d7754a3e10ad11ce08f1b3679f441245495096` |
 
 ## Tranche 99
 

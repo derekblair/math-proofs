@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 99 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [new proof](#tranche-99) obtains a linked decomposition at every feasible width. It discharges the extra premise for selective recovery and allows intersecting layouts. The [checks](../../VERIFY-196.md#tranche-99-checks) also cover two counters and the retained tree with positive repetitions. The full leaf and time bounds remain incomplete.
+**Tranche 100 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [sixteen modules](#tranche-100) add 420 declarations and 249 theorems. They prove the first leaf decision, including hidden branches, profile comparison, enumeration and the exact root projection. The [checks](../../VERIFY-196.md#tranche-100-checks) cover all 8,659 axiom reports and kernel replay over imported dependencies.
+
+**Historical checkpoint, tranche 99 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [new proof](#tranche-99) obtains a linked decomposition at every feasible width. It discharges the extra premise for selective recovery and allows intersecting layouts. The [checks](../../VERIFY-196.md#tranche-99-checks) also cover two counters and the retained tree with positive repetitions. The full leaf and time bounds remain incomplete.
 
 **Historical checkpoint, tranche 98 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [new modules](#tranche-98) follow a minimum split cut through the recursive guide and use separator exchange to compare both copies at a deficient root. See the [checks](../../VERIFY-196.md#tranche-98-checks).
 
@@ -2256,7 +2258,7 @@ The following results are in `HasseJump.Frontier.Detour.Leaf`. The [direct test]
 
 | Module | Result |
 |---|---|
-| [BagLeafHidden](../MathProofs/HasseJump/BagLeafHidden.lean) | `mem_hidden` characterizes all unrestricted partial trees by closing the small tips under binary joins. `valid_card` bounds the union of rows from arbitrary shapes by $3^{|U|}$. |
+| [BagLeafHidden](../MathProofs/HasseJump/BagLeafHidden.lean) | `mem_hidden` characterizes all unrestricted partial trees by closing the small tips under binary joins. `valid_card` bounds the union of rows from arbitrary shapes by $3^{\lvert U\rvert}$. |
 | [BagLeafMount](../MathProofs/HasseJump/BagLeafMount.lean) | `HasTrees.hang` builds witnesses when attaching a branch at a duplicate of the current root. `mount_add` proves closure under another attachment. |
 | [BagLeafFixed](../MathProofs/HasseJump/BagLeafFixed.lean) | `mem_fixedRows` gives the exact states of a fixed expansion, including any number of hidden branches at any position. |
 | [BagLeafExpand](../MathProofs/HasseJump/BagLeafExpand.lean) | `mem_fullRows` includes all positive repetitions of nonterminal loads. Even the empty padding child can have boundary-free hidden branches. |
@@ -2266,7 +2268,7 @@ The following results are in `HasseJump.Frontier.Detour.Leaf`. The [direct test]
 | [BagLeafSegment](../MathProofs/HasseJump/BagLeafSegment.lean) | `segment_le` lifts the existing grid order `Profile.Below` on nonempty words. `segment_rows` proves equality of the entire table under shortening, before filtering on total coverage. |
 | [BagLeafWords](../MathProofs/HasseJump/BagLeafWords.lean) | `mem_words` generates exactly the nonempty typical words within capacity by extending suffixes. `stage_card` bounds nonempty survivors by $(c+1)4^{c+1}$ for maximum load $c$. |
 | [BagLeafShape](../MathProofs/HasseJump/BagLeafShape.lean) | `mem_accepted` gives the witness invariant. `Labels.recover` gives a generated target below the supplied loads with the same possible root bags. |
-| [BagLeafBudget](../MathProofs/HasseJump/BagLeafBudget.lean) | `Shape.groups_budget` proves the cutoff $\max(1,a)(2a+1)$ for $a=|A|$. Twice the subtree union size minus the mask size decreases along every genuine child edge. |
+| [BagLeafBudget](../MathProofs/HasseJump/BagLeafBudget.lean) | `Shape.groups_budget` proves the cutoff $\max(1,a)(2a+1)$ for $a=\lvert A\rvert$. Twice the subtree union size minus the mask size decreases along every genuine child edge. |
 | [BagLeafCatalogue](../MathProofs/HasseJump/BagLeafCatalogue.lean) | `Shape.mem_shapes` proves exact enumeration by splitting the budget. `catalogue_sound` and `catalogue_complete` include the shape conditions and both profile guarantees. |
 | [BagLeafPrune](../MathProofs/HasseJump/BagLeafPrune.lean) | `prune_tip` and `prune_one` move branches with no new boundary name off the retained tree, preserving the row. |
 | [BagLeafGroup](../MathProofs/HasseJump/BagLeafGroup.lean) | `group_one` merges a sole surviving child of unchanged mask. Freshness forces that child to have a nonterminal group. |
