@@ -18,6 +18,8 @@ def sources():
     missing = block('CutComplete', 'theorem missed', 'def Encoded')
     yield 'Complete114', ('import MathProofs.Erdos151.RamseyCutComplete\n' +
                           replace(_read('CutComplete'), missing + '\n\n', ''))
+    # The proof about three clusters also uses Independent.insert_with.
+    yield 'Square', 'import MathProofs.Erdos151.RamseyPrivate\n' + _read('Square')
     # All three skipped chains concern other applications of these results.
     # Density supplies mass_erase for Fifty, and Window111 supplies SixFloor.
     for name, old, new in [
