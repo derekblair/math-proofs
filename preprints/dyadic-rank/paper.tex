@@ -29954,4 +29954,444 @@ and generating a short program independently of the walk
 count remain open.
 \endgroup
 
+\page{Running the selector on a dirty bank}
+\begingroup\normalsize
+Take $a$ distinct candidate names and a list of outgoing
+neighbours without repetitions for each candidate. Keep the
+hits in the target interval. Put the $m$ keys $ja+i$ in
+nondecreasing order in the first array of Section 655 and
+put the names in candidate order in the second array.
+These are the only prescribed initial contents.
+
+\head{The interface.}
+Let $q$ be prime. Each word has $w$ bits, with $q\le 2^w$.
+The keys and names must be representable. At an arbitrary
+bit base $b$, reserve $wL$ bits, where
+\[
+                 L=m+2a^2+4a.
+\]
+A program takes $q,a,m$ and this layout. It returns a count
+$d$ and leaves $d$ selected names and $d$ records in their
+respective arrays. Every bit outside the reserved interval
+is unchanged, and the bank retains its size.
+
+\head{What the count means.}
+For a panel of width $n$ with the target interval ending
+at or before $n$, those names select a row basis over
+$\mathbb F_q$. Thus $d$ is the modular rank. In order, the
+records give the pivot targets and the corresponding
+normalized rows of length $a$. Their order agrees with the
+selected names. The array for records can contain old data
+after the last complete record.
+
+\head{Scope.}
+The cost below counts the probes made by the bit routines,
+including initialization. The statement starts at the two
+resident arrays. Preparing them, computing addresses and
+performing modular arithmetic require separate work.
+\endgroup
+
+\page{From a word program to the bit array}
+\begingroup\normalsize
+A logical address consists of an array name and an offset.
+For a proof, allow a total function $h$ on these addresses.
+On the addresses in bounds it must agree with the words in
+the bank. No condition is needed on the other values.
+
+\head{Three instructions.}
+A program can return a result, read a word and continue as
+a function of its value, or write a word and continue.
+The logical execution proof lists the requests and requires
+$x<2^w$ for each value $x$ written. A read passes $h(s)$
+to its continuation. A write changes $h$ at $s$ alone.
+Sequential composition substitutes a continuation for every
+return, concatenating the two lists of requests.
+
+\head{One step.}
+Let $z(s)$ be the word index of Section 655. The physical
+read starts at $b+wz(s)$ and fetches $w$ bits, low bit first.
+It supplies their value to the continuation. A write
+splits off one low bit at a time. The bound on $x$ makes
+narrowing exact. Two distinct in-bounds addresses have
+distinct word indices, so shifting the smaller index by
+one still leaves it at most the larger. The two bit
+intervals are therefore disjoint.
+
+\head{Induction.}
+Assume every request in the logical list fits. At a read
+the two continuations agree. At a write the disjointness
+argument preserves agreement on every other valid word,
+and the store realizes the new value. The interval
+preservation statements compose. Induction gives the
+same return value and the same list, with exactly $w$
+bit probes per request. The execution log records the
+choices already made and supplies no operands.
+\endgroup
+
+\page{Sweeping the array once}
+\begingroup\normalsize
+\head{A sufficient condition.}
+Visit indices in list order. For each index $i$ specify
+one destination $d_i$ and one desired word $v_i$.
+All destinations are distinct. Suppose the body writes
+$v_i$ at $d_i$ and changes nothing else whenever its
+input agrees with the initial state at $d_i$ and outside
+the whole destination set.
+
+After the first body, the remaining destinations and
+all outside words still agree with the initial state.
+To apply the same argument to the tail, allow its initial
+state to include the first write. Each remaining body
+still has the agreement required above. Induction then
+gives all desired words and preserves the first write.
+It also concatenates the actual request lists in order.
+This permits a read of an old destination immediately
+before overwriting it.
+
+\head{Two applications.}
+On the square, visit $0\le k<a^2$, writing one when
+$\lfloor k/a\rfloor=k\bmod a$ and zero otherwise.
+There are no reads and exactly $a^2$ writes. For $a=0$
+the division is never evaluated. On the sample, visit
+$0\le x<a$ and write zero at each position before
+starting a column.
+
+For an accepted key $k$ sweep the sample a second way.
+At position $x$ read its old value and the square entry
+$xa+(k\bmod a)$, then write their sum modulo $q$ to
+the sample. The square lies outside the destinations.
+Thus one sweep adds the required column of the square.
+Successive sweeps give exactly the left-to-right modular
+sum in the selector.
+\endgroup
+
+\page{Finding the run and deciding whether to pivot}
+\begingroup\normalsize
+Let $p$ count keys consumed and $r$ count records emitted.
+The outer loop stops at $p=m$. Otherwise read the first
+remaining key, obtain its quotient $j$ by $a$ and reset
+the sample.
+
+\head{Inner loop.}
+While keys remain, fetch the current key and compare its
+quotient with $j$. On equality fetch the key again, use
+its remainder for the addition sweep and advance $p$.
+On failure keep $p$ unchanged and leave the inner loop.
+The next outer iteration will read this key again.
+
+Decompose the remaining file for the proof as $c$ followed
+by $D$, where $c$ is the nonempty first run. By sortedness
+all members of $c$ have quotient $j$ and every member of
+$D$ has strictly larger quotient. Induction on $c$ shows
+that the loop consumes $|c|$ keys, gives the sample of
+Section 648 and makes one failed comparison precisely
+when $D$ is nonempty. This proves termination with an
+inner limit of $m-p$ at entry. The entire file has at
+most $m$ runs, so the same initial limit $m$ suffices
+for the outer loop.
+
+\head{Search.}
+Probe sample positions from zero upwards. If the first
+nonzero entry occurs at $i$, the unsuccessful prefix
+is the range of length $i$, and the probe at $i$ brings
+the total to $i+1$. If all entries vanish, all $a$
+probes fail. The latter case leaves the square, names and
+records unchanged. In the former case the program enters
+the save routine with $i,j,r$ and the new key cursor.
+\endgroup
+
+\page{Saving the pivot before clearing the square}
+\begingroup\normalsize
+Write $P$ for the square and $v$ for the sample. Take
+$B=r(a+1)$. Read name $i$ from the pool, copy it to
+slot $r$ of the selected names, store $j$ at record
+offset $B$ and reread $v_i$.
+
+\head{The normal.}
+Compute $t=v_i^{q-2}$ by the binary powering routine.
+For $0\le y<a$, read $P_{iy}$ and write
+\[
+             u_y=P_{iy}t\bmod q
+             \qquad\text{at offset }B+1+y.
+\]
+The normal is complete before the first write to $P$.
+In particular it stays available when row $i$ itself
+has been cleared.
+
+\head{The update.}
+For $k=xa+y$ in increasing order read $P_{xy}$,
+$v_x$ and the saved $u_y$. Overwrite $P_{xy}$ by
+\[
+             (P_{xy}+q-(v_xu_y\bmod q))\bmod q.
+\]
+This sweep needs just the old destination and two words
+outside the square. Splitting the range of length $a^2$
+into $a$ consecutive ranges of length $a$ gives exactly
+the nested order of Section 652. Neither sweep touches
+a name slot below $r$ or a record offset below $B$.
+
+\head{Across runs.}
+Apply induction to the remaining runs with record
+cursor $r+1$ after a save and $r$ after a miss.
+The earlier slots are preserved in both cases, including
+the entire new normal after a save. This gives the
+ordered output claimed in Section 658. The address and
+record bounds of Section 655 apply to this execution.
+\endgroup
+
+\page{Exact probes from the resident arrays}
+\begingroup\normalsize
+Write $c$ for the number of nonempty runs and $s$ for
+the number of positions inspected by the pivot searches.
+Besides the initial square the request list is the one
+in Section 652. The following counts include every read
+and write performed by the word program.
+\[
+\begin{array}{l|r}
+\text{operation}&\text{requests}\\ \hline
+\text{initialize square}&a^2\\
+\text{head reads and sample resets}&(1+a)c\\
+\text{failed comparisons}&\max(0,c-1)\\
+\text{accepted comparisons, rereads and additions}&(2+3a)m\\
+\text{search}&s\\
+\text{headers, normals and clearing}&(4+2a+4a^2)d
+\end{array}
+\]
+The bit probe count is exactly $w$ times the column sum.
+It is at most $w$ times the batch meter of Section 638,
+since that meter already provides for the square and also
+allows for preparation and sorting. No clean scratch or
+additional square is needed during this pass.
+
+\head{A final scan.}
+The returned names select a basis by the guard removal
+and span arguments of Sections 649--650. If instead the
+pool consists of the $d$ names produced by a source merge,
+in their returned order, prepare the keys for that pool.
+Its scan writes $d$ records of $d+1$ words. Section 651
+therefore applies to the contents of this record array.
+Producing the coefficients by actual support lookups
+and writing the two factors remain separate obligations.
+\endgroup
+
+\page{A common port layout for all collisions}
+\begingroup\normalsize
+Take a host of order $n>0$, a distinguished vertex $a$,
+and $p$ labelled middle roles. In this section the body
+of the doubled computation is supplied. Work modulo
+$q>0$. Reserve $R=2n(p+2)$ input ports, each a value
+and an adjoint. Value $i$ is at word $1+2i$, so the
+first possible word after the prefix is $1+2R$.
+
+\head{Assignment.}
+Order the ports by role, with the old $n$ positions
+first in each row of length $2n$. A restricted word
+$u$ of length $p$ gives $k$ blocks, numbered from zero.
+For endpoint rows zero and one use the singleton lists
+of their own role numbers. In row $j+2$ use the list
+\[
+                  I_j= [\,i+2\mid u_i=j\,]
+\]
+in increasing order. For either endpoint or a row with
+$j<k$, put the product of the indicated weights at
+each old vertex and zero at every copy. Each remaining
+row has a one at position $n+a$ and zeros elsewhere.
+These constant rows encode missing paths.
+
+\head{Substitution.}
+Start with the same prefix filled with zeros. Check
+that the body is legal, the descriptor gaps fit and
+the output is live. Changing the values in the prefix
+preserves its cursor, live set and empty record list.
+By induction through the body, every operand still
+addresses a live value and every newly created address
+stays the same. Thus the single structural check applies
+to all of the assignments. The descriptor sequence is
+independent of the restricted word.
+\endgroup
+
+\page{Reading only the original half of each row}
+\begingroup\normalsize
+Give each input a tangent, the change in its value
+in a specified direction of the original weights.
+Give the literal leaves of the body tangent zero.
+Evaluate each gate by its ordinary forward rule and
+its differential. Let $D$ denote the resulting output
+tangent and $g_i$ the adjoint of input $i$ from one
+reverse sweep with output seed one.
+
+\head{A pairing.}
+After each command the values and tangents at earlier
+live addresses agree with those before it. A new leaf
+has its assigned tangent and a new gate has the
+differential on its two operands. Induction gives the
+validity invariant of the reverse sweep. Pairing the
+leaf tangents with the final adjoints therefore gives
+$D$. The literal leaves can be removed from this sum
+because their addresses are beyond the port prefix.
+
+\head{Which addresses to request.}
+Scan the port numbers in descending order, retaining
+$1+2i$ exactly when $i\bmod 2n<n$. This selects
+$(p+2)n$ addresses. To see the count, extend a prefix
+of complete rows by $j\le 2n$ more ports. It gains
+$\min(j,n)$ queries. Every retained address is live.
+
+For a copy position the assigned value is independent
+of the weights. Its tangent is zero, even if its
+adjoint is nonzero. Hence the dot product on just the
+queried positions still equals $D$. This cut in the
+reply length does not rely on detecting which adjoints
+vanish. The old positions of vacant rows can be retained
+uniformly, since their tangents also vanish.
+\endgroup
+
+\page{A division-free pullback on port products}
+\begingroup\normalsize
+A queried port at an old vertex has an ordered list $A$
+of original sites, each a pair of a role and that vertex.
+Let $v_s$ denote the weight of site $s$, $d_s$ its input
+tangent and $P(A)$ the product. For a nonempty list $sA$
+the product rule gives
+\[
+       T(sA)=d_sP(A)+v_sT(A),\qquad T(\varnothing)=0.
+\]
+Here $P(\varnothing)=1$. For a vacant row use the
+empty list only for its derivative. Its actual value
+is the marker from Section 664.
+
+\head{Returning updates.}
+Given adjoint $g$ and list $sA$, emit the pair
+$(s,P(A)g)$ and continue on $A$ with adjoint $v_sg$.
+The empty list emits nothing. For any list $U$ of
+updates let
+\[
+           [d,U]=\sum_{(s,x)\ \mathrm{in}\ U}d_s x,
+\]
+counting repetitions. This pairing adds on concatenation.
+By induction the list emitted from $A,g$ has length
+$|A|$ and pairing $T(A)g$. This remains true when one
+or more weights are zero.
+
+Apply the rule to each reply in query order and concatenate
+the lists. Section 665 shows that pairing the result with
+any $d$ gives the output tangent. The list itself is
+independent of $d$. One sweep thus serves all weight
+directions. The recursion uses suffix products, whose
+formation and storage are outside the sweep charge.
+\endgroup
+
+\page{One installation and a sequence of assignments}
+\begingroup\normalsize
+Let $C$ be the end cursor of the supplied body with the
+blank prefix. Suppose $q,C<2^w$ and the bank has at
+least $Cw$ bits. Install the descriptors once, starting
+from arbitrary bits. Form one packet of port values
+per restricted word in the order of the partition list.
+
+\head{A round.}
+By Section 664 every packet has the required layout,
+and by Section 665 the requests are live and number
+at most $C$. Reload the packet, run the forward and
+reverse sweeps and read the replies. The repeated
+playback result guarantees the corresponding list of
+answer pairs in order. The same bank ends with the
+links restored and with its original size.
+
+With $F_u$ the scalar and $U_u$ the updates from a
+reply, return the scalar and the concatenated updates
+\[
+        \sum_u \mu(u)F_u,\qquad
+        \mathop{\Vert}_{u}\ \mu(u)U_u.
+\]
+Scaling here multiplies just the second component of
+each pair. The recursion that combines lists consumes
+one word and one reply at a time. They have equal
+length. The pairing of the second output with $d$ is
+$\sum_u\mu(u)D_u$ by Section 666.
+
+\head{Charge.}
+The number of restricted words is at most $p!$.
+Installation, reloads, playback and reply reads fit
+$(1+6p!)C$ in the transfer and field-operation account
+of the repeated machine. This excludes compilation,
+packet generation, update distribution, collision
+coefficients, list storage and outer summation.
+\endgroup
+
+\page{A forward contract for signed graph answers}
+\begingroup\normalsize
+On a loopless directed graph take the assignments with
+the prescribed arcs and distinct endpoints. For a pin
+also impose the specified image of its role. For each
+restricted word $u$ require equality of middle images
+within its blocks, allowing further coincidences.
+Let $G_u$ be the integer mass of this set with its full
+product of role weights.
+
+\head{Hypothesis on a supplied body.}
+For the total require $F_u=G_u\bmod q$. For the pin
+at $s$ use direction $d_s=v_s$ and $d_t=0$ for $t\ne s$.
+Require the forward tangent in that direction to equal
+the corresponding pinned $G_u$ modulo $q$. These are
+conditions on forward evaluation for every word and
+request. Proving them for a generated fast body remains
+open.
+
+\head{Consequence.}
+Use the scalar of Section 667 for the total and the
+update pairing for a pin. Either answer is then
+$\sum_u\mu(u)G_u$ modulo $q$. Partition cancellation
+leaves precisely assignments with distinct middle
+images. Looplessness separates each middle image from
+both endpoints. Thus these are the injection answers,
+with the pin weight already included.
+
+For integer weights of magnitude at most $M$ the
+absolute value is bounded by $B=(nM)^{p+2}$. Supply a
+fitting body with the above properties at each screened
+prime for the original dimensions. They may differ
+between primes. The product exceeds $2B$, so signed
+CRT recovers each integer uniquely. This last argument
+uses mathematical reconstruction and makes no claim
+about the cost of a packed CRT loop.
+\endgroup
+
+\page{A signed test in one heap}
+\begingroup\normalsize
+The test \code{check\_cut\_bank\_unified.py} places
+the interleaved input, sieve, prime table, collision
+workspace and reconstruction fields below the 25-bit
+arrays for the graph and compiled calls. Dirty guards
+surround the variable-width fields. The same heap
+serves every round. This test uses the factorial
+collision recursion, which may visit a partition
+more than once, unlike the list of Section 667.
+
+\head{Early stopping.}
+Store $t=\beta(2B)$ odd primes. Start with three if
+$t>0$, then take unused primes from the high end until
+the product exceeds $2B$. With $b$ bits per stored
+prime the common modulus and each shifted accumulator
+fit $t+b$ bits, since before every update the modulus
+is at most $2B$. Check each prefix against the shifted
+integer answers. Compact the final digits in place.
+\[
+\begin{array}{r|r|r|r|r|r}
+ n&p&B&\text{rounds}&\text{total}&\text{negative pins}\\ \hline
+ 1&3&0&0&0&0\\
+ 6&4&46{,}656&4&-9&14\\
+ 8&4&262{,}144&4&27&11
+\end{array}
+\]
+All 89 pins and 344 CRT updates agreed with enumeration.
+In the last case the peak fell from four to three at
+three, where the total vanished with live derivatives.
+Across 192 calls the test counted $4{,}591{,}488$
+restored links and $1{,}318{,}618$ CRT adder columns
+including final conversion. Python still supplies
+control, recursion and parts of the arithmetic. This
+finite test establishes no general time bound.
+\endgroup
+
 \end{document}
