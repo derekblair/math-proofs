@@ -149,7 +149,7 @@ def step : State → Option State
       | .stop false::w => some (start c ⟨w,o,b⟩ s.1)
       | _ => none
 
-/-- One unit reserves three bits, enough for all six frame symbols.
+/-- One unit reserves three bits, enough for all seven frame symbols.
 The extra two units cover phase, failure and optional-payload tags. -/
 def Fits (b : Nat) : State → Prop
   | .call m s => ∃ n, m.size+n+2 ≤ b ∧ Expand.Fits n s

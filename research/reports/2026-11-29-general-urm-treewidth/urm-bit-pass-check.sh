@@ -95,6 +95,7 @@ modules=(
     URMPostorderGraphGuess
     URMPostorderGraphRepeat
     URMPostorderGraphPlanner
+    URMPostorderGraphUnpack
     URMPostorderGraphRun
     URMPostorderGraphVacant
     URMPostorderGraphReslot
@@ -151,6 +152,7 @@ roots=(
     URMPostorderGraphGuess
     URMPostorderGraphRepeat
     URMPostorderGraphPlanner
+    URMPostorderGraphUnpack
 )
 
 check_lean() {
@@ -258,6 +260,7 @@ import URMPostorderGraphGrow
 import URMPostorderGraphGuess
 import URMPostorderGraphRepeat
 import URMPostorderGraphPlanner
+import URMPostorderGraphUnpack
 open Lean
 run_cmd do
   let env ← getEnv
@@ -276,7 +279,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 112 do throwError "unexpected module count"
+  unless nmods == 113 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -1923,7 +1926,8 @@ def main : IO Unit := do
 LEAN
 check_lean "$out/Writers.log" -DwarningAsError=true --run "$out/Writers.lean"
 cat > "$out/PlannerTest.lean" <<'LEAN'
-import URMPostorderGraphPlanner
+import URMPostorderGraphUnpack
+import URMPostorderGraphSerial
 open URMBitRun.Graph URMSeparator
 
 def check (b : Bool) (msg : String) : IO Unit := unless b do throw (IO.userError msg)
@@ -1980,6 +1984,11 @@ def packetCase {p w : Nat} (es : List (Row p w)) (tail : List Bool)
   check ((Planner.step s).isNone && n ≤ bound && j == starts && depth == 0 &&
     a == First.parked es tail && c == Descent.context es j && x == Frame.item U &&
     out == encode p ans.2.2 [] && calls == j+2*resumes) "bag order, data, stack or guess"
+  let some uPlan := Unpack.read s | throw (IO.userError "missing decoded plan")
+  let some refPlan := plan (bits ++ tail) | throw (IO.userError "missing reference plan")
+  check (uPlan.p == refPlan.p && uPlan.w == refPlan.w && uPlan.width == refPlan.width &&
+    uPlan.tail == refPlan.tail && Serial.preorder uPlan.tree == Serial.preorder refPlan.tree)
+    "numbered preorder from the bag log"
   check ((!nested || deepest ≥ 2) && (!retry || j > 1) &&
     (!resumeBad || (bad && cleared > 0))) "missing nested call or failure path"
   IO.println s!"PASS planner d={u.length}, k={j}, {n} steps, {calls} calls, {resumes} reloads, depth {deepest}, {cleared} pops, sibling after failure {bad}"
@@ -1996,6 +2005,14 @@ def main : IO Unit := do
   packetCase (fixture 5 [(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)]) tail false true false
   packetCase (fixture 8 [(0,4),(0,5),(1,6),(6,7)]) tail true false false
   packetCase (fixture 7 [(0,1),(0,4),(0,5),(1,4),(1,5),(4,5),(0,6)]) tail false true true
+  -- Simple inputs in their own file order, with both endpoint orientations.
+  let path : List (Nat × Nat) := [(4,3),(1,0),(2,1),(3,2)]
+  let clique : List (Nat × Nat) :=
+    [(0,1),(2,0),(2,1),(3,0),(3,1),(2,3),(4,0),(1,4),(2,4),(4,3)]
+  for g in [path,clique] do
+    let es : List (Row 3 2) := g.map fun (x,y) =>
+      ((BitVec.ofNat 3 x,BitVec.ofNat 3 y),x == 1,y != 1,BitVec.ofNat 3 (x+2*y))
+    packetCase es [true,false,true] false (g == clique) false
 LEAN
 check_lean "$out/PlannerTest.log" -DwarningAsError=true --run "$out/PlannerTest.lean"
 cat > "$out/Residual.lean" <<'LEAN'
