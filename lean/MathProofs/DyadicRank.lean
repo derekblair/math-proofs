@@ -2294,3 +2294,6 @@ import MathProofs.DyadicRank.StoredBodySavings
 import MathProofs.DyadicRank.StoredBodyShare
 import MathProofs.DyadicRank.StoredBodySharedPlan
 import MathProofs.DyadicRank.StoredBodySharedFrame
+import MathProofs.DyadicRank.StoredBodyFresh
+import MathProofs.DyadicRank.StoredBodyChain
+import MathProofs.DyadicRank.StoredBodySeries

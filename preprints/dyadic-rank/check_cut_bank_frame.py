@@ -45,6 +45,7 @@ def files():
 def emit():
     print('''import MathProofs.DyadicRank.StoredBodyFile
 import MathProofs.DyadicRank.StoredBodySharedFrame
+import MathProofs.DyadicRank.StoredBodySeries
 open DyadicRank StoredBit StoredWalk
 
 def checkFrame (p n M extra : ℕ) (file : String) (anchors : List ℕ) : IO Unit := do
@@ -78,6 +79,10 @@ def checkFrame (p n M extra : ℕ) (file : String) (anchors : List ℕ) : IO Uni
       IO.println (readings.map Prod.snd)
       let G := Stamp.recover r.1
       let a : Fin n := ⟨j,ha⟩
+      let carried := StoredBody.Input.staged p n M u b a
+      IO.println [carried.transfers,carried.bank.size,carried.result.modulus,
+        carried.result.columns,carried.result.accesses]
+      IO.println (carried.result.bank.toList.map Fin.val)
       let short := StoredBody.Runs.shared s G a (File.weight M u)
       IO.println [(StoredBody.Runs.emitBody p G a).1.length,
         StoredBody.Runs.savings p (work G), StoredBody.Runs.span s G a,
@@ -217,6 +222,13 @@ def check(lines=None):
             compare(signed)
             compare([k]*m)
             keys = [zs for _, _, zs in work(rows)]
+            words = len(partitions(p))
+            muls = (p+1)*len(keys)
+            bill = (4*length+words*(19*length+2*muls+2+5*(m-1))
+                    + m+2*words*(m-1))
+            compare([count*bill, capacity*w, prod(qs), columns-m*k, accesses-m])
+            compare(values)
+            stats.update(bank_moves=count*bill)
             saved = sum(p*(1+len(x)) for x, y in zip(keys, keys[1:]) if x == y)
             merged = [x for i, x in enumerate(keys) if not i or keys[i-1] != x]
             short = 2*len(keys)+p*sum(1+len(x) for x in merged)

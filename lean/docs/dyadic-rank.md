@@ -4,7 +4,7 @@
 
 **Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open in Lean. The reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee. Sections 580–586 give a separate written argument using modular pivots.
 
-**PARTIAL · [Tranche 123 on bakkie](../../VERIFY-182.md#tranche-123-on-bakkie).** [Sections 711–727](../../preprints/dyadic-rank/paper.pdf#page=714) generate the reusable body of the signed controller from walks on the original support. For positive arity the file interface needs no supplied arithmetic program. The grouped construction from the saved low-rank factors remains open. Lean verification of the 31 additions is pending.
+**PARTIAL · [Tranche 123 on bakkie](../../VERIFY-182.md#tranche-123-on-bakkie).** [Sections 711–727](../../preprints/dyadic-rank/paper.pdf#page=714) generate the reusable body of the signed controller from walks on the original support. For positive arity the file interface needs no supplied arithmetic program. The grouped construction from the saved low-rank factors remains open. Lean verification of the 34 additions is pending.
 
 | Section | Tranche 123 sources | Statements and hypotheses |
 |---|---|---|
@@ -21,6 +21,7 @@
 | 723 | [StoredBodyScanPrice](../MathProofs/DyadicRank/StoredBodyScanPrice.lean), [StoredBodyBudget](../MathProofs/DyadicRank/StoredBodyBudget.lean) | `scanPrice_eq` includes every final read. `log_bound` prices the listed counters and allowances with the walk count in the bound. |
 | 724–725 | [StoredBodyRuns](../MathProofs/DyadicRank/StoredBodyRuns.lean), [StoredBodySavings](../MathProofs/DyadicRank/StoredBodySavings.lean), [StoredBodyShare](../MathProofs/DyadicRank/StoredBodyShare.lean) | Equal neighboring middle lists permit a shared product. `Runs.count_eq` gives the discount. `Runs.expr_eval` preserves both coordinates. |
 | 724–725 | [StoredBodySharedPlan](../MathProofs/DyadicRank/StoredBodySharedPlan.lean), [StoredBodySharedFrame](../MathProofs/DyadicRank/StoredBodySharedFrame.lean) | `Runs.simulate` uses arbitrary directions. `Runs.room_le` compares bit allocations. `Runs.shared_spec` gives the signed result from the graph and weights. |
+| 727 | [StoredBodyFresh](../MathProofs/DyadicRank/StoredBodyFresh.lean), [StoredBodyChain](../MathProofs/DyadicRank/StoredBodyChain.lean), [StoredBodySeries](../MathProofs/DyadicRank/StoredBodySeries.lean) | `finish_eq` compares unscaled words even at zero weights. `chain_eq` preserves the whole frame. `Input.staged_spec` passes one bank through all primes and totals the transfers. |
 
 **PARTIAL · [Tranche 122 on bakkie](../../VERIFY-182.md#tranche-122-on-bakkie).** [Sections 698–710](../../preprints/dyadic-rank/paper.pdf#page=701) build the doubled file, dispatch the sibling calls and save a complete file of modular factors at one prime. All 20 additions compiled. The [scoped audit and replay](../../VERIFY-182.md#tranche-122-evidence) cover 345 fresh modules and 6,639 theorems. The enlarged whole family remains **UNVERIFIED**.
 
