@@ -1,8 +1,8 @@
-import MathProofs.HasseJump.BagSelectGuided
+import MathProofs.HasseJump.BagSelectPrefixOffers
 
 /-! # Exact prefix counts by screening the bounded offers
 
-For each prefix check just the original layout offers. Counting distinct
+For each prefix check just the prefix offers. Counting distinct
 full components both recognizes minimal cuts and supplies their weights.
 The wide search occurs only in the specification. The number of offers
 examined can still exceed the number of selected cuts.
@@ -39,17 +39,17 @@ theorem minimal_iff_sides (sym : ∀ x y, G x y = G y x) :
 
 /-- Restrict to the current prefix before testing for two full sides. -/
 def screen (G : Fin n → Fin n → Bool) (L : Finset (Area n)) (b k : ℕ) : Source n :=
-  fun U => (offers L b k U).filter fun S =>
-    S ⊆ U ∧ S.card ≤ k ∧ nearBit L b S = true ∧ 2 ≤ (sides G U S).card
+  fun U => (prefixOffers L b k U).filter fun S =>
+    S ⊆ U ∧ S.card ≤ k ∧ nearBit L b S = true ∧ 2 ≤ (fullParts G U S).card
 
 theorem mem_screen (sym : ∀ x y, G x y = G y x) :
     S ∈ screen G L b k U ↔ Minimal G U S ∧ S.card ≤ k ∧ nearBit L b S = true := by
-  rw [screen,mem_filter,minimal_iff_sides sym]
+  rw [screen,mem_filter,fullParts_eq sym,minimal_iff_sides sym]
   constructor
   · rintro ⟨_,sub,small,near,many⟩
     exact ⟨⟨sub,many⟩,small,near⟩
   rintro ⟨⟨sub,many⟩,small,near⟩
-  exact ⟨offers_mem U (near_iff.mp near) small,sub,small,near,many⟩
+  exact ⟨prefixOffers_mem sub small (near_iff.mp near),sub,small,near,many⟩
 
 theorem screen_eq (sym : ∀ x y, G x y = G y x) :
     screen G L b k U = retained G k (nearBit L b) U := by
@@ -63,22 +63,23 @@ theorem screen_eq (sym : ∀ x y, G x y = G y x) :
   exact ⟨m,sz,near⟩
 
 theorem screen_card (size : ∀ C ∈ L, C.card ≤ p) :
-    (screen G L b k U).card ≤ listBound n L.card p b k :=
-  (card_filter_le _ _).trans (offers_card size U)
+    (screen G L b k U).card ≤ prefixBound n L.card p b k :=
+  (card_filter_le _ _).trans ((prefixOffers_card size).trans
+    (prefixBound_le _ _ ((card_le_univ _).trans_eq (Fintype.card_fin n))))
 
 /-- A census for arbitrary block lists, including overlapping blocks.
 Evaluate the component count once per eligible offer. Zero weights
 make a separate minimality test unnecessary. -/
 def screenWeight (G : Fin n → Fin n → Bool) (L : Finset (Area n)) (b k : ℕ)
     (U : Area n) : ℕ :=
-  ∑ S ∈ (offers L b k U).filter (fun S => S ⊆ U ∧ S.card ≤ k ∧ nearBit L b S = true),
-    let f := (sides G U S).card
+  ∑ S ∈ (prefixOffers L b k U).filter (fun S => S ⊆ U ∧ S.card ≤ k ∧ nearBit L b S = true),
+    let f := (fullParts G U S).card
     f * (f - 1)
 
-theorem screenWeight_total :
+theorem screenWeight_total (sym : ∀ u v, G u v = G v u) :
     screenWeight G L b k U = total G U (screen G L b k U) := by
   symm
-  unfold total screenWeight
+  simp only [total,screenWeight,screen,fullParts_eq sym]
   refine sum_subset ?_ ?_
   · intro T h
     obtain ⟨m,sub,sz,near,_⟩ := mem_filter.mp h
@@ -92,12 +93,12 @@ theorem screenWeight_total :
 
 theorem screenWeight_eq (sym : ∀ x y, G x y = G y x) :
     screenWeight G L b k U = total G U (retained G k (nearBit L b) U) := by
-  rw [screenWeight_total,screen_eq sym]
+  rw [screenWeight_total sym,screen_eq sym]
 
 theorem screenWeight_bounds (sym : ∀ x y, G x y = G y x) :
     (screen G L b k U).card * 2 ≤ screenWeight G L b k U ∧
     screenWeight G L b k U ≤ (screen G L b k U).card * (n*n) := by
-  rw [screenWeight_total]
+  rw [screenWeight_total sym]
   let R := screen G L b k U
   have bounds (T) (h : T ∈ R) := weight_bounds ((mem_screen sym).mp h).1
   have lo : (∑ _T ∈ R, 2 : ℕ) ≤ ∑ T ∈ R, weight G U T :=
@@ -126,13 +127,13 @@ theorem screen_along (sym : ∀ x y, G x y = G y x) (L : Finset (Area n)) (b k :
   | cons v vs ih => exact ⟨step _,ih⟩
 
 /-- Include the empty prefix even when the order is empty. -/
-def peakWeight (G : Fin n → Fin n → Bool) (F : Source n) : List (Fin n) → ℕ
-  | [] => total G ∅ (F ∅)
-  | v :: vs => max (total G (insert v vs.toFinset) (F (insert v vs.toFinset)))
-      (peakWeight G F vs)
+def peakWeight (G : Fin n → Fin n → Bool) (L : Finset (Area n)) (b k : ℕ) : List (Fin n) → ℕ
+  | [] => screenWeight G L b k ∅
+  | v :: vs => max (screenWeight G L b k (insert v vs.toFinset))
+      (peakWeight G L b k vs)
 
 theorem peakWeight_le_iff (vs : List (Fin n)) (c : ℕ) :
-    peakWeight G F vs ≤ c ↔ Along (fun V => total G V (F V) ≤ c) vs := by
+    peakWeight G L b k vs ≤ c ↔ Along (fun V => screenWeight G L b k V ≤ c) vs := by
   induction vs with
   | nil => rfl
   | cons v vs ih => rw [peakWeight,Along,max_le_iff,ih]
@@ -154,19 +155,18 @@ theorem screen_decides (tree : Layout (graph P) b L univ)
     ((screen_along (graph_sym P) L b k vs).imp fun _ h => tree.counted (graph_sym P) h)
 
 /-- The weighted peak controls the size of the subsequent directory.
-This bound does not charge the work of testing the original offers. -/
+The cost of testing the prefix offers is separate. -/
 theorem screen_length (size : ∀ C ∈ L, C.card ≤ p) :
     let F := screen (graph P) L b k
-    let q := min (listBound P.code.N L.card p b k) (peakWeight (graph P) F vs / 2)
+    let q := min (prefixBound P.code.N L.card p b k) (peakWeight (graph P) L b k vs / 2)
     (panel P vs k F).length ≤ (1 + vs.length * (q + q*q)) * 2^(k+1) + 1 := by
   let F := screen (graph P) L b k
-  have peak := (peakWeight_le_iff (G := graph P) (F := F) vs _).mp le_rfl
+  have peak := (peakWeight_le_iff (G := graph P) (L := L) (b := b) (k := k) vs _).mp le_rfl
   apply panel_length
   refine peak.imp fun U h => le_min (screen_card size) ?_
   have lo := (screenWeight_bounds (G := graph P) (L := L) (b := b) (k := k) (U := U)
     (graph_sym P)).1
-  rw [screenWeight_total] at lo
-  have le : (F U).card * 2 ≤ peakWeight (graph P) F vs := lo.trans h
+  have le : (F U).card * 2 ≤ peakWeight (graph P) L b k vs := lo.trans h
   exact (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr le
 
 theorem screen_both (tree : Layout (graph P) b L univ)
