@@ -87,6 +87,9 @@ def worker (best : Keyed.Best) (g : Rule) : Dispatch.Worker State := fun a =>
 def step (best : Keyed.Best) (g : Rule) := Dispatch.step (worker best g)
 def cost := Dispatch.cost cells
 
+theorem cost_eq (a : Port) :
+    cost a = a.1.length + Handoff.cells (Commit.bits cells) a.2 := rfl
+
 theorem running (best : Keyed.Best) (g : Rule) (u : Word) (cs : Lookup.Tape) (b : Nat)
     (a : State) :
     step best g (u,⟨cs,b,some (.worker a)⟩) =
@@ -161,7 +164,7 @@ theorem prepare (best : Keyed.Best) (g : Rule)
     (by
       rintro ⟨v,y⟩ h
       cases y <;>
-        simp only [cost,Dispatch.cost,fetch,Handoff.cells,Commit.bits,cells,Issue.cells,
+        simp only [cost_eq,fetch,Handoff.cells,Commit.bits,cells,Issue.cells,
           List.length_nil,B,space] at h ⊢ <;> omega)
     (by rintro ⟨v,y⟩ z h; simp only [fetch,running,worker,h])
   have cap := run.bound run.run (Nat.le_refl _)
@@ -170,7 +173,7 @@ theorem prepare (best : Keyed.Best) (g : Rule)
     (parse u (t+1) (park e x) (ticket e u))
     (by
       intro y h
-      simp only [cost,Dispatch.cost,parse,Handoff.cells,Commit.bits,cells,List.length_nil,B,space]
+      simp only [cost_eq,parse,Handoff.cells,Commit.bits,cells,List.length_nil,B,space]
       omega)
     (by intro y z h; simp only [parse,running,worker,h])
   have all := first.append (.next (first.bound first.run (Nat.le_refl _)) rfl next)

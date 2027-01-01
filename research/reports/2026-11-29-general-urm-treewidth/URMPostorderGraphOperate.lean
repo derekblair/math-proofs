@@ -85,7 +85,7 @@ private theorem store (g : Rule) (lim : Ledger.Limited best branch R)
       (write u (Trial.Cursor.file w e.1) (t+1) (Commit.bank e []) z)
       (by
         intro y hy
-        simp only [cost,Dispatch.cost,write,Handoff.cells,Commit.bits,cells,B,space,
+        simp only [cost_eq,write,Handoff.cells,Commit.bits,cells,B,space,
           Commit.result] at a ⊢
         omega)
       (by intro q r h; simp only [write,running,worker,h])
