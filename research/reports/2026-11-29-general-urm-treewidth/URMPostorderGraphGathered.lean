@@ -13,6 +13,9 @@ open Trim (File code)
 open URMSeparator
 variable {p w : Nat}
 
+private theorem fetch_fork (es : List (Row p w)) (a b : Shape Nat) :
+    Trim.fetch es (.fork a b) = .fork (Trim.fetch es a) (Trim.fetch es b) := rfl
+
 def gather (es : List (Row p w)) (c : Fields) := es.reverse.foldr put c
 
 theorem columns_eq (es : List (Row p w)) : take (columns es) = gather es {} := by
@@ -79,7 +82,7 @@ theorem scan (es : List (Row p w)) (q : Shape Nat) (ok : ∀ i ∈ q.rows, i < e
         Nat.add_mul]
       omega
     simp only [l,code,List.cons_append,List.append_assoc,List.reverse_cons,List.reverse_append,
-      Trim.fetch,Shape.rows,gather,List.foldr_append]
+      Pick.fetch_fork,Shape.rows,gather,List.foldr_append]
     exact .next rfl (a.append b)
 
 private theorem rewind (u v : File) (w : Nat) (a c : Fields) :
@@ -215,7 +218,7 @@ theorem fetch_length (es : List (Row p w)) :
     induction q with
     | nil | edge => rfl
     | fork _ _ il ir =>
-      simp only [Trim.fetch,Shape.rows,List.length_append,il,ir]
+      simp only [Pick.fetch_fork,Shape.rows,List.length_append,il,ir]
   rw [len,(Trim.addresses es).2.length_eq,List.length_range]
 
 def result (es : List (Row p w)) := columns (Trim.fetch es (Trim.ordered es)).rows

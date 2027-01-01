@@ -17,7 +17,7 @@ private theorem one (law : Laws a c best branch h) (u : Unary t) (xs : Rows K V)
       (collect a (xs.flatMap (single a u))).map (row c) := by
   have rawEq : raw h (xs.map (row c)) dummy (branch (.one u)) =
       (xs.flatMap (single a u)).map (encode c) := by
-    simp only [raw,dummy,List.flatMap_map,List.flatMap_singleton,law.one,List.map_flatMap]
+    simp only [raw,show dummy = [[]] from rfl,List.flatMap_map,List.flatMap_singleton,law.one,List.map_flatMap]
   rw [combine,Keyed.packed,rawEq,show (Keyed.rules best branch).put = Keyed.insert j best from rfl,
       Keyed.collect_eq,collect_eq law,List.map_map]
   rfl
@@ -26,7 +26,7 @@ theorem tables (law : Laws a c best branch h) (d : Code p w t) :
     table (Keyed.rules best branch) h d = (solve a d).map (row c) := by
   induction d with
   | leaf =>
-    rw [table,combine,Keyed.packed,raw,dummy,List.flatMap_singleton,List.flatMap_singleton,
+    rw [table,combine,Keyed.packed,raw,show dummy = [[]] from rfl,List.flatMap_singleton,List.flatMap_singleton,
       law.leaf,show (Keyed.rules best branch).put = Keyed.insert j best from rfl,
       Keyed.collect_eq,collect_eq law,List.map_map]
     rfl
