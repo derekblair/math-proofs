@@ -95,6 +95,6 @@ if [[ $audit == Audit109 ]]; then
             Erdos151.Windows109.{no84,floor85,marked}
             Erdos151.Linked109.{pay,repeat_cost,edge_case,cover,nine,impossible}
             Erdos151.Holes109.{price,groups,parts,one_group,obstruction,seventeen,separate}
-            Erdos151.Pairs109.{pair,lower,omit,impossible})
+            Erdos151.Pairs109.{pair,lower,omit_one,impossible})
 fi
 python3 -IB "$checks/audit101.py" --scratch "$scratch" --lean "$lean" --name "$audit" --roots "$root" --list "modules" --named "$(IFS=,; echo "${named[*]}")" | tee audit.out

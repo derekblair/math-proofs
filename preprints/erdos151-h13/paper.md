@@ -10684,7 +10684,7 @@ The total loss is 19. Summing gives 92 + R ≤ 95 + t.
 
 ### 967   One blank and a spare
 
-Apply §961 at (t,p,s) = (1,24,42). A spare on the blank is impossible. It would have degree seven, need a neighbor in each of six full groups and also need two low neighbors, all lows being doubles. This removes three orbits.
+Apply §961 at (t,p,s) = (1,24,42). A spare on the blank is impossible. It would have degree seven, need a neighbor in each of six full groups and also need two low neighbors. All other lows would be doubles. This removes three orbits.
 
 Let two rows of length six share a double. Their union U has size eleven. The restoration has 27 vertices with six distinct double labels on four full groups, so all four marks have degree seven. Suppose it has 85 edges. The six surviving doubles have loss R equal to their contacts with U less twelve, since each regains two marks.
 
@@ -10692,7 +10692,7 @@ The sum of the loads of §955 on U is 22 plus its expense e. Deduct twice the ed
 
 ### 968   The simultaneous test
 
-In §961 use gain two at 27. Raise it to three in §967 if the spare is deleted or e is positive. With one blank and 23 private vertices the same calculation applies when all four remaining groups are full and there are six surviving doubles. Here four deleted lows give at most two internal edges, as in the deleted spare case. Try the same expense positions as before. Of the nine new exclusions, three come from the blank, three from the floor 85 at two blanks and three from §967. The final columns distinguish no six-entry row, sixes with no linked pair and a linked pair.
+In §961 use gain two at 27. Raise it to three in §967 if the spare is deleted or e is positive. With one blank and 23 private vertices the same calculation applies when all four remaining groups are full and there are six surviving doubles. Here four deleted lows give at most two internal edges, as in the deleted spare case. Try the same expense positions as before. Of the nine new exclusions, three come from the blank, three from the floor 85 at two blanks and three from §967. The last column splits survivors into those with no six-entry row, those with sixes but no linked pair and those with a linked pair.
 
 | Blanks | p, s | Passing at §961 | Final split |
 | 0 | 24, 44 | 7 | 3, 4, 0 |

@@ -1,6 +1,27 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §962](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-108-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §978](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-109-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 109 · Seven deletions and two layouts
+
+**PARTIAL. New Lean is UNVERIFIED.** [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-109) · [Source inspection](../../preprints/erdos151-h13/checks/tranche109-static.log) · [External calculations](../../preprints/erdos151-h13/checks/tranche109-external.log)
+
+### Four Lean hypotheses after tranche 109
+
+| Open hypothesis | Reduction and outstanding inputs |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | [Contact109.contact258](../MathProofs/Erdos151/RamseyContact109.lean) requires the two clauses of `Cover` and `spokeCheck'' 7 6` on two explicit graphs. This route drops the ambient census and all five separate size tests. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | [sparse105](../../preprints/erdos151-h13/checks/four105.py) still needs the tied 25/67 stage and the thirteen 25/68 branches at budget 54. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | [endpoint131_short](../../preprints/erdos151-h13/checks/short108.py) needs `Tied105`, `Next 55`, `Strike108`, `ShortPrices108` and `Endpoint117 131 last108`. All four profiles persist in [the refined count](../../preprints/erdos151-h13/checks/last109.py). |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | [endpoint132_pattern](../../preprints/erdos151-h13/checks/pattern108.py) with `LocalPattern108` remains available. The new route in §§969–976 needs the marked floors 67 at order 25 and 77 at order 26, extraction of the linked good pair and the inequalities for its restoration. The unrestricted budget 56 remains false. |
+
+**Short contacts.** The [replay](../../preprints/erdos151-h13/checks/pockets109.py) finds two isomorphism classes on the eighteen outputs of §255, with multiplicities ten and eight. In Lean the cover must place every qualifying cut through 79 edges on one of these layouts, and exclude a seven of outsiders containing all pair vertices at 80 edges. Each graph has 539 independent sevens. The external counts of compatible fives are 31 and 7, and both counts of sixes are zero. The proposed inference uses [spokeCheck_of_list](../MathProofs/Erdos151/RamseyColor103.lean) and [Layout.spoke_bound](../MathProofs/Erdos151/RamseySpokeBound.lean) at the deleted seven. Neither Boolean decision has a kernel run.
+
+**Twenty-seven vertices.** [Windows109.floor85](../MathProofs/Erdos151/RamseyWindows109.lean) combines the earlier 84 bound, starting floors 51, 44 and 37 at degrees 5, 6 and 7 and seven cut exclusions. The [exact search](../../preprints/erdos151-h13/checks/cut109.cpp) still needs a formal link to numbered covers and row completeness. At 85, `Windows109.marked` needs eight exclusions only off the four degree-seven marks, the starting prices, minimum degree four and price 61 at degree four. Its conclusion bounds loss on doubles by three plus the blank count. The step from the original rows to this bound in §§967–968 and the simultaneous inventory calculation are external. In profile order (0,24,44), (1,23,43), (1,24,42), (2,22,42) the counts are 7, 23, 5, 7.
+
+**Five doubles.** [Linked109.nine](../MathProofs/Erdos151/RamseyLinked109.lean) gives the numerical budget from the nine pairs. [Pairs109.impossible](../MathProofs/Erdos151/RamseyPairs109.lean) uses that budget, the cut structure in `Pairs109.Data` and the inputs to `floor85`. Two closed deletions give a degree sum of at least nine for doubles sharing a neighbor. The five degrees sum to at least 23, forcing independence at the new floor. Omitting each double gives the incompatible contact bound. The separate [Holes109](../MathProofs/Erdos151/RamseyHoles109.lean) argument treats sole contacts and separates degree-four vertices at order 22. It supports the alternative with the old floor. The third route, `Linked109.impossible`, takes a loss demand and a bound on repeats as in the supplement. None of these lemmas establishes its premises on the actual endpoint automatically.
+
+The order-free theorem of §843 is unchanged. The full copy, bridge, contact and endpoint chains are unverified. General Erdős #151 is open.
 
 ## Tranche 108 · A deletion at seven and a row of length six
 

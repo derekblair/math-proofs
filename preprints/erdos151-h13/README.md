@@ -1,10 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 488 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-108-2027-01-01)
+[Manuscript, 496 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-109-2027-01-01)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §962. The TeX supplement has 259 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §978. The TeX supplement has 265 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 109 · A minimum at 27 and two pocket layouts
+
+**PARTIAL. New Lean is UNVERIFIED.** Under the earlier cap-six covers and starting floors, §§963–966 raise the minimum edge count for a triangle-free graph on 27 vertices with independence cap seven to 85. The [explicit example](checks/cores109.py) attains it. All 21,492 inputs at 84 give zero exact extensions. The calculation at 85 treats eight selected deletion cases only.
+
+At 131 edges §§967–968 leave **42 of 189** inventories up to mark permutation, down from 51. The four profiles still have 7, 23, 5 and 7 survivors in the order listed in tranche 108. At 132 edges §§969–976 avoid the 25/67 placement test. With the new floor the five remaining doubles must be independent and need at least 14 contacts where at most 13 are available. A second proof keeps the earlier floor of 84. Both require the indicated marked prices and coverage.
+
+In §§977–978 the eighteen ordinary pocket outputs reduce to two explicit graphs. Each permits at most five compatible rows, and the special 80-edge join is empty. The [contact reduction](../../lean/MathProofs/Erdos151/RamseyContact109.lean) asks for the two-layout cover, the special exclusion and two Boolean checks. All four formal tests and general Erdős #151 remain open.
+
+[Replay instructions](checks/README.md#replaying-tranche-109) · [External checks](checks/tranche109-external.log) · [Source inspection](checks/tranche109-static.log) · [Four open tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-109)
 
 ## Tranche 108 · A deletion at seven and a row of length six
 

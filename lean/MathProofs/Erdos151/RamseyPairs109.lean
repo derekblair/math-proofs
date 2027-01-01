@@ -73,7 +73,7 @@ open Linked109
 
 /-- Omit one double from an independent five. The other four
 must hit eleven vertices outside, since the omitted one is missed. -/
-theorem omit (h : Thin A (C ∪ O) 7) (dis : Disjoint C O) (free : Independent A C)
+theorem omit_one (h : Thin A (C ∪ O) 7) (dis : Disjoint C O) (free : Independent A C)
     (five : C.card = 5) (rest : O.card = 18) : 14 ≤ links A O C := by
   have line (x) (i : x ∈ C) : 11 + (neighborsIn A O x).card ≤ links A C O := by
     let I := C.erase x
@@ -105,13 +105,12 @@ theorem omit (h : Thin A (C ∪ O) 7) (dis : Disjoint C O) (free : Independent A
         exact ⟨m,t⟩
       exact fun j => ⟨Or.inr j.1,j.2⟩
     rw [same] at small
-    have cost := sum_le_sum (s := O) (f := fun y =>
-      if (neighborsIn A I y).Nonempty then 1 else 0)
-      (g := fun y => (neighborsIn A I y).card) (by
-        intro y _
-        split
-        next pos => exact card_pos.mpr pos
-        exact Nat.zero_le _)
+    have hit (y) (_ : y ∈ O) :
+        (if (neighborsIn A I y).Nonempty then 1 else 0) ≤ (neighborsIn A I y).card := by
+      split
+      next pos => exact card_pos.mpr pos
+      exact Nat.zero_le _
+    have cost := sum_le_sum hit
     rw [← card_filter] at cost
     change (touched A I O).card ≤ links A O I at cost
     rw [links_flip A O I] at cost
@@ -134,7 +133,7 @@ theorem impossible (d : Data A S C O k p)
   have cost := d.budget
   have total := d.balance
   have zero : k = 0 := by omega
-  have := omit (d.thin.restrict d.inside) d.disjoint (d.empty zero) d.five d.rest
+  have := omit_one (d.thin.restrict d.inside) d.disjoint (d.empty zero) d.five d.rest
   omega
 
 end Erdos151.Pairs109

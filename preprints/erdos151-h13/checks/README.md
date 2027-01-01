@@ -1,5 +1,38 @@
 # Independent finite checks
 
+## Replaying tranche 109
+
+[Verification](../../../VERIFY-179.md#tranche-109-2027-01-01) · [External record](tranche109-external.log) · [Source inspection](tranche109-static.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-109)
+
+Run in this directory with a distinct unused absolute scratch path outside the checkout for each command. No prior generated stream is required. The quick calculation uses the eighteen saved pocket outputs. The full calculation repeats the entire join, checks the previous seven-row exclusion and compares the raw multiset. The first 49 data lines are common to both. The thread count applies only to the C++ search.
+
+```bash
+set -euo pipefail
+umask 077
+sed -n '3,20p' tranche109-external.log | sha256sum -c -
+OMP_NUM_THREADS=3 bash replay109.sh "$quick" --quick | cmp - <(sed -n '21,69p' tranche109-external.log)
+OMP_NUM_THREADS=3 bash replay109.sh "$full" | cmp - <(tail -n+21 tranche109-external.log)
+```
+
+* [cores109.py](cores109.py) supplies the seven strict departures at 27/84, adds 21/52 for the **selected** 85-edge run and checks one explicit witness by a separate independent-set recurrence. [cut109.cpp](cut109.cpp) uses [replay74.cpp](replay74.cpp) for exact rows. It first discards tables with no maximal extension even without a budget. To repeat the slower 84-edge run without this optimization after either build, use `python3 -IB cores109.py | OMP_NUM_THREADS=3 "$quick/cut" --exact` and compare with lines 24–31. Zero exact lists means the minimum comparison did no additional pruning.
+* [last109.py](last109.py) repeats the four-group calculation of [last108.py](last108.py), checks the four-row exclusion at 22/60 through budget 21, then tests the blank, 85-edge and double-loss restrictions with both expense units placed simultaneously. The 42 survivors are inventories up to mark permutation.
+* [linked109.py](linked109.py) checks all 2,625 labelled inventories by permutation orbits and gives the comparison using the four 21/51 tables and the 22/60 table. [elementary109.py](elementary109.py) checks the alternative using a cap-five minimum degree and the five independent rows. [pairs109.py](pairs109.py) checks the degree prices and the argument using the 85-edge floor. All three use the stated marked prices at 25 and 26.
+* [pockets109.py](pockets109.py) checks actual permutations from [pockets109.txt](pockets109.txt) to the two adjacency lists in [RamseyContact109](../../../lean/MathProofs/Erdos151/RamseyContact109.lean), counts every compatible family and optionally calls [short_pockets.py](short_pockets.py) with an output collector. Each line is a 26-entry adjacency list of bit masks, starting with bit zero. These counts test compatibility externally. The two Lean Boolean equalities are open.
+
+### Isolated source check for tranche 109
+
+**UNVERIFIED.** The following source-only run generates 18 files outside the checkout and scans the isolated import closure of 224 modules. The recorded output after line eight includes stderr. [apply109.py](apply109.py) imports the prior isolated root, the new cut arguments and the list-based spoke test. It keeps the two pocket lemmas and the private-part definition from the ordinary chain. Keep these generated files separate from that chain.
+
+```bash
+ERDOS151_TRANCHE=109 bash replay106.sh "$sources" --sources 2>&1 | cmp - <(tail -n+9 tranche109-static.log)
+```
+
+For a future fresh build with adequate resources use the pinned Lean 4.35.0 and existing manifest dependencies on `LEAN_PATH` as in tranche 106. The selector also extends the named and transitive audit. The wrapper uses one worker, `-M24576`, trust zero and warnings as errors. The following mode did not run here.
+
+```bash
+ERDOS151_TRANCHE=109 bash replay106.sh "$fresh"
+```
+
 ## Replaying tranche 108
 
 [Verification](../../../VERIFY-179.md#tranche-108-2027-01-01) · [External calculations](tranche108-external.log) · [Source inspection](tranche108-static.log) · [Open inputs](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-108)
