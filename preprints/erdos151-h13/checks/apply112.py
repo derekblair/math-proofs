@@ -148,9 +148,65 @@ end Erdos151.MarkSums
 '''
 
 
+def marked():
+    return r'''import MathProofs.Erdos151.RamseyApply112
+import MathProofs.Erdos151.RamseyPlaced112
+
+noncomputable section
+open Finset
+open scoped Classical
+namespace Erdos151.MarkSums
+open Frozen LinkedRows110
+
+set_option synthInstance.maxSize 2048 in
+theorem local_of_placements (test : Placed112.Tests) : Local132_112 := by
+  intro Y r M t p s ok h degree pairs a g b ne
+  let K : Label := {b,a}
+  let T := Frozen.inside M (univ \ K)
+  have small := Hot104.small t p s
+  have size : (row M a).card = 6 := by rw [LinkedGraph110.length h small,g.1]
+  have six : hasSixRow M K := ⟨b,a,ne,rfl,size⟩
+  have notTall : ¬ K ⊆ tall M := by
+    intro sub
+    have low := (mem_filter.mp (sub (show a ∈ K by simp [K]))).2
+    omega
+  have low := (pairs K (mem_powersetCard.mpr
+    ⟨subset_univ _,card_pair_eq_two_iff.mpr ne⟩)).2
+  have loss : pairLoss M K = 0 := by simp [pairLoss,notTall]
+  rw [loss,mul_zero,add_zero] at low
+  obtain ⟨e,eq⟩ := mass_even r.graph T
+  have even : mass r.graph T + 2*(∑ x ∈ T, (M x).card) =
+      2*(e + ∑ x ∈ T, (M x).card) := by rw [eq,mul_add]
+  let r' := residual_of_layer ok
+  have layout : Double106.Layout r'.graph M := h
+  have rule {n k : ℕ} (input : Placed112.Exclude n k) (o : restoredOrder M K = n) :
+      mass r.graph T + 2*(∑ x ∈ T, (M x).card) ≠ 2*k :=
+    Placed112.use_test r' ok layout t small g ne input o
+  change (restoredOrder M K = 25 → 134 ≤ mass r.graph T + 2*(∑ x ∈ T, (M x).card)) ∧
+    (restoredOrder M K = 26 → 154 ≤ mass r.graph T + 2*(∑ x ∈ T, (M x).card))
+  change 18 * restoredOrder M K + 2 * pairBonus M K ≤
+    mass r.graph T + 2*(∑ x ∈ T, (M x).card) + 320 at low
+  constructor
+  · intro n
+    have bonus : pairBonus M K = 1 := by simp [pairBonus,n,six]
+    have := rule test.1 n
+    omega
+  intro n
+  have bonus : pairBonus M K = 1 := by simp [pairBonus,n,six]
+  have := rule test.2.1 n
+  have := rule test.2.2 n
+  omega
+
+theorem endpoint132_placements (test : Placed112.Tests) : Endpoint117 132 only132 :=
+  endpoint132_112 (local_of_placements test)
+
+end Erdos151.MarkSums
+'''
+
+
 def emit(folder):
     for stem, fn in [('Tests', definitions), ('Prices', prices), ('Apply', source),
-                     ('Unmarked', unmarked)]:
+                     ('Unmarked', unmarked), ('Marked', marked)]:
         with (folder / f'Ramsey{stem}112.lean').open('x') as out:
             out.write(fn())
 

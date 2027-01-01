@@ -17,7 +17,7 @@ local notation "tag" => (fun a : Mark => @Sum.inr Point (Option Mark) (some a))
 variable {X : Point → Finset Point} {L : Point → Finset Mark}
   {U C : Finset Point} {K : Finset Mark} {a b : Mark}
 
-private theorem marked (r : ResidualGraph 118 134 X) {x : Point} (i : x ∈ Frozen.inside L K) :
+theorem marked (r : ResidualGraph 118 134 X) {x : Point} (i : x ∈ Frozen.inside L K) :
     neighborsIn (rebuild r L) (K.image tag) (pt x) = (L x).image tag := by
   ext w
   constructor

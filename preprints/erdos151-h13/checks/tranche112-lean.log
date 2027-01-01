@@ -2,9 +2,9 @@ Tranche 112 / PR #179 / bakkie / 2027-01-01 PST / PARTIAL
 Fresh isolated build in private scratch. No local project objects reused from previous tranches.
 One Lean process at a time in this worktree. Observed cgroup memory.max 25769803776 bytes.
 Full generated copy, bridge, contact and endpoint chains UNVERIFIED.
-Generated sources: RamseyMass103 RamseyClasses RamseyShortDual RamseyFullPartners RamseyTests112 RamseyPrices112 RamseyApply112 RamseyWindow94 RamseyWindow111 RamseyMaximalRows RamseyCutComplete RamseyContact110 RamseyUnmarked112
+Generated sources: RamseyMass103 RamseyClasses RamseyShortDual RamseyFullPartners RamseyTests112 RamseyPrices112 RamseyApply112 RamseyWindow94 RamseyWindow111 RamseyMaximalRows RamseyCutComplete RamseyContact110 RamseyUnmarked112 RamseyMarked112
 lean -M49152 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false -R ROOT -o OBJECT SOURCE
-92 sources with no sorry, sorryAx, admit or native_decide tokens
+94 sources with no sorry, sorryAx, admit or native_decide tokens
 source / seconds / peak RSS KiB / exit / SHA-256
 Graph.lean 8.921 1879028 0 c4d55ef884079e95e66374eff9aece6ec030783e0e3660f79845b6e9a997596c
 Colors.lean 3.131 1885096 0 affaa4d6197d238b9acf06de2d585bbe2d1775bd7c45162195ca7014ffcf54ca
@@ -79,8 +79,8 @@ RamseyLinkedGraph110.lean 112.325 2198496 0 72f697042116fc5959f6ac26e03bac17f119
 RamseyPrices112.lean 18.472 2224748 0 d34a7e472c70017c49a3beaf98495430dd55af7cdf2e9f847c683e406185cf95
 RamseyContacts112.lean 43.323 1956244 0 6f836b16cbf907d442e1f098aec4f5b055555d56a4fcf2d20629abfd5ed252cb
 RamseySeparation111.lean 36.94 2228300 0 9a8be206d79b19736581fdc464e058ad30c9d20bdd6d37c4b85ff9bec40c5d67
-RamseyRestore112.lean 22.241 2320216 0 3b427c5cd4cf00056d2e981cfa29e665ac8f069fafdd5a1aeac53a4b8a9ba0e7
-RamseyApply112.lean 5.736 2309360 0 1467b47e1acc8a097eaa51139b477fb735573022659a663e1c2f24496fff9778
+RamseyRestore112.lean 4.214 2324124 0 3da7eb552f3be64e6c598d089a2ce705633ea494a29c54043591c8702730cd94
+RamseyApply112.lean 3.142 2313528 0 1467b47e1acc8a097eaa51139b477fb735573022659a663e1c2f24496fff9778
 RamseyQuiet111.lean 25.469 2320368 0 1147febe17f37bf3aaaa58bca10a65abb7da941bf66e9b39a64870136ff3e670
 RamseyWindow94.lean 2.881 2304568 0 385c716d79e5adba05e6aada254546521fc1c3533bb420fda8a4828f33d5b338
 RamseyTie111.lean 7.068 2327360 0 61b9bba32b18c0ec1fe87f9df3a282f7ed3e16e4fc3c52c7af18e3357bd18cd5
@@ -98,6 +98,8 @@ RamseyContact110.lean 7.101 2308288 0 6f3bf7dbb4babf66d106d2a710a79ad7cbd04a3a68
 RamseyPocketCover110.lean 4.737 2304600 0 acc60a561485391f373198c093acb7aba5b31bbe176d7d06114dbb735929dcd3
 RamseyBlank111.lean 20.692 2310768 0 5078624cff1cd7cff73c91993d6c7cb97fa2176b2901c1b01af0d7bc6a23bfb9
 RamseyUnmarked112.lean 75.321 1873264 0 efbe65e6df55bc8c8bce2a11500d8cb3bece80995168371073f99362701d4510
+RamseyPlaced112.lean 5.976 2327652 0 1169f8807b8dcee46cf6c719100a5f28749ff54a32bef7bb873871797866c2da
+RamseyMarked112.lean 2.72 2320008 0 7ff5ef19afaa648d8a0725e21dab1ee3a47aecc5ac12cf5c8d47b11b0adb881b
 Packages at manifest revisions
 mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
 plausible dfa4f38190d07c37e315953e08b90fe2d95b3c24
@@ -110,7 +112,7 @@ batteries 66e469188fe07963e5cf666c7d4433f45b8131c5
 Cli c24fe6078c630e89b489bffe59b3e20ac30d12c8
 Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 Audit with identical flags, explicit #print axioms and collectAxioms on all module constants
-Audit112.lean 24.295 2323416 0 b50084a74f424b236ef01dbef97c5ba4fa6e5768e7e504ffc225c820775f17a5
+Audit112.lean 2.563 2317628 0 ba75e6a63b81811c93cbf094bed9caec0fee9dc1517f9e82371d6196db293054
 'Erdos151.PocketCover110.no_blank' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.PocketCover110.contact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.Blank111.four' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -130,10 +132,16 @@ Audit112.lean 24.295 2323416 0 b50084a74f424b236ef01dbef97c5ba4fa6e5768e7e504ffc
 'Erdos151.Separation111.degree_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.Contacts112.five' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.Contacts112.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Restore112.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.Restore112.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.Restore112.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.Restore112.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.Restore112.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Placed112.placed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Placed112.remove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.Placed112.use_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.local_of_placements' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151.MarkSums.endpoint132_placements' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.MarkSums.Bridge132_110.prices' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.MarkSums.endpoint132_112' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Erdos151.MarkSums.endpoint131_112' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -229,4 +237,6 @@ MathProofs.Erdos151.RamseyContact110 57 constants #[propext, Classical.choice, Q
 MathProofs.Erdos151.RamseyPocketCover110 8 constants #[propext, Classical.choice, Quot.sound]
 MathProofs.Erdos151.RamseyBlank111 7 constants #[propext, Classical.choice, Quot.sound]
 MathProofs.Erdos151.RamseyUnmarked112 8 constants #[propext, Classical.choice, Quot.sound]
-AUDITED 92 modules 2582 constants
+MathProofs.Erdos151.RamseyPlaced112 34 constants #[propext, Classical.choice, Quot.sound]
+MathProofs.Erdos151.RamseyMarked112 5 constants #[propext, Classical.choice, Quot.sound]
+AUDITED 94 modules 2621 constants
