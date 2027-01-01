@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 101)}
+\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 102)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -266,6 +266,10 @@ the imported external base covered 31,961 constants in 1,428
 modules. It checked 31,601 entries, recognized 147 repeats
 and skipped 213 unsafe or partial entries. The full time bounds
 and general guide operations remain outside this verification.
+
+Tranche 102 adds twenty-nine modules on bounded prefix counts,
+small-bag reconstruction and an adaptive guide search for both
+optima. The general time bound remains open.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -15764,8 +15768,66 @@ second counter replace $S$ by $S\setminus D$. Consequently the
 root returns $|S|,|S\setminus D|$ and the extra coordinate uses at
 most $k+1$ values for $|S|\le k$. The identity
 \lean{total\_counters} uses these charges on the reference family.
-Computing the weighted sum without listing the wide family still
-requires the partition table of Section~\ref{sec:patch-count}.
+
+There is also a direct way to compute a reference weight without
+the wide family. This variant permits overlapping blocks.
+
+\begin{lemma}\label{lem:screen-weight}
+Write $u=|U|$ for the prefix size and let there be $m$ blocks of
+size at most $p$. The selected minimal separators on $U$, their
+total weight and the projection of the associated ordered triples
+can be obtained from at most
+\[
+ B(u)=
+ \begin{cases}
+ (u+1)^k & k\le 3t,\\
+ (u+1)^{3t}+m(p+1)^k(u+1)^t & k>3t
+ \end{cases}
+\]
+distinct offers. The weight is at most $4^u$.
+\end{lemma}
+\begin{proof}
+Generate the subsets of $U$ of size at most $\min(k,3t)$.
+For $k>3t$ also choose, for each block $D$, a subset $T$ of
+$U\cap D$ of size at most $k$, then at most $\min(t,k-|T|)$
+names from $U\setminus D$. Take the union and discard duplicate
+offers. Splitting a selected set at its block proves coverage.
+Counting by padded lists gives $B(u)$ (\lean{prefixOffers\_card}).
+
+For each offer $S$ grow the components of $U\setminus S$
+from individual vertices, using only edges within that set.
+Discard duplicate components and retain those touching every
+member of $S$. This last edge test is equivalent to reaching each
+member from the component with internal names off $S$. If $f$ full
+components survive, add $f(f-1)$, interpreted as zero for $f=0$.
+The contribution is positive exactly for minimal separators.
+Two distinct full components give separated ends reconnected
+by any restored member of $S$, and the converse follows from
+minimality. Thus the sum is exact (\lean{screenWeight\_eq}).
+A submitted family is complete precisely when it passes the
+membership tests and has this sum. Equality of sums alone would
+allow a substitution.
+
+A unit of weight is a triple $(S,X,Y)$ with $X,Y$ distinct full
+components in that order. The ordered pair $(S\cup X,S\cup Y)$
+determines it, by intersection and differences. Both sets lie
+in $U$, proving the bound (\lean{screenWeight\_bits}).
+Projection onto $S$ recovers exactly the selected family.
+\end{proof}
+
+For a valid layout let $M$ be the maximum of these weights over
+the prefixes, including the empty prefix. The directory passed
+to the width test has length at most
+$(1+n(q+q^2))2^{k+1}+1$ with $q=\min(B(n),\lfloor M/2\rfloor)$.
+Indeed every selected cut contributes at least two units.
+The construction needs no submitted lists or weights
+(\lean{screen\_length}, \lean{screen\_both},
+\lean{guidedScreen\_spec}). It may still spend time on many
+zero contributions. The faster count by partitions in
+Section~\ref{sec:patch-count} has a separate implementation in
+the finite tests. It stores cumulative counts of predecessor
+choices, searches these intervals for a requested rank and uses
+quotient and remainder to split a join rank.
 
 Let $Q$ now denote the maximum number of qualifying minimal
 separators of size at most $k$ on a prefix. Using a separate
@@ -16719,8 +16781,8 @@ original roots for every proposal. The same directory can be
 shared by the whole catalogue (\lean{Direction.profiles\_eq}).
 If only the possible roots over all profiles are needed, query
 $(B,U)$ once per small bag (\lean{Direction.allRoots\_eq}).
-These are executable decisions. The witness reader above still
-uses the wide tables.
+The earlier witness reader uses wide tables. Section~\ref{sec:read-small}
+gives a reader using this smaller directory.
 
 For the small-bag time bound, $a=O(K)$ in the application below
 with $t\le K$. Each directory layer uses polynomially many scans
@@ -16832,6 +16894,252 @@ the claimed time, freezing the budget search after success as in
 Section~\ref{sec:patch}.
 \end{proof}
 
+\subsection{Reading a small-bag witness}\label{sec:read-small}
+
+\begin{lemma}\label{lem:read-small}
+For a prescribed root bag $B$ and union $F$, the directional
+algorithm recovers a witness exactly when the row $(B,F)$
+is present in the original target table. Let $h$ count the forks
+of the target before repetitions and put $u=|U|$. At width $k$,
+the retained tree and the full tree have respectively at most
+\[
+ r=h\big((|U\setminus A|+1)^{k+1}+1\big)
+ \quad\text{and}\quad r(2u+3)+u+1
+\]
+forks, where $A$ is the boundary.
+\end{lemma}
+\begin{proof}
+First read an unrestricted query with root $B$. For each selected
+component $C$ use the first exposing bag $Q$ of its directory
+entry, and recursively read $(Q,Q\cup C)$ one layer earlier.
+This child uses at most $|C\setminus Q|<|C|$ forks by induction.
+Starting with a tip $B$, attach each such child by a fork $B$.
+The selected components partition $F\setminus B$. Their
+disjointness off the root justifies all the joins and bounds
+the total number of forks by $|F\setminus B|$. The empty list
+needs only the initial tip (\lean{Direction.assembleRow\_spec}).
+
+In the directional scan keep the first derivation of a key.
+A tip supplies its own receipt. At a fork, read the two
+predecessors of the selected join and restore their requested
+unions. When a union grows from $D$ to $F$ at a bag $B$,
+the extension test gives the unrestricted query with union
+$B\cup(F\setminus D)$. Its result attaches by one hidden fork.
+The test keeps all required boundary names in the old receipt.
+After joining, intersect every bag in \emph{both} trees with
+the forced union of the new message. This preserves the
+expansion and its masks, including at empty bags. Closure
+preserves validity and the same hidden attachments still work
+(\lean{Receipt.Good.trim}, \lean{Direction.restore\_spec}).
+A repetition uses the preceding round and the padding tip.
+
+The keys are unchanged at every step. At the top, filter on
+the desired root and test extension to $F$ before reading a
+receipt. This proves exactness even for partial rows
+(\lean{Direction.smallAt\_iff}). For $F=U$ we obtain the full
+realization (\lean{Direction.smallAt\_result}). The round bound
+per original fork gives $r$. Each retained fork costs one fork
+and at most two restorations of at most $u+1$ forks each.
+One last restoration is possible at the root. This proves both
+bounds, also for the reader accepting any feasible root
+(\lean{Direction.smallWitness\_some}).
+\end{proof}
+
+\subsection{A local test at every guide bag}\label{sec:adhesion-trial}
+
+Let $d$ be a linked binary guide covering all vertices and edges
+of $G$. The \emph{adhesion} of a guide edge is the intersection
+of its two bags. Form $F$ by completing every adhesion to a
+clique. In particular $G\subseteq F$, and the original guide
+covers $F$. Fork bags can now be arbitrarily wide.
+
+\begin{lemma}\label{lem:adhesion-trial}
+The maximum of $\tw(F[U])$ over the bags $U$ of $d$ is $\tw(F)$.
+At budget $k$, the local tests return a decomposition exactly
+when $\tw(F)\le k$. If $d$ has $b$ forks, the returned tree has
+at most $n+2b$ forks.
+\end{lemma}
+\begin{proof}
+Restriction gives one inequality. Conversely use the unrestricted
+small-bag reader at each $U$, requiring its root to contain the
+incoming adhesion, empty above the guide root. This succeeds
+when the local width fits. Indeed, the incoming clique is hosted
+by a bag by the subtree intersection argument of
+Theorem~\ref{thm:profile-tape}, and we may reroot there.
+
+Assemble from the bottom up. Each outgoing adhesion is also a
+local clique. Choose its first host in preorder and duplicate
+the host bag, placing the old subtree and the assembled child
+below this copy. The shared names are all in the adhesion by
+linkedness in $d$, and they occur in both the host and the
+attached root. Thus all occurrences remain connected and the
+local root bag is preserved. The second child may use another
+host. All local edges stay covered, hence so does $F$. This
+proves the reverse inequality and exactness of the algorithm
+(\lean{fillAdhesions\_width}, \lean{stitchGuide\_iff}).
+Each local fork can be charged to a different name of $U$ off
+its local root. Such a name is absent at the parent, so $U$
+is its unique highest guide occurrence. The $2b$ attachments
+give the remaining term (\lean{stitchGuide\_forks}).
+\end{proof}
+
+For two independent names, a fork containing both with a singleton
+tip for each succeeds at zero. Fixing the fork would fail.
+Conversely on the path $0,1,2$ take a fork containing all names
+and tips $\{0,2\}$ and $\varnothing$. Completing the adhesion
+creates a triangle, so local failure at one need not imply failure
+on $G$.
+
+\paragraph{A graph for checking local failures.}
+For distinct $x,y$ call a pair forced at $k$ if no set of at most
+$k$ other names separates them. Test by the split network of
+the guide construction, starting at $y$, ending at $x$, protecting
+both terminals and stopping at $k+1$. Let $G_k$ add all forced
+pairs simultaneously.
+
+\begin{lemma}\label{lem:forced-trial}
+Every width-at-most-$k$ decomposition of $G$ also covers $G_k$.
+Every separation of order at most $k$ survives, so repeating the
+operation adds nothing. The sum of the charges for residual scans
+and unwinding over all ordered trials is at most
+\[
+ n^2(k+1)(2n+1)\big((3n+n^2)(k+1)+n+1\big).
+\]
+\end{lemma}
+\begin{proof}
+If no bag contains both ends, root at a bag containing $x$.
+Towards a bag containing $y$ take the first edge dropping $x$.
+Let $P$ be the parent bag and $N$ the union below the edge.
+Then $x\notin N$ and $y\in N\setminus P$. By linkedness and
+coverage, every neighbour of $N\setminus P$ lies in $N$.
+Thus $N\cap P$ separates the terminals and costs at most $k$,
+since $P$ contains $x$ (\lean{forcedPair\_host}).
+
+More explicitly, input and output sets $I,O$ of an affordable
+shore satisfy
+\[
+ x\notin I,\qquad y\in O,\qquad N_G(O)\subseteq I,\qquad
+ |I\setminus O|\le k .
+\]
+Here $N_G(O)$ includes all neighbours, even those in $O$.
+Conversely, add $y$ to $I$ and remove $x$ from $O$ if needed.
+This satisfies the protected arcs without increasing the charge.
+Equivalently, one may delete $I\setminus O$ and take the side of
+$y$, or start from such a side after a deletion and include the
+deleted names on the input side. An added edge from $a\in O$
+to $b\notin I$ would contradict the same shore with terminals
+$a,b$. Thus all such shores survive (\lean{Gap.preserve},
+\lean{improve\_stable}). The charge follows by summing the
+single-flow bound (\lean{all\_trials\_cost}). Only feasibility
+at this budget is preserved in general. For instance at zero
+a connected path is completed to a clique.
+\end{proof}
+
+\begin{lemma}\label{lem:local-map}
+At a guide bag $U$ supply a map of names to names such that
+each nonempty fibre is connected in $G_k$ and each edge of
+$F[U]$ lifts to an edge of $G_k$ between the indicated fibres.
+Then local failure at $U$ rules out width $k$ on $G$.
+If such maps pass at all bags for a budget $w$, the local test
+is exact for $G$ at every $k\le w$ with the same maps.
+\end{lemma}
+\begin{proof}
+Given a width-$k$ solution, use Lemma~\ref{lem:forced-trial}
+and apply the map to each bag. The occurrences of each image
+form a connected set, since the original occurrence sets along
+each fibre meet along the edges of a connected graph. The new
+bags do not grow and cover every required edge. Restore missing
+isolated names by singleton tips. This gives the local width
+bound (\lean{MinorMap.width}). Separate bags can use completely
+different maps. In particular the guide need not cover $G_k$.
+As $k$ decreases, $G_k$ can only gain edges. Both checks therefore
+persist (\lean{checkAt\_down}). Apply Lemma~\ref{lem:adhesion-trial}
+and $G\subseteq F$.
+\end{proof}
+
+Here is a sufficient way to supply maps. At each incident
+adhesion $S$ choose a vertex cover of the pairs in $S$ still
+missing in $G_k$. For each chosen name take a separate connected
+set of $G_k$ beyond that guide edge, off $S$, adjacent to every
+name of $S$. Map the set to the chosen name and otherwise use
+identity. These sets are disjoint across incident edges by
+linkedness. Each pair added in $U$ belongs to some incident
+adhesion, by following the guide path to an edge responsible for
+the pair. Thus the lifts suffice. Alternatively the executable
+proposal assigns components off $U$ greedily to contacts covering
+as many still missing local pairs as possible, and checks the
+result.
+
+For example take $S=\{0,1,2\}$, join $3,4$ to all of $S$ and
+$5,6$ to $0,1$ only. Use adjacent bags $S\cup\{3,5,6\}$ and
+$S\cup\{4\}$, with an empty tip for binary branching. At three,
+$0,1$ are forced by four common neighbours. Neither remaining
+pair is forced, since deleting $3,4$ isolates $2$. In each local
+test contract the other side's common neighbour into $2$.
+This lifts both remaining pairs. The first local graph has six
+nonisolated vertices and ten edges. It cannot be obtained by a
+map from the original seven-vertex graph with ten edges. All six
+values are needed, so either an edge is lost outside those values
+or a nontrivial connected fibre consumes an edge. Thus the two
+kinds of certificate genuinely cooperate.
+
+\paragraph{An exact algorithm with fallback.}
+First try to assemble the local decompositions. On failure try
+to certify even one failing bag by Lemma~\ref{lem:local-map}.
+If this fails too, run the unrestricted small-bag test on the
+whole graph. This always decides the original question and
+returns a tree on success (\lean{adaptive\_iff},
+\lean{adaptive\_some}). The fallback tree has at most $n$ forks.
+The graph-only routine uses the earlier guide search and a
+single bag of all names if that search fails.
+
+Keep the tree from the first successful budget. Emit the empty
+row and all subsets of each of its bags, removing duplicates.
+There are at most $(2(n+2b)+1)2^{w+1}+1$ rows, since a full binary
+tree with $j$ forks has $2j+1$ positions. They cover the returned
+decomposition, so the extraction table produces an optimal tape.
+The Lean report uses the separate \lean{jumpResult} for the list.
+Theorems \lean{firstGuide\_spec}, \lean{viaGuide\_both} and
+\lean{automaticGuide\_both} give the width and both optimality
+guarantees, including tape length $2n+1$.
+
+\begin{corollary}\label{cor:local-simultaneous}
+Suppose the supplied guide has polynomial size and maximum bag
+size $m$, and supplied maps pass Lemma~\ref{lem:local-map} at the
+true width $w$. Then the two optima on a numbered order are
+obtainable in
+\[
+ (m+2)^{O(w+1)}2^{O((w+1)\log(w+2))}(n+1)^{O(1)}
+\]
+time. In particular $m$ polynomial in $w+2$ suffices for the
+sharper simultaneous bound.
+\end{corollary}
+\begin{proof}
+Check the guide by direct scans. Run the exact algorithm with
+the same maps, without knowing $w$. At every $k\le w$ they pass,
+so no whole-graph fallback is needed. The split networks, fibre
+checks by growth and lift checks by endpoint enumeration have
+polynomial cost for $k\le n$. At each bag the unrestricted
+directory has at most $m(m+1)^{k+1}$ keys per layer and at most
+$m+1$ layers including the base. Generate the bags successively
+by adjoining one name, test components by growth, scan the
+previous layer for each required piece and record one exposing
+bag per successful entry. Each step takes a polynomial number
+of scans in the directory size plus $n+1$. Reading back and
+splicing takes polynomially many more such scans by
+Lemma~\ref{lem:adhesion-trial}. All labels and indices have
+polynomial bit length. The empty graph uses the empty root.
+Summing through $w$ and applying the extraction and list
+algorithm in the proof of Theorem~\ref{thm:profile-tape}
+gives the stated bound.
+\end{proof}
+
+This is a written time argument. It does not charge an
+implementation of every Lean function. Nor does it guarantee
+that the automatic proposals pass, even when suitable maps
+exist. Without the promise, the unrestricted call may use $n$
+in place of $m$.
+
 \subsection{Examples and limits}\label{sec:layout-examples}
 
 The two parallel-arm examples of Sections~\ref{sec:detour}
@@ -16921,10 +17229,12 @@ Lemma~\ref{lem:leaf-catalogue}. Tranche 101 adds executable
 reconstruction there, the fixed-fork substitution of
 Lemma~\ref{lem:fixed-guide} and the directional alternative of
 Lemma~\ref{lem:forced-messages} with a bounded component directory.
-See the start of the paper for the build status. The original
-arrow formulation, small-bag witness recovery, integration through
-unrestricted guide operations, fast weighted counts and end-to-end
-time bounds still require further work in Lean.
+Tranche 102 treats Lemma~\ref{lem:screen-weight}, the reader of
+Lemma~\ref{lem:read-small} and the adaptive algorithm of
+Section~\ref{sec:adhesion-trial}. See the start of the paper for
+the build status. The original arrow formulation, unrestricted
+profile operations along a guide, the fast partition counter and
+end-to-end time bounds still require further work in Lean.
 
 In finite tests the hereditary search matched both minima and
 the tie tag on $5\,232$ shuffled orders through six names.
@@ -17026,6 +17336,25 @@ gave $47\,718$ rows and $38\,534$ messages. On four paths with
 boundary endpoints, allowing repetitions changed rejection to
 acceptance in every case.
 
+The prefix screen was tested on $44\,290$ queries, including
+overlapping blocks and forged lists of correct weight. A
+partition implementation on disjoint blocks checked all
+$13\,212$ ranks in $10\,931$ queries. For $24$ paths of eight
+edges, separate blocks gave weight $1\,848$ and one combined
+block gave $383\,162\,462\,761\,132\,830\,650$. Only five ranks
+per count were probed in this large example.
+
+The new reader was compared with the original rows on
+$145\,536$ targets and was also run on a path of $24$ names
+without a wide table. The forcing test agreed with literal
+deletion on $6\,505$ graph and threshold pairs through five
+names. On $326\,619$ guide trials the adaptive solver returned
+$183\,707$ local trees and certified $83\,359$ rejections.
+Of these rejections $8\,128$ did not have maps passing at all
+bags. The remaining $59\,553$ trials required the unrestricted
+test, which accepted $40\,523$. All decisions agreed with
+elimination on the original graph.
+
 \section{Scope of verification and open problems}\label{sec:open}
 
 The following distinctions matter when applying the results.
@@ -17052,7 +17381,9 @@ contact test suffices beyond both cycle bounds.
 Theorem~\ref{thm:layout} allows large blocks with small cuts
 between them. Even well-linked separators can be too numerous
 on these inputs, so the algorithm can instead test directions
-on a prescribed tree of positions.
+on a prescribed tree of positions. Corollary~\ref{cor:local-simultaneous}
+provides another sufficient condition, using a guide with local
+maps at the optimum budget.
 The unrestricted sharper bound and formalization of the entire
 decision procedure and its cost remain open here.
 

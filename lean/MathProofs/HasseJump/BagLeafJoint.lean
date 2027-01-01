@@ -17,29 +17,29 @@ variable {P : Poset} {d : GuideTree P.code.N}
 
 def firstGuide (P : Poset) (d : GuideTree P.code.N)
     (maps : ℕ → Detour.Area P.code.N → Fin P.code.N → Fin P.code.N) :=
-  firstTree (fun k => adaptive (graph P) k d (maps k)) P.code.N 0
+  firstTree (fun k => Improve.adaptive (graph P) k d (maps k)) P.code.N 0
 
 theorem firstGuide_spec (link : d.Linked) (all : d.names = univ) (edges : d.Covers (graph P)) :
     let ans := firstGuide P d maps
     ans.1 = treewidth (HasseAdj P.code.rel) ∧ ans.2.Linked ∧ ans.2.names = univ ∧
     ans.2.Covers (graph P) ∧ Small ans.1 ans.2 ∧ forks ans.2 ≤ P.code.N + 2 * forks d := by
   let w := treewidth (HasseAdj P.code.rel)
-  let test := fun k => adaptive (graph P) k d (maps k)
+  let test := fun k => Improve.adaptive (graph P) k d (maps k)
   have ready : TreewidthLE (fun x y => graph P x y = true) w :=
     Completion.restrictWidth (fun x y => (graph_iff P x y).mp) (treewidth_attained _)
-  obtain ⟨t,hit⟩ := (adaptive_iff (maps := maps w) (graph_sym P) link all edges).mpr ready
+  obtain ⟨t,hit⟩ := (Improve.adaptive_iff (maps := maps w) (graph_sym P) link all edges).mpr ready
   have miss (i : ℕ) (lt : i < w) : test i = none := by
     cases e : test i with
     | none => rfl
     | some u =>
-      have ok := (adaptive_iff (maps := maps i) (k := i) (graph_sym P) link all edges).mp ⟨u,e⟩
+      have ok := (Improve.adaptive_iff (maps := maps i) (k := i) (graph_sym P) link all edges).mp ⟨u,e⟩
       have yes : TreewidthLE (HasseAdj P.code.rel) i :=
         Completion.restrictWidth (fun x y => (graph_iff P x y).mpr) ok
       exact (lt.not_ge (Nat.sInf_le (s := {j | TreewidthLE (HasseAdj P.code.rel) j}) yes)).elim
   have eq : firstGuide P d maps = (w,t) :=
     firstTree_eq miss hit (Nat.zero_le _) (by rw [zero_add]; exact Atoms.width_size P)
   simp only [eq]
-  exact ⟨rfl,adaptive_some (graph_sym P) link all edges hit⟩
+  exact ⟨rfl,Improve.adaptive_some (graph_sym P) link all edges hit⟩
 
 def viaGuide (P : Poset) (d : GuideTree P.code.N)
     (maps : ℕ → Detour.Area P.code.N → Fin P.code.N → Fin P.code.N) : Solution :=
@@ -54,7 +54,7 @@ theorem viaGuide_both (link : d.Linked) (all : d.names = univ) (edges : d.Covers
 def automaticGuide (P : Poset) (t p : ℕ) : Solution :=
   let G := graph P
   let h := chooseGuide G t p
-  viaGuide P h (fun k => propose (improve G k) (fillAdhesions G h))
+  viaGuide P h (fun k => propose (Improve.improve G k) (fillAdhesions G h))
 
 theorem automaticGuide_both (P : Poset) (t p : ℕ) : Both P (automaticGuide P t p) := by
   obtain ⟨l,a,c⟩ := chooseGuide_spec (graph_sym P) t p

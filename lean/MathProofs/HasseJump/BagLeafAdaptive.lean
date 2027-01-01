@@ -53,6 +53,7 @@ theorem adaptive_some (sym : ∀ x y, G x y = G y x)
     exact ⟨l,a.trans all,c,s,size⟩
   | none =>
     rw [e] at h
+    change (if obstruction G k d maps then none else smallRoot G univ ∅ k) = some g at h
     split at h
     · contradiction
     obtain ⟨⟨l,a,c,s,_⟩,bound⟩ := smallRoot_result sym h

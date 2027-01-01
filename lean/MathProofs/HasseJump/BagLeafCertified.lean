@@ -90,6 +90,8 @@ theorem obstruction_of_checked (sym : ∀ x y, G x y = G y x)
         (fun _ _ h => h) lt all cov sm
       exact ⟨D⟩
   obtain ⟨g,e⟩ := weave_complete (fillAdhesions_sym sym) complete_adhesions widths
-  exact (Option.none_ne_some _ (miss.symm.trans e)).elim
+  unfold stitchGuide at miss
+  rw [miss] at e
+  contradiction
 
 end HasseJump.Frontier.Detour.Leaf.Improve

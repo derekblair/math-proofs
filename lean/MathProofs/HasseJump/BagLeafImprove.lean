@@ -17,6 +17,7 @@ theorem forcedPair_sym (sym : ∀ a b, G a b = G b a) (a b : Fin n) :
     forcedPair G k a b = forcedPair G k b a := by
   by_cases ne : a = b
   · rw [ne]
+  have ne : a ≠ b := ne
   cases h : forcedPair G k a b with
   | false =>
     obtain ⟨_,_,gap⟩ := gap_of_false ne h
