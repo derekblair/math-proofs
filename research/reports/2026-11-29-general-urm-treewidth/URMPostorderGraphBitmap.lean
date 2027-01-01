@@ -17,13 +17,13 @@ def select {α : Type} : List α → List Bool → List α
   | a::as,b::bs => if b then a::select as bs else select as bs
   | _,_ => []
 
-private theorem select_map {α : Type} (xs : List α) (f : α → Bool) :
+theorem select_map {α : Type} (xs : List α) (f : α → Bool) :
     select xs (xs.map f) = xs.filter f := by
   induction xs with
   | nil => rfl
   | cons x xs ih => rw [List.map_cons,select,ih,List.filter_cons]
 
-private theorem inverse (bs : List Bool) :
+theorem inverse (bs : List Bool) :
     word (BitVec.ofBoolListLE bs) = bs := by
   apply List.ext_getElem
   · exact length_word _
