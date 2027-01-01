@@ -1555,6 +1555,22 @@ python3 -B check_probe_checkpoint.py "$work/order49" --first 105 --end 105 \
   --save-base "$work/direct105"
 ```
 
+### Probe 141 and restart 106
+
+Job 105 checked the second rewind in sample 35 in 5m7.349s. The caller used
+7,448 prior division returns and 56 new ones. The new interval
+$[767074446306990369195907529821761,767074446306990370186052708543536)$
+added **990,145,178,721,775** distinct positions. Each source supplied
+120,867,331,368 pages, 560 vectors and 11,759 individual bits.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 141 | `97ddca8af2f0c56b593513338fd416f3d7b0add09b7a4ab49d85647ff34e3dc4` |
+| Probe-only, two terms, 196,862,979,423,577,565 positions, 6,681 gaps | `a81bc42629884c60509ef7c7040ed06d52a9e33a9303d43c689bb527c199756c` |
+| Probe-only, first halt, 201,988,400,766,889,517 positions, 72,876 gaps | `03c9a952413b2fe58c7ffd8f50deb4bfcf92f4ef3f64754f1ba5753a8ebf72bc` |
+| With product, two terms, 224,857,903,445,044,032 positions, 6,677 gaps | `4111332b999bd39b22ef40e941942419df0bd98271478ced51817d234c125240` |
+| With product, first halt, 229,983,324,788,355,984 positions, 72,872 gaps | `122f8a97bb318558f9d8b7d19c5195f6ae5e42bc6ca296e3bcd6df7e025ac909` |
+
 ## Tranche 114 on bakkie
 
 **PARTIAL.** The clean lane and fetched draft head agreed at
