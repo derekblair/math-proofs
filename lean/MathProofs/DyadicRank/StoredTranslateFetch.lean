@@ -7,7 +7,7 @@ namespace DyadicRank.StoredTranslate.Machine
 open Arena (Word narrow)
 open Batch (bits lt_two_pow)
 open StoredReserve (Program Files localRun)
-open StoredBatch.Packed (guard_eq stride encode decode)
+open StoredBatch.Packed (guard_eq stride encode)
 open Tape (Frame)
 open Tape.Ram (Record addrBits decodeFrame)
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
@@ -15,7 +15,7 @@ variable {ws : List ℕ} {m b : ℕ} {I : Type} [Fintype I] (x : Machine ws I m 
 
 def peek (i : Word (bits m)) : Program ws (Option (Record I b)) :=
   if h : i.val < m then
-    chain (x.tape.get ⟨i.val,h⟩) fun v => .done (some (decode I b v))
+    chain (x.tape.get ⟨i.val,h⟩) fun v => .done (some (StoredBatch.Packed.decode I b v))
   else .done none
 
 def save (i : Word (bits m)) (v : Record I b) : Program ws Unit :=

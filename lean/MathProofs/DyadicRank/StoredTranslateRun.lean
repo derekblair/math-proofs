@@ -71,7 +71,7 @@ theorem run_local (A e b r B q : ℕ) (P : StoredJet.Program n p)
     simp only [f',Function.update_of_ne hs]
   dsimp only [run,allowance]
   refine Runs.thenDo hload ?_
-  dsimp only [z]
+  dsimp only [z,a]
   rw [hm]
   dsimp only [a] at hplay
   rw [hm] at hplay

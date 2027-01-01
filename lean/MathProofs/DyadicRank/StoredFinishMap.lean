@@ -30,9 +30,10 @@ theorem sweep_run (src : Block ws s k) (dst : Block ws s w)
     have h : j < s := hj
     let i : Fin s := ⟨j,h⟩
     obtain ⟨g,hg,hr⟩ := ih h.le
-    have hd : 0+s*w ≤ ws[src.slot.val] := by rw [← ht]; exact dst.room
+    have hd : 0+s*w ≤ ws[src.slot.val] :=
+      dst.room.trans_eq (congrArg (fun i : Fin ws.length => ws[i.val]) ht)
     refine ⟨_,hg.next h hw hd,?_⟩
-    rw [sweep,dif_pos h,chain_run,hr]
+    rw [sweep,dite_eq_left h,chain_run,hr]
     dsimp only
     rw [chain_run,Block.get_run]
     dsimp only

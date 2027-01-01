@@ -54,7 +54,7 @@ theorem field_eq (o : Order (Fin n)) (N : Route.Input n) (p b L : ℕ)
     let P := builder n p b o N q
     let z := field o N p b L q d
     z.1 = prepare L P d ∧ z.2 ≤ 5*P.k*flowRate P.k := by
-  letI : Fact q.val.Prime := ⟨q.property⟩
+  let : Fact q.val.Prime := ⟨q.property⟩
   exact issue_spec L (compileFlow (p := p) q.val b N (StoredBuild.prepare N).1
     (depth o) o.vertices 0 (fun _ => [])) d
 

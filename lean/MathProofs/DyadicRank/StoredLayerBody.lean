@@ -25,9 +25,9 @@ theorem pair_passes (q : ℕ) [Fact q.Prime] (b : ℕ) (h : k+l = p) (hr : 1 ≤
     (u : Fin m → I) (v : Fin z → I)
     (f : Fin m → Fin p → Fin R → I) (g : Fin z → Fin p → Fin R → I) :
     4*Nat.clog 4 (R^k)+9 ≤ 4*(pair q b h hr u v f g).cost-1 := by
-  have hl := shore_passes (pow_pos hr k) (pow_pos hr l) (shoreFlow q b h hr u f).width
-  have hr' := shore_passes (pow_pos hr k) (pow_pos hr l) (shoreFlow q b h hr v g).width
-  have hd : 1 ≤ (table (dot (R^k) (R^l))).cost := table_width _
+  have hl := shore_passes (Nat.one_le_pow k R hr) (Nat.one_le_pow l R hr) (shoreFlow q b h hr u f).width
+  have hr' := shore_passes (Nat.one_le_pow k R hr) (Nat.one_le_pow l R hr) (shoreFlow q b h hr v g).width
+  have hd : 1 ≤ (table (dot (R^k) (R^l))).cost := table_width (dot (R^k) (R^l))
   rw [pair,Net.seq_cost,Net.both_cost]
   omega
 

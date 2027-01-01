@@ -7,13 +7,13 @@ noncomputable section
 namespace DyadicRank.StoredCoeff
 open Batch (bits)
 open StoredNet (Layout Net table flatten weight)
-open StoredLayer (Token Flow Exit stage stream scan cursor advance moves copies)
+open StoredLayer (Token Flow Exit stage stream scan cursor advance moves)
 open Tape (Formula)
 variable {I O J K : Type} [Layout O] [Layout J] [Layout K]
 
 def wiring (k : ℕ) (es : List (Token I)) :=
   let w := bits (k+1)
-  3*(es.length+1)+moves es*w+copies es*(w+1)+w
+  3*(es.length+1)+moves es*w+StoredLayer.copies es*(w+1)+w
 
 structure Pass (a : Net I O) (r : ℕ) where
   flow : Flow a r

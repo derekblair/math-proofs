@@ -28,7 +28,8 @@ theorem point_run (A e b r B l M q : ℕ) (P : StoredJet.Program n p)
       (y.1,f,StoredReserve.accessFee A 8 5 b) := by
   have h : 0+Fintype.card (Reg n p P.k)*b < 2^bits (StoredFile.capacity n p b L) :=
     (StoredFile.fits b P hl hk).1.trans_lt (lt_two_pow _)
-  simp only [point,chain_run,Block.get_run,localRun,Nat.add_zero,StoredPhysical.point,
+  simp only [point,chain_run,Block.get_run,localRun,Nat.add_zero]
+  simp only [StoredPhysical.point,
     StoredNumber.read,MomentPacked.Cursor.get_eq _ _ h,registers,Block.rate,file,lengths,
     List.length_cons,List.length_nil]
 
