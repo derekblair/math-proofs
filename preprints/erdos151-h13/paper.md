@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–930 reduce the census to two floors, exclude two more profiles externally at 131 and give a local test at 132. Section 925 refutes the unrestricted budget-56 premise. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 describe the proof and its scope. Sections 844–879 give an external classification at 130 edges, a second check of the copy test and restrictions at 131. Sections 887–930 reduce the census to two floors, exclude two more profiles externally at 131 and give a local test at 132. Section 925 refutes the unrestricted budget-56 premise. Sections 931–942 give a direct bound on sixes and leave seven profiles externally at 131. The four separate tests of §169 remain open in Lean, as does general Erdős #151.
 
 ### 1   From a free set to a transversal
 
@@ -10293,6 +10293,133 @@ The other double on a misses b, so it sees a double on b. Both miss z. Their dis
 ### 930   Verification boundary
 
 Sections 917–929 are written arguments with external finite checks. The new Lean sources have no build or axiom audit. In particular the order-25 floor still needs a formal coverage and exclusion proof. The full copy, bridge, contact and endpoint chains remain unverified. Nine profiles remain externally at 131. All four tests in §169 remain open in Lean. General Erdős #151 is open.
+
+---
+# Counting losses outside three neighborhoods
+
+## A direct bound on sixes at 131 edges
+
+### 931   Missing a set of vertices
+
+Let Q be triangle-free on 34 vertices with independence number at most eight and 131 edges. Each neighborhood is independent. Write q(x) = 8 − d(x) and let L(x) sum q over the neighbors of x. Assume that deleting a vertex and its neighbors leaves at least 76 edges at degree seven and 69 at degree eight. Then L(x) + q(x) ≥ 2 everywhere by §919. The sum of q is ten.
+
+Take any set S of s vertices spanning e edges. Let C be the vertices outside S missing S, and t the sum of q outside S. Counting edges leaving S gives
+
+> |C| ≥ 34 − s − Σ over S of d(x) + 2e.
+
+Fix a vertex y. Its neighbors that belong to C form an independent set. They can be joined to an independent subset of S of size at least s − e. Simply drop one endpoint of each internal edge. Thus y has at most 8 − s + e neighbors in C. Reverse the sum of L on C. Only vertices outside S contribute, giving
+
+> 2|C| − t ≤ Σ over C of L(x) ≤ (8 − s + e)t.
+
+### 932   Internal edges cancel
+
+Take three vertices of degree six. Then t = 4 and |C| ≥ 13 + 2e. The lower bound is at least 22 + 4e and the upper bound is 20 + 4e. Thus at most two sixes are possible.
+
+This supplies the small graph input of §921 without enumerating graphs on the low vertices. The argument needs no minimum degree. The comparison for forty incidences still needs the individual floors and order cutoff of §924 and the indicated copy tests.
+
+---
+# Two blanks and 41 incidences
+
+## Keeping the four marks on smaller restorations
+
+### 933   Two profiles
+
+Take a passing long layer at 131 edges with no spanning copy, two blanks and 41 incidences. We treat p = 23 and 24 private vertices under the cut and numbering assumptions of §§155, 662, 862 and 926. Here we use the degree-six floor 84 as well. Section 862 gives minimum degree six and a low neighbor for every vertex, where low means degree below eight.
+
+Delete two marks and the union U of their rows from Q with all six marks restored. We obtain a triangle-free graph of order n = 38 − |U| and independence cap seven. The four remaining marks are independent. Exactly two other vertices miss all four. The blanks survive every deletion, and any other surviving vertex retains a mark.
+
+### 934   No placement at 24 vertices and 58 edges
+
+At order 24 start from 56 by §155. Section 876 excludes 56 and 57. At 58 choose a vertex minimizing 2c + 2d² − 5d, where d is its degree and c the number of edges left on deleting its closed neighborhood. The minimum is at most 19 · 116 / 24, so is below 92.
+
+For the remaining order r = 23 − d the cap is six. At orders 16 to 23 take floors 15, 25, 30, 37, 44, 51, 57 and 66 by §§730 and 764. At 16 a minimum degree of two suffices. Otherwise deleting a vertex of degree at most one leaves at least fourteen vertices of cap five, requiring twenty edges by §23.
+
+Eight branches remain. The exact list test of §730 gives 2,704,891 lists and 373,066 minimum roots including ties. Among 881,225,860 independent quadruples none leaves at most two blanks. Thus the floor rises to 59.
+
+---
+## Two further orders
+
+### 935   A sixth neighbor suffices at order 25
+
+Start at 65 by §155. Sections 872 and 926 exclude 65 and 66. At 67 use all 318 placements of §926. Let i be the shorter deleted row length. Delete this mark and its neighbors first. The graph on 39 − i vertices has independence cap eight. The second mark has 13 − i neighbors there. At order 25 every inventory in §939 gives i ≤ 7, so take six such neighbors.
+
+Their neighborhoods on the 25 vertices extend to maximal independent sets. Any j of these enlarged rows must meet every independent set of size 9 − j between them. Otherwise the j neighbors could be adjoined before enlargement. Each maximal row misses a seven on these tables, excluding repeated rows. Start with the pair condition in §927 and check every larger subset of each six.
+
+| Groups | Placements | Lists passing pairs at six | At seven |
+| 2344 | 21 | 0 | 0 |
+| 2444 | 35 | 0 | 0 |
+| 3344 | 84 | 1,229 | 0 |
+| 3444 | 169 | 23,444 | 155 |
+| 4444 | 9 | 6 | 0 |
+
+All 24,679 lists of six fail a larger subset. Thus the order-25 floor is 68 even when a private group is short.
+
+### 936   The gains
+
+At order 26 enumerate independent quadruples on the numbered families of §§160, 642–649 and 678–685. At 73, 74 and 75 edges the respective 62, 1,625 and 23,409 tables have at least four, four and three blanks for every quadruple. Thus the floor here is 76.
+
+With §§155 and 662 the floors from order 22 through 28 are 42, 49, 59, 68, 76, 84 and 93. Their gains f over 9n − 160 are 4, 2, 3, 3, 2, 1 and 1. These calculations require coverage by the stated families.
+
+---
+# Where the spare unit is spent
+
+## Comparing six row bounds with the total load
+
+### 937   The six separate bounds
+
+The sum of degrees in Q is 262. The caps in §192 total 9 · 34 − 41 − 2 = 263. Let v be the unique vertex one below its cap. The loss q(x) is max(0, label size − 1) plus [x = v]. Let T be the low vertices, b the number of sixes and E the sum of L − 2 on the eights. There are 10 − b low vertices and total load 70 − 2b, so
+
+> E = 22 − 4b − Σ over T of L(x).
+
+The exact restoration count is 172 − 9|U| + [v in U] + M. Hence the links M between the two rows number at least 10 + f − [v in U]. For each row a sum its five lower bounds. Subtract the row's degree sum, twice the number of eights there and the sum of L on its low vertices. Add two, and add one more if v misses a. Call the result R(a).
+
+Indeed each neighbor y of a row member contributes its label size 1 + q(y) − [y blank] − [y = v] to the five link counts. Each blank meets the row, as does v if it misses a. Count both deductions when v is blank. Thus R(a) is at most the excess load of the eights in the row. These are private vertices. The six positive parts sum to at most E.
+
+### 938   A stronger sum when v has a mark
+
+Let d indicate the edge on the two blanks and K count their contacts to v. Both blanks are eights. Together they see at least 20 − 2d − K incidences. The neighbors of v carry 8 − q(v) + L(v) − K. Since d + K ≤ 2 and q(v) equals its label size, the total exceeds the basic deductions by at least 6 + L(v). Thus Σ R(a) + 6 + L(v) ≤ E.
+
+---
+## The graph on the low vertices
+
+### 939   Trying the spare vertex
+
+The private sizes are 3,4,4,4,4,4 or all four. There are 32 − p larger labels including p − 23 triples and otherwise doubles. The spare v is blank, private or double. The set T consists of the larger labels together with v. Apply the slot bound of §181 and the enumeration of §183. Reduce by permutations preserving the private sizes. For p = 23 and 24 the 372 and 451 inventories give 29 and 68 orbits. In all fifteen pairs the restored order lies between 22 and 28.
+
+For each possible position of v enumerate triangle-free graphs on T. Allow only edges between disjoint labels. Enforce the degree caps, no isolates and E ≥ 0. Each added edge xy costs q(x) + q(y) from 22 − 4b. The first test uses the positive parts in §937. The second adds §938 when applicable.
+
+| p | Size at v | Graphs | First test | Second test | Final |
+| 23 | 0 | 72,080,536 | 0 | 0 | 0 |
+| 23 | 1 | 140,319,272 | 39,507 | 0 | 0 |
+| 23 | 2 | 2,545,085 | 1,602 | 12 | 0 |
+| 24 | 0 | 2,154,265 | 0 | 0 | 0 |
+| 24 | 1 | 4,195,286 | 0 | 0 | 0 |
+| 24 | 2 | 61,930 | 0 | 0 | 0 |
+
+### 940   Three targets and one unit
+
+For a fixed six x take all other vertices of T with labels disjoint from its own, nonadjacent to x and without a common neighbor in T. Each target needs a common neighbor outside T by the layer test. Such a witness seeing j targets has load at least 2 + j, counting x first. Thus the number of targets is at most E.
+
+In all twelve cases x = v has one neighbor in T. There are three targets and E = 1. This excludes both profiles under the stated assumptions.
+
+---
+## Scope of the comparison
+
+### 941   The remaining seven profiles at 131
+
+Sections 914–915 treated the two three-blank profiles remaining in §879. Sections 933–940 treat the two profiles with two blanks and 41 incidences. Of the eleven profiles left at that stage the following seven remain externally, in the order (blanks, private vertices, incidences).
+
+| Blanks | Private | Incidences |
+| 0 | 24 | 44 |
+| 1 | 23 | 43 |
+| 1 | 24 | 42 or 43 |
+| 2 | 22, 23 or 24 | 42 |
+
+The final witness argument counts targets separately for a fixed six. One may reuse the same excess for a different six. No assertion of realizability is made for the remaining profiles.
+
+### 942   Verification boundary
+
+The new Lean sources give proposed proofs of the outside count and the witness inequality. The finite input for the two profiles must still supply an unpaid set of targets in any passing layer. The new sources have no kernel build or axiom audit. The full generated copy proof and the original bridge, contact and endpoint chains remain unverified. The result of §843 is unchanged. The four tests of §169 remain open in Lean. General Erdős #151 remains open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

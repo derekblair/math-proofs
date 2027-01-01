@@ -91,6 +91,8 @@ def table(c, y, block):
     offsets = (0, 86, 140, 193, 243, 397) if len(rows[0]) == 6 else (0, 66, 130, 411)
     if len(rows[0]) == 3:
         offsets = (0, 80, 190)
+    if rows[0][:2] == ["p", "Size at v"]:
+        offsets = (0, 44, 113, 215, 313, 416)
     if rows[0][0] == "Order":
         offsets = (0, 75, 168, 298)
     for i, row in enumerate(rows):
@@ -110,7 +112,7 @@ def page(c, i, text, size, count):
     font(c, SANS, 9, True)
     line(c, LEFT, 39, "MATH PROOFS     /     EXTREMAL GRAPH THEORY", TEAL)
     font(c, MONO, 8.5)
-    line(c, RIGHT, 39, "PR 179    ·    31 DEC 2026", GRAY, 1)
+    line(c, RIGHT, 39, "PR 179    ·    01 JAN 2027", GRAY, 1)
     rule(c, 51)
     y = 90
     for block in text.strip().split("\n\n"):
@@ -164,7 +166,7 @@ def render():
     pdf.set_metadata(cairo.PDF_METADATA_TITLE, "Erdős #151 at H = 13 — K₄-free graphs and a local condition on four-cliques")
     pdf.set_metadata(cairo.PDF_METADATA_AUTHOR, "Math Proofs project")
     for field in (cairo.PDF_METADATA_CREATE_DATE, cairo.PDF_METADATA_MOD_DATE):
-        pdf.set_metadata(field, "2026-12-31T00:00:00Z")
+        pdf.set_metadata(field, "2027-01-01T00:00:00Z")
     for i, text in enumerate(pages, 1):
         for tenth in range(114, 89, -1):
             size = tenth / 10
