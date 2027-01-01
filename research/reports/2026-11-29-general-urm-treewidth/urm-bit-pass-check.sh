@@ -53,6 +53,16 @@ modules=(
     URMPostorderGraphCopies
     URMPostorderGraphTerminals
     URMPostorderGraphLimits
+    URMPostorderGraphSurvivors
+    URMPostorderGraphBridges
+    URMPostorderGraphRecover
+    URMPostorderGraphPort
+    URMPostorderGraphResidual
+    URMPostorderGraphFrontier
+    URMPostorderGraphHistory
+    URMPostorderGraphAugment
+    URMPostorderGraphCut
+    URMPostorderGraphReply
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -84,6 +94,7 @@ roots=(
     URMPostorderGraphCopies
     URMPostorderGraphTerminals
     URMPostorderGraphLimits
+    URMPostorderGraphReply
 )
 
 check_lean() {
@@ -162,6 +173,7 @@ import URMPostorderGraphLinks
 import URMPostorderGraphCopies
 import URMPostorderGraphTerminals
 import URMPostorderGraphLimits
+import URMPostorderGraphReply
 open Lean
 run_cmd do
   let env ← getEnv
@@ -180,7 +192,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 74 do throwError "unexpected module count"
+  unless nmods == 84 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -205,6 +217,7 @@ import URMPostorderGraphLinks
 import URMPostorderGraphCopies
 import URMPostorderGraphTerminals
 import URMPostorderGraphLimits
+import URMPostorderGraphReply
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
@@ -1012,7 +1025,125 @@ def congrTest : IO Unit := do
     checked := checked+1
   IO.println s!"PASS {checked} searches agree with their symmetrized oracle"
 
+open URMBitRun.Graph URMSeparator VertexCut in
+private def flowRun (p r : Nat) (es : List (Node × Node)) (bits src sink : Links.Tape) :
+    IO (Option Links.Tape × Nat) := do
+  let mut s := Port.State.ready (p+2) (Residual.Code.round bits src sink r)
+  let limit := Residual.time p es.length r
+  let mut ticks := 0
+  -- Stop at the actual halt. The guard is a test timeout.
+  while ticks ≤ min limit 5000000 do
+    match Residual.step s with
+    | some t =>
+      s := t
+      ticks := ticks+1
+    | none =>
+      let .ready c (.done yes side) := s | throw (IO.userError "incomplete residual run")
+      let want := Flow.decideCut es .source .sink r
+      expect (c == p+2 && yes == want.isSome &&
+        side == Residual.words p (want.getD [])) "ordered reachable side"
+      return (if yes then some side else none,ticks)
+  throw (IO.userError "residual timeout")
+
+open URMBitRun.Graph URMSeparator VertexCut in
+private def residualTests : IO Unit := do
+  let mut ticks := 0
+  let mut casesRun := 0
+  let mut accepted := 0
+  let mut cutVertices := 0
+  let mut configs := 0
+  for p in [:4] do
+    let mut c := Bridges.Clocks.start p
+    for _ in [:2*p+4] do
+      expect (Bridges.Clocks.cells c ≤ 8*p+17) "key peak"
+      let some t := Bridges.Clocks.step c | throw (IO.userError "key halt")
+      c := t
+    expect (c == Bridges.Clocks.finish p && (Bridges.Clocks.step c).isNone) "initial words"
+    let d := min 4 (2^p)
+    let U := (List.range d).reverse.map (BitVec.ofNat p)
+    for q in [:d+1] do
+      for code in [:3^q] do
+        let w : Terminals.Stack := (List.range q).map fun i =>
+          match code / 3^i % 3 with
+          | 0 => some true
+          | 1 => some false
+          | _ => none
+        let mut s := Survivors.start p d (Dict.file U) w
+        for _ in [:d*(3*p+4)+q+5] do
+          expect (Survivors.cells s ≤ p+6*d+2*q+8*(d*p)+4) "survivor peak"
+          let some t := Survivors.step s | throw (IO.userError "survivor halt")
+          s := t
+        expect (s == Survivors.finish p d w (Survivors.result U (U.take q) w) &&
+          (Survivors.step s).isNone) "survivor output"
+        let bank := s.out
+        let V := Survivors.survivors U (U.take q) w
+        let us := V.map BitVec.toNat
+        let A := (Survivors.side (U.take q) w true).map BitVec.toNat
+        let C := (Survivors.side (U.take q) w false).map BitVec.toNat
+        let mut arcs : Bridges.Bank := ([],[])
+        for (kind,bs,tape) in [(Bridges.Kind.inlet,bank.a,bank.left),
+            (.outlet,bank.c,bank.right),(.through,bank.terminal,bank.live)] do
+          let mut a := Bridges.start p bs tape arcs
+          let cap := p+2*(bs.length*2*(p+2)+arcs.1.length+arcs.2.length)+6
+          for _ in [:bs.length*(3*p+6)+1] do
+            expect (Bridges.cells a ≤ cap) "bridge peak"
+            let some t := Bridges.step kind a | throw (IO.userError "bridge halt")
+            a := t
+          expect (a == Bridges.finish p a.out && (Bridges.step kind a).isNone &&
+            Bridges.cells a == cap) "bridge result"
+          arcs := a.out
+        let ts := Copies.terminals us A C
+        let fs := (free us A C).map bridge
+        expect (arcs == (Links.flat p ts.reverse,Links.flat p fs.reverse)) "wrong bridge order"
+        configs := configs+1
+        if p == 2 && q == 2 && code == 3 || q == d && code % 7 == 0 || code == 0 && q == 0 then
+          let masks := if p == 2 && q == 2 && code == 3 then 64 else 2
+          for mask in [:masks] do
+            let adj := fun (x y : Nat) => decide (x < y) && mask.testBit (y*(y-1)/2+x)
+            let n := (links adj us).length
+            let z := Links.eval (Links.time p bank.n bank.m n)
+              (Links.start p V V (Links.grid adj V V))
+            for r in [:2] do
+              let suffix ← copiesRun p r n z.out []
+              let mid ← copiesRun p r ts.length arcs.1 suffix
+              let bits ← copiesRun p 0 fs.length arcs.2 mid
+              let es := network adj us A C r
+              expect (bits == Links.flat p es) "wrong network bits"
+              let (side,steps) ← flowRun p r es bits c.source c.sink
+              ticks := ticks + steps
+              casesRun := casesRun+1
+              expect (side.isSome == Limits.cut adj (U.map BitVec.toNat)
+                ((U.take q).map BitVec.toNat) w r) "guarded cut reply"
+              if let some reached := side then
+                accepted := accepted+1
+                let n := reached.length / c.node
+                let mut v := Recover.start p bank.twin reached bank.free
+                let peak := p+2*(us.length*p+reached.length+us.length)+8
+                for _ in [:us.length*(n*(3*p+6)+3*p+6)+3] do
+                  expect (Recover.cells v ≤ peak) "recovery peak"
+                  let some t := Recover.step v | throw (IO.userError "recovery halted")
+                  v := t
+                let some (del,f) := VertexCut.search adj us A C r | throw (IO.userError "no side")
+                expect (v == Recover.finish p bank.twin reached v.out && (Recover.step v).isNone &&
+                  Recover.cells v == peak && Recover.decode us v.out == del &&
+                  v.out.map Prod.snd == us.map f) "recovery output"
+                cutVertices := cutVertices+del.length
+  expect (cutVertices > 0 && accepted > 0 && accepted < casesRun) "missing cut outcomes"
+  IO.println s!"PASS {configs} assignments, {casesRun} cuts, {ticks} residual steps, {accepted} recoveries, {cutVertices} deletions"
+  -- Two units require undoing the first unit on x→y. Include a
+  -- self-loop, an antiparallel arc and repeated arcs separately.
+  let x := Node.input 0
+  let y := Node.output 0
+  let u := Node.input 1
+  let v := Node.output 1
+  let hard := [(Node.source,x),(x,y),(y,Node.sink),(.source,u),(u,y),(x,v),(v,.sink)]
+  for es in [hard, (x,x)::(y,x)::hard, hard ++ hard] do
+    for r in [:5] do
+      let _ ← flowRun 1 r es (Links.flat 1 es) (Links.node 1 .source) (Links.node 1 .sink)
+  IO.println "PASS 15 rerouting, loop, antiparallel and repeated network decisions"
+
 def main : IO Unit := do
+  residualTests
   keyedTests
   serialTest
   actionTests
