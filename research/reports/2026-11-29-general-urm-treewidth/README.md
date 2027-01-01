@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [88-module check](urm-bit-pass-check.sh) starts with
+The separate [99-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -827,9 +827,20 @@ the data at each step including the reserve for saved tapes.
 [Initialization](URMPostorderGraphAllowances.lean) restores the guess
 and vertex count while loading the positions and allowances. The
 [controller](URMPostorderGraphClient.lean) pauses at admissible trials.
-It launches with prepared tapes and uses the actual residual halt.
-The [first successful answer](URMPostorderGraphAnswer.lean) combines
-the initial deletions with the recovered columns. The [independent
+Its contract takes a prepared network and uses the actual residual
+halt. The [first successful answer](URMPostorderGraphAnswer.lean)
+combines the initial deletions with the recovered columns.
+
+The [integrated schedule](URMPostorderGraphSchedule.lean) builds the
+network afresh at each admissible assignment. The [trial](URMPostorderGraphAttempt.lean)
+pays for [preparation](URMPostorderGraphPreparation.lean), the search
+and [scratch cleanup](URMPostorderGraphScratch.lean) before returning the
+original graph, dictionary, assignment and allowance. The [whole call](URMPostorderGraphSeparate.lean)
+includes initialization, recovery and [final cleanup](URMPostorderGraphReset.lean).
+The [root call](URMPostorderGraphFirst.lean) starts from the packet
+and a suffix. It builds the dictionary and tries guess one. On success
+the two counted files and bits determine the parent bag and both ordered
+child problems. The [independent
 audit](urm-residual-audit.py) compares minimum cuts, returned bits and
 step counts on directed multigraphs. [The separator report](SEPARATORS.md) gives the costs.
 
@@ -842,13 +853,12 @@ clear the reader, turn the reverse script and build both clocks from
 the unary slot count and script alone. [Clocks.produce](URMPostorderGraphClocks.lean)
 charges the serial pass at $3N+s+2C+2b+X+30$ bits with no planner step.
 
-[Pages 41–52](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+[Pages 41–53](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
 give the bounds. The [machine theorem](URMPostorderGraphRun.lean)
-still needs a physical planner from the symmetrized table to the
-preorder file of the numbered tree, including each new guess and vertex
-count, preparation and scratch reuse across trials, separator recursion,
-grouping, slot assignment and the dictionary cleanup, and an event
-service. The [edge alternatives](URMPostorderTrialBranches.lean)
+still needs a physical planner to write and count the child lists,
+run recursive calls and later guesses, group records, assign slots,
+emit the preorder file and release the dictionary. It also needs an
+event service. The [edge alternatives](URMPostorderTrialBranches.lean)
 preserve skip and select order given the finished branch results.
 The separate [table switch](URMPostorderTrialClose.lean) starts after
 accumulation. Both must be integrated into the service. The

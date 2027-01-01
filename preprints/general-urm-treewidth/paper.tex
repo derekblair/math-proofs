@@ -29,9 +29,9 @@ A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
 numbered recurrence. Lean verifies the construction of a numbered
 plan from packet bits and its evaluation for parameterized row rules.
-The checked passes include incident-name extraction, an adjacency
-query, residual search, cut recovery and a table switch. The full time and space
-theorem remains conditional.
+A checked machine runs the first local separator call from packet
+bits, including cut recovery and cleanup. A separate pass switches
+tables. The full time and space theorem remains conditional.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -3197,8 +3197,10 @@ By induction along any prefix, \texttt{Residual.peak} gives at most
 $D+2T(p,m',r)$ units, each covered by two bits, in the
 \texttt{Stored} reserve model. The bound excludes the representation
 of Lean closures and the compilation of return sites into finite
-control. A successful return drops unused budget marks from this
-accounting. Physically clearing or restoring them is a separate cost.
+control. At a successful return with $u$ unused marks, pop them
+one at a time and take an empty exit. The $u+1$ transitions of
+\texttt{Residual.drain} fit the same time bound. The unused rounds
+pay for the pops and the constant term pays for the exit.
 
 \paragraph{Recovering the deletion and side.}
 \label{sec:recovery}
@@ -3213,32 +3215,152 @@ order. The time and peak are
 \]
 The free flags delimit names even at width zero.
 
-\paragraph{Returning to terminal enumeration.}
+\paragraph{Charging the whole trial.}
 \label{sec:cutclient}
-At an admissible assignment pause the controller and supply the
-prepared network, keys, clock and unary residual budget. Resume
-enumeration only at the halt of the residual machine. On success
-retain the reached tape with the assignment. On failure the tape
-is empty. Put $L=d+(k+1)(3d+d^2)$. Every trial uses at most $L$
-unit arcs, since each terminal list fits inside the survivors.
-For $c$ trials, including those rejected on size, the combined
-control and residual trace has length at most
-\[
-  3c+q-2+c\bigl(T(p,L,k)+1\bigr).
-\]
-The extra step per admissible trial launches the search. Its return
-uses the original leaf transition. The proof of \texttt{Client.split}
-starts this trace from the setup output. For the first success, read
-the recovery columns against the surviving dictionary. Placing the
-initially deleted names before the extra deletions gives the exact
-ordered list returned by the logical search. The side column agrees
-on every surviving name. Exhaustion restores the initial positions.
+A launch can start with the endpoint columns and the current
+dictionary. The preparation loop borrows the choice stack and the
+unused deletion allowance $r$. The other five counter stacks stay
+with the controller. We give the bounds explicitly to distinguish
+a new network at each trial from a network supplied once per call.
 
-The bound charges each residual transition. Setup and the final
-recovery scan have their own bounds above. The launch takes the
-output of preparation as an input. Combining the preparation traces,
-routing the saved tapes, restoring the budget and releasing scratch
-in one charged machine remain open.
+Write $S(v)$ for the sweep time on two dictionaries of size $v$,
+$H(v,h)$ for the link time on those dictionaries with $h$ set entries,
+and $C_r(a)$ for the time to copy $a$ arcs with $r$ extra copies
+(pages~\pageref{sec:sweep} and~\pageref{sec:links}--\pageref{sec:copies}).
+There are $m$ rows in the graph file, even when the current dictionary
+is smaller. To exchange the endpoint columns, turn all $mp$ pairs
+onto a stack with the two tracks exchanged and turn them back.
+Do this once between the two sweeps and once to restore the original
+columns. The first answer stack waits for the second. Both are spent
+in making the symmetric table. The link writer consumes the table
+and restores the dictionaries. Including five handoffs,
+\texttt{Weave.pass} takes exactly
+\[
+ G(v,h)=2S(v)+2(2mp+2)+(v^2+1)+H(v,h)+5.
+\]
+One dictionary can now supply the bridge writer. Save the other
+for recovery. The three reversed arc stacks feed one copy machine
+in the order links, protected terminal arcs, free bridges. It uses
+the same allowance for the first two stacks and parks it for the
+third. Move all $r$ marks out and back, pushing a second mark on a
+private budget stack on the return trip. For $h,t,f$ arcs on the
+three stacks, \texttt{Capacity.pass} takes exactly
+\[
+ C_r(h)+C_r(t)+C_0(f)+2r+5
+\]
+steps. The last five cover three switches and the two empty tests
+of the budget transfer. The copy output is the ordered network of
+the list search.
+
+Let $d$ count the distinct names in the current dictionary.
+Put $L=d+(k+1)(3d+d^2)$ and $b=2(p+2)$. We have $v,f\le d$,
+$h\le d^2$, $t\le 3d$ and $r\le k$. Adding the choice alignment,
+three bridge passes, key generation and four further handoffs,
+\texttt{Preparation.pass} gives an upper bound
+\[
+\begin{aligned}
+ P={}&d(3p+4)+d+5+G(d,d^2)+3d(3p+6)+5\\
+     &+2p+4+C_k(d^2)+C_k(3d)+C_0(d)+2k+5+4.
+\end{aligned}
+\]
+For the space bound write $S_*$ for the sweep peak at $d,d$.
+The two sweeps, exchanges, table and link writer together fit
+$G_*=2S_*+(4p+8)d^2+12$ bits. An upper bound for preparation is
+\[
+\begin{aligned}
+ P_*={}&m+2mp+k+(p+8d+8dp+4)+G_*\\
+       &+(p+6db+6)+(8p+17)+(b+2bL+2k+6)+3 .
+\end{aligned}
+\]
+This sum allows the outputs of earlier passes to stay live. At
+each handoff the receiving pass takes ownership of its inputs.
+For instance, the counts produced by the choice pass move with
+the dictionaries through the two sweeps. They are never inferred
+from the lengths of the name tapes.
+
+\paragraph{Resuming enumeration and releasing the call.}
+\label{sec:separate}
+Write $T_L=T(p,L,k)$ and $E=(2L+3)(p+2)+k+2T_L$. At a successful
+cut keep the initially deleted names, survivor dictionary, both
+counts, free flags and reached words. At failure there are no
+reached words and all these work stacks can be emptied. In either
+case erase the spent width clocks and redundant counts, one pop
+per step. The number of pops is at most $P_*$. The returned
+dictionary, graph, assignment and allowance are the original ones.
+Thus \texttt{Attempt.pass} charges at most
+\[
+ A=P+T_L+P_*+3\quad\text{steps and}\quad A_*=P_*+2E+3\quad\text{bits}
+\]
+in the reserve model. The three transitions enter search, enter
+cleanup and return. Size rejection bypasses this entire call.
+
+Let $q=3k+1<d$. For $c$ trials, including size rejections,
+\texttt{Schedule.pass} takes at most $3c+q-2+c(A+1)$ steps.
+The extra launch step lends the tapes to the trial. The ordinary
+leaf transition takes them back. A single bound for the schedule is
+\[
+ J_*=(p+m+2mp+d+2dp)+(5k+3d+2)+A_*+2 .
+\]
+There is no factor $c$ in this space bound. The failure branch
+clears scratch before resuming. On a hit the recovery scan above
+reads the saved tapes. The initially deleted names followed by the
+deletions selected by the first column give the exact ordered list
+from the first successful trial. The second column agrees with its
+side on every survivor. Finally pop the reached words, choice stack,
+position marks and six counters. Exhaustion takes the same exit
+without a recovery scan.
+
+Put $I=3k+2\min(d,q)+4$. With at most $L+1$ reached words,
+\texttt{Separate.split} bounds the whole call by
+\[
+\begin{aligned}
+ F(c)&=I+3c+q+c(A+1)+d(L+2)(3p+6)+3+J_*+4,\\
+ F_*&=d+10k+J_*+p+2\bigl(dp+(L+1)(p+2)+d\bigr)+20 .
+\end{aligned}
+\]
+Here $J_*$ in the time bound also pays for the final pops.
+Every prefix satisfies the space bound. The final state retains
+the guess, graph, dictionary and answer. At $d\le q$,
+\texttt{Separate.leaf} returns a leaf tag after at most $I+8k+3$
+steps with the same space allowance.
+
+\paragraph{Reading the two child problems.}
+\label{sec:childread}
+Let $U$ be the current dictionary and $Z$ the first file of
+deletions. The returned file $V$ is precisely $U$ filtered by
+nonmembership in $Z$. Read both files with their counts and
+reconstruct $D$ by appending to $Z$ the names selected by the
+first bit on $V$. For $x\in V$ read the second bit at its position.
+Extend this function by zero outside $V$, obtaining $g$.
+Every $x\in U$ outside $D$ belongs to $V$, so $g$ agrees with the
+returned side wherever either child can use it.
+
+In particular, let $W$ be the first $q$ names and $R$ the rest.
+For either bit $e$, filter $W$ and $R$ separately by
+$x\notin D$ and $g(x)=e$. Prepending $D$ to the filtered $W$
+gives the child boundary, and the filtered $R$ is its interior.
+Prepending $D$ to $W$ with the deleted names omitted gives the
+parent bag. The observer in \texttt{First.children} gives all five
+lists in the order of \texttt{Build.grow}. Writing these lists and
+entering the recursive calls are outside $F(c)$.
+
+\paragraph{The first call from packet bits.}
+\label{sec:firstcall}
+Use the reader and the incident dictionary pass on a packet of
+$N$ bits with an arbitrary suffix of $s$ bits. Park the suffix,
+weight width, stride, masks and scores. The dictionary already has
+its unary vertex count. Pop one bit of each endpoint column onto
+a paired stack and turn it back. The clock, row count and dictionary
+pass directly to the separator service. Its first guess is one mark,
+written at the handoff. At $k=1$, with $c=0$ for a leaf,
+\texttt{First.pass} bounds the time and space respectively by
+\[
+ 6N^2+8N+3+2mp+4+F(c),\qquad 6N+s+29+2mp+F_*+6 .
+\]
+At most $3^4=81$ assignments are tried. The theorem covers this
+local call, including restoration of the graph and the parked fields.
+A successful local split can still fail in a descendant, so the
+width guess remains undecided until both children return.
 
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
@@ -3558,9 +3680,9 @@ and two bits per remaining script symbol including the current
 command. The local theorem \texttt{Close.transfer} combines these
 bounds independently of the row values.
 
-The open bit costs include generating each new guess and vertex count,
-charging preparation and scratch reuse across trials, completing separator recursion,
-grouping, slot assignment and preorder emission, deriving row layouts, branch generation,
+The open bit costs include generating later guesses, forming and
+counting child lists, completing separator recursion, grouping, slot
+assignment and preorder emission, deriving row layouts, branch generation,
 forest and canonical tests, arithmetic, insertion and the reply. The local
 handoff still needs integration with the event service. Identifying
 the keyed rules with the matching solver is also open. The overall
@@ -9639,8 +9761,10 @@ symmetrized in the order the search reads them on
 page~\pageref{sec:matrix}. Pages~\pageref{sec:links}--\pageref{sec:terminals}
 give the link writer, parallel copies and terminal controller.
 Page~\pageref{sec:limits} includes the size tests.
-Input preparation, the cut computation, the rest of the planner
-and the remaining local operations still require bit bounds.
+Pages~\pageref{sec:cutclient}--\pageref{sec:firstcall} charge
+preparation, cut search and cleanup through the first local call.
+The recursive planner and the remaining local operations still
+require bit bounds.
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
 register programs, direct assembly, serialization,

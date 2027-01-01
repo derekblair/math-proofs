@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 134-page PDF gives the terminal comparison on pages 14–17,
+The 136-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–52](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–53](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -88,8 +88,18 @@ returns both deletion and side bits in survivor order. The [storage bound](../..
 accounts for saved tapes through a reserve at each return site. It excludes Lean closure representation. The [nonleaf call](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAnswer.lean)
 uses the unary guess and vertex count to start enumeration and resumes
 at the end of each residual trace. Its first success gives the ordered
-deletion list and side. The caller must still charge the preparation
-of each launch inside the loop, including budget restoration and scratch reuse.
+deletion list and side.
+
+On [pages 47–49](paper.pdf#page=47) the
+[integrated schedule](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSchedule.lean)
+charges the preparation, search and scratch release of every admissible
+trial. The [complete separator call](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSeparate.lean)
+also charges setup, recovery and final cleanup. From packet bits the
+[first call](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFirst.lean)
+builds the dictionary and starts with guess one. It preserves the suffix,
+masks and scores. Its successful output determines the parent bag and
+both ordered child problems. Writing the child lists, making recursive
+calls and trying later guesses remain open.
 
 The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
 turns a preorder file of the numbered tree into the reverse script

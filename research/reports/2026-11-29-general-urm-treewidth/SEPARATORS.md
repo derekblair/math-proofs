@@ -212,11 +212,57 @@ all positions on exhaustion. For the first success the initially
 deleted names followed by the extra deletions give exactly the list
 returned by the logical search. The side agrees on every survivor.
 
-Each launch takes its prepared tapes as input. The planner still needs
-a joint charge for preparation, routing and cleanup between trials.
-It must produce new guesses and counts, finish the recursion, group
-the records, assign slots and write the
-preorder file of the numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
+## From packet bits through one separator
+
+The preceding controller isolates the search on a prepared network.
+The [integrated schedule](URMPostorderGraphSchedule.lean)
+lends the choice stack and remaining allowance to an [attempt](URMPostorderGraphAttempt.lean).
+The [preparation pass](URMPostorderGraphPreparation.lean) aligns the
+choices, makes the two survivor dictionaries and
+[runs both directed sweeps](URMPostorderGraphWeave.lean).
+Two [exchanges](URMPostorderGraphExchange.lean) of the endpoint
+columns put the transposed answers in order and restore the graph.
+The [capacity pass](URMPostorderGraphCapacity.lean) writes the unit
+arcs, restores the borrowed allowance and supplies a private budget.
+Success drains the unused private marks. [Scratch cleanup](URMPostorderGraphScratch.lean)
+keeps the recovery inputs only on success. Each pop takes one step.
+
+Let $P,P_*$ be the uniform time and space allowances in
+`Preparation.time` and `Preparation.space` for $d$ names, $m$ rows,
+width $p$ and guess $k$. With $E=(2L+3)(p+2)+k+2T_L$ one attempt takes
+at most $A=P+T_L+P_*+3$ steps and $P_*+2E+3$ bits. Thus $c$ trials take
+at most $3c+q-2+c(A+1)$ steps. The schedule's space allowance $J_*$
+in `Schedule.space` is independent of $c$. Size rejection bypasses the
+attempt. On failure the restored assignment, allowance, graph and
+dictionary suffice for the next controller transition.
+
+Put $q=3k+1$ and $I=3k+2\min(d,q)+4$. For $q<d$ the [whole call](URMPostorderGraphSeparate.lean)
+includes initialization, recovery and [final cleanup](URMPostorderGraphReset.lean).
+Its bounds are
+
+$$
+\begin{aligned}
+F(c)&=I+3c+q+c(A+1)+d(L+2)(3p+6)+3+J_*+4,\\
+F_*&=d+10k+J_*+p+2(dp+(L+1)(p+2)+d)+20.
+\end{aligned}
+$$
+
+For $d\le q$ a leaf needs at most $I+8k+3$ steps with the same space.
+The [first call](URMPostorderGraphFirst.lean) reads the packet with an
+arbitrary suffix, [pairs the columns](URMPostorderGraphPairing.lean)
+and writes the first guess mark. With $k=1$ the total is at most
+$6N^2+8N+3+2mp+4+F(c)$ steps and $6N+s+29+2mp+F_*+6$ bits, where
+$c=0$ for a leaf. The suffix of $s$ bits, stride, weight width, masks
+and scores survive the call.
+
+On success the two files give the initially deleted names and their
+ordered complement. Both lengths are explicit even at width zero.
+Decoding the additional deletions and the side column recovers exactly
+the parent bag and the two ordered boundary and interior pairs of
+`Build.grow`. This is an observer. The planner must write and count
+those lists, finish the recursion, advance the guess on failure, group
+the records, assign slots and write the preorder file of the numbered
+tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
 into the reverse script and the unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
 start there.
 
