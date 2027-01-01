@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 97)}
+\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 98)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -218,6 +218,10 @@ rechecked. Sections~\ref{sec:select} and~\ref{sec:layout-guide}
 describe the numerical descent for the bag counts, the recovery of a
 guide and layout, the test enumerations, the split cut criterion and
 the search budgets.
+
+Tranche 98 adds fifteen modules on the rooted split and the
+executable guide. The new Lean proofs are UNVERIFIED pending
+the full build and audit. The project remains partial.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -15538,8 +15542,55 @@ Since only members of $Y$ can be added, $h\le r$.
 With this and $u+h\le c+r$, \lean{Bounds.sizes} bounds the two copies,
 \lean{root\_shrinks} gives the strict inequalities at the root, and
 \lean{split\_profile} compares the counts at the largest changed
-size, retaining multiplicities. These lemmas assume the size bounds
-from the disjoint paths. They do not construct the two decompositions.
+size, retaining multiplicities. This calculation takes the local size
+bounds as hypotheses.
+
+\paragraph{An exchange proof for the bag sizes.}
+The inequalities on the added names can also be proved directly
+from minimum separators. Take as terminals $A,B$ \emph{all} the
+names of $W$ on the two original open sides. Among separations
+keeping $A,B$ on their respective closed sides, choose one with
+minimum separator $X'$ subject to $C\subseteq X'$. The original
+separation is a candidate, so $r=|X'\setminus C|$ is smaller than
+both terminal counts and $c+2r<|W|$. Write $D$ for its left side
+with any assignment of the separator vertices. Thus $X'$ covers
+every edge crossing $D$.
+
+At a bag $Z$ take $T$ disjoint from the terminal sets, with every
+edge crossing $T$ covered by $Z$. In the rooted tree use the names
+occurring strictly below the bag and absent from it. Each of these
+names occurs only below the bag by connectedness. Hence $T$ avoids
+the root bag, and a neighbour outside $T$ occurs at $Z$. Let
+$H\subseteq (X'\cap T)\setminus(C\cup Z)$ be the additions.
+Replace the side $D$ by $D\setminus T$ and the separator by
+\[
+   (X'\setminus H)\cup ((Z\cap D)\setminus X').
+\]
+The terminals stay on their prescribed closed sides. An edge
+leaving $D\setminus T$ either crosses the old side or enters $T$
+within $D$. In the former case a lost covering end must lie in
+$H$, so the edge also enters $T$. That end is outside $Z$, so
+the other end belongs to $Z\cap D$. In the latter case both ends
+are in $D$ and one belongs to $Z$. The new separator thus covers
+every crossing and retains $C$. Minimality gives
+$|H|\le |(Z\cap D)\setminus X'|$. Exchanging the two sides gives
+the other inequality. Also $(Z\cap X')\cup H\subseteq X'$ is a
+disjoint union. These are the local size bounds used in the
+profile comparison.
+
+The construction in \lean{Select.Fatness} uses the original binary
+tree rooted at the deficient bag. For the first copy give the node
+of bag $Z$ and subtree names $N$ the bag
+$(Z\cap D)\cup(N\cap X')$. Use the complement of $D$ for the second.
+Join the two roots to a new root $X'$, of size $c+r<|W|$.
+The separator names now occur all the way to each copy root,
+and every edge survives in at least one closed side.
+The statement \lean{split\_root} includes edge coverage, connected
+occurrences, the two strict root decreases, and both size and tie
+bounds at every old position. The extra joining bag contributes
+nothing at sizes at least $|W|$. Passing from this rooted step
+to the choice of a globally optimal tree with the property at
+every bag still requires a separate argument in Lean.
 
 If $D$ is one side of any layout cut and $X$ covers its crossing
 edges, apply \eqref{eq:layout-linked} off $X$. In particular
@@ -15889,8 +15940,101 @@ every affordable cut by the same sum on an arbitrary source shore.
 Including the network construction and the scan of the colourings,
 the first test thus takes $O(3^{4t+1}(t+1)(n+1)^2)$ operations per
 nonterminal call, using a ternary counter and a fresh network for
-each admissible assignment. This last algorithm and its operation
-cost remain written. The exhaustive reference can try many more cuts.
+each admissible assignment. This adjacency-list implementation and its cost remain written.
+The exhaustive reference can try many more cuts.
+
+\paragraph{An executable residual search (tranche 98).}
+The Lean implementation uses a list of unit arcs, representing
+capacity $t+1$ by $t+1$ copies. Even for a loop of the original
+graph, its arc and the opposite split arc occupy different entries.
+Allowing isolated ports for inactive names, the list has length at
+most $M=(3n+n^2)(t+1)+n$ on $2n+2$ ports. By \lean{network\_shore},
+a source shore of capacity at most $t-|Z|$ decodes to a feasible
+pair $I,O$ of exactly that charge. Conversely \lean{Shore.network\_cut}
+realizes every feasible pair with its stated capacity.
+
+For a list $E$ let $c_E(T)$ count the entries leaving $T$.
+Starting with the source alone, scan for the first arc $xy$ leaving
+the reached set, remove this entry and add $y$ to the set.
+The removed entry cannot cross again during the search.
+If the scan fails before reaching the sink, the final set is
+a source shore with no outgoing entry in the list at search start.
+
+On reaching the sink $d$, unwind the discoveries. Initially the
+pending path begins at $d$. On restoring $xy$, if the pending path
+begins at $y$, prepend $yx$ to the residual list and move the
+beginning to $x$. Otherwise prepend $xy$ and leave the beginning
+unchanged. For the subsearch with pending start $a$, input $E$
+and updated list $E'$, the invariant of \lean{Flow.walk\_spec} is
+\[
+   c_E(T)+[d\in T]=c_{E'}(T)+[a\in T]
+   \qquad\text{for every }T.
+\]
+Indeed, reversing $xy$ changes the outgoing count by
+$[y\in T]-[x\in T]$. The pending start belongs to the reached
+set at entry to the subsearch, so on return to the top it is
+the source. Each augmentation therefore decreases every
+source-shore capacity by one, even if the path crosses the shore
+several times. After $j$ augmentations every original source shore
+costs at least $j$. A failed scan now gives one costing exactly $j$.
+
+With $b=t-|Z|$, \lean{Flow.run\_spec} returns a minimum shore of
+capacity $j\le b$ after exactly $j+1$ searches or rejects after
+$b+1$ augmentations. By \lean{flowExtra\_spec} the decoded answer
+is a minimum additional cut for that colouring. The union of answers
+\lean{flowSets} can omit other minima and larger cuts. Its nonemptiness
+is equivalent to \lean{First} by \lean{flowSets\_iff}.
+
+\paragraph{Executable recovery.}
+For the second test, start at each undeleted protected mark and
+add the least available neighbour of the current set at each step,
+leaving the set unchanged if there is none. After $p$ steps from
+a mark in component $D$ the set has size $\min(p+1,|D|)$
+(\lean{growFrom\_spec}). At the first oversized mark use its grown
+set off the protected marks as the branch set. An empty branch
+set is a dead end, whereas absence of an oversized mark gives
+success. For symmetric graphs and $p\ge1$, \lean{growFind\_grows}
+proves the finder specification. Running the same growth for $n$
+steps gives a whole component.
+
+Pad by increasing name. Take a first-test answer if available,
+otherwise keep each deletion-tree answer paired with its protected
+marks. Resolve choices by lexicographic order of sorted lists.
+By \lean{chooseSplit\_ok}, for this very pair $S,Y$ each component
+meeting $Y$ has size at most $p$ and every other component contains
+at most $3t$ marks. Here $Y$ is empty on first-test success.
+List the components once each and attach their children in this
+order to the chain of copies of $W\cup S$. A failure propagates
+immediately. Each recursive set is strictly smaller, so $n+1$
+levels suffice.
+
+Thus \lean{guide\_spec} proves the output guarantee of
+Lemma~\ref{lem:layout-guide} for $p\ge1$ on symmetric graphs.
+Failure rules out the promised layout by restriction to the failed
+call. A returned tree is usable on all names even without the
+promise. This implementation takes the graph and the two budgets
+as input. It requires neither a witness layout nor a separate
+confinement hypothesis.
+
+\paragraph{Operations counted.}
+On a list of $m$ entries a residual search inspects at most $m$
+entries per scan. It charges one further unit per discovery unwound.
+There are at most $2n+1$ scans, since each discovery adds a port
+and when all ports are reached the sink is already present.
+Let $R=(2n+1)(M+1)$. Counting ternary assignments, generated unit
+arcs, these inspections and unwinds, and deletion-tree visits,
+\lean{charge\_root} bounds the sum for the whole recursion by
+\[
+ n\left(3^{4t+1}\bigl(1+M+(t+1)R\bigr)
+      +2^{4t+1}(t+1)(p+1)^t\right).
+\]
+The charge includes the entire second forest even on first-test
+success and all siblings even on early failure. The child interiors
+are disjoint subsets of $U\setminus W$, and padding uses at least
+one fresh name of $U\setminus B$. This gives the factor $n$
+without assuming a successful run. The charge leaves out the
+cost of set operations, ordering, growth and assembly. It gives
+no machine-time bound for the Lean program.
 
 \subsection{Testing a leaf against a prescribed profile}\label{sec:layout-leaf}
 
@@ -16226,10 +16370,13 @@ a tree of calls.
 Tranche 97 adds the confined calls, guide and layout recovery,
 the exhaustive first test, the split cut criterion and search counts.
 It also connects recovered layouts to the weighted count and proves
-the numerical part of Lemma~\ref{lem:layout-linked}. The disjoint
-paths and tree construction of that lemma, flow implementation,
-fast count, complete leaf algorithms and end-to-end time bounds
-remain outside the Lean proofs.
+the numerical part of Lemma~\ref{lem:layout-linked}. Tranche 98 gives
+a residual search with explicit arc charges, a deterministic
+deletion finder, the recursive guide construction and an exchange
+argument for the two copies at a deficient root. The build status
+is recorded at the start of the paper. The full existence proof
+of Lemma~\ref{lem:layout-linked}, the fast count, complete leaf
+algorithms and end-to-end time bounds remain outside the Lean proofs.
 
 In finite tests the hereditary search matched both minima and
 the tie tag on $5\,232$ shuffled orders through six names.
@@ -16255,6 +16402,14 @@ The layout check counted $253\,979$ blocks in the recovered trees.
 On $6\,435$ first-test instances, exhaustive cuts and the flow
 implementation agreed on all $106\,716$ admissible colourings,
 including induced regions with one, two or three unmarked centres.
+The unit-arc replay compared $232\,881$ budgeted runs on $77\,627$
+ordered arc lists with exhaustive shore minima. It also checked
+$92$ split networks and a case requiring cancellation. The exchange
+test checked both sides of $513\,156$ minimum-separator and region
+pairs on labelled graphs through five vertices, restricting the
+five-vertex test to positive outsider counts. On a path with eight
+vertices an unminimized separator of two vertices can require two
+additions at a bag with just one available name per side.
 
 \section{Scope of verification and open problems}\label{sec:open}
 

@@ -20445,6 +20445,354 @@ example {n t p : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y
 
 end Tranche97
 
+-- BagGuideResidual
+#check HasseJump.Frontier.Detour.Guide.Flow.cap
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.cap
+#check HasseJump.Frontier.Detour.Guide.Flow.cap_append
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.cap_append
+#check HasseJump.Frontier.Detour.Guide.Flow.scan
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.scan
+#check HasseJump.Frontier.Detour.Guide.Flow.Found
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.Found
+#check HasseJump.Frontier.Detour.Guide.Flow.scan_spec
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.scan_spec
+
+-- BagGuideAugment
+#check HasseJump.Frontier.Detour.Guide.Flow.Step
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.Step
+#check HasseJump.Frontier.Detour.Guide.Flow.restore
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.restore
+#check HasseJump.Frontier.Detour.Guide.Flow.walk
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.walk
+#check HasseJump.Frontier.Detour.Guide.Flow.Valid
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.Valid
+#check HasseJump.Frontier.Detour.Guide.Flow.restore_valid
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.restore_valid
+#check HasseJump.Frontier.Detour.Guide.Flow.walk_spec
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.walk_spec
+
+-- BagGuideFlow
+#check HasseJump.Frontier.Detour.Guide.Flow.run
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.run
+#check HasseJump.Frontier.Detour.Guide.Flow.Result
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.Result
+#check HasseJump.Frontier.Detour.Guide.Flow.Result.lift
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.Result.lift
+#check HasseJump.Frontier.Detour.Guide.Flow.run_spec
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.run_spec
+#check HasseJump.Frontier.Detour.Guide.Flow.run_cost
+#print axioms HasseJump.Frontier.Detour.Guide.Flow.run_cost
+
+-- BagGuideNetwork
+#check HasseJump.Frontier.Detour.Guide.Port
+#print axioms HasseJump.Frontier.Detour.Guide.Port
+#check HasseJump.Frontier.Detour.Guide.source
+#print axioms HasseJump.Frontier.Detour.Guide.source
+#check HasseJump.Frontier.Detour.Guide.sink
+#print axioms HasseJump.Frontier.Detour.Guide.sink
+#check HasseJump.Frontier.Detour.Guide.pin
+#print axioms HasseJump.Frontier.Detour.Guide.pin
+#check HasseJump.Frontier.Detour.Guide.pout
+#print axioms HasseJump.Frontier.Detour.Guide.pout
+#check HasseJump.Frontier.Detour.Guide.card_port
+#print axioms HasseJump.Frontier.Detour.Guide.card_port
+#check HasseJump.Frontier.Detour.Guide.inputs
+#print axioms HasseJump.Frontier.Detour.Guide.inputs
+#check HasseJump.Frontier.Detour.Guide.outputs
+#print axioms HasseJump.Frontier.Detour.Guide.outputs
+#check HasseJump.Frontier.Detour.Guide.highArcs
+#print axioms HasseJump.Frontier.Detour.Guide.highArcs
+#check HasseJump.Frontier.Detour.Guide.repeatArcs
+#print axioms HasseJump.Frontier.Detour.Guide.repeatArcs
+#check HasseJump.Frontier.Detour.Guide.unitArcs
+#print axioms HasseJump.Frontier.Detour.Guide.unitArcs
+#check HasseJump.Frontier.Detour.Guide.network
+#print axioms HasseJump.Frontier.Detour.Guide.network
+#check HasseJump.Frontier.Detour.Guide.network_length
+#print axioms HasseJump.Frontier.Detour.Guide.network_length
+#check HasseJump.Frontier.Detour.Guide.cap_repeatArcs
+#print axioms HasseJump.Frontier.Detour.Guide.cap_repeatArcs
+#check HasseJump.Frontier.Detour.Guide.cap_unitArcs
+#print axioms HasseJump.Frontier.Detour.Guide.cap_unitArcs
+#check HasseJump.Frontier.Detour.Guide.highArcs_zero
+#print axioms HasseJump.Frontier.Detour.Guide.highArcs_zero
+#check HasseJump.Frontier.Detour.Guide.network_exact
+#print axioms HasseJump.Frontier.Detour.Guide.network_exact
+#check HasseJump.Frontier.Detour.Guide.network_shore
+#print axioms HasseJump.Frontier.Detour.Guide.network_shore
+#check HasseJump.Frontier.Detour.Guide.Shore.network_cut
+#print axioms HasseJump.Frontier.Detour.Guide.Shore.network_cut
+
+-- BagGuideQuery
+#check HasseJump.Frontier.Detour.Guide.solve
+#print axioms HasseJump.Frontier.Detour.Guide.solve
+#check HasseJump.Frontier.Detour.Guide.flowExtra
+#print axioms HasseJump.Frontier.Detour.Guide.flowExtra
+#check HasseJump.Frontier.Detour.Guide.flowExtra_spec
+#print axioms HasseJump.Frontier.Detour.Guide.flowExtra_spec
+#check HasseJump.Frontier.Detour.Guide.flowSets
+#print axioms HasseJump.Frontier.Detour.Guide.flowSets
+#check HasseJump.Frontier.Detour.Guide.flowSets_subset
+#print axioms HasseJump.Frontier.Detour.Guide.flowSets_subset
+#check HasseJump.Frontier.Detour.Guide.flowSets_iff
+#print axioms HasseJump.Frontier.Detour.Guide.flowSets_iff
+#check HasseJump.Frontier.Detour.Guide.arcWork
+#print axioms HasseJump.Frontier.Detour.Guide.arcWork
+#check HasseJump.Frontier.Detour.Guide.scanBound
+#print axioms HasseJump.Frontier.Detour.Guide.scanBound
+#check HasseJump.Frontier.Detour.Guide.arcWork_le
+#print axioms HasseJump.Frontier.Detour.Guide.arcWork_le
+
+-- BagGuideGrow
+#check HasseJump.Frontier.Detour.Guide.growFront
+#print axioms HasseJump.Frontier.Detour.Guide.growFront
+#check HasseJump.Frontier.Detour.Guide.growFrom
+#print axioms HasseJump.Frontier.Detour.Guide.growFrom
+#check HasseJump.Frontier.Detour.Guide.Grown.inside
+#print axioms HasseJump.Frontier.Detour.Guide.Grown.inside
+#check HasseJump.Frontier.Detour.Guide.Grown.extend
+#print axioms HasseJump.Frontier.Detour.Guide.Grown.extend
+#check HasseJump.Frontier.Detour.Guide.growFrom_spec
+#print axioms HasseJump.Frontier.Detour.Guide.growFrom_spec
+#check HasseJump.Frontier.Detour.Guide.growFrom_eq_sideOf
+#print axioms HasseJump.Frontier.Detour.Guide.growFrom_eq_sideOf
+#check HasseJump.Frontier.Detour.Guide.growMarks
+#print axioms HasseJump.Frontier.Detour.Guide.growMarks
+#check HasseJump.Frontier.Detour.Guide.mem_growMarks
+#print axioms HasseJump.Frontier.Detour.Guide.mem_growMarks
+#check HasseJump.Frontier.Detour.Guide.growFind
+#print axioms HasseJump.Frontier.Detour.Guide.growFind
+#check HasseJump.Frontier.Detour.Guide.growFind_grows
+#print axioms HasseJump.Frontier.Detour.Guide.growFind_grows
+#check HasseJump.Frontier.Detour.Guide.growSets
+#print axioms HasseJump.Frontier.Detour.Guide.growSets
+#check HasseJump.Frontier.Detour.Guide.growSets_iff
+#print axioms HasseJump.Frontier.Detour.Guide.growSets_iff
+#check HasseJump.Frontier.Detour.Guide.growVisits
+#print axioms HasseJump.Frontier.Detour.Guide.growVisits
+#check HasseJump.Frontier.Detour.Guide.growVisits_le
+#print axioms HasseJump.Frontier.Detour.Guide.growVisits_le
+
+-- BagGuideOrder
+#check HasseJump.Frontier.Detour.Guide.padMarks
+#print axioms HasseJump.Frontier.Detour.Guide.padMarks
+#check HasseJump.Frontier.Detour.Guide.padMarks_spec
+#print axioms HasseJump.Frontier.Detour.Guide.padMarks_spec
+#check HasseJump.Frontier.Detour.Guide.parts
+#print axioms HasseJump.Frontier.Detour.Guide.parts
+#check HasseJump.Frontier.Detour.Guide.parts_nodup
+#print axioms HasseJump.Frontier.Detour.Guide.parts_nodup
+#check HasseJump.Frontier.Detour.Guide.parts_eq
+#print axioms HasseJump.Frontier.Detour.Guide.parts_eq
+#check HasseJump.Frontier.Detour.Guide.pairKey
+#print axioms HasseJump.Frontier.Detour.Guide.pairKey
+#check HasseJump.Frontier.Detour.Guide.readPair
+#print axioms HasseJump.Frontier.Detour.Guide.readPair
+#check HasseJump.Frontier.Detour.Guide.readPair_key
+#print axioms HasseJump.Frontier.Detour.Guide.readPair_key
+#check HasseJump.Frontier.Detour.Guide.pickPair
+#print axioms HasseJump.Frontier.Detour.Guide.pickPair
+#check HasseJump.Frontier.Detour.Guide.pickPair_some
+#print axioms HasseJump.Frontier.Detour.Guide.pickPair_some
+#check HasseJump.Frontier.Detour.Guide.pickPair_none
+#print axioms HasseJump.Frontier.Detour.Guide.pickPair_none
+
+-- BagGuideChoose
+#check HasseJump.Frontier.Detour.Guide.backups
+#print axioms HasseJump.Frontier.Detour.Guide.backups
+#check HasseJump.Frontier.Detour.Guide.backups_iff
+#print axioms HasseJump.Frontier.Detour.Guide.backups_iff
+#check HasseJump.Frontier.Detour.Guide.chooseSplit
+#print axioms HasseJump.Frontier.Detour.Guide.chooseSplit
+#check HasseJump.Frontier.Detour.Guide.chooseSplit_none
+#print axioms HasseJump.Frontier.Detour.Guide.chooseSplit_none
+#check HasseJump.Frontier.Detour.Guide.SplitOK
+#print axioms HasseJump.Frontier.Detour.Guide.SplitOK
+#check HasseJump.Frontier.Detour.Guide.chooseSplit_ok
+#print axioms HasseJump.Frontier.Detour.Guide.chooseSplit_ok
+#check HasseJump.Frontier.Detour.Guide.SplitOK.child
+#print axioms HasseJump.Frontier.Detour.Guide.SplitOK.child
+
+-- BagGuideAssemble
+#check HasseJump.Frontier.Detour.Guide.assemble
+#print axioms HasseJump.Frontier.Detour.Guide.assemble
+#check HasseJump.Frontier.Detour.Guide.assemble_bag
+#print axioms HasseJump.Frontier.Detour.Guide.assemble_bag
+#check HasseJump.Frontier.Detour.Guide.assemble_names
+#print axioms HasseJump.Frontier.Detour.Guide.assemble_names
+#check HasseJump.Frontier.Detour.Guide.assemble_bags
+#print axioms HasseJump.Frontier.Detour.Guide.assemble_bags
+#check HasseJump.Frontier.Detour.Guide.assemble_spec
+#print axioms HasseJump.Frontier.Detour.Guide.assemble_spec
+
+-- BagGuideBuild
+#check HasseJump.Frontier.Detour.Guide.gather
+#print axioms HasseJump.Frontier.Detour.Guide.gather
+#check HasseJump.Frontier.Detour.Guide.gather_spec
+#print axioms HasseJump.Frontier.Detour.Guide.gather_spec
+#check HasseJump.Frontier.Detour.Guide.buildGuide
+#print axioms HasseJump.Frontier.Detour.Guide.buildGuide
+#check HasseJump.Frontier.Detour.Guide.Promise
+#print axioms HasseJump.Frontier.Detour.Guide.Promise
+#check HasseJump.Frontier.Detour.Guide.Promise.restrict
+#print axioms HasseJump.Frontier.Detour.Guide.Promise.restrict
+#check HasseJump.Frontier.Detour.Guide.CorrectGuide
+#print axioms HasseJump.Frontier.Detour.Guide.CorrectGuide
+#check HasseJump.Frontier.Detour.Guide.buildGuide_spec
+#print axioms HasseJump.Frontier.Detour.Guide.buildGuide_spec
+#check HasseJump.Frontier.Detour.Guide.guide
+#print axioms HasseJump.Frontier.Detour.Guide.guide
+#check HasseJump.Frontier.Detour.Guide.guide_spec
+#print axioms HasseJump.Frontier.Detour.Guide.guide_spec
+
+-- BagGuideAccount
+#check HasseJump.Frontier.Detour.Guide.materials
+#print axioms HasseJump.Frontier.Detour.Guide.materials
+#check HasseJump.Frontier.Detour.Guide.splitCharge
+#print axioms HasseJump.Frontier.Detour.Guide.splitCharge
+#check HasseJump.Frontier.Detour.Guide.splitLimit
+#print axioms HasseJump.Frontier.Detour.Guide.splitLimit
+#check HasseJump.Frontier.Detour.Guide.splitCharge_le
+#print axioms HasseJump.Frontier.Detour.Guide.splitCharge_le
+#check HasseJump.Frontier.Detour.Guide.charge
+#print axioms HasseJump.Frontier.Detour.Guide.charge
+#check HasseJump.Frontier.Detour.Guide.interiors_le
+#print axioms HasseJump.Frontier.Detour.Guide.interiors_le
+#check HasseJump.Frontier.Detour.Guide.charge_le
+#print axioms HasseJump.Frontier.Detour.Guide.charge_le
+#check HasseJump.Frontier.Detour.Guide.charge_root
+#print axioms HasseJump.Frontier.Detour.Guide.charge_root
+
+-- BagSelectExchange
+#check HasseJump.Frontier.Detour.Select.Fatness.Separates
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.Separates
+#check HasseJump.Frontier.Detour.Select.Fatness.Minimum
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.Minimum
+#check HasseJump.Frontier.Detour.Select.Fatness.Separates.flip
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.Separates.flip
+#check HasseJump.Frontier.Detour.Select.Fatness.Minimum.flip
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.Minimum.flip
+#check HasseJump.Frontier.Detour.Select.Fatness.Separates.exchange
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.Separates.exchange
+#check HasseJump.Frontier.Detour.Select.Fatness.Minimum.exchange_left
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.Minimum.exchange_left
+#check HasseJump.Frontier.Detour.Select.Fatness.Minimum.exchange
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.Minimum.exchange
+#check HasseJump.Frontier.Detour.Select.Fatness.separator_size
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.separator_size
+#check HasseJump.Frontier.Detour.Select.Fatness.Minimum.bounds
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.Minimum.bounds
+#check HasseJump.Frontier.Detour.Select.Fatness.bag_parts
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.bag_parts
+#check HasseJump.Frontier.Detour.Select.Fatness.Minimum.root
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.Minimum.root
+
+-- BagSelectMinimum
+#check HasseJump.Frontier.Detour.Select.Fatness.exists_forced_minimum
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.exists_forced_minimum
+#check HasseJump.Frontier.Detour.Select.Fatness.minimum_of_not_openLinked
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.minimum_of_not_openLinked
+
+-- BagSelectCopies
+#check HasseJump.Frontier.Detour.Select.Fatness.copy
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.copy
+#check HasseJump.Frontier.Detour.Select.Fatness.joined
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.joined
+#check HasseJump.Frontier.Detour.Select.Fatness.copy_bag
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.copy_bag
+#check HasseJump.Frontier.Detour.Select.Fatness.copy_names
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.copy_names
+#check HasseJump.Frontier.Detour.Select.Fatness.copy_at
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.copy_at
+#check HasseJump.Frontier.Detour.Select.Fatness.copy_linked
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.copy_linked
+#check HasseJump.Frontier.Detour.Select.Fatness.copy_bags
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.copy_bags
+#check HasseJump.Frontier.Detour.Select.Fatness.joined_spec
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.joined_spec
+
+-- BagSelectRoot
+#check HasseJump.Frontier.Detour.Select.Fatness.below_root
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.below_root
+#check HasseJump.Frontier.Detour.Select.Fatness.additions
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.additions
+#check HasseJump.Frontier.Detour.Select.Fatness.copy_size
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.copy_size
+#check HasseJump.Frontier.Detour.Select.Fatness.split_root
+#print axioms HasseJump.Frontier.Detour.Select.Fatness.split_root
+
+namespace Tranche98
+open HasseJump.Frontier.Detour HasseJump.Frontier.Detour.Guide Finset
+
+example {n t : ℕ} {G : Fin n → Fin n → Bool} {U W : Area n} (sub : W ⊆ U) :
+    (flowSets G U W t).Nonempty ↔ (firstSets G U W t).Nonempty :=
+  (flowSets_iff sub).trans firstSets_iff.symm
+
+example {n t p : ℕ} {G : Fin n → Fin n → Bool} {g : GuideTree n}
+    (sym : ∀ x y, G x y = G y x) (pos : 0 < p) (e : guide G t p = some g) :
+    ∃ L, Select.Layout G (5*t+1) L univ ∧ ∀ C ∈ L, C.card ≤ p := by
+  have h := guide_spec (t := t) sym pos
+  rw [e] at h
+  exact h.1.layout h.2 pos
+
+example {n t p : ℕ} {G : Fin n → Fin n → Bool} {L : Finset (Area n)}
+    (sym : ∀ x y, G x y = G y x) (pos : 0 < p)
+    (layout : Select.Layout G t L univ) (small : ∀ C ∈ L, C.card ≤ p) :
+    ∃ g, guide G t p = some g ∧ g.Usable G t p := by
+  have h := guide_spec (t := t) sym pos
+  cases e : guide G t p with
+  | none => rw [e] at h; exact (h L layout small).elim
+  | some g => rw [e] at h; exact ⟨g,rfl,h.1⟩
+
+#eval show IO Unit from do
+  let arcs : List (Fin 4 × Fin 4) := [(0,1),(1,2),(2,3),(0,2),(1,3)]
+  unless Flow.run 0 3 3 arcs == (some {0},3,23) do
+    throw (IO.userError "flow cancellation or charge")
+  unless (Flow.run 0 3 2 arcs).1.isNone do
+    throw (IO.userError "failed to stop over budget")
+  let W : Area 7 := {0,1,2,3,4}
+  let G : Fin 7 → Fin 7 → Bool := fun i j => decide (i.val < 5) != decide (j.val < 5)
+  unless flowSets G (insert 5 W) W 1 == {{5}} && (flowSets G univ W 1).card == 0 do
+    throw (IO.userError "one and two centres")
+  IO.println "tranche 98 cancellation, budget and split cuts checked"
+
+#eval show IO Unit from do
+  let path : Fin 3 → Fin 3 → Bool := fun i j => decide (i.val+1 = j.val ∨ j.val+1 = i.val)
+  unless growFind path {0} 1 ∅ == some {1} && growFind path {0} 1 {1} == none &&
+      growFind path {0,1} 1 ∅ == some ∅ do
+    throw (IO.userError "deletion, success and dead end")
+  unless (guide path 0 2).isNone && (guide path 0 3).isSome do
+    throw (IO.userError "zero cover budget")
+  let clique : Fin 6 → Fin 6 → Bool := fun x y => x != y
+  unless (guide clique 1 4).isNone && (guide clique 1 5).isSome do
+    throw (IO.userError "protected component size")
+  let star : Fin 6 → Fin 6 → Bool := fun x y => (x == 5) != (y == 5)
+  let some g := guide star 1 1 | throw (IO.userError "failed first split")
+  unless g.names == univ && g.bag == univ && g.bags.card == 6 do
+    throw (IO.userError "ordinary children of the star")
+  unless charge star 1 1 7 univ ∅ ≤ 6 * splitLimit 6 1 1 do
+    throw (IO.userError "recursive search charge")
+  IO.println "tranche 98 growth, negative certificates, private leaves and guide assembly checked"
+
+open Select.Fatness
+
+example {n : ℕ} {G : Fin n → Fin n → Bool} {g : GuideTree n}
+    (sym : ∀ x y, G x y = G y x) (link : g.Linked) (names : g.names = univ)
+    (edges : g.Covers G) (bad : ¬ Select.OpenLinked G g.bag) :
+    ∃ D X, (joined D X g).Covers G ∧ X.card < g.bag.card := by
+  obtain ⟨D,X,_,_,cov,low,_⟩ := split_root sym link names edges bad
+  exact ⟨D,X,cov,low⟩
+
+#eval show IO Unit from do
+  let g : GuideTree 5 := .fork {0,1,3,4} (.tip {1,2,3}) (.tip {3,4})
+  let h := joined {0,1} {2} g
+  unless h.names == univ && h.bag == {2} && (copy {0,1} {2} g).bag == {0,1,2} &&
+      (copy {3,4} {2} g).bag == {2,3,4} do
+    throw (IO.userError "separator extension to the root")
+  IO.println "tranche 98 separator copies checked"
+
+end Tranche98
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -20467,5 +20815,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1303 || decls == 0 then throwError "Expected 1303 project modules, found {mods}"
+  if mods != 1318 || decls == 0 then throwError "Expected 1318 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
