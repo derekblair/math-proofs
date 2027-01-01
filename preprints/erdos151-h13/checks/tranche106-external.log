@@ -1,0 +1,68 @@
+Tranche 106. External evidence only. All assertions enabled. Exit status 0.
+branch96 18/30, critical106, prices106, loss106, few106. Commands in README.md.
+99248cee6195ed5defd1c8723baf429b5b384b665954273fb1585f48ca05b69e  critical106.py
+efd97c8c5d9b58b773b56f7fc639f3c486a0f9074d4c7490b4bbac7519cb6a62  prices106.py
+a823046ab4b1296765a04f502999928b7d0f0c614b3172d99c6214a2d4fa7bc6  loss106.py
+2c698b13379bafeedbb30d369dc831e1c2bf1a2b10ae7524e82f5f94483aa930  few106.cpp
+6bea1ba5726325a1faf30700965573ed20b8ad0d02ecbb5ae29275492f3c1470  few106.py
+Python 3.12.3
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+tables, with cliques, cliques, lists 1244 12 55 67
+lists at 130, 131, 132 10 30 27
+verified copies at 130, distinct tables after renumbering 10 3
+table, signature lists, passing, actual
+160 4 4 9
+300 9 3 3
+536 4 4 9
+654 2 1 2
+664 2 2 6
+691 4 1 2
+772 1 1 2
+956 5 2 6
+1050 2 1 2
+1099 12 8 26
+matched table and first two lists at zero-based index 300
+base34 independent sets by size 1 34 432 2710 9335 18408 20638 12192 2934 0
+independent sets by size 1 34 429 2656 8976 17259 18731 10616 2424 0
+critical edges 132 least witnesses 2 degrees on sevens 1 1 2 2 2 2 2 2
+independent sets by size 1 34 429 2656 8975 17250 18704 10584 2412 0
+critical edges 132 least witnesses 2 degrees on sevens 1 1 1 1 2 2 2 2
+Two nonisomorphic counterexamples to the unrestricted 132-edge copy implication.
+edges slope intercept seven-floor strict-margin
+118 26 56 70 16
+119 25 64 71 34
+120 25 64 71 16
+121 24 72 71 28
+122 24 72 71 8
+123 23 80 72 14
+124 22 88 72 16
+125 21 96 73 14
+126 20 104 73 8
+127 18 120 74 16
+128 16 136 75 16
+unordered prices 210 210 210 180 180 184
+blanks private inventories minimum 2 24 188 29
+blanks private inventories minimum 3 22 857 21
+blanks private inventories minimum 3 23 736 20
+blanks private inventories minimum 3 24 737 19
+sixes 5 low graphs 1 after bad incidences 0
+sixes 4 low graphs 31 after bad incidences 0
+sixes 3 low graphs 937 after bad incidences 3
+sixes 2 low graphs 72438 after bad incidences 9765
+b >= 3 after the matching argument 0
+b = 2 local incidence pattern passes, no graph asserted
+67.g 7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727
+66 tables quadruples zero one two 21493 56589545 0 0 0 17356cc7f418bfbe41f671174bd89dc0f335921c4f58891de4cf1ec8d21b3d10
+group sizes []
+67 tables quadruples zero one two 613285 1574090642 0 0 318 c78ea0e3356b6cacd2bb6c1d3328fed8d318457ea4f562e2d5215bc20e344925
+full 196620 maximal sevens packs6 packs7 583 564 0 0
+full 196632 maximal sevens packs6 packs7 583 564 0 0
+full 196632 maximal sevens packs6 packs7 583 564 0 0
+full 196632 maximal sevens packs6 packs7 583 564 0 0
+full 196632 maximal sevens packs6 packs7 583 564 1 0
+full 196632 maximal sevens packs6 packs7 583 564 0 0
+full 98310 maximal sevens packs6 packs7 583 564 5 0
+full 98310 maximal sevens packs6 packs7 583 564 0 0
+full 98310 maximal sevens packs6 packs7 583 564 0 0
+group sizes [((2, 3, 4, 4), 21), ((2, 4, 4, 4), 35), ((3, 3, 4, 4), 84), ((3, 4, 4, 4), 169), ((4, 4, 4, 4), 9)]
+graphs labelled second-largest 75636 19271400 8
