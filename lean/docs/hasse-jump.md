@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 107 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [35 new modules](#tranche-107) cover sound binary reconstruction without root containment, labelled local reads, conditional layout extraction and many-input bounds. See the [checks](../../VERIFY-196.md#tranche-107-checks).
+**Tranche 108 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [64 new modules](#tranche-108) prove exact width and recovery of both optima by the binary and arbitrary-degree scans, polynomial machine cost at one indexed binary fork and guide recovery on certain terminal pieces. See the [checks](../../VERIFY-196.md#tranche-108-checks).
+
+**Historical checkpoint, tranche 107 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [35 new modules](#tranche-107) cover sound binary reconstruction without root containment, labelled local reads, conditional layout extraction and many-input bounds. See the [checks](../../VERIFY-196.md#tranche-107-checks).
 
 **Historical checkpoint, tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [25 new modules](#tranche-106) give a bounded list with complete local root coverage, minimum-price cuts, a first-predecessor journal and a restricted joint guide reader. See the [checks](../../VERIFY-196.md#tranche-106-checks).
 
@@ -2263,6 +2265,109 @@ The first fresh compile of each module below failed. The repairs keep the statem
 | ExpressionPendantRay, ExpressionPendantGrid, ExpressionPendantKernel | `Ray.strip` takes the length hypothesis once. Path positions compare by value. The constructor sets have fresh names and `Shortens.preserves` is renamed `shortens_preserves`. |
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
+
+## Tranche 108
+
+[Theorem 16.35](../../preprints/hasse-jump-treewidth/paper.pdf#page=263) supplies the missing implication from a feasible width to compatible choices. Both readers decide exact width on a linked guide covering the symmetric graph. They use minimum mask prices. The arbitrary-degree reader also needs its generated alphabet at each node. A smaller supplied alphabet can still omit a required intermediate target.
+
+The modules below use the prefix `HasseJump.Frontier.Detour.Leaf.Port` except for the final reports. See the [build and kernel checks](../../VERIFY-196.md#tranche-108-checks).
+
+### One reference tree for all guide edges
+
+In `Interior.Weave`, choose one open-linked feasible tree. At each edge project it to the interface with the simultaneous load allowance. Inductively find a record comparing below this projection. Several extra copies may be needed at one position before all inputs can descend. An arbitrary positive load on a right padding tip can invalidate comparison composition, as illustrated by the [finite check](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-108-replays).
+
+| Module | Scope |
+|---|---|
+| [BagLeafWeaveCompare](../MathProofs/HasseJump/BagLeafWeaveCompare.lean) | `compare_into` composes two comparisons if the final target has zero load at every empty-mask terminal on a right edge. |
+| [BagLeafWeaveProfile](../MathProofs/HasseJump/BagLeafWeaveProfile.lean) | `profile_padded` proves this property for retained projections. `profile_mono` lifts pointwise load increases. |
+| [BagLeafWeaveAdvance](../MathProofs/HasseJump/BagLeafWeaveAdvance.lean) | `Matches` permits an inactive input only against a terminal. `advance` gives either a legal successor move or a strictly shorter input at a copy. |
+| [BagLeafWeaveTwig](../MathProofs/HasseJump/BagLeafWeaveTwig.lean) | `Twig` remembers the old seen set through deletion of a branch that introduces no new local name. `play_pair` joins surviving branches. |
+| [BagLeafWeavePair](../MathProofs/HasseJump/BagLeafWeavePair.lean) | `join_twigs` checks both ports and the rounded output under independent bounds on the input charges. |
+| [BagLeafWeaveCopies](../MathProofs/HasseJump/BagLeafWeaveCopies.lean) | `align_position` aligns two runs of extra copies. `copy_out` compares each repeated output to the reference. |
+| [BagLeafWeaveRestrict](../MathProofs/HasseJump/BagLeafWeaveRestrict.lean) | `restrict_edge` preserves activity. `match_child` handles an inactive slot below a dropped edge by linkedness. |
+| [BagLeafWeaveBranch](../MathProofs/HasseJump/BagLeafWeaveBranch.lean) | `branch` uses the child response when needed and deletes a redundant successor while preserving the port tests. |
+| [BagLeafWeaveProject](../MathProofs/HasseJump/BagLeafWeaveProject.lean) | `responds` projects a single tree to one local scan with arbitrary smaller incoming profiles and valid rounding allowances. |
+| [BagLeafWeaveLimits](../MathProofs/HasseJump/BagLeafWeaveLimits.lean) | `room_at` instantiates the allowances at the minimum prices. `leaf_limit` compares the exact loads in a restriction to the reference. |
+| [BagLeafWeaveLabel](../MathProofs/HasseJump/BagLeafWeaveLabel.lean) | `labelled` retains the exact projected target before shortening. `exact_offer` gives a clean catalogue entry below it at the same root. |
+| [BagLeafWeaveComplete](../MathProofs/HasseJump/BagLeafWeaveComplete.lean) | `project_certificate` inducts on the guide. `certificate_iff`, `search_iff` and `search_none` characterize both outcomes for a covering linked guide. |
+
+### From any number of inputs to a single decomposition
+
+[Lemma 16.34](../../preprints/hasse-jump-treewidth/paper.pdf#page=262) is the direction from a certificate to a tree. The `Many` reader includes hidden branches, inactive slots, repetitions and either position of a sole surviving successor. The network constructed from ordinary guide bags needs no binary conversion.
+
+| Module | Scope |
+|---|---|
+| [BagLeafManyCompare](../MathProofs/HasseJump/BagLeafManyCompare.lean) | `trial_sound`, `trial_complete`, `compareOut_iff` decide the outgoing comparison with one more than the sum of fork counts as depth. |
+| [BagLeafManyPeel](../MathProofs/HasseJump/BagLeafManyPeel.lean) | `peelList` peels a list of independent blocks and passes two aligned vectors to the common continuation. |
+| [BagLeafManyFrame](../MathProofs/HasseJump/BagLeafManyFrame.lean) | `Face.restrict`, `Face.cross`, `frame`, `Frame.choice` separate arbitrary input families and control the joint root charge even for repeated copies. |
+| [BagLeafManyAttach](../MathProofs/HasseJump/BagLeafManyAttach.lean) | `Joint.raise`, `Face.meet`, `extend_names`, `Joint.extend` put back one input copy and its actual branch, keeping all covering bags. |
+| [BagLeafManyBlank](../MathProofs/HasseJump/BagLeafManyBlank.lean) | `hung_names`, `hung_keep`, `hung_ok`, `empty` attach all padding realizations at the empty root of an absent successor. |
+| [BagLeafManyCore](../MathProofs/HasseJump/BagLeafManyCore.lean) | `Joint.output`, `Rule.gate`, `Rule.combine`, `joinCore` join the two common successors even when one or both disappear on output. |
+| [BagLeafManyRule](../MathProofs/HasseJump/BagLeafManyRule.lean) | `fire`, `Armed.supply` align the supplied realizations with the assembled projections and fit the output. |
+| [BagLeafManyScan](../MathProofs/HasseJump/BagLeafManyScan.lean) | `mem_roots`, `rule`, `accepted`, `runTree`, `arm` compile the first successful discovery tree into a reconstruction procedure. |
+| [BagLeafManyRead](../MathProofs/HasseJump/BagLeafManyRead.lean) | `local_read`, `Joint.whole`, `together` produce a linked realization of the entire site graph, preserving every input and local bag up to enlargement. |
+| [BagLeafManyVector](../MathProofs/HasseJump/BagLeafManyVector.lean) | `mem_vectors`, `vectors_length`, `vectors_sum` enumerate finite products with exact multiplicities and weights. |
+| [BagLeafManyDirectory](../MathProofs/HasseJump/BagLeafManyDirectory.lean) | `directory_length`, `transfer`, `mem_solve` prove completeness relative to the output alphabet for prescribed inputs. |
+| [BagLeafManyCount](../MathProofs/HasseJump/BagLeafManyCount.lean) | `batch_weight`, `count`, `count_bound` prove the cubic bound across all generated input tuples before removing duplicates. |
+| [BagLeafManyGuide](../MathProofs/HasseJump/BagLeafManyGuide.lean) | `mem_moves`, `mem_offers`, `pickMove`, `records_iff` compute all successful targets exactly for finite certificates, from degree zero upwards. |
+| [BagLeafManySearch](../MathProofs/HasseJump/BagLeafManySearch.lean) | `read`, `search_iff`, `search_sound`, `width` extract one witness down the guide and prove width for a network covering all names. |
+| [BagLeafManyBudget](../MathProofs/HasseJump/BagLeafManyBudget.lean) | `records_nodup`, `records_subset`, `available_weight`, `available_bound` bound the total directory sizes for the actual child lists. |
+| [BagLeafManyRose](../MathProofs/HasseJump/BagLeafManyRose.lean) | `Rose.Covers.child`, `Rose.Covers.separates`, `Rose.build` derive site conditions and construct the typed network from ordinary linked bags covering the graph. |
+| [BagLeafManySupport](../MathProofs/HasseJump/BagLeafManySupport.lean) | `Found` retains a finite supporting list over the alphabet. `Found.one` and `Found.two` combine such lists. |
+| [BagLeafManyAlignment](../MathProofs/HasseJump/BagLeafManyAlignment.lean) | `align_all` advances one extra copy while the other inputs wait, decreasing total remaining fork count. `boundaries` preserves the mask union. |
+| [BagLeafManyPacking](../MathProofs/HasseJump/BagLeafManyPacking.lean) | `packed_step` applies the binary script bound to an auxiliary cell carrying the sum of all input loads. `listed` certifies intermediate outputs. |
+| [BagLeafManyJoin](../MathProofs/HasseJump/BagLeafManyJoin.lean) | `joint_step` verifies the vector test, compares raw and compressed outputs in both directions and composes into the padded reference. |
+| [BagLeafManyPosition](../MathProofs/HasseJump/BagLeafManyPosition.lean) | `pays` applies the simultaneous allowance to a tuple of smaller inputs. `repeat_position` reconstructs the step at an extra copy. |
+| [BagLeafManyRespond](../MathProofs/HasseJump/BagLeafManyRespond.lean) | `project_pair` descends at every input once copies align. `answers` allows any finite family including zero inputs. |
+| [BagLeafManyComplete](../MathProofs/HasseJump/BagLeafManyComplete.lean) | `outputs_eq` identifies the generated alphabet. `available` lifts the local responses to the network. `exact_width` characterizes `decideWidth`. |
+| [BagLeafManyCharge](../MathProofs/HasseJump/BagLeafManyCharge.lean) | `guarded_child` propagates the cut from a site to its children. `node_bound` applies the cubic directory bound to the actual child records and minimum prices. |
+
+The last eight `Many` modules above use `Many.Converse`. For the empty top interface the cut condition holds automatically. At a site with local bag `U`, parent interface `S` and child interfaces `Sᵢ`, the directory lengths summed over actual child tuples are bounded by `2^(90 (|U| + (|S|+1)^3 + Σᵢ (|Sᵢ|+1)^3))`. This counts cells before testing. Both reports give an optimal extension and a width-optimal tape of length `2n+1`. If bounded binary guide search fails, the single bag of all names is still available.
+
+| Module | Scope |
+|---|---|
+| [BagLeafWeaveOptima](../MathProofs/HasseJump/BagLeafWeaveOptima.lean) | In `HasseJump.Frontier.Exact.Corridor`, `fromTrials_both` takes the first successful width. `compactReport_both` uses an automatically chosen binary guide and `roseReport_both` a supplied guide of arbitrary degree. |
+
+### Machine cost at a binary fork
+
+[Lemma 16.33](../../preprints/hasse-jump-treewidth/paper.pdf#page=261) begins with separately priced and indexed lists. In `Discovery.Numbered.Program.Local`, the machine generates the transition dictionary, compact directory, numbered rules and first labelled tapes. The charge is polynomial in the coded input size for the whole fork. Preparing the inputs, searching for guides, assembling the global witness and charging both optimization passes remain open for this algorithm.
+
+| Module | Scope |
+|---|---|
+| [BagLeafTraceMasks](../MathProofs/HasseJump/BagLeafTraceMasks.lean) | `Lists.sub`, `Lists.agree`, `permits_eq`, `pts_permits` implement mask and graph conditions with membership scans, allowing repetitions in concatenations. |
+| [BagLeafTracePins](../MathProofs/HasseJump/BagLeafTracePins.lean) | `pin_live`, `next_eq`, `incoming_eq`, `pts_incoming` check presence, repeated or advancing unary steps on either side, and ordered binary steps even for repeated subtrees. |
+| [BagLeafTraceSwitch](../MathProofs/HasseJump/BagLeafTraceSwitch.lean) | `dictionary_bound`, `entry_mem`, `charge_eq`, `pts_charge`, `pts_hit` bound and query the shared output dictionary, including rounding. |
+| [BagLeafTraceCells](../MathProofs/HasseJump/BagLeafTraceCells.lean) | `listed`, `equal_iff`, `graph_iff`, `outgoing_iff` compare compact cells and verify the dictionary lookup with inactive children replaced by zero. |
+| [BagLeafTraceTests](../MathProofs/HasseJump/BagLeafTraceTests.lean) | `check_eq`, `correct`, `pts_equal`, `pts_check` discharge both semantic and machine hypotheses of the earlier local compiler. |
+| [BagLeafTraceDirectory](../MathProofs/HasseJump/BagLeafTraceDirectory.lean) | `generate_eq`, `query_eq`, `query_tree`, `query_time` construct the compact list in the exact order of its five factors and return a first postorder tape for any queried cell. |
+| [BagLeafTraceRoots](../MathProofs/HasseJump/BagLeafTraceRoots.lean) | `mem_records`, `records_iff`, `record_tree`, `records_time` filter for both incoming roots and the full seen set, retaining all successful local outputs and their first witnesses. |
+| [BagLeafTraceBracket](../MathProofs/HasseJump/BagLeafTraceBracket.lean) | `testPair_eq`, `pts_choices`, `pts_shorten` compute the ordered bracket list and shorten a load word. |
+| [BagLeafTraceWeights](../MathProofs/HasseJump/BagLeafTraceWeights.lean) | `fold_prune`, `fold_size`, `pts_reduce`, `pts_compress` bound the code size during shortening and implement rank compression and decoding. |
+| [BagLeafTraceHeaders](../MathProofs/HasseJump/BagLeafTraceHeaders.lean) | `form_iff`, `extend_eq`, `produce_eq`, `pts_produce` compute the exact output form from saved descendant indices and exposed words. |
+| [BagLeafTraceDictionary](../MathProofs/HasseJump/BagLeafTraceDictionary.lean) | `compatible_eq`, `build_eq`, `pts_build` construct the whole output dictionary from header data and allowed load lists. |
+| [BagLeafTracePrices](../MathProofs/HasseJump/BagLeafTracePrices.lean) | `allowed_eq`, `prepare_eq`, `pts_prepare` generate the sorted load lists and dictionary inputs from a single list of priced headers. |
+| [BagLeafTraceMachine](../MathProofs/HasseJump/BagLeafTraceMachine.lean) | `restore_eq`, `machine_iff`, `machine_success`, `pts_machine`, `machine_time` put these steps together, computing the full answer over arbitrary finite local directories from separate indexed lists. |
+| [BagLeafTraceFork](../MathProofs/HasseJump/BagLeafTraceFork.lean) | `process_iff`, `combine_iff`, `fork_iff`, `combine_time` combine all pairs of separately supplied child offers and obtain the precise parent offer set in polynomial time at one fork. |
+
+### One split tree for several thresholds
+
+[Lemma 16.36](../../preprints/hasse-jump-treewidth/paper.pdf#page=265) in `Price.Nested` gives the width identity through all eligible splits. Guide recovery on the terminal pieces assumes an almost-clique at each expensive intersection in the improved graph, or an almost-clique subset separating each opposite pair there. Persistence for general eligible intersections, efficient choice of splits and the unrestricted sharper simultaneous bound remain open in Lean.
+
+| Module | Scope |
+|---|---|
+| [BagLeafLayoutProject](../MathProofs/HasseJump/BagLeafLayoutProject.lean) | `Projection.start`, `Projection.fibres`, `Projection.comp` compose total maps, including retired names, and preserve adjacency in both directions between distinct surviving images. |
+| [BagLeafLayoutDonors](../MathProofs/HasseJump/BagLeafLayoutDonors.lean) | `Donors.fibres`, `Donors.projection` contract one disjoint connected set per exception simultaneously. |
+| [BagLeafLayoutParts](../MathProofs/HasseJump/BagLeafLayoutParts.lean) | `Eligible.reserve`, `Eligible.donors`, `Piece.project` derive the minor map for every chain of splits from full-component counts, including nonfull children. |
+| [BagLeafLayoutPull](../MathProofs/HasseJump/BagLeafLayoutPull.lean) | `Projection.almost`, `Projection.pullEdge`, `Projection.pullLink` preserve almost-cliques on surviving images and lift avoiding walks between prescribed preimages. |
+| [BagLeafLayoutStop](../MathProofs/HasseJump/BagLeafLayoutStop.lean) | `two_parts`, `Exhausted.path`, `Screened.whole`, `Piece.screened_layout` convert a separating image into an eligible split and dispense with the no-split assumption using pairwise separators. |
+| [BagLeafLayoutPressure](../MathProofs/HasseJump/BagLeafLayoutPressure.lean) | `contact_bound`, `double_bound`, `contact_conflict` show disjoint adjacent connected sets outside a clique cannot both touch at least k of its names at width k. |
+| [BagLeafLayoutSafety](../MathProofs/HasseJump/BagLeafLayoutSafety.lean) | `costly_boundary`, `almost_block`, `Almost.preserve` exclude a forced edge crossing an almost-clique cut even above the improvement budget. |
+| [BagLeafLayoutResult](../MathProofs/HasseJump/BagLeafLayoutResult.lean) | `Admissible.screened`, `Piece.layout`, `Eligible.shrinks`, `Piece.terminal` derive a layout with parameters 3a,m for every terminal piece and prove strict descent. |
+| [BagLeafLayoutGlue](../MathProofs/HasseJump/BagLeafLayoutGlue.lean) | `collect_parts`, `Eligible.width` join completed child decompositions along the common separator, proving the maximum identity at a split. |
+| [BagLeafLayoutMaximum](../MathProofs/HasseJump/BagLeafLayoutMaximum.lean) | `improve_trial`, `terminal_width` characterize every width threshold up to the improvement budget using the terminal pieces. |
+| [BagLeafLayoutGuide](../MathProofs/HasseJump/BagLeafLayoutGuide.lean) | `add_isolates`, `Piece.guide` attach all retired names as singleton blocks and prove success of executable guide search at 3a,max(1,m). |
+| [BagLeafLayoutCalls](../MathProofs/HasseJump/BagLeafLayoutCalls.lean) | `Eligible.charge`, `Eligible.budget` charge missing ordered pairs uniquely to children, paying for one incoming edge per child. |
+| [BagLeafLayoutSweep](../MathProofs/HasseJump/BagLeafLayoutSweep.lean) | `Sweep.exists_tree`, `Sweep.count`, `Sweep.trial`, `Sweep.guides` prove that one split tree suffices for all lower width thresholds, has at most 1+2q nodes for q missing unordered pairs and supports guide recovery at all leaves under the promise. |
 
 ## Tranche 107
 

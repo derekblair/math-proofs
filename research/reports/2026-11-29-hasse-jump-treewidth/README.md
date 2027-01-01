@@ -1,6 +1,8 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 107 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [two new replays](#tranche-107-replays) cover recovery from first choices, sharp examples, generated lists and private blocks. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-107) and [checks](../../../VERIFY-196.md#tranche-107-checks).
+**Tranche 108 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [four new replays](#tranche-108-replays) check comparison, copy alignment, arbitrary-degree reconstruction, indexed computations and separator contractions. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-108) and [checks](../../../VERIFY-196.md#tranche-108-checks).
+
+**Historical checkpoint, tranche 107 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [two new replays](#tranche-107-replays) cover recovery from first choices, sharp examples, generated lists and private blocks. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-107) and [checks](../../../VERIFY-196.md#tranche-107-checks).
 
 **Historical checkpoint, tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [three new replays](#tranche-106-replays) cover edit budgets, first choices, nested cuts and guides with up to six incoming profiles. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-106) and [checks](../../../VERIFY-196.md#tranche-106-checks).
 
@@ -1511,6 +1513,27 @@ python3 -B jump_width_disjoint_replay.py
 | [Selected cuts as a disjoint union](jump_width_disjoint_replay.py) | Beyond size $3b$ a selected cut keeps at most $b$ names outside one block. Check that at most one of the pairwise disjoint blocks has this property, that the selected family equals the small cuts plus the disjoint union of the cuts charged to the blocks, and that both the weighted sum and the count split accordingly. A control with two overlapping blocks is charged twice. On graphs the weights are $f(S)(f(S)-1)$ for the $f(S)$ full sides of each genuine minimal separator. | Every family of pairwise disjoint blocks on up to six names (1,155 families) at three budgets, with all candidate sets and three random subfamilies under random weights: 190,803 candidate sets in the full families. On the 1,100 labelled graphs through five vertices, 6,794 layouts from recursive bisection with crossing covers of size $b\le2$ and blocks of size $p\le3$; 3,106 parameter choices admit no such layout. The 40,089 budget decisions cover 65,153 minimal separators, of which 357 are charged to a block. |
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. The fast method was a written argument at this checkpoint. The [partition replay](jump_select_partition_replay.py) now implements it.
+
+## Tranche 108 replays
+
+Run from this directory with assertions enabled.
+
+~~~sh
+python3 -B jump_leaf_weave_converse_replay.py
+python3 -B jump_leaf_many_read_replay.py
+python3 -B jump_leaf_machine_replay.py
+python3 -B jump_leaf_projection_replay.py
+~~~
+
+The [converse replay](jump_leaf_weave_converse_replay.py) enumerated 2,116 targets with two masks, two loads and at most two forks. For padded destinations, direct comparison agreed with an independent enumeration of common expansions through four forks. All 37,288 compositions into padded destinations passed. The replay found 1,280 failures without that restriction. Of 12,274 successor tests, 270 required an extra copy. Across 10,922 families with up to eight slots, each of 92,844 copy rounds strictly reduced the total remaining fork count, and every family then admitted a common advance.
+
+The [many-input replay](jump_leaf_many_read_replay.py) tries all assignments of two local names to the interfaces for zero through six inputs. It checks linkedness, root, name set, bag coverage, capacity and target realization in 21,844 joint trees. The 309,480 restored branches include 61,896 private attachments beneath padding. Lowering a positive-degree root charge by one failed in all 21,840 cases tested.
+
+The [machine replay](jump_leaf_machine_replay.py) compares numbered records and list operations with structural trees and bit masks. Among 132,128 incoming triples it accepted 5,422. Across 32,400 output trials it rounded up 9,720 times. Twelve small lists contained 1,856 candidate rows and gave 172 successful first trees, nine root records and six empty answers. These tests start with small supplied alphabets.
+
+The [projection replay](jump_leaf_projection_replay.py) checks 1,100 labelled graphs through five vertices, merging repeated states with the same live names, edges and composite map. It checked 37,179 child maps, 8,570 width identities and 215,225 terminal cut conditions. Two larger biclique examples exercise simultaneous contractions with several exceptions. Cycles of lengths eight and twelve exhibit pairwise separation through an independent intersection.
+
+The [Lean audit](../../../lean/HasseJumpAudit.lean) also checks a failed comparison composition, the indexed local reader, shortening across a load gap, repeated offers, three hidden names under an empty root and two simultaneous contractions. The [build record](../../../VERIFY-196.md#tranche-108-checks) separates these checks from the general proofs and the remaining cost and separator questions.
 
 ## Tranche 107 replays
 
