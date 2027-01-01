@@ -533,6 +533,22 @@ for stage in before-batches positive before-tails complete; do
 done
 ```
 
+### Tranche 110 focused checks
+
+**266 distinct tests passed without skips.** These comprise 85 phase
+and receipt checks, 126 numerical, queue and clock checks, 44 caller,
+point and history checks and 11 zero-word checks. The queue tests
+used synthetic data. The native tests used the compiled programs.
+The [sweep tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_sweep.py)
+include carries across two tile boundaries, unaligned polynomial
+fields and rejection of big-endian words. The [multiplication tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_product_probe.py)
+include resuming a serial scan, perturbing each of twelve return
+fields and rejecting gaps with the wrong kind, order or location.
+The [time check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-time-bounds.py)
+covered 94 size bindings and fields, 229 definitions and 50 polynomial
+differences with 11,316 nonzero coefficients. Both shell drivers
+passed `bash -n`. None of these checks invoked Lean.
+
 ### Sample 26 from the live caller
 
 Probe 104 was already included. The remaining jobs start with the

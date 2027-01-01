@@ -11,6 +11,7 @@ from functools import lru_cache
 from hashlib import sha256
 from multiprocessing import Pool
 from pathlib import Path
+import sys
 
 from check_edge_certificates import COUNT, STEP, bounds, compare, ordered, read
 from check_edge_last import basis, value
@@ -31,6 +32,8 @@ def load(path):
 
 def sweep_words(sweep, row, limbs, parts, steps):
     """Store each integer low limb first, without truncating its high bits."""
+    if sys.byteorder != "little":
+        raise RuntimeError("packed sweep requires little-endian words")
     assert 1 <= len(row) <= 7 and 1 <= limbs <= 65536
     assert 1 <= parts <= 15 and 1 <= steps <= 231
     size = 8*limbs

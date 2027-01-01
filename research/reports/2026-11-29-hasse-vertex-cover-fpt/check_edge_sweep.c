@@ -8,7 +8,7 @@
 #include <gmp.h>
 #include <stdint.h>
 
-_Static_assert(GMP_NUMB_BITS == 64, "64-bit GMP limbs required");
+_Static_assert(GMP_NUMB_BITS == 64 && sizeof(mp_limb_t) == sizeof(uint64_t), "64-bit GMP limbs required");
 
 enum { TILE = 256, PARTS = 15, STEPS = 231, DEGREE = 6 };
 

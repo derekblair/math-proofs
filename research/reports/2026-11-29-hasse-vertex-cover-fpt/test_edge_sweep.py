@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from random import Random
 from unittest import TestCase, skipUnless
+from unittest.mock import patch
 
 from check_edge_sweep import load, sweep_words, table
 from check_interpolation import at
@@ -13,6 +14,10 @@ class SweepTests(TestCase):
     @classmethod
     def setUpClass(cls):
         cls.sweep = load(Path(os.environ["HASSE_SWEEP_LIB"]))
+
+    def test_word_order(self):
+        with patch("check_edge_sweep.sys.byteorder", "big"), self.assertRaises(RuntimeError):
+            sweep_words(self.sweep, [1], 1, 1, 1)
 
     def test_tiled_carries(self):
         rng = Random(187)
