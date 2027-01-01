@@ -69,6 +69,36 @@ class QueueTests(TestCase):
         with self.assertRaises(FileExistsError):
             self.build()
 
+    def test_deferred_cli_resume(self):
+        # Use identical synthetic stages to isolate the order recorded by main().
+        compiler = self.work.parent / "bin" / "fixture"
+        compiler.parent.mkdir()
+        compiler.touch()
+        init = self.work.parent / "lib/lean/Init.olean"
+        init.parent.mkdir(parents=True)
+        init.touch()
+        queue.LEAN.mkdir()
+        (queue.LEAN / "lean-toolchain").write_text("leanprover/lean4:v4.35.0")
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()), \
+                patch.object(queue, "snapshot", return_value=self.state), \
+                patch.object(queue, "audit_stages", return_value=self.stages) as stages, \
+                patch.object(queue, "run", self.produce), patch.object(queue, "guard"), \
+                patch.object(queue.subprocess, "check_output", return_value="Lean (version 4.35.0, fixture)"):
+            work = Path(tmp) / "queue"
+            argv = ["check_clock_queue.py", str(work), "--compiler", str(compiler)]
+            with patch("sys.argv", [*argv, "--defer-batches"]):
+                queue.main()
+            stages.assert_called_once_with(False, [], counts_first=False, defer_batches=True)
+            self.assertTrue(json.loads((work / "inputs.json").read_text())["defer_batches"])
+            self.calls.clear()
+            for order in ([], ["--counts-first"]):
+                with patch("sys.argv", [*argv, "--resume", *order]), self.assertRaisesRegex(
+                        ValueError, "changed inputs"):
+                    queue.main()
+            with patch("sys.argv", [*argv, "--resume", "--defer-batches"]):
+                queue.main()
+            self.assertFalse(self.calls)
+
     def test_drift(self):
         self.build()
         self.calls.clear()
