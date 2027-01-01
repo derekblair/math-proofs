@@ -146,6 +146,7 @@ modules=(
     URMPostorderGraphAttend
     URMPostorderGraphAttended
     URMPostorderGraphCounters
+    URMPostorderGraphIntegrated
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -241,6 +242,7 @@ roots=(
     URMPostorderGraphAttend
     URMPostorderGraphAttended
     URMPostorderGraphCounters
+    URMPostorderGraphIntegrated
 )
 
 check_lean() {
@@ -372,6 +374,7 @@ import URMPostorderGraphRouted
 import URMPostorderGraphAttend
 import URMPostorderGraphAttended
 import URMPostorderGraphCounters
+import URMPostorderGraphIntegrated
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
 open Lean
@@ -392,7 +395,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 157 do throwError "unexpected module count"
+  unless nmods == 158 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -2384,3 +2387,186 @@ LEAN
 python3 -B "$src/urm-address-audit.py" "$out" > "$out/fixtures"
 check_lean "$out/addresses.jsonl" -DwarningAsError=true --run "$out/Addresses.lean" "$out/fixtures" > /dev/null
 python3 -B "$src/urm-address-audit.py" "$out" "$out/addresses.jsonl" | tee "$out/address-audit.log"
+
+# Run both readers inside the worker, then test the saved-table probe.
+cat > "$out/Events.lean" <<'LEAN'
+import URMPostorderGraphAttended
+import URMPostorderGraphSession
+import URMPostorderGraphCounters
+open URMBitRun URMBitRun.Trial URMBitRun.Graph URMBitRun.Graph.Script
+
+def testCase (d : Code 1 2 1) (j h mode : Nat) : IO (Nat × Nat) := do
+  let k := j+(j+h)
+  let branch : Keyed.Branch 1 j := fun c l r i =>
+    if mode == 0 || (mode == 1 && i == 0) || (mode == 2 && c == .one (.add 0)) then none
+    else some (BitVec.ofNat j (i+l.length),[l.isEmpty,r.isEmpty != (i == 0)])
+  let best : Keyed.Best := fun x y => if x == y then [false,false] else x
+  let a := Keyed.rules best branch
+  let f := Commit.handle (Dispatch.route (Attend.worker 2 h best branch))
+  let D := d.nodes
+  let C := (Tape.file d).length
+  let cap := Dispatch.charge 1 j 2 D C (Attend.space 1 j h 2 D C)
+  let bound := D*cycle k + D*2^k*Dispatch.delay j 2 C (Attend.time j h 2)
+  let mut z := (Trial.start D k,Handoff.empty (β := Commit.Store Attend.State) d)
+  let mut expected : Env 1 × Table := ((emit d [],[]),[])
+  let mut n := 0
+  let mut calls := 0
+  for _ in [:bound+1] do
+    unless Trial.live (Handoff.cells (Commit.bits Attend.cells)) z ≤ D+k+2+cap do
+      throw (IO.userError "dispatch peak")
+    let some y := Trial.drive f z | break
+    if z.1.pc == .offer && y.1.pc == .borrow then
+      expected := (jobs a).event j h (value y.1.bits) expected
+      let some (.ready s) := y.2.data | throw (IO.userError "desk not mounted")
+      unless y.2.script == Trial.Cursor.file 2 expected.1.1 && y.2.slots == 2 &&
+          s == Commit.bank expected.1 expected.2 do throw (IO.userError "return banks")
+      calls := calls+1
+    z := y
+    n := n+1
+  let root := table a h d
+  let some (.ready s) := z.2.data | throw (IO.userError "missing root")
+  unless z.1 == Trial.start 0 k && (Trial.drive f z).isNone && n ≤ bound &&
+      calls == D*2^k && expected == (([],[root]),[]) && s.saved == Switch.stash root &&
+      (f ([],z.2)).1 do throw (IO.userError "dispatch exit")
+  return (calls,n)
+
+def main : IO Unit := do
+  let mut total := 0
+  for b in [:65] do
+    let mut z := Counters.start b
+    let mut n := 0
+    for _ in [:Counters.time b+1] do
+      unless Counters.cells z ≤ Counters.space b do throw (IO.userError "counter space")
+      let some y := Counters.step z | break
+      unless Counters.cells y ≤ Counters.cells z+2 do throw (IO.userError "counter growth")
+      z := y
+      n := n+1
+    unless z == Counters.finish b && (Counters.step z).isNone && n ≤ Counters.time b do
+      throw (IO.userError "counter outputs")
+    total := total+n
+  IO.println s!"65 gate widths in {total} steps"
+  let d : Code 1 2 1 := .edge ((0,1),true,false,6) 0 1 (.add 7 1 (.add 5 0 .leaf))
+  let ds : List (Code 1 2 1) := [.leaf,d,.drop 5 0 (.join d (.join .leaf d)),.join (.join d d) d]
+  let mut count := 0
+  let mut calls := 0
+  let mut ticks := 0
+  for j in [:3] do
+    for h in [:3] do
+      for mode in [:4] do
+        for code in ds do
+          let (c,t) ← testCase code j h mode
+          count := count+1
+          calls := calls+c
+          ticks := ticks+t
+  IO.println s!"{count} script runs, {calls} offers in {ticks} steps with the gate and both readers"
+LEAN
+check_lean "$out/Events.log" -DwarningAsError=true --run "$out/Events.lean"
+cat > "$out/Replies.lean" <<'LEAN'
+import URMPostorderGraphRespond
+open URMBitRun URMBitRun.Graph URMBitRun.Graph.Script
+
+def probe {j : Nat} (q : BitVec j) (v : Nat) (rows : List (Keyed.Entry j))
+    (expected : List Bool) : IO Nat := do
+  let x := rows.map Keyed.pack
+  let s : Trial.Switch.Stack := [some (some true),some none,none]
+  let mut y := Readout.start (Trial.Switch.stash x ++ s) (word q) v
+  let bound := Readout.time v j (Trial.Switch.size x) rows.length
+  let mut n := 0
+  for _ in [:bound+1] do
+    let some z := Readout.step y | break
+    unless Readout.cells z ≤ Readout.cells y do throw (IO.userError "readout growth")
+    y := z
+    n := n+1
+  unless y == Readout.finish s expected && n ≤ bound && (Readout.step y).isNone do
+    throw (IO.userError "readout mismatch")
+  return n
+
+def main : IO Unit := do
+  let choices : List (List Bool) := [[],[false],[true,false]]
+  let mut count := 0
+  let mut steps := 0
+  for j in [:3] do
+    let size := 2^j
+    let radix := choices.length*size
+    for k in [:4] do
+      for code in [:radix^k] do
+        let rows : List (Keyed.Entry j) := (List.range k).map fun i =>
+          let digit := (code / radix^i) % radix
+          (BitVec.ofNat j (digit % size),choices[digit / size]!)
+        for z in [:size] do
+          let q := BitVec.ofNat j z
+          let hits := (rows.filter (fun e => e.1 == q)).map Prod.snd
+          let v := code % 4
+          let miss := List.replicate (v+1) false
+          let first := hits.head?.elim miss (true :: ·)
+          let merged := if hits.isEmpty then miss else true :: hits.flatten
+          let ys := rows.foldr (Keyed.put (· ++ ·)) []
+          steps := steps + (← probe q v rows first) + (← probe q v ys merged)
+          count := count+2
+  let d : Code 0 0 0 := .leaf
+  let best : Keyed.Best := fun _ _ => [false]
+  let branch : Keyed.Branch 0 1 := fun _ _ _ _ => some (1,[true])
+  let x := table (Keyed.rules best branch) 1 d
+  let c := Handoff.pack (σ := Unit) [true] (Commit.result (σ := Unit) 0 (([] : List (Cmd 0)),[x]) [])
+  unless Readout.prepare c [true] 1 == some (Readout.start (Trial.Switch.stash x) [true] 1) &&
+      Readout.answer best branch 1 1 1 d == [true,false] &&
+      Readout.answer best branch 1 0 1 d == [false,false] do
+    throw (IO.userError "root probe")
+  let done : Respond.Phase Unit Unit → Option (Respond.Phase Unit Unit) := fun _ => none
+  for hit in [false,true] do
+    let mut u := Respond.State.play (.solve (Trial.start 0 3,c)) [hit] 1
+    let bound := Respond.extra 1 3 1 1
+    let mut n := 0
+    for _ in [:bound+1] do
+      let some z := Respond.step done u | break
+      u := z
+      n := n+1
+    let .probe [true] r := u | throw (IO.userError "lost suffix or clocks")
+    unless r == Readout.finish [] [hit,false] && n ≤ bound do
+      throw (IO.userError "clock cleanup or readout")
+  IO.println s!"{count} readouts in {steps} steps and two terminal handoffs"
+LEAN
+check_lean "$out/Replies.log" -DwarningAsError=true --run "$out/Replies.lean"
+cat > "$out/Routed.lean" <<'LEAN'
+import URMPostorderGraphRouted
+open URMBitRun URMBitRun.Graph
+
+def check {p w : Nat} (es : List (Row p w)) (tail : Trial.Word) : IO Unit := do
+  let d := tree es
+  let r := Release.start es tail
+  let mut stage := Handoff.Stage.masks r (Owners.output es)
+  let mut ticks := 0
+  let mut actual := 0
+  let budget := Pipeline.time es (Routed.time es)
+  let peak := Pipeline.space es tail (Routed.space es tail)
+  for _ in [:budget+1] do
+    unless Handoff.charge Routed.writer stage ≤ peak do throw (IO.userError "routing peak")
+    let some z := Routed.writer.move stage | break
+    match stage, z with
+    | .work (.route _), .work (.route _) => actual := actual+1
+    | _, _ => pure ()
+    stage := z
+    ticks := ticks+1
+  let .done saved o := stage | throw (IO.userError "incomplete writer")
+  unless ticks ≤ budget && saved == r && o == Serial.preorder d &&
+      actual == Routed.time es && (Routed.writer.move stage).isNone do
+    throw (IO.userError "writer time, file or restoration")
+  let mut s : Serial.State := ⟨.head,o,[],[],0⟩
+  let mut moves := 0
+  for _ in [:Serial.time d+1] do
+    let some z := Serial.step s | break
+    s := z
+    moves := moves+1
+  unless s == Serial.finish d && moves == Serial.time d do throw (IO.userError "serial transfer")
+  let out := String.ofList (s.out.map fun x => x.elim 'n' fun b => if b then '1' else '0')
+  IO.println s!"[{s.slots},{actual},{moves},\"{out}\"]"
+
+def main (args : List String) : IO Unit := do
+  let [file] := args | throw (IO.userError "expected packet input")
+  for line in ← IO.FS.lines file do
+    let some s := Graph.parse (line.toList.map (· == '1')) | throw (IO.userError "reader")
+    check (Setup.decode s) s.1.input
+LEAN
+python3 -B "$src/urm-routed-audit.py" > "$out/routed.input"
+check_lean "$out/routed.jsonl" -DwarningAsError=true --run "$out/Routed.lean" "$out/routed.input" > /dev/null
+python3 -B "$src/urm-routed-audit.py" "$out/columns.jsonl" "$out/routed.jsonl" | tee "$out/routed-audit.log"
