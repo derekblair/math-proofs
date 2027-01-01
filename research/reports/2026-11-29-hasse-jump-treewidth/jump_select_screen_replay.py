@@ -32,14 +32,37 @@ def literal(adj, live):
             for s, sides in buckets.items() if len(sides) > 1}
 
 
+def bounded(pool, k):
+    for j in range(min(k, pool.bit_count())+1):
+        for group in combinations(bits(pool), j):
+            yield sum(group)
+
+
+def prefix_offers(live, blocks, b, k):
+    cuts = set(bounded(live, min(k, 3*b)))
+    if k > 3*b:
+        for block in blocks:
+            for inside in bounded(live & block, k):
+                room = min(b, k - inside.bit_count())
+                cuts.update(inside | extra for extra in bounded(live & ~block, room))
+    return cuts
+
+
+def limit(n, blocks, b, k):
+    p = max((d.bit_count() for d in blocks), default=0)
+    if k <= 3*b:
+        return (n+1)**k
+    return (n+1)**(3*b) + len(blocks)*(p+1)**k*(n+1)**b
+
+
 def screen(adj, live, source, blocks, b, k, reference, stats):
     n, full = len(adj), sum(adj)
     cuts, mass = {}, 0
-    for s in source:
-        if s & ~live or s.bit_count() > k:
-            continue
-        if s.bit_count() > 3*b and not any((s & ~d).bit_count() <= b for d in blocks):
-            continue
+    generated = prefix_offers(live, blocks, b, k)
+    assert generated == {s for s in source if not s & ~live and s.bit_count() <= k and
+                         (s.bit_count() <= 3*b or any((s & ~d).bit_count() <= b for d in blocks))}
+    assert len(generated) <= limit(live.bit_count(), blocks, b, k)
+    for s in generated:
         f = sum(neighbourhood(adj, a) & live == s for a in components(adj, live ^ s))
         mass += f * max(0, f-1)
         stats['tested'] += 1
@@ -89,7 +112,7 @@ def recover(adj, edges, blocks, b, stats):
         screened = {u: screen(adj, u, source, blocks, b, k, ref, stats)
                     for u, ref in reference.items()}
         peak = max(mass for _, mass in screened.values())
-        q = min(bound, peak // 2)
+        q = min(limit(n, blocks, b, k), peak // 2)
         assert max(len(cuts) for cuts, _ in screened.values()) <= q
         assert not screened[0][0]
         rows = stream(adj, order, k, lambda u, _: screened[u][0], None, stats, audit=False)
