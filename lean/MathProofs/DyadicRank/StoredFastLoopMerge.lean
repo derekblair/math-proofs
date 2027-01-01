@@ -74,10 +74,10 @@ theorem merge_good (h : selects pick) (hr : 1 ≤ r) (hx : 0 < xs.length)
     rw [merge] at hp ⊢
     split
     · rename_i hl
-      rw [if_pos hl] at hp
+      rw [ite_eq_left hl] at hp
       exact leaf_good h hr hx (by omega) hp
     · rename_i hl
-      rw [if_neg hl] at hp
+      rw [ite_eq_right hl] at hp
       obtain ⟨hl₁,hl₂,hr₁,hr₂⟩ := half_size (by omega : 2 ≤ xs.length) hd
       have hpeak := max_le_iff.mp (max_le_iff.mp hp).2
       have a := ih hl₁ hl₂ hpeak.1

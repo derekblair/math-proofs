@@ -6,7 +6,7 @@ command list. The two counters measure word reads and writes. -/
 noncomputable section
 namespace DyadicRank.StoredReuse.Machine
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank)
-open StoredBit.Stream (get set field decode pullAt)
+open StoredBit.Stream (get set field pullAt)
 open StoredBit (weight)
 
 structure Run where
@@ -18,7 +18,7 @@ structure Run where
 
 def compute (q w : ℕ) (b : Bank) (x y c : ℕ) : ZMod q :=
   if x = 0 then c else
-    match decode q c with
+    match StoredBit.Stream.decode q c with
     | none => field q w b x * field q w b y
     | some a => field q w b x + a * field q w b y
 
@@ -43,7 +43,7 @@ def fall (q w : ℕ) (s : Run) : Run :=
     let y := get w b (j-2)
     let c := get w b (j-1)
     let a := pullAt q w b j x y c
-    ⟨set w a (j-4) s.prev, prev, j, s.reads + 7 + 2 * weight (decode q c), s.writes + 3⟩
+    ⟨set w a (j-4) s.prev, prev, j, s.reads + 7 + 2 * weight (StoredBit.Stream.decode q c), s.writes + 3⟩
 
 def forward (q w : ℕ) : ℕ → Run → Run
   | 0, s => s

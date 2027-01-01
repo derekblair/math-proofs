@@ -41,7 +41,8 @@ theorem clear_spec (h : n*w ≤ b.size) :
     rw [he]
     by_cases hi : i = k
     · subst i; simp [hv]
-    · rw [ho i hi, show (i < k + 1) = (i < k) by apply propext; omega]
+    · rw [ho i hi]
+      split_ifs <;> first | rfl | omega
 
 def scan (n w d : ℕ) (u : Bank) : ℕ → ℕ → Port → Port
   | 0, _, s => s
@@ -99,7 +100,7 @@ theorem scan_spec {d : ℕ} {s : Port} {v : Heads n}
         ⟨hm,hs.room.trans_eq hb.symm,congrArg Nat.succ hs.reads,
           by dsimp only [r]; rw [hs.writes]; omega⟩
       obtain ⟨ha,ha',hp,hb'⟩ := ih ht.2.2 (by dsimp only [r]; omega) hr
-      simp only [if_pos hx]
+      simp only [ite_eq_left hx]
       refine ⟨ha,ha',hp.trans ?_,hb'.trans hb⟩
       dsimp only [r]
       rw [Nat.succ_mul]
@@ -112,7 +113,7 @@ theorem scan_spec {d : ℕ} {s : Port} {v : Heads n}
       have hr : Ready w e r v := ⟨hs.rows,hs.room,hs.reads,hs.writes⟩
       obtain ⟨ha,ha',hp,hb'⟩ := ih ht.2.2 (by dsimp only [r]; omega) hr
       have hf : File.put v a.1.val a.2.val = v := by simp [File.put, hx]
-      rw [if_neg hx, hf]
+      rw [ite_eq_right hx, hf]
       refine ⟨ha,ha',hp.trans ?_,hb'⟩
       dsimp only [r]
       rw [Nat.succ_mul]

@@ -42,9 +42,9 @@ theorem Trace.keep (h : Trace w b p v g t) (hs : spaced p t)
       (fun j hj => hv j (Finset.mem_insert_of_mem hj))
       (fun j hj => hg j (Finset.mem_insert_of_mem hj)),
       h.2.1.keep hs.min (fun j _ hj => hb j (by omega)), ?_, ?_⟩
-    · rw [hv _ (Finset.mem_insert_self _ _)]
+    · rw [hv (slot p t u) (Finset.mem_insert_self _ _)]
       exact (hb _ (by omega)).trans h.2.2.1
-    · rw [hg _ (Finset.mem_insert_self _ _)]
+    · rw [hg (slot p t u) (Finset.mem_insert_self _ _)]
       exact (hb _ (by omega)).trans h.2.2.2
 
 theorem Trace.change (h : Trace w b p v g t) (hs : spaced p t)
@@ -66,7 +66,7 @@ theorem Trace.change (h : Trace w b p v g t) (hs : spaced p t)
       rw [Function.update_self]
       exact he
     · have := bounds hi
-      refine ⟨ih h.1 hs.1 hi he ho, h.2.1.keep hs.min (fun j hj _ => ho j (by omega)),
+      refine ⟨ih h.1 hs.1 hi, h.2.1.keep hs.min (fun j hj _ => ho j (by omega)),
         (ho _ (by omega)).trans h.2.2.1, ?_⟩
       rw [Function.update_of_ne (show slot p t u ≠ i by omega)]
       exact (ho _ (by omega)).trans h.2.2.2

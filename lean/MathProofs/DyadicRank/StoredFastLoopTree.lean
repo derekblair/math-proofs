@@ -53,7 +53,7 @@ theorem tree_bounds (hs : selects pick) (hr : 1 ≤ r) (hd : d ≤ h)
     split
     · exact empty_bounds ..
     · rename_i hl
-      rw [if_neg hl] at hp
+      rw [ite_eq_right hl] at hp
       simp only [splitGrid, max_le_iff] at hp
       obtain ⟨hl₁,hl₂,hr₁,hr₂⟩ := half_size (by omega : 2 ≤ xs.length) hx
       have hd' : d ≤ h := by omega
@@ -89,7 +89,7 @@ theorem tree_end (N : Rows) (pick : Pick) (h d : ℕ) (xs : List ℕ) (i j : ℕ
       | zero =>
         have he (ys zs : List ℕ) :
             column N h (span zs) (merge N pick (span zs) h ys) j = empty := by
-          rw [column, if_neg (by omega)]
+          rw [column, ite_eq_right (by omega)]
           exact merge_end _ _ _ _ _ (by omega)
         simp only [splitGrid, he]
         rfl

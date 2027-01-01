@@ -37,8 +37,8 @@ theorem follow_spec {ys : List (Fin n)} (h : chain w b t i ys) (hk : t ≤ k)
       obtain ⟨hr,hc,hm⟩ := ih hl (show i-1 ≤ k by omega) (visit x s y)
       have hv : (visit x s y).reads = s.reads+3 := by unfold visit; split <;> rfl
       rw [hv] at hm
-      rw [follow, if_neg hi.ne']
-      simp only [hy, dif_pos y.isLt, Fin.eta,
+      rw [follow, ite_eq_right hi.ne']
+      simp only [hy, dite_eq_left y.isLt, Fin.eta,
         List.foldl_cons, List.length_cons]
       exact ⟨hr,by omega,by omega⟩
 
@@ -59,7 +59,7 @@ theorem drain_spec {a : Port} {v : File.Heads n} (h : models w a.heap a.used v)
   induction xs generalizing j s with
   | nil => simp [drain,File.consume]
   | cons x xs ih =>
-    have hx : x.val = j := by simpa using hxs 0 (by simp)
+    have hx : x.val = j := hxs 0 (by simp)
     subst j
     have ht : ∀ i (hi : i < xs.length), xs[i].val = x.val+1+i := by
       intro i hi
@@ -69,7 +69,7 @@ theorem drain_spec {a : Port} {v : File.Heads n} (h : models w a.heap a.used v)
     let u := follow w a.heap x (a.used+1) (get w a.heap x.val) (startRow s)
     obtain ⟨hu,hc,hm⟩ := follow_spec (h x) le_rfl x (startRow s)
     obtain ⟨hr,hl⟩ := ih ht u.1
-    simp only [List.length_cons, drain, dif_pos x.isLt, Fin.eta, File.consume]
+    simp only [List.length_cons, drain, dite_eq_left x.isLt, Fin.eta, File.consume]
     refine ⟨hr.trans (congrArg (File.consume v xs) hu), ?_⟩
     dsimp only [u, startRow] at hl hm hc ⊢
     omega

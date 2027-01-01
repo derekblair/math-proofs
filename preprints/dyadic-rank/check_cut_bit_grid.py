@@ -1,6 +1,6 @@
-"""Replay modular selections in Lean and compare the generated depth grid.
+"""Compare two modular selectors and every level of the generated depth grid.
 
-With StoredFastLoopCost on LEAN_PATH use private scratch S. Hold the serial
+With StoredFastLoopSelect on LEAN_PATH use private scratch S. Hold the serial
 build lock for the middle step.
 python3 -B check_cut_bit_grid.py --emit > "$S/Grid.lean"
 lean -M24576 -j1 -DElab.async=false --trust=0 -DwarningAsError=true "$S/Grid.lean" > "$S/grid"
@@ -37,7 +37,7 @@ def measure(n, q, pairs, counts):
     graph = pivot.Graph(heap, n, 3, 2, encode(n, 2, [0]*(5*n), pairs))
     rows = [list(graph.row(x)) for x in range(n)]
     h = max(0, n-1).bit_length()
-    groups, table = defaultdict(list), {}
+    groups, events = defaultdict(list), []
     stats, calls = Counter(), []
     old_batch, old_sort = pivot.batch, pivot.sort
     mark, peak, rational = 0, 0, 0
@@ -65,8 +65,6 @@ def measure(n, q, pairs, counts):
         assert not (Counter(kept)-Counter(pool))
         keys = [j*a+i for i, x in enumerate(pool) for j in rows[x] if j in t]
         assert keys == sort.keys and seen == sum(len(rows[x]) for x in pool)
-        key = (t.start, t.stop, tuple(pool), tuple(keys))
-        assert table.setdefault(key, kept) == kept
         calls.append((pool, kept, len(keys), seen))
         m = len(keys)
         c = len({x//a for x in keys})
@@ -74,6 +72,7 @@ def measure(n, q, pairs, counts):
         spare = m if m > 1 else 0
         tests = sort.cost-spare-moves
         probes = (c-k)*a + sum(pool.index(x)+1 for x in kept)
+        events.append((t.start, t.stop, pool, keys, kept, c, probes))
         guards = m + max(0, c-1)
         assert prep <= 2*a and 0 <= tests <= moves and probes <= a*c and k <= a
         support = 3*a+seen+m
@@ -83,6 +82,7 @@ def measure(n, q, pairs, counts):
         limit = 2*moves+5*m+10*a+4*a*a+5*a*m+4*a**3
         assert cost == support+measured and measured <= limit
         counts.update(batches=1, empty=int(not a), seen=seen, hits=m, pivots=k,
+                      columns=c, probes=probes,
                       transfers=cost, support=support, allowance=support+limit)
         return ids, k, transcript
 
@@ -129,25 +129,25 @@ def measure(n, q, pairs, counts):
         visit(range(n), 0)
     assert peak <= rational and all(i < h and j < h+2 for i, j in groups)
     counts.update(cases=1, levels=len(groups))
-    return rows, table, peak, groups
+    return rows, events, peak, groups
 
 
 def emit():
-    print('''import MathProofs.DyadicRank.StoredFastLoopCost
+    print('''import MathProofs.DyadicRank.StoredFastLoopSelect
 open DyadicRank.StoredBit.FastLoop
 
-abbrev Reply := Nat × Nat × List Nat × List Nat × List Nat
-
-def inspectGrid (rows : List (List Nat)) (table : List Reply) : IO Unit := do
+def inspectGrid (q : Nat) (rows : List (List Nat))
+    (queries : List (Nat × Nat × List Nat)) : IO Unit := do
   let n := rows.length
   let N : Rows := fun i => rows[i]?.getD []
-  let pick : Pick := fun t xs keys =>
-    let reply := table.find? fun (lo, hi, pool, hits, _) =>
-      t.1 == lo && t.2 == hi && xs == pool && keys == hits
-    -- A missing selection forces the reported peak above the graph order.
-    (reply.map fun (_, _, _, _, kept) => kept).getD (List.range (n+1))
-  let g := generate n N pick
+  let g := generate n N (Pivot.pick q)
   IO.println s!"P {g.peak}"
+  for (lo, hi, xs) in queries do
+    let keys := (inspect N (lo,hi) xs.length xs 0).keys
+    let z := Pivot.decidePool q xs keys
+    IO.println s!"C {(Pivot.columns xs.length keys).length} {z.tests}"
+    for k in keys do IO.println s!"K {k}"
+    for x in z.kept do IO.println s!"I {x}"
   for i in List.range (Nat.clog 2 n + 2) do
     for j in List.range (Nat.clog 2 n + 2) do
       let u := g.data i j
@@ -158,16 +158,24 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 1000000
 ''')
     for case in cases():
-        rows, table, _, _ = measure(*case, Counter())
-        replies = [(l, h, list(xs), list(keys), kept) for (l, h, xs, keys), kept in table.items()]
-        print(f'#eval inspectGrid {rows} {replies}')
+        rows, events, _, _ = measure(*case, Counter())
+        # The tree receives only the ordered rows and modulus. Separate
+        # probes reproduce each individual call from its interval and pool.
+        queries = [(l, h, xs) for l, h, xs, *_ in events]
+        print(f'#eval inspectGrid {case[1]} {rows} {queries}')
 
 
 def verify(path):
     lines, counts = iter(path.read_text().splitlines()), Counter()
     for n, q, pairs in cases():
-        _, _, peak, groups = measure(n, q, pairs, counts)
+        _, events, peak, groups = measure(n, q, pairs, counts)
         assert next(lines) == f'P {peak}'
+        for _, _, _, keys, kept, c, probes in events:
+            assert next(lines) == f'C {c} {probes}'
+            for k in keys:
+                assert next(lines) == f'K {k}'
+            for x in kept:
+                assert next(lines) == f'I {x}'
         height = max(0, n-1).bit_length()+2
         for i in range(height):
             for j in range(height):

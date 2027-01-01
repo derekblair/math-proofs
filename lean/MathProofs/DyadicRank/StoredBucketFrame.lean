@@ -49,11 +49,11 @@ theorem scan_window {e : ℕ} (h : (scan n w d u k j s).used ≤ e)
     rw [scan] at h ⊢
     dsimp only at h ⊢
     by_cases hx : (Slab.fetch d j u).1.val < n
-    · rw [if_pos hx] at h ⊢
+    · rw [ite_eq_left hx] at h ⊢
       have ht := (growth ..).trans h
       have a := insert_window (t := s.used) (Slab.fetch d (j+d) u).1.val hx ht hb
       exact a.trans (ih h (hb.trans_eq a.size.symm))
-    · rw [if_neg hx] at h ⊢
+    · rw [ite_eq_right hx] at h ⊢
       exact ih h hb
 
 theorem frame {p M : ℕ} {N : Graph n} {z : StoredBit.Pattern.Weight p n}

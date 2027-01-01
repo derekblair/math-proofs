@@ -71,7 +71,7 @@ theorem inspect_key (t : Shore) {a i n : ℕ} (ha : a ≤ n) (ht : t.2 ≤ n)
     · have h : i < a := by omega
       rw [hit_key_div (by omega) h, hit_key_mod h]
       exact ⟨hit_key_lt ha (h₂.trans_le ht) h, h₁, h₂, le_refl _, by omega⟩
-    · obtain ⟨h₁,h₂,h₃,h₄,h₅⟩ := ih (i+1) (by omega) hk
+    · obtain ⟨h₁,h₂,h₃,h₄,h₅⟩ := ih (i := i+1) (by omega) hk
       exact ⟨h₁,h₂,h₃,by omega,by omega⟩
 
 end DyadicRank.StoredBit.FastLoop
