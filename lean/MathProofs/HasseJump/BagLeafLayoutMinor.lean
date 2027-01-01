@@ -37,7 +37,8 @@ theorem placed_child (sym : ∀ i j, G i j = G j i) (low : a ≤ k)
         (fun x hx off => nested.2 (place.outside x hx off)) m out
     have size := edge_cost.le.trans cheap
     have sep := edge_fits.sep.preserve (size.trans low)
-    refine ⟨assigned_sub.trans place.sub,?_,outside,?_,sep.minor_guard (improve_sym sym)
+    refine ⟨assigned_sub.trans place.sub,?_,outside,
+      ((edgeCut G B l).1 ∩ (edgeCut G B l).2).image f,sep.minor_guard (improve_sym sym)
       model sectionF (fun _ h => assigned_left h) outside,card_image_le.trans size⟩
     intro x hx
     have i := (mem_filter.mp hx).2.1
@@ -52,11 +53,11 @@ theorem block_card (sectionF : ∀ v ∈ U, f (rep v) = v)
   exact (card_le_card inside).trans card_image_le
 
 theorem pack_child (h : D = ∅ ∨ Placed G H a rep U D P g)
-    (recall : Placed G H a rep U D P g → Packs (induced H U) (3*a) m D) :
+    (recur : Placed G H a rep U D P g → Packs (induced H U) (3*a) m D) :
     Thin (induced H U) a D ∧ Packs (induced H U) (3*a) m D := by
   rcases h with rfl | ok
   · exact ⟨thin_of_small (by simp),.inl rfl⟩
-  exact ⟨ok.thin,recall ok⟩
+  exact ⟨ok.thin,recur ok⟩
 
 theorem Placed.packs (place : Placed G H a rep U D P g)
     (sym : ∀ i j, G i j = G j i) (symH : ∀ i j, H i j = H j i) (low : a ≤ k)
