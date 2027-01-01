@@ -2,6 +2,10 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
+**PARTIAL · [Tranche 119 on nibbles](../../VERIFY-182.md#tranche-119-on-nibbles).** [Sections 658–669](paper.pdf#page=661) follow every word of the [sorted selection pass](../../lean/MathProofs/DyadicRank/StoredPassResult.lean). Start with $m$ sorted hit keys and $a$ distinct names on a bank with arbitrary remaining bits. At a prime $q\le 2^w$ the program initializes the square, finds the runs, selects a basis and saves the pivot records. It uses $w$ bit probes per request, including the $a^2$ initial writes, and preserves every bit outside the $w(m+2a^2+4a)$-bit interval.
+
+The [doubled controller](../../lean/MathProofs/DyadicRank/StoredLiftController.lean) loads one packet per restricted word, reads half the port adjoints and expands the product derivatives without division. [Signed answers](../../lean/MathProofs/DyadicRank/StoredLiftSigned.lean) require a supplied body at each prime with the grouped scalar and tangent identities. The [single-heap check](check_cut_bank_unified.py) compares 89 signed pins and three totals with enumeration. General compilation, packed factor formation, complete physical costs and unrestricted fast bit time remain open. See the [verification record](../../VERIFY-182.md#tranche-119-evidence) for the scope of the checks.
+
 **PARTIAL · [Tranche 118 on nibbles](../../VERIFY-182.md#tranche-118-on-nibbles).** [Sections 646–657](paper.pdf#page=649) prove what the modular selector computes. At any prime its source recursion selects a basis of original rows. The maximum number of identifiers selected in that recursion is exactly the panel rank. A [final scan](../../lean/MathProofs/DyadicRank/StoredFastLoopFactor.lean) on the $d$ selected rows emits $d$ records of $d+1$ words. Replaying the records expresses every original row in the selected order, including when the rank drops.
 
 For $n$ vertices, $e$ input arc occurrences and rational sibling rank at most $r\ge1$ in both directions, the [selection allowance](../../lean/MathProofs/DyadicRank/StoredFastLoopAllowance.lean) is at most $172(re+(n+1)r^2)\lambda^3$, where $\lambda=2+\beta(n+e+1)+\beta(M)$, $\beta$ denotes binary length and $M$ bounds weight magnitudes. [Doubling](../../lean/MathProofs/DyadicRank/StoredFastLoopDouble.lean) uses $2n,e+2n$ with the same $r$. For $a$ candidates and $m$ hits the sorted pass fits six disjoint arrays occupying $m+2a^2+4a$ words, plus $m$ for the spare sort buffer. The stream cursor bound, packed loop implementations and general doubled compiler and caller remain open.
@@ -523,8 +527,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 657) | `10214cfb405dc50015fb3aa93f5f431f415fc5af2e26c35c7e2e9e604e85eee6` |
-| [paper.pdf](paper.pdf) (Section 657) | `9e9166a1ac475313b5d8d374960cbaacfae5c709e14211baa4131b9736478a35` |
+| [paper.tex](paper.tex) (Section 669) | `8c00f345457b3c33a4c56e8f0a2d13ab636d8596d09531a1f4b9148dabdfb128` |
+| [paper.pdf](paper.pdf) (Section 669) | `d18a606ea6bd424fdde1c25bb11566f1c152bab7743e9c36bace01c4f3460ed3` |
 
 ## Citation
 
