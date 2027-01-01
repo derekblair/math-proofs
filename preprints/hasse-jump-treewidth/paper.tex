@@ -18558,7 +18558,10 @@ unique answer. Indeed a deletion of that size leaves at least
 two of the chosen full components entirely untouched. If a
 second exception survived, it would join the representatives
 in those components. Thus every exception other than $z$
-must be deleted. Check the union of the proposed deletions
+must be deleted. The counting argument in
+\lean{Multiway.recover} uses only disjoint regions and the
+links from each representative to each remaining exception.
+Check the union of the proposed deletions
 with $Q\cup\{z\}$ as above. This proves that a minimum choice
 can be found even when the cut itself is not hosted.
 
@@ -18693,8 +18696,9 @@ bridge bag at the first column. The maximum degree is $w$,
 so improvement leaves the graph unchanged. The centres form
 an independent set of size $w$ with $d$ exceptions and exactly
 $d$ full components. Completing that set makes a clique minor
-of size $d+3$, using the first two contracted rows and the
-bridge. Thus direct completion can raise width even here.
+of size $d+3$. Contract the middle vertex of the bridge into
+the first row, then contract the first two rows separately.
+Thus direct completion can raise width even here.
 
 \paragraph{Finite checks.}
 On $5\,708$ graphs the test tried all $14\,550$ minimum-exception

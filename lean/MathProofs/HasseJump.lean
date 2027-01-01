@@ -1327,3 +1327,4 @@ import MathProofs.HasseJump.BagLeafInteriorTree
 import MathProofs.HasseJump.BagLeafNumbered
 import MathProofs.HasseJump.BagLeafNumberedTime
 import MathProofs.HasseJump.BagLeafNumberedSize
+import MathProofs.HasseJump.BagLeafMultiway

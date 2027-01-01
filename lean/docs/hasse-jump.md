@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [eleven new modules](#tranche-105) address a supplied interior directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
+**Tranche 105 · PARTIAL · Lean UNVERIFIED.** The [twelve new modules](#tranche-105) address a supplied interior directory, two input expansions from one read, mask-dependent rounding and machine time for numbered rules. See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
 **Historical checkpoint, tranche 104 · PARTIAL · Lean UNVERIFIED.** The [30 new modules](#tranche-104) address the final join, the arrow equivalence and a smaller load alphabet. Individual builds passed for 29 modules. The last module and combined audit await a fresh run. See the [checks](../../VERIFY-196.md#tranche-104-checks).
 
@@ -2262,7 +2262,7 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 ## Tranche 105
 
-**PARTIAL · Lean UNVERIFIED.** These eleven modules live under `HasseJump.Frontier.Detour.Leaf.Port`. The [paper](../../preprints/hasse-jump-treewidth/paper.pdf#page=245) gives the mathematical arguments. The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) exercise complete nested joins, including attachments. See the [build and audit record](../../VERIFY-196.md#tranche-105-checks).
+**PARTIAL · Lean UNVERIFIED.** These twelve modules live under `HasseJump.Frontier.Detour.Leaf.Port`. The [paper](../../preprints/hasse-jump-treewidth/paper.pdf#page=245) gives the mathematical arguments. The [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) exercise complete nested joins, including attachments. See the [build and audit record](../../VERIFY-196.md#tranche-105-checks).
 
 ### Rounding and propagation
 
@@ -2289,6 +2289,10 @@ The first fresh compile of each module below failed. The repairs keep the statem
 | [BagLeafNumbered](../MathProofs/HasseJump/BagLeafNumbered.lean) | `Discovery.Numbered.interior_iff` compiles the rules using first list indices. The numerical scan agrees with finite derivability even with duplicate entries. |
 | [BagLeafNumberedTime](../MathProofs/HasseJump/BagLeafNumberedTime.lean) | `closure_time` gives a machine bound polynomial in the explicit numbered table and round budget. Filtering the input rows bounds all intermediate lists, including on cyclic inputs. |
 | [BagLeafNumberedSize](../MathProofs/HasseJump/BagLeafNumberedSize.lean) | `compile_bound` counts one list of at most $1+M+M^2$ rules per input state, with at most two identifiers per rule. The coded size is $O((M+1)^4)$. |
+
+### Recovering exceptions
+
+[BagLeafMultiway](../MathProofs/HasseJump/BagLeafMultiway.lean) proves `Multiway.recover`. Given disjoint regions linking their representatives to all remaining exceptions, a separating deletion no larger than the set of exceptions equals that set when the regions outnumber the exceptions by at least two. The proof counts the regions hit by the deletion. It assumes the representatives and links have been supplied.
 
 **Boundary of the claims.** The local scan takes a state list. Completeness for an automatically generated directory, the full realization and comparison induction over the guide, executable joint attachment recovery in Lean and charging the entire computation remain open. The mask encoding and the multiway separator algorithm of [Theorem 16.25](../../preprints/hasse-jump-treewidth/paper.pdf#page=248) are written arguments. The unrestricted sharper simultaneous bound remains open.
 

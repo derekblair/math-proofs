@@ -23653,6 +23653,16 @@ end Tranche104
 #check HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.compile_bound
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Discovery.Numbered.compile_bound
 
+-- BagLeafMultiway
+#check HasseJump.Frontier.Detour.Leaf.Port.Multiway.hit
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Multiway.hit
+#check HasseJump.Frontier.Detour.Leaf.Port.Multiway.hit_le
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Multiway.hit_le
+#check HasseJump.Frontier.Detour.Leaf.Port.Multiway.SeparatesReps
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Multiway.SeparatesReps
+#check HasseJump.Frontier.Detour.Leaf.Port.Multiway.recover
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Multiway.recover
+
 namespace Tranche105
 open Finset HasseJump HasseJump.Frontier.Detour Leaf Leaf.Port
 
@@ -23716,5 +23726,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1454 || decls == 0 then throwError "Expected 1454 project modules, found {mods}"
+  if mods != 1455 || decls == 0 then throwError "Expected 1455 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
