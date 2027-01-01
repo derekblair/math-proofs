@@ -627,6 +627,77 @@ the same 71,724,075 bytes with 9,965 interiors and 46,752 runs.
 | With copy, two terms, 181,602,631,812,204,818 positions, 6,705 gaps | `66e6d99ca7a8ab87ef206765f21a51fbd5a2cf509facdb87119c31160062cc01` |
 | With copy, first halt, 186,728,053,155,516,770 positions, 72,900 gaps | `b13e6ca0ca6a5c6fde4c0729a6eb82aac3e3f99a35437489973eac43e0696cca` |
 
+### Probe 107 and restart 81
+
+Job 80 closed the comparison in sample 26. The run took 26:04.74
+and read 263,059,774,880 pages, 168 vectors and 9,867 individual bits per
+source on $[582542386110497403133508766241217,582542386110497405288494442111052)$.
+It added **2,154,985,675,869,835** distinct positions. The caller replay used
+4,872 logged division returns. Both reconstruction paths gave
+the same 71,723,965 bytes with 9,964 interiors and 46,751 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 107 | `e062990a409610ad35500c4cff2d5e306c6a9afa478f58413152fc9453b46f5a` |
+| Probe-only, two terms, 158,131,263,989,755,660 positions, 6,706 gaps | `101fd97d7bf34935215f1e8ac9cb3902085c75c1dbefd96769132cce15ff94bc` |
+| Probe-only, first halt, 163,256,685,333,067,612 positions, 72,901 gaps | `0a65fdd66cfd2604e4fcc1accc7ce65b1916fbadf10fcf6070b3531e0ddd343d` |
+| With copy, two terms, 183,757,617,488,074,653 positions, 6,704 gaps | `406f3be0d08bdf03bcaf23f026ec1307f47f4dca789e275b8aa0f3450ca8c914` |
+| With copy, first halt, 188,883,038,831,386,605 positions, 72,899 gaps | `68d81e7b7c903897dd7c195c26899701e45c724970587794928ad0877b9251d4` |
+
+### Reproducing restarts 79 through 81
+
+The three division scans together read 575,890,659,344 complete
+pages, 2,016 vectors and 24,242 individual bits per source.
+Advancing them together from restart 78 gave the identical
+71,723,965 bytes as advancing them one by one and rebuilding from
+the original tranche 90 order. The total increase from the
+division scans was **4,717,696,281,886,386** distinct positions.
+
+Start in the report directory with a fresh private `work` directory.
+Use the [restart 76 inputs](#reproducing-restarts-76-through-78)
+through the line adding probes 97, 98 and 99 to `later`. This includes
+the tranche 107 logs. The live caller also needs the tranche 102
+point log and the completed copy from tranche 109. The commands below
+show the dependencies. The independent rebuild can overlap the next
+scan. To resume after this tranche, skip the native commands and
+use the saved restart.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=12 OMP_WAIT_POLICY=PASSIVE
+t109="$base/scratch/math-formalize109-187.dtFMX1Hf"
+later+=("$t109"/probe{101,102,103}.log)
+at78=("${later[@]}")
+points=(--point "$t102/point2.log" --copy "$t109/copy.log")
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/check_div_gap" check_div_gap.c
+src="$t109/direct78"
+for p in 105 106 107; do
+  first_job=$((p-27))
+  end=$((first_job+1))
+  nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    "${points[@]}" --run-probe "$p" --exe "$work/check_div_gap" --jobs 1 \
+    --log "$work/probe$p.log" --save "$work/live$p.rows" > "$work/live$p.log"
+  cmp "$t102/live49.rows" "$work/live$p.rows"
+  sed -n "s/^ProbeReturn $p /Division $p /p" "$work/live$p.rows" | cmp - "$work/probe$p.log"
+  later+=("$work/probe$p.log")
+  python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    "${points[@]}" --save "$work/mixed$p.rows" > "$work/mixed$p.log"
+  cmp "$work/live$p.rows" "$work/mixed$p.rows"
+  tail -n+4 "$work/mixed$p.log" | cmp - <(tail -n+5 "$work/live$p.log")
+  python3 -B check_probe_resume.py "$src" "$work/probe$p.log" \
+    --first "$first_job" --end "$end" --save "$work/direct$end"
+  python3 -B check_probe_checkpoint.py "$ordered90" --first "$first_job" --end "$end" \
+    --logs "$work/probe$p.log" --save "$work/rebuilt$end"
+  src="$work/direct$end"
+  cmp "$src" "$work/rebuilt$end"
+  python3 -B check_zero_union.py "$src" --checkpoint "$end" --historical --completed-move --completed-copy
+done
+python3 -B check_probe_resume.py "$t109/direct78" "$work"/probe{105,106,107}.log \
+  --first 78 --end 81 --save "$work/multi81"
+cmp "$work/multi81" "$work/direct81"
+```
+
 ## Tranche 109 on nibbles
 
 **PARTIAL. Fresh Lean verification blocked.** The clean lane and
