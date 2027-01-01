@@ -1,6 +1,7 @@
 // The two 41-incidence profiles with two blanks at 131 edges.
 // Enumerate the induced graph on the vertices below degree eight.
 // Only necessary conditions are used. See rows107.py for the proof.
+// With --two-floors, only sevens require a low neighbor. See weakrows108.py.
 #include <algorithm>
 #include <bit>
 #include <cassert>
@@ -25,10 +26,11 @@ struct Search {
     Mask labels[10]{}, row[6]{}, later[11]{}, adj[10]{};
     int q[10]{}, load[10]{}, need[6]{};
     Stats& stats;
-    bool prune;
+    bool prune, two_floors;
 
     Search(int p, const int groups[], const Mask positive[], Mask spare, int index,
-           Stats& counts, bool fast) : v(index), stats(counts), prune(fast) {
+           Stats& counts, bool fast, bool weak)
+        : v(index), stats(counts), prune(fast), two_floors(weak) {
         int z = 32-p;
         assert(0 <= v && v <= z);
         n = z + (v == z);
@@ -104,22 +106,26 @@ struct Search {
         std::cout << '\n';
     }
 
+    bool unpaid(int i) const {
+        return !adj[i] && (!two_floors || q[i] == 1);
+    }
+
     void visit(int i, Mask pool, int left) {
         if (i == n) return finish(left);
-        if (!adj[i] && !pool) return;
+        if (unpaid(i) && !pool) return;
         int isolated = 0;
-        for (int j=i; j<n; ++j) isolated += !adj[j];
+        for (int j=i; j<n; ++j) isolated += unpaid(j);
         if (isolated > left) return;
         if (prune && adj[i]) {
-            // Reserve one load at each remaining isolate outside row a.
+            // Reserve one unit at each remaining unpaid vertex outside row a.
             // All other units could contribute to this row or its excess.
             for (int a=0; a<6; ++a) if (need[a] > 0) {
                 int required = deficit(a) + isolated;
-                for (Mask r=row[a]; r; r&=r-1) required -= !adj[countr_zero(r)];
+                for (Mask r=row[a]; r; r&=r-1) required -= unpaid(countr_zero(r));
                 if (required > left) return;
             }
         }
-        if (adj[i]) visit(i+1,later[i+1],left);
+        if (!unpaid(i)) visit(i+1,later[i+1],left);
         while (pool) {
             int j = countr_zero(pool);
             pool &= pool-1;
@@ -136,7 +142,12 @@ struct Search {
 }
 
 int main(int argc, char** argv) {
-    assert(argc == 1 || (argc == 2 && std::string(argv[1]) == "--full"));
+    bool full = false, weak = false;
+    for (int i=1; i<argc; ++i) {
+        if (std::string(argv[i]) == "--full" && !full) full = true;
+        else if (std::string(argv[i]) == "--two-floors" && !weak) weak = true;
+        else return 2;
+    }
     int p, groups[6];
     Mask positive[9]{};
     Stats stats[2][3]{};
@@ -147,7 +158,7 @@ int main(int argc, char** argv) {
         for (int i=0; i<z; ++i) std::cin >> positive[i];
         assert(std::cin);
         auto consider = [&](Mask spare, int v) {
-            Search s(p,groups,positive,spare,v,stats[p-23][popcount(spare)],argc == 1);
+            Search s(p,groups,positive,spare,v,stats[p-23][popcount(spare)],!full,weak);
             s.visit(0,s.later[0],s.budget);
         };
         consider(0,z);
