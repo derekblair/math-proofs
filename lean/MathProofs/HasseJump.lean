@@ -1316,3 +1316,14 @@ import MathProofs.HasseJump.BagLeafArrowMetric
 import MathProofs.HasseJump.BagLeafArrowSpan
 import MathProofs.HasseJump.BagLeafArrowFrame
 import MathProofs.HasseJump.BagLeafArrowTest
+import MathProofs.HasseJump.BagLeafMajority
+import MathProofs.HasseJump.BagLeafCompress
+import MathProofs.HasseJump.BagLeafDiscovery
+import MathProofs.HasseJump.BagLeafConsume
+import MathProofs.HasseJump.BagLeafSend
+import MathProofs.HasseJump.BagLeafInterior
+import MathProofs.HasseJump.BagLeafInteriorRead
+import MathProofs.HasseJump.BagLeafInteriorTree
+import MathProofs.HasseJump.BagLeafNumbered
+import MathProofs.HasseJump.BagLeafNumberedTime
+import MathProofs.HasseJump.BagLeafNumberedSize

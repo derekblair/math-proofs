@@ -54,13 +54,13 @@ def run : ℕ → Index α
       if v ∈ prev.keys then prev.read v
       else ((pick R prev.keys v).getD .stop).assemble prev.read v⟩
 
-inductive Builds : ℕ → α → Tree α → Prop where
-  | old {d v t} : Builds d v t → Builds (d+1) v t
-  | tip {d v} : v ∈ R.pool → Kids.stop ∈ R.rules v → Builds (d+1) v (.tip v)
-  | one {d v x l} : v ∈ R.pool → Kids.one x ∈ R.rules v → Builds d x l →
-      Builds (d+1) v (.one v l)
+inductive Builds (R : System α) : ℕ → α → Tree α → Prop where
+  | old {d v t} : Builds R d v t → Builds R (d+1) v t
+  | tip {d v} : v ∈ R.pool → Kids.stop ∈ R.rules v → Builds R (d+1) v (.tip v)
+  | one {d v x l} : v ∈ R.pool → Kids.one x ∈ R.rules v → Builds R d x l →
+      Builds R (d+1) v (.one v l)
   | two {d v x y l r} : v ∈ R.pool → Kids.two x y ∈ R.rules v →
-      Builds d x l → Builds d y r → Builds (d+1) v (.two v l r)
+      Builds R d x l → Builds R d y r → Builds R (d+1) v (.two v l r)
 
 variable {R} {d : ℕ} {v : α} {S : Finset α} {t : Tree α}
 
