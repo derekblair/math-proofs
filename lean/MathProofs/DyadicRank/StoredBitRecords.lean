@@ -34,7 +34,9 @@ theorem reverseAccesses_eq {K : Type} (rs : List (Record K)) :
     reverseAccesses rs = 1 + 9 * rs.length + 2 * products rs := by
   induction rs with
   | nil => rfl
-  | cons r rs ih => rw [reverseAccesses, access_eq, ih]; ring
+  | cons r rs ih =>
+    rw [reverseAccesses, access_eq, ih, List.length_cons, products]
+    ring
 
 /-- Own adjoint, four preceding words, two read-modify-writes, then the
 parent values of a product. -/

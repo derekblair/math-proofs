@@ -69,7 +69,9 @@ theorem checkEnd_eq (hc : cap < 2^A) (x : ℕ) :
     rw [addr,ite_eq_left h]
     by_cases hb : x ≤ cap
     · rw [decide_eq_true hb,decide_eq_false (not_lt.mpr hb)]
+      rfl
     · rw [decide_eq_false hb,decide_eq_true (lt_of_not_ge hb)]
+      rfl
   · have he : addr A x = none := by simp [addr,h]
     have hz : index (none : Option (Word A)) = 0 :=
       Arena.narrow_ok _ _ (Nat.two_pow_pos _)

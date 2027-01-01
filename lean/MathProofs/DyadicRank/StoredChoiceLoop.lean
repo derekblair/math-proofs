@@ -20,6 +20,7 @@ theorem From.all (j : ℕ) : From 0 (List.finRange j) := by
   refine ⟨by rw [List.length_finRange,Nat.zero_add],?_⟩
   intro t ht
   rw [List.getElem_finRange,Nat.zero_add]
+  rfl
 
 theorem From.next {d : ℕ} {i : Fin j} {is : List (Fin j)} (h : From d (i::is)) :
     i.val = d ∧ From (d+1) is := by
@@ -43,7 +44,7 @@ theorem loop (r : Rates) (hx : Fits p (j+1) xs) (f : Fin j → Program n p)
     subst d
     rw [List.length_nil,Nat.zero_mul,Nat.add_zero,StoredPad.acc]
     refine ⟨_,?_,.leaf _⟩
-    exact .one (hx.push le_rfl) (by rw [tick,if_pos rfl])
+    exact .one (hx.push le_rfl) (by rw [tick,ite_eq_left rfl])
   | cons i is ih =>
     obtain ⟨hi,ht⟩ := hd.next
     subst d
@@ -53,7 +54,7 @@ theorem loop (r : Rates) (hx : Fits p (j+1) xs) (f : Fin j → Program n p)
       .one (hx.push i.isLt) rfl
     have hu : Runs G r (.back j (i.val::xs)) (.resume j i.val xs)
         ([.down] ++ addTail n p 0) (leg r) :=
-      .one (hx.push i.isLt.le) (by simp only [tick,if_neg i.isLt.ne])
+      .one (hx.push i.isLt.le) (by simp only [tick,ite_eq_right i.isLt.ne])
     rw [StoredPad.acc]
     refine ⟨_,?_,he.plus hf'⟩
     rw [List.length_cons,Nat.succ_mul]

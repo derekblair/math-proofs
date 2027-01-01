@@ -25,8 +25,8 @@ theorem dest_val (n : ℕ) (a : Frame k (space m p u h)) (i : Reg m p u) :
     omega
   have hk : a.base.val+((place i).val+1) < k+1 := by have := a.room; omega
   rw [dest,(locate_spec a _).1]
-  simp only [port,slot,shift,place,Nat.mod_eq_of_lt (Nat.lt_succ_of_le hd),
-    Nat.mod_eq_of_lt hk]
+  change (2+p)*n + (a.base.val + ((place i).val+1) % (space m p u h+1)) % (k+1) = _
+  rw [Nat.mod_eq_of_lt (Nat.lt_succ_of_le hd),Nat.mod_eq_of_lt hk]
   omega
 
 def origin (n p k : ℕ) (x : Word (Batch.bits k)) :=

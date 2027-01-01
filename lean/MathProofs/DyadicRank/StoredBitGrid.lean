@@ -18,8 +18,8 @@ theorem four_pow : (4 : ℝ) ^ DyadicRank.MomentGrid.w ≤ 64 := by
 
 theorem gridRate_zero : StoredFast.gridRate 0 ≤ 4 * 64 * 10002 := by
   apply Nat.ceil_le.mpr
-  unfold StoredFast.gridRate StoredFast.tileRate
-  rw [show ((10000 * (0 + 1) + 2 : ℕ) : ℝ) = 10002 by norm_num,
+  rw [show StoredFast.tileRate 0 = (4 : ℝ) ^ DyadicRank.MomentGrid.w * 10002 by
+        norm_num [StoredFast.tileRate],
     show ((4 * 64 * 10002 : ℕ) : ℝ) = 4 * 10002 * 64 by norm_num]
   calc 4 * ((4 : ℝ) ^ DyadicRank.MomentGrid.w * 10002)
       = 4 * 10002 * (4 : ℝ) ^ DyadicRank.MomentGrid.w := by ring

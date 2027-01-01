@@ -31,10 +31,10 @@ theorem step_le {m : Machine} {ℓ : ℕ} (hw : m.word ≤ ℓ ^ 2) (hA : m.addr
   have h7 : 52 * ℓ ^ 6 ≤ 52 * ℓ ^ 7 :=
     Nat.mul_le_mul_left 52 (Nat.pow_le_pow_right (by omega) (by omega))
   calc add m m.word + mul m m.word + div m m.word + inverse m
-      ≤ 56 * ℓ ^ 4 + (124 * ℓ ^ 6 + (52 * ℓ ^ 6 + 276 * ℓ ^ 7)) :=
+      ≤ 56 * ℓ ^ 4 + 124 * ℓ ^ 6 + 52 * ℓ ^ 6 + 276 * ℓ ^ 7 :=
         Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h1 h2) h3) h4
-    _ ≤ 56 * ℓ ^ 7 + (124 * ℓ ^ 7 + (52 * ℓ ^ 7 + 276 * ℓ ^ 7)) :=
-        Nat.add_le_add h5 (Nat.add_le_add h6 h7)
+    _ ≤ 56 * ℓ ^ 7 + 124 * ℓ ^ 7 + 52 * ℓ ^ 7 + 276 * ℓ ^ 7 :=
+        Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add h5 h6) h7) _
     _ = 508 * ℓ ^ 7 := by ring
     _ ≤ 600 * ℓ ^ 7 := by omega
 

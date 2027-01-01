@@ -23,14 +23,14 @@ def feed (us : List (Option (Fin n))) (t : ℕ) (d : Sink B) : Sink B :=
 theorem feed_cons (u : Option (Fin n)) (us : List (Option (Fin n))) (t r : ℕ) (d : Sink B) :
     feed us r (feed [u] t d) = feed (u::us) (t+r) d := by
   simp only [feed,StoredHead.write,Nat.add_zero]
-  exact Prod.ext rfl (Prod.ext rfl (by omega))
+  exact Prod.ext rfl (Prod.ext rfl (by dsimp only; omega))
 
 theorem feed_append (us vs : List (Option (Fin n))) (t r : ℕ) (d : Sink B) :
     feed vs r (feed us t d) = feed (us++vs) (t+r) d := by
   induction us generalizing d with
   | nil =>
     simp only [List.nil_append,feed,StoredHead.write,Nat.add_zero]
-    exact Prod.ext rfl (Prod.ext rfl (by omega))
+    exact Prod.ext rfl (Prod.ext rfl (by dsimp only; omega))
   | cons u us ih =>
     have he : feed (u::us) t d = feed us t (feed [u] 0 d) := by rw [feed_cons,Nat.zero_add]
     rw [he,ih,feed_cons,Nat.zero_add,List.cons_append]

@@ -23,7 +23,7 @@ theorem cursor_val (h : s ≤ k+1) : (cursor k s).val = s :=
 
 theorem up_eq (h : s+1 ≤ k+1) : rise (cursor k s) = cursor k (s+1) := by
   rewrite [rise,Bits.adc_spec _ _ 0 1 (cursor k s).isLt (Nat.two_pow_pos _) (by decide),
-    cursor_val (show s ≤ k+1 by omega),Nat.add_zero]
+    cursor_val (show s ≤ k+1 by omega),Nat.add_zero s]
   rfl
 
 theorem down_eq (h : s+1 ≤ k+1) : fall (cursor k (s+1)) = cursor k s := by

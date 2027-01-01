@@ -48,15 +48,15 @@ theorem descend_spec (hx : x < 2^A)
     have hc : x ≤ u^5 ↔ k ≤ u := (hcut u).symm
     have hr : descend A x j (if decide (u^5 < x) then u else z) =
         (k,j*digitFee A+A) := by
-      by_cases h : u^5 < x
-      · rw [decide_eq_true h,ite_true]
-        exact ih (by omega) hhi hfit
-      · rw [decide_eq_false h,Bool.false_eq_true,ite_false]
-        exact ih hlo (hc.mp (by omega))
+      simp only [decide_eq_true_eq]
+      split
+      · exact ih (by omega) hhi hfit
+      · exact ih hlo (hc.mp (by omega))
           ((Nat.pow_le_pow_left (show z+2^j ≤ u+2^j by unfold u; omega) 5).trans hfit)
-    simp only [descend,hd,power_spec A u 5 hl ht,below_spec _ _ _ ht hx,hr,
-      Nat.succ_mul j,digitFee,Nat.add_assoc]
-    omega
+    simp only [descend,hd,power_spec A u 5 hl ht,below_spec _ _ _ ht hx,hr]
+    congr 1
+    unfold digitFee
+    ring
 
 def width (v m s : ℕ) := 1+m*bits v+s
 

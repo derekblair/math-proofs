@@ -59,8 +59,8 @@ theorem disjoint (n e : ℕ) (b b' : Block) : b ≠ b' →
     first
     | exact absurd rfl _h
     | simp only [start_perm, start_inv, start_keys, start_targets, start_bounds, start_null,
-        length_perm, length_inv, length_keys, length_targets, length_bounds, length_null] <;>
-        omega
+        length_perm, length_inv, length_keys, length_targets, length_bounds, length_null]
+      omega
 
 /-- Two sorted copies of the raw keys fit in the prefix when one is the
 later target array. -/

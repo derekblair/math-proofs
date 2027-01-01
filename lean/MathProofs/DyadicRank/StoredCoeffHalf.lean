@@ -54,9 +54,9 @@ theorem scaled_spec (hq : q ≤ 2^b) (ho : (16 : ZMod q) ≠ 0)
     (z : ℤ) (hz : z.natAbs < 2^5) :
     scaled b q z = (((z : ZMod q)/16).val,24*(b+1)) := by
   have he : (z : ZMod q)/2/2/2/2 = (z : ZMod q)/16 := by
-    rw [show (16 : ZMod q) = 2^4 by norm_num]
-    simp only [div_eq_mul_inv,inv_pow]
-    ring
+    simp only [div_div]
+    congr 1
+    norm_num
   simp only [scaled,Bits.reduce_spec b hq 5 z hz,halve_spec hq ho,he]
   congr 1
   ring
