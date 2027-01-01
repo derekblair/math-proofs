@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [165-module check](urm-bit-pass-check.sh) starts with
+The separate [178-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -898,9 +898,22 @@ It ends with a flag and the payload at the zero key, using zero padding
 on a miss. [Ordinal.run](URMPostorderGraphOrdinal.lean) obtains the rules by indexing bounded
 typed branch lists with decodable rows. The [proof map](../../../lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
 distinguishes the stack passes from the remaining list operations.
-The descriptor walks, gate setup and row updates need elementary
-costs. The program still depends on widths. Its equivalence to the
-matching solver remains open.
+The [directory selector](URMPostorderGraphSelector.lean) and
+[junction pass](URMPostorderGraphJunction.lean) now have local tape bounds.
+The [width-independent controller](URMPostorderGraphResponse.lean)
+builds and clears the gate clocks, parses the command and performs
+[first-hit insertion](URMPostorderGraphSplice.lean) on framed rows.
+The proposal and competition calls still exclude internal costs.
+
+[Degree.root](URMPostorderGraphDegree.lean) verifies the signed sum,
+masks and matching guards for a fixed choice. A [single program](URMPostorderGraphDecision.lean)
+decides ordinary matching feasibility on all packets. Two opposite
+required edges of a four-cycle pass this test. The other two edges
+form a different perfect matching on the same endpoints, even if
+the masks forbid taking them. [Rival.certificate](URMPostorderGraphRival.lean)
+tests two supplied choices at drops. Finding a competitor efficiently,
+implementing the recursive descriptor sweeps and identifying the
+signed recurrence with the matching solver remain open.
 
 The [slot audit](urm-routed-audit.py) decodes the emitted script,
 uses live slot numbers to run signed tables and checks the optimum

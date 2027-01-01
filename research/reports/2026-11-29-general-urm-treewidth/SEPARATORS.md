@@ -578,8 +578,61 @@ returns a presence bit and $V$ bits of payload or zero padding.
 [Pages 60–62](../../../preprints/general-urm-treewidth/paper.pdf#page=60)
 give the full allowances. [Ordinal.run](URMPostorderGraphOrdinal.lean) realizes the typed
 recurrence by indexing bounded branch lists with decodable fixed-width
-rows. An elementary update, a uniform program and the matching
-interpretation of the typed rules remain open.
+rows. The next refinement reduces the work still charged as calls.
+
+### The width-independent controller
+
+[Selector.pass](URMPostorderGraphSelector.lean) makes ordered absence flags for
+$n$ candidates against $d$ names of $p$ bits each. It restores the
+input files. Its exact time and a space bound are
+
+$$
+S(d)=n(3p+d(3p+4)+8)+3,\qquad L(d)=2n+3p+2np+d+2dp+8.
+$$
+
+[Selector.selected](URMPostorderGraphSelector.lean) includes the handoff and edit
+pass on a supplied reversed slot file. [Junction.junction](URMPostorderGraphJunction.lean)
+tests the distinct endpoint names against the parent and both child
+files, of lengths $d,l,r$. A final filter keeps $k$ names in assignment
+order. The time and space allowances are
+
+$$
+S(d)+S(l)+S(r)+n(2p+3)+kp+5,\qquad
+L(d)+L(l)+L(r)+4n+p+2np+5.
+$$
+
+These are local costs. The [two list sweeps](URMPostorderGraphFringeWalk.lean)
+still have to be implemented with the pending stack and input routing.
+
+For the trial service let $Q'=76b+16+\lfloor\log_2(b+1)\rfloor(27b+10)$.
+The new charges use $J,H,a,B,C,F,V$ from the preceding section.
+The [physical gate](URMPostorderGraphIssue.lean) generates its clocks from $b$
+slots, returns the operand files and [retains the low field and close flag](URMPostorderGraphTicket.lean).
+The [command pass](URMPostorderGraphOpcode.lean) restores the script, reads unary
+slots and masks and isolates the signed word. The [splice](URMPostorderGraphSplice.lean)
+keeps only the skipped prefix on its backup after replacing a hit.
+Use the following time and space allowances.
+
+| Pass | Time | Bits |
+|---|---|---|
+| Gate and both readers | $T_i=Q'+2a+3J+H+6+2B$ | $P_i=13+b+2Q'+3a+6F+15$ |
+| First command | $T_c=3C+2$ | $P_c=6+2C+T_c$ |
+| Insertion | $T_s=6F+J+V+4$ | $P_s=2F+J+V+4+2T_s$ |
+
+[Uniform.computes](URMPostorderGraphOperate.lean) gives the exact return desk.
+Including the mount and close, replace the service allowances by
+
+$$
+T_* = T_i+T_c+T_s+4+3C+5F+12,\qquad
+P_* = b-1+20+2C+7F+3D(F+1)+P_i+P_c+P_s+3.
+$$
+
+[Response.typed](URMPostorderGraphResponse.lean) uses these bounds through
+the reply. The callbacks consume the proposal inputs and compete on
+payloads. Their internal costs are excluded. [Decision.run](URMPostorderGraphDecision.lean)
+uses $V=0$ and the root delimiter for ordinary feasibility. Its cost
+stops at the saved root. The [proof map](../../../lean/docs/general-urm-treewidth.md#the-controller-and-the-matching-tests)
+separates this result from unique restriction and optimization.
 
 ## Reference implementation and written bound
 

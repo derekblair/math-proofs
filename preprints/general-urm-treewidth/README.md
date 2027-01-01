@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 144-page PDF gives the terminal comparison on pages 14–17,
+The 146-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–62](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–64](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -139,9 +139,20 @@ advances exactly at zero, even on a miss.
 for fixed-width rules. The initial query and the unary padding clock
 come from the machine. Absence differs from a present zero payload.
 [The typed construction](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOrdinal.lean) generates the local rules by indexing
-bounded lists. The descriptor walks, gate setup and update still
-contain list operations whose internal costs are open. The program
-uses the score and slot widths as parameters.
+bounded lists.
+
+[Pages 62–64](paper.pdf#page=62) give local [junction costs](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphJunction.lean)
+and a [controller](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphResponse.lean) with no score or slot
+width parameter. It generates the clocks, decodes the current command
+and [inserts a proposal](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSplice.lean) directly into the
+framed accumulator. Internal costs remain open for the descriptor
+walks and the local proposal and competition rules.
+
+[Ordinary feasibility](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDecision.lean) has a concrete
+program on every packet. [The rival test](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRival.lean)
+checks two supplied choices for equal degrees at every vertex.
+For a matching on a simple graph this detects competitors on its
+induced endpoints. The search over competitors remains open.
 
 At the list level the computed tree has width $w\le4(t+1)$.
 For loopless inputs with distinct unordered edge keys, Lean verifies

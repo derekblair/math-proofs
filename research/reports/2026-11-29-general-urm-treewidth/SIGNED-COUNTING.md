@@ -469,10 +469,15 @@ and physical close across every offer. [The terminal scan](URMPostorderGraphPack
 generates the zero key and padding clock from the run, with a separate
 presence bit even when all stored coefficients cancel.
 [The typed construction](URMPostorderGraphOrdinal.lean) implements the ordered recurrence for
-decodable fixed-width rows and bounded local lists. Applying it to
-matching still requires bounded encodings, forest operations,
-canonicalization and signed arithmetic. The [proof map](../../../lean/docs/general-urm-treewidth.md#from-the-packet-to-a-fixed-width-answer)
-lists the missing elementary costs, including insertion.
+decodable fixed-width rows and bounded local lists.
+[Response.typed](URMPostorderGraphResponse.lean) charges gate setup,
+operand and command reads and [first-hit insertion](URMPostorderGraphSplice.lean).
+[Degree.root](URMPostorderGraphDegree.lean) verifies the signed sum
+of selected records. [Rival.certificate](URMPostorderGraphRival.lean)
+compares endpoint degrees for two supplied choices. Neither result
+counts optima. Applying the typed construction to the signed solver
+still requires bounded encodings, ordered forest and canonical tests
+and signed arithmetic. See the [proof map](../../../lean/docs/general-urm-treewidth.md#the-controller-and-the-matching-tests).
 
 ### Full endpoint cells and the solver
 

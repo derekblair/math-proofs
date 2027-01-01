@@ -29,9 +29,9 @@ A separate written bit algorithm (page~\pageref{sec:directbits})
 uses separators to obtain width at most $4(t+1)$ and streams the
 numbered recurrence. Lean verifies the construction of a numbered
 plan from packet bits and its evaluation for parameterized row rules.
-A machine for fixed-width row rules runs from packet bits through
-the initial query. Its traversal and update still use list operations.
-The matching interpretation and bit bound are conditional.
+One controller processes all widths and a concrete instance tests
+ordinary matching feasibility under both masks. The signed matching
+interpretation and bit bound remain conditional.
 Exclusion-first indexing remains a draft for this
 solver. Further drafts construct incidence maps
 throughout a chosen derivation and evaluate the signed scores and
@@ -4296,16 +4296,177 @@ a noncommutative competition. The conclusion of \texttt{Ordinal.run}
 requires no separately supplied row worker. It charges indexed
 selection and evaluation of the lists as part of the update call.
 
-Two gaps remain in applying this result to the bit theorem.
-First, give elementary steps and bounds for the descriptor walks,
-including their recursion stack, directory tests, requests and
-selectors. Do the same for mounting the lookup gate and for the
-update, including decoding, forest and canonical tests, arithmetic,
-insertion and zero detection. The existing program family still
-uses the score and slot widths as parameters. Second, give the matching
-state encoding, prove the local ordered branch and competition laws
-and identify the typed recurrence on this tree with the numbered
-matching solver. The signed interpretation and the uniform overall
+\paragraph{Junctions and edit flags on tapes.}
+\label{sec:junctiontapes}
+The order of the directory matters. Suppose $n$ names of $p$ bits
+each are to be tested against a directory of $d$ names.
+Reverse the candidate tape, then take the names last first. Each
+bit goes back to its original tape and into the query. Probe the
+directory, push the absence bit and erase the query while recovering
+the width marks. Restore the name count at the end. The flags now
+occur in the original order. The two counts also handle $p=0$.
+The exact time and a space allowance for \texttt{Selector.pass} are
+\[
+ \begin{split}
+ S(d)&=n\bigl(3p+d(3p+4)+8\bigr)+3,\\
+ L(d)&=2n+3p+2np+d+2dp+8.
+ \end{split}
+\]
+Indeed each probe uses $d(3p+4)+3$ steps. In addition to the first
+turn of $np$ bits and $n$ counter moves, each row takes $2p+4$
+other steps and the pass takes three other transitions. With
+the corresponding reversed slot tape, one handoff starts the edit
+writer. The selectors can therefore drive the actual writes for
+either type of edit, preserving earlier fields.
+
+At a fork use the distinct names of the whole subtree as candidates.
+Let the parent directory and the two child supports have lengths
+$d,l,r$. Use the same pass three times. Keep a name if its parent
+test succeeds or both child tests succeed. This gives precisely the
+junction in assignment order. To see why, filter the concatenated
+endpoint occurrences by this predicate. Filtering commutes with
+taking the last occurrence of each name, since all occurrences
+make the same decision. Thus it suffices to filter the already
+distinct directory. With $k$ survivors, \texttt{Junction.junction}
+takes
+\[
+ S(d)+S(l)+S(r)+n(2p+3)+kp+5
+\]
+steps and uses at most $L(d)+L(l)+L(r)+4n+p+2np+5$ bits.
+The three reference tapes survive. This is a local result on
+counted files. The recursive traversal still has to supply the tapes,
+manage the pending subtrees and pass the new directory to the
+allocator and both children.
+
+\paragraph{One controller for every trial width.}
+\label{sec:offercontrol}
+Here is a refinement of the desk on page~\pageref{sec:attend}.
+Keep the conventions $a=2J+H$, $F=2^J(J+V+1)$ and
+$B=(2J+3)F+2F+2$. Two calls remain in the service model.
+The proposal rule consumes a decoded command, the optional operand
+rows and the proposal bits, with read access to the unary slot
+count. It returns a key and payload on success and nothing on
+failure. The competition rule takes two payloads, incoming first.
+Neither call has access to the table being updated. We count their
+boundary storage and one transition per invocation. Their internal
+computations are excluded.
+
+Use the clock generator of page~\pageref{sec:rootread} on the
+slot register at each offer. Feed the resulting three stacks
+directly to the gate. It accumulates a zero flag as it splits
+the trial bits. After both lookups, transfer ownership of the
+proposal stack and flag before draining the two addresses. Retain
+the flag even if an operand was absent. The gate has restored the
+trial word, so the handler can return it untouched. Discard $H$
+marks, then pop the two copies of $J$ together. Including the
+clock setup and the gate handoffs, \texttt{Issue.pass} allows
+\[
+ T_i=Q'+2a+3J+H+6+2B,\qquad
+ P_i=13+b+2Q'+3a+6F+15.
+\]
+In particular there is no second zero test or split of the word.
+
+Read the reversed command up to its delimiter, pushing each bit
+onto two stacks. Restore the script from one and decode the other
+in forward order. The tag selects a leaf, a join, an edit or an
+edge. Each unary slot ends at its own zero. The remaining bits of
+an edge after its masks and two slots form the complete signed
+word, including its sign. The interpretation at the rule boundary
+agrees with the typed command by the script invariant.
+Allow $T_c=3C+2$ steps and $P_c=6+2C+T_c$ bits for this pass.
+Neither the weight width nor the slot count is a program parameter.
+
+On a successful proposal, turn one accumulator row at a time onto
+a backup, making a forward copy. Compare exactly the supplied key
+bits, then rewind the proposed key. A mismatch keeps the old row
+on the backup and discards the rest of the copy. On the first hit
+apply competition, erase just this row from the backup and write
+the new framed row before the untouched suffix. If the input runs
+out, write the offered row there. Rewind the skipped rows. This is
+first-hit insertion, including on empty words. The proof of
+\texttt{Splice.pass} bounds a skipped row by six times its framed
+length. With a final write, rewind and control steps the allowances
+are
+\[
+ T_s=6F+J+V+4,\qquad P_s=2F+J+V+4+2T_s.
+\]
+The space estimate uses growth by at most two bits per step,
+including the length-preserving competition.
+
+In \texttt{Uniform.computes} the exact resulting desk includes
+the script, both operand files, saved frames and the updated
+accumulator. A rejected proposal bypasses insertion. The preserved
+zero flag still starts a close on the last offer. Replacing $T,P$
+in the service estimate by
+\[
+ \begin{split}
+ T_*&=T_i+T_c+T_s+4+3C+5F+12,\\
+ P_*&=P_0+P_i+P_c+P_s+3
+ \end{split}
+\]
+therefore suffices for \texttt{Response.typed} with the same
+ordered recurrence and terminal scan. A single pair of callbacks
+can be used on every packet for which it satisfies the local laws.
+This statement does not supply such callbacks for signed counting.
+
+\paragraph{The matching and mask guards.}
+\label{sec:ordinaryguard}
+Fix a Boolean choice on records. Equal records get the same choice
+and each occurrence contributes separately. An edge that is taken
+must be allowed. A skipped edge cannot be required. Count one
+incidence at each chosen endpoint, hence two at a loop, and add
+the signed score once per chosen edge. At a join sum the two
+children's counts by slot. Reject any sum above one and carry
+forward any earlier rejection. Clear a slot at a drop.
+
+For every legal numbered subtree, a live slot carries exactly
+the chosen degree of its vertex in the subtree, and all other
+slots are zero. An added vertex is fresh in the whole child.
+An edge has both endpoints live and the slot map is injective
+on the bag. At a join every vertex incident on both sides lies in
+the bag, so the slot sums detect every new degree violation.
+A drop can forget the count because earlier rejection persists.
+A change of map away from the live bag preserves the assertion.
+Induction now gives the mask and degree equivalence, together with
+the exact signed sum. Permuting the occurrences back to file
+order gives \texttt{Degree.root}. The score assertion is for the
+chosen records, without optimization.
+
+For ordinary feasibility choose exactly the required records.
+Any feasible choice remains feasible after removing all its
+optional edges. Thus the test is necessary and sufficient.
+On accepting subtrees the counts fit in one bit per slot.
+Encode these bits as a zero-extended key. Each local list is empty
+or a singleton and the payload can be constant. The root has no
+live slots, so a successful key is zero. \texttt{Feasible.packet}
+realizes this test with a padded reply. With empty payloads,
+\texttt{Decision.run} uses the same program on all packets and
+reads one symbol at halt. A saved row starts with a row delimiter,
+whereas an empty table starts with its table delimiter.
+
+This test is necessary for unique restriction but can accept two
+opposite required edges of a four-cycle. The two other edges give
+a second perfect matching of the induced graph.
+
+For two supplied choices, compare their slot counts just before
+each drop. Outside the current bag, equality of degrees is equivalent
+to success of every comparison below. At an addition the new vertex
+was absent. At an edge both endpoints are live. A drop moves just
+the tested vertex outside the bag. At a join, an outside vertex
+can occur on at most one side, so imbalances cannot cancel.
+At the empty root the tests therefore decide equality of the entire
+degree profile. For a matching in a simple graph this characterizes
+perfect matchings on its induced endpoints. Test edge choices for
+agreement separately. The criterion in \texttt{Rival.certificate}
+requires agreement for every equal-profile competitor, including
+those violating a mask. This universal quantifier leaves the search
+for competitors open.
+
+The remaining
+work includes implementing the recursive descriptor walks, proving
+the full matching representation and ordered branch laws, and
+charging forest tests, canonicalization and signed arithmetic inside
+the two callbacks. The signed interpretation and the uniform overall
 bit bound remain written results.
 
 \paragraph{One residue per entry (unverified Lean draft).}
@@ -10378,10 +10539,11 @@ terminal control and size tests
 through cleanup (pages~\pageref{sec:cutclient}--\pageref{sec:firstcall}).
 Pages~\pageref{sec:repeat}--\pageref{sec:checkedgroup} charge
 retries, recursive planning, grouping and physical trimming.
-Pages~\pageref{sec:allot}--\pageref{sec:typedreply} cover slot assignment,
-writing, table service and the reply. The traversal and update
-still need elementary bounds and the matching rules need a proof
-of the local encoding laws.
+Pages~\pageref{sec:allot}--\pageref{sec:ordinaryguard} cover slot assignment,
+writing, table service, the reply and ordinary matching guards.
+The traversal and the local proposal and competition rules still
+need elementary bounds. The signed recurrence needs a proof of
+the local encoding laws.
 
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
