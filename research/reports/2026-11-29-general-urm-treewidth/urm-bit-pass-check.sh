@@ -149,6 +149,10 @@ modules=(
     URMPostorderGraphIntegrated
     URMPostorderGraphTyped
     URMPostorderGraphRefine
+    URMPostorderGraphRuler
+    URMPostorderGraphMeters
+    URMPostorderGraphZeroProbe
+    URMPostorderGraphPacketReply
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -247,6 +251,10 @@ roots=(
     URMPostorderGraphIntegrated
     URMPostorderGraphTyped
     URMPostorderGraphRefine
+    URMPostorderGraphRuler
+    URMPostorderGraphMeters
+    URMPostorderGraphZeroProbe
+    URMPostorderGraphPacketReply
 )
 
 check_lean() {
@@ -381,6 +389,10 @@ import URMPostorderGraphCounters
 import URMPostorderGraphIntegrated
 import URMPostorderGraphTyped
 import URMPostorderGraphRefine
+import URMPostorderGraphRuler
+import URMPostorderGraphMeters
+import URMPostorderGraphZeroProbe
+import URMPostorderGraphPacketReply
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
 open Lean
@@ -401,7 +413,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 160 do throwError "unexpected module count"
+  unless nmods == 164 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -2576,3 +2588,54 @@ LEAN
 python3 -B "$src/urm-routed-audit.py" > "$out/routed.input"
 check_lean "$out/routed.jsonl" -DwarningAsError=true --run "$out/Routed.lean" "$out/routed.input" > /dev/null
 python3 -B "$src/urm-routed-audit.py" "$out/columns.jsonl" "$out/routed.jsonl" | tee "$out/routed-audit.log"
+
+# Count weight and node marks and run the terminal zero-key probe.
+cat > "$out/RulerTest.lean" <<'LEAN'
+import URMPostorderGraphZeroProbe
+open URMBitRun URMBitRun.Graph URMBitRun.Graph.Script
+
+def watch (x : Process.Phase Unit) (d w : Nat) : IO Unit := do
+  let g := Process.step () (fun _ => none) (fun a => (true,a))
+  let mut a : Meters.State Unit := ⟨x,0,0⟩
+  for _ in [:2000] do
+    let some b := Meters.step g a | break
+    a := b
+  unless a.d == d && a.w == w && (Meters.step g a).isNone do
+    throw (IO.userError "reply observers")
+
+def main : IO Unit := do
+  for w in [:9] do
+    let src := Packet.file 3 w 0 []
+    watch (.input (Packet.start (src ++ [true,false]))) 0 w
+  for d in [:5] do
+    for k in [:7] do
+      watch (.solve (Trial.start d k,())) d 0
+  let mut count := 0
+  let mut total := 0
+  for t in [:3] do
+    let b := t+1
+    let j := Width.key b
+    let h := Width.proposal b
+    let k := j+j+h
+    for d in [:3] do
+      for w in [:3] do
+        let v := w+1+(d+1)*(k+h*d+2)
+        for hit in [false,true] do
+          let row := List.replicate j (!hit) ++ List.replicate v true
+          let c := Respond.desk Unit Unit [false,true] w t [row]
+          let endRun : Respond.Phase Unit Unit → Option (Respond.Phase Unit Unit) := fun _ => none
+          let mut a := ZeroProbe.State.play ⟨.solve (Trial.start 0 k,c),d,w⟩
+          let bound := 2 + Ruler.time b d + Readout.time v j (row.length+1) 1
+          let mut n := 0
+          for _ in [:bound+1] do
+            let some z := ZeroProbe.step endRun a | break
+            a := z
+            n := n+1
+          let .emit [false,true] r := a | throw (IO.userError "zero probe suffix")
+          unless r == Readout.finish [] (List.replicate (v+1) hit) && n ≤ bound do
+            throw (IO.userError "zero probe width, query or time")
+          count := count+1
+          total := total+n
+  IO.println s!"44 meter traces, {count} zero-key probes in {total} steps"
+LEAN
+check_lean "$out/RulerTest.log" -DwarningAsError=true --run "$out/RulerTest.lean"
