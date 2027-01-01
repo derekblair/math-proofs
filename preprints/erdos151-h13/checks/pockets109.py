@@ -3,6 +3,7 @@
 Use --full to regenerate the eighteen outputs with all the gap joins.
 The quick replay uses the recorded masks. Bit 0 denotes vertex 0.
 """
+from ast import literal_eval
 from collections import Counter
 from itertools import combinations
 from pathlib import Path
@@ -52,11 +53,16 @@ def test(g):
                   for r in rows), key=int.bit_count)
     assert sig[0]  # Even repetitions conflict.
 
-    def pack(pool):
-        return max((1+pack([t for t in pool[i+1:] if not t&s])
-                    for i,s in enumerate(pool)), default=0)
+    sizes = Counter()
 
-    return len(rows),len(sevens),sum(not s&t for s,t in combinations(sig,2)),pack(sig)
+    def pack(pool, d):
+        sizes[d] += 1
+        for i,s in enumerate(pool):
+            pack([t for t in pool[i+1:] if not t&s], d+1)
+
+    pack(sig,0)
+    assert max(sizes) == 5 and sizes[2] == sum(not s&t for s,t in combinations(sig,2))
+    return len(sevens),*(sizes[i] for i in range(7))
 
 
 def main(full):
@@ -64,6 +70,11 @@ def main(full):
               Path(__file__).with_suffix('.txt').read_text().splitlines()]
     assert len(graphs) == 18
     reps = (graphs[0],graphs[10])
+    source = (Path(__file__).resolve().parents[3] / 'lean' / 'MathProofs' /
+              'Erdos151' / 'RamseyContact109.lean').read_text()
+    for name,g in zip(('first','second'),reps):
+        literal = source.split('def '+name+' : List ℕ :=',1)[1].split(']',1)[0]+']'
+        assert tuple(literal_eval(literal.strip())) == g
     counts = Counter()
     for g in graphs:
         assert len(g) == 26
@@ -78,10 +89,11 @@ def main(full):
                 matches.append(k)
         k, = matches
         counts[k] += 1
-    print('layout multiplicity maximal sevens pairs maximum')
+    print('layout multiplicity sevens packs of sizes 0 through 6')
     for k,g in enumerate(reps):
         data = counts[k],*test(g)
-        assert data == [(10,546,539,26348,5),(8,544,539,26032,5)][k]
+        assert data == [(10,539,1,546,26348,58426,8738,31,0),
+                        (8,539,1,544,26032,54013,8688,7,0)][k]
         print(k,*data)
     if full:
         seen = []
