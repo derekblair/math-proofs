@@ -11,6 +11,9 @@ product receipts include the named multiplication probes. After
 restart 81 both product scans are part of every combined stop.
 With --initial or --native, check the supplied bytes against the
 digest-matched predictions and use those returns in the grouped run.
+For a combined restart, --point, --copy and --product accept the
+caller's saved logs for the corresponding operations. Each supplied
+operation must cover exactly the scans published by that checkpoint.
 This accounts for historical observations only. It neither
 issues native work nor writes replacement logs.
 """
@@ -258,7 +261,27 @@ def reverse(rows, limits, end, replies, final, *, tables=None, point=0, post_cop
                             (72986, 30753464510429494, ORDER[1])))
 
 
-def check(path, end, *, combined=False, initial=None, later=None):
+def point_logs(end, *, point=None, copy=None, products=None):
+    """Use supplied returns only after comparing them with the published bytes."""
+    def compare_log(path, expected):
+        if path is None:
+            return expected
+        rows = path.read_bytes().splitlines(keepends=True)
+        assert expected and rows == expected, path
+        return rows
+
+    move_rows = compare_log(point, completed_move())
+    copy_rows = compare_log(copy, completed_copy() if end >= COPY_RESTART else None)
+    scans = product.completed(end)
+    if products is not None:
+        logged = product.receipts(products)
+        assert logged == scans, "product probes differ from the selected checkpoint"
+        scans = logged
+    return move_rows, copy_rows, scans
+
+
+def check(path, end, *, combined=False, initial=None, later=None, point_log=None,
+          copy_log=None, product_logs=None):
     if not __debug__:
         raise RuntimeError("enable assertions")
     assert end in BASES
@@ -278,13 +301,19 @@ def check(path, end, *, combined=False, initial=None, later=None):
               sum(len(replies[p]) for p in missing), "reconstructed returns for probes", *missing,
               flush=True)
         replies.update(logged)
-    move = completed_move() if combined else None
+    supplied = any(x is not None for x in (point_log, copy_log, product_logs))
+    if supplied and not combined:
+        raise ValueError("point, copy and product logs require --combined")
+    move, copy, products = None, None, {}
     point = 0
     if combined:
+        move, copy, products = point_logs(end, point=point_log, copy=copy_log, products=product_logs)
+        if supplied:
+            print("Matched saved rows for move, copy and product:",
+                  len(move) if point_log else 0, len(copy) if copy_log else 0,
+                  sum(map(len, products.values())) if product_logs else 0, flush=True)
         point, _ = point_receipts(move, W)
-    copy = completed_copy() if combined and end >= COPY_RESTART else None
     post_copy = copy_table(text, copy) if copy else None
-    products = product.completed(end) if combined else {}
     post_product = product_tables(text, end) if combined else {}
     if combined:
         # Recheck the historical zero words and show the current combined stop.
@@ -322,7 +351,13 @@ if __name__ == "__main__":
     parser.add_argument("--initial", type=Path, nargs="+", help="logs for all 49 initial probes")
     parser.add_argument("--native", type=Path, nargs="+",
                         help="ordered later logs including the last probe of this checkpoint")
+    parser.add_argument("--point", type=Path, help="complete first move log")
+    parser.add_argument("--copy", type=Path, help="complete first copy log")
+    parser.add_argument("--product", type=Path, nargs="+", help="all product logs at this restart")
     args = parser.parse_args()
     if args.combined and args.checkpoint < FIRST_COMBINED:
         parser.error("--combined requires a checkpoint of at least 66")
-    check(args.stream, args.checkpoint, combined=args.combined, initial=args.initial, later=args.native)
+    if (args.point or args.copy or args.product) and not args.combined:
+        parser.error("point, copy and product logs require --combined")
+    check(args.stream, args.checkpoint, combined=args.combined, initial=args.initial, later=args.native,
+          point_log=args.point, copy_log=args.copy, product_logs=args.product)

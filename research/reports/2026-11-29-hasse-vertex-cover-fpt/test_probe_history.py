@@ -140,6 +140,33 @@ class HistoryTests(TestCase):
             with patch.dict(published, {p: (n, digest[::-1])}), self.assertRaises(AssertionError):
                 history.product.completed(n)
 
+    def test_saved_point_operations(self):
+        def log(rows):
+            return Mock(read_bytes=Mock(return_value=b"".join(rows)))
+
+        move, copy, scans = history.point_logs(81)
+        logs = dict(point=log(move), copy=log(copy))
+        self.assertEqual(history.point_logs(81, **logs), (move, copy, scans))
+        with self.assertRaises(AssertionError):
+            history.point_logs(77, **logs)
+        for name, rows in (("point", move), ("copy", copy)):
+            for bad in (rows[::-1], rows[1:], rows*2, [rows[0][:-1], *rows[1:]]):
+                with self.assertRaises(AssertionError):
+                    history.point_logs(81, **{name: log(bad)})
+
+    def test_saved_products_at_checkpoint(self):
+        logs = [Mock(read_bytes=Mock(return_value="".join(history.product.expected(p)).encode("ascii")))
+                for p in history.product.PROBES]
+        for end, selected in ((79, logs[:1]), (80, logs[:1]), (81, logs)):
+            self.assertEqual(history.point_logs(end, products=selected), history.point_logs(end))
+        for end, bad in ((78, logs[:1]), (79, logs), (81, logs[:1]), (81, logs[::-1]),
+                         (81, logs[:1]*2), (81, [])):
+            with self.assertRaises(AssertionError):
+                history.point_logs(end, products=bad)
+        logs[1].read_bytes.return_value = logs[1].read_bytes()[:-1]
+        with self.assertRaises(AssertionError):
+            history.point_logs(81, products=logs)
+
     def test_copy_boundary(self):
         text = history.VERIFY.read_text()
         # Simulate the switch one checkpoint earlier to test both sides
