@@ -2,7 +2,9 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 98 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [new modules](#tranche-98) follow a minimum split cut through the recursive guide and use separator exchange to compare both copies at a deficient root. See the [checks](../../VERIFY-196.md#tranche-98-checks).
+**Tranche 99 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [new proof](#tranche-99) obtains a linked decomposition at every feasible width. It discharges the extra premise for selective recovery and allows intersecting layouts. The [checks](../../VERIFY-196.md#tranche-99-checks) also cover two counters and the retained tree with positive repetitions. The full leaf and time bounds remain incomplete.
+
+**Historical checkpoint, tranche 98 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [new modules](#tranche-98) follow a minimum split cut through the recursive guide and use separator exchange to compare both copies at a deficient root. See the [checks](../../VERIFY-196.md#tranche-98-checks).
 
 **Historical checkpoint, tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [proof map](#tranche-97) follows a tree of calls through guide recovery, disjoint layout blocks and the selective count. It also covers the two test enumerations, the split graph and the numerical descent in Section 16.1. See the [verification record](../../VERIFY-196.md#tranche-97-checks).
 
@@ -2250,7 +2252,7 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 **Global linked decomposition, Section 16.1.** Let $G$ be a symmetric Boolean graph on `Fin n`, and let $H$ be the relation it represents. At every feasible width $k$, `Select.Fatness.linked_decomposition` produces a `Decomposition H k` all of whose bags satisfy `OpenLinked G`. For every cut covered by $X$, the smaller number of bag members on the two open sides is at most the number of members of $X$ outside the bag. Taking $k$ to be the treewidth gives the optimal witness used by the selective search. The argument uses no layout hypothesis.
 
-| Module under [HasseJump](../MathProofs/HasseJump/) | Role in the proof |
+| Module under [HasseJump](../MathProofs/HasseJump.lean) | Role in the proof |
 |---|---|
 | [BagSelectFromSchedule](../MathProofs/HasseJump/BagSelectFromSchedule.lean) | `from_treewidth` reads the exact schedule as a binary tree. The region conditions give connected occurrences, full coverage and a bag bound of $k+1$. |
 | [BagSelectLex](../MathProofs/HasseJump/BagSelectLex.lean) | `minimal_counts` minimizes one natural number at a time, from size $n$ through zero. The family of feasible trees can be infinite. |

@@ -230,10 +230,19 @@ Section~\ref{sec:select} gives the rooted split by separator exchange.
 Section~\ref{sec:layout-guide} gives an executable guide with
 bounds for specified operations. The formalization remains partial.
 
-The tranche 99 drafts concern the global choice of linked bags,
-the resulting two outputs, the counters and the test of a fixed
-retained tree in Section~\ref{sec:layout}. Their verification is
-pending. The last full audit above covers tranche 98.
+For tranche 99 the twelve new modules, the umbrella and the full
+audit compiled afresh on nibbles with Lean 4.35.0 at \texttt{-M24576}.
+The audit swept 29,333 declarations in 1,330 project modules,
+including 20,668 theorems. All 8,521 axiom reports matched their
+queries and used only the same three axioms. Over the imported
+external base, kernel replay covered 31,211 constants in
+1,392 modules. It checked 30,873 entries, recognized 145 repeats
+and skipped 193 unsafe or partial entries.
+Section~\ref{sec:layout} now includes the global linked decomposition,
+recovery of both optima, the two counters and a test of a given
+retained tree allowing positive repetitions at nonterminal positions.
+The complete leaf algorithms, fast weighted counts and full time
+bounds remain outside this verification.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -15718,10 +15727,12 @@ the charged cuts. The weighted sum over the selected cuts equals the
 sum over the small cuts plus one sum per block. This holds in
 particular for the census weights of Section~\ref{sec:patch-count}
 on every prefix, and the number of selected cuts is at most the
-number of small cuts plus the numbers of charged cuts. The drafts
+number of small cuts plus the numbers of charged cuts. The lemmas
 \lean{Near.unique}, \lean{sum\_filter\_near},
 \lean{card\_filter\_near} and \lean{total\_split} in
-\lean{Detour.Select} prove these statements. For the two counters take the parent bag $P$ to be empty above
+\lean{Detour.Select} prove these statements.
+
+For the two counters take the parent bag $P$ to be empty above
 the root. At a bag $M$ add $|(M\setminus P)\cap S|$ to the sum
 of the child counters. In a subtree with name set $N$ this counts
 exactly $|(N\setminus P)\cap S|$ by disjointness of the two child

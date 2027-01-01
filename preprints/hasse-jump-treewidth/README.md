@@ -1,8 +1,10 @@
 # Counting minimum-jump extensions is W[1]-hard already at height two
 
-[Tranche 98 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+[Tranche 99 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 98 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [223-page paper](paper.pdf) describes [a guide constructed from the graph](#tranche-98), a residual search with an explicit operation count and an exchange argument at a deficient bag. See the [checks](../../VERIFY-196.md#tranche-98-checks).
+**Tranche 99 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [225-page paper](paper.pdf) now includes the [global linked decomposition and selective recovery](#tranche-99), the two counters and a retained-tree test with arbitrary positive repetitions. See the [checks](../../VERIFY-196.md#tranche-99-checks).
+
+**Historical checkpoint, tranche 98 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [223-page paper](paper.pdf) describes [a guide constructed from the graph](#tranche-98), a residual search with an explicit operation count and an exchange argument at a deficient bag. See the [checks](../../VERIFY-196.md#tranche-98-checks).
 
 **Historical checkpoint, tranche 97 · PARTIAL, Lean verified on nibbles, kernel replay passed.** The [221-page paper](paper.pdf) includes [guide and layout recovery](#tranche-97), a count of the colourings and a characterization of affordable cuts. The [checks](../../VERIFY-196.md#tranche-97-checks) distinguish formal results, finite replays and remaining time bounds.
 
@@ -824,6 +826,21 @@ For the time bound above, [§16.2](paper.pdf#page=210) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 99
+
+**[Linked decompositions](paper.pdf#page=211).** The proof now handles a deficient bag anywhere in a binary tree. Rerooting inserts an extra fork. Its two copies shrink, and so do the two copies of the original occurrence directly below it. Comparing counts at the old positions proves a strict decrease even when several positions have the same bag. A minimum over feasible trees therefore gives a linked decomposition at the original bound. Starting at treewidth yields an optimum. The bipartite example in Section 16.1 explains why a decomposition that passes all the local tests can still have excess width.
+
+**[Both outputs](paper.pdf#page=218).** The same optimal tree works for several layouts at once, so their lists can be intersected. The graph-only guide now supplies explicit blocks. Given $p\ge1$, success returns an extension with minimum jumps and an optimal decomposition on a $2n+1$ record tape. Failure excludes the layout promise at $t,p$. There is also a total version with an unrestricted fallback. The two forget counters recover the selected reference sum, which still enumerates the wide family.
+
+**[The leaf table](paper.pdf#page=220).** For given retained names, required edges, masks and capacities, the table decides whether a retained tree can realize them. Each nonterminal load can repeat any positive number of times. The same $3^{|Z|}$ possible rows bound the union over all expansions. In finite comparisons, allowing repetitions turned 105 failing targets into successes.
+
+**Verification and scope.** The [twelve modules](../../lean/docs/hasse-jump.md#tranche-99), umbrella and audit compiled with Lean 4.35.0 at `-M24576`. All 8,521 axiom reports used only subsets of the standard three. The [verification record](../../VERIFY-196.md#tranche-99-checks) covers the 1,392-module kernel replay over imported dependencies, [56 Python replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-99-replays) and two byte-identical 225-page offline builds. The complete leaf procedures, fast weighted counts and end-to-end machine-time proofs remain incomplete. The unrestricted sharper bound for simultaneous optimization remains open.
+
+| File | SHA-256 |
+|---|---|
+| [Source](paper.tex) | `23e9d2e8ecbc1203da9ea37066aa4fd0f89cd617468e6020a1f5762427637723` |
+| [Paper](paper.pdf) | `e86536f0322db2dd0052f770a9be2a50436645f805dc4981765f91a566090738` |
 
 ## Tranche 98
 
