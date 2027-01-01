@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 123 on bakkie](#tranche-123-on-bakkie).** [Sections 711–727](preprints/dyadic-rank/paper.pdf#page=714) generate a reusable walk program and recover all signed pins and the total from one file at positive arity. Both 730-page renders matched. Lean verification is pending. The fast compiler from retained factors, complete physical costs and unrestricted bit time remain open.
+**PARTIAL · [Tranche 123 on bakkie](#tranche-123-on-bakkie).** [Sections 711–727](preprints/dyadic-rank/paper.pdf#page=714) generate a reusable walk program and recover all signed pins and the total from one file at positive arity. Both 730-page renders matched. All 34 additions compiled. The scoped audit used only standard axioms and the kernel replay covered all 6,380 theorems in 320 fresh modules. The enlarged whole family remains **UNVERIFIED**. The fast compiler from retained factors, complete physical costs and unrestricted bit time remain open.
 
 **PARTIAL · [Tranche 122 on bakkie](#tranche-122-on-bakkie).** [Sections 698–710](preprints/dyadic-rank/paper.pdf#page=701) construct the doubled adjacency lists and permutation and retain every sibling factorization for one prime. Both builds of the 713-page paper matched. All 20 additions compiled. The [scoped audit](#tranche-122-evidence) found only standard axioms in 11,047 declarations across 345 fresh modules. Kernel replay passed all 6,639 theorems. [Ten checks](#tranche-122-checks) passed, including two complete Lean–Python comparisons. The enlarged whole family remains **UNVERIFIED**. The grouped body, complete physical costs and unrestricted bit time remain open.
 
@@ -2303,7 +2303,75 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 ### Tranche 123 evidence
 
-**Build pending.** The serial build has compiled the first 204 dependencies in a new output tree. The 34 new modules, scoped audit and kernel replay are **UNVERIFIED** at this checkpoint.
+**Build.** Lean revision `0f36b890a64ca8035ca67feff127bd8705f9a62c` has family tree `dc16f40cd53c087949d975940f7de9e96cd7ae1f`, umbrella blob `3c5c246543d31404ce8ef391fb148a212fd82a86` and audit blob `6ba481ce05f68a745238bcd4d5125f1f950d2aa4`. All 320 modules in the scoped closure compiled from source into a fresh private output directory. The 286 inherited modules took 2,800.873 seconds. The 34 additions took 321.437 seconds in their final successful invocations after repairs. Each final compile exited zero. The only nonempty diagnostic log was the inherited `StoredBitKeys` with two informational tactic suggestions. The driver recorded the commands, exit codes and elapsed times, checked installed package revisions against the pinned manifest and rechecked the source, transitive dependency, object and log digests.
+
+Every Lean invocation used Lean 4.35.0 with `LEAN_NUM_THREADS=1` and `-M49152 -j1 -DElab.async=false --trust=0 -DwarningAsError=true` on bakkie. A shared lock serialized all builds, audits, controls, replay and comparisons. The lane's separate system cgroup imposed a 24 GiB limit. The Lean flag stayed at 49,152 MiB throughout.
+
+<details>
+<summary>Final successful build records for the additions, elapsed seconds and audited declarations</summary>
+
+```text
+StoredBodyFormula exit 0 elapsed 2.785 declarations 21
+StoredBodyCount exit 0 elapsed 0.869 declarations 15
+StoredBodyStream exit 0 elapsed 5.084 declarations 13
+StoredBodyFlow exit 0 elapsed 11.257 declarations 16
+StoredBodyLoad exit 0 elapsed 7.791 declarations 13
+StoredBodyMass exit 0 elapsed 12.014 declarations 7
+StoredBodyColors exit 0 elapsed 6.013 declarations 4
+StoredBodyMarks exit 0 elapsed 9.158 declarations 20
+StoredBodyFactor exit 0 elapsed 6.397 declarations 8
+StoredBodyOrder exit 0 elapsed 11.062 declarations 13
+StoredBodyGraph exit 0 elapsed 4.579 declarations 3
+StoredBodyMembers exit 0 elapsed 3.215 declarations 5
+StoredBodyVolume exit 0 elapsed 3.286 declarations 19
+StoredBodyUpdates exit 0 elapsed 3.925 declarations 6
+StoredBodyPlace exit 0 elapsed 6.481 declarations 35
+StoredBodyDeposit exit 0 elapsed 4.493 declarations 12
+StoredBodyRound exit 0 elapsed 12.087 declarations 14
+StoredBodyProducts exit 0 elapsed 15.861 declarations 22
+StoredBodyMoves exit 0 elapsed 13.051 declarations 5
+StoredBodyPrice exit 0 elapsed 71.555 declarations 9
+StoredBodyRadix exit 0 elapsed 3.137 declarations 6
+StoredBodyFrame exit 0 elapsed 4.662 declarations 20
+StoredBodyRoom exit 0 elapsed 14.222 declarations 23
+StoredBodyFile exit 0 elapsed 7.238 declarations 19
+StoredBodyScanPrice exit 0 elapsed 3.91 declarations 9
+StoredBodyBudget exit 0 elapsed 10.241 declarations 20
+StoredBodyRuns exit 0 elapsed 2.511 declarations 49
+StoredBodySavings exit 0 elapsed 0.887 declarations 30
+StoredBodyShare exit 0 elapsed 11.915 declarations 3
+StoredBodySharedPlan exit 0 elapsed 11.989 declarations 5
+StoredBodySharedFrame exit 0 elapsed 5.359 declarations 11
+StoredBodyFresh exit 0 elapsed 11.567 declarations 4
+StoredBodyChain exit 0 elapsed 17.893 declarations 29
+StoredBodySeries exit 0 elapsed 4.943 declarations 8
+```
+
+</details>
+
+**Axioms and replay.** All 127 new named reports matched in order. Four were axiom-free. The other 123 and the exhaustive scoped audit used only `propext`, `Classical.choice` and `Quot.sound`. The additions contribute 496 declarations. The missing-module control failed with the expected diagnostic. Kernel replay began with 64 external imports and followed the scoped order exactly. It checked 10,263 declarations including all 6,380 theorems in 79.632 seconds. Only 278 generated `._unsafe_rec` implementations with `unsafe=false partial=true` were excluded.
+
+```text
+MODULES=320 DECLARATIONS=10541 THEOREMS=6380
+AXIOMS=3 NONSTANDARD=0
+MODULES=320 DECLARATIONS=10541 THEOREMS=6380 EXCLUDED=278 OTHER=0
+```
+
+SHA-256 digests of the scoped build records and checks follow.
+
+```text
+86283a24317f006a5eb566080a86db093c04cd7252c8c6bed6285de6c2a2b25c  compiles.json
+7bddbe34455bf8364dd3edd771faca1edc181b3e90458f2dd2d14f09edc8ec5c  order.txt
+0e7e8c0bb100843c07e2e878ad914296dd9bcceb507e8b01c73a593fc9ffa110  external
+bd3cce59911fbf08dbd8c18ffb1aed1b1f580f07400b43223ba361ada082b455  Audit.lean
+a06a4c99e8a7fce827a054abc51b6f31725daa30ad5362300ac23ea332df4767  audit.log
+addc91ab035a90bacee9e387aebf8139de0aeb4755048174b304f7bb8253c5f0  negative.log
+128bf5e7d181ba519cbf86d0a3cbab8140dc1e73b1884d2b1cc2fb8e97e14614  Replay.lean
+55ef3c6aba3cae5e10f542aa9b1a3f6435f9f5fd7a4f303cad65e294238281ee  replay.log
+8a6e533ac466c5d49770113193aeefd5bec6fe94082d9efe50679bff4d523749  runs
+```
+
+**Reproduction.** From `lean/` use the pinned toolchain and package libraries with a fresh private output directory first on `LEAN_PATH`. Visit the family imports of `StoredLiftSigned`, `StoredBodyBudget`, `StoredBodySharedFrame` and `StoredBodySeries` recursively in source order. Append each qualified module name once after its dependencies and sort the distinct external imports. For each short name `m` use the flags above with `-R . -o "$out/MathProofs/DyadicRank/$m.olean" "MathProofs/DyadicRank/$m.lean"`. For the scoped audit import `Lean.Util.CollectAxioms` and the last three roots under `MathProofs.DyadicRank`. Append [the audit source](lean/DyadicRankAudit.lean) from the query for `DyadicRank.StoredBody.index_lt` onward and set its guard to 320. Use the [serial replay](#tranche-112-kernel-replay) program with the scoped lists and flags. Require count 320, total 10,541, theorems 6,380 and other exclusions zero. Check the module order and count the generated exclusions separately.
 
 **Static scope.** The family has 2,404 sources and 3,630 internal edges. The umbrella imports 2,296 modules directly. All sources are reachable. The reproduction order visits each exactly once after its dependencies. The guard expects 2,405 modules with the umbrella. There are 8,046 named queries on 8,012 distinct declarations, including 127 new queries. The family, umbrella, audit and preserved research sources have no occurrences of the tokens `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp`. The enlarged whole-family build, audit and replay remain **UNVERIFIED**. [Tranche 112](#tranche-112-on-nibbles) remains the last complete family verification.
 
@@ -2316,7 +2384,39 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 ### Tranche 123 checks
 
-The [body reference](preprints/dyadic-rank/check_cut_bank_body.py) checks 44 rounds, 220 collision words and 6,072 original adjoints. It sees 45 nonzero final gradients at zero weights. The [frame reference](preprints/dyadic-rank/check_cut_bank_frame.py) includes the empty host, zero weight bound and two anchors for the same file. It checks 90 pins, including 18 negative values. Across eight frames sharing saves 88 of 194 records. The staged procedure accounts for 99,766 program-bank transfers over 58 prime rounds. Both Python checks passed. Their Lean comparisons are pending.
+The [body reference](preprints/dyadic-rank/check_cut_bank_body.py) checks 44 rounds, 220 collision words and 6,072 original adjoints. It sees 45 nonzero final gradients at zero weights. The [frame reference](preprints/dyadic-rank/check_cut_bank_frame.py) includes the empty host, zero weight bound and two anchors for the same file. It checks 90 pins, including 18 negative values. Across eight frames sharing saves 88 of 194 records. The staged procedure accounts for 99,766 program-bank transfers over 58 prime rounds. The ordinary, shared and staged frames all matched the reference.
+
+Run the first twelve scripts with `python3 -B` and assertions enabled from the [paper directory](preprints/dyadic-rank/). All twelve passed. The last two scripts run in comparison mode.
+
+| Script | SHA-256 of script | SHA-256 of Python stdout |
+|---|---|---|
+| [check_cut_bank_body.py](preprints/dyadic-rank/check_cut_bank_body.py) | `b91ea1ed0cb91615854bd52569e404695aa96db5dfcd0fb912c9c02d90806a09` | `0d1418cc34457739202df58125e0310b4e6217194109b8357ca5df01520b9f96` |
+| [check_cut_bank_frame.py](preprints/dyadic-rank/check_cut_bank_frame.py) | `05fd3e5c79dcc9d5e52e51d3533c82d9abf6030f3d1680b3f2e3affdbd8864dd` | `14f5f6a5aee395730915a30fd0c8a2bb881a25475ad387d8fdc5280879948f42` |
+| [check_cut_bit_pins.py](preprints/dyadic-rank/check_cut_bit_pins.py) | `13c51977dcad0d3bef69787b7bf64d301a68f83e243778673947c0f1311658e8` | `bbb7abc68bec24bbd6eff27ca99302f0e52044a072e8fb88af85690ecbfd622d` |
+| [check_cut_bit_packed.py](preprints/dyadic-rank/check_cut_bit_packed.py) | `0f27dc69e91b41fae1bc6089f79b8f48ef755bcf62d377b3188f7643cbbd63b2` | `04405ab03e81fa71d71b9a4e4489727a3a25ed13cbddedd8b57e91f0299d7c05` |
+| [check_cut_bit_compiler.py](preprints/dyadic-rank/check_cut_bit_compiler.py) | `12e43757066bf5a860c9e8d1f473f17bc63f5b49c0c3644075d57a48e40276cb` | `bde00a690d0b669cc280270324b06820c13d72b07613b59f02b4f787aa1d8214` |
+| [check_cut_bit_rounds.py](preprints/dyadic-rank/check_cut_bit_rounds.py) | `e750637117935931a0fdeeeacbf4d8c27bd0b43fd74449100e42db5f7c513794` | `4a75a3f6219af1753d4a318034dcb3fdff3e8925baed2ecb85ac96fbd217a114` |
+| [check_cut_bit_walk.py](preprints/dyadic-rank/check_cut_bit_walk.py) | `d1fc095847685ecf55efb0d051df7321ce940174101e6fc1d0594f5bea4da247` | `eaaf25517328a8c2ed9ac4811de7f74199b1b06a7850d1bb27cb44a11bc7a90d` |
+| [check_cut_bank_reuse.py](preprints/dyadic-rank/check_cut_bank_reuse.py) | `23e4fe3ebac3b7cb01af50f85761e5d4b416c3e9398d24630d7ab0e04eb48c13` | `798e14d65942e5c222b0b0ed3423758ebce049c44516bf974331f522b43718ef` |
+| [check_cut_bank_lift.py](preprints/dyadic-rank/check_cut_bank_lift.py) | `600a96503489f750c005ca8a209dc3690a7ebada30bb279eb2e1b319ef0441a7` | `c26940de92f2752dc002fdf93fd929feb5f4fb0c74c52edc4d1ed035cb59a062` |
+| [check_cut_bank_fast.py](preprints/dyadic-rank/check_cut_bank_fast.py) | `0850a36ed2d7a43c20365f4b8b4c2a128021bc0cb33d61ee6face4d6ebea34b5` | `75f327e63a31dda982b9a66eb2e6c3a33dee3b60c2ae5cec66b233a40ff18bb0` |
+| [check_cut_bank_double.py](preprints/dyadic-rank/check_cut_bank_double.py) | `9120bda750f94253d980b872a274fc5732341999eb30ccd403cc7d138c868bc2` | `c095c8f8a2cc0a27bd71169a6aaa6c139ad1b0af0ee4fe6da0e0dd991fef83a9` |
+| [check_cut_bank_archive.py](preprints/dyadic-rank/check_cut_bank_archive.py) | `7fa43aeeeabef25dc4ea92a182a7313564e6888c3c9e6dd181699ff1d52fa768` | `f4793d7b2fc4572286c13b1f3044f834508500248b654fa7f7eceb3969a85321` |
+| [check_cut_bit_buckets.py](preprints/dyadic-rank/check_cut_bit_buckets.py) | `54c822897f9e25b7fab4e266cb14777cc002cfa6924ef561fa539ce03dc61320` | Comparison only |
+| [check_cut_bit_stamps.py](preprints/dyadic-rank/check_cut_bit_stamps.py) | `f2e61cbdf119e2e4a0fafd5e375c4a0a2157803562126282084513206b40efef` | Comparison only |
+
+**Lean comparisons.** For the first two and last two scripts, save each `--emit` output as a private Lean program, run it on the checked objects with the same serial flags and pass its plain stdout to the corresponding `--verify FILE`. All four comparisons passed. The body comparison checked 206,942 bits both before and after dense reduction. The frame comparison checked 7,878,256 scan columns, 3,516 accesses and 8,180 final read columns. The packed bucket comparison checked 88 files and 42,728 probes. The stamp comparison checked 69 files and 9,032 marks. SHA-256 digests of the programs and Lean outputs follow.
+
+```text
+5a4453ce7ff520cf514a3f5b58aa49b473079dc26edcfd6d100421bcb525cdf6  bank_body.lean
+df180f23362c57d7363b9cf61b7b42a145a8b9d333b925a10b723fddd1e0c487  bank_body.stdout
+d0741b29b3ea703a08593a5bac47dc66453edad82fc38060d8cd008e72d7d908  bank_frame.lean
+cb6e6a66708b2269b2bf6dcba3d3c584a7caa2e79f9a439016a8ef6f2768da83  bank_frame.stdout
+30c5d355a6345f151989073676a1f698cf7c30a2a852642bc19053eb9f8e1db5  bit_buckets.lean
+294b65f41b39b32009d819086bf97364a471acea1bc254299471fc3b2f0ccfc2  bit_buckets.stdout
+c6bc2310e0bd9f9b8d89348f4be5b93bb0bf8dbd723bd045beeede0f33e3748f  bit_stamps.lean
+f2de3d0d08228074a00eb5d0405ae83909e445f2edd6fed59bfd359dfe7550c3  bit_stamps.stdout
+```
 
 ## Tranche 122 on bakkie
 

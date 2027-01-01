@@ -6,7 +6,7 @@
 
 With $m=(p+2)n$ original sites, $U$ nonreturning walks and $A$ active endpoint pairs, the primary body has $G=pU+(p+2)A$ gates and ends at word $1+4m+6G$. [Sharing equal middle lists](../../lean/MathProofs/DyadicRank/StoredBodySharedFrame.lean) shortens the program by $p(d+1)$ gates at each matching boundary of length $d$. Both variants discover the buckets by walking. The [price](../../lean/MathProofs/DyadicRank/StoredBodyBudget.lean) covers specified counters and allowances of the primary route. Compiling from the saved factors, complete physical costs and unrestricted fast bit time remain open.
 
-Two builds of the [730-page paper](paper.pdf) matched. Lean verification of the 34 additions is pending. See the [proof map](../../lean/docs/dyadic-rank.md) and [checks](../../VERIFY-182.md#tranche-123-checks).
+Two builds of the [730-page paper](paper.pdf) matched. All 34 additions compiled. The scoped audit used only standard axioms and the kernel replay covered all 6,380 theorems in 320 fresh modules. The enlarged whole family remains **UNVERIFIED**. See the [proof map](../../lean/docs/dyadic-rank.md) and [checks](../../VERIFY-182.md#tranche-123-checks).
 
 **PARTIAL · [Tranche 122 on bakkie](../../VERIFY-182.md#tranche-122-on-bakkie).** [Sections 698–710](paper.pdf#page=701) start with the original length-prefixed lists and permutation. Given an anchor, the [constructor](../../lean/MathProofs/DyadicRank/StoredDoubleStart.lean) writes the doubled adjacency file and order with exactly $w(8n+2e)$ bit probes. Here $w$ is word width, $n$ counts vertices and $e$ counts target occurrences, including repeats. [Construction and preparation](../../lean/MathProofs/DyadicRank/StoredArchiveDouble.lean) together use at most $w(52n+8e)$ probes.
 

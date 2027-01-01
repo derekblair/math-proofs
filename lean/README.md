@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–727. [Tranche 123](../VERIFY-182.md#tranche-123-on-bakkie) adds a [generated grouped program](MathProofs/DyadicRank/StoredBodyGraph.lean), [signed file procedure](MathProofs/DyadicRank/StoredBodyFile.lean), [cost bound](MathProofs/DyadicRank/StoredBodyBudget.lean) and [product sharing](MathProofs/DyadicRank/StoredBodySharedFrame.lean). The cost depends on the number of two-edge walks. The fast rank-based implementation remains open. [Tranche 112](../VERIFY-182.md#tranche-112-on-nibbles) remains the last whole-family run.
+For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–727. [Tranche 123](../VERIFY-182.md#tranche-123-on-bakkie) adds a [generated grouped program](MathProofs/DyadicRank/StoredBodyGraph.lean), [signed file procedure](MathProofs/DyadicRank/StoredBodyFile.lean), [bank reuse across primes](MathProofs/DyadicRank/StoredBodySeries.lean), [cost bound](MathProofs/DyadicRank/StoredBodyBudget.lean) and [product sharing](MathProofs/DyadicRank/StoredBodySharedFrame.lean). The cost depends on the number of two-edge walks. The fast rank-based implementation remains open. [Tranche 112](../VERIFY-182.md#tranche-112-on-nibbles) remains the last whole-family run.
 
 ## Building the Lean library
 
