@@ -35,7 +35,7 @@ def zero():
     conjugation. The three doubles are independent, each with a nonempty
     mask on just its opposite group. The sum y of mask sizes is at least
     four, since the missed privates have cap three. Thus x=24-2y is 12,
-    14 or 16. For each independent set in the original three matchings,
+    14 or 16 at equality. Include negative gaps as a check. For each independent set in the original three matchings,
     tabulate all mask triples forbidden if that set remains independent.
     Sets of size below four cannot violate cap six with three doubles.
     """
@@ -44,9 +44,9 @@ def zero():
         base = p.matchings(perm)
         possible = [(i, j) for i, j in combinations(range(12), 2)
                     if i//4 != j//4 and not base[i] >> j & 1 and not base[i] & base[j]]
-        for x in (12, 14, 16):
+        for x in range(12, 17):
             contacts = [a for a in product(*(range(t, 16*t, t) for t in (1, 16, 256)))
-                        if x + 2*sum(map(int.bit_count, a)) == 24]
+                        if 8 <= 2*sum(map(int.bit_count, a)) <= 24-x]
             tests = []
             for s in p.independent_masks(base):
                 edges = [(i, j) for i, j in possible if s >> i & 1 and s >> j & 1]
@@ -71,6 +71,7 @@ def zero():
                             if h[j] >> i & 1:
                                 h[i] |= 1 << j
                     assert p.triangle_free(h) and p.within_cap(h, 6)
+                    assert x + 2*sum(map(int.bit_count, h[12:])) == 24
                     counts['records', x] += 1
                     sixes = [s for s in p.independent_masks(h) if s.bit_count() == 6]
                     # A missed six joins z and the omitted mark.
@@ -79,7 +80,8 @@ def zero():
                             counts['rows', x] += 1
                             assert any(not s & row for s in sixes)
     print('private edges, graphs, zero-gap records, rows with at most one double, passes')
-    for x, expected in [(12, (2, 4, 1068)), (14, (504, 48, 10272)), (16, (11568, 48, 7728))]:
+    for x, expected in [(12, (2, 4, 1068)), (13, (48, 0, 0)), (14, (504, 48, 10272)),
+                        (15, (3036, 0, 0)), (16, (11568, 48, 7728))]:
         data = tuple(counts[key, x] for key in ('graphs', 'records', 'rows'))
         assert data == expected
         print(x, *data, 0)

@@ -53,10 +53,9 @@ theorem extend (h : Thin A univ 8) (m : mass A univ = 262)
     have adj := (mem_neighbors.mp j).2
     have eq : neighborsIn A (S ∩ lowSet A) y = (neighborsIn A (lowSet A) y).erase x := by
       ext z
-      rw [mem_neighbors,mem_inter,mem_erase,mem_neighbors,mem_dual]
+      simp only [S,mem_neighbors,mem_inter,mem_erase,mem_dual,mem_univ,true_and]
       have no : A.Adj y z → ¬ A.Adj x z := fun f g =>
         h.tf (mem_univ x) (mem_univ y) (mem_univ z) adj g f
-      simp only [mem_univ,true_and]
       tauto
     have z : x ∈ neighborsIn A (lowSet A) y :=
       mem_neighbors.mpr ⟨(mem_filter.mp i).1,adj.symm⟩
@@ -70,7 +69,7 @@ theorem extend (h : Thin A univ 8) (m : mass A univ = 262)
     simp only [iff]
     split <;> omega
   intro y j
-  have set : neighborsIn A (lowSet A) y ⊆
+  have incl : neighborsIn A (lowSet A) y ⊆
       neighborsIn A (S ∩ lowSet A) y ∪ neighborsIn A (N ∩ lowSet A) y := by
     intro z k
     obtain ⟨a,b⟩ := mem_neighbors.mp k
@@ -82,7 +81,7 @@ theorem extend (h : Thin A univ 8) (m : mass A univ = 262)
       exact (mem_dual.mp j).2.2 b.symm
     exact mem_union.mpr (.inl (mem_neighbors.mpr
       ⟨mem_inter.mpr ⟨mem_dual.mpr ⟨mem_univ _,ne,f⟩,a⟩,b⟩))
-  have size := card_le_card set
+  have size := card_le_card incl
   rw [hits h d] at size
   exact (need y).trans (size.trans (card_union_le _ _))
 

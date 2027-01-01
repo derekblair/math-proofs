@@ -9,6 +9,7 @@ from focus103 import replace
 
 HEADER = """import MathProofs.Erdos151.RamseyCover110
 import MathProofs.Erdos151.RamseyWindow111
+import MathProofs.Erdos151.RamseyBlank111
 import MathProofs.Erdos151.RamseySeparation111
 
 /-! Isolated endpoint applications. Both 26/77 exclusions are inputs. -/
