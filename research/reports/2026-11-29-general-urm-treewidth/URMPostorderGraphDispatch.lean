@@ -18,14 +18,20 @@ abbrev Worker (σ : Type) := Port σ → Port σ
 
 def dummyBank : Switch.State := ⟨.done,.zero,[none],[none],[],[]⟩
 
-def route (f : Worker σ) : Handler (DeskOf σ)
-  | (u,⟨cs,b,none⟩) => (false,u,⟨cs,b,some (.ready dummyBank)⟩)
-  | (u,⟨[],b,some (.ready y)⟩) => (true,u,⟨[],b,some (.ready y)⟩)
-  | z => (false,f z)
+def route (f : Worker σ) : Handler (DeskOf σ) := fun z =>
+  match z.2.data with
+  | none => (false,z.1,⟨z.2.script,z.2.slots,some (.ready dummyBank)⟩)
+  | some (.ready _) => match z.2.script with
+    | [] => (true,z)
+    | _::_ => (false,f z)
+  | _ => (false,f z)
 
-def step (f : Worker σ) : Port σ → Option (Port σ)
-  | (u,⟨c::cs,b,some (.ready y)⟩) => some (f (u,⟨c::cs,b,some (.ready y)⟩))
-  | (u,⟨cs,b,some (.worker y)⟩) => some (f (u,⟨cs,b,some (.worker y)⟩))
+def step (f : Worker σ) (z : Port σ) : Option (Port σ) :=
+  match z.2.data with
+  | some (.worker _) => some (f z)
+  | some (.ready _) => match z.2.script with
+    | [] => none
+    | _::_ => some (f z)
   | _ => none
 
 def cost (v : σ → Nat) (z : Port σ) := z.1.length+Handoff.cells (bits v) z.2
@@ -71,6 +77,20 @@ theorem fits (v : σ → Nat) (P : Nat) (d : DeskOf σ) (g : Good w t j R D C d)
     rw [Handoff.cells,Teller.space]; omega
   | loaded e x s => exact Nat.le_trans (Teller.capacity v w e x false).1 (Teller.reserve s)
 
+private theorem agree (f : Worker σ) (z y : Port σ) (eq : step f z = some y) :
+    handle (route f) z = (false,y) := by
+  obtain ⟨u,cs,b,a⟩ := z
+  cases a with
+  | none => contradiction
+  | some a =>
+    cases a with
+    | worker => rw [← Option.some.inj eq]; rfl
+    | ready =>
+      cases cs with
+      | nil => contradiction
+      | cons => rw [← Option.some.inj eq]; rfl
+    | post | flush => contradiction
+
 private theorem prepend (f : Worker σ) (v : σ → Nat) {u a b : Port σ} {m n L : Nat}
     (r : Span (step f) (cost v) P u m a) (le : P ≤ L)
     (k : Call (handle (route f)) (Handoff.cells (bits v)) L a n b) :
@@ -79,16 +99,14 @@ private theorem prepend (f : Worker σ) (v : σ → Nat) {u a b : Port σ} {m n 
   | stop => simpa only [Nat.zero_add] using k
   | @next z y a m bnd eq _ ih =>
     rw [Nat.succ_add]
-    refine .more (Nat.le_trans bnd le) ?_ (ih k)
-    unfold step at eq
-    split at eq <;> first | contradiction | (cases eq; rfl)
+    exact .more (Nat.le_trans bnd le) (agree f z y eq) (ih k)
 
 variable {f : Worker σ} {v : σ → Nat}
 
 theorem loaded (lim : Limited best branch R)
     (run : Computes f v best branch w h R D C P T) (u : Word) (len : u.length = j+(j+h))
     {e : Env t} {x : Table} (s : Valid w j R D C e x) :
-    let d := result w e x
+    let d := result (σ := σ) w e x
     let z := act w h best branch u d
     Good w t j R D C z ∧ ∃ n, n ≤ T+Teller.time j R C ∧
       Call (handle (route f)) (Handoff.cells (bits v)) (u.length+charge t j R D C P)
@@ -109,8 +127,13 @@ theorem loaded (lim : Limited best branch R)
     have k := prepend f v a (Nat.add_le_add_left (Nat.le_max_left P _) u.length) b
     refine ⟨n+m,by split at hm <;> omega,?_⟩
     unfold charge
-    by_cases z : value u = 0 <;>
-      simp only [Teller.finish,Jobs.event,z,ite_true,ite_false] at k ⊢ <;> exact k
+    rw [Teller.finish] at k
+    rw [Jobs.event]
+    by_cases z : value u = 0
+    · rw [ite_eq_left z] at k ⊢
+      exact k
+    · rw [ite_eq_right z] at k ⊢
+      exact k
 
 private theorem first (cs : List (Cmd t)) (ok : Close.Safe cs 0) :
     bank (cs,[]) [] = dummyBank := by

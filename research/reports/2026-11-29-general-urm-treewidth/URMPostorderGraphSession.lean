@@ -99,7 +99,7 @@ theorem execute (a : Writer σ) (es : List (Row p w)) (tail : Word)
     let root := table (Keyed.rules best branch) (proposal (width es+1)) (tree es)
     let desk := Commit.result (σ := α) w (([] : List (Cmd (width es))),[root]) []
     let step := Handoff.run a (Commit.handle (Dispatch.route f))
-    ∃ n, n ≤ time es tail U (Dispatch.delay j C T) ∧
+    ∃ n, n ≤ time es tail U (Dispatch.delay j R C T) ∧
       Run step (Setup.input es tail) n (.solve (Trial.start 0 k,pack tail.reverse desk)) ∧
       ∀ i s, Run step (Setup.input es tail) i s →
         i ≤ n ∧ Process.space (Index.used (cost a (Commit.bits v))) s ≤
