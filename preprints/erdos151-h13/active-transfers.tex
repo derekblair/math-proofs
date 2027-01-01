@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1022}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1042}
 \author{Math Proofs project}
 \date{1 January 2027}
 
@@ -180,6 +180,8 @@ the same 25-vertex layouts. Sections 993--1010 give two
 routes to the single-blank bound, separate the five doubles
 and select two roots at 131 edges. Sections 1011--1022
 derive the linked cut and count the ties at 131.
+Sections 1023--1042 give two marked tests, complete the five
+external searches and combine the conditional implications.
 The four formal tests remain open.
 Section references below refer to the main manuscript.
 
@@ -16358,5 +16360,365 @@ At order 25 use the same bound of 66 as before.
 
 The middle column need not be decided for general placements
 in order to use this implication.
+
+\section*{The degree sum on four marks (Sections 1024--1026)}
+
+In a graph on $n$ vertices call a vertex outside a marked set $M$
+blank if it has no neighbor in $M$. Write $c(M)$ for the sum of
+the degrees of the marks, measured entirely in this graph.
+
+\begin{proposition}
+For the conclusion of Section 1023 it suffices to have the following
+two inequalities. In a triangle-free graph of cap seven with
+$(n,e)=(25,66)$ or $(26,76)$, any independent four marks with
+exactly two blanks satisfy $c(M)\ge 2n-26$.
+\end{proposition}
+\begin{proof}
+In a placement the marks are independent, there are sixteen
+vertices with one mark neighbor each, and all $n-22$ remaining
+nonblank vertices outside $M$ have two. Hence
+$c(M)=16+2(n-22)=2n-28$. Deleting a closed neighborhood in
+the surrounding graph reduces the cap from eight to seven.
+The stated inequalities therefore exclude both placements.
+\end{proof}
+
+\begin{lemma}
+Assume the edge floors $37,44,51$ at cap six and orders $19,20,21$,
+respectively. For degree $d$ write $c$ for the number of edges
+remaining after deletion of the closed neighborhood. Minimize
+$2c+2d^2-ad$. The possible inner orders and sizes lie in
+the indicated ranges.
+\[
+\begin{array}{c|r|ccc}
+(n,e)&a&18&19&20\\ \hline
+(25,66)&8&30\text{--}32&37\text{--}39&44\\
+(26,76)&10&30\text{--}32&37\text{--}40&44\text{--}46
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+The total score is $(n-a)2e$, since the sum of the degrees
+of neighbors over all vertices equals the sum of the squared
+degrees. The respective averages are strictly below $90$ and
+$94$. Substitute $0\le d\le 7$, $c\ge e-7d$ and the cap-six
+floor at order $n-1-d$. At orders 17 and 18 use 24 and 30.
+For the first line even 49 at order 21 suffices. These
+inequalities give the displayed ranges.
+\end{proof}
+
+For the first line the external scan of 21,493 tables gives
+$56{,}589{,}545$ independent quadruples and no example with
+fewer than three blanks. At the second line use the fifteen
+two-blank records from Section 954, all at $20/44$.
+Seven records give $c(M)=26$ and eight give $c(M)=27$.
+Lean checks the latter comparison and uses an empty list in
+the first line. That empty list requires a proof of absence.
+Both lists require coverage, with the marks carried along.
+
+\section*{Two certificates at 131 edges (Sections 1027--1028)}
+
+A light eight here means a vertex of degree eight whose
+neighbors have total degree at least 63. At 131 edges it
+leaves at most 68 edges by triangle freedom.
+
+\begin{proposition}
+Let a triangle-free graph of order 34 and cap eight have
+131 edges. Each of the following conditions suffices for a
+light eight.
+\begin{enumerate}
+\item The graph can be obtained by a single edge deletion from
+one of the six numbered graphs of Section 1027.
+\item The graph is isomorphic to one of the 45 tables of
+Section 1028.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For the first condition the kernel checks a list of light
+eights on each enlarged graph. In 791 of the 792 possible
+deletions some listed closed neighborhood avoids both ends.
+Its degrees are unchanged. The exception deletes $\{14,15\}$
+in the third graph and leaves
+$\{2,3,5,14,15,23,24,25,29\}$ independent, contrary to the
+cap. For the second condition the certificate gives a light
+eight directly on each table. Transport the witnesses by the
+numbering.
+\end{proof}
+
+At $26/76$ the 256 enlarged packs of Section 954 all have
+49 entries and yield the six graphs after forgetting the
+row order and root. The required total is 48.
+At $26/77$, under minimum degree seven, the seven row
+lengths sum to $131-7-77=47$ and are six or seven, hence
+five are seven. Two rows missing a common independent seven
+would give an independent nine. The 401 records of Section
+1009 pass the pair and degree tests and supply the 45 graphs.
+Of these records, 95 already have an independent nine.
+Allowing such records does not weaken the witness check.
+This description of the origins of the lists is external.
+
+\section*{At least five, and sometimes six (Sections 1029--1030)}
+
+For the next two sections impose all the extension conditions of
+Section 1004. In particular each row meets exactly one low column,
+and each column has at least two neighbors among the low columns
+and the two short rows together.
+
+\begin{lemma}
+If the minimum at $26/77$ is 94 and no seven minimizes, at least
+five sixes minimize. If also no four minimizes, at least six
+sixes minimize.
+\end{lemma}
+\begin{proof}
+Section 1016 gives four. In the case of equality use Section 1017.
+There are two missed columns, adjacent low sevens, and three low
+sixes. Of the eleven columns private to rows, three are these low
+sixes and eight are sevens. Fix a missed column $x$. At most one
+private column of any given row avoids $x$. Indeed two would be
+independent by triangle freedom and could join $x$ and the six
+other rows. Thus $x$ sees at least four private columns. If $k$
+of its neighbors are low sixes, its neighbor degree sum is at least
+\[
+  7+4\cdot 7-k+2\cdot 5=45-k.
+\]
+It equals 43. Each missed column needs at least two of the
+three low sixes, impossible since adjacent columns have no
+common neighbor.
+
+Now suppose exactly five sixes minimize and no four or seven
+does. Write $s=2c+2d^2$ and let $t$ be one for a minimizing
+six and zero otherwise. The slack $s+t-89-11d$ is nonnegative
+by Section 1015 and sums to
+\[
+ 26\cdot154+5-89\cdot26-11\cdot154=1.
+\]
+A degree below four costs at least two, as does a four that
+does not minimize. At fives and sevens the slack is even.
+Thus exactly one six contributes a unit. At a six, slack zero
+or one gives $c=41$ or $42$, respectively. The corresponding
+neighbor degree sums are 36 and 35. Hence the sum of those
+neighbor degrees over all sixes is odd. Each six has six
+neighbors, and only fives, sixes and sevens occur. Modulo two
+the sum therefore equals the degree sum internal to the sixes.
+That sum is even.
+\end{proof}
+
+The second alternative requires allowing a four at $21/51$.
+The coverage test below uses the weaker count of Section 1016
+and does not impose the extra load conditions.
+
+\section*{Two outer rows (Sections 1031--1032)}
+
+\begin{lemma}
+Under the same extension conditions the neighborhoods on the
+columns of any two rows have union of size at least nine.
+\end{lemma}
+\begin{proof}
+Write $U$ for this union and $L$ for the seven low columns.
+Take the remaining five rows and all columns outside $U$.
+The resulting graph $F$ has cap six since both omitted rows
+could join any independent set there. Thus $31-|U|\le23$.
+If $|U|=8$, the order-23 floor gives
+\[
+ 66\le e(F)=77+47-(64-|U\cap L|)+e(U).
+\]
+Indeed deleting $U$ isolates the selected rows. Each row meets
+$L$ once. The edges of $U$ can only join the two exclusive parts
+and each part has size at most two. Hence $e(U)=4$ and
+$|U\cap L|=2$. Both rows are short and the two exclusive parts
+span a complete bipartite graph with parts of size two.
+The two low columns in $U$ lie one in each part.
+
+Count directed edges from vertices of $F$ to all of $L$.
+The 18 remaining columns have no neighbors among the short rows,
+so they send at least 36 such edges. The other five rows send
+five. Counting back, each of the five low columns outside $U$
+has at most six neighbors in $F$. The other two have at most
+five each since they have two neighbors inside $U$. This gives
+at most 40 against 41.
+\end{proof}
+
+For a cheaper preliminary test it suffices to use the first
+bound $|U|\ge8$, which uses only the cap. Enlarge the seven rows
+independently to maximal independent sets on the columns.
+They remain distinct, have lengths at least six with at least
+five sevens, and no two miss the same independent seven. Thus
+they form a clique with these length restrictions in the
+compatibility graph on maximal rows.
+
+\section*{Enumerating the actual rows (Sections 1033--1035)}
+
+\begin{lemma}
+Fix a numbered core with $q$ vertices, $c$ edges and cap six.
+Consider restoring $d=25-q$ independent neighbors of the root
+to obtain 26 vertices, 77 edges and cap seven. The procedure of
+Section 1033 counts each feasible multiset of actual rows once.
+\end{lemma}
+\begin{proof}
+An independent set containing the root has size at most seven.
+For a set avoiding it, choose any $j$ of the $d$ rows. The
+columns missed by them all must have independence number at most
+$7-j$. These tests suffice as well as being necessary. Enlarging
+rows while keeping each row independent preserves the tests.
+Enumerate maximal independent sets by taking a pivot and branching
+on the first chosen vertex of its closed neighborhood. Every
+maximal independent set must meet that neighborhood. Carry
+previously excluded vertices forward in the recursion to test
+maximality. Take multisets, allowing equal rows.
+
+To identify a unique initial multiset for an actual solution,
+complete each row by a greedy scan through the column numbers.
+For $R\subseteq C$ with $C$ independent, this scan starting at
+$R$ gives $C$ precisely when each vertex outside $C$ has a
+neighbor in $R$ or in the earlier part of $C$. This follows by
+induction along the scan. The condition persists for every
+intermediate row between $R$ and $C$. Order the completed rows
+and, within equal completions, sort the actual masks in
+nondecreasing order.
+
+Delete entries in lexicographic order of row and column until
+$77-c-d$ entries remain. A feasible final multiset has a unique
+deletion sequence by the preceding ordering. Its intermediate
+rows satisfy the subset tests and the completion rule. When a
+column is deleted from a row, only subsets newly missing the
+column need to be checked, and only independent sets containing
+it can violate the bound for the first time. The test for the
+minimizing root uses the actual graph and allows ties.
+\end{proof}
+
+For the largest stream, $19/41$, take slope seven. The total
+score is $984<19\cdot52$. Substitute $d\le6$, $c\ge41-6d$ and
+the cap-five floors $11,15,20,25,31$ at orders 12 to 16. The
+inner cases are $13/15$--$18$, $14/20$--$23$ and $15/25$--$27$,
+with the upper numbers indicating edge counts. This window is
+checked formally. The external generation uses slope five at
+$13/17,13/18$ and slope eight at $14/23$.
+
+\[
+\begin{array}{c|r|r|r}
+\text{core}&\text{numbered inputs}&\text{actual lists}&\text{minima}\\ \hline
+18/33&8652&945424&426\\
+19/39&10447&1770636&1576888\\
+19/40&172534&6225334&1743116\\
+19/41&1990118&8902730&14728\\
+20/46&10119&2120612&473407
+\end{array}
+\]
+At $18/33$ test every minimum directly. Elsewhere first apply
+the necessary clique test of Section 1032. Across the other four branches exactly eight minima pass, all at $19/39$.
+No compatible pair of sixes completes the five sevens in any of
+these runs. The five runs cover $2{,}191{,}870$ numbered cores and
+$3{,}808{,}565$ minima. The earlier strict cases in Section 1009 give the
+401 records used above. These are external results for the
+supplied streams, conditional on coverage for the application.
+
+\section*{Enclosing the maximal graphs (Sections 1036--1039)}
+
+Let $B$ be the fixed 129-edge graph of the copy test on 34
+vertices. Add the thirteen nonedges with no common neighbor in
+$B$ to obtain $U$.
+
+\begin{lemma}
+For a triangle-free graph $G$ on 34 vertices with cap eight,
+containing $B$ is equivalent to admitting a numbering with
+$G\subseteq U$.
+\end{lemma}
+\begin{proof}
+Fix the numbering supplied by a copy. Every pair outside $U$
+has a common neighbor in $B$ and cannot be an edge of $G$.
+Conversely, for every edge $e$ of $B$ the certificate in
+\texttt{RamseyEnvelope113} supplies an independent nine in $U-e$.
+The kernel checks these 129 witnesses. Hence $G\subseteq U$
+and the cap force every edge of $B$.
+\end{proof}
+
+\begin{proposition}
+Consider graphs as in the lemma with 129 through 131 edges
+and an eight whose closed neighborhood leaves 67 or 68 edges.
+It suffices for the copy conclusion to number the maximal
+restorations described below by the 39 enclosed tables or, at
+132 edges, the two exceptional tables of Section 1039.
+\end{proposition}
+\begin{proof}
+Fix the eight, its neighborhood and the subgraph on the 25
+other vertices. Take a maximal triangle-free extension $H$
+with these data. It has cap eight since it contains $G$.
+The eight neighbors form an independent set and each can
+have at most seven neighbors among the 25 columns. Thus
+$129\le e(H)\le68+8+8\cdot7=132$. If $e(H)=132$ then
+$H$ has some edge outside $G$, and deleting that edge still
+leaves cap eight.
+
+Each exceptional table has 132 edges, with an independent
+nine after deletion of any edge. This rules out both tables.
+The other 39 tables lie inside $U$. Hence $G$ lies inside
+$U$ as well. Apply the lemma.
+\end{proof}
+
+The control enumeration starts with five layouts at $25/67$
+and 31 at $25/68$. Of nine packs in the first group, eight
+pass the cap and all eight fit. Of 92 in the second group,
+62 pass and 58 fit. The four others are the two critical
+exceptions up to numbering. This reverse check on known graphs
+leaves forward coverage open.
+
+\begin{proposition}
+The preceding maximal coverage implies the sparse test.
+With the three raised floors and coverage at $26/76$ and
+$26/77$ it also implies the endpoint at 131 edges.
+\end{proposition}
+\begin{proof}
+At 129 edges use the census in the sparse test to get an
+eight leaving 67 edges. At 130, absent such an eight, the
+old floor of 67 rises to 68. The tight-cut count then gives
+at least six eights leaving 68 edges. Each case gives a copy.
+
+At 131, outside the copy case, every eight must leave at least
+69 edges. A seven leaving 76 would give a light eight by the
+first certificate of Section 1027, using the minimum window
+above. Thus every seven leaves at least 77. Sections 955--956
+give minimum degree seven and load at least two everywhere.
+Section 1003 gives a seven leaving 77. On these 26 vertices
+take the minimum of Section 1016, using the three floors.
+Coverage at this minimum by the 45 graphs gives a light eight
+by the second certificate. It leaves at most 68, a contradiction.
+\end{proof}
+
+\section*{Prices on the 33 tables (Sections 1040--1042)}
+
+\begin{lemma}
+Give weights $w_J\ge0$ to independent sevens $J$ of a graph
+on 26 columns. If every maximal independent row misses weight
+at least $b$ and $\sum_J w_J<7b$, seven mutually nonadjacent row vertices
+with independent neighborhoods on the columns cannot be
+restored with cap eight.
+\end{lemma}
+\begin{proof}
+Extend each row separately to a maximal independent set.
+The original row misses at least as much weight. If two
+row vertices miss the same $J$, those vertices together with
+$J$ are independent. Hence the sum charged to seven rows is at
+most the total weight, contradicting the two inequalities.
+\end{proof}
+
+Keep the two price lists at 79 edges. On the 31 supplied
+tables at 80 edges the new lists have 957 terms of total
+weight 1035. The multiplicities at $b=3,4,5,6$ are $1,8,13,9$,
+respectively. External integer checks cover 15,856 maximal rows
+and all 300,457 independent sets on the latter tables.
+The kernel checks the strict total inequalities. To infer the
+contact test it requires numbering of every relevant cut through
+80, membership of the priced masks among the independent sevens
+and the comparisons for every maximal row.
+
+The isolated replay checks 115 modules and audits 3,355
+constants. The joint implication uses these pocket inputs,
+the three improved cap-six floors, maximal coverage at
+$25/67,25/68$, the two restoration covers at $26/76,26/77$
+and the two marked covers at $25/66,26/76$. It proves the
+four tests from these assumptions. The full generated copy,
+bridge, contact and endpoint chains remain unverified.
+The four formal tests of Section 169 and general Erd\H{o}s
+\#151 remain open. The order-free result of Section 843
+is unchanged.
 
 \end{document}

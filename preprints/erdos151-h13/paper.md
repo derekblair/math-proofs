@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–930 study the copy and endpoint tests, including a counterexample to the unrestricted budget 56 in §925. Sections 931–978 reduce the 131-edge calculation to four profiles under the stated assumptions, give a conditional floor at order 27 and treat the 132-edge comparison. Sections 979–992 correct the count in §967, give a common pocket cover and compare two budgets at 25/68. Sections 993–1010 revisit the single blank, the five doubles and the choice of a root at 131. Sections 1011–1022 derive the linked cut and give a new choice at a tie. The four tests of §169 and general Erdős #151 remain open.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–992 study the copy, contact and endpoint tests, including a counterexample to the unrestricted budget 56 in §925 and a correction to §967. Sections 993–1022 give the linked cut, the single-blank comparison and a choice of a root at 131 edges. Sections 1023–1042 reduce three marked tests to two, complete five external searches and give one conditional proof of all four tests in §169. Those tests and general Erdős #151 remain open.
 
 ### 1   From a free set to a transversal
 
@@ -11240,6 +11240,204 @@ Lean checks this implication for arbitrary graphs of the indicated form. Section
 The pair inequality used in §1022 is weaker at order 26 than an assumption of the endpoint itself. Keep the separate bound for two marks when the first has a row of length six. If the restoration has order 26, its degree sum is at least 152. This is the sum on the surviving points plus twice their total label size, exactly the mass in §1022.
 
 Thus a failure of the desired floor 77 has mass 152, since mass is even. At order 25 the pair inequality still gives 66. The two cases to exclude are now 25/66 and 26/76. This deduction concerns restorations at the endpoint. It gives no exclusion of 26/75 for arbitrary placements.
+
+### 1024   Count just the incidences
+
+In a placement of §1021 write n for the number of vertices and M for the four marks. Let c(M) be the sum of their degrees in the deletion. Independence of M lets us count at the other end of every edge. Two vertices contribute zero, sixteen contribute one, and every remaining vertex contributes two. Thus
+
+> c(M) = 16 + 2(n − 22) = 2n − 28.
+
+For the exclusion we can forget the graph of order 33. It suffices that in every triangle-free graph of cap seven of the indicated order and size, each independent quadruple with exactly two blanks satisfies c(M) ≥ 2n − 26. This test does not prescribe private groups or require that the pairs be different.
+
+The resulting degree thresholds are 24 at 25/66 and 26 at 26/76. A placement would have just 22 or 24. In particular the six outer rows used at 26/76 in §954 are unnecessary if we keep the marks on the numbered tables.
+
+---
+# Locating the marked cuts
+
+## Two lists of possible minima
+
+### 1025   The windows at 66 and 76
+
+Use the score 2c + 2d² − ad at a vertex of degree d leaving c edges after deletion of its closed neighborhood. On n vertices with e edges the sum is (n − a)2e. At 25/66 take a = 8, so some score is below 90. At 26/76 take a = 10 and the threshold is 94. The sums are 2,244 and 2,432 respectively.
+
+For a minimizer use d ≤ 7 and c ≥ e − 7d. Use the cap-six floors at the remaining order n − 1 − d, including 37, 44 and 51 at orders 19, 20 and 21. This leaves the following possibilities, given as order/edges after the inner deletion.
+
+| Cut | Slope | Possibilities |
+| 25/66 | 8 | 18/30–32, 19/37–39, 20/44 |
+| 26/76 | 10 | 18/30–32, 19/37–40, 20/44–46 |
+
+The first line needs only the first two raised floors. In the second line the list equals that for a strict minimum below 94 at 26/77.
+
+### 1026   Replaying the marked tests
+
+On 21,493 supplied tables at 25/66 the independent quadruples number 56,589,545. None has fewer than three blanks. Exactly 979 have three. Counting by degree sum from 20 to 25 gives 6, 53, 293, 456, 153 and 18.
+
+At 26/76 the two-blank records of §954 all come from 20/44. Restoring those fifteen cores gives 35,748 lists retaining the minimum and fifteen records. Seven have degree sum 26 and eight have 27. The Lean implication at 25/66 takes emptiness as input. At 26/76 the kernel checks all fifteen sums against 26. Coverage by these lists, including emptiness at 25/66, is an input. The count of quadruples and the generation of the records are external.
+
+---
+# Deleting a seven at 131 edges
+
+## Finding an eight with a small cut
+
+### 1027   One lost edge at 26/76
+
+In §954 the 256 enlarged restorations have 49 entries. The budget is 131 − 76 − 7 = 48. Forget the root and row order in the enlarged graph on 34 vertices. Renumbering the 256 graphs gives six tables with multiplicities 96, 48, 32, 48, 24 and 8.
+
+Call an eight light here if the degrees of its neighbors sum to at least 63. When an edge disjoint from its closed neighborhood is removed, both its degree and that sum stay fixed. Triangle freedom then gives at most 131 − 63 = 68 edges outside the closed neighborhood.
+
+Allow the lost edge anywhere. Of the 792 choices, 791 admit a light eight with untouched closed neighborhood. In table three, removal of the edge 14–15 makes the following set independent, in the zero-based numbering of the certificate.
+
+> 2, 3, 5, 14, 15, 23, 24, 25, 29
+
+Lean checks both alternatives and their transfer to any numbering. Thus the required implication at 26/76 follows from coverage by single-edge deletions of the six tables.
+
+### 1028   Keeping the graphs at 26/77
+
+Take a triangle-free graph of cap eight with 131 edges on 34 vertices and minimum degree at least seven. At a seven leaving 77 edges the outer rows have total length 47. Five have length seven and two length six. Any two rows together hit every independent seven in the 26 columns, since otherwise those two row vertices extend a missed seven to nine.
+
+Keep every restoration in §1009 that passes the pair and degree tests, before the load test. The 276 and 125 records from 18/30 and 18/31 give 45 numbered graphs after identification. All have a light eight. The minimum cut there is 67 on 160 records and 68 on 241. These counts include 95 records with an independent nine. Lean checks a witness on each of the 45 graphs. No test of quietness is required on these particular tables.
+
+---
+# Two improvements at a tie
+
+## The effect of the seven rows
+
+### 1029   A second count at four
+
+For §§1029–1031 impose all the extension conditions of §1004. Suppose the minimum at 26/77 is 94, no seven attains it and just four sixes do. Under the extension equations, §1017 gives two missed columns, both low sevens, and three low sixes. The eleven columns with one row contact consist of these three and eight other sevens.
+
+Fix a missed column x. At most one column private to each row can avoid x. Two such columns are independent since they share that row, so they could join x and the other six row vertices. Thus x sees at least four of the eleven. It sees the other missed column too. The two further contacts cost at least five apiece. If k of its neighbors are low sixes, the neighbor degree sum is at least 7 + 28 − k + 10. The actual sum is 43. Each missed column therefore sees at least two of the three low sixes. They cannot share one since they are adjacent. This proves the strengthening to five in Lean.
+
+### 1030   When five is impossible too
+
+Now suppose neither a four nor a seven attains the minimum 94. Write s = 2c + 2d² before the slope adjustment. Give a vertex credit one if it is a minimizing six, zero otherwise. The slack s + credit − 89 − 11d is nonnegative by §1015. If there are five minimizing sixes, total slack is 4,004 + 5 − 26 · 89 − 11 · 154 = 1.
+
+Degrees below four cost at least two, as does a four without equality. At fives and sevens the slack is even. At a six the slack plus the neighbor degree sum equals 36 whenever the slack is at most one. Thus summing neighbor degrees over all sixes gives an odd number.
+
+This is impossible. Each six has six neighbors. Only the degrees 5, 6 and 7 occur. Modulo two the sum over the sixes equals their internal degree sum, which is even. Hence one can take 18/33, take 21/51, or require at least six minimizing sixes at 19/41. The alternative in §1016 still avoids 21/51.
+
+---
+# Contact between two rows
+
+## A bound from the extension itself
+
+### 1031   At least nine columns
+
+Write S for the columns, N for the seven row vertices, D for the two short rows, L for the seven low columns. Take two rows with union U. The remaining five row vertices and S minus U form a graph F of cap six, since an independent seven could join the two omitted rows. The order bound below 24 gives |U| ≥ 8.
+
+Suppose |U| = 8. Then e(F) ≥ 66. There are 77 + 47 = 124 edges before removing the columns and rows. The columns in U have degree sum 64 − |U ∩ L|. Removing them isolates the two selected rows. Hence
+
+> 6 ≤ e(U) + |U ∩ L|.
+
+Each row meets L once. Edges in U run only between the two exclusive parts, each of size at most two. Equality forces two short rows, a complete square between the exclusive parts and two distinct low columns there.
+
+The 18 surviving columns see no short row, hence each has at least two neighbors in L. The five remaining rows each see one. Thus F sends at least 41 directed incidences to L. In reverse, five low columns in F have degree at most six there, and the other two lose at least two of their seven contacts to U. This gives at most 40. The contradiction proves the bound without a separate exclusion at order 23.
+
+### 1032   A cheaper necessary test
+
+Enlarge each row independently to a maximal independent set of S. The resulting seven rows are distinct even by the weaker bound eight. At least five have length seven and all have length at least six. No two miss the same independent seven. Form the graph on maximal rows of lengths six and seven by making this last condition adjacency for distinct rows. It must have a clique of seven with at least five sevens. This is only a necessary test. The search at 18/33 went directly to the actual rows.
+
+---
+# Restoring the graph on 26 columns
+
+## Generating the inner rows in reverse
+
+### 1033   A unique completion for counting
+
+Fix a numbered core on q vertices with c edges. We need d = 25 − q inner rows with 77 − c − d entries. For each row scan the vertices in order, adding a vertex whenever possible while keeping independence. The resulting maximal rows may repeat. Enlarging preserves the cap on the whole restoration.
+
+Generate multisets of d maximal rows. A subset of j rows must miss a set of columns of independence number at most 7 − j. This tests all independent sets avoiding the root. A set containing the root has size at most seven by the core bound. For the largest two runs enumerate maximal independent sets by branching on a pivot and its neighbors. Every maximal independent set meets this closed neighborhood. Exclude preceding choices to take each set once.
+
+Delete entries in increasing order of row and then column to reach the budget. Require increasing order of the retained masks within equal completions, allowing equality. On deleting y from a row, recheck the subset bound only for subsets newly missing y and independent sets containing y.
+
+For a proposed completion C of a retained set R, every vertex outside C must have a neighbor in R or among the earlier members of C. This is necessary and sufficient by induction through the scan. The test persists for every intermediate set between R and C. Thus the procedure counts each admissible unordered list of actual rows once. Test the score on these actual rows, retaining ties.
+
+### 1034   The largest core list
+
+At 19/41 use slope seven. The score sum is 12 · 82 = 984, below 19 · 52. With degree at most six use the cap-five floors 11, 15, 20, 25 and 31 at orders 12 to 16 and c ≥ 41 − 6d. A minimizer leaves 13/15–18, 14/20–23 or 15/25–27. Lean checks this window. Within it, generate 13/17 and 13/18 at slope five and 14/23 at slope eight. The resulting 19/41 stream has 1,990,118 distinct numbered graphs. There is no division by automorphisms.
+
+---
+# Completing the searches of §1016
+
+## External counts on the supplied cores
+
+### 1035   The other five branches
+
+The table counts the input cores, the actual lists at the exact budget and those retaining the minimum at slope ten. The 19/41 run accepts every tie at the inner root, without requiring three other minimizing sixes.
+
+| Order | Cores | Lists | Minima |
+| 18/33 | 8,652 | 945,424 | 426 |
+| 19/39 | 10,447 | 1,770,636 | 1,576,888 |
+| 19/40 | 172,534 | 6,225,334 | 1,743,116 |
+| 19/41 | 1,990,118 | 8,902,730 | 14,728 |
+| 20/46 | 10,119 | 2,120,612 | 473,407 |
+
+At 18/33 the direct test reaches 1,478 choices of five rows. At 19/39 eight minima pass §1032 and give 267,168 choices. The other three branches have no clique of the required kind. No pair of sixes completes a choice in any of the five runs. Together the five runs account for 2,191,870 cores and 3,808,565 minima. The only degree-compatible records over all branches of §1016 are the 401 from §1009. This is a calculation with the input lists. Completeness of the lists is a separate question.
+
+### 1036   How the two deletion sizes work together
+
+Start at 131 with the cut floors of the endpoint. If either cut 25/67 or 25/68 implies a copy, the outside case requires every eight to leave at least 69 edges. Assume coverage at 26/76 by the deletions of §1027. Thus every seven must leave at least 77. Sections 955–956 and 1003 now give a seven leaving exactly 77, with every degree at least seven.
+
+Assume the three raised floors of §1025. Section 1016 applies to this cut. Require coverage of the resulting graphs on 34 vertices by the 45 tables of §1028. A light eight then contradicts the floor 69. This proof uses neither the stronger tie counts nor the final row condition of §1004 on the listed graphs.
+
+---
+# A common graph for the copy tests
+
+## Reversing containment at cap eight
+
+### 1037   A graph with thirteen extra edges
+
+On the numbered 34 vertices start with the fixed 129-edge graph B of the copy test. Add every missing pair with no common neighbor in B, giving a graph U with 142 edges. Triangle freedom is imposed on the graph being tested. It need not be imposed on U.
+
+If a triangle-free graph contains B it lies inside U in the same numbering. For the converse, the certificate gives for each edge of B a set of nine vertices independent in U with that edge removed. A spanning subgraph of U of cap eight therefore contains every edge of B. Lean checks the 129 witnesses and the common neighbors for the excluded pairs.
+
+### 1038   Enlarge only the rows
+
+Take a triangle-free graph of cap eight with 129 to 131 edges on 34 vertices. Suppose deleting an eight and its neighborhood leaves 25 vertices with 67 or 68 edges. Fix the neighborhood and the graph on the 25 columns. Extend to a maximal triangle-free graph with these data. Only edges between the eight rows and the columns can be added.
+
+This preserves the cap. Each row has length at most seven so the result has at most 132 edges. If it has 132, removing any one added edge still leaves a supergraph of the original and hence preserves the cap. It suffices to enclose in U the maximal restorations with at least 129 edges, except those at 132 for which every edge deletion creates an independent nine.
+
+This supplies the copy implication in §1036. It also suffices at the two smaller budgets in the sparse test. At 129 its census gives at least four cuts at 25/67. At 130, if no such cut occurs, the assumed floors and parity give the floor 68 at eights. The count at that floor gives at least six cuts at 25/68. Either case supplies a copy.
+
+---
+# Two finite families
+
+## The remaining numbering conditions
+
+### 1039   Restoring the control layouts
+
+Use the earlier layouts obtained by deleting an eight from known graphs. Count packs of eight maximal rows passing the pair test. Reject a pack if some subset of rows violates the independent-set bound.
+
+| Cut | Layouts | Packs, rejected, inside U, exceptional |
+| 25/67 | 5 | 9, 1, 8, 0 |
+| 25/68 | 31 | 92, 30, 58, 4 |
+
+The images in U give seven and 32 distinct tables, respectively. The four other survivors are copies of the two exceptional graphs at 132 edges in §925. For these two tables check 264 independent nines, one per edge deletion. Thus numbering every maximal restoration of §1038 by the 39 enclosed tables or, at 132, by one of the exceptional tables would suffice. The calculation starting from known graphs cannot establish this forward coverage.
+
+### 1040   Integer prices at 80 edges
+
+For the pocket test assign integer weights to independent sevens on the columns. Charge a row the sum of weights on the sevens it misses. Extending a row to a maximal independent set can only lower the charge. Two rows in a restoration cannot miss the same seven. Thus if each maximal row pays at least b and the total weight is below 7b, no seven rows can occur.
+
+Keep the two previous lists at 79 edges. On the 31 tables at 80 the new weights have 957 positive entries of total weight 1,035. The values of b are 3, 4, 5 and 6 on one, eight, thirteen and nine tables respectively. The external check enumerates 300,457 independent sets, including the empty sets, with 15,856 maximal rows. The formal implication checks the strict total bounds. It needs the numbering of the cuts through 80 and the validity and row comparisons for these prices.
+
+---
+# What the calculations establish
+
+## Scope of the certificates
+
+### 1041   A single conditional implication
+
+The isolated Lean replay checks 115 modules. The axiom audit covers 3,355 constants. It includes the following joint implication with the original four tests as conclusions.
+
+Assume the three cap-six floors of §1025, the pocket numbering and price checks of §1040, coverage of the maximal restorations as in §1039, coverage at 26/76 and 26/77 as in §§1027–1028 and coverage for both marked lists of §1026. Then the short contact test, the sparse test and both endpoint tests hold.
+
+The two uses of 26/76 have different inputs. At 132 the placement keeps four marks on the columns and the degree sum is enough. At 131 there are no marks in the search. The test keeps the seven outer rows and produces a cut at an eight. Both use the same range for the minimizing vertex.
+
+### 1042   Remaining proof obligations
+
+The kernel checks on the numbered graphs transfer the listed witnesses to arbitrary numberings. They give no enumeration theorem. In particular, the empty list at 25/66 requires a proof excluding every two-blank record. The searches of §§1033–1035 exhaust their input streams externally. They do not by themselves prove the coverage hypotheses.
+
+The full generated copy proof and the original bridge, contact and endpoint chains remain unverified. The four formal tests of §169 and general Erdős #151 remain open. The order-free result of §843 is unchanged.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
