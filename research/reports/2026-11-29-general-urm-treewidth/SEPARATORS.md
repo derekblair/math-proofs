@@ -409,13 +409,103 @@ at most $4B+11$ units and grows by at most one per transition.
 Including the outer control gives $4B+A+12$ three-bit units at
 every prefix.
 
-The charged output is the positional grouping. The trimmed tree
-and its numbered plan are list interpretations. The remaining
-planner work is to consume the masks, form the trimmed junctions,
-assign slots and write numbered preorder with the required client
-and empty scratch. The [serial pass](URMPostorderGraphSerial.lean)
-takes that file to the reverse script and unary slot count. The
-[clock passes](URMPostorderGraphClocks.lean) start there.
+## From masks to the trial desk
+
+[Trimmed.pass](URMPostorderGraphTrimmed.lean) starts from the packet
+and suffix. It leaves the restored packet stacks and one preorder
+file. A fork is a separate symbol. A leaf is $1^i0$ for the zero-based
+index $i$ of an original row. Only the empty tree has an empty file.
+
+The [machine](URMPostorderGraphTrim.lean) reads a block backwards,
+saving its mask and recording whether it contains any hit. It sees
+the right subtree before the left. Each has one bit on the pending
+stack. On a binary header, pop these bits separately. A fork is
+written only if both children have output. Keep the disjunction as
+the flag for this pair. The new pending flag is the disjunction of
+the local and paired flags. Their conjunction requests another fork
+**after** writing the local chain. The fork then appears above the
+whole chain and the children.
+
+The [chain pass](URMPostorderGraphChain.lean) reverses the buffered
+mask, counting up in unary. Pop one mark per bit. A hit at $i$
+leaves $i$ marks. Write a terminator and spend the marks writing
+ones. Restore them, then prepend a fork if the local chain already
+had a later hit. [Subtree induction](URMPostorderGraphPrune.lean)
+allows arbitrary waiting bits and output suffixes. [Trim.addresses](URMPostorderGraphAddresses.lean)
+proves that the trimmed leaves permute the index interval.
+Dereferencing them gives exactly the ordered list grouping.
+No field equality test is needed to identify an occurrence.
+
+For $k$ bags of which $f$ are binary, the exact step count is
+
+$$
+k(3m+4)+f+m(m+1)+1 \le Q=(2d+1)(3m+5)+m(m+1)+1.
+$$
+
+Indeed each hit adds $2i+2$ to three scans per bag. The addresses
+occur once each. The last step removes the root flag. Reserve
+$S=(2d+1)(m+1)+3+Q$ two-bit cells for trimming. With $H$ the size
+in bits of the restored packet stacks and $T,B,A$ as above, the
+whole run takes at most $T+A+Q+2$ steps. Its peak allowance is
+$1+\max(4B+A+12,H+S)$ three-bit units.
+
+The [address audit](urm-address-audit.py) reads physical mask files
+from the ownership check and also tests all placements of up to
+three rows on ordered full bag trees with at most four leaves.
+It parses the emitted preorder and checks every symbol and step
+count. Supplying `groups.jsonl` and then `addresses.jsonl` to the
+[signed table audit](urm-group-audit.py) feeds the graph cases
+through this parser before evaluating the signed tables.
+
+### Local assignment and preorder
+
+For a junction of $q$ distinct names in assignment order and $b$
+slots, put $v=b-1$. Each new name requests zero. An inherited name
+requests one followed by its terminated unary slot. Reserve all
+inherited slots first, including those requested after new names.
+The [first pass](URMPostorderGraphOccupy.lean) prepares the vacancy
+bitmap and restores the requests. [Allot.pass](URMPostorderGraphAllot.lean)
+advances a unary index monotonically through that bitmap. When $q\le b$,
+the reversed result is exactly the concatenation of the slot words of
+`Slots.assign` read backwards. The combined bound is $J=q(6v+10)+2v+7$
+steps and $q(v+2)+v+5+J$ bits.
+
+* [Dress.pass](URMPostorderGraphDress.lean) uses a reversed selector
+  to prepend the chosen adds or drops to a preorder body with an
+  arbitrary suffix in at most $J+q(v+5)+1$ steps including assignment.
+* [Edits.assignSweep](URMPostorderGraphEdits.lean) takes a forward
+  selector, emits the selected fields and restores all slot words
+  for another sweep in at most $J+q(2v+3)+3$ steps including assignment.
+* [Write.pass](URMPostorderGraphWrite.lean) consumes reversed node
+  tags, unary indices, two mask columns and signed words. With score
+  width $u+1$ and $D$ nodes, allow $Y=D(2u+2v+11)+b+u+1$ steps and
+  $2Y+1$ three-bit units. The header consumes $b$ and the writer
+  clears the score clock. Only `Serial.preorder` remains.
+
+### Setup and event return
+
+[Resume.pass](URMPostorderGraphResume.lean) cancels the dictionary
+prefix by determinism. [Handoff.planning](URMPostorderGraphHandoff.lean)
+lends those stacks to grouping and requires the serial input on
+return. [Edits.routed](URMPostorderGraphEdits.lean) separates the
+tag and slot stacks from the two mask columns and signed words.
+[Pipeline.fields](URMPostorderGraphPipeline.lean) identifies this
+list specification on the fetched rows with the input of the
+writer for the exact numbered tree. [Pipeline.produces](URMPostorderGraphPipeline.lean)
+reduces the remaining work to traversing the address file to generate
+junctions, requests, selectors, widths and the writer fields, with
+the packet restored. Given $U$ steps and $L'$ bits for that routing,
+the mask-to-preorder bound is $Q+U+Y+4$ steps and
+$H+2S+L'+3(2Y+1)+4$ bits.
+
+[Handoff.execute](URMPostorderGraphService.lean) specializes the
+execution theorem to a handler with a script, unary slot count and
+optional table storage. The parked suffix is inaccessible to the
+worker. [Commit.event](URMPostorderGraphCommit.lean) takes the
+restored word, zero flag and updated accumulator. The cursor and
+switch advance only at zero, including on misses. The worker,
+its integration across all calls, reply and graph matching
+interpretation remain open.
 
 ## Reference implementation and written bound
 

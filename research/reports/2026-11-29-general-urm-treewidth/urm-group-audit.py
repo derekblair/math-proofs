@@ -2,8 +2,11 @@
 
 urm-bit-pass-check.sh writes one line per graph and invokes the Lean serializer.
 A second invocation of this script checks each returned line in the same order.
+Supply addresses.jsonl after groups.jsonl to run the tables on the decoded
+physical preorders in the graph prefix of the address receipts.
 """
 from collections import Counter
+from contextlib import nullcontext
 from itertools import combinations
 import json
 from pathlib import Path
@@ -36,8 +39,15 @@ def cases():
         yield [(labels[x], labels[y]) for x, y in graph]
 
 
-def grouping(edges, line, guesses):
+def grouping(edges, line, guesses, physical=None):
     trials, k, width, tree, shape = json.loads(line)
+    if physical is not None:
+        parse, receipts = physical
+        _, code = json.loads(next(receipts))
+        decoded = parse(code, len(edges))
+        if decoded != shape:
+            raise ValueError("address file disagrees with the list shape")
+        shape = decoded
     names = sorted({v for edge in edges for v in edge})
     n = len(names)
     dense = [tuple(sorted(names.index(v) for v in e)) for e in edges]
@@ -79,17 +89,24 @@ def main():
         for es in cases():
             print(" ".join(f"{x},{y}" for x, y in es))
         return
-    [output] = sys.argv[1:]
+    output, *extra = sys.argv[1:]
+    receipts = nullcontext(None)
+    if extra:
+        [path] = extra
+        parse = run_path(str(Path(__file__).with_name("urm-address-audit.py")))["parse"]
+        receipts = open(path)
     stats, guesses = Counter(), Counter()
-    with open(output) as source:
+    with receipts as raw, open(output) as source:
+        physical = (parse, raw) if raw is not None else None
         for i, (es, line) in enumerate(zip(cases(), source, strict=True)):
-            tree = grouping(es, line, guesses)
+            tree = grouping(es, line, guesses, physical)
             rows = [(x, y, int(i % 7 == 1 and j == 0), int((i+j) % 9 != 1),
                      (-2**100, 0, 1, 2**100, 0)[(i+j) % 5])
                     for j, (x, y) in enumerate(es)]
             packet["check"](rows, stats, tree)
     print("PASS Lean groups, all five-vertex graphs and five sparse-label inputs", dict(guesses))
-    print("PASS signed packet replies using Lean shapes against matching buckets", dict(stats))
+    origin = "decoded physical addresses" if extra else "Lean shapes"
+    print(f"PASS signed packet replies using {origin} against matching buckets", dict(stats))
 
 
 if __name__ == "__main__":
