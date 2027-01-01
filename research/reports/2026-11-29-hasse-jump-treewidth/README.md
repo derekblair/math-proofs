@@ -1504,6 +1504,27 @@ python3 -B jump_width_disjoint_replay.py
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. The fast method was a written argument at this checkpoint. The [partition replay](jump_select_partition_replay.py) now implements it.
 
+## Tranche 104 replays
+
+Run from this directory with Python assertions enabled. Each command uses only the local replay files and the standard library.
+
+~~~sh
+python3 -B jump_leaf_pair_roots_replay.py
+python3 -B jump_leaf_arrows_replay.py
+python3 -B jump_leaf_slack_replay.py
+python3 -B jump_leaf_almost_replay.py
+~~~
+
+**[Paired roots](jump_leaf_pair_roots_replay.py)** compares unions of passing roots with elimination after completing each proposed root to a clique. At a fixed shape the computation groups assignments by the two complete row sets, keeping multiplicities. Through four names, up to relabelling with intersections of size at most two, the 539 graph and ordered split pairs at capacities one to three gave 1,617 trials. All 23,961 membership tests agreed, including 10,567 feasible roots. The 24,857 classes represented 4,986,304,870 assignments. Completing the intersection instead lost roots in 36 trials. On $K_{2,4}$ at capacity three, 20 of the 64 subsets passed. Two private singletons passed individually and failed together. Omitting an edge between open sides breaks the comparison. The test covers root sets, leaving reconstruction and the fork count to the proofs.
+
+**[Fixed arrows](jump_leaf_arrows_replay.py)** compares the local tests with the saturated table on a five-position expansion including one empty padding tip. Boundary occurrences determine directions. A separate pivot recursion tests neutral components. The checks require equal decisions and inclusion of all accepted roots in the full table. Through three names with empty or singleton boundary there were 8,930 targets. Another 8,000 seeded five-name trials used two boundary names. Of 8,536 successful targets, 3,776 gave strict inclusion. The one-name control explains why equality would be too strong. In 13,787 passing assignments some component was neutral at adjacent positions.
+
+**[Rounded profiles](jump_leaf_slack_replay.py)** uses the optional load map of the [composition replay](jump_leaf_dual_replay.py). It checked 602,938 local charges on 255,076 tuples satisfying the separation conditions, with 118,002 strict roundings. Eight allowed symbols at room 128 gave 29,124 nonempty typical words of maximum length 15. On 528 width decisions the rounded closure agreed with elimination. It checked 395 trees and 4,983 profile witnesses. At capacity eight with a two-name interface, successive common neighbours raise a rounded peak to seven and eight, then lose the shape. The final rounded table retains six profiles where the original has 22. This motivates comparing the projections of a single suitable optimum.
+
+**[Almost-clique splits](jump_leaf_almost_replay.py)** tests graph improvement and the splitting argument separately. The 1,100 graphs through five names gave 6,505 guesses, 4,839 first splits and 22,560 matching decisions up to the guesses. It checked 6,586 large separating almost-cliques. On small guides it tested 176,612 maps to children including 2,538 contractions and checked 152,797 final layouts. The fourteen-name ring has width four and gives nine pieces. The replay enumerates separators by subsets and uses elimination as a reference. It measures neither search complexity nor machine time.
+
+See the [proof map](../../../lean/docs/hasse-jump.md#tranche-104), [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) and [verification record](../../../VERIFY-196.md#tranche-104-checks).
+
 ## Tranche 103 replays
 
 Run each script from this directory with `python3 -B` and assertions enabled. These comparisons test the counter, whole-guide composition, outgoing profiles and a condition on large intersections. The [proof map](../../../lean/docs/hasse-jump.md#tranche-103) and [verification record](../../../VERIFY-196.md#tranche-103-checks) describe the scope of the Lean proofs.

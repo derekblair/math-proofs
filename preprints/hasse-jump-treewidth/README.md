@@ -834,6 +834,20 @@ For the time bound above, [§16.2](paper.pdf#page=213) constructs a guide with o
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
 
+## Tranche 104
+
+**Which roots survive a join?** Split the graph into two induced sides covering every edge. On their intersection give each position a load for the first side and the remaining room for the other. Treat an absent child separately from a true terminal with an empty mask. The [unions of passing roots](../../lean/MathProofs/HasseJump/BagLeafTwoSides.lean) are exactly the feasible root bags. The [reader](../../lean/MathProofs/HasseJump/BagLeafPairedReader.lean) recovers two trees. Independent repetitions admit a common refinement with at most $f+g-d$ forks, where $f,g$ count the two input trees and $d$ counts one unexpanded target.
+
+**Which arrows are forced?** On one fixed expansion a component outside a real bag is neutral when it avoids the boundary. Otherwise it must point towards every occurrence of its boundary names. The [arrow equivalence](../../lean/MathProofs/HasseJump/BagLeafArrowTest.lean) proves that an assignment exists exactly when a full row does. Every passing assignment realizes its proposed root. The converse can change the root by moving a whole component off the retained positions. With one isolated name, no boundary and room for that name only at the root, the full table permits either root. The arrows permit only the empty one.
+
+**Why fewer loads suffice.** With intersection bound $a$ and room $r$, keep loads at distance at most $a$ from zero or $r$. Round upwards after each capacity test. In a suitable optimum at most one child can need the unused room of a given bag. The [Lean invariant](../../lean/MathProofs/HasseJump/BagLeafSlackRead.lean) holds simultaneously for every guide. The written algorithm uses this fact for the comparison at each projected position, even when it loses other feasible profiles. For a guide with $b$ bags of size at most $m$ and capacity $K$ it gives the bound
+
+$$2^{O((a+1)^3+\min\{m,K\log(m+2)\})}(n+b+1)^{O(1)}.$$
+
+**Larger intersections.** At the true width $w$, suppose that in the improved graph every intersection larger than $a$ becomes a clique on deletion of at most one of its names. Split only at almost-cliques with two full components. Contracting the opposite component onto the exceptional name realizes the filled child as a minor and carries the promised guide to it. The written proof obtains both optima in the sharper time bound when $m$ is polynomial in $w+2$ and $a=O(((w+1)\log(w+2))^{1/3})$. The guide and parameters need not be supplied.
+
+**Scope.** The [proof map](../../lean/docs/hasse-jump.md#tranche-104), [four finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-104-replays) and [checks](../../VERIFY-196.md#tranche-104-checks) distinguish the formal results from the written algorithms. Interior joins producing an outgoing profile, executable joint reconstruction, almost-clique splitting and the full time proofs remain to be formalized. The unrestricted sharper bound remains open.
+
 ## Tranche 103
 
 **[Conditioned counts](paper.pdf#page=232).** Each row counts assignments on a subtree. For each side of the separator it stores the boundary traces of closed subsets. One partition and two extra bits suffice to determine those traces. Join rows with matching colours, combine compatible traces and count common names only once. The separator may touch its two full components in different children. Prescribed bits on the two enlarged sides select exactly the requested ordered triples, even for conflicting requests. The blocks must be pairwise disjoint. Taking no blocks and $b=k$ gives the unrestricted count $c_k(U)$ of Section 15.1.

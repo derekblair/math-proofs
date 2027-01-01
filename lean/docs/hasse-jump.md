@@ -2256,6 +2256,63 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
 
+## Tranche 104
+
+All thirty modules live under `HasseJump.Frontier.Detour.Leaf`. Two comparisons have different conclusions. `Port.mem_jointRoots` gives **every possible root** after joining two induced subgraphs that cover the edges. `Mark.Frame.test_iff` gives **existence of a root** on a fixed expansion. The latter permits moving a component off the retained positions, which can change the root.
+
+### Paired profiles at the last join
+
+Take a symmetric Boolean graph on $L\cup R$, with both ends of each edge on at least one side, and use the full intersection as boundary. Set $K=k+1$ and $h=\max(1,a)(2a+1)$ for $a=|L\cap R|$.
+
+| Module | Result in `Port` |
+|---|---|
+| [BagLeafPort](../MathProofs/HasseJump/BagLeafPort.lean) | `align` refines two expansions of compatible targets. Each extra copy adds just one fork on the other side. Terminals cannot repeat. |
+| [BagLeafDual](../MathProofs/HasseJump/BagLeafDual.lean) | `pairs` and `mem_pairs` use the complementary load word, reserving zero on both sides at padding. `Dual.shorten` preserves the two full root sets. |
+| [BagLeafDualCode](../MathProofs/HasseJump/BagLeafDualCode.lean) | `tape_append` gives unique parsing with a suffix. `shapes_card` bounds the shape choices by $(2\cdot 2^a+2)^{2h+1}$. |
+| [BagLeafDualBounds](../MathProofs/HasseJump/BagLeafDualBounds.lean) | `probes_card` uses a factor $((K+1)4^{K+1})^h$ for both targets together. `probes_volume` bounds forks of either by $h(2K+1)$. |
+| [BagLeafStretch](../MathProofs/HasseJump/BagLeafStretch.lean) | `lift_fixed` stretches a realization while preserving its root, names, running intersections and a host for each original bag. |
+| [BagLeafOverlay](../MathProofs/HasseJump/BagLeafOverlay.lean) | `Joined.fork` unions corresponding bags. `Joined.hide` restores an attachment from one input without requiring the other input to have a matching attachment. |
+| [BagLeafSynchronize](../MathProofs/HasseJump/BagLeafSynchronize.lean) | `zip_fixed` and `Mate.synchronize` give a common tree preserving all old bags by containment. With $f,g$ input forks and $d$ unexpanded target forks the result has at most $f+g-d$ forks. |
+| [BagLeafProjectPair](../MathProofs/HasseJump/BagLeafProjectPair.lean) | `projects` splits one normalized candidate. The first load is exact, the second is bounded by its complement. Both restrictions use the same retained positions. |
+| [BagLeafTwoSides](../MathProofs/HasseJump/BagLeafTwoSides.lean) | `split_candidate` gives completeness. `jointRoots_eq` identifies the result with the unrestricted output bags. `joint_width` applies when the union is the entire graph. |
+| [BagLeafPairedReader](../MathProofs/HasseJump/BagLeafPairedReader.lean) | `test_iff` uses the directional oracles. `read_hit` recovers two receipts and `read_result` bounds the size of a joint realization. Constructing that joint tree is existential in Lean. |
+| [BagLeafPortCost](../MathProofs/HasseJump/BagLeafPortCost.lean) | `First.bound` charges productive steps to nonempty disjoint private sets. Given strictly decreasing discovery numbers below $D$, at most $D\max(1,|U|)$ positions unfold, excluding padding. |
+
+### The load alphabet
+
+A linked optimum can budget its unused space once at each fork. This concerns the loads on the restrictions of its bags. Arbitrary feasible profiles can disappear after rounding.
+
+| Module | Result in `Port.Slack` |
+|---|---|
+| [BagLeafSlack](../MathProofs/HasseJump/BagLeafSlack.lean) | `loads` uses the two ends of an interval of free capacity. `roundUp_le` preserves comparison against an allowed upper bound. |
+| [BagLeafSlackCut](../MathProofs/HasseJump/BagLeafSlackCut.lean) | `heavy_outside` turns the separation inequality into a bound on the other side. `bound_pair` accounts for unused capacity at most once. |
+| [BagLeafSlackGuide](../MathProofs/HasseJump/BagLeafSlackGuide.lean) | `fork_amount` splits the exact private count. `composes` accepts any two inputs bounded by their offers at every guide node. |
+| [BagLeafSlackRead](../MathProofs/HasseJump/BagLeafSlackRead.lean) | `read_bounds` brackets the recursive charge. `all_guides` chooses one feasible decomposition before quantifying over its bags and all admissible guides. |
+| [BagLeafSlackWords](../MathProofs/HasseJump/BagLeafSlackWords.lean) | `mem_sparse` characterizes the enumeration by ranks. Typical words have length at most $4a+3$, with at most $(2a+2)4^{2a+2}$ choices. |
+
+### The arrow criterion on a fixed expansion
+
+Use `Mark.frame_exists` first to get a finite tree metric for the target. Then `Mark.Frame.test_iff` equates existence of the prescribed assignment to a full row of the fixed table. Each passing assignment realizes its own root. The complete direction minimizes the number of distinct retained names. This weaker minimization suffices because deleting an entire component that meets the retained set lowers that count.
+
+| Module | Result in `Mark` |
+|---|---|
+| [BagLeafArrowAttach](../MathProofs/HasseJump/BagLeafArrowAttach.lean) | `insert_piece` inserts a hidden tree at a retained host, including under earlier grafts. |
+| [BagLeafArrowPieces](../MathProofs/HasseJump/BagLeafArrowPieces.lean) | `untouched` and `Ready.next` keep covered names outside the retained set closed under adjacency into the covered set. Each new component is still entirely absent. |
+| [BagLeafArrowSound](../MathProofs/HasseJump/BagLeafArrowSound.lean) | `Rules.covers` obtains real edge coverage from the ban on opposed arrows. `Rules.sound` installs each missing component once, even with several eligible hosts. |
+| [BagLeafArrowTree](../MathProofs/HasseJump/BagLeafArrowTree.lean) | `Indexing.linked` derives running intersections from convex real occurrences. `Indexing.accepts` certifies the proposed root, and `root_mem` transports it across an expansion. |
+| [BagLeafArrowFlow](../MathProofs/HasseJump/BagLeafArrowFlow.lean) | `orient` and `unique_flow` give the unique local directions to a nonempty convex set of occupied positions. |
+| [BagLeafArrowExpose](../MathProofs/HasseJump/BagLeafArrowExpose.lean) | `Witness.hide_row` exposes the proposed host in the full tree and clips to the host and one component. |
+| [BagLeafArrowTrace](../MathProofs/HasseJump/BagLeafArrowTrace.lean) | `traces` projects every bag into a retained bag. `lost` locates a boundary-free component for every absent name. |
+| [BagLeafArrowReduce](../MathProofs/HasseJump/BagLeafArrowReduce.lean) | `Witness.reduce` removes a component from the retained set, trims the full tree and grafts back the component at the deletion bag. |
+| [BagLeafArrowOccupied](../MathProofs/HasseJump/BagLeafArrowOccupied.lean) | `Witness.minimize` gives a reduced witness. `Reduced.interval` shows that all eligible neutral positions form an interval in the tree metric. |
+| [BagLeafArrowDirect](../MathProofs/HasseJump/BagLeafArrowDirect.lean) | `Witness.direct` derives the prescribed marks from the reduced witness. The graph fixes the occupied set at every position. |
+| [BagLeafArrowMetric](../MathProofs/HasseJump/BagLeafArrowMetric.lean) | `weld_metric` joins two tree metrics across one edge, checking the unique step towards each root. |
+| [BagLeafArrowSpan](../MathProofs/HasseJump/BagLeafArrowSpan.lean) | `weld_interval` proves convexity across the join. `atFork_index` combines both child indexings with a new root. |
+| [BagLeafArrowFrame](../MathProofs/HasseJump/BagLeafArrowFrame.lean) | `frame_exists` gives a single finite indexing, valid for every linked assignment on the target independently of the graph or loads. |
+| [BagLeafArrowTest](../MathProofs/HasseJump/BagLeafArrowTest.lean) | `Frame.test_iff` proves the equivalence. `Prescribed.component` gives the same direction to all names of a component and `Prescribed.forced` points towards every occurrence of its boundary names. |
+
+**Scope.** The fixed table already decides existence. The proof does not implement a separate arrow search. [The paper](../../preprints/hasse-jump-treewidth/paper.pdf) extends the load calculation to a whole guide and splits the improved graph at almost-clique separators. These algorithms and their costs remain written. Outstanding Lean work includes interior joins with an outgoing profile, executable joint reconstruction and the link from discovery numbers and table operations to actual machine time. The unrestricted sharper simultaneous bound remains open. See [finite checks](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-104-replays) and the [build record](../../VERIFY-196.md#tranche-104-checks).
+
 ## Tranche 103
 
 The count operates on a linked binary guide covering the symmetric graph and all names. Its blocks must be pairwise disjoint. The counter accepts any induced set and any list of fixed bits, including contradictory ones. In `HasseJump.Frontier.Detour.Select`, start at `Colour.count_eq` for the multiplicity of a conditioned family and `Colour.index_inverse` for both directions of the rank bijection. The [finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-103-replays) and [checks](../../VERIFY-196.md#tranche-103-checks) distinguish this procedure from the direct reader of predecessor intervals in Python.
