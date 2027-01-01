@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 148-page PDF gives the terminal comparison on pages 14–17,
+The 149-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -157,24 +157,28 @@ enumerates all subfiles for each role and returns the exact signed
 maximum under this record criterion, or absence. Its exponential
 dependence on the number of records makes it useful for specification.
 
-[Pages 64–66](paper.pdf#page=64) give a [pending stack](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPending.lean)
+[Pages 64–67](paper.pdf#page=64) give a [pending stack](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPending.lean)
 for each descriptor walk. The proofs bound accumulated [subroutine allowances](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingFuel.lean)
 and [storage at job boundaries](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPendingSpace.lean).
 For simple packets the [signed recurrence](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOptimal.lean)
 keeps a set of rival load vectors and agreement bits for each
 candidate. It agrees with the reference at every slot count.
-For $b$ slots this uses $j=b+2^{b+1}$ key bits. The [packet theorem](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPlan.lean)
-covers both present operands and a fully padded schedule. The
-[controller instance](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPacket.lean) assumes room for the
-key and takes two score lengths as parameters. Room holds through
-eight slots and fails at nine.
+The [compact key](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCompact.lean) uses $j=b+2^b$
+bits for $b$ slots. Only disagreeing rivals need a bitmap. An
+agreeing rival always has the candidate's load. The [packet theorem](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPlan.lean)
+covers present operands and a fully padded schedule. In the physical
+controller the key fits through nine slots and fails at ten.
 
-The [operation counts](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphExtent.lean) are doubly exponential
-in $b$. The [bit-stack comparison](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDuel.lean) costs $2R+2$
-steps for two $R$-bit payloads given a unary clock. The proof does
-not yet link this pass inside the controller, pay for generating
-proposals and routing job data, or recover the smaller forest keys
-and histogram of the main algorithm.
+The [signed controller](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFinePacket.lean)
+uses the whole $R$-bit payload as a signed word. On a hit it
+[measures the word and compares](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMeasure.lean)
+in $4R+4$ steps. The [batch pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBatchFlags.lean)
+can feed the edit scanner directly. Given prepared tapes, a separate
+[list bound](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOfferBudget.lean)
+sums normalization, addition and comparison over actual offers.
+The controller still charges one step for a proposal. Preparing
+the tapes, routing job data and recovering the smaller forest
+table and its counting laws remain open.
 
 At the list level the computed tree has width $w\le4(t+1)$.
 For loopless inputs with distinct unordered edge keys, Lean verifies

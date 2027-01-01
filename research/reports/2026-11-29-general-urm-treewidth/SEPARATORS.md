@@ -686,8 +686,26 @@ $$
 both copies of the directory, optional lists, unary words and
 the accumulated output. Growth per step is bounded by the fixed
 overhead plus six times the bill. Inside a job the cost of copying
-files, routing the counted tapes, looking up names and forming
-requests and edit flags remains open, as does temporary storage.
+files, routing the counted tapes, looking up inherited slots and
+forming requests remains open, as does temporary storage.
+
+[BatchProbe.pass](URMPostorderGraphBatchProbe.lean) uses $q$ framed
+queries, a counted dictionary of $r$ names and width $p$. For each
+query it runs the restoring probe, saves one answer or its complement,
+and drains the query. A final reversal puts the bits in query order.
+The exact time and a space bound are
+
+$$
+ T(q,r,p)=q(r(3p+4)+2p+7)+2,\qquad
+ A(q,r,p)=9+2q(p+1)+r+2rp.
+$$
+
+[BatchProbe.edits](URMPostorderGraphBatchFlags.lean) complements the
+answers for a junction against an outside list. The edit scanner
+takes those flags directly. For a reversed slot file of $v$ bits
+and $f$ bits of descriptors at entry, this takes $T(q,r,p)+2v+q+3$
+steps and at most $2+A(q,r,p)+f+q(3t+5)+4$ bits for slots numbered
+from zero through $t$. The file and dictionary are restored.
 
 ### A signed score using sets of rivals
 
@@ -696,15 +714,20 @@ tests both masks on the candidate only. For $b$ slots a candidate
 has $b$ load bits and a subset of $L=2^{b+1}$ rival entries. Each
 entry records $b$ loads and agreement on all records processed.
 Comparisons on dropped slots have already succeeded. Each change
-filters a fixed catalogue by membership. For one candidate branch,
-the lists supplied to this filter have lengths at most $L$ at a
-drop, $2L$ at an edge and $L^2$ at a join. At the empty root the
+filters a fixed catalogue by membership. At the empty root the
 absence of a disagreeing rival is exactly the acceptance test.
 [Profiles.equivalent](URMPostorderGraphOptimal.lean) identifies
 the maximum with the record reference, including absence.
 
-Put $S=2^{b+L}$ and let $D\le(2m+1)(3b+2)$ count nodes of the
-numbered tree. [Profiles.costs](URMPostorderGraphExtent.lean)
+For a candidate with load $x$ the only agreeing entry is $(x,1)$.
+The candidate supplies that entry itself. The entry $(x,0)$ can
+coexist with it. With $K=2^b$ possible loads, store only the $K$
+disagreement bits in addition to $x$. [Compact.recover](URMPostorderGraphCompact.lean)
+recovers the exact ordered directory. Put $F=1+K$, $j=b+K$ and
+$S=2^j$. The raw lists at a drop, edge and join have lengths at
+most $F$, $2F$ and $F^2$ respectively.
+
+For $D\le(2m+1)(3b+2)$ nodes [Compact.costs](URMPostorderGraphCompactBounds.lean)
 bounds the [list evaluator](URMPostorderGraphWork.lean) that
 visits each child once. It makes $Q\le DS^2$ requests, counting
 the empty tuple at a leaf, then $a\le2Q$ offers. There are at most
@@ -712,20 +735,38 @@ $2a$ score additions and $aS$ key comparisons. Competitions plus
 the sum of the collected lengths equal $a$. At one node with $n$
 offers and $k$ final rows, [first-hit insertion](URMPostorderGraphTariff.lean)
 uses $k(k-1)/2$ comparisons on misses and between $n-k$ and
-$(n-k)k$ on hits. These counts do not bound the simultaneous
-storage or the elementary cost of normalizing a proposal.
+$(n-k)k$ on hits.
 
-[Bitmap.packet](URMPostorderGraphSignedPlan.lean) uses $j=b+L$
-key bits, one proposal bit and enough low bits for every signed
-sum. The scheduled version visits $D2^{2j+1}$ events.
-[SignedPacket.run](URMPostorderGraphSignedPacket.lean) gives the
-physical controller family for $j\le J$. At nine slots $j=1033$
-already exceeds $J=822$. With a supplied unary clock for the $s-1$
-bits below the sign, [Duel.pass](URMPostorderGraphDuel.lean)
-implements competition on two padded $R$-bit words in $2R+2$
-steps and $3+(s-1)+2R$ bits. Its transitions still need to be
-linked into the service. The doubly exponential number of rival
-sets leaves the sharper forest bound below a separate problem.
+[Bitmap.packet](URMPostorderGraphSignedPlan.lean) uses $j$ key
+bits and one proposal bit. The padded schedule has $D2^{2j+1}$
+events. The controller field $J$ fits 521 bits at nine slots
+but only allows 912 of 1034 at ten. [Bitmap.full](URMPostorderGraphFullScore.lean)
+allows all $R$ bits of a payload to carry the signed score.
+[Measure.pass](URMPostorderGraphMeasure.lean) measures the first
+word in unary and drops a mark for the sign. Together with
+[Duel.pass](URMPostorderGraphDuel.lean) this takes $4R+4$ steps
+and at most $4+3R$ bits. [FineInsert.pass](URMPostorderGraphFineInsert.lean)
+spends at most $4R+5$ extra steps per insertion, since only the
+first collision can lead to a comparison. [FinePacket.run](URMPostorderGraphFinePacket.lean)
+propagates the new time and space charges through the service to
+the reply. Its proposal remains a single call.
+
+[BatchProbe.scheduled](URMPostorderGraphBatchCosts.lean) aligns
+the batches with all offered rows. A validity bit prevents overloaded
+rivals from matching any query. Each query uses $b+2$ bits, including
+the agreement bit. [Ripple.signed](URMPostorderGraphRipple.lean)
+adds two signed words modulo $2^R$ in $2R+2$ steps. Use two zeros
+at the leaf and add the child scores directly at a join. For supplied
+stacks, [OfferBudget.total](URMPostorderGraphOfferBudget.lean)
+bounds normalization, addition and comparison together by
+
+$$
+ 2DS^2\bigl(T(K,F^2,b+2)+(2R+2)+(4R+4)\bigr).
+$$
+
+This accounts for present operands. It excludes building and
+routing the raw tapes, vacant grid events and simultaneous storage.
+The smaller forest representation and histogram remain separate.
 
 ## Reference implementation and written bound
 

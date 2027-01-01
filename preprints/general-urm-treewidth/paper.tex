@@ -4526,8 +4526,26 @@ Indeed the growth in the charge is at most the fixed overhead per
 job plus six times its bill. Applying the same credit bound to
 every prefix proves \texttt{Pending.Growth.storage}. These estimates
 leave open the elementary routing of the stack and counted name
-files, directory lookups, formation of requests and edit flags,
-and temporary space inside jobs.
+files, formation of inherited requests and temporary space inside jobs.
+
+\paragraph{From names to edit flags.}
+Given $q$ framed queries and a counted dictionary of $r$ names
+of $p$ bits each, one probe restores both the query and dictionary
+in $r(3p+4)+3$ steps. Read each frame, probe, emit the result or
+its complement, and discard the restored query. Turn the output
+stack once at the end. Delimiters distinguish even zero-bit names.
+The exact time and a space bound for \texttt{BatchProbe.pass} are
+\[
+ T(q,r,p)=q\bigl(r(3p+4)+2p+7\bigr)+2,\qquad
+ A(q,r,p)=9+2q(p+1)+r+2rp .
+\]
+Repeated names have no effect on the membership criterion.
+For the edit pass, query each junction name against the outside
+list and complement the answers. Transfer these flags in order
+to the slot scanner. With a reversed slot file of $v$ bits,
+\texttt{BatchProbe.edits} takes $T(q,r,p)+2v+q+3$ steps. It
+retains the dictionary and restores the file. Supplying the framed
+and counted inputs is a separate cost.
 
 \paragraph{Keeping every possible rival in a row.}
 \label{sec:rivalprofiles}
@@ -4554,9 +4572,21 @@ as the candidate there, then clear the slot on both sides. At a
 join add the two candidate vectors. Take the Cartesian product of
 the rival sets, adding vectors and conjoining agreement bits.
 Reject candidate overflow and discard rival overflow. Normalize
-after each change. For one candidate branch the rival lists before
-normalization have lengths at most $L$, $2L$ and $L^2$ for a drop,
-edge and join respectively.
+after each change.
+
+An agreeing rival has exactly the candidate load, and the candidate
+itself always supplies this entry. This holds at the leaf. At an
+edge, agreement requires the same decision, and at a join it
+requires agreement in both children. Clearing a slot preserves
+equality, so the self entry survives each drop. Consequently, for
+candidate load $x$, reconstruct the agreeing part as $(x,1)$ and
+use just $K=2^b$ bits for the disagreeing entries. The bit for
+$(x,0)$ is essential. Equal loads alone do not certify agreement.
+The slot subsets enumerate loads without repetition. Restoring
+both parts in catalogue order recovers the exact normalized list
+(\texttt{Compact.recover}). It has length at most $F=1+K$.
+Before normalization the lengths are at most $F$, $2F$ and
+$F^2$ for a drop, edge and join respectively.
 
 To see that no relevant rival is lost, work backwards from a
 surviving comparison. At a drop the discarded coordinate had to
@@ -4578,22 +4608,22 @@ distinct from score zero. By the root criterion,
 \texttt{Reference.solve}, including absence and negative maxima.
 
 \paragraph{Operation counts.}
-There are at most $S=2^b2^L$ rows in a table. The list evaluator
+There are at most $S=2^{b+K}$ rows in a table. The list evaluator
 recurses once per child. For $D\le(2m+1)(3b+2)$ nodes,
-\texttt{Profiles.costs} bounds the requests for local alternatives
+\texttt{Compact.costs} bounds the requests for local alternatives
 by $Q\le DS^2$, counting the empty tuple at a leaf. There are at
 most $2Q$ offers. For $a$ offers the number of score additions is
 at most $2a$ and the number of key comparisons at most $aS$.
 The competitions plus the sum of the final table lengths equal $a$.
 In fact if $n$ offers at one node leave $k$ rows, the $k$ misses
 use exactly $k(k-1)/2$ comparisons. Each of the $n-k$ hits adds
-between one and $k$ comparisons. These counts give neither the bit
-cost of a proposal nor the peak of simultaneous tables.
+between one and $k$ comparisons. The counts alone do not bound
+simultaneous storage.
 
 \paragraph{Signed rows from packet bits.}
 \label{sec:signedbitmap}
-Use $j=b+L$ bits for a key, one per candidate load and per catalogue
-entry. Exclusive-or with the initial key makes its address zero.
+Use $j=b+K$ bits for a key, one per candidate slot and one
+per possible disagreeing load. Exclusive-or with the initial key makes its address zero.
 For $u+1$ input bits per signed weight take
 $s=\lfloor\log_2 m\rfloor+u+2$, using zero for the logarithm at
 $m=0$. Every proposal, even one lost in collection, has magnitude
@@ -4614,23 +4644,60 @@ theorem. It gives no multiplicities.
 
 For the earlier physical controller the available key width is
 $J=(\lfloor\log_2(b+1)\rfloor+3)(15b+2)$. The bitmap fits for
-$1\le b\le8$. At $b=9$ it needs 1033 bits and only 822 are
-available. Under $j\le J$, \texttt{SignedPacket.run} uses the pending
-writer and the controller with rules parameterized by $s,R$.
-The controller's payload width suffices. The proof gives a halted
-reply with the prefix flag, a preserved suffix and bounds in the
-model that counts each rule invocation as one transition.
+$1\le b\le9$. At $b=9$ it needs 521 of 822 bits, but at
+$b=10$ it needs 1034 of 912. Under $j\le J$,
+\texttt{SignedPacket.run} uses the pending writer and rules
+parameterized by $s,R$. It charges one transition per local rule.
 
-Separately, \texttt{Duel.pass} implements the competition on two
-canonical padded words with a supplied unary clock of length $s-1$.
-Read low bits first, remembering the last unequal pair. At the sign
-bit reverse the comparison for unequal signs. Skip padding, then
-return the winning backup in its original order while consuming
-both backups. This takes $2R+2$ transitions and at most
-$3+(s-1)+2R$ bits. Linking this pass and implementing the proposal
-inside the controller remain open. The smaller forest representation,
-its counting laws and the overall bit bound of the direct algorithm
-do not follow from the rival sets.
+\paragraph{Measuring the sign position on a hit.}
+Use the entire $R$-bit payload as a signed word. To reuse the
+range proof, set $k=R-u-2$ and take the virtual record limit
+$2^{k+1}-1$. This is at least $m$ and gives signed width exactly
+$R$. No records are added. By \texttt{Bitmap.full}, the resulting
+rules have the same decoded optimum, including absence.
+
+On a key collision the insertion machine has two full words.
+Measure the first word in unary, turn it back and drop one mark
+for the sign. Compare low bits first, remembering the last unequal
+pair. Reverse the comparison at the sign, then return the winning
+backup in order while consuming both backups. The comparison
+itself takes $2R+2$ transitions. Including measurement,
+\texttt{Measure.pass} takes $4R+4$ transitions and at most
+$4+3R$ bits. After this hit the insertion moves through erasure,
+writing and rewind, so there is no second comparison. Entering and
+leaving the pass replaces one transition by $4R+6$.
+Thus \texttt{FineInsert.pass} adds at most $4R+5$ transitions
+to the old insertion bound. The new worker allows $2+(4+3R)$
+extra bits and transfers control back to the original command
+service. With only $R$ as a parameter, \texttt{FinePacket.run}
+proves the halted reply, preserved suffix and bounds through
+dispatch and readout. The proposal call is still atomic.
+
+\paragraph{Charges for the list evaluator.}
+Represent a proposed rival by $b$ occupancy bits, its agreement
+bit and a validity bit. An overloaded vector cannot match a valid
+query even when the occupancy code alone collides. Query just the
+$K$ disagreeing names. For each offer the batch produces exactly
+the compact flags. The lists of raw directories and of summands
+align in order with all offers, including losing ones. A join adds
+the two child scores directly, omitting addition of zero. At the
+leaf use two zeros. The ripple pass emits the low $R$ sum bits
+in $2R+2$ steps using at most $3+2R$ bits. Signed interpretation
+uses the range proof above.
+
+For supplied input stacks, \texttt{OfferBudget.total} bounds the
+sum of normalization, addition and measured competition by
+\[
+ 2DS^2\bigl(T(K,F^2,b+2)+(2R+2)+(4R+4)\bigr).
+\]
+Indeed $2F\le F^2$, the number of offers is at most $2DS^2$,
+and each offer causes at most one hit. This sum concerns the
+present operands. It does not charge vacant grid positions.
+Constructing the raw directories and tapes, linking proposal
+generation into dispatch, and bounding all live storage remain
+open. The rival representation still has doubly exponentially many
+keys and gives neither the smaller forest recurrence nor its
+histogram and overall bit bounds.
 
 \paragraph{One residue per entry (unverified Lean draft).}
 Let $m$ count introduced edges at the root. Set

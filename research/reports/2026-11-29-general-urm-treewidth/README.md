@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [199-module check](urm-bit-pass-check.sh) starts with
+The separate [211-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -926,15 +926,22 @@ even when negative. Its absence means infeasibility. This proof
 uses the record definition of unique restriction.
 
 For $b$ slots the [ordered packed tables](URMPostorderGraphExactRows.lean)
-use $b+2^{b+1}$ bits per key. [Both packet evaluators](URMPostorderGraphSignedPlan.lean)
-work at all widths. [The existing controller](URMPostorderGraphSignedPacket.lean)
-can use these rules when the bitmap fits, including $b\le8$.
-Its writer uses [explicit pending jobs](URMPostorderGraphPending.lean).
-The [resource account](SEPARATORS.md#pending-jobs-and-signed-tables)
-separates job costs, local operations and the signed comparison
-pass from elementary routing and proposal costs. The table bound
-is doubly exponential in $b$. The sharper forest recurrence and
-histograms still need a bridge to this packet development.
+use $b+2^b$ bits per key. [Restoring the agreeing entry](URMPostorderGraphCompact.lean)
+from the candidate leaves one bit per possible disagreeing load.
+[Both packet evaluators](URMPostorderGraphSignedPlan.lean) work at
+all widths. The [controller field](URMPostorderGraphCompactBounds.lean)
+fits through nine slots. Its writer uses [explicit pending jobs](URMPostorderGraphPending.lean).
+The [signed controller](URMPostorderGraphFinePacket.lean) measures
+the sign position and compares at the first hit on the actual tape.
+
+A [batch lookup](URMPostorderGraphBatchFlags.lean) forms the edit flags
+from supplied name tapes and passes them to the slot scanner. It also
+normalizes proposed rival lists. The [operation bounds](SEPARATORS.md#pending-jobs-and-signed-tables)
+include [a sum over actual offers](URMPostorderGraphOfferBudget.lean)
+for normalization, signed addition and comparison. The table bound
+is doubly exponential in $b$. Routing the job data, implementing
+the full proposal pass and connecting the smaller forest recurrence
+and histograms to this controller remain open.
 
 The [slot audit](urm-routed-audit.py) decodes the emitted script,
 uses live slot numbers to run signed tables and checks the optimum

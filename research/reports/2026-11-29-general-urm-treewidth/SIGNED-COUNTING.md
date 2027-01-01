@@ -6,7 +6,10 @@ The [signed packet evaluator](URMPostorderGraphSignedPlan.lean) addresses
 a different part of the argument. It keeps the maximum signed weight
 for each candidate and set of rivals, discarding tied multiplicities.
 Its [equivalence theorem](URMPostorderGraphOptimal.lean) proves the
-optimum for simple files. It supplies no counts for indexing.
+optimum for simple files. The [compact representation](URMPostorderGraphCompact.lean)
+retains one bit for each possible disagreeing load. The [measured
+competition](URMPostorderGraphFinePacket.lean) returns a maximum even
+on ties. Neither result supplies multiplicities for indexing.
 
 ## 1. Tied cohorts are simultaneous bridges
 

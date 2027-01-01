@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 199-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 211-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -208,7 +208,7 @@ library. The [separator construction](../../research/reports/2026-11-29-general-
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [199-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [211-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -665,11 +665,12 @@ single transitions and their internal storage is excluded.
 
 ### Pending jobs and signed optimization
 
-[Pages 64–66](../../preprints/general-urm-treewidth/paper.pdf#page=64)
+[Pages 64–67](../../preprints/general-urm-treewidth/paper.pdf#page=64)
 give the traversal and a signed alternative to the exhaustive
 reference. The latter uses $b$ slots and a catalogue of $L=2^{b+1}$
 possible pairs of a rival load vector and an agreement bit.
-Its key count $2^{b+L}$ is larger than the forest bound above.
+Only $K=2^b$ disagreement bits are needed. The resulting
+$2^{b+K}$ bound is still doubly exponential in the slot count.
 The traversal also works on repeated records. The signed
 interpretation assumes a loopless packet with distinct unordered
 edge keys.
@@ -687,17 +688,24 @@ edge keys.
 | [Tariff.bounds](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTariff.lean) and [Work.correct](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWork.lean) | Count first-hit tests and competitions. Erasing the counts from one evaluation per child gives the same ordered tables. |
 | [Profiles.costs and localSizes](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphExtent.lean) | Bound requests, offers, score additions and key tests on the computed tree. Bound rival lists before normalization by $L$, $2L$ and $L^2$ at drops, edges and joins. |
 | [Bitmap.recover and signed](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBitmap.lean) | Recover a valid key from its $b+L$ bits. With $u+1$ input bits use $s=\lfloor\log_2 m\rfloor+u+2$ signed score bits, taking the logarithm as zero for the empty file. |
+| [Compact.recover](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCompact.lean) and [Compact.costs](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCompactBounds.lean) | Reconstruct the sole agreeing entry, preserving disagreeing rivals with that very load. Use $b+K$ bits throughout the packed solver. Bound directory lengths by $1+K$ and all actual tables by $2^{b+K}$. |
 | [Bitmap.collected](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPacked.lean) and [Bitmap.tables](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphExactRows.lean) | All raw proposals fit, including losing scores. The packed algebra preserves the order and contents of every collected table. |
 | [Bitmap.laws and answer](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedRows.lean) | Translate the accepting key to zero. Use any larger fields and at least one proposal bit. Read the sign from the low $s$ bits, independently of padding. |
 | [Bitmap.packet](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPlan.lean) | Recover the suffix and the signed optimum at every width, using either present operand tuples or the complete padded event schedule. The plan supplies the field lengths. |
-| [SignedPacket.run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPacket.lean) | The controller family parameterized by the sign-bearing and padded lengths returns the correct reply when the key fits. This holds for one through eight slots and fails for nine. The cost model charges one transition per local call. |
-| [Duel.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDuel.lean) | With a supplied unary clock, compete on two canonical padded $R$-bit words in $2R+2$ transitions using at most $3+(s-1)+2R$ bits. This is a separate implementation of the comparison. |
+| [SignedPacket.run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPacket.lean) | The controller family parameterized by the sign-bearing and padded lengths returns the correct reply when the key fits. This holds for one through nine slots and fails for ten. The cost model charges one transition per local call. |
+| [Duel.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDuel.lean) | With a supplied unary clock, compete on two canonical padded $R$-bit words in $2R+2$ transitions using at most $3+(s-1)+2R$ bits. The measured implementation below generates its own clock. |
+| [BatchProbe.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBatchProbe.lean) and [edits](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBatchFlags.lean) | Form the edit flags by negative membership, then emit descriptors. Restore the counted dictionary and reversed slot file, including for zero-bit names. |
+| [BatchProbe.scheduled](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBatchCosts.lean) | For each offer before collection, look up the $K$ disagreement entries in a raw rival list. An extra validity bit prevents collisions with overloads. Bound the sum of steps and the space for each batch. |
+| [Bitmap.full](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFullScore.lean) and [Measure.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMeasure.lean) | Any sufficiently large physical payload can use its final bit for the sign. Measure the first input and compare two arbitrary full words in $4R+4$ steps with at most $4+3R$ bits. |
+| [Splice.trace](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSplice.lean) and [FineInsert.pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFineInsert.lean) | Each competition has two words of exactly the required length. Replace the first hit with the measured pass, adding at most $4R+5$ transitions to the insertion bound. |
+| [FineWorker.computes](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFineWorker.lean) and [FinePacket.run](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFinePacket.lean) | For the single parameter $R$, integrate comparison with dispatch. Preserve the answer and suffix, with time and peak bounds up to halt. Proposal generation is still a single transition. |
+| [Ripple.signed](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRipple.lean) and [OfferBudget.total](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOfferBudget.lean) | Align one pair of summands with every offer. Bound normalization, addition and comparison on supplied stacks for the present operand tuples. See the [cost formulas](../../research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#pending-jobs-and-signed-tables). |
 
 **Remaining formal work.** Route the pending files and counted name
-tapes, form inherited requests and edit flags, and count the temporary
-space within jobs. Link the competition pass, including its clock,
-and implement proposal generation and signed addition with elementary
-costs. The rival sets give a score only. To recover the sharper
+tapes, form inherited requests and count temporary space within jobs.
+Construct the framed queries and raw directories, link normalization
+and addition to proposal generation, and account for the full grid.
+The rival sets give a score only. To recover the sharper
 bound, prove the ordering and encoding laws for the smaller forest
 keys, charge classification and canonicalization, and connect the
 result to [Program.compile](../../research/reports/2026-11-29-general-urm-treewidth/URMProgram.lean), the
