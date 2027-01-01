@@ -10,6 +10,172 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Nibbles math-formalize96-197
+
+**PARTIAL, 1 January 2027.** [Trimmed.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTrimmed.lean)
+runs from a packet and arbitrary suffix through separator search,
+grouping and physical trimming. It halts with the restored reader
+stacks and a preorder of forks and unary record addresses. Its
+leaves permute the original positions, even for identical rows.
+The local slot allocator, numbered preorder writer, setup handoff
+and post-update return have separate proofs. A traversal producing
+the writer inputs and a worker producing the updates are still
+needed. The general bit complexity theorem remains a written result.
+
+After fetching, the reused checkout was clean at `3c198f0e59fb`,
+the head of draft PR 197. GitHub reported three queued builds.
+Checkpoints went to `research/general-urm-treewidth-ethtight`
+and `lane/math-formalize96-197`. No new worktree, staging checkout
+or project build cache was created.
+
+### What the new passes establish
+
+* `165d0cd784`, `a03d613226` and `5d532739dc` develop the
+  [trimmer](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTrim.lean).
+  One pending bit per subtree suffices to prune empty children.
+  Defer the parent fork until the entire local chain is written.
+  [Trim.addresses and exactTree](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAddresses.lean)
+  justify counting each address once and fetching its original row.
+  For $k$ bags, $f$ binary headers and $m$ records the pass uses
+  exactly $k(3m+4)+f+m(m+1)+1$ steps. The [resource account](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-masks-to-the-trial-desk)
+  gives the full run and every prefix bound.
+* `dad7e33904` introduces [Occupy.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOccupy.lean).
+  Reserve all inherited slots before the first new name, even
+  when the corresponding requests arrive later. Given the unary
+  requests for a fitting junction of distinct names, the result is
+  the exact reversed list of slot words for `Slots.assign`.
+  [Dress.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphDress.lean)
+  wraps a supplied preorder body. [Edits.assignSweep](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphEdits.lean)
+  emits selected fields and restores the assignment for reuse.
+  [Write.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWrite.lean)
+  takes the five field stacks and two widths through to the exact
+  numbered preorder with scratch released.
+* `fcc374365c` and `cebc650fe2` complete the proofs and composition.
+  [Resume.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphResume.lean)
+  cancels the shared dictionary prefix by determinism. The least
+  admissible storage reserve is a proof quantity. No transition
+  computes it. [Pipeline.produces](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPipeline.lean)
+  isolates `Routes` between trimming and writing. Its target is
+  specified by the endpoint-dependent fields and the three payload
+  columns in leaf order. [Handoff.planning](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphHandoff.lean)
+  connects grouping and such a writer to the serial setup.
+  [Handoff.execute](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphService.lean)
+  needs a bounded handler on the script, slot count and optional
+  local storage, with the event equation at actual offers. The
+  suffix remains parked throughout.
+* `76e43b5588` and `fcc374365c` give [Commit.event](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCommit.lean).
+  Start with a safe, live, exactly decoded script, the restored
+  word, its zero flag, reset operands and the updated accumulator.
+  For a positive index return immediately. At zero use the physical
+  close even after a miss, with the next operands or root saved
+  in the required order. The proof includes an empty saved table.
+
+### Reproduction and checks
+
+From the repository root, choose a fresh absolute private path for `out`.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+tc="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$tc" "$out"
+python3 -B "$d/urm-column-corrupt.py" "$out/columns.jsonl"
+python3 -B "$d/urm-group-audit.py" "$out/groups.jsonl"
+python3 -B "$d/urm-group-audit.py" "$out/groups.jsonl" "$out/addresses.jsonl"
+for check in separator-audit packet-histogram-audit signed-count-replay signed-join-tiny; do
+    python3 -B "$d/urm-$check.py"
+done
+python3 -B "$d/urm-repair-log.py" --self-test
+~~~
+
+I used the [Init driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+in stages with installed Lean 4.35.0, `-M24576 -j1 --trust=0` on
+every invocation and `-DwarningAsError=true` for the module builds.
+A serial wrapper retained successful objects in one fresh private
+memory-backed directory. The 122 existing modules took 16 min 46.73 s
+including waits, peak RSS 823,088 KiB. The 15 additions followed in
+dependency order. Development diagnostics included unary counter
+arithmetic, an idle clock restoration, ambiguous field names and
+simplification steps that made no progress. I corrected them and
+rebuilt affected modules. All 137 final source hashes and object
+hashes matched. The final build logs are clean.
+
+* The 137 modules have 183 ordered local imports and contain no
+  `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom` or `unsafe`.
+  The combined log matches all 767 distinct axiom queries in order,
+  701 reporting dependencies and 66 reporting none.
+* Kernel replay on Init checked 14,788 declarations, skipping 93
+  generated unsafe or partial declarations. The separate audit
+  covered all 14,881 declarations including 2,144 in the additions.
+  Both inventories agreed per module. Only `propext`,
+  `Classical.choice` and `Quot.sound` occurred.
+* Both drivers passed `bash -n`. The full Mathlib driver lists 1,600
+  modules with 2,247 ordered local imports. It was **not run**.
+  This checkout lacks a Mathlib build tree and the disk constraint
+  rules out creating one. All 122 Python files parsed. Synthetic
+  log tests covered 6,464 queries, eight accepted examples and
+  110 rejected examples.
+
+Kernel replay, the declaration audit and all driver runtime cases
+completed in 12 min 22.09 s including waits, peak RSS 1,665,268 KiB.
+All eleven generated Lean harnesses matched the driver text.
+The ownership export completed on its first run in this tranche.
+
+| Runtime check | Observed result |
+|---|---|
+| Eight packet fixtures | After 4,784,418 planner steps and 18,142 grouping steps, the new trimming phase took 1,053 steps and emitted 374 symbols. All files, run lengths, scratch checks and parked fields matched, including empty input, repeated records, retries and a waiting sibling after failure. Phase changes are counted separately. |
+| [Raw address files](research/reports/2026-11-29-general-urm-treewidth/urm-address-audit.py) | 1,029 physical ownership files plus 2,356 allocations of zero to three rows on ordered full bag trees through four leaves. The 3,385 cases took 302,545 trimming steps. All 11,799 addresses and 8,424 forks matched. The parser and shape comparison rejected all 38,182 single-symbol changes, one per output position. |
+| Unary slot assignments and selectors | 3,776 cases covering every partial injection through four slots. Both add and drop modes were tested with all selectors through three names and four selectors at four names. The forward sweep used 282,368 steps and the reversed sweep used 264,236 steps, each including assignment. Slot words, selected fields, tags, bodies and exact times agreed. |
+| Numbered preorder writer | For the 1,041 packets, start from `Write.start` on the list plan and check each transition, the bound, the final file and empty scratch. Summing the costs of the 35,758 exported commands, including 4,141 joins, and the headers and clock cleanup gives 299,341 steps against 871,808 allowed. The serial pass, clocks and local closes are separate tests. |
+| [Signed tables on decoded addresses](research/reports/2026-11-29-general-urm-treewidth/urm-group-audit.py) | `40871f27d7` adds a second input mode. Parse the raw physical preorder for each of 1,024 five-vertex graphs and five sparse cases, check against the list shape and use the decoded tree in Python signed tables. The replies matched direct enumeration on every case, including 17 infeasible and 379 tied. Seven additional malformed or reordered files were rejected. This comparison does not prove solver equivalence. |
+| Regression checks | The packet, grouping, ownership and cut exports and their three input files matched tranche 95 byte for byte. The ownership audit covered 3,052,128 steps and rejected 18,845 alterations. The packet audit rejected 33,994 corruptions. All 346 directed multigraphs matched enumerated cuts in 809,016 steps. The main, preparation and child writer logs matched the previous run, as did the planner log after excluding the new trim lines. |
+| Additional independent checks | 32,768 six-vertex graphs, 512 nine-vertex samples, 32 sparse inputs, three malformed lists, 394 signed packets, 137 signed histograms, 113 unrank queries, 32 optimum histograms, 62 optimum unrank queries and 120 joins with 3,913 order merges passed. |
+
+**Paper.** `fb21c12d59` updates the [proof map](lean/docs/general-urm-treewidth.md),
+[paper](preprints/general-urm-treewidth/paper.pdf) and READMEs.
+The overview and catalogue were updated in `40871f27d7`. After
+shortening the closing summary, two final [cached Tectonic builds](preprints/general-urm-treewidth/README.md#rebuild)
+with `SOURCE_DATE_EPOCH=1798632000` gave byte-identical 140-page
+PDFs, extracted text and TeX logs. No TeX warnings, missing glyphs,
+undefined references or overfull or underfull boxes appeared.
+I inspected pages 1, [52–53](preprints/general-urm-treewidth/paper.pdf#page=52),
+[55](preprints/general-urm-treewidth/paper.pdf#page=55),
+[57–58](preprints/general-urm-treewidth/paper.pdf#page=57) and 140.
+PDF SHA-256 is
+`5309ec9b6a7c0fcc4d7b5fd569c40521d67a0739f6912419969361fb29d93bbe`.
+
+**Evidence on nibbles.** The private directory
+`~/projects/math/math-formalize96-197.rNQkaCO3/` retains the serial
+wrappers, build and render logs, development diagnostics, test
+harnesses and receipts. All 231 manifest entries checked. The
+12 GiB cgroup recorded zero memory limit or OOM events.
+The 153 MiB memory-backed scratch directory containing the build
+objects and paper renders was removed. Relative links resolved
+in the six documents and catalogue entry. The diff from
+`3c198f0e59fb` passed `git diff --check`.
+
+| File | SHA-256 |
+|---|---|
+| `evidence/sources.sha256` | `698b4c1cf246e792b578eccef39355f0b2b4597d62e08906661e2f02b67360a8` |
+| `evidence/checked.log` | `f59b9c3ab09db024d25f3f5acca335a19542c386dc5c8921d1996673cde60e09` |
+| `evidence/Replay.log` | `0fe280ff16fe795de5dd2dc07a9128f60cd83c629a3434147673314b1774a7cf` |
+| `evidence/Audit.log` | `c14f1147966568c816d7e8fbab350df0428617ee49f64510d4b0dc1b188802c4` |
+| `evidence/PlannerTest.log` | `25395411a216e2ceca0bf9186dafb18debcc7e7dee918d2c703d8a6edb2d230f` |
+| `evidence/addresses.jsonl` | `d81b2f0bb1ea00a08338e383c238a449c37478fce164ec665c965601fd68a37d` |
+| `evidence/address-audit.log` | `05569c99a1fd3a6bdd6ef3b26e6ba5ad2f08e58838f7b40badb310c5a8eb3d01` |
+| `physical.log` | `7cb1bfd7d425cd090262ce5e2d6fa6277d711e54e416c1a03ff37ec01300f494` |
+| `SHA256SUMS` | `40521772b28b03702bffa3aff6d2cfe34e1d42120e74e362cd7a9c375d615994` |
+
+**Remaining work.** Implement `Pipeline.Routes` on the physical
+address file. Compute junctions and width, derive inherited
+requests and selectors and route the payload and descriptor
+fields with scratch cleared. Implement the worker through row
+layout, classification, branch generation, forest tests,
+canonicalization, signed arithmetic and insertion. Prove the
+service invariant across calls including the return handler,
+generate the reply and identify the keyed rules with the
+matching solver. The earlier exact-width search retains its
+factorial bound.
+
 ## Nibbles math-formalize95-197
 
 **PARTIAL, 1 January 2027.** Starting from a valid packet with any suffix,
