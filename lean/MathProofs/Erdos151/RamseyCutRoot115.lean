@@ -31,7 +31,7 @@ theorem drop_mass (edge : G.Adj a b) (i : a ∈ S) (j : b ∈ S) :
         simp only [mem_neighbors,mem_erase,strike,ne]
         tauto
       have t := mem_neighbors.mpr ⟨j,edge⟩
-      rw [eq,card_erase_of_mem t,if_pos rfl,if_neg ne]
+      rw [eq,card_erase_of_mem t,ite_eq_left rfl,ite_eq_right ne]
       have := card_pos.mpr ⟨b,t⟩
       omega
     by_cases q : x = b
@@ -41,15 +41,15 @@ theorem drop_mass (edge : G.Adj a b) (i : a ∈ S) (j : b ∈ S) :
         simp only [mem_neighbors,mem_erase,strike,ne.symm]
         tauto
       have t := mem_neighbors.mpr ⟨i,edge.symm⟩
-      rw [eq,card_erase_of_mem t,if_neg ne.symm,if_pos rfl]
+      rw [eq,card_erase_of_mem t,ite_eq_right ne.symm,ite_eq_left rfl]
       have := card_pos.mpr ⟨a,t⟩
       omega
     have eq : neighborsIn (strike G a b) S x = neighborsIn G S x := by
       ext y
       simp [mem_neighbors,strike,p,q]
-    rw [eq,if_neg p,if_neg q,add_zero,add_zero]
+    rw [eq,ite_eq_right p,ite_eq_right q,add_zero,add_zero]
   have all := sum_congr (s₁ := S) rfl line
-  rw [sum_add_distrib,sum_add_distrib,sum_ite_eq',sum_ite_eq',if_pos i,if_pos j,
+  rw [sum_add_distrib,sum_add_distrib,sum_ite_eq',sum_ite_eq',ite_eq_left i,ite_eq_left j,
     add_assoc] at all
   exact all
 
