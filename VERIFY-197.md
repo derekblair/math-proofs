@@ -10,6 +10,220 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Bakkie math-formalize100-197
+
+**PARTIAL, 1 January 2027.** The signed packet controller now
+measures and compares the actual words on a hit. Compact rival
+tables fit its key field through nine slots. Separately, the
+numbered forest rows and rank proposals fit at every slot count.
+[ForestTrial.run](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestTrial.lean) is a simulation
+of supplied lists with modular products. It does not yet supply
+the ordered forest rules or a graph optimum for this representation.
+
+I fetched and confirmed the lane was clean at PR 197 head
+`94fb13b0ef4bd6e10d8748a77cf070b2c2c3ab88`. The PR was a mergeable
+draft with three queued checks. I pushed checkpoints to
+`research/general-urm-treewidth-ethtight` and `lane/math-formalize100-197`.
+The work used the existing worktree and installed Lean 4.35.0.
+
+### New results
+
+* `1a0b1681cc`, `5c3d41edc2` and `7972cdc8c4` give a
+  [batch lookup](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBatchProbe.lean) with dictionary
+  restoration. Complementing its flags feeds the
+  [edit scanner](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBatchFlags.lean), including on
+  zero-bit names. For [rival normalization](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphBatchCosts.lean)
+  a validity bit prevents overloaded entries from matching. The batches
+  agree in order with the actual offers before collection.
+* `151b4bad69` and `5c3d41edc2` replace the agreeing half of the
+  bitmap by the candidate's own load. [Compact.recover](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCompact.lean)
+  still preserves a different choice with this load. For $b$ slots
+  the directory has length at most $1+2^b$ and the key needs
+  $j=b+2^b$ bits. The [table bound](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCompactBounds.lean)
+  is $S=2^j$. At nine slots 521 bits fit in 822. At ten, 1,034
+  bits exceed 912. The two evaluators of [Bitmap.packet](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPlan.lean)
+  work at every width.
+* `3c628b5b9f`, `5c3d41edc2` and `7972cdc8c4` prove the two
+  payload lengths at each hit and [use the full signed word](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFullScore.lean).
+  [Measure.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMeasure.lean) constructs the unary
+  clock, competes and restores the winner in $4R+4$ steps with at
+  most $4+3R$ bits. [FineInsert.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFineInsert.lean)
+  incurs at most $4R+5$ extra transitions per insertion. On simple
+  packets when the key fits, [FinePacket.run](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFinePacket.lean)
+  gives the optional optimum, retained suffix and bounds to halt.
+  It still charges one transition for a proposal.
+* `10ea741080` and `7972cdc8c4` give a [ripple adder](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphRipple.lean)
+  taking $2R+2$ steps and at most $3+2R$ bits. One operand pair
+  aligns with each actual offer. [OfferBudget.total](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphOfferBudget.lean)
+  bounds the sum of normalization, addition and comparison over
+  the list evaluator on prepared tapes. See the [cost formulas](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#pending-jobs-and-signed-tables).
+* `850b5efe4c`, `48aaf78730` and `54ddd0a39b` prove a left inverse for
+  [numbered row fields](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestKey.lean), including
+  both dimensions, endpoint order and inactive ranks. The empty
+  row maps to zero. [ForestPins.exhaustive](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphForestPins.lean)
+  visits each rank assignment exactly once, including ties and gaps.
+  An optional inactive choice and the filtered visits fit
+  $1+(7b+2)^{7b+1}\le 2^H$. The controller returns the zero-key
+  result of any such bounded supplied lists.
+* `337a81e571` connects the [packet representation](research/reports/2026-11-29-general-urm-treewidth/URMForestPacket.lean)
+  to [numbered Mathlib rows](research/reports/2026-11-29-general-urm-treewidth/URMRows.lean). The radix scan
+  retains exactly the [simultaneous refinements](research/reports/2026-11-29-general-urm-treewidth/URMCells.lean)
+  with no repeated codes. Filtering by a supplied partial emission
+  rule preserves order. Each emitted pair corresponds to rational
+  ranks satisfying both comparison tables, and every such emission
+  occurs. This does not supply the emission rule itself.
+
+### Verification
+
+The [Init driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh) includes the new modules,
+roots, audit imports and tests. From the repository root, the full
+standalone check uses a new private absolute directory for `out`.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+tc="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$tc" "$out"
+python3 -B "$d/urm-repair-log.py" --self-test
+~~~
+
+I ran the module, root, replay, audit and selected runtime stages
+separately. All Lean calls used a common serial lock and
+`-M49152 -j1 --trust=0`. The object directory started empty.
+As the proofs changed I rebuilt affected sources and dependents.
+Init compilation and the five runtime tests made warnings fatal.
+Earlier suites retain their previous results.
+
+* All 215 Init modules compiled from source with 306 ordered
+  local imports. The 154 root checks passed. Every one of the
+  1,127 distinct `#print axioms` responses matched its query in
+  order, 1,048 with dependencies and 79 without. Source scans
+  found none of `sorry`, `sorryAx`, `admit`, `native_decide`,
+  `axiom` or `unsafe`. All 215 source and object hash pairs checked.
+* Kernel replay over Init checked 20,716 declarations and skipped
+  124 generated unsafe or partial declarations. The axiom audit
+  covered all 20,840 declarations, including 940 in 16 new Init
+  modules. Both inventories agreed per module. Only `propext`,
+  `Classical.choice` and `Quot.sound` occurred.
+* Both shell drivers passed syntax checks. All 123 dossier Python
+  files parsed. The synthetic log test covered 6,832 queries with
+  eight acceptances and 110 rejections. The Mathlib driver's 1,679
+  modules have 2,372 ordered local imports.
+
+### Mathlib coverage
+
+I verified all nine cached package revisions against
+`lean/lake-manifest.json`. I used the existing build products in
+`~/lean-cache/mathlib-56a00585/packages/`, with the private object
+directory first on `LEAN_PATH`. Direct Lean calls kept the memory
+flag and serialization in force. I did not invoke Lake or install
+any dependencies. All 18 canonical URM modules built, including
+`Mandatory`, `CountDP`, `Main` and the umbrella. I built the 13 dossier
+modules through `URMCells`, followed by
+`URMForestPacket` with warnings fatal. Interrupted commands left
+no completed objects for `URMExterior` and `URMSlotLift`. I resumed
+at each missing object. The existing `URMReduction` and
+`URMTraceNames` emitted six linter and deprecation warnings in total.
+
+The 32 modules passed the source scan and hash checks. The audit
+covered all 2,606 declaration occurrences, 2,039 canonical and 567
+in the dossier. The 93 dossier axiom queries and eight separate
+queries on the canonical headlines and recovery theorems used
+only standard axioms. The combined log check through
+`URMForestPacket` matched 1,115 queries from 207 modules, including
+its Init dependencies. The recorded `canon` and `focus` lists give the order. For a
+reproduction, set `root` to the absolute Lean or dossier directory
+and append the pinned library directories to `LEAN_PATH` after
+`out`. Create the target subdirectories before building each source.
+The new dossier module also uses `-DwarningAsError=true`.
+
+~~~bash
+"$tc/bin/lean" -M49152 -j1 --trust=0 --root="$root" \
+  -o "$out/$module.olean" "$root/$module.lean"
+~~~
+
+The first combined replay rejected a repeated generated theorem,
+`URMTreewidth.maxWeightURM.congr_simp`, in the canonical `DP` and
+`Reduction` modules. An inventory found exactly one repeated name.
+I replayed the 227 declarations in their common prefix over Mathlib
+and the checked `ForestPins` imports. I replayed `Reduction` from
+that prefix, then the main branch from the same prefix, including
+the other reduction declarations. Both copies of the shared theorem
+went through the kernel. I checked equality of their universe
+parameters, statements and proofs before joining the inventories.
+Of 2,605 distinct names, 2,579 were kernel checked and 26 unsafe
+or partial declarations were skipped. This separate replay leaves
+the Init driver's duplicate rejection intact.
+
+I did not run the full Mathlib driver. This receipt covers only
+the named builds. The earlier receipts for other parts of the
+dossier remain historical.
+
+### Runtime checks
+
+| Script | Result |
+|---|---|
+| `FineTest` | 5,496 score pairs, 79,872 addition steps and 159,744 measured comparison steps. 700 signed insertions took 144,775 steps. |
+| `BatchTest` | 360 edit batches took 24,340 steps. 28 normalization batches took 480,358 steps. |
+| `ProfilesTest` | 1,024 files agreed with the oracle. 232 were infeasible, 184 had negative optima and 78 exceeded one input word in magnitude. There were 26,542 requests, 26,288 offers, 27,033 products, 10,619 key tests, 962 competitions and 25,326 retained rows. |
+| `GridTest` | Three complete padded empty-graph schedules with suffixes, each with 128 events after the key reduction. |
+| `ForestTest` | 216 numbered rows, nine empty roots, 8,477 rank functions for zero through five pins and a negative-score join with competition. |
+
+The signed-file tests use present operand tuples. Only the empty
+graphs exercise a complete padded grid. The forest example checks
+a supplied signed algebra. A separate private `MathTest` recovered
+a Mathlib row and tested simultaneous comparisons for zero through
+four pins. Without visible constraints the counts were 1, 1, 3, 13
+and 75. A full increasing order gave one solution in each case.
+Requiring the opposite order as well excluded all cases from two
+pins onward. A Python enumeration independently checked these totals
+and the numbers of emissions after a parity filter.
+
+**Paper.** `a9724ae738`, `bf9e78bc63` and `3ca25db5a4` update
+the paper, catalogue, READMEs and [proof map](lean/docs/general-urm-treewidth.md#pending-jobs-and-signed-optimization).
+[Pages 64–68](preprints/general-urm-treewidth/paper.pdf#page=64)
+cover the traversal, signed tables, comparison, subroutine charges
+and forest interface. Two final [cached Tectonic builds](preprints/general-urm-treewidth/README.md#rebuild)
+at `SOURCE_DATE_EPOCH=1798632000` produced byte-identical 150-page
+PDFs, TeX logs and extracted text. I inspected pages 1, 64–68 and
+149–150. There were no TeX warnings, missing glyphs, box warnings
+or undefined references. Tectonic also printed system Fontconfig
+warnings. The PDF SHA-256 is
+`e70b11752c49f9aaf3a62725444f43ae88b94a986ad86c69a160919d9d577df8`.
+
+**Evidence on bakkie.** The private directory
+`~/projects/math/scratch/math-formalize100-197.TfGaySgX/` retains
+logs, exact test sources, reproduction scripts and hashes. All
+320 manifest entries verified. Across both builds I checked 247
+source and object pairs and 1,228 distinct query names. The cgroup
+limit was 24 GiB. I kept the requested `-M49152` on every invocation.
+There were no memory-limit or OOM events. I removed my private
+build and paper render directories. Changed relative links resolved.
+The draft was mergeable with three queued checks at `3ca25db5a4`.
+The diff from `94fb13b0ef4b` passed `git diff --check`.
+
+| Evidence file | SHA-256 |
+|---|---|
+| `sources.sha256` | `4bc1c87e4fe5f17d0194f268cc1bf009511938f0e3dc2fc22a33bcfdec2a2098` |
+| `objects.sha256` | `572cd246936b408a5da4c28ecf9f91d016648983e1448c3ec464f3515c5e5d47` |
+| `extra.sha256` | `3cca48eacd8cb85f033774619c5d1ded6f8509c017a8a44346a8a4a7dac3e4f7` |
+| `extra-objects.sha256` | `95a66d6c3bfc1e2dd939a00e21e912e8de09de91e49fdf4f5ae7947d043d7c5f` |
+| `checked.log` | `149f3cb8dc68cf44bd48d13413113655b5b4fe4a9ab1ba58d514cc4de385020d` |
+| `logs/Replay.log` | `fcf4fb8c50eb3c97e9f3d0ec49deecc6c487da2d1e63dea8bce190dcb23e68c9` |
+| `logs/Audit.log` | `677499ab15a7ddebb438cd0bae40abdbf71320d1fcde5ed7caed0cafa80113bd` |
+| `logs/MathAudit.log` | `3af7ed4c1b7394a608f5e1c4308c7c1e81831ab2bc94d7083b7378947aaf7c31` |
+| `logs/Branches.log` | `5d8c0bae46711a54cc49cec59f4bb0ef38a3c74fd6284fcc96ff75e50e12b53b` |
+| `final.log` | `a4b666291e94bef59ea8f276a01a8ef6ffdc5d53cdf29976c29a0789c8f4375d` |
+| `SHA256SUMS` | `0de664cb520a97be9e7b4510b2b7e4cd97d6244a3774c9f816b4bc8fb36fdda4` |
+
+**Remaining work.** Construct and route the counted files, inherited
+requests and raw proposal stacks. Charge copying and temporary space
+inside jobs. Connect normalization and score addition to dispatch,
+including the full grid. Prove the ordered forest transitions and
+range invariant, connect them to the graph and histogram solvers,
+and bound classification, canonicalization, simultaneous storage
+and overall bit time. The verified rival tables remain doubly
+exponential. Exact-width search still has its factorial cost.
+
 ## Nibbles math-formalize99-197
 
 **PARTIAL, 1 January 2027.** The new [signed packet theorem](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSignedPlan.lean)
