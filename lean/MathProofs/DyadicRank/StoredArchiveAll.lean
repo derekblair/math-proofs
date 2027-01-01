@@ -52,7 +52,7 @@ theorem all_spec (f : Fits p q) (u : Ready p N b) (hr : 1 ≤ r)
   have hw := hz.window.widen le_rfl (Nat.add_le_add_left (Nat.mul_le_mul_left _ hc) _)
   refine ⟨hw,⟨u.keep hw,hz.tape,hc⟩,hz.cost.trans (Nat.add_le_add ?_ (Nat.mul_le_mul_left _ hs))⟩
   have ht := Pool.aggregate_le (s := p.shape) q p.w hr hb u.entries
-  rw [Plan.jobs,price_cuts,← List.range_eq_range']
+  rw [price_cuts,← List.range_eq_range']
   exact ht
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive

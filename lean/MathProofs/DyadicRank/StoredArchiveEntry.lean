@@ -30,7 +30,7 @@ theorem multiply {u : Header} {x : ℕ} {B : Matrix (Fin u.rank) (Fin n) (ZMod q
   refine Project.sum_spec (fun k => matrix q x u.rank u.leftAt w b i k * B k y) ?_
   intro k
   simp only [term,hb k y,matrix,Matrix.of_apply,ZMod.val_mul,ZMod.val_natCast,fetch_probes]
-  exact ⟨rfl,Nat.add_le_add_left (Lookup.probes ..) _⟩
+  exact ⟨trivial,Nat.add_le_add_left (Lookup.probes ..) _⟩
 
 theorem query_spec (hv : Valid q n w N j xs) (hp : Packed s w b xs)
     (i : Fin j.rows.length) (y : Fin n) :
@@ -41,7 +41,7 @@ theorem query_spec (hv : Valid q n w N j xs) (hp : Packed s w b xs)
   obtain ⟨ha,_,hc,B,hb,he⟩ := hv s b hp
   obtain ⟨hx,ht⟩ := multiply hb i y
   rw [he] at hx
-  rw [ha] at ht
+  rw (occs := .pos [2]) [ha] at ht
   exact ⟨hx,Nat.add_le_add hc.le ht⟩
 
 theorem locate_packet {tail : List Job} (ht : Tape q n w N (js ++ j :: tail) xs)
@@ -59,6 +59,6 @@ theorem locate_packet {tail : List Job} (ht : Tape q n w N (js ++ j :: tail) xs)
       obtain ⟨_,he,hc,_⟩ := hv s b hu
       obtain ⟨ys,hy,hp',hy'⟩ := ih ht hw
       rw [scan,he,hc]
-      exact ⟨ys,hy,hp',by rw [List.length_cons,Nat.mul_succ,hy',Nat.add_comm]⟩
+      exact ⟨ys,hy,hp',by rw [List.length_cons,Nat.mul_succ,hy',Nat.add_comm (2*w) (2*w*js.length)]⟩
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive

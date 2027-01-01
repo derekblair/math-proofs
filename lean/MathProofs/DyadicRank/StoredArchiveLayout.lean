@@ -80,7 +80,7 @@ theorem Ready.bounds (u : Ready p N b) (a : Safe p.n q h r N j) :
     rw [Job.rows,List.mem_range'_1] at hx
     exact List.mem_range.mpr (by omega)
   have hx : j.size ≤ p.n := by omega
-  have hv := (Pool.volume_sub List.nodup_range List.nodup_range' hs).trans u.entries
+  have hv : volume N j.rows ≤ p.e := (Pool.volume_sub List.nodup_range List.nodup_range' hs).trans u.entries
   refine ⟨hx,hv,?_,?_,?_⟩
   · rw [Emit.serial_length,Job.rows,List.length_range']
     exact Nat.add_le_add hx hv

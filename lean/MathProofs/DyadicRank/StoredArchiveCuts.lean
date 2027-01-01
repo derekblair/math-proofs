@@ -19,7 +19,7 @@ theorem halves_eq (i a : ℕ) :
     left (List.range' i a) = List.range' i (a/2) ∧
       right (List.range' i a) = List.range' (i+a/2) (a-a/2) := by
   simp only [left,right,List.length_range',List.take_range'_of_length_ge (Nat.div_le_self ..),
-    List.drop_range',Nat.mul_one]
+    List.drop_range',Nat.mul_one,and_self]
 
 theorem shore_eq (i : ℕ) (ha : 0 < a) : span (List.range' i a) = (i,i+a) := by
   have he : (List.range' i a).headD 0 = i := by
@@ -69,8 +69,9 @@ theorem price_cuts (N : Rows) (q w h d i a : ℕ) :
     rw [cuts,Pool.totalPrice,List.length_range']
     split
     · rfl
-    · rw [(halves_eq i a).1,(halves_eq i a).2,shore_eq i (by omega),
-        shore_eq (i+a/2) (by omega),show i+a/2+(a-a/2) = i+a by omega,← ih,← ih]
+    · dsimp only
+      rw [(halves_eq i a).1,(halves_eq i a).2,shore_eq i (show 0 < a/2 by omega),
+        shore_eq (i+a/2) (show 0 < a-a/2 by omega),show i+a/2+(a-a/2) = i+a by omega,← ih,← ih]
       simp only [price,List.map_cons,List.sum_cons,List.map_append,List.sum_append,
         Job.price,Job.rows,Nat.add_assoc]
 

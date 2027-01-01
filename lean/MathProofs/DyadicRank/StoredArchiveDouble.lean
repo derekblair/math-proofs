@@ -47,6 +47,7 @@ theorem double_spec (a : Fin n) (hv : Arena.entries G = e) (f : Fits (plan n e b
   have hj : seq n e base w ≤ p.ids := Nat.le_add_right ..
   have hs := p.ids_raw.trans (p.raw_stop r)
   have hf : e+2*n < 2^w := f.hits
+  have ha := a.isLt
   have hh : Double.Input G o base (perm n e base w) (file n e base w) (seq n e base w) w b := by
     refine ⟨hu,ho,f.count.le,?_,by rw [hv]; exact Nat.le_add_right ..,le_rfl,
       by rw [hv]; exact le_rfl,hs.trans he⟩

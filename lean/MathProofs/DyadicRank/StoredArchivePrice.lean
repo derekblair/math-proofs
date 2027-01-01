@@ -11,6 +11,7 @@ theorem reserve_le (s : Shape) (hr : 1 ≤ r) : reserve r s.n s.e ≤ 3*scale s 
   have he := Nat.le_mul_of_pos_left s.e hr
   have hy := Nat.mul_le_mul (Nat.le_succ s.n) (Nat.le_self_pow (by decide : 2 ≠ 0) r)
   rw [Nat.mul_comm s.n r] at hy
+  change r*s.n ≤ (s.n+1)*r^2 at hy
   rw [reserve,Nat.add_mul,scale]
   omega
 

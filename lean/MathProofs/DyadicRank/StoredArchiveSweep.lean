@@ -6,7 +6,7 @@ noncomputable section
 namespace DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive
 open Sieve.Pinned.Discovery.Bitmap.Slab (Bank Window)
 open Lookup (Packed)
-open Emit (Sent combine)
+open Emit (Sent)
 
 def run (p : Plan) (q h : ℕ) : List Job → ℕ → Bank → Sent
   | [], _, b => ⟨0,b,0⟩
@@ -14,7 +14,7 @@ def run (p : Plan) (q h : ℕ) : List Job → ℕ → Bank → Sent
     let z := issue p q h j b
     let u := save j.size (locate p z) s z.2.2.2.1
     let v := run p q h js (s+p.w*u.count) u.bank
-    Emit.extra z.2.2.2.2 (combine u v)
+    Emit.extra z.2.2.2.2 (Emit.combine u v)
 
 def space (r : ℕ) (N : Rows) (js : List Job) := (js.map fun j => j.allow r N).sum
 
@@ -60,7 +60,7 @@ theorem run_spec (f : Fits p q) (u : Ready p N b) (hs : p.top ≤ s)
     have hw : Window p.raw (s+p.w*t.count) b t.bank :=
       (hz.window.widen le_rfl (hs.trans (Nat.le_add_right ..))).trans
         (ht.window.widen hd (by rw [ht.count]))
-    have hv := ih (u.keep hw) (hs.trans (Nat.le_add_right ..))
+    have hv := ih (s := s+p.w*t.count) (u.keep hw) (hs.trans (Nat.le_add_right ..))
       (fun a h => ha a (List.mem_cons_of_mem j h)) (by rw [hw.size]; omega)
     let v := run p q h js (s+p.w*t.count) t.bank
     rw [run]
@@ -87,6 +87,6 @@ theorem run_spec (f : Fits p q) (u : Ready p N b) (hs : p.top ≤ s)
           have hy : 2+l.m+l.a*j.size ≤ j.allow r N := hz.space
           omega)
       rw [he,hp,Nat.mul_add]
-      exact (Nat.add_le_add hz.probes (Nat.add_le_add htfee hv.cost)).trans_eq (by omega)
+      exact (Nat.add_le_add hz.probes (Nat.add_le_add htfee hv.cost)).trans_eq (by ac_rfl)
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Archive
