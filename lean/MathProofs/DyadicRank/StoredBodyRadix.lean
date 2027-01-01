@@ -29,7 +29,8 @@ theorem read_eq (y : Pairs) {i m : ℕ} (hi : i < m) :
   have hv := scalar_valid (b := s.digits) y i s.screen_range.1
     (fun _ h => ⟨(s.screened_fit h).1,(s.screened_fit h).2.2.le⟩) hb hk
   rw [Pins.read,(scan_spec s m y).entries i hi]
-  exact Prod.ext (congrArg Prod.fst h)
-    (congrArg Prod.snd (Wide.finish_spec _ _ _ (hv.lt.trans (hv.prod.trans_lt hk)) hb))
+  have h₁ := congrArg Prod.fst h
+  have h₂ := congrArg Prod.snd (Wide.finish_spec _ _ _ (hv.lt.trans (hv.prod.trans_lt hk)) hb)
+  exact Prod.ext h₁ h₂
 
 end DyadicRank.StoredBody

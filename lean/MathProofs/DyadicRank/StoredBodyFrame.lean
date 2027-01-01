@@ -36,11 +36,12 @@ theorem feed_at (q : ℕ) (j : Request s.p s.n) :
     have hm : offset s.n (key j) % s.n = (key j).2 := Nat.mul_add_mod_of_lt hx
     simp only [Pins.scaled,feed,position,Nat.add_one_ne_zero,ite_false,
       Nat.add_sub_cancel,hd,hm,Prod.mk.eta,result]
+    rfl
 
 def certified (N : Pattern.Host s.n) :=
   ∀ q ∈ s.screened,
     let c := instanceAt f q
-    supplied c ∧ grouped c N z ∧ cursor (c.body ++ blank c) < 2^w ∧
+    supplied c ∧ StoredLift.grouped c N z ∧ cursor (c.body ++ blank c) < 2^w ∧
       cursor (c.body ++ blank c)*w ≤ b.size
 
 theorem frame_spec (N : Pattern.Host s.n) (hN : ∀ x, x ∉ N x)
@@ -51,15 +52,17 @@ theorem frame_spec (N : Pattern.Host s.n) (hN : ∀ x, x ∉ N x)
     cases j with
     | none => exact Raw.mass_bound (Raw.maps (Pattern.edges s.p) N true) z
     | some j => exact Raw.mass_bound (Raw.pinned (Raw.maps (Pattern.edges s.p) N true) j.1 j.2) z
-  rw [frame,read_eq s _ (position_lt j)]
-  refine Prod.ext ?_ rfl
-  refine signedCRT_exact _ _ (fun q hq => (s.screened_fit hq).1.ne_zero)
-    _ s.screen_range.2.1 _ _ ha ?_
+  refine (read_eq s (feed f z b w) (position_lt j)).trans
+    (congrArg (fun x : ℤ => (x,wide s)) ?_)
+  refine signedCRT_exact s.screened s.screen_range.1
+    (fun q hq => (s.screened_fit hq).1.ne_zero) s.radius s.screen_range.2.1
+    (Pins.scaled (feed f z b w) (position j)) (target N z j) ha ?_
   intro q hq
   let : NeZero q := ⟨(s.screened_fit hq).1.ne_zero⟩
   obtain ⟨hs,hg,hc,hb⟩ := h q hq
   have hq' := (s.screened_fit hq).2.2.trans_le (Nat.pow_le_pow_right (by decide) hw)
-  rw [feed_at,(finish_spec _ _ b hs hq' hc hb).2.2 j]
-  exact graph _ N hN z hs hg b hq' hc hb j
+  have hf := (finish_spec (instanceAt f q) (weights q z) b hs hq' hc hb).2.2 j
+  have ht := StoredLift.graph (instanceAt f q) N hN z hs hg b hq' hc hb j
+  exact (feed_at f z b w q j).trans (hf.trans ht)
 
 end DyadicRank.StoredBody

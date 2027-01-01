@@ -61,7 +61,8 @@ theorem result_eq [NeZero q] {n p : ℕ} (N : Pattern.Host n) (a : Fin n)
     (j : Request p n) :
     result (program q p N a) (weights q z) b w j = (target N z j : ZMod q) := by
   refine Eq.trans ?_ (residue N a z hp hN b hq hc hb j)
-  rw [← program_cursor q p N a] at hc hb
-  exact (finish_spec _ _ b (supplied_program q p N a) hq hc hb).2.2 j
+  have he := program_cursor q p N a
+  exact (finish_spec (program q p N a) (weights q z) b (supplied_program q p N a) hq
+    (he.trans_lt hc) ((Nat.mul_le_mul_right w he.le).trans hb)).2.2 j
 
 end DyadicRank.StoredBody

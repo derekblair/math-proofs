@@ -50,7 +50,7 @@ theorem service_le (p : ℕ) (N : Pattern.Host n) :
   dsimp only
   rw [Nat.mul_add (partitions p).length _ (6*size p N),
     Nat.mul_left_comm p.factorial 6,← Nat.mul_assoc 6] at h
-  rw [Nat.add_mul,Nat.one_mul]
+  rw [Nat.add_mul 1 (6*p.factorial),Nat.one_mul]
   omega
 
 end DyadicRank.StoredBody
