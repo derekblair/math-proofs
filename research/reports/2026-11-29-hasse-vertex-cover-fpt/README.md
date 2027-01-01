@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **159,295,659,617,785,950** distinct positions on empty input.
-The **72,914** [remaining gaps](#individual-coverage-in-tranche-105)
-include 80 later sample interiors and 17 gaps in the final division.
+Native checks cover **163,023,210,720,950,403** distinct positions on empty input.
+The **72,912** [remaining gaps](#individual-coverage-in-tranche-106)
+include 78 later sample interiors and 17 gaps in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -3742,6 +3742,23 @@ their importers account for 79 more. The [deferred order](check_clock_lean.py)
 puts those 79 last. The 12 GiB lane blocked fresh Lean at `-M24576` on
 resume. **New Lean work remains UNVERIFIED.** All 147 edited Lean
 modules lie outside the [488-module receipt](../../../VERIFY-187.md#rechecking-prior-receipts).
+
+### Individual coverage in tranche 106
+
+[Probe 90](../../../VERIFY-187.md#probe-90-and-restart-68) and
+[probe 91](../../../VERIFY-187.md#probe-91-and-restart-69) closed
+the first rewind and comparison in sample 22. Their 112 serial slices
+add **3,727,551,103,164,453** observed positions. Replaying the returns
+matched the 9,800 caller rows and all sample clocks. The combined
+coverage reaches **163,023,210,720,950,403** positions with **72,912
+gaps**. The live checks still use grouped entry and shared control.
+
+Resume from the probe-only `direct69` with **job 69, probe 93**,
+the second rewind of sample 23. Keep both `probe90.log` and `probe91.log`
+in the [preceding logs](../../../VERIFY-187.md#reproducing-restarts-68-and-69).
+Use `--first 69 --end 70` for the next [restart](check_probe_resume.py).
+To recover the current combined total, use `--checkpoint 69 --historical
+--completed-move` in the [union check](check_zero_union.py).
 
 ## Near-optimal jump score histograms
 

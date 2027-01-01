@@ -19,10 +19,12 @@ covers 488 modules. The [new stages](#audits-before-visits-and-before-tails)
 cover 818 and 826 modules by source. The full 896-module audit and
 the exact one-edge clocks remain open.
 
-[Probe 90](#probe-90-and-restart-68) closed the first rewind in sample
-22. Including the earlier zero words and the completed point move,
-physical replay covers **160,868,225,045,080,990** positions with
-**72,913 gaps**. The [degree-six computation](#the-last-degree-six-job)
+[Probe 90](#probe-90-and-restart-68) and [probe 91](#probe-91-and-restart-69)
+closed the first rewind and comparison in sample 22. Including earlier
+zero words and the completed point move, physical replay covers
+**163,023,210,720,950,403** positions with **72,912 gaps**. Two builds
+of the [updated paper](#tranche-106-manuscript) matched byte for byte.
+The [degree-six computation](#the-last-degree-six-job)
 proves a subtotal of 6,150,368,727 set bits. The
 [direct scalar count](#direct-signed-inspection-count) and a
 [256-bit residue count](#the-whole-positive-total-in-one-word)
@@ -612,6 +614,110 @@ Grouped entry and shared control leave continuous physical execution open.
 | Probe-only, first halt, 142,230,914,529,654,488 positions, 72,914 gaps | `2ae25c7aa562467964e3c1d6fc396f871cc70c9824fbf24bd4482e67f9d55cb5` |
 | Combined, two terms, 155,742,803,701,769,038 positions, 6,718 gaps | `4e87026e59686536924947fac94103973b4e53ff46830ca6f8f938be1d6d721f` |
 | Combined, first halt, 160,868,225,045,080,990 positions, 72,913 gaps | `3298667f219be8387c165f3cbee1201242c18c88d98239f4773fbc3a57611e76` |
+
+### Probe 91 and restart 69
+
+The [live caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+ran job 68, the comparison in sample 22, in 56 serial slices with
+eight OpenMP threads per slice. The run took 17 minutes 43 seconds.
+It read both sources over
+$[495703769547441889692379936320961,495703769547441891847365612190374)$.
+The 263,059,774,880 pages of 8,192, 168 vectors of 256 and 9,445
+single reads per source cover **2,154,985,675,869,413** positions.
+Together the two probes add **3,727,551,103,164,453** positions.
+
+The direct update from restart 67, the step from 68 and the independent
+reconstruction from the tranche 90 ordered stream agreed at both stops.
+The 71,725,281-byte restart contains 9,976 interiors with 46,763
+ordered runs. Replaying 4,200 logged division returns and 2,123 point
+rows reproduced the same 9,800 caller rows and sample clocks. These
+grouped checks add no observations.
+
+The [reverse check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+matched the published digests for 5,432 sample slices and 224 final
+slices. It recovered both stops of all 64 published restarts and both
+original orders. All five history tests and 13 probe receipt tests
+passed again with restart 69 in the table.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 91 | `2c707b8d726b9f6cd83249f3cc13598d7dd02dfdc98bc26db34e1a6507d6a701` |
+| Live and grouped return stream | `f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2` |
+| Probe-only, two terms, 139,260,478,862,211,949 positions, 6,718 gaps | `711cbf82417c385119ce5d5e9bf65ac08b9ba9ad62e5e460b1a3b6ae3daf0ecb` |
+| Probe-only, first halt, 144,385,900,205,523,901 positions, 72,913 gaps | `cdfbe2d2550cbc1fbdda154b98a85b0068489ce567296bd3eee498b8da349e47` |
+| Combined, two terms, 157,897,789,377,638,451 positions, 6,717 gaps | `e52e89b21f9a916543966d487505e64abcc72e7944ec2fa28ef258a11676b867` |
+| Combined, first halt, 163,023,210,720,950,403 positions, 72,912 gaps | `046d24321bfe4a22d3aa9044dae05f18f47664e44b099945688f30651f9b69f8` |
+
+The [union check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+adds the historical zero words and completed point move once by digest,
+for 18,637,310,515,426,502 further positions. Through first halt,
+**54,806,021,878,359,603,103,676,270,864,887,482** positions remain unchecked.
+The first gap remains at $[29412253309150451,36401296292042942)$.
+The 911 sample gaps consist of 588 padding gaps, 245 gaps between
+windows and 78 later interiors. The final division still has 12
+padding gaps and five between windows.
+
+### Reproducing restarts 68 and 69
+
+Use the `base`, `first` and `later` definitions from
+[restart 66](#reproducing-restart-66) with `t101` through `t105`
+pointing to the corresponding output directories. Set `ordered90`
+to the original tranche 90 stream. Run in the report directory with
+a fresh private `work` directory. The following commands run only
+the first rewind and comparison of sample 22. Each iteration also
+replays the saved returns and checks all the caller's clocks.
+
+```bash
+set -euo pipefail
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=8 OMP_WAIT_POLICY=PASSIVE
+later+=("$t104"/probe{58,59,61,62,63,65,66,67,69,70,71,73,74,75,77,78,79,81,82,83,85,86,87}.log "$t105/probe89.log")
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/check_div_gap" check_div_gap.c
+logs=()
+for p in 90 91; do
+  end=$((p-22))
+  python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --run-probe "$p" --exe "$work/check_div_gap" --jobs 1 \
+    --log "$work/probe$p.log" --save "$work/live$p.rows" > "$work/live$p.log"
+  cmp "$t102/live49.rows" "$work/live$p.rows"
+  sed -n "s/^ProbeReturn $p /Division $p /p" "$work/live$p.rows" | cmp - "$work/probe$p.log"
+  later+=("$work/probe$p.log")
+  logs+=("$work/probe$p.log")
+  python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    --point "$t102/point2.log" --save "$work/mixed$end.rows" > "$work/mixed$end.log"
+  cmp "$work/live$p.rows" "$work/mixed$end.rows"
+  tail -n+3 "$work/mixed$end.log" | cmp - <(tail -n+4 "$work/live$p.log")
+  python3 -B check_probe_resume.py "$t105/direct67" "${logs[@]}" \
+    --first 67 --end "$end" --save "$work/direct$end"
+  python3 -B check_probe_checkpoint.py "$ordered90" --first 67 --end "$end" \
+    --logs "${logs[@]}" --save "$work/rebuilt$end"
+  cmp "$work/direct$end" "$work/rebuilt$end"
+  python3 -B check_zero_union.py "$work/direct$end" --checkpoint "$end" --historical --completed-move
+done
+python3 -B check_probe_resume.py "$work/direct68" "$work/probe91.log" --first 68 --end 69 --save "$work/step69"
+cmp "$work/step69" "$work/direct69"
+python3 -B check_probe_history.py "$work/direct69" --checkpoint 69
+```
+
+Continue with **job 69, probe 93**, the second rewind in sample 23.
+It spans 990,145,178,720,779 positions. Use the probe-only `direct69`
+and both new logs in the preceding returns. Select `--run-probe 93
+--jobs 1` with new output paths and use `--first 69 --end 70` for the
+restart check. Probe 92 is already in the initial windows.
+
+### Tranche 106 manuscript
+
+The [manuscript](preprints/hasse-vertex-cover-fpt/paper.tex) now reports
+the coverage after sample 22 and distinguishes the verified subtotal
+from the proposed row checks. Two builds of the final source in separate
+private directories used cached Tectonic with `SOURCE_DATE_EPOCH=1797292800`
+and `--only-cached --untrusted --keep-logs`. Both [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf)
+files and their extracted text matched byte for byte. Each build produced
+four US Letter pages, 14 embedded fonts and no warnings, errors or box
+diagnostics.
+
+* The source has SHA-256 `f165d280dbcecb3bf1acc1a1733f6c781b4e47f8881586d09e429d520dc4e855`.
+* The 58,224-byte PDF has SHA-256 `6b8db05e6a3a5e8087523670c650667b2980c47db7dd8ba4ae52d047f90a99c1`.
 
 ## Tranche 105 on nibbles
 
