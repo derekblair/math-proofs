@@ -151,6 +151,11 @@ matched. Reconstructing earlier inputs adds no physical observations.
   [`Sparse.portion_eq`](../../VERIFY-187.md#full-width-inspection-costs-by-group)
   accounts for the first point, extra endpoints and all replicated sign
   bits in any of the seven groups given its positive certificate.
+  The [joint audit](../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
+  checks **340,935,538,441** positive set bits and **683,920,570,954**
+  short-width inspections over the common interval. It translates
+  the low-bit tests of the four full-width grids to the sums over
+  the other 57 groups.
 * [`certify`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCertificates.lean)
   now checks the fit of the single codes in each ordinary row.
   This removes the visit and tail reductions from the imports of the
@@ -251,5 +256,8 @@ With `--milestones` the queue also checks typed `Span` examples after
 1, 2, 4, 8, 16, 32 and 64 groups and the joined sum. The numerical
 check covers all 161,712 slice entries with repetitions. The first
 three counts-first audits passed on bakkie, covering 363 prerequisites
-and groups 63 and 62. The [next audit](../../VERIFY-187.md#checking-28-batches-in-both-tables) adds group 31. The order
-and restart tests use synthetic logs.
+and groups 63 and 62. [Five new groups](../../VERIFY-187.md#five-new-certificate-groups)
+bring the total to seven. The order and restart tests use synthetic logs.
+The [510-module audit](../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
+and the earlier 512-module audit agree in their overlap. Together
+they cover 520 distinct modules. The complete audit remains open.

@@ -356,6 +356,8 @@ On one edge with three through six labels, Lean now proves the [first sufficient
 
 ### Tranche 114
 
+[Five more groups](../../VERIFY-187.md#five-new-certificate-groups) bring the verified subtotal to **340,935,538,441 positive set bits** in 976 slices. Across those 28 batches Lean verifies both tables and **683,920,570,954 signed inspections** on the common retained points at 321 bits. The [full-width proof](../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests) gives the exact contribution of these batches to each grid. The four remaining residue tests concern the other 57 groups. The eight exact one-edge times remain open.
+
 The 168 live returns from [probes 121 through 123](../../VERIFY-187.md#reproducing-restarts-91-through-93) finished the scheduled interiors of sample 30. They added 4,717,696,281,887,436 positions, bringing coverage with calculated entries and shared control to **210,122,394,482,082,314** positions with **72,885 gaps**. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-93) matched all 88 published restarts. Two [four-page builds](../../VERIFY-187.md#tranche-114-manuscript) matched byte for byte.
 
 ## Reproduction

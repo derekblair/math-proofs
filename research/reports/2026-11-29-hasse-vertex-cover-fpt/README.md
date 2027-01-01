@@ -225,7 +225,7 @@ Native checks cover **210,122,394,482,082,314** distinct positions on empty inpu
 The **72,885** [remaining gaps](#individual-coverage-in-tranche-114)
 include 54 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
-The [combined audit](../../../VERIFY-187.md#batches-248-through-255)
+The [tranche 113 audit](../../../VERIFY-187.md#batches-248-through-255)
 covers 512 modules and 3,662 named reports. It combines 24 fresh
 builds and 488 matched dependencies.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
@@ -238,14 +238,14 @@ For one edge on three through six labels, Lean verifies the
 reads the low 49, 22, 22 and 40 bits respectively. Choose either
 machine at each size. All four [residue matches](../../../VERIFY-187.md#low-bits-of-the-actual-halt-times)
 together are equivalent to all eight predictions. Establishing the
-matches remains open. [Group 62](HasseEdgeProof62.lean) adds
-55,500,230,926 set bits to the 6,150,368,727 in [group 63](HasseEdgeProof63.lean).
-The verified subtotal for batches 248 through 255 is **61,650,599,653**.
-[Group 31](HasseEdgeProof31.lean) adds 54,100,238,557 set bits.
-Lean has also [checked both tables](HasseEdgeSparseRows.lean)
-on 28 batches. For the four batches of group 31, the
-[signed cost](HasseEdgeSparseCosts.lean) at 321 bits is
-111,143,300,101 inspections on the common retained points.
+matches remains open. [Five groups](../../../VERIFY-187.md#five-new-certificate-groups)
+add 279,284,938,788 positive set bits to the previous 61,650,599,653.
+Lean has [checked both tables](HasseEdgeSparseRows.lean) on their
+combined 28 batches. The [joint proof](../../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
+gives **340,935,538,441** positive set bits and **683,920,570,954**
+signed inspections at 321 bits. It identifies the contribution of
+these batches to each full-width grid and the required residues
+of the remaining sums.
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
 was rebuilt on bakkie.
 
@@ -271,7 +271,9 @@ Module 621 finishes the shortest build prefix that includes the
 previous 488 modules. It adds 133 modules and 392 public proofs outside
 that set. The 12 GiB limit on nibbles prevented a fresh Lean build at `-M24576`.
 On bakkie the [scoped builds](../../../VERIFY-187.md#tranche-113-on-bakkie)
-used `-M49152` in a 48 GiB user scope.
+used `-M49152` in a 48 GiB user scope. The [tranche 114 audit](../../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
+covers 510 modules under the same limit. The two scopes together
+cover 520 distinct modules.
 
 To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks),
 start a new serial queue with `--counts-first --milestones`. The
@@ -283,14 +285,14 @@ driver retains all 902 modules and all 4,719 named requests. The
 ordering and restart tests passed with simulated compiler output.
 
 To check [selected groups](../../../VERIFY-187.md#from-positive-bits-to-signed-inspections),
-use `check_clock_lean.py --sparse 31 47 --order`, then use `--driver` and
+use `check_clock_lean.py --sparse 31 47 55 59 61 62 63 --order`, then use `--driver` and
 `--check LOG` with the same selection. The accepted group numbers are
 31, 47, 55, 59, 61, 62 and 63. The driver checks a decomposition of
 the full positive sum into the selected groups and the exact remaining
 intervals. It also checks the [actual contribution](HasseEdgeGridShares.lean)
-to each full-width grid. The [two-group audit](../../../VERIFY-187.md#full-width-inspection-costs-by-group)
-covers 109,386,572,708 positive bits and 223,654,361,612 signed
-inspections on the shared interval at 321 bits.
+to each full-width grid and translates the four tests of
+`GridResidues` to the unselected sums. A smaller selection works
+with the same options.
 
 To [audit before each batch reduction](../../../VERIFY-187.md#audits-before-visits-and-before-tails),
 use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
@@ -1589,7 +1591,10 @@ verifies this join. The next [ten jobs](HasseEdgeProof62.lean)
 use eight certificates in batch 248 and one each in 249 and 250.
 Batch 251 is empty. All 160 new slice equalities passed. Applying
 `Span.join` to the two groups gives [`Span 248 8 61650599653`](../../../VERIFY-187.md#batches-248-through-255).
-The full proof still needs 62 groups and the grid calculations.
+[Groups 31, 47, 55, 59 and 61](../../../VERIFY-187.md#five-new-certificate-groups)
+add 800 slice checks. The full proof still needs 57 groups and the
+remaining 228 batches of both grid calculations. The next group by
+source size is [15](HasseEdgeProof15.lean), with 51 jobs in batches 60 to 63.
 
 ### Literal replay budgets
 

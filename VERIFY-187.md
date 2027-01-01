@@ -37,16 +37,17 @@ matched 5,725,672,701,952 selected set bits. The
 [remaining sum](#splitting-the-last-slice) is still a Lean proof
 obligation. Two [paper builds](#tranche-114-manuscript) matched byte for byte.
 
-[Group 31](#checking-28-batches-in-both-tables) verifies 54,100,238,557
-more set bits. Lean also checks both grid tables on 28 batches. For
-batches 124 through 127 the [signed price](#from-positive-bits-to-signed-inspections)
-on the shared retained interval is **111,143,300,101** inspections.
+[Five new groups](#five-new-certificate-groups) add 279,284,938,788
+positive set bits to the [previous two](#batches-248-through-255).
+Across 28 batches Lean verifies **340,935,538,441 positive set bits**
+and **683,920,570,954 signed inspections** at 321 bits. The
+[seven-group audit](#seven-groups-and-the-remaining-clock-tests)
+gives the exact full-width contribution on each grid. It leaves 57
+groups, 228 batches in each table and four residual tests open.
+The two overlapping audits cover 520 distinct modules. The full
+902-module audit remains open.
 
-The [degree-six computation](#the-last-degree-six-job)
-proves a subtotal of 6,150,368,727 set bits. Including ten more
-jobs, [batches 248 through 255](#batches-248-through-255) now give
-**61,650,599,653** set bits in Lean. The
-[direct scalar count](#direct-signed-inspection-count) and a
+The [direct scalar count](#direct-signed-inspection-count) and a
 [256-bit residue count](#the-whole-positive-total-in-one-word)
 give **37,278,589,560,845** positive tail bits numerically and reproduce
 all eight one-edge predictions for three through six labels. On three
@@ -481,7 +482,7 @@ start at 124, 188, 220, 236, 244, 248 and 252. Each batch covers
 four column masks and 64 row masks per column mask. On these 7,168
 mask combinations `Sparse.checked` proves the ten visit equalities,
 the six tail equalities, validity of the paired and single codes and
-exclusion of the affine branch. The two full grid checks still need
+exclusion of the `Affine.selected` branch. The full grid checks still need
 the other 228 batches.
 
 The joint calculation took 159.923 seconds with peak RSS 7,835,860 KiB.
@@ -664,6 +665,92 @@ matched the logs. Both unions were exactly `Classical.choice`,
 | --- | --- | --- |
 | NewGroups | `2aae7c05f5b85ce3fdd0cd392c504185b96384513d34cfde85d3a512dc6c5226` | `d255fa08355ed0db6b5e5f44ec6df905503d57f449018b1afd9ff70aeb73b007` |
 | Five groups | `f20e54cb967f4fecbb5e3228e073072bf5ba864ce8b54172789810dde910e68e` | `26b7aec82599d324a7495da00b84db416641a7e8904e39c3b9aa3838240e80bd` |
+
+### Seven groups and the remaining clock tests
+
+The [driver](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+checks all seven groups together. The two groups from tranche 113
+supply 11 of the 61 jobs. Their object files were no longer present.
+The new joint proof needs both as imports. Rebuilding those dependencies
+took 11.403 seconds for group 63 and 214.763 seconds for group 62.
+Signal 15 interrupted an earlier attempt at the group 62 import.
+Only the completed logs count. No previous group is counted as new.
+
+Across **976 slices**, the checked subtotal in `totalJobs Job.count`
+is **340,935,538,441**. The generated example leaves exactly the
+five half-open batch intervals $[0,124)$, $[128,188)$, $[192,220)$,
+$[224,236)$ and $[240,244)$. The 57 remaining groups contain 10,046
+job occurrences and 160,736 slice occurrences. The predicted
+remainder is 36,937,654,022,404 positive bits. In increasing order
+of source size, the next file is [group 15](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof15.lean)
+with 51 jobs in batches 60 through 63.
+
+The 28 checked batches contain 97 visits per point. Eighteen opposite
+pairs have total clipped depth 7,993,295,019, and the 61 single jobs
+have no initial exceptions. Hence the signed subtotal at 321 bits is
+$340935538441+18(19498795974)-7993295019=683920570954$.
+The visit columns give 360 negative visits over the first twenty
+points and 18 per point thereafter. This fixes all sign extensions.
+
+| Labels | Verified contribution at full width | Bits | Target for all groups | Required residue of remaining groups |
+| ---: | ---: | ---: | ---: | ---: |
+| 3 | 726,055,473,893,111,742 | 49 | 282,483,455,509,612 | 432,449,475,890,350 |
+| 4 | 726,055,497,873,019,222 | 22 | 3,258,275 | 58,957 |
+| 5 | 726,055,521,852,926,959 | 22 | 2,130,672 | 2,053,889 |
+| 6 | 726,055,545,832,835,239 | 40 | 800,094,047,280 | 61,081,699,209 |
+
+For each label count Lean proves that adding the second column to the
+sum of the 57 remaining contributions gives the actual inspection sum.
+It also proves the equivalence of the last two tests. The targets in
+the fourth column match [`GridResidues`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeWindows.lean).
+The [earlier clock equivalence](#low-bits-of-the-actual-halt-times)
+therefore identifies all four residual tests together with the eight
+clock predictions. Independently summing the proposed table entries on
+the complement reproduced every residue in the last column. Establishing
+those matches in Lean, the two complete tables and the exact one-edge
+times remains open.
+
+To reproduce from the report directory, use the [same serial compiler
+procedure](#first-audit-on-bakkie-in-tranche-113) with the following
+arguments. `$work` is private. The log must be the output from
+compiling the generated driver after its imports.
+
+```bash
+groups=(31 47 55 59 61 62 63)
+python3 -B check_clock_lean.py --sparse "${groups[@]}" --order
+python3 -B check_clock_lean.py --sparse "${groups[@]}" --driver > "$work/Seven.lean"
+# After the serial build with -M49152
+python3 -B check_clock_lean.py --sparse "${groups[@]}" --check "$work/Seven.log"
+```
+
+For `SevenAudit` add `HasseEdgeProof62` and `HasseEdgeProof63` to
+the `NewGroups` roots, drop `HasseEdgeRange252` and `HasseEdgeValue252`
+because group 63 imports both, and keep the roots in alphabetical order.
+The 510 modules consist of 22 fresh builds and the 488 matched
+dependencies. Both driver logs passed the command-line comparison with
+the exact union `Classical.choice`, `Quot.sound` and `propext`.
+We rechecked the source, object and log hashes of all 22 fresh modules,
+the sources and logs of all nine completed audit drivers and the flags
+and zero exit codes in their compiler records. A scan of all 510 module
+sources found no `sorry`, `admit`, `native_decide` or axiom declarations.
+
+| Scope | Modules | Requests | Public proofs | Stored entries | Declarations | Theorem entries | Replay eligible | Companions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SevenAudit | 510 | 3,651 | 3,290 | 18,993 | 18,947 | 12,318 | 18,803 | 144 |
+| Seven groups | 375 | 3,143 | 2,793 | 15,929 | 15,909 | 10,349 | 15,812 | 97 |
+
+| Scope | Driver SHA-256 | Compiler log SHA-256 |
+| --- | --- | --- |
+| SevenAudit | `40d1ab3507904d7f3c0c65f2c87d35ce3530ae8fb408fff451685c06b84b9dba` | `7e784491b463b5c62d34cc1556836822be43206c95ee05d54891630300c9fb5e` |
+| Seven groups | `238bfeb5a04ae36376e435159bd63bddeb5e61ec7106e622a5699bec6066aa3e` | `107aeff21f952b8b8dc9ca251e10dada0563fb5de4473c57f3f7f3d33e106e14` |
+
+Rebuilding the driver text of the [512-module scope](#batches-248-through-255)
+from the current sources matched its original receipt. Its overlap
+with `SevenAudit` is 502 modules. All 6,362 shared source names agreed
+on owner, theorem status and dependencies. All 3,642 shared named
+reports matched. The two audits together cover
+**520 distinct modules** and **3,310 public proofs**. The full audit
+of 902 modules remains open.
 
 ### Tranche 114 static checks
 
@@ -876,7 +963,8 @@ stops of **88 published restarts** and both original orders. It matched
 and 81. After publishing restart 93 we reran all 66 caller and return
 tests and 14 probe phase tests successfully. Regenerating
 all six streams at restart 93 matched the concatenated inputs byte for
-byte. The eleven checksums in the restart manifest passed. None of
+byte. The eleven checksums in the restart manifest passed. A separate recovery with `--save-base`
+from the original order reproduced `direct93` byte for byte. None of
 these reconstructions adds physical coverage.
 
 ### Tranche 114 manuscript
