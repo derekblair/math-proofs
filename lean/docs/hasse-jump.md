@@ -2305,7 +2305,7 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 [BagLeafMultiway](../MathProofs/HasseJump/BagLeafMultiway.lean) proves `Multiway.recover`. Given disjoint regions linking their representatives to all remaining exceptions, a separating deletion no larger than the set of exceptions equals that set when the regions outnumber the exceptions by at least two. The proof counts the regions hit by the deletion. It assumes the representatives and links have been supplied.
 
-**Boundary of the claims.** The reference list is exhaustive. Efficient construction of the smaller directory, the full realization and comparison induction over the guide, executable joint attachment recovery in Lean and charging the entire computation remain open. The mask encoding and the multiway separator algorithm of [Theorem 16.25](../../preprints/hasse-jump-treewidth/paper.pdf#page=248) are written arguments. The unrestricted sharper simultaneous bound remains open.
+**Boundary of the claims.** The reference list is exhaustive. Efficient construction of the smaller directory, the full realization and comparison induction over the guide, executable joint attachment recovery in Lean and charging the entire computation remain open. The mask encoding and the multiway separator algorithm of [Theorem 16.25](../../preprints/hasse-jump-treewidth/paper.pdf#page=249) are written arguments. The unrestricted sharper simultaneous bound remains open.
 
 ## Tranche 104
 

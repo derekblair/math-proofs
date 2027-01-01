@@ -101,8 +101,8 @@ sha256sum "$src/paper.tex" "$S/one/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (tranche 105) | `4720b09f34b060cd926012cff9c53b0df9b4f9b3013be99349cd1f91c09d2fc7` |
-| [paper.pdf](paper.pdf) (tranche 105) | `adadfbe845ce266a325d96844d2139efc43ad93d6c96ca0bd932ec141878654f` |
+| [paper.tex](paper.tex) (tranche 105) | `e084ec98da13584bf803791ee19a739e1821e10dea71ef64633f26648444a0a8` |
+| [paper.pdf](paper.pdf) (tranche 105) | `be56530d853d3a296e83d33e34b402bc29ea97076d131e198cc7aa29652d0ce0` |
 
 ## Citation
 
@@ -848,7 +848,7 @@ This allows $a=O(\sqrt{w+1})$ in the sharper regime when $\mu=O(\log(w+2))$ and 
 
 **[First discoveries](paper.pdf#page=246).** A generated list with output depth at most $2a+1$ admits every local derivation for the two supplied roots. Lemma 16.24 separates the numbered closure from constructing its rule table. The input codes take $O((M+1)^4)$ space for a directory of $M$ states. The [reader](../../research/reports/2026-11-29-hasse-jump-treewidth/jump_leaf_interior_replay.py) reconstructs a tree on demand and checks its exact position count before binarization.
 
-**[Several exceptions](paper.pdf#page=248).** Theorem 16.25 needs no supplied guide. Each large intersection may be an almost-clique or admit deletion of $r$ names to a clique with at least $\max(2,r+1)$ full components outside the intersection, all measured after improvement at the true width. The algorithm guesses representatives in one bag and separates them by a multiway table. Layered examples permit unbounded $r$. One fewer full component can make completion raise width.
+**[Several exceptions](paper.pdf#page=249).** Theorem 16.25 needs no supplied guide. Each large intersection may be an almost-clique or admit deletion of $r$ names to a clique with at least $\max(2,r+1)$ full components outside the intersection, all measured after improvement at the true width. The algorithm guesses representatives in one bag and separates them by a multiway table. Layered examples permit unbounded $r$. One fewer full component can make completion raise width.
 
 **Scope.** The [proof map](../../lean/docs/hasse-jump.md#tranche-105) distinguishes the exhaustive local directory from the full guide algorithm. The [replays](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-105-replays) cover nested reconstruction and the two new criteria. The unrestricted sharper simultaneous bound remains open. See the [checks](../../VERIFY-196.md#tranche-105-checks).
 
