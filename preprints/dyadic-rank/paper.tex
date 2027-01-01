@@ -28969,4 +28969,520 @@ generation, the collision and gradient loops, all storage
 and the bit costs for the doubled host.
 \endgroup
 
+\page{Replacing the occurrence lists by packed links}
+\begingroup\normalsize
+\head{A bank with no initial contents prescribed.}
+Take the valid file of Section 623 with $n$ vertices, $e$ arc
+occurrences, $d$ distinct arcs and $p>0$. Write $\beta$ for
+binary length and put $w=\beta(n+e)$. Allocate
+$(n+2e)w$ bits. The first $n$ words are heads. The next
+$2e$ words store target and predecessor in pairs. Number
+the pairs from one and reserve zero for the end of a row.
+Clear the heads. No other initialization is needed.
+
+Read the two fields of each record. A marker with source
+$n$ consumes both fields and changes no head. For an arc
+$(x,y)$ after $t$ earlier arcs put
+\[
+  A[n+2t]=y,\qquad A[n+2t+1]=A[x],\qquad A[x]=t+1
+\]
+in that order. The target fits since $y<n$, and every link
+is at most $e<2^w$. All these stores are bit writes to
+the same bank. They preserve even the first bit beyond
+the assigned span. With no vertices and no records the
+span is empty and the width can be zero.
+
+\head{Row invariant.}
+After $t$ insertions the current head of $x$ represents
+exactly the targets seen so far at $x$, newest first.
+The empty list requires head zero. For a nonempty list
+the head $i$ satisfies $1\le i\le t$. The first target
+is at $n+2(i-1)$, and its successor represents the tail
+with upper bound $i-1$. The two newly written node
+words are beyond all older pairs. Replacing a head
+preserves every old chain and extends just the selected
+one. This proves the invariant by insertion and then by
+induction on the file records.
+
+The input contract supplies the permutation property.
+This implementation uses original vertex numbers and
+does not validate or store the permutation.
+\endgroup
+
+\page{Draining the bank and charging the probes}
+\begingroup\normalsize
+\head{From heads to signed pins.}
+Read one head for each source in order. Follow nonzero
+links, passing the targets directly to the stamp routine
+of Section 624. The decreasing bound of Section 634
+makes $e+1$ tests sufficient for any one row. The loop
+stops at zero. For a row of length $a$ it reads precisely
+$2a$ node words and performs the same stamp updates as
+a left fold over the reverse of the original row.
+
+The indexed loop returns the same boundary and target
+arrays, including the terminal boundary at $n=0$.
+Consequently it gives the same walk survey, the same
+allocation and the same signed result for every role
+and vertex. Summing the answers over any one role
+gives the signed injection mass. The Lean statement
+\code{Bucket.result} assumes a valid file and enough
+bits in the occurrence bank. The number of walks is
+unrestricted.
+
+\head{Exact probe count.}
+The file costs $2(n+e)\beta(n)$ bit reads for these pairs.
+In the occurrence bank initialization and insertion take
+$n+3e$ writes and $e$ reads. The drain adds $n+2e$
+reads. Since each word transfer uses $w$ probes, the
+total across the two banks is
+\[
+  2(n+e)\beta(n)+(2n+6e)\beta(n+e)
+  \le (4n+8e)\lambda ,
+\]
+with $\lambda$ as in Section 629. Both span endpoints
+fit the previously chosen address width.
+
+The stamp account already includes the head and node
+reads. Counting them once gives $4n+7e+5d+1$ setup
+accesses including the survey. This saves $3n$ against
+Section 628. The eighth-power bound survives. The
+stamp vector and growing output arrays still use their
+own abstract counters. These probes do not price the
+endpoint buckets of the walk compiler.
+\endgroup
+
+\page{Generating the two depth indices}
+\begingroup\normalsize
+\head{A different traversal for the fast route.}
+Take rows in ordinal order, of total length at most $e$,
+and let $h=\lceil\log_2 n\rceil$, with $h=0$ for the
+empty host. Bisect the ordered vertices at the floor
+of half the current length. At every proper split
+process each child as source with the other as target.
+The first depth index is the depth of this split.
+
+For one direction, bisect its source again. At a singleton
+use its identifier as the candidate list. At an internal
+node concatenate the selected lists of its two children,
+left before right. For each list of $a$ candidates scan
+the entire row of each identifier. At position $i$, for
+each target $j$ in the opposite interval issue the key
+$ja+i$. Quotient and remainder recover both coordinates.
+This statement only concerns issued keys, so the empty
+pool requires no positive divisor.
+
+Process the list of keys to select identifiers for the
+parent. The second depth index starts at zero at the
+root of this source tree. The selected list at that root
+receives a final scan at index $h+1$. No source merge
+can occupy this slot. Both recursions have sufficient
+depth since halving a list of length at most $2^{u+1}$
+gives two lists of length at most $2^u$.
+
+\head{Accounting for misses.}
+Assume initially that the selected list can be extended
+to a permutation of the pool. Then selection increases
+neither length nor total row volume. Induction from
+the singletons, followed by addition across directions
+and disjoint splits, bounds a fixed pair of depths.
+There are at most $n$ batches, even counting empty
+pools. In total there are at most $n$ candidates,
+at most $e$ inspected targets and no more keys than
+inspections. With $r$ the maximum of one and every
+observed selection length, each pool has size at most
+$2r$. These are the group inequalities used in Section 604,
+now with an additional bound on inspected misses.
+\endgroup
+
+\page{Retiring identifiers in a modular scan}
+\begingroup\normalsize
+\head{An explicit selection rule.}
+The assumption about permutations in Section 636 can be
+discharged without a rank theorem. Sort the keys and group
+consecutive equal quotients. Start with the $a$ by $a$
+identity matrix $B$ and an unused list equal to the pool.
+For a run $C$ of keys at modulus $q\ge2$ sample the column
+\[
+     v_i=\sum_{k\in C}B_{i,k\bmod a}\pmod q .
+\]
+Take the first nonzero position $i$, if any. If its pool
+identifier is still unused, return that identifier, erase
+one occurrence from the unused list and update
+\[
+ u_j=B_{ij}v_i^{q-2}\pmod q,\qquad
+ B_{lj}\gets B_{lj}-v_lu_j\pmod q .
+\]
+Otherwise continue without changing $B$. Binary powering
+takes $\beta(q)$ levels. For prime $q$ the multiplier in
+the formula for $u_j$ is the inverse of the pivot.
+
+The selector in Lean is a total function. Its length
+argument does not use invertibility or the conclusion
+that $B$ represents a particular projection. Concatenating
+the emitted identifiers and the remaining unused list
+gives a permutation of the initial pool. For the induction
+step, move the erased occurrence to the front of the
+corresponding permutation. This argument permits duplicate
+identifiers and counts them with multiplicity.
+
+\head{Tests and columns.}
+Flattening the grouped runs recovers the sorted keys.
+The number $c$ of runs is at most the number $m$ of keys.
+Each unsuccessful pivot search tests $a$ positions. A
+success at $i$ tests $i+1\le a$. Thus the actual counter
+for these searches is at most $ac$. These facts also
+bound the size of the selected output by $a$.
+Proving equality with a basis selector on all legal
+graphs, including the rank bound across levels, still
+requires a separate argument.
+\endgroup
+
+\page{A transfer allowance for the generated grid}
+\begingroup\normalsize
+\head{One batch.}
+For $a$ candidates, $s$ inspected targets and $m$ keys,
+charge $3a+s+m$ for identifiers, boundaries, targets and
+key writes. The two-buffer sort moves each key twice
+per pass. Put $D=2m\lceil\log_2\max(1,m)\rceil$.
+In addition allow $2a$ pool transfers, $m$ spare writes,
+$D$ moves and $D$ comparator reads. The other terms are
+\[
+\begin{array}{ll}
+ \text{Initialization}&a^2+2a+a(a+1)+a\\
+ \text{Column heads, guards and remainders}&c+(m+c)+m\\
+ \text{Sampling and pivot tests}&ac+3am+ac\\
+ \text{Selected identifiers and matrix updates}&
+         (4+2a+4a^2)a .
+\end{array}
+\]
+Replacing $c$ by $m$ gives the additional allowance
+\[
+ 2D+5m+10a+4a^2+5am+4a^3
+ \le 18(1+am+a^3+D)+5m .
+\]
+This is a bound for the specified transfer account.
+It does not count Lean list searches, erasures or copies.
+In particular, the selector proves bounds on its pivot
+tests and output count. Other entries, such as comparator
+reads, use explicit allowances.
+
+\head{Summing.}
+Let $Q$ dominate $n+1,e,re,r^2n$ and let $\lambda$ be
+as in Section 635. At a pair of depths the support charge
+is at most $3n+2e$. The sums of $1,am,a^3$ together
+are at most $n+2re+4r^2n\le7Q$. The sort moves sum
+to at most $2e\beta(e)$. Inserting these bounds gives
+at most $172Q\lambda$ per pair, hence $172Q\lambda^3$
+over the square of side $h+2\le\lambda$.
+
+In particular $Q=re+(n+1)r^2$ works for the observed
+$r$ at a single prime without an external grid or
+rank bound. This is a bound in terms of an output of
+the selection procedure.
+\endgroup
+
+\page{Installing the reusable descriptors}
+\begingroup\normalsize
+\head{A single bank.}
+Consider the stable-address callee of Section 632 at
+modulus $0<q<2^w$. Use the command semantics of Sections
+607--608. Let $P$ be an input prefix consisting of ordinary
+value and adjoint pairs and $T$ the body. Lists put the
+newest instruction first, so the combined list is $T$
+followed by $P$. Write $C$ for its end cursor. Assume
+$C<2^w$, at least $Cw$ available bits and legal operands
+in the combined list.
+
+For each body command, let $j$ be its destination and
+$c$ the cursor just before its allocation. Require
+$j\ge c+4$. Binary gates satisfy this automatically.
+A body literal uses at least four words of gap. The six
+words beginning at $j-4$ are
+\[
+      (\text{link},x,y,a,\text{value},\text{adjoint}).
+\]
+A literal has $x=y=0$ and parameter its canonical
+residue. A gate has live parents $x,y>0$ and parameter
+$q$ for multiplication or $a<q$ for the rule $x+ay$
+in value notation. The tape can have unrelated arrays
+between descriptors.
+
+\head{Initial links.}
+Walking the supplied list from newest to oldest determines
+the successor of each command. Write the four header
+words, leaving the last two words dirty. The newest
+descriptor points to zero. An empty list has entry zero.
+Installation in Lean places the older headers first,
+passing the successor address down the recursion.
+The bound on the cursor and legality imply that every
+header fits. The four writes preserve earlier headers
+and all port words. In particular the resulting chain
+is ready for the forward pass without any hypothesis
+on the prior bit values.
+
+This installer starts with a command list. The one-pass
+generator in Section 632 instead patches the preceding
+link as it appends descriptors. The proofs below need
+only the resulting header relation.
+\endgroup
+
+\page{Turning links during arithmetic playback}
+\begingroup\normalsize
+\head{Forward invariant.}
+Start with the entry address, previous address zero,
+the loaded ports and zero port adjoints. Besides the bank, modulus and width, the machine
+receives only the descriptor count and addresses.
+After a prefix of visits, all its headers link backwards,
+its values agree with the command evaluation and its
+adjoints are zero. Words from the current cursor upwards are untouched.
+For the next record save its successor, evaluate it,
+reverse the link and write its value and zero adjoint.
+These three stores touch distinct words at or above
+the old cursor. The invariant follows by extension.
+
+\head{Reverse invariant.}
+Read the chosen live output and seed its adjoint with
+one. The output need not be the last instruction.
+The remaining backwards chain now carries the full
+value file and the current adjoints on its live pairs.
+At a literal skip the arithmetic. At a gate read the
+adjoint $g$ and increment the two parent adjoints by
+\[
+     (g,ag)\quad\text{or}\quad (v_y g,v_x g)
+\]
+for an affine or product gate respectively. The second
+increment reads the bank resulting from the first.
+In particular $x=y$ is allowed. Both parent pairs lie
+below $j-4$. Thus the updates preserve the header, and
+turning the link back preserves all older live pairs.
+Induction on the remaining visits restores the entire
+forward chain.
+
+\head{Conclusion.}
+Theorem \code{Machine.play\_spec} gives the output value
+and all unscaled input adjoints from the abstract reverse
+sweep. Multiplying an input adjoint by its value gives
+the corresponding marked component. This uses no division,
+including at a zero input. Every word outside port
+adjoints, descriptor pairs and link slots is preserved.
+Every link also returns to its original value, since the
+same forward header relation holds before and after.
+The theorem uses one bit array throughout.
+\endgroup
+
+\page{Calls with different port values}
+\begingroup\normalsize
+\head{Reloading.}
+Each new port prefix $P'$ consists solely of pairs and
+has the same end cursor as $P$. The port positions may
+differ provided that the combined code is legal, the
+chosen output is live and every requested site is a port.
+Recompute the ordinary pair fields, writing zero adjoints.
+This leaves every word at or beyond that cursor alone.
+The cursor equality propagates through the whole body,
+so all header addresses and the entry address are unchanged.
+
+Iterate this step and Section 640 on a list of inputs.
+In Lean the loop receives no copy of the body. It returns
+the output and the list of requested unscaled adjoints
+after each invocation. The answers agree in order with
+applying the reference sweep to each new input. The
+last bank has the initial size and is ready for another
+reload. The statement includes an empty list of inputs.
+
+\head{Exact playback counters.}
+With $J$ descriptors, $G$ binary gates and $Z$ products,
+the forward visit costs four reads and three writes per
+descriptor plus two reads per gate. Returning costs two
+reads and one write per descriptor, five reads and two
+writes per gate and two extra reads per product. With
+the answer read and seed this proves the Section 632
+identity on the shared bank,
+\[
+ R=6J+7G+2Z+1,\qquad W=4J+2G+1 .
+\]
+
+Allow six field operations per gate. If $P'$ has $m$
+pairs and the request has $s$ sites, the resulting charge is
+\[
+ R+W+6G+2m+s\le 5C+s .
+\]
+Indeed $Z\le G\le J$ and $2m+1+6J\le C$.
+For $s\le C$, at most $p!$ calls and one installation
+of $4J$ words, this gives $(1+6p!)C$. Computing the
+port assignments and storing the returned vectors
+are separate caller operations.
+\endgroup
+
+\page{What the screened budget covers}
+\begingroup\normalsize
+\head{One grid and one body per prime.}
+Use the widths of Section 599 on the host being processed.
+For a doubled graph use its own vertex and arc bounds.
+Take $p\ge1$. Let $r\ge1$ dominate all the observed
+selection lengths on the screened primes. Take $Q$ as
+in Section 638. At each prime supply a body and port
+assignments as in Section 641, including the bounds on
+their site and call counts. Assume that the cursor $C$
+fits both the universal cell count and the prefix plus
+the ledger at $Q$. Give the machine a bank of at least
+the universal size. These hypotheses ensure that the
+word width covers the prime and the cursor, and that
+the bit address width covers the end of the program.
+
+Write $F_p=2315+2(p+2)+p!\,10^7(p+1)$ for the
+ledger coefficient of Section 602.
+The resulting account at one prime is at most
+\[
+  A_p Q\lambda^{p+2},\qquad
+  A_p=172+(1+6p!)F_p.
+\]
+This follows by adding the grid allowance of Section 638
+once to the actual installation and call account of
+Section 641. Including the prime search columns and
+charging at the common tariff gives the bound
+\[
+ \bigl[68H_p^4+(p+4)A_p\bigr]\,
+ 600(16H_p)^7 Q\lambda^{p+10},
+\]
+where $H_p=64+4p+\beta(p!)$. The proof sums over the
+screened list and uses its length bound $(p+4)\lambda$.
+It does not multiply the grid cost by the call count.
+
+\head{Boundary of this result.}
+The grid and the supplied body enter as separate arguments.
+The proof does not yet produce the body from the modular
+selections or prove its cursor bound. It also leaves open
+the relation between observed peaks and sibling ranks,
+the collision controller and its product pullbacks,
+and the full address, arithmetic and reconstruction loops.
+No unrestricted implementation time follows.
+\endgroup
+
+\page{Using the observed maximum across primes}
+\begingroup\normalsize
+\head{A posteriori sizing.}
+Let $r_*$ be the maximum of one and the selection lengths
+returned at all source merges, over both directions of
+every split and over the actual screened list. This
+number refers to the ordered rows, the modulus and the
+selector of Section 637. It is independent of the number
+of port assignments. The implementation need not be
+given $r_*$ to make its choices.
+
+In a source subtree on $a$ rows, both the length returned
+and the maximum observed throughout that subtree are at
+most $a$. At a leaf this follows from retirement of
+identifiers. At an internal node the two children supply
+a combined pool of size at most the sum of their row
+counts. The next selection cannot increase that number.
+The maximum of the two previous peaks and the new
+length therefore also satisfies the bound. Applying
+this argument to every split gives
+$1\le r_*\le n+1$, including when there are no splits
+or no primes.
+
+\head{Eliminating a size premise.}
+Choose an integer $t$ and put
+\[
+       r_*^2\le t\le r_*^p,\qquad Q=er_*+(n+1)t.
+\]
+The lower inequality supplies all four lower bounds
+on $Q$ in Section 638. The upper one, with $r_*\le n+1$,
+puts the prefix plus the ledger at $Q$ within the
+universal allocation. Thus the latter need not be
+checked for each supplied body. The theorem
+\code{observed\_bits} gives all the reference replies
+and the Section 642 bound under the remaining ledger,
+input and capacity conditions.
+
+For $p\ge3$ the rounded power in Section 580 lies
+in this interval when evaluated at $r_*$. Replacing
+$r_*$ by the promised rational rank in that section
+would require a comparison theorem for the selector.
+A small observed value on a test instance alone does
+not supply this theorem.
+\endgroup
+
+\page{Checking three packed and logical interfaces}
+\begingroup\normalsize
+\head{Nodes and stamps.}
+The test \code{check\_cut\_bit\_buckets.py} constructs
+the expected predecessor from the last earlier occurrence
+of each source. Compare with the actual packed Lean
+words, starting with every bit set. The 88 files include
+long single rows, powers of two on either side of a
+field-width change, and the empty graph. All 298 heads,
+1,134 nodes and 173 trailing bits agreed. The compacted
+rows had 313 distinct arcs and 315 two-edge walks.
+The pair and occurrence counters gave 7,836 and 42,728
+bit probes respectively.
+
+\head{Selection from rows alone.}
+The test \code{check\_cut\_bit\_grid.py} supplies the
+ordered rows and modulus to the Lean traversal.
+It separately queries the pools visited by a packed
+Python implementation. In 20 cases at three and five
+the comparisons covered 144 directed factors and 464
+batches, including 74 empty pools. The scans inspected
+1,754 targets for 716 hits. The selectors agreed on
+388 returned identifiers, 554 columns and 746 pivot
+tests. Two modular ranks were below the rational ranks.
+The instrumented loops made 29,852 word transfers,
+against the allowance of 34,930 including support.
+
+\head{Reuse with repeated operands.}
+In \code{check\_cut\_bit\_reuse.py} install seven
+descriptors once per modulus on a dirty bank with
+six-bit words. Seed the penultimate result,
+$(x^2-3y)^2+3$, leaving an unused product after it.
+Check the formal derivatives and every word against
+closed formulas after each call. Over all input pairs
+modulo $2,3,4,5,9,17$ the comparison covers 424 calls,
+25,864 words and 2,968 restored links. Each invocation
+uses 91 reads and 41 writes in playback. In 28 cases
+the derivative in $y$ is nonzero at $y=0$.
+\endgroup
+
+\page{Doubled graphs with four different peak ranks}
+\begingroup\normalsize
+\head{Checking the caller as well as the body.}
+Run \code{check\_cut\_bank\_family.py} on four signed
+files with unit magnitude bound. Use supplied odd primes
+of sufficient product. Check the doubled rows against
+the explicit extension and compare each grouped reply
+with enumeration before cancellation. Compare the
+resulting gradients with enumeration of injections,
+then the compact signed answers with the scaled pins.
+The table gives the maximum modular sibling rank on
+the doubled host, the descriptor count and the number
+of calls at each prime.
+\[
+\begin{array}{rr|r|r|r|r|r}
+ n&p&q&\text{rank}&J&\text{calls}&\text{peak words}\\ \hline
+ 1&3&3&1&18{,}956&6&117{,}820\\
+ 5&3&1{,}000{,}003&1&86{,}240&6&529{,}101\\
+ 6&4&1{,}000{,}003&2&20{,}978&24&133{,}074\\
+ 8&4&3&3&25{,}962&24&166{,}256\\
+ 8&4&1{,}000{,}003&4&27{,}146&24&173{,}934
+\end{array}
+\]
+All 3,348 grouped gradients, 162 modular injection
+gradients and 114 signed pins agreed. Fifty pins were
+negative. In order of increasing host size the signed
+totals were $0,-2,-9,-594$.
+
+\head{Checking the frame.}
+Mask out only port adjoints and descriptor pairs. Compare
+every remaining heap bit across each invocation, including
+links, gaps and the caller's storage. All 84 comparisons
+passed, covering 2,409,240 visits in each direction.
+Playback used 31,621,080 reads and 14,399,004 writes.
+A separate repeated-operand circuit passed 323 replies.
+These tests use the Python caller, supplied primes and
+host control. They do not prove the general doubled
+graph algorithm.
+\endgroup
+
 \end{document}
