@@ -8,7 +8,7 @@ The paper gives a deterministic fixed-parameter bit-time argument for the exact 
 
 **Verified in Lean.** The [paired and adaptive programs](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCommonTime.lean) each compute the count on all valid inputs. Both have binary alphabets on every stack and a common primitive-recursive multiplier.
 
-The [partial physical replay](#tranche-112) covers 200,687,001,918,307,685 positions with 72,891 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) and a [256-bit residue count](../../VERIFY-187.md#the-whole-positive-total-in-one-word) each give the whole one-edge bit sum numerically. Its complete Lean proof remains open.
+The [partial physical replay](#tranche-113) covers 205,404,698,200,194,878 positions with 72,888 gaps. The [direct count](../../VERIFY-187.md#direct-signed-inspection-count) and a [256-bit residue count](../../VERIFY-187.md#the-whole-positive-total-in-one-word) each give the whole one-edge bit sum numerically. Its complete Lean proof remains open.
 
 The [adaptive stack program](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCoreDispatch.lean) computes a greedy Hasse cover of size $h$ from the input. It skips interpolation when the cover is empty or contains all $n$ labels. In the first case the census factorial gives $n!$. In the second, [each surviving order](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFullOrder.lean) is already a complete extension and contributes one. Only $0<h<n$ uses the [original interpolation stage](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePairedController.lean).
 
@@ -345,6 +345,14 @@ Before either grid reduction, [four low-bit residues](../../VERIFY-187.md#four-i
 After the visit calculation, the [first inspection test](../../VERIFY-187.md#joining-the-residue-tests-to-the-inspection-sum) would imply the other three. With both grid calculations, [pairing digits on eight progressions](../../VERIFY-187.md#a-45-bit-test-from-balanced-digits) reduces all eight predictions to a match on the low 45 bits of any one clock. A [direct count](../../VERIFY-187.md#checking-the-selected-bits) reproduced **5,725,672,701,952** selected set bits. The [remaining sum](../../VERIFY-187.md#splitting-the-last-slice) separates the higher bits from the shorter suffixes.
 
 The 12 GiB lane limit blocked `-M24576`. The [898-module audit](../../VERIFY-187.md#tranche-112-static-checks) passed static checks. The new Lean work remains **UNVERIFIED**. Two [cached builds](../../VERIFY-187.md#tranche-112-manuscript) of the four-page [paper](paper.pdf) gave identical PDFs.
+
+### Tranche 113
+
+On one edge with three through six labels, Lean now proves the [first sufficient powers of two](../../VERIFY-187.md#first-audit-on-bakkie-in-tranche-113) for both machines. Their exponents are 2472, 3468, 3470 and 3472. The [reading proof](../../VERIFY-187.md#low-bits-of-the-actual-halt-times) verifies all but the last 22 decimal digits. Choose either machine at each size and test 49, 22, 22 and 40 low bits respectively. All four matches together are equivalent to the eight exact cutoffs. Proving the matches remains open.
+
+[Group 63](../../VERIFY-187.md#certificate-group-63) now connects the 6,150,368,727 set bits of the degree-six job to the actual visit list for batches 252 through 255. The full positive sum and both grid checks remain open.
+
+[Probes 117, 118 and 119](../../VERIFY-187.md#reproducing-restarts-88-through-90) closed the remaining scheduled interiors in sample 29, adding 4,717,696,281,887,193 distinct positions. With calculated entries and shared control the total is 205,404,698,200,194,878 positions with 72,888 gaps. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-90) matched all 85 published restarts. Two [four-page builds](../../VERIFY-187.md#tranche-113-manuscript) matched byte for byte.
 
 ## Reproduction
 

@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **200,687,001,918,307,685** distinct positions on empty input.
-The **72,891** [remaining gaps](#individual-coverage-in-tranche-112)
-include 60 later sample interiors, 9,896 product interiors and 17 gaps
+Native checks cover **205,404,698,200,194,878** distinct positions on empty input.
+The **72,888** [remaining gaps](#individual-coverage-in-tranche-113)
+include 57 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
 The [combined audit](../../../VERIFY-187.md#certificate-group-63)
 covers 511 modules and 3,661 named reports. It combines 23 fresh
@@ -241,7 +241,7 @@ together are equivalent to all eight predictions. Establishing the
 matches remains open. [Group 63](HasseEdgeProof63.lean) now joins
 the singleton count with the three empty batches through batch 255.
 The [paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf)
-was rebuilt on nibbles.
+was rebuilt on bakkie.
 
 The [audit plan](check_clock_lean.py) has 4,642 named requests in
 the first 833 modules and 4,715 across all 899. These include every
@@ -1566,7 +1566,8 @@ and every slice with group 63 and checks that batches 253 through
 255 are empty. The new [row for batch 252](HasseEdgeProof63.lean)
 checks the singleton input and the packed total, then applies the
 block result to `Job.count`. This avoids repeating sixteen reductions.
-The join is **UNVERIFIED**. The full Lean proof still needs the other
+The [group audit](../../../VERIFY-187.md#certificate-group-63)
+verifies this join. The full proof still needs the remaining
 jobs and their connection to the grid visits.
 
 ### Literal replay budgets
@@ -1581,10 +1582,9 @@ one ordinary word and six augmented words, so even charging every
 word its full length and two extra ticks puts the adaptive cost at
 most $2^{2472}$. The paired cost already exceeds $2^{2471}$ without
 those inspections. The [366-module audit](../../../VERIFY-187.md#three-label-threshold)
-covers this argument. The leading-digit claims and larger cases below
-still need the corresponding checks.
+covers this argument.
 
-In the proposed [uncut replay theorem](HasseEdgeReplay.lean), both
+In the [uncut replay theorem](HasseEdgeReplay.lean), both
 programs remain live through $2^{k-1}$ transitions. Every budget at
 least $2^k$ returns the [encoded count](HasseEdgeOutputs.lean), the
 same duration for that program and an empty cut list. Replay also
@@ -1596,16 +1596,28 @@ exceeds the smaller budget. Even charging seven words per mask and
 11 extra transitions for the adaptive branch fits the larger one.
 The [numerical check](../../../VERIFY-187.md#doubling-budgets-before-grid-reductions)
 found all four exponents without reading the stored predictions.
-The revised Lean argument is **UNVERIFIED**.
+The [first audit in tranche 113](../../../VERIFY-187.md#first-audit-on-bakkie-in-tranche-113)
+verifies all four thresholds. Counting exactly 26,025 visits per
+point bounds the inspection term on both sides. The
+[reading audit](../../../VERIFY-187.md#audit-of-the-reading-test)
+verifies the fourth column without either grid calculation.
+The last column still needs Lean checks.
 
-| Labels | Count | First successful exponent $k$ | Leading digits fixed for each time |
-| ---: | ---: | ---: | ---: |
-| 3 | 3 | 2,472 | 730 of 745 |
-| 4 | 12 | 3,468 | 1,029 of 1,044 |
-| 5 | 60 | 3,470 | 1,030 of 1,045 |
-| 6 | 360 | 3,472 | 1,030 of 1,046 |
+| Labels | Count | First successful exponent $k$ | Verified leading digits | Proposed with both grid checks |
+| ---: | ---: | ---: | ---: | ---: |
+| 3 | 3 | 2,472 | 723 of 745 | 730 of 745 |
+| 4 | 12 | 3,468 | 1,022 of 1,044 | 1,029 of 1,044 |
+| 5 | 60 | 3,470 | 1,023 of 1,045 | 1,030 of 1,045 |
+| 6 | 360 | 3,472 | 1,024 of 1,046 | 1,030 of 1,046 |
 
-These digit counts describe the proposed Lean bounds. A separate
+The [133-bit test](../../../VERIFY-187.md#low-bits-of-the-actual-halt-times)
+uses one halt time per row. Subtract the controller offset and
+fixed cost modulo the chosen power of two. The residues left over
+test the four inspection sums, whose predicted values determine
+both machines' exact cutoffs. Conversely those cutoffs imply all
+four matches for every choice of controller.
+
+A separate
 [numerical check](check_edge_bounds.py) improves the four-label
 prefix to **1,030 of 1,044** digits for both times. It counts the
 low byte over one period, bounds the remaining bits by the extreme
@@ -4038,10 +4050,23 @@ returns and replayed 8,638 suffix words. It matched
 [all 82 published restarts](../../../VERIFY-187.md#reverse-audit-through-restart-87)
 using 5,208 logged sample returns and 1,232 reconstructed ones.
 
-Use [restart 87](../../../VERIFY-187.md#coverage-and-next-job-after-restart-87)
-for **job 87, probe 117**, the second rewind of sample 29.
-Probe 116 is already included. Advance `direct87` with
-`--first 87 --end 88`. Only the new division log goes into the restart.
+### Individual coverage in tranche 113
+
+[Probes 117 through 119](../../../VERIFY-187.md#reproducing-restarts-88-through-90)
+closed the remaining scheduled interiors in sample 29. The caller
+carried the actual tapes through 56 returns per probe. Replaying
+the three logs gave the same 9,800 grouped rows. The
+[input reconstruction](check_probe_inputs.py) matches the published
+hashes through restart 87 without counting those rows again. Only
+the three new scans contribute to the increase of **4,717,696,281,887,193**
+positions. The combined total is **205,404,698,200,194,878** positions with
+**72,888 gaps**. The [reverse audit](../../../VERIFY-187.md#reverse-audit-through-restart-90)
+matched all 85 published restarts. A continuous run remains open.
+
+Use [restart 90](../../../VERIFY-187.md#coverage-and-next-job-after-restart-90)
+for **job 90, probe 121**, the subtraction in sample 30.
+Probe 120 is already included. Advance `direct90` with
+`--first 90 --end 91` and just the new division log.
 
 ## Near-optimal jump score histograms
 
