@@ -257,6 +257,8 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphZeroProbe \
         URMPostorderGraphPacketReply \
         URMPostorderGraphOrdinal \
+        URMPostorderGraphIssue \
+        URMPostorderGraphOpcode \
         URMPostorderGraphTicket \
         URMRadixMap \
         URMRadixDigits \

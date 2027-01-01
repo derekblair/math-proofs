@@ -30,6 +30,7 @@ def answer (xs ys : List Word) (f : Fields) :=
 theorem call (j h : Nat) (xs ys : List Word) (w : Word)
     (len : w.length = j+(j+h)) :
     let a := j+(j+h)
+    cells (answer xs ys (Fields.read j h w)) ≤ a+Lookup.space xs ys+2 ∧
     ∃ n, n ≤ 2*a+4+2*j+Lookup.time xs j+Lookup.time ys j ∧
       Call (Gate.dispatch work) (Gate.size cells) (a+(2*a+3+(Lookup.space xs ys+2)))
         (w,Gate.ready j h,.reading (Lookup.tables xs ys)) n
@@ -59,7 +60,12 @@ theorem call (j h : Nat) (xs ys : List Word) (w : Word)
       Lookup.space]; omega
   have action := Gate.call len size pass (by rfl)
   rw [fit.2.2,fit.2.1] at le
-  refine ⟨_,?_,action⟩
+  have final := pass.bound pass.run (Nat.le_refl _)
+  change Gate.need cells last ≤ cap at final
+  refine ⟨?_,_,?_,action⟩
+  · change cells (answer xs ys f) ≤ _
+    simp only [last,Gate.need,cap] at final
+    unfold a; omega
   simp only [last,Fields.bits,List.length_nil,hl,hr,fit.2.1,fit.2.2,a]
   omega
 

@@ -154,6 +154,8 @@ modules=(
     URMPostorderGraphZeroProbe
     URMPostorderGraphPacketReply
     URMPostorderGraphOrdinal
+    URMPostorderGraphIssue
+    URMPostorderGraphOpcode
     URMPostorderGraphTicket
 )
 roots=(
@@ -258,6 +260,8 @@ roots=(
     URMPostorderGraphZeroProbe
     URMPostorderGraphPacketReply
     URMPostorderGraphOrdinal
+    URMPostorderGraphIssue
+    URMPostorderGraphOpcode
     URMPostorderGraphTicket
 )
 
@@ -398,6 +402,8 @@ import URMPostorderGraphMeters
 import URMPostorderGraphZeroProbe
 import URMPostorderGraphPacketReply
 import URMPostorderGraphOrdinal
+import URMPostorderGraphIssue
+import URMPostorderGraphOpcode
 import URMPostorderGraphTicket
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
