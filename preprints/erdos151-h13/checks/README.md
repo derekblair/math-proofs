@@ -1,5 +1,52 @@
 # Independent finite checks
 
+## Replaying tranche 115
+
+[Verification](../../../VERIFY-179.md#tranche-115-2027-01-01) · [Build and axiom log](tranche115-lean.log) · [External checks](tranche115-external.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-115)
+
+### Joint implication in Lean
+
+From this directory set `scratch` to a new absolute path outside the checkout and `deps` to the Lean project with the matching manifest, toolchain and built dependencies. Use one serial run. Keep the project object directory private.
+
+```bash
+set -euo pipefail
+umask 077
+python3 -IBu replay115.py "$scratch" "$deps"
+```
+
+[replay115.py](replay115.py) generates sources in `gen`, writes the outsider lists to `raw/79` and `raw/80`, and uses [the serial runner](replay112.py) for the closure of `RamseyFour115`. It starts with an empty project object tree. The nine dependency revisions are checked before building. Every Lean invocation uses `-M49152 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false`. No parallel project build is needed. Generation counts go to standard error. The build and audit go to standard output.
+
+The 102 generated modules in the closure comprise the 65 from [tranche 114](replay114.py), 23 from [joins115.py](joins115.py), 13 from [misses115.py](misses115.py) and the [joint application](apply115.py). The other 129 are checkout sources. Compare the source digests in the [log](tranche115-lean.log). The scan rejects `sorry`, `sorryAx`, `admit` and `native_decide`. Expect 110 named axiom reports and `AUDITED 231 modules 4775 constants`. The audit checks all declarations in these modules transitively against `propext`, `Classical.choice` and `Quot.sound`.
+
+### Reproducing the external checks
+
+The first two commands compare regenerated text with both committed catalogue files. The third counts critical roots. The last uses the existing raw pocket lists. These commands do not launch Lean.
+
+```bash
+python3 -IB catalog115.py
+python3 -IB catalog69_115.py
+python3 -IB roots115.py
+python3 -IB pocket115.py "$scratch/raw"
+```
+
+For a separate regeneration of the inputs, set `joins` and `misses` to two new absolute paths outside the checkout. The logs use `SCRATCH` for these paths.
+
+```bash
+python3 -IB joins115.py "$joins"
+python3 -IB pocket115.py "$joins"
+python3 -IB misses115.py "$misses"
+```
+
+| Script | Evidence and limits |
+| --- | --- |
+| [catalog115.py](catalog115.py) | On five and 31 layouts, reconstruct [101 records](../../../lean/MathProofs/Erdos151/RamseyCatalogData115.lean) giving nine slots or a permutation. |
+| [catalog69_115.py](catalog69_115.py) | Compare the [57 positive records](../../../lean/MathProofs/Erdos151/RamseyCatalogHigh115.lean) on nineteen layouts with the thirty graphs in the envelope. |
+| [roots115.py](roots115.py) | Enumerate the two- and three-edge matchings on known copies. Count critical roots by deleting internal edges in the full graph. |
+| [joins115.py](joins115.py) and [pocket115.py](pocket115.py) | Replay [the pocket joins](short_pockets.py) up to the outsider cap test, sort the lists and supply independent eights or permutations. Count the first failure by the number of omitted pair vertices. |
+| [misses115.py](misses115.py) | On the nineteen controls group 35,324 rejections by independent column mask and flagged positions. A repeated row missing no seven is tried at most twice after checking that it misses a six. |
+
+The scripts supply witnesses and external counts. Lean proves the certificates sound for the supplied data. The completeness of these lists and the bounds on missed roots remain open. The complete generated copy and original bridge, contact and endpoint chains remain **UNVERIFIED**.
+
 ## Replaying tranche 114
 
 [Verification](../../../VERIFY-179.md#tranche-114-2027-01-01) · [Build and axiom log](tranche114-lean.log) · [External checks](tranche114-external.log) · [Proof map](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-114)

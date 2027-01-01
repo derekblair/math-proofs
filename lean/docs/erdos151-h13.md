@@ -1,6 +1,36 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §1054](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-114-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §1066](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-115-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 115 · Local tests on the supplied cuts
+
+**PARTIAL.** [Joint implications](../../preprints/erdos151-h13/checks/apply115.py) · [Audited closure](../../preprints/erdos151-h13/checks/tranche115-lean.log) · [External evidence](../../preprints/erdos151-h13/checks/tranche115-external.log) · [Serial replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-115)
+
+The generated module `RamseyFour115` proves `MarkSums.four115` under `Forward115.Joins`, `Catalog115.Cover` and `Forward115.Upper`. The 231 modules and 4,775 audited constants include the three floors and the pocket and exception price checks of tranche 114. Section 843 is unchanged. The full generated copy, bridge, contact and endpoint chains remain **UNVERIFIED**. General Erdős #151 is open.
+
+### Four Lean hypotheses after tranche 115
+
+| Open test | Checked implication | Coverage needed |
+| --- | --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | `Forward115.contact` via `Join115.through`, `Pocket115.contact` and `PriceTree114.prices` | Number eligible cuts in the supplied pool before the cap test |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | `Catalog115.cover`, `Catalog113.expand` and `sparse113` | Lower pack coverage at 25/67 and 25/68 |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | `at131_115` and `Forward115.first` | Lower coverage and the 131 clause of `Upper` |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | `at132_115` and `Forward115.second` with `Special114.no68` and `four69` | Lower coverage and the 132 clause of `Upper` |
+
+### What each input means
+
+1. [Pocket115.Restrictions](../MathProofs/Erdos151/RamseyPocket115.lean) bounds contacts with the six pair vertices P. At 80 edges P must be independent and there must be a blank. For each [omitted subset](../MathProofs/Erdos151/RamseyPocketSupport115.lean) R of up to three pairs leaving an independent complement, an independent private set meeting only R among the pairs has at most 1 + |R| points. `Joins` asks for a matrix numbering under these conditions and the pocket hypotheses. [Join115.resolve](../MathProofs/Erdos151/RamseyJoin115.lean) uses [generated batches and permutations](../../preprints/erdos151-h13/checks/joins115.py) to reduce the 59,601 candidates to two priced graphs. Coverage by the original gap prefixes remains external.
+2. [Catalog115.Local](../MathProofs/Erdos151/RamseyCatalog115.lean) asks for a layout of every triangle-free cut on 25 vertices with cap seven and c = 67 or 68 edges. For each total length t with 121 ≤ c + t and t ≤ 56, every candidate from `chooseRows` must fail a subset test or occur in [the lower records](../MathProofs/Erdos151/RamseyCatalogData115.lean). `maximal_row` and `pack_of_maximal` place an arbitrary maximal restoration in this search. `transfer` proves the previous maximal catalogue implication. For the 101 supplied packs there are 31 nine-sets, 66 enclosed numberings and four exceptions at 132.
+3. [Catalog115.reached](../MathProofs/Erdos151/RamseyCatalogRoots115.lean) transfers a successful 25/69 layout to a maximal enlargement. Use 123 ≤ 69 + t at 131 and 124 ≤ 69 + t at 132. Allow a failed subset test, a [positive record](../MathProofs/Erdos151/RamseyCatalogHigh115.lean) or a key in a checked block with matching table and flag count. [Misses115.fails](../MathProofs/Erdos151/RamseyMisses115.lean) proves the block alternative implies a failed test. [Generated blocks](../../preprints/erdos151-h13/checks/misses115.py) reject 35,324 packs on nineteen controls. The 57 positive records map to thirty graphs. The forward requirement is a bound on roots without such layouts, as detailed below.
+
+### The two clauses of Upper
+
+A root has degree eight and leaves 69 edges. Its cut is critical if deleting any one of its internal edges permits an independent nine in the full graph. Outside the copy case, [Roots115.essential](../MathProofs/Erdos151/RamseyCutRoot115.lean) proves this using the lower cover. Assume a triangle-free graph of order 34 and cap eight in which every eight leaves at least 69 edges.
+
+* At 131 suppose each seven leaves at least 76. [Roots115.minimum and exact_credit](../MathProofs/Erdos151/RamseyMinimum115.lean) give minimum degree six and exactly 3b extra terms in the root count for b sixes. [Roots115.two_rows and critical131](../MathProofs/Erdos151/RamseyRoot115.lean) give b ≤ 2 and at least 12 − 3b roots with two seven-neighbors. If all roots are critical and there are more than twelve, every edge is critical. Under the minimum degree and b bounds and the implication from more than twelve roots to all edges critical, require fewer than 12 − 3b unaccounted critical roots with two seven-neighbors.
+* At 132 assume minimum degree seven. Require fewer than four unaccounted critical roots with one seven-neighbor. `one_row` shows that every root has this neighbor count. The successful layer outside the copy case supplies at least four roots.
+
+Alternatively `MarkSums.unified115` takes the same pocket input and `Catalog115.Unified`. This combines the lower layout condition with bounds on **all** unaccounted roots at the thresholds of §1054. Neither option proves the universal bounds. The controls start at known copies and supply no 131-edge example satisfying the floor.
 
 ## Tranche 114 · Three coverage statements suffice
 

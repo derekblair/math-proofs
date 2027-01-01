@@ -1,5 +1,7 @@
 # PR #179 · Erdős #151 at H = 13
 
+**Tranche 115 · PARTIAL.** [The joint proof](#tranche-115-2027-01-01) checks 59,601 pocket matrices and 35,482 row packs. It restricts both endpoint counts to critical cuts. The [fresh serial audit](preprints/erdos151-h13/checks/tranche115-lean.log) covers 231 modules, 4,775 constants and 110 named checks. [Three coverage inputs](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-115) remain open. Both PDFs reach §1066. The four tests remain conditional and the full chains remain UNVERIFIED. General Erdős #151 is open.
+
 **Tranche 114 · PARTIAL.** [The joint proof](#tranche-114-2027-01-01) supplies all three cap-six floors and all 33 pocket price checks. Three forward coverage hypotheses suffice for the four tests. The [fresh isolated build and audit](preprints/erdos151-h13/checks/tranche114-lean.log) cover 183 modules and 4,273 constants. Both PDFs reach §1054. The full chains remain **UNVERIFIED**. General Erdős #151 remains open.
 
 **Tranche 113 · PARTIAL.** The [joint Lean implication](#tranche-113-2027-01-01) reduces the 132-edge endpoint to two marked cuts and shares one maximal graph cover between the sparse test and 131. The [five external runs](preprints/erdos151-h13/checks/tranche113-external.log) finish all 2,191,870 supplied cores. The [fresh isolated audit](preprints/erdos151-h13/checks/tranche113-lean.log) covers 115 modules and 3,355 constants. Both PDFs reach §1042. The full chains remain **UNVERIFIED**. The [four hypotheses](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-113) and general Erdős #151 remain open.
@@ -29,6 +31,65 @@
 **Tranche 101, previous · Copy framework and 19/40 tables verified in Lean · certificates measured · PARTIAL.** The hand-written modules of tranches 99 and 100 pass the pinned Lean 4.35.0 at trust level 0: [Guard100.copy](lean/MathProofs/Erdos151/RamseyGuard100.lean) turns the stages at 25/67 into `Copy67`, [Seed100.of_images](lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) turns the 19/40 images into a known family, and the slope-two 14/23 cover and the 172,534 numbered 19/40 tables are complete. The [build log and axiom audit](preprints/erdos151-h13/checks/tranche101-lean.log) cover 380 modules and 7,683 constants with the standard axioms only. The 19/40 interval pages, the whole 25/67 stage and [the four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101) remain UNVERIFIED or open; one page of each certificate kind was measured. General Erdős #151 is open.
 
 [Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-112) · [Build log, tranche 112](preprints/erdos151-h13/checks/tranche112-lean.log) · [Build log, tranche 105](preprints/erdos151-h13/checks/tranche105-lean.log) · [Build log, tranche 104](preprints/erdos151-h13/checks/tranche104-lean.log) · [Build log, tranche 103](preprints/erdos151-h13/checks/tranche103-lean.log) · [Build log, tranche 102](preprints/erdos151-h13/checks/tranche102-lean.log) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 115 (2027-01-01)
+
+**PARTIAL.** Started clean on bakkie at fetched draft head `9cc29fa322f76729a1af0ce2987483c7ea82c865` with all three CI jobs queued. Checkpoints went to `peter/erdos151-polarized-lone-tiles-20261129` and `lane/math-formalize115-179`. Section 843, including the order-free result and the two-vertex extension, is unchanged.
+
+[Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-115) · [Serial build and audit](preprints/erdos151-h13/checks/tranche115-lean.log) · [External checks](preprints/erdos151-h13/checks/tranche115-external.log) · [Proof map](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-115)
+
+### Exact remaining queue
+
+[MarkSums.four115](preprints/erdos151-h13/checks/apply115.py) gives `PocketContactTest 258`, `Sparse94` and the 131 and 132 endpoint tests under the following three open hypotheses. Throughout, a cut at a vertex deletes it and its neighbors. All graphs are triangle-free.
+
+| Input | Remaining proof | Checked consequence |
+| --- | --- | --- |
+| `Forward115.Joins` | Number every eligible order-26 pocket of cap seven through 80 edges, under [the restrictions](lean/MathProofs/Erdos151/RamseyPocket115.lean) and [support through three omissions](lean/MathProofs/Erdos151/RamseyPocketSupport115.lean), by a matrix in the generated pool. This includes justifying the triple search, normalizations and joins of §§253–255. | Contact via the two prices at 79 |
+| [Catalog115.Cover](lean/MathProofs/Erdos151/RamseyCatalogData115.lean) | For every order-25 cut of cap seven with c = 67 or 68 edges, give a layout in which all ordered eight-row candidates with 121 ≤ c + t and t ≤ 56 fail a subset test or have a matching record. Here t is total row length. | The maximal catalogue of §1039, hence the sparse test and the lower cut step at both endpoints |
+| `Forward115.Upper` | Bound the unaccounted critical roots among the selected roots leaving 69 edges. Use the two clauses below. | A reached root in either remaining endpoint case, hence a copy |
+
+The three cap-six floors and price comparisons of tranche 114 are checked in the new closure. The four tests remain conditional. The complete generated copy proof and original bridge, contact and endpoint chains remain **UNVERIFIED**. General Erdős #151 is open.
+
+### What was checked on the supplied data
+
+[The pocket generator](preprints/erdos151-h13/checks/joins115.py) stops before the outsider cap test in §255. It restores the centers and gives ordered adjacency matrices on 26 vertices. For an independent set of eight indices, [Join115.exclude](lean/MathProofs/Erdos151/RamseyJoin115.lean) uses a single bitwise intersection per matrix with a shared square mask. On each positive matrix `relabel` verifies the permutation against all ordered pairs.
+
+| Search | Matrices | Rejected by an eight | Batches | Mapped to §979 |
+| --- | ---: | ---: | ---: | ---: |
+| Through 79 | 12,170 | 12,152 | 339 | 10 + 8 |
+| Special 80 | 47,431 | 47,431 | 794 | 0 |
+
+The [external support count](preprints/erdos151-h13/checks/pocket115.py) leaves 140 and 344 through three omissions and 18 and zero through four. Lean proves the test with all six omissions allowed equivalent to the outsider cap. It checks the 59,601 decisions on the original lists independently of these intermediate counts. The special 80 case requires an independent pair set and a blank. No unrestricted 80-edge coverage claim follows.
+
+[The maximal-row argument](lean/MathProofs/Erdos151/RamseyCatalog115.lean) puts the eight rows of any maximal enlargement with the root, neighbors and cut fixed in the pairwise search. At 67 and 68, the [control enumeration](preprints/erdos151-h13/checks/catalog115.py) supplies nine and 92 records. Lean checks 31 independent nines, 66 permutations into the enclosed catalogue and four into the exceptions. All four exceptional records require 132 edges.
+
+At 69, [the nineteen controls](preprints/erdos151-h13/checks/catalog69_115.py) supply 57 positive records, all with total length 56, reaching the thirty graphs. The other 35,324 packs have [rectangular witnesses](preprints/erdos151-h13/checks/misses115.py) in 188 blocks on twelve generated pages. For 330 packs of length 55 and 34,986 of length 56, three rows miss a common independent six. For eight more of length 56, four miss a common five. [Misses115.fails](lean/MathProofs/Erdos151/RamseyMisses115.lean) proves the subset test fails for any pack with the listed key, matching table and flag length. This uses only the implication from a zero intersection to misses at the flagged positions. [Catalog115.reached](lean/MathProofs/Erdos151/RamseyCatalogRoots115.lean) applies if a cut admits a layout on which every candidate has such a witness, fails a subset test directly or matches a positive record. The forward search must include any additional candidates, including repetitions allowed by the Lean row search.
+
+### Critical roots at the endpoints
+
+Here a root is an eight leaving 69 edges. A critical root has the property that deleting any internal edge of its cut permits an independent nine in the **full** graph. [Roots115.essential](lean/MathProofs/Erdos151/RamseyCutRoot115.lean) proves this outside the copy case under the lower cover. A removable edge would give a 68-edge cut at 130 or 131 edges, where a copy persists after the edge is restored.
+
+Both upper clauses concern cap-eight graphs on 34 vertices with the floor of 69 at eights. Count a root as unaccounted if its cut lacks the successful layout just described.
+
+* **131 edges.** Use t = 54 through 56 and the floor of 76 at sevens. [Roots115.minimum](lean/MathProofs/Erdos151/RamseyMinimum115.lean) uses weights min(2, 8 − d) to obtain 68 ≤ 80 − 12a − 2b for a degrees below six and b sixes. If a is positive the floor at sixes holds vacuously, contradicting the earlier degree lemma. Thus a = 0. [The selected-root proof](lean/MathProofs/Erdos151/RamseyRoot115.lean) gives b ≤ 2. Of at least 12 + 3b roots, at most 6b see a six. With more than twelve roots and every root critical, all edges are critical. Under minimum degree six, b ≤ 2 and the implication from more than twelve roots to all edges critical, the required bound is **strictly below 12 − 3b** on unaccounted critical roots with two seven-neighbors.
+* **132 edges.** Use t = 55 or 56 and minimum degree seven. The required bound is **strictly below four** on unaccounted critical roots with one seven-neighbor. [Special114](lean/MathProofs/Erdos151/RamseySpecial114.lean) supplies four roots in the remaining layer case.
+
+The alternative `MarkSums.unified115` takes the same pocket coverage with [Catalog115.Unified](lean/MathProofs/Erdos151/RamseyCatalogHigh115.lean), using the lower condition and bounds on all unaccounted roots at the thresholds of §1054.
+
+[Reverse controls](preprints/erdos151-h13/checks/roots115.py) give no 131-edge example passing the 69 floor in 66 matchings. At 132, fourteen of 166 matchings pass. Of their 166 roots, 12, 42, 84 and 28 have zero through three removable edges respectively. Eight matchings have no critical roots and six have two. All twelve critical roots have a single cut type also seen at noncritical roots. These controls start from known copies. They leave the universal bounds open.
+
+### Fresh verification and paper
+
+The [driver](preprints/erdos151-h13/checks/replay115.py) regenerates and checks the isolated import closure of `RamseyFour115`. The private project object directory started empty. The log assembles successful serial invocations from development in dependency order. A change to a source or any imported module invalidated its saved result. A separate generation with `replay115.prepare` matched the SHA-256 values for all 102 generated and 129 checkout modules and reproduced the audit source exactly. Every successful module log was empty. All 97 new or updated local links and anchors resolved.
+
+Lean 4.35.0 and the nine manifest revisions matched, including mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Every invocation used `-M49152 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false`, one process at a time. The successful module calls totaled 648.247 seconds, peak RSS 5,535,040 KiB. The audit took 2.976 seconds. All 231 sources passed the scan for `sorry`, `sorryAx`, `admit` and `native_decide`. All 110 named reports and the transitive audit of 4,775 constants used only `propext`, `Classical.choice` and `Quot.sound`.
+
+Both PDFs were rebuilt through §1066. The main renderer used the existing DejaVu Serif, Fira Sans and Fira Mono fonts with a private configuration. Cached Tectonic printed Fontconfig compatibility warnings. The TeX log had no missing characters or overfull or underfull boxes. Extracted text confirmed all twelve sections on main pages 535–540 and all six paired ranges in the supplement.
+
+| PDF | Pages | SHA-256 |
+| --- | ---: | --- |
+| [Main](preprints/erdos151-h13/paper.pdf) | 540 | `0daaabdcd7224ecdf4d1b4a76dbf7207b457c9883ffc2052e9bdef2819bbff64` |
+| [Supplement](preprints/erdos151-h13/active-transfers.pdf) | 297 | `f7de5ee226f7035109e946e3fe82717efdc260a90a6723c22be7f6194b9dee83` |
 
 ## Tranche 114 (2027-01-01)
 

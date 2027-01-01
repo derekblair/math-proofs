@@ -1,10 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 534 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-114-2027-01-01)
+[Manuscript, 540 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-115-2027-01-01)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §1054. The TeX supplement has 292 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §1066. The TeX supplement has 297 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 115 · Checking pocket joins and row packs
+
+**PARTIAL.** [Sections 1055–1066](paper.md) reduce the four tests of §169 to three [local coverage statements](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-115). The [joint proof](checks/apply115.py) uses the three floors and the prices from tranche 114. Its [serial build and axiom audit](checks/tranche115-lean.log) cover 231 modules and 4,775 constants.
+
+* For the 59,601 matrices supplied by the pocket search, Lean checks 59,583 independent eights and 18 permutations onto two priced graphs.
+* For cuts on 25 vertices with 67 or 68 edges, Lean checks 101 row packs. At 69 edges it checks 35,324 rejections using missed independent sets and 57 numberings onto the thirty graphs of §1053.
+* At 131 edges the cut floors at degrees seven and eight imply minimum degree six. With b sixes there are at least 12 − 3b qualifying roots adjacent to two sevens. At 132 the corresponding count is at least four adjacent to one seven in the remaining layer case. Outside the copy case the lower catalogue forces every edge internal to these cuts to be critical in the full graph.
+
+[Replay](checks/README.md#replaying-tranche-115) · [External counts](checks/tranche115-external.log) · [Verification](../../VERIFY-179.md#tranche-115-2027-01-01). Coverage of the pocket joins and lower packs and the upper bounds on unaccounted critical roots remain open. The full generated copy, bridge, contact and endpoint chains remain **UNVERIFIED**. General Erdős #151 is open.
 
 ## Tranche 114 · The three floors and all pocket prices
 
