@@ -71,6 +71,9 @@ modules=(
     URMPostorderGraphWeave
     URMPostorderGraphCapacity
     URMPostorderGraphPreparation
+    URMPostorderGraphScratch
+    URMPostorderGraphAttempt
+    URMPostorderGraphSchedule
     URMPostorderGraphSimple
     URMPostorderGraphLabels
     URMPostorderGraphSupport
@@ -111,6 +114,9 @@ roots=(
     URMPostorderGraphWeave
     URMPostorderGraphCapacity
     URMPostorderGraphPreparation
+    URMPostorderGraphScratch
+    URMPostorderGraphAttempt
+    URMPostorderGraphSchedule
 )
 
 check_lean() {
@@ -198,6 +204,9 @@ import URMPostorderGraphExchange
 import URMPostorderGraphWeave
 import URMPostorderGraphCapacity
 import URMPostorderGraphPreparation
+import URMPostorderGraphScratch
+import URMPostorderGraphAttempt
+import URMPostorderGraphSchedule
 open Lean
 run_cmd do
   let env ← getEnv
@@ -216,7 +225,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 92 do throwError "unexpected module count"
+  unless nmods == 95 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -250,6 +259,9 @@ import URMPostorderGraphExchange
 import URMPostorderGraphWeave
 import URMPostorderGraphCapacity
 import URMPostorderGraphPreparation
+import URMPostorderGraphScratch
+import URMPostorderGraphAttempt
+import URMPostorderGraphSchedule
 open URMBitRun
 
 def expect (ok : Bool) (msg : String) : IO Unit := unless ok do throw (IO.userError msg)
