@@ -13,6 +13,7 @@ scratch=$(realpath -m "$1")
 [[ $scratch != "$checkout" && $scratch != "$checkout/"* ]] || exit 2
 mkdir "$scratch"
 export TMPDIR="$scratch"
+python3 -IB pairs109.py
 g++ -std=c++17 -O3 -Wall -Wextra -Werror -march=native -fopenmp cut109.cpp -o "$scratch/cut"
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
 python3 -IB cores109.py | "$scratch/cut"
