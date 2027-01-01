@@ -28,7 +28,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMInsertRanks URMProfileHistory URMProfileBranches URMProfileProgram \
         URMBlockPerm URMPullback URMMaskSplit \
         URMContributions URMCoverage URMSelection \
-        URMHistory URMHistorySize URMEmptyScan URMActivity URMArithmetic URMBitBounds \
+        URMHistory URMHistorySize URMForestScores URMEmptyScan URMActivity URMArithmetic URMBitBounds \
         URMCollectionCost URMTermBudget URMPartialBuckets URMTemporary URMStorage URMValueCalls \
         URMTableOrder URMTableRun URMPostorderRead URMPostorderTape \
         URMPostorderRecords URMPostorderPeak URMPostorderSchedule URMPostorderScratch URMPostorderFiles \
