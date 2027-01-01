@@ -1,6 +1,6 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
-**PARTIAL · [Tranche 124 on bakkie](#tranche-124-on-bakkie).** [Sections 728–745](preprints/dyadic-rank/paper.pdf#page=731) generate arithmetic programs from the retained factors and the original lists for $p\ge3$. The length estimate is independent of the walk count. All 14 Python checks and six Lean comparisons passed. Both 748-page renders matched. The 41 new modules await completion of the serial build, axiom audit and replay. Full physical costs and unrestricted fast bit time remain open.
+**PARTIAL · [Tranche 124 on bakkie](#tranche-124-on-bakkie).** [Sections 728–745](preprints/dyadic-rank/paper.pdf#page=731) generate arithmetic programs from the retained factors and the original lists for $p\ge3$. The length estimate is independent of the walk count. All 14 Python checks and six Lean comparisons passed. Both 748-page renders matched. All 41 additions and the full family compiled. The audit found only standard axioms across 40,872 declarations. Kernel replay covered all 24,563 theorems in 2,446 modules. Full physical costs and unrestricted fast bit time remain open.
 
 **PARTIAL · [Tranche 123 on bakkie](#tranche-123-on-bakkie).** [Sections 711–727](preprints/dyadic-rank/paper.pdf#page=714) generate a reusable walk program and recover all signed pins and the total from one file at positive arity. Both 730-page renders matched. All 34 additions compiled. The scoped audit used only standard axioms and the kernel replay covered all 6,380 theorems in 320 fresh modules. The enlarged whole family remains **UNVERIFIED**. The fast compiler from retained factors, complete physical costs and unrestricted bit time remain open.
 
@@ -2313,7 +2313,90 @@ where $H(h)$ is the Section 473 factor `StoredNet.allowance (n+n) p b`. The [tra
 
 ### Tranche 124 evidence
 
-The 41 new modules await completion of the serial build, axiom audit and replay.
+**Fresh build.** The Lean revision is `ab6885460b6a0fe64f2a6a7d4695e44ee2887f93`, with family tree `e610bfa9deed3772185a8ad0e87c46a504942746`, umbrella blob `2b85d5f799c964692825f0203a1b6f38345e85a7` and audit blob `eafc2c6a8c562db513e9fb112c0bda1c508ebcdc`. Each of 2,445 sources and the umbrella compiled from source into fresh private storage. The umbrella had a documentation block before an inherited group of imports. Moving it after the last import resolved the error. No successful module build was repeated. The sum of final successful compile times was 7,061.079 seconds, including 99.540 seconds for the additions. All final module exits were zero. Only the inherited `StoredBitKeys` printed diagnostics, two informational tactic suggestions. The preserved research source compiled separately and reported standard axioms.
+
+The driver checked the nine installed package revisions against the pinned manifest and rechecked dependency traces and the digests of sources, objects and logs. A common exclusive lock serialized the runs. All direct Lean commands used the pinned Lean 4.35.0 with `LEAN_NUM_THREADS=1` and `-M49152 -j1 -DElab.async=false --trust=0 -DwarningAsError=true`. The system cgroup limit was 24 GiB. In the first missing-module control, LeanChecker's internal sysroot discovery uses `lean --print-prefix` without a cap. That lookup does no build. With `LEAN_SYSROOT` explicitly set, the repeated negative control gave the same missing-module diagnostic byte for byte. Replay used the explicit sysroot.
+
+<details>
+<summary>Final successful builds of the additions with elapsed seconds and audited declaration counts</summary>
+
+```text
+StoredRetainedArray exit 0 elapsed 1.656 declarations 16
+StoredRetainedBlock exit 0 elapsed 1.761 declarations 97
+StoredRetainedIndex exit 0 elapsed 2.839 declarations 8
+StoredRetainedStrip exit 0 elapsed 2.764 declarations 8
+StoredRetainedEntry exit 0 elapsed 3.734 declarations 5
+StoredRetainedCursor exit 0 elapsed 3.04 declarations 19
+StoredRetainedPass exit 0 elapsed 4.075 declarations 17
+StoredRetainedTree exit 0 elapsed 4.179 declarations 28
+StoredRetainedJoin exit 0 elapsed 3.623 declarations 2
+StoredRetainedLoad exit 0 elapsed 3.125 declarations 4
+StoredRetainedRoot exit 0 elapsed 4.247 declarations 6
+StoredRetainedCache exit 0 elapsed 4.134 declarations 37
+StoredRetainedHost exit 0 elapsed 1.838 declarations 20
+StoredRetainedDouble exit 0 elapsed 3.381 declarations 5
+StoredRetainedWrite exit 0 elapsed 2.208 declarations 12
+StoredRetainedJet exit 0 elapsed 2.024 declarations 15
+StoredRetainedRows exit 0 elapsed 1.709 declarations 8
+StoredRetainedPairs exit 0 elapsed 1.723 declarations 7
+StoredRetainedGrouped exit 0 elapsed 1.817 declarations 13
+StoredRetainedRename exit 0 elapsed 1.794 declarations 53
+StoredRetainedSignal exit 0 elapsed 3.698 declarations 26
+StoredRetainedTrace exit 0 elapsed 4.951 declarations 2
+StoredRetainedStart exit 0 elapsed 2.488 declarations 3
+StoredRetainedNumeral exit 0 elapsed 1.605 declarations 4
+StoredRetainedNet exit 0 elapsed 1.377 declarations 5
+StoredRetainedVisit exit 0 elapsed 1.81 declarations 11
+StoredRetainedProgram exit 0 elapsed 1.55 declarations 5
+StoredRetainedPorts exit 0 elapsed 1.843 declarations 13
+StoredRetainedPlan exit 0 elapsed 1.63 declarations 18
+StoredRetainedSize exit 0 elapsed 1.496 declarations 4
+StoredRetainedController exit 0 elapsed 1.81 declarations 1
+StoredRetainedCompile exit 0 elapsed 1.585 declarations 41
+StoredRetainedFamily exit 0 elapsed 1.754 declarations 20
+StoredRetainedSigned exit 0 elapsed 1.81 declarations 4
+StoredRetainedLists exit 0 elapsed 1.643 declarations 7
+StoredRetainedPrice exit 0 elapsed 1.957 declarations 6
+StoredRetainedPassCost exit 0 elapsed 1.755 declarations 8
+StoredRetainedIssue exit 0 elapsed 2.516 declarations 26
+StoredRetainedQueue exit 0 elapsed 1.858 declarations 6
+StoredRetainedPlayback exit 0 elapsed 2.924 declarations 12
+StoredRetainedSolve exit 0 elapsed 1.809 declarations 12
+```
+
+</details>
+
+**Axioms.** The 41 additions contribute 614 declarations. The 8,150 named axiom reports on 8,116 distinct names agreed with the source order. Of the 104 new reports, three use no axioms, three use only `propext`, one uses only `Quot.sound`, 14 use both and 83 use all three standard axioms. The exhaustive audit covered every declaration of the family in 10.045 seconds.
+
+```text
+'DyadicRank.StoredRetained.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+MODULES=2446 DECLARATIONS=40872 THEOREMS=24563
+AXIOMS=3 NONSTANDARD=0
+```
+
+**Kernel replay.** Starting with the union of 71 external imports and no family modules preloaded, replay visited the complete list in the expected order. It checked 40,036 declarations including every theorem, in 94.784 seconds. All 836 excluded entries were generated `._unsafe_rec` implementations marked `unsafe=false partial=true`. There were no other exclusions.
+
+```text
+MODULES=2446 DECLARATIONS=40872 THEOREMS=24563 EXCLUDED=836 OTHER=0
+```
+
+**Static checks.** The umbrella imports 2,337 modules directly. Its closure contains every family source. The 2,445 constituent modules have 3,684 internal import edges. The alternative explicit reproduction order below also lists each source once, after its dependencies. The 2,448 files including umbrella, audit and preserved research proof have no occurrences of the tokens `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern` or `csimp`.
+
+**Reproduction.** Use the pinned toolchain, the nine package libraries and a fresh output directory first on `LEAN_PATH`. Hold the shared build lock throughout. Set `LEAN_SYSROOT` to the pinned toolchain directory. From `lean/`, visit the imports of `MathProofs.DyadicRank` recursively in source order. For each family module append its qualified name once after its dependencies to `order.txt`. Sort the distinct direct imports outside the family into `external`. Map dots in each family name to slashes to get `f`. With the flags above compile `-R . -o "$out/$f.olean" "$f.lean"`. The build can start with smaller closures if the checked objects remain valid. Run `DyadicRankAudit.lean` and the [missing-module control](#reproduction-and-evidence).
+
+Use the `ReplayFamily.lean` heredoc from [tranche 102](#tranche-102-on-bakkie) with the [tranche 112](#tranche-112-kernel-replay) exclusion test `unless !ci.isUnsafe && ci.isPartial && n.toString.endsWith "._unsafe_rec" do`. Set the last guard to `unless count == 2446 && total == 40872 && thms == 24563 && other == 0 do`. With the same flags run `--run "$S/Replay.lean" "$S/external" "$S/order.txt"`. Check the exclusions and compare the module sequence exactly. SHA-256 digests of the build records and checks follow.
+
+```text
+0680394b8f5e605a0381ac8f33b83e0cd54d89164a11f14f8277015bae99688a  compiles.json
+11169769c3199d10e78073a374e395fb62d125764381f4f2cbbcb480fe312daf  order.txt
+9b2c1c1db91a32e8858df7a470e5b2eb988793d10f560438eed53b6aee922b72  external
+f587a8d04da5f793620a3668e53580ba613b508080c61a3047a3aac8c5bb36d1  logs/Research.log
+e8e255780c8a45315c846ff37333cfb89079c076ad3931e73c616a9268e08273  logs/FullAudit.log
+addc91ab035a90bacee9e387aebf8139de0aeb4755048174b304f7bb8253c5f0  logs/MissingPinned.log
+706d1586d04aa6e88ae8cb47e4ee87ee98c0cf1024c8c0f3e080d9230a2c32cc  Replay.lean
+243ba010d30e023ddb0940fa239bfc3e79f7e13a6ebc1540a0c1a63789d573fa  logs/Replay.log
+b286f08235730bab103f7fcb8e4b268efddfe6fb7779d67804caf5ac48d60b1e  runs
+```
 
 **Paper.** Both fresh offline untrusted renders with cached Tectonic and `SOURCE_DATE_EPOCH=1797292800` gave identical 2,024,019-byte PDFs. Both and the checked-in copy passed qpdf. All 25 fonts are embedded. The TeX logs have no warnings, box issues or missing characters. Fontconfig emitted host configuration warnings. The extracted layout text of pages 1–730 matched the incoming PDF. Sections 728–745 occupy pages 731–748, one section per page.
 
