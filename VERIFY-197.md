@@ -10,6 +10,181 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Nibbles math-formalize91-197
+
+**PARTIAL, 31 December 2026.** The [paper](preprints/general-urm-treewidth/paper.pdf#page=44)
+now gives bit costs for terminal enumeration, online size tests, link
+generation and parallel copies on pages 44–45. These are parts of the
+separator planner. The [remaining bit costs](preprints/general-urm-treewidth/paper.pdf#page=50)
+include the actual cut computation. The full matching bound is still
+a written result.
+
+After fetching, the worktree was clean at `419a6ecfcb` on
+`lane/math-formalize91-197`. The draft PR was at its parent
+`d1d65ce48184` with both checks in progress. The changes below were
+pushed to the PR and lane branches. The complete Mathlib driver was
+only inventoried because this checkout has no Mathlib build tree. The verification here covers the separate Init
+driver and makes no claim about the remaining Mathlib drafts.
+
+### Checked increment
+
+* `361283af58` tightens the [links pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLinks.lean)
+  from the checkpoint. Reads preserve the spent counter and storage
+  excludes an unused two-mark allowance. With $h$ set entries among
+  $dd'$ pairs the pass takes $d(d'(6p+7)+6p+8)+2+(4p+8)h$ transitions.
+  It consumes the symmetrized table and restores both dictionaries.
+  Initial storage plus $(4p+8)h$ bits covers every prefix. For the
+  same dictionary on both sides, `links_unique` identifies the entire
+  ordered list of links among encodings with names below $2^p$.
+  Arc order reverses on the stack and cell order within each arc is
+  preserved.
+* `b7a263790e` adds the module to both drivers and extends the
+  [packet receipts](research/reports/2026-11-29-general-urm-treewidth/urm-column-audit.py)
+  with the transition count and both bits of every output cell.
+  The [corruption tests](research/reports/2026-11-29-general-urm-treewidth/urm-column-corrupt.py)
+  also change tags, exchange endpoints or entire arcs, drop an arc,
+  add one to an empty output and truncate the receipt.
+* `5d7338ba84` was an unverified checkpoint. `ddb4dfe6e1` completes
+  the three additional modules and their tests. [Copies](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCopies.lean)
+  reads the actual links stack. For $a$ arcs, supplied unary width
+  $b=2(p+2)$, $r$ extra copies and $s$ cells already on the output,
+  it takes $a(1+(r+1)(2b+2)+r+1)+1$ steps and reaches its peak of
+  $b+r+2b(r+1)a+2s+3$ bits at the halt. Two more runs prepend the
+  protected terminal arcs and then the free bridges. The resulting
+  tape equals the encoding of `VertexCut.network` given those two
+  further stacks in reverse arc order.
+* [Terminals](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTerminals.lean)
+  uses a unary position count and a two-bit choice per assigned
+  terminal. For $q$ positions and $c$ trials the controller uses at
+  most $3c+q-2$ transitions and $2q+2$ bits. It agrees with
+  `TerminalSearch.run` on the number of trials and the first returned
+  result. Success retains the assignment. Failure restores all marks
+  in exactly $3c-2$ steps with $c=3^q$.
+* [Limits](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLimits.lean)
+  augments those same steps with six unary stacks. Given allowances
+  $k,2k,2k$, storage including the controller is at most $5k+3q+2$
+  bits. Both lists must have no repetitions and all terminals must
+  belong to the vertex list. Only an admissible leaf requests a cut,
+  with the unused deletion marks as the residual budget. Its reply
+  is one external bit. The trial payload remains a logical observation.
+
+### Reproduction
+
+Use the repository root, the installed Lean 4.35.0 toolchain and a new
+absolute private path for `out`. The [driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+creates that directory and runs Lean serially with `-M24576 -j1 --trust=0`.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+tc="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$tc" "$out"
+python3 -B "$d/urm-column-corrupt.py" "$out/columns.jsonl"
+python3 -B "$d/urm-group-audit.py" "$out/groups.jsonl"
+for check in separator-audit packet-histogram-audit signed-count-replay signed-join-tiny; do
+    python3 -B "$d/urm-$check.py"
+done
+python3 -B "$d/urm-repair-log.py" --self-test
+~~~
+
+### Verification evidence
+
+The four modules first compiled separately against the previous run's
+70 object files after checking the source hashes against this worktree.
+These four individual checks used `-DwarningAsError=true`. The first development
+runs of Terminals and Limits exposed proof errors, including a missing
+case split on the truncated subtraction in the counter update. The
+corrected versions passed all 67 new axiom queries. The following
+figures are from the subsequent clean run on the Lean and driver
+sources of `ddb4dfe6e1`.
+The serial driver ran once from an empty directory and exited zero in
+5 min 25.34 s. GNU time reported 1,623,012 KiB maximum RSS. The
+12 GiB cgroup recorded no memory events.
+
+* The clean Init build covered 74 modules. Source hashes matched
+  after the tests. The logs contained no warnings or errors. The
+  sources had zero occurrences of `sorry`, `sorryAx`, `admit`,
+  `native_decide`, `axiom` or `unsafe`. All 437 `#print axioms`
+  queries matched in order, 395 with dependencies and 42 without.
+* Kernel replay over Init passed for the eligible declarations out of
+  7,084 total. It skipped 63 generated unsafe or partial declarations.
+  `Lean.collectAxioms` covered all 7,084, including those 63. Only
+  `propext`, `Classical.choice` and `Quot.sound` appeared. Counts
+  matched module by module. Links, Copies, Terminals and Limits
+  contributed 674, 168, 137 and 105 declarations respectively.
+* The static inventory found 74 modules and 98 ordered local imports
+  in the Init driver, 1,537 modules and 2,162 ordered local imports in
+  the Mathlib driver. Both lists schedule each module once. Both
+  drivers passed `bash -n`, all 119 Python programs parsed and the
+  synthetic log tests covered 6,135 queries, with eight accepted and
+  110 rejected examples. All 3,060 relative links checked in six
+  documents and the catalogue entry resolved. The diff from the
+  starting PR head passed `git diff --check`. These are static checks only.
+
+| Runtime check | Result |
+|---|---|
+| Links | 1,024 rectangular and square cases including empty dictionaries, repeated names and zero-bit names. 1,344 arcs, exact steps, every prefix within the storage bound, both dictionaries restored and 22 stalled short inputs. |
+| Network | Three copy passes for each of 960 split networks, 13,136 arcs in the exact list order, steps and final peak checked, 24 truncated arcs stalled. |
+| Enumeration | 370 walks and 33,761 offers covering every stopping position through depth five, including exhaustion. Base-three rank checked at each offer. |
+| Size checks | 1,456 leaves for budgets zero through three, 712 rejected before flow, every counter restored on failure. On 96 actual separator instances the guarded and unguarded controllers agreed at every step and matched the trial count, deletion and returned colors of the list search. |
+| Packets | The first three incident names on 1,041 packets gave 9,228 table entries. The link pass emitted 3,413 arcs in 587,002 steps. The independent audit matched all 95,156 output bits, including both copies of each tag and name bit. All 33,994 corruptions were rejected. |
+| Previous outputs | All 15 previous receipt fields and the other outputs, including 35,758 instructions, matched tranche 90 on every packet. All 1,029 serialized groupings were byte-identical to that run. Independent signed tables agreed with enumeration, including 17 infeasible cases, 379 ties and 4,133 joins. |
+
+The other independent comparisons passed. The separator
+audit covered all 32,768 six-vertex graphs, 512 nine-vertex cases,
+32 sparse inputs and three malformed inputs. The packet histogram
+audit covered 394 packets, 245 infeasible and 78 tied. The signed
+checks covered 137 histograms and 113 unrank queries, 32 signed
+optimum histograms and 62 optimum queries, and 120 joins with 3,913
+merged orders.
+
+**Paper.** `934d6a340c` updates the [proof map](lean/docs/general-urm-treewidth.md),
+catalogues, separator report, [source](preprints/general-urm-treewidth/paper.tex)
+and PDF. Two runs of the [cached build](preprints/general-urm-treewidth/README.md#rebuild)
+with Tectonic 0.17.0 and `SOURCE_DATE_EPOCH=1798632000` gave identical
+132-page PDFs and logs. There were no overfull or underfull boxes or
+undefined references. Pages 44, 45 and 50 were visually inspected.
+
+**Remaining work.** Supply the terminal positions and unary allowances,
+prepare the surviving dictionaries, terminal arcs, free bridges and
+clocks, and implement the flow search and cut recovery on the encoded
+network. Finish separator recursion, grouping, slot assignment,
+preorder emission and cleanup. Derive the row layout and integrate
+classification, branch execution, forest and canonical tests, signed
+arithmetic, insertion and the physical close in the event service.
+Generate the final reply and prove equivalence to the matching solver.
+The earlier exhaustive driver retains its factorial search cost.
+
+### Local evidence
+
+The private evidence on nibbles is in
+`/home/derekblair/projects/math/math-formalize91-197-codex.bVI2UdNY`.
+The run's logs, source manifest, replay inputs and receipts remain
+there. This run's scratch build directories and object files were
+removed. The last digest below refers to the committed paper.
+
+~~~text
+70a4ec8d69891fcceaabc8054af436de77d461ca600b4f9dbfb5700b9d0da122  build.log
+44cbd209738539027b1be7c047373cd4685d2b77c626551d1322f8effe6775f7  build.time
+cb20d37c8f493470ac98540d142548086e3a0335f1f1af43d5f3693e73124b96  evidence/sources.sha256
+4860552e9200061ee68f6cb357a89f26343d98b1668368693f714ff45a36412f  evidence/checked.log
+756745df301e5ef42b79b507ca138921047e35ba91da579249e142088d8dc465  evidence/Replay.log
+23158e94630bc39565c021b0210973141b7c9cd9cbd5283896f7fb94c9fc2566  evidence/Audit.log
+75d52d206245f987bcafeb70600b368f779b3308d3aeb19cc01cf19d07aa49fb  evidence/Test.log
+1def42a9d23f120d689051ecf3372e0eb7d2e888a076ee584e3cd8a00e2b0246  evidence/column-audit.log
+54c59c0ef75010301535d17d28fb51aedeffeda4ebd0a098fe57145c85b80b30  evidence/columns.jsonl
+42614f92f31ca9bb95ee67b737a7b146308956973f3c8b110c55862d433b7769  evidence/groups.jsonl
+9a69c0ad51acf04c6b96931b579c8d04e2a791b13cbbc0aadd6dbf00bcd9cc35  checks/column-corrupt.log
+995ace517631372e0de95626acf653fde686a2322da584b921704eb1e56e15d3  checks/group.log
+2f6ece5a3461316030b6c07afd68ec21e2461d3048d9e3f7e345abd33fb4ce43  checks/separator-audit.log
+f3e8cdb9ebb916e03b5cd4486301dea7349ec32f7f7f42aaa5cdd9ba72646ca4  checks/packet-histogram-audit.log
+e514b95e9403e7c1250f2890bb767e280d46f7071e32619af3578aa4382bbdad  checks/signed-count-replay.log
+9ec45b5b56f08ee3aa09828f888678d49a1c4e2e2e94b2c3a97d534a999509cd  checks/signed-join-tiny.log
+4b085b57210d52647871766ee7aa21b6afccbce12aa4eae29f5499afed1a64ec  checks/repair-selftest.log
+6925a24e1d6cd1b7a85020a0bc25bb5e76267ff134ba7157b12fb7856c04ac80  tex/two/paper.log
+6925a24e1d6cd1b7a85020a0bc25bb5e76267ff134ba7157b12fb7856c04ac80  tex/three/paper.log
+64e7b181c40272e0e276b94689e969ada4aa6c99edc7b1106088952d1472ffe3  preprints/general-urm-treewidth/paper.pdf
+~~~
+
 ## Nibbles math-formalize90-197
 
 **PARTIAL, 31 December 2026.** The [matrix pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMatrix.lean)
