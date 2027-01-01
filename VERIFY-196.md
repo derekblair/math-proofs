@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**Tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [new proofs](#tranche-106) cover the compact directory, cut prices, first predecessors and a restricted guide scan. The [checks](#tranche-106-checks) record the scope of the build and replay. The unrestricted sharper bound remains open.
+**Tranche 107 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [direct reader](#tranche-107) proves soundness without either root-containment test and keeps the covering bags from all selected derivations. The [checks](#tranche-107-checks) give build and replay details. General completeness and the unrestricted sharper bound remain open.
+
+**Historical checkpoint, tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [new proofs](#tranche-106) cover the compact directory, cut prices, first predecessors and a restricted guide scan. The [checks](#tranche-106-checks) record the scope of the build and replay. The unrestricted sharper bound remains open.
 
 **Historical checkpoint, tranche 105 · PARTIAL · Lean verified on nibbles, kernel replay passed.** The [local scan](#tranche-105) uses two inputs and produces an outgoing record. The [checks](#tranche-105-checks) include the new reader, mask prices, numbered rules and multiway splitting. The unrestricted sharper bound remains open.
 
@@ -6320,3 +6322,92 @@ summary ok modules=1523 constants=33942 theorems=23806 eligible=33701 replayed=3
 | `final1.hashes` | `d2e97d585f46228a37f09ccccc1df840fd5fcfff74ab48d7c6adf6c2c9712807` |
 | `final2.hashes` | `c34e34c219425b427cf52f5648f23014e84cf685c10ad48f1983578b1bd4639e` |
 | `checksums.txt` | `e68d63068d6307796cfff0c570d8adb850baf9566a6038e9d7f59149d06bc23a` |
+
+## Tranche 107
+
+**PARTIAL · Lean verified on bakkie, kernel replay passed.** [Lemma 16.31](preprints/hasse-jump-treewidth/paper.pdf#page=257) removes both containment requirements from the **positive** binary scan. The [direct reader](lean/MathProofs/HasseJump/BagLeafWeaveDirect.lean) queries a leaf only at a tip. At an internal node it combines the actual child trees with the first successful local derivation. The [origin theorem](lean/MathProofs/HasseJump/BagLeafWeaveOrigin.lean) shows that all chosen leaf and local bags survive in one output up to enlargement. The [compact search](lean/MathProofs/HasseJump/BagLeafWeaveSearch.lean) at computed prices succeeds exactly when the finite local test trees and realized clean leaf labels fit together. This characterization leaves the passage from a global optimum to those choices open.
+
+[**Lemma 16.32**](preprints/hasse-jump-treewidth/paper.pdf#page=259) bounds the first read by the number of distinct cells. The [tree machine](lean/MathProofs/HasseJump/BagLeafTraceTime.lean) computes membership and the first postorder tape from the compiled table. The [decoder](lean/MathProofs/HasseJump/BagLeafTraceDecode.lean) recovers the precise first tree. Starting one step earlier from an ordered coded list, [rule generation and labelled output](lean/MathProofs/HasseJump/BagLeafTraceLabels.lean) have a polynomial cost given polynomial programs for equality and local tests.
+
+**Further bounds.** The [layout proof](lean/MathProofs/HasseJump/BagLeafLayoutHost.lean) uses a minor map and the no-split condition on unaffordable edges to get a host in the original guide and layout parameters `3a,m`. The [many-input proofs](lean/docs/hasse-jump.md#tranche-107) cover simultaneous allowances on one feasible tree, last-bag padding with private intervals, and a directory bound with separate cubic charges.
+
+**Remaining work.** Derive compatible certificates with the necessary outgoing comparisons from an arbitrary feasible instance. Implement and charge the profile tests and initial list generation on the machine, then account for the guide search, assembly and both optimization passes. Prove the split process produces the minor model and the condition at expensive edges. Finish many-input composition with hidden branches and reconstruction. The unrestricted sharper simultaneous bound remains open.
+
+### Tranche 107 checks
+
+**Start.** Following a fetch on bakkie the worktree was clean at `5f8d7e1297929cb526b75285fcadf388efafe8bc`, matching the head of [draft PR #196](https://github.com/derekblair/math-proofs/pull/196) on `research/hasse-jump-treewidth`. Three builds were queued. Checkpoints went to that branch and `lane/math-formalize107-196`.
+
+**Static checks.** The [preflight](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_audits.py) checked 1,583 distinct sources across three audit roots with balanced delimiters, no cycles and no forbidden markers. The [companion comparison](research/reports/2026-11-29-hasse-jump-treewidth/check_jump_star.py) matched 43 shared sources at `69bc78a14908875dd53dc451f8cad5d2f47aa4e8`. The full audit imports 1,521 project modules including 1,469 in HasseJump and has 10,106 axiom queries, 438 examples, 158 IO evaluations and one environment sweep. The separate solution and joint star-forest roots were checked statically.
+
+**Build provenance.** All 37 changed Lean sources match `1ce5e6ba7496`. Lean 4.35.0 ran serially on bakkie with `-M49152 -j3 --trust=0` and a shared exclusive lock. The plan has 1,522 targets including the audit. For 1,198 unchanged modules the transitive source digests in import order matched tranche 87 and the staged objects matched the recorded SHA-256 values. The nine package revisions matched the manifest. The 324 fresh builds include all new modules, the umbrella and full audit. The 35 new modules, focused check and umbrella treated warnings as errors. The older dependencies and full audit used normal warnings. 23 unchanged modules had warnings. Peak resident sizes were 3,440,928 KiB among new modules, 2,964,828 KiB for the umbrella and 3,686,612 KiB for the full audit. The first temporary cache lacked initializer metadata. The pinned paths and a complete scratch cache resolved the import. The private memory cache held 13,662 byte-checked copies. The dependency runner stopped between modules and resumed at the first missing object. Earlier drafts of two modules and four dependent modules also compiled before the transition to executable attachments.
+
+**Axioms.** The focused check ran 281 paired queries, two examples and five executable checks. These exercised a copy, an offer excluded by the previous filter, opposite live successors with private attachments, a postorder read with an unreachable cycle and labelled reconstruction with duplicate cell indices. The full check returned all 10,106 matching reports. The only reported dependencies were `propext`, `Classical.choice` and `Quot.sound`. The environment sweep rejected project axioms and checked 33,427 declarations including 23,261 theorems. The 35 new modules account for 864 declarations and 570 theorems.
+
+**Kernel replay.** The ordered plan placed all 3,760 project imports before their importers. The replay driver loaded the external libraries at trust zero and checked that the base contained no project modules or replay targets. It then ran Lean’s kernel replay on the 1,521 imported project objects and the full audit itself. Among 33,533 entries including 23,326 theorem entries, 33,100 distinct safe entries replayed, 175 repeated theorem entries matched and 258 unsafe or partial entries were excluded. No theorem was excluded. This run did not replay external libraries from an empty environment.
+
+**Finite checks.** All 88 selected Python replays passed with assertions enabled, including the previous 86 and [two additions](research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-107-replays). The sharp examples use all distinct cells. The block tests exercise private intervals and arithmetic allowances.
+
+**Paper.** Two fresh offline, untrusted Tectonic builds of the [265-page paper](preprints/hasse-jump-treewidth/paper.pdf) agreed byte for byte on PDF, TeX log, extracted text and font listing. The renderer reported host Fontconfig warnings. All 25 fonts are embedded. No unresolved references, missing glyphs or box warnings appeared in the TeX log. Pages 257–261 were inspected as rendered. See the [hashes](preprints/hasse-jump-treewidth/README.md).
+
+**Evidence.** Logs and manifests remain in `/home/derekblair/projects/math/scratch/math-formalize107-196.PnrnxWyn` on bakkie. Only this run’s private build directories were removed. The table records the environment sweep and peak resident sizes for the successful compiles.
+
+| Module | Declarations | Theorems | Peak KiB |
+|---|---:|---:|---:|
+| [BagLeafWeavePeel](lean/MathProofs/HasseJump/BagLeafWeavePeel.lean) | 15 | 8 | 3,421,648 |
+| [BagLeafWeaveSocket](lean/MathProofs/HasseJump/BagLeafWeaveSocket.lean) | 41 | 27 | 3,418,996 |
+| [BagLeafWeaveFeed](lean/MathProofs/HasseJump/BagLeafWeaveFeed.lean) | 16 | 8 | 3,411,760 |
+| [BagLeafWeaveDetect](lean/MathProofs/HasseJump/BagLeafWeaveDetect.lean) | 23 | 13 | 3,419,564 |
+| [BagLeafWeaveAdapt](lean/MathProofs/HasseJump/BagLeafWeaveAdapt.lean) | 46 | 30 | 3,420,000 |
+| [BagLeafWeaveFit](lean/MathProofs/HasseJump/BagLeafWeaveFit.lean) | 7 | 6 | 3,412,616 |
+| [BagLeafWeaveGrowth](lean/MathProofs/HasseJump/BagLeafWeaveGrowth.lean) | 22 | 16 | 2,680,288 |
+| [BagLeafWeaveRoute](lean/MathProofs/HasseJump/BagLeafWeaveRoute.lean) | 47 | 34 | 3,428,692 |
+| [BagLeafWeaveRegions](lean/MathProofs/HasseJump/BagLeafWeaveRegions.lean) | 53 | 29 | 3,079,012 |
+| [BagLeafWeaveAttach](lean/MathProofs/HasseJump/BagLeafWeaveAttach.lean) | 49 | 38 | 2,582,976 |
+| [BagLeafWeaveCore](lean/MathProofs/HasseJump/BagLeafWeaveCore.lean) | 9 | 8 | 3,440,928 |
+| [BagLeafWeaveRule](lean/MathProofs/HasseJump/BagLeafWeaveRule.lean) | 47 | 33 | 2,692,140 |
+| [BagLeafWeaveRead](lean/MathProofs/HasseJump/BagLeafWeaveRead.lean) | 64 | 49 | 2,696,048 |
+| [BagLeafWeaveGuide](lean/MathProofs/HasseJump/BagLeafWeaveGuide.lean) | 21 | 13 | 2,700,428 |
+| [BagLeafWeaveOrder](lean/MathProofs/HasseJump/BagLeafWeaveOrder.lean) | 22 | 13 | 3,405,380 |
+| [BagLeafWeavePick](lean/MathProofs/HasseJump/BagLeafWeavePick.lean) | 11 | 8 | 2,686,640 |
+| [BagLeafWeaveDirect](lean/MathProofs/HasseJump/BagLeafWeaveDirect.lean) | 37 | 27 | 2,707,916 |
+| [BagLeafWeavePlay](lean/MathProofs/HasseJump/BagLeafWeavePlay.lean) | 17 | 4 | 2,682,588 |
+| [BagLeafWeaveSearch](lean/MathProofs/HasseJump/BagLeafWeaveSearch.lean) | 19 | 5 | 2,707,212 |
+| [BagLeafWeaveOrigin](lean/MathProofs/HasseJump/BagLeafWeaveOrigin.lean) | 15 | 4 | 2,700,616 |
+| [BagLeafTraceSize](lean/MathProofs/HasseJump/BagLeafTraceSize.lean) | 7 | 6 | 3,420,956 |
+| [BagLeafTraceReplay](lean/MathProofs/HasseJump/BagLeafTraceReplay.lean) | 35 | 22 | 2,689,036 |
+| [BagLeafTraceTime](lean/MathProofs/HasseJump/BagLeafTraceTime.lean) | 14 | 12 | 2,681,632 |
+| [BagLeafTraceCompile](lean/MathProofs/HasseJump/BagLeafTraceCompile.lean) | 27 | 14 | 2,686,572 |
+| [BagLeafTracePipeline](lean/MathProofs/HasseJump/BagLeafTracePipeline.lean) | 8 | 7 | 2,677,656 |
+| [BagLeafTraceDecode](lean/MathProofs/HasseJump/BagLeafTraceDecode.lean) | 36 | 18 | 2,684,200 |
+| [BagLeafTraceLabels](lean/MathProofs/HasseJump/BagLeafTraceLabels.lean) | 6 | 5 | 2,677,148 |
+| [BagLeafMany](lean/MathProofs/HasseJump/BagLeafMany.lean) | 16 | 14 | 2,675,200 |
+| [BagLeafManySlots](lean/MathProofs/HasseJump/BagLeafManySlots.lean) | 22 | 20 | 2,688,296 |
+| [BagLeafManySize](lean/MathProofs/HasseJump/BagLeafManySize.lean) | 17 | 16 | 2,690,736 |
+| [BagLeafManyBlock](lean/MathProofs/HasseJump/BagLeafManyBlock.lean) | 29 | 21 | 2,680,124 |
+| [BagLeafLayoutCut](lean/MathProofs/HasseJump/BagLeafLayoutCut.lean) | 9 | 9 | 2,692,688 |
+| [BagLeafLayoutChoice](lean/MathProofs/HasseJump/BagLeafLayoutChoice.lean) | 28 | 18 | 2,699,668 |
+| [BagLeafLayoutMinor](lean/MathProofs/HasseJump/BagLeafLayoutMinor.lean) | 17 | 11 | 2,698,940 |
+| [BagLeafLayoutHost](lean/MathProofs/HasseJump/BagLeafLayoutHost.lean) | 12 | 4 | 2,693,348 |
+
+| Record | SHA-256 |
+|---|---|
+| `source-graph.txt` | `437b4684fc399eed335618bd861acd52fba14142f834d19b8083b63f4d3adf3b` |
+| `built.tsv` | `e78959451b66be958b93d95491ce4ec8cbbb2dc5ba3240e844cb07548745bfd4` |
+| `final-order` | `0c99755000a9c4fa3833da3a9cebd5bd0ac0e26c23b54496584f95165608f1e1` |
+| `final-plan.log` | `6f6d539f9a1dca0fcd93917aeb9f52e9aa834fe415bc3828216563034b6ab045` |
+| `extra.lean.log` | `6bfeb7723b71df71b4c2213740fc900478fb1ce28598e358a241adee5642e009` |
+| `HasseJumpAudit.log` | `cd20b20325ee479a01946bc20379a5c1db3b21584074396f72f99a3f1d03706e` |
+| `axioms.log` | `4bbf6a8613527f1599e922d4f1d7b73932af65f3518bcf6501e6faa9ce5c66ee` |
+| `ReplayLibrary.lean` | `c4d9fdc0ee77b8e12cb9ca565072e8297f0a8de902d861dcc12322189e96af9e` |
+| `kernel.log` | `37917aee8e37138923db49d8bdb32053c7142052bbfbc7430ffa0bdded8f5813` |
+| `kernel.run` | `2759755413daaa9525734ea9bd69ec3eed4a6b1ee45123a4c0e48f8402f645ce` |
+| `preflight-final.log` | `de2738488c4843d800df9241c924fee6b4027a3c38780b5f484fa1ff4a73d965` |
+| `star-final.log` | `c340d8523e3760dd282f6eeca65babc4ae1de30a0106c293c5450e9151b12aa1` |
+| `regressions.log` | `7e08869625333d0076cdb6976cc433abab910bc5eba3e98da86a1ecdd03c2314` |
+| `log-review.log` | `2969a3c94cb267d0f710ec19c7ebd6032dd15ccf91c3e5f6fd3d3c70744ce10f` |
+| `ram.sha256` | `36a7fa5d31e94464b7bc2d6461c2dc474c480b103febf984b12a40a27bd80629` |
+| `pdf-review.log` | `9a9f17ca54ddff03dd3067ddcbf94914a6fe97953564a9c8680ce182e2ed4450` |
+| `paper1.texlog` | `40862b62d0100d0541a833a2a26c967af9d8d46ddba5f0e773224bdf835c7673` |
+| `paper1.hashes` | `5be6076335160a6a1f2435101239da4f04c6e78cde9082bc53c948cf72afc43b` |
+| `paper2.hashes` | `6b038d4eac4f288fd10a7b62b0633d17d2cfb19f0b8c0bae7fa49b3ddef30c28` |
+| `checksums.txt` | `a9522a6b53862c686779834dbac809346b571555e96b922aa781427eb212b8a9` |

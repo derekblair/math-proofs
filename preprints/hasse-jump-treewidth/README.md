@@ -2,7 +2,7 @@
 
 [Tranche 107 PDF](paper.pdf) · [Current TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseJump/Hardness.lean) · [Proof map](../../lean/docs/hasse-jump.md) · [Audit](../../lean/HasseJumpAudit.lean) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md)
 
-**Tranche 107 · PARTIAL · focused Lean checks passed on bakkie.** The [265-page paper](paper.pdf) adds [direct joint reconstruction and a sharp bound for local reads](#tranche-107). See the [checks](../../VERIFY-196.md#tranche-107-checks).
+**Tranche 107 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [265-page paper](paper.pdf) adds [direct joint reconstruction and a sharp bound for local reads](#tranche-107). See the [checks](../../VERIFY-196.md#tranche-107-checks).
 
 **Historical checkpoint, tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [261-page paper](paper.pdf) adds [a compact directory and two sufficient conditions for the sharper bound](#tranche-106). See the [checks](../../VERIFY-196.md#tranche-106-checks).
 

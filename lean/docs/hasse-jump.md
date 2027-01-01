@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/hasse-jump-treewidth/paper.pdf) · [Source](../../preprints/hasse-jump-treewidth/paper.tex) · [Verification](../../VERIFY-196.md) · [Research note](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md) · PR #196
 
-**Tranche 107 · PARTIAL · focused Lean checks passed on bakkie.** The [35 new modules](#tranche-107) cover sound binary reconstruction without root containment, labelled local reads, conditional layout extraction and many-input bounds. See the [checks](../../VERIFY-196.md#tranche-107-checks).
+**Tranche 107 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [35 new modules](#tranche-107) cover sound binary reconstruction without root containment, labelled local reads, conditional layout extraction and many-input bounds. See the [checks](../../VERIFY-196.md#tranche-107-checks).
 
 **Historical checkpoint, tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [25 new modules](#tranche-106) give a bounded list with complete local root coverage, minimum-price cuts, a first-predecessor journal and a restricted joint guide reader. See the [checks](../../VERIFY-196.md#tranche-106-checks).
 

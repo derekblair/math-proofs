@@ -1,6 +1,6 @@
 # Finding versus counting minimum-jump linear extensions at bounded Hasse treewidth
 
-**Tranche 107 · PARTIAL · focused Lean checks passed on bakkie.** The [two new replays](#tranche-107-replays) cover recovery from first choices, sharp examples, generated lists and private blocks. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-107) and [checks](../../../VERIFY-196.md#tranche-107-checks).
+**Tranche 107 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [two new replays](#tranche-107-replays) cover recovery from first choices, sharp examples, generated lists and private blocks. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-107) and [checks](../../../VERIFY-196.md#tranche-107-checks).
 
 **Historical checkpoint, tranche 106 · PARTIAL · Lean verified on bakkie, kernel replay passed.** The [three new replays](#tranche-106-replays) cover edit budgets, first choices, nested cuts and guides with up to six incoming profiles. See the [proof map](../../../lean/docs/hasse-jump.md#tranche-106) and [checks](../../../VERIFY-196.md#tranche-106-checks).
 
@@ -1521,7 +1521,7 @@ python3 -B jump_leaf_backtrack_replay.py
 python3 -B jump_leaf_many_size_replay.py
 ~~~
 
-[**Backtracking**](jump_leaf_backtrack_replay.py) compares the numbered first choices with direct trees and checks their postorder instructions. Across 109 tables it checked 3,721 witnesses with 13,853 positions. On 15 families of isolated names the final root used the entire list. An arbitrary two-row table can require three visits by asking twice for the same child. The [distinct-cell bound](../../../lean/MathProofs/HasseJump/BagLeafTraceSize.lean) uses the local productivity and intersection tests.
+[**Backtracking**](jump_leaf_backtrack_replay.py) compares the numbered first choices with direct trees and checks their postorder instructions. Across 109 tables it checked 3,721 witnesses with 13,853 positions. On 15 instances with isolated names the final root used the entire list. An arbitrary two-row table can require three visits by asking twice for the same child. The [distinct-cell bound](../../../lean/MathProofs/HasseJump/BagLeafTraceSize.lean) uses the local productivity and intersection tests.
 
 [**Many inputs**](jump_leaf_many_size_replay.py) checks 40 generated directories, 44,444 products and 16,105 tuples of private blocks. Of these tuples 14,400 need last-bag padding. It checks capacity and outgoing loads under 257,680 roundings. These arithmetic tests use the smaller side count as the price. They do not run graph cuts or a complete many-input search.
 
