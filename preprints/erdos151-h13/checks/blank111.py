@@ -173,6 +173,9 @@ def six(b, C, R, x):
     if not C:
         return
 
+    # In the short argument of Section 1000 neither y nor H can lie
+    # in the last group. All three relations to it are matchings.
+    assert b == (1, 1, 1, 2) and all(x[i, 3] == 4 for i in range(3))
     # Otherwise the selected sevens are a private y and a double, the
     # unselected ones a private H and a double D. Then y meets H and D.
     # H misses D by triangle freedom and needs both selected sevens.

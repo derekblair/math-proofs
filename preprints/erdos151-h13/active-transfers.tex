@@ -10,7 +10,7 @@
 \newcommand{\R}{\mathrm{R}}
 \newcommand{\NS}{\texttt{NoSix}}
 \title{Prescribing two stars in the $H=13$ reduction\\
-  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--992}
+  \large Supplement to Erd\H{o}s \#151, Sections 106--113 and 118--1010}
 \author{Math Proofs project}
 \date{1 January 2027}
 
@@ -176,7 +176,9 @@ assumptions. Sections 963--978 give the conditional minimum at
 order 27, an alternative count at $132$, and two layouts for the
 short contact test. Sections 979--992 correct the expense
 count, give a common pocket cover and test two budgets on
-the same 25-vertex layouts. The four formal tests remain open.
+the same 25-vertex layouts. Sections 993--1010 give two
+routes to the single-blank bound, separate the five doubles
+and select two roots at 131 edges. The four formal tests remain open.
 Section references below refer to the main manuscript.
 
 \begin{proposition}
@@ -15661,5 +15663,433 @@ placed on the catalogue, and the earlier stage at 25/67.
 The checks here are external. All new Lean sources lack a fresh
 build and axiom audit. All four tests in Section 169 and general
 Erd\H{o}s \#151 remain open.
+
+\section*{A blank without deletion floors (Sections 993--996)}
+
+Let $G$ have order 27, be triangle-free and have independence
+number at most seven. Let $z$ be a vertex of $G$ such that
+$G-z$ is a cut of Section 977, with four independent marks
+of degree seven, four private vertices per mark and one vertex
+for each pair of marks. Assume $z$ misses the marks.
+We give an external argument for $e(G)\ge86$. For the case
+$e(G-z)\le80$ it uses the cover of Sections 977--982.
+It uses no degree or deletion hypotheses from Section 966.
+
+Call a neighbor of $z$ selected. In each group at most three
+private vertices can be unselected, since in the nonneighbors
+of $z$ they join the other three marks at cap six.
+Thus $d(z)\ge4$. If $e(G)\le85$ and $e(G-z)>80$, we must
+have $d(z)=4$ and $e(G-z)=81$. Exactly one private vertex per
+group is selected. Every double is unselected.
+
+\subsection*{The two matching tests}
+
+Index the members of each group by $0,1,2,3$, with 0 selected.
+Write a private relation as a binary matrix $R$. Its $(0,0)$
+entry is zero. Section 253 gives a permutation supported on its
+ones. In the submatrix on $1,2,3$ we require a second permutation,
+which need not extend to the first. Indeed an independent four
+in these two threes joins the corresponding double, the other two
+marks and $z$. Hall's theorem gives the second permutation.
+A full matching loses two distinct edges on deletion of the selected
+pair. Hence the matrix has at least five ones.
+
+For a triple let $x$ count the private edges and $y$ the edges
+to the three doubles of that triple. Each double meets only its
+opposite group within the triple, and its contact mask is nonempty.
+We have $y\ge4$ by Section 254. Write $g=x+2y-24$. For
+$g\le2$ we have $x\le18$ and each relation has at most eight
+ones. The later join needs $g\le4$, hence $x\le20$ and at
+most ten ones per relation.
+
+Generate all choices of five to ten of the fifteen available positions
+and apply both permutation tests. Normalize by requiring the identity
+on the remaining threes for $AB,AC,AD$. This is possible independently
+on the three leaves of the star, once the numbering on $A$ is fixed.
+The counts by number of ones are
+\[
+\begin{array}{c|rrrrrr}
+ &5&6&7&8&9&10\\ \hline
+\text{all}&18&216&1035&2358&3021&2403\\
+\text{normalized}&3&36&180&468&721&714 .
+\end{array}
+\]
+These count matrices, without distinguishing choices of a matching.
+
+\subsection*{Two restrictions on independent sets}
+
+Take $AB,AC$ normalized, $BC$ arbitrary. Reject every triangle.
+At $x=15,16,17,18$ the counts are $18,270,1566,4290$.
+For each nonempty mask on each opposite group, subject to
+$x+2y\le26$, impose the following tests.
+\begin{enumerate}
+\item Among the twelve private vertices an independent set of size
+$j$ must meet at least $j-3$ of the masks. This is the cap-six
+test with all three doubles, since the omitted mark can be added.
+\item After adding the doubles, each independent six on the fifteen
+vertices must contain a selected private vertex. Otherwise $z$
+and the omitted mark can both be added.
+\end{enumerate}
+The 108 surviving records all have $(x,y)=(16,5)$.
+Forgetting the three masks gives 36 triples of matrices on
+15 possible matrices $AB$. This proves $g\ge2$ for every triple.
+
+Let $k$ count edges between complementary doubles. Counting
+every private edge twice and every double contact with weight two gives
+\[
+ \sum g=2(81-76-k)=10-2k.
+\]
+Thus at least two triples have gap two. Name them $ABC,ABD$
+before normalizing the three matchings. Both remaining gaps are
+at most four. Pair the 36 triples on equal $AB$, allowing the
+same triple twice and disregarding the order of $C,D$.
+There are 120 pairs. Insert every possible $CD$ up to
+\[
+ 20-\max\{|AC|+|AD|,\ |BC|+|BD|\},
+\]
+where bars count ones. Checking for new private triangles leaves
+378 choices. Repeating both independent-set tests through gap four
+on $ACD$ leaves 108 choices. Of these 66 also pass on $BCD$.
+For each of the 66, the feasible gap set on each of the two triples is
+exactly $\{4\}$. Thus even allowing independent choices of contacts
+on all four triples would require $2+2+4+4=12$.
+
+This contradicts the sum bound. The calculation is in
+\texttt{four111.py}. The proposed \texttt{Blank111.price} uses
+the degree-four exclusion and \texttt{Through80} as inputs. In
+the latter case the independent neighborhood of $z$ misses a
+seven on the cut. Numbering the cut and proving both finite tests
+in Lean remain necessary.
+
+\section*{A proof using only local triples (Sections 997--1000)}
+
+Alternatively, at 85 assume the pointwise degree and deletion
+bounds in Section 966. This argument avoids all joins of triples
+and the cover through 80. Use $j$ for the degree of a vertex,
+$r$ for its number of incident marks, $w=7-j$ and $L$ for
+the sum of losses $w$ on its neighbors. The marks have zero
+loss. On the 23 unmarked vertices $L+[j=5]\ge4$.
+Set $R=\sum_{r=2} w$ on those vertices. Reversing the loads gives
+\[
+ 4=R+\sum\big(L+[j=5]-4\big)+
+ \sum\big((5-j+r-[r=2])w+[r=0]-[j=5]\big).
+\]
+Indeed $\sum L=\sum(j-r)w$, $\sum w=19$, and
+$5\cdot19+1-4\cdot23=4$. The last summand for $j=4,5,6,7$
+is respectively $4,0,0,1$ at $z$ and $6,1,0,0$ elsewhere.
+All costs are nonnegative. No vertex other than $z$ can be a four.
+
+\subsection*{The zero-gap restriction}
+
+As in Section 254 use identity matchings on $AB,AC$ and a
+derangement of type $4$ or $2+2$ on $BC$. Test all additional
+private edges avoiding triangles and all nonempty opposite masks
+through $x+2y\le24$. The bounds $x\ge12$ and $y\ge4$ suffice.
+For speed, for each independent set of the initial matchings
+precompute the mask triples it would rule out. Apply that restriction
+whenever the set remains independent after adding private edges.
+Only sets of size at least four can impose a restriction.
+All remaining triples have gap zero. For each, select at most one
+of its doubles and a nonempty private subset in each group. Require
+the selection to be independent. The counts before the missed-six
+test of Section 994 are
+\[
+\begin{array}{r|rrr}
+ x&\text{private graphs}&\text{records}&\text{selections}\\ \hline
+12&2&4&1068\\
+13&48&0&0\\
+14&504&48&10272\\
+15&3036&0&0\\
+16&11568&48&7728
+\end{array}
+\]
+Each selection misses a six. Hence every zero-gap triple contains
+at least two selected doubles.
+
+\subsection*{Enumerating just the counts}
+
+Write $d=d(z)$, $b_i$ for the positive private selection sizes
+in increasing order, $C$ for the selected doubles, and $X_{ij}$
+for the six private edge counts. With $k$ as before we have
+\[
+ |C|=d-\sum b_i,\qquad
+ \sum X_{ij}=27+R+k-\sum b_i .
+\]
+For the second equation subtract the 28 mark edges, the $d$ edges
+at $z$, the $k$ edges between doubles and the $30-R-2k-|C|$
+remaining double contacts from 85.
+Give $X_{ij}$ the lower bound $4+[b_i=b_j=1,\ ij\notin C]$.
+In the indicated case the second matching of Section 993 is
+still required. Distribute all remaining units freely. For each
+triple require a gap of at least one if its three $X$ sum to an
+odd number. For even sum require two unless at least two doubles
+are selected there. The four lower bounds must sum to at most
+$2(9-d-k)$. For $d=4,5,6,7$ use the respective upper bounds
+$0,4,4,3$ on $R$. At $0\le k\le3$ the nonzero counts are
+\[
+\begin{array}{c|rrr}
+d&k&R&\text{tuples}\\ \hline
+5&1&4&1\\
+5&2&3&1\\
+6&0&4&4\\
+6&1&4&7 .
+\end{array}
+\]
+
+At $d=5$ all selected vertices are private. Let $P$ count
+private fives, $q$ selected fives and $e$ the excess at $z$.
+Private loss is $17-R$, so there are $P+R-1$ private sevens.
+Selected sevens number $2+q-e$. Thus $P+R+e-3-q\le1$
+sevens are unselected. A selected private sees $z$ of loss two
+and meets each other private group. With no unselected seven
+each of the five selected privates therefore needs a unit of
+excess. With one, $P+R+e=4$ has already spent everything,
+yet a selected private in the same group as that seven needs
+an excess unit.
+
+At $d=6$ we have $R=4$. The loads are four and all degrees
+six or seven. There are two private and two double sevens, with
+two sevens selected. A private of degree $j$ sees $j-5$
+unmarked sevens and a double sees $j-6$. In particular no double
+of degree six can touch an unmarked seven.
+
+If both unselected sevens are doubles, every group must miss at
+least one of their labels because its selected private needs an
+unselected seven. Thus the labels are complementary, preventing
+a selected private seven from meeting both. The tuples have
+$|C|\le1$. In the remaining case the selected sevens are a
+private $y$ and a double. The unselected sevens are a private $H$
+and a double $D$. The vertex $y$ sees $H,D$, so $H$ misses $D$
+and must see both selected sevens. Hence $y,H$ require four and
+five private neighbors respectively.
+
+In every tuple with $|C|=1$ the sizes are $(1,1,1,2)$ and the
+three relations to the last group are matchings of size four.
+Neither $y$ nor $H$ can lie in that last group. Their groups
+differ and both miss the label of $D$. For $y$ this follows from
+adjacency to $D$. For $H$ it follows because a selected private
+in its group cannot see $H$ and must see $D$. Thus $D$ uses
+the last group. Both selected privates there must see $H$, contrary
+to the matching. The check in \texttt{blank111.py} uses the
+equivalent capacity bound $X_{ij}-3$ for one vertex in a relation.
+
+\section*{A complementary pair at the minimum (Sections 1001--1002)}
+
+In the 27-vertex restoration for a linked good pair at 132 edges
+let $C$ be the five remaining doubles, with distinct two-element
+labels on four marks. Let $D$ be the sum of their degrees including
+contacts with the marks. Their internal edges can only join disjoint
+labels. Let $T\subseteq C$ be independent of size $t$.
+We prove $D\ge24$, and $D\ge25$ when $C$ is independent.
+
+If the minimum degree $d$ in $C$ is at least five this holds.
+Otherwise delete a minimum and its neighbors. At least three other
+doubles share a mark with it. They survive by triangle freedom and
+lose at least that mark. The total number $r$ of surviving doubles
+is three or four. The graph on $26-d$ vertices has cap six.
+Deleting another closed neighborhood leaves at most seventeen
+vertices, hence each survivor has degree at least $8-d$.
+For $d\le3$,
+\[
+ D\ge (5-r)d+r(8-d)+3\ge21+r .
+\]
+For $d=4$ the survivors see one or both remaining marks, including
+both if the complementary label survives. At order 22, Section 974
+allows at most one four on each of the two marks. This gives
+\[
+ D\ge 4(5-r)+5r-2+3=21+r .
+\]
+Independence of $C$ gives $r=4$. Consequently $D\ge20+t$.
+
+Take $T$ to be the doubles adjacent to the shared double. In the
+notation of Section 732, $D=10+B+2k$. The inequalities used are
+\[
+ r_0+\ell+D+t\le45,\qquad u+v+E+h\ge10,\qquad g\le1,
+\]
+where $r_0$ denotes the original contact count there. The nine
+prices therefore have sum at most
+\[
+ 92-u-v-E-2h+r_0+2t+\ell+g\le128-D+t\le108.
+\]
+Section 987 requires 109. The earlier degree restriction on the
+eighteen outsiders is unnecessary. The floors through good sixes
+and the stated contact inequalities on the actual cut still have to
+be supplied.
+
+The replay in \texttt{separation111.py} varies all five labels,
+edges between disjoint labels and degrees from two through seven.
+Of 186624 cases, 14664 with minimum at most four survive the
+order test and 13968 survive separation. Including higher minima
+gives 19800 cases. With zero, one and two internal edges the
+least sums are $25,24,24$. Omitting the complementary label from
+separation would admit 36 additional independent assignments of
+sum below 25, each with degrees $4,4,5,5,6$.
+
+\section*{Two roots at 131 edges (Sections 1003--1006)}
+
+Take the graph $Q$ of Sections 955--956 after the no-copy
+reductions. It is triangle-free on 34 vertices at cap eight,
+with 131 edges, minimum degree seven and load at least two.
+The argument below uses just these conditions. It does not fix
+a six-mark inventory. The earlier route from the residual graph
+still uses the deletion bounds, the exclusion at 26/76 and
+the copy inputs at 25/67 and 25/68.
+
+There are ten vertices of degree seven, called low, and 24
+of degree eight. Let $L(x)$ count low neighbors, so that
+$\sum L=70$. Call a low vertex quiet if its load and all its
+neighbors' loads are two. A vertex of load $j>2$ rules out
+at most $1+j\le4(j-2)$ low roots. As $\sum(L-2)=2$,
+at least two low vertices are quiet.
+
+Fix one quiet root. Its seven neighbors are independent, two
+of degree seven and five of degree eight. Their degree sum
+counts the deleted edges exactly once. The remaining graph $H$
+has order 26, cap seven and $131-54=77$ edges.
+A necessary extension of $H$ consists of seven independent rows
+on its columns, two of length six and five of length seven.
+Require the following.
+\begin{enumerate}
+\item Adding the row incidences to each column degree gives
+seven or eight. The sum is $154+47=201$, hence seven columns
+are low.
+\item Each row meets the low columns exactly once. Each already
+sees the deleted root. At each column count at least two low
+neighbors, counting low columns and incident short rows.
+\item For every nonempty subset of $j$ rows the columns missed
+by all of them have independence number at most $8-j$.
+\end{enumerate}
+Conversely, put in one vertex per row and join all seven to
+the root. The only possible new triangles would require an
+edge inside a row. Independent sets through the root use at most
+seven columns, and the other sets are bounded by the third test.
+This reconstructs a graph with the stated degrees and loads.
+It need not satisfy any extra no-copy condition.
+
+\subsection*{The two levels of enumeration}
+
+For an inner root in $H$ of degree $d$, let $c$ count the
+edges remaining on $q=25-d$ vertices after deleting its closed
+neighborhood. With $d_v$ denoting degrees in $H$,
+\[
+ c=77-\sum_{v\sim x}d_v,\qquad F(x)=2c+2d^2-10d.
+\]
+Summing over $x$ gives $\sum F=16\cdot154=2464$.
+At a minimum $F\le94$. With the cap-six bounds used in
+\texttt{Window94.raised} the possible $(q,c)$ have
+\[
+\begin{array}{c|l}
+ q & c\\ \hline
+ 18 & 30,31,32,33\\
+ 19 & 37,38,39,40,41\\
+ 20 & 44,45,46,47\\
+ 21 & 51 .
+\end{array}
+\]
+On a numbered core try all nondecreasing lists of $d$ independent
+rows with total length $77-c-d$, including repeats.
+For each nonempty subset of $j$ rows require cap $7-j$ on
+the common missed vertices, using the independence number
+on every induced subset of the core. Add the root and discard
+a graph if another vertex has smaller $F$. Keep all ties.
+This is the inner restoration of \texttt{replay74.cpp} followed
+by the minimum check in \texttt{quiet111.cpp}.
+
+For the outer extension of $H$ all seven rows are distinct.
+Indeed two equal rows would leave at least $34-3-7=24$ vertices
+outside the two closed neighborhoods at cap six, impossible
+even using the weaker cutoff 24. The five longer rows are
+maximal independent sets in $H$. Enumerate them by choosing
+a pivot among unprocessed and previously visited candidates
+and branching on the pivot and its graph neighbors still available.
+A maximal independent extension must contain one of these
+unless it has already been visited.
+
+Delete as possible partners every pair missing the same independent
+seven. Enumerate sets of five partners, forbidding repeated use
+of columns already of degree seven. Test the partial column
+degrees for membership in $[5,8]$. Take all independent sixes
+avoiding saturated columns and meeting every seven missed by
+at least one chosen row. For each pair of distinct sixes require
+that no seven misses both. Complete the three tests above.
+The counts in Section 1009 refer to actual rows throughout
+the outer search.
+
+\section*{Changing the minimum (Sections 1007--1010)}
+
+Suppose $F\ge94$ everywhere and every vertex attaining 94
+has degree seven. Set $s=(F-94)/2$ and
+$T=\{v:d_v\notin\{4,7\}\}$. Each $s$ is a nonnegative
+integer and $\sum s=10$. For each vertex of degree $d$,
+\[
+ d[v\in T]\le5(d+3s-7).
+\]
+At degrees four, five and six use $s\ge1$. At degree seven
+use $s\ge0$. At lower degrees $c\ge77-7d$ gives $s\ge3$.
+Summing yields $\sum_{v\in T}d_v\le10$.
+Yet for every vertex with $s=0$, we have $d=7,c=33$ and
+the neighbor degrees sum to 44. Seven terms equal to four
+or seven would sum to one modulo three. Thus each such vertex
+has a neighbor in $T$, requiring at least $26-10=16$ incidences.
+This contradiction gives a different minimum whenever $18/33$
+occurs as a minimum. It does not exclude that core itself.
+
+The replay \texttt{tie111.py} checks 183 instances of the
+pointwise inequality and the seven possible neighbor degree
+multisets summing to 44. A nonseven at equality has
+$(q,c)=(21,51),(20,47)$ or $(19,41)$. In the proposed
+Lean proof the upper estimate is written with $F+10d$ on the
+right, avoiding division and truncated subtraction.
+
+\subsection*{The external results}
+
+The eight runs use the numbered cap-six families loaded by
+\texttt{placements93.small\_inputs} for $q\le20$ and
+\texttt{cut83.inputs} for $q=21$. They give the following
+counts, with multiplicity even for isomorphic outputs.
+The last column counts pairs of short rows before the final
+column degree test.
+\[
+\begin{array}{r|r|r|r|r|r}
+ q/c&\text{cores}&\text{lists}&\text{minima}&\text{five rows}&\text{pairs}\\ \hline
+18/30&1&384&384&3656436&276\\
+18/31&15&1017&941&2549086&125\\
+18/32&382&50975&12346&1637710&0\\
+19/37&11&1515&1515&123549&0\\
+19/38&417&223311&223272&11659987&0\\
+20/44&15&47832&47832&3797259&0\\
+20/45&479&522027&444708&15703464&0\\
+21/51&4&15063&0&0&0\\ \hline
+\text{total}&1324&862124&730998&39127491&401
+\end{array}
+\]
+All 401 restore the column degrees. None has one low column
+in each row. For $18/30$ and $18/31$, \texttt{direct111.cpp}
+shares the inner restoration and repeats the outer search by
+enumerating all sixes and sevens in increasing vertex order.
+For each seven it records a bit for every disjoint seven.
+Disjointness of these bit sets tests pair compatibility.
+Intersecting explicit partner lists, followed by a direct scan
+of the sixes, reproduces the two counts at every common stage
+and the failure of the row condition.
+
+\subsection*{What is left}
+
+At minimum 90 the remaining pair is $19/39$, at 92 they are
+$19/40,20/46$, and at 94 they are $19/41,20/47$.
+This list uses the eight external runs with coverage of the
+numbered inputs and the change of minimizer just proved.
+A new minimum does not require any chosen marking to survive.
+The proposed application to the 131-edge endpoint takes the
+two groups of exclusions as hypotheses. Neither is a kernel
+decision here.
+
+The two routes for the blank concern one price in the earlier
+marked argument. The linked comparison concerns the separate
+132-edge endpoint. The four remaining marked profiles, the
+forward copy and short-contact proofs, the four formal tests of
+Section 169 and general Erd\H{o}s \#151 remain open. There is
+no fresh Lean build or axiom audit for these additions.
+The order-free result of Section 843 is unchanged.
 
 \end{document}

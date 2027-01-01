@@ -8,7 +8,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 The proof in §179 has no order restriction. Sections 184–187 and 196–213 extend it to hosts with four-cliques. In particular it suffices that each undetermined four-clique has two vertices each incident to at most six edges in triangles.
 
-Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–930 study the copy and endpoint tests, including a counterexample to the unrestricted budget 56 in §925. Sections 931–978 reduce the 131-edge calculation to four profiles under the stated assumptions, give a conditional floor at order 27 and treat the 132-edge comparison. Sections 979–992 correct the count in §967, give a common pocket cover and compare two budgets at 25/68. The four tests of §169 and general Erdős #151 remain open.
+Lean checked both conclusions using the price certificates of §§828–831. Sections 842–843 give the scope. Sections 844–930 study the copy and endpoint tests, including a counterexample to the unrestricted budget 56 in §925. Sections 931–978 reduce the 131-edge calculation to four profiles under the stated assumptions, give a conditional floor at order 27 and treat the 132-edge comparison. Sections 979–992 correct the count in §967, give a common pocket cover and compare two budgets at 25/68. Sections 993–1010 revisit the single blank, the five doubles and the choice of a root at 131. The four tests of §169 and general Erdős #151 remain open.
 
 ### 1   From a free set to a transversal
 
@@ -10940,6 +10940,175 @@ Thirty lists fail. The forced entries in the others number 53,54,55,56 with resp
 ### 992   Verification boundary
 
 These are external checks and conditional reductions. The numbered pocket cover, the marked floors, the linked-cut inequalities on the actual restoration and the forward copy stages still need Lean proofs. The four profiles at 131 remain open. No new Lean build or axiom audit has run. The order-free result of §843 is unchanged. The four formal tests of §169 and general Erdős #151 remain open.
+
+---
+# A blank of degree four
+
+## A second way to obtain the price 86
+
+### 993   Two matchings on each pair
+
+Consider a triangle-free graph of order 27 and cap seven. Deleting a vertex z leaves a cut as in §977. Assume z misses the four marks. Call its neighbors selected. Every private group has a selected member. Otherwise its four vertices, z and the other three marks give an independent eight.
+
+At degree four there is one selected vertex per group and no selected double. Keep the full matching of §253 on each pair of groups. The two remaining threes must also have a perfect matching. Otherwise an independent four there joins z, the corresponding double and the two unused marks. Thus each relation has at least five edges. A matching of size four alone loses two edges on deleting the nonadjacent selected vertices.
+
+### 994   A triple with small gap
+
+Suppose there are 85 edges. On deleting z there are 81. The four gaps of §254 sum to 10 − 2k with k edges between doubles. On each triple test cap six and, after removing the three selected vertices, cap five. A free six after removal joins z and the omitted mark.
+
+Name the selected vertex zero in each group. Normalize the matchings of size three on AB, AC and AD to the identity. No such choice is made on BC, BD or CD.
+
+---
+## Joining just the private relations
+
+### 995   A gap of at least two
+
+Represent a relation by a four by four matrix with entry zero at the selected pair. Require both matchings. At sizes five through ten the counts are
+
+| Size | All | Normalized |
+| 5 | 18 | 3 |
+| 6 | 216 | 36 |
+| 7 | 1035 | 180 |
+| 8 | 2358 | 468 |
+| 9 | 3021 | 721 |
+| 10 | 2403 | 714 |
+
+For gap at most two, x + 2y ≤ 26 and y ≥ 4 give x ≤ 18. On ABC with AB and AC normalized there are 18, 270, 1566 and 4290 triangle-free choices at x = 15,16,17,18 respectively. Insert the three nonempty contact masks of §253 and apply §994. All 108 successes have x = 16 and y = 5. Forgetting the masks leaves 36 triples on 15 choices of AB.
+
+### 996   Why twelve is too much
+
+All gaps are at least two. Two must equal two. Name those triples ABC and ABD. Each remaining gap is at most four, so x ≤ 20 and each relation has size at most ten. Joining on AB gives 120 unordered pairs with repetition. Trying CD and excluding triangles gives 378 choices. Of these, 66 admit both remaining triples under §994. Both gaps must then equal four. The total is twelve, impossible.
+
+Thus degree four fails at 85. At lower edge counts or higher degree the cut has at most 80 edges. Sections 979–982 exclude even one new vertex there. This gives 86 without §966.
+
+---
+# Local tests in place of the cover
+
+## An alternative under the degree bounds of §966
+
+### 997   The price of a selection
+
+Return to 85 with d selected vertices, b(i) of them private in group i. Let C be the selected doubles. With R as in §966 the doubles send 30 − R − 2k − |C| edges to private vertices. The six private edge counts X(i,j) therefore sum to 27 + R + k − Σ b(i).
+
+Each X is at least four. Require five if b(i) = b(j) = 1 and ij is absent from C, by §993. On each triple the gap has the parity of the sum of its three X values. In addition, gap zero requires at least two selected doubles on that triple.
+
+### 998   Testing the last assertion
+
+Use the two normalizations of §254. Through gap zero the 15,158 private graphs at x = 12 through 16 give 4,48,48 records at x = 12,14,16 and none at odd x. All have gap zero. Select at most one of the three doubles and nonempty subsets in each private group, keeping the selection independent. Each of the 19,068 choices misses a free six in the triple. Adjoin z and the omitted mark.
+
+Thus the sum of the four least gaps allowed by §997 cannot exceed 2(9 − d − k).
+
+---
+## Spending four units
+
+### 999   The case d = 5
+
+Under §966 write L for neighbor loss. In addition to R and the excesses L + [degree = 5] − 4, charge point costs at degrees four through seven of 4,0,0,1 for z and 6,1,0,0 otherwise. The total is four by reversing loads. Enumerate b in sorted order, C, k, R and X by §§997–998. Only thirteen cases remain. Two have d = 5 and C empty.
+
+With P private fives and q selected fives there are P + R − 1 private sevens and 2 + q − e selected sevens, where e is the excess at z. Thus at most one unselected seven remains. If one remains, all four units are spent. A selected private in its group sees loss two at z and at least one in each other group, a contradiction. With none, five selected privates each need an excess unit.
+
+### 1000   The case d = 6
+
+The other eleven cases have R = 4 and at most one selected double. All loads are four and degrees six or seven. There are two private and two double sevens, two sevens selected. Every selected private needs an unselected seven. If both unselected sevens are doubles their labels must be complementary. Then a selected private seven cannot meet both as required. The supplement gives the remaining capacity test with one unselected private seven. It fails in every case.
+
+---
+# Five doubles at 132
+
+## Using both remaining marks
+
+### 1001   Counting the complementary double
+
+In §988 take the least degree d among the five surviving doubles C and let D be their degree sum. If d ≥ 5 then D ≥ 25. Otherwise delete a minimum and its neighbors in the graph of order 27. Of the other doubles, r = 3 or 4 survive. At least three share a mark with the minimum, hence survive and lose at least one neighbor.
+
+The remaining graph has order 26 − d and cap six. Every degree is at least 8 − d by the cap-five order bound. For d ≤ 3 this gives
+
+> D ≥ (5 − r)d + r(8 − d) + 3 ≥ 21 + r.
+
+For d = 4 every survivor sees a remaining mark. Even a complementary double sees both. By §974 at most two survivors can be fours. Thus D ≥ (5 − r)4 + 5r − 2 + 3 = 21 + r.
+
+### 1002   The same comparison with fewer assumptions
+
+Let the shared double meet t members of C. These form an independent set. If t = 5 then r = 4. Hence D ≥ 20 + t in all cases. This gives the upper bound 108 of §988 directly. It requires no degree bounds on the eighteen outsiders of §975. The lower bound 109 still needs the marked prices of §986.
+
+---
+# Two choices at 131 edges
+
+## Removing the six marks from the search
+
+### 1003   Roots with equal loads nearby
+
+Assume §§955–956. Ten vertices of Q have degree seven, the others eight. Call the ten low. The load of a vertex is now its number of low neighbors. Every load is at least two and the total is 70. Seek a low vertex such that it and all its neighbors have load two.
+
+A vertex of load j above two rules out at most j + 1 candidates, counting itself. Since j + 1 ≤ 4(j − 2), at most eight are ruled out. At least two roots qualify.
+
+### 1004   Five sevens and two sixes
+
+Delete such a root and its seven neighbors. Two neighbors are low. They and the other five account for 54 edges, leaving 77 on 26 vertices at cap seven. Regard the deleted neighbors as independent rows on these columns. Their lengths are six twice and seven five times.
+
+On adding the row incidences back to the column degrees, seven columns must reach seven and all others eight. Each row hits exactly one low column since it also sees the root. Each column must have at least two low neighbors, counting short rows as well. No mark inventory enters these tests.
+
+---
+## A search on 26 columns
+
+### 1005   Fourteen possible minima
+
+In the graph of §1004 let d be a degree and c the edges left on q = 25 − d vertices after deleting that vertex and its neighbors. Minimize
+
+> 2c + 2d² − 10d.
+
+Summing over vertices cancels the squared terms against twice the sums of neighbor degrees. The average is 16 · 154 / 26, below 95. Using the cap-six floors leaves 18/30–33, 19/37–41, 20/44–47 and 21/51 in order/edges notation.
+
+On each supplied core try all lists of d independent rows with 77 − c − d entries. Allow repetitions and check cap seven on every subset of rows. Retain the root when tied for the minimum.
+
+### 1006   Actual rows in the outer test
+
+Enumerate all independent sevens on each retained graph. A pair missing the same seven cannot occur. The rows are distinct by §704. Choose five compatible sevens, using no column of degree seven twice. Degrees after these additions must lie between five and eight.
+
+Try two independent sixes avoiding columns already at eight and meeting every seven missed by any chosen row. They too must be compatible. Test §1004 and check that every j rows leave no common missed independent set of size 9 − j.
+
+---
+# Changing the minimizing vertex
+
+## A tie instead of the 18/33 search
+
+### 1007   The cost of a degree other than four or seven
+
+Suppose the minimum in §1005 is 94, attained only at sevens. Write s for half the excess over 94. The sum of s is ten. For each degree d one has
+
+> d [d is neither four nor seven] ≤ 5(d + 3s − 7).
+
+Indeed at degrees four through six we have s ≥ 1 by hypothesis. At seven use s ≥ 0. For d ≤ 3, substitute c ≥ 77 − 7d into s = c + d² − 5d − 47 to get s ≥ 3. The right sides sum to 5(154 + 30 − 182) = 10.
+
+### 1008   The residue of the neighbor sum
+
+At least sixteen vertices have s = 0. Each would have degree seven and c = 33. Its seven neighbors have degrees summing to 77 − 33 = 44. They cannot all be fours and sevens. Such a sum would be one modulo three, whereas 44 is two modulo three.
+
+Thus at least sixteen incidences must be supplied by degrees other than four and seven. Section 1007 gives at most ten. Therefore at minimum 94 we can choose a vertex giving 21/51, 20/47 or 19/41. This does not preclude an additional tie at 18/33.
+
+---
+## Eight searches and five remaining cases
+
+### 1009   Counting with multiplicity
+
+Use the supplied cap-six tables of the supplement. Count inner lists before and after the minimum test, then choices of five rows through the first pair restrictions of §1006.
+
+| Core | Lists | Minima | Fives |
+| 18/30 | 384 | 384 | 3656436 |
+| 18/31 | 1017 | 941 | 2549086 |
+| 18/32 | 50975 | 12346 | 1637710 |
+| 19/37 | 1515 | 1515 | 123549 |
+| 19/38 | 223311 | 223272 | 11659987 |
+| 20/44 | 47832 | 47832 | 3797259 |
+| 20/45 | 522027 | 444708 | 15703464 |
+| 21/51 | 15063 | 0 | 0 |
+
+Only 18/30 and 18/31 reach a compatible pair of sixes, with 276 and 125 choices. All restore the degrees. None hits exactly one low column per row.
+
+### 1010   Scope of the reduction
+
+Given coverage and these external checks, the remaining minima are 19/39–41 and 20/46–47. Excluding them under §1004 would handle all four profiles together under §§955–956. The earlier copy and deletion inputs remain necessary for that application.
+
+New Lean sources lack a fresh build and axiom audit. The order-free result of §843 is unchanged. All four formal tests of §169 and general Erdős #151 remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
