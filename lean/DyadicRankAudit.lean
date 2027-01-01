@@ -8553,6 +8553,94 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredWalk.room_le
 #print axioms DyadicRank.StoredWalk.ledger_fit
 #print axioms DyadicRank.StoredWalk.universal_fit
+#print axioms DyadicRank.StoredWalk.port_fit
+#print axioms DyadicRank.StoredWalk.port_inj
+#print axioms DyadicRank.StoredWalk.input_cases
+#print axioms DyadicRank.StoredWalk.load_mark
+#print axioms DyadicRank.StoredWalk.initial_cursor
+#print axioms DyadicRank.StoredWalk.initial_legal
+#print axioms DyadicRank.StoredWalk.initial_spec
+#print axioms DyadicRank.StoredWalk.slots_eq
+#print axioms DyadicRank.StoredWalk.seed_spec
+#print axioms DyadicRank.StoredWalk.lookup_hit
+#print axioms DyadicRank.StoredWalk.source_spec
+#print axioms DyadicRank.StoredWalk.cursor_eq
+#print axioms DyadicRank.StoredWalk.leaves_eq
+#print axioms DyadicRank.StoredWalk.live_eq
+#print axioms DyadicRank.StoredWalk.translate_legal
+#print axioms DyadicRank.StoredWalk.translate_read
+#print axioms DyadicRank.StoredWalk.translate_mod
+#print axioms DyadicRank.StoredWalk.translate_source
+#print axioms DyadicRank.StoredWalk.ends_label
+#print axioms DyadicRank.StoredWalk.slot_label
+#print axioms DyadicRank.StoredWalk.compatible_iff
+#print axioms DyadicRank.StoredWalk.loose_iff
+#print axioms DyadicRank.StoredWalk.grouped_iff
+#print axioms DyadicRank.StoredWalk.weight_encode
+#print axioms DyadicRank.StoredWalk.mass_eq
+#print axioms DyadicRank.StoredWalk.plan_site
+#print axioms DyadicRank.StoredWalk.plan_prefix
+#print axioms DyadicRank.StoredWalk.plan_need
+#print axioms DyadicRank.StoredWalk.room_cells
+#print axioms DyadicRank.StoredWalk.plan_cells
+#print axioms DyadicRank.StoredWalk.direct_pins
+#print axioms DyadicRank.StoredWalk.answer_eq
+#print axioms DyadicRank.StoredWalk.sum_answers
+#print axioms DyadicRank.StoredWalk.initial_counts
+#print axioms DyadicRank.StoredWalk.body_counts
+#print axioms DyadicRank.StoredWalk.total_counts
+#print axioms DyadicRank.StoredWalk.program_counts
+#print axioms DyadicRank.StoredWalk.price_eq
+#print axioms DyadicRank.StoredWalk.service_le
+#print axioms DyadicRank.StoredWalk.round_le
+#print axioms DyadicRank.StoredWalk.count_prec
+#print axioms DyadicRank.StoredWalk.coarse_le
+#print axioms DyadicRank.StoredWalk.fine_le
+#print axioms DyadicRank.StoredWalk.Stamp.sweep_cons
+#print axioms DyadicRank.StoredWalk.Stamp.stamp_read
+#print axioms DyadicRank.StoredWalk.Stamp.preserve
+#print axioms DyadicRank.StoredWalk.Stamp.sweep_spec
+#print axioms DyadicRank.StoredWalk.Stamp.pack_spec
+#print axioms DyadicRank.StoredWalk.Stamp.compact_spec
+#print axioms DyadicRank.StoredWalk.Stamp.fits
+#print axioms DyadicRank.StoredWalk.Stamp.setup_eq
+#print axioms DyadicRank.StoredWalk.File.put_read
+#print axioms DyadicRank.StoredWalk.File.no_self
+#print axioms DyadicRank.StoredWalk.File.squeeze_eq
+#print axioms DyadicRank.StoredWalk.File.collect_spec
+#print axioms DyadicRank.StoredWalk.File.rows_spec
+#print axioms DyadicRank.StoredWalk.Stamp.offset_zero
+#print axioms DyadicRank.StoredWalk.Stamp.segment
+#print axioms DyadicRank.StoredWalk.Stamp.bounds
+#print axioms DyadicRank.StoredWalk.Stamp.recover_eq
+#print axioms DyadicRank.StoredWalk.Stamp.degree_eq
+#print axioms DyadicRank.StoredWalk.Stamp.tally_spec
+#print axioms DyadicRank.StoredWalk.Stamp.flat_degree
+#print axioms DyadicRank.StoredWalk.Stamp.measure_eq
+#print axioms DyadicRank.StoredWalk.Stamp.unique_id
+#print axioms DyadicRank.StoredWalk.Stamp.row_recover
+#print axioms DyadicRank.StoredWalk.Stamp.walks_recover
+#print axioms DyadicRank.StoredWalk.Stamp.build_recover
+#print axioms DyadicRank.StoredWalk.File.signed_encode
+#print axioms DyadicRank.StoredWalk.File.Valid.count
+#print axioms DyadicRank.StoredWalk.File.Valid.read
+#print axioms DyadicRank.StoredWalk.File.plan_recover
+#print axioms DyadicRank.StoredWalk.File.Valid.frame
+#print axioms DyadicRank.StoredWalk.File.Valid.edge_count
+#print axioms DyadicRank.StoredWalk.File.Valid.pins
+#print axioms DyadicRank.StoredWalk.File.Valid.total
+#print axioms DyadicRank.StoredWalk.smallRate_le
+#print axioms DyadicRank.StoredWalk.tariff_prec
+#print axioms DyadicRank.StoredWalk.fields_fit
+#print axioms DyadicRank.StoredWalk.priced_le
+#print axioms DyadicRank.StoredWalk.log_bound
+#print axioms DyadicRank.StoredWalk.File.Valid.result
+#print axioms DyadicRank.StoredReuse.first_lt
+#print axioms DyadicRank.StoredReuse.linked.keep
+#print axioms DyadicRank.StoredReuse.link_step
+#print axioms DyadicRank.StoredReuse.pass_spec
+#print axioms DyadicRank.StoredReuse.link_unique
+#print axioms DyadicRank.StoredReuse.restored
 
 open Lean
 
@@ -8575,7 +8663,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2199 && checked > 0 do
+  unless modules == 2221 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
