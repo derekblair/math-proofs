@@ -1,4 +1,5 @@
 """Validate both directions of the first product and its serial tape handoff."""
+from hashlib import sha256
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -52,6 +53,60 @@ class ProductTests(TestCase):
                     receipts(wrong)
             with self.assertRaises(AssertionError):
                 Product(receipts(paths)).run(ENTRY+1, FIRST, transfer)
+
+    def test_product_union(self):
+        from check_paired_index import Index
+        from check_zero_union import LEFT, RIGHT, START, W, outside, reconcile
+        zero = [(39,8,LEFT), (5,0,1), (39,0,W), (5,0,1), (39,8,W),
+                (5,0,1), (39,0,W), (5,0,1), (6,0,1)]
+        point = [(39,0,1), (33,0,W), (5,0,1), (33,0,W), (5,0,1),
+                 (199,0,1), (168,0,W-1), (5,0,1)] + [(33,0,W-1), (39,0,1), (5,0,1)]*2
+        end = RIGHT+1+2*W+3+3*(W+1)
+        rows = [outside(START, RIGHT, zero), outside(RIGHT+1, end, point),
+                outside(end+1, end+5, [(8,0,4)])]
+        spans = [interval(p)[:2] for p in PROBES]
+        for a, b in spans:
+            rows.append(f"{a} {b} product-interior T1:793*{b-a}/0\n".encode())
+        traces = []
+        for full in (False, True):
+            trace = Index()
+            for x, y, n in [(7,0,START), *zero, (9,0,1), *point]:
+                trace.repeat(n, x, y)
+            trace.repeat(ENTRY-end, 8)
+            trace.local(FIRST)
+            trace.column_passes = lambda: iter([None]*49+[(ENTRY, FIRST)])
+            if full:
+                trace.repeat(8, 7)
+            traces.append(trace)
+
+        late = outside(traces[0].steps+1, traces[0].steps+5, [(7,0,4)])
+
+        def run(data, probes, copy=3*(W+1)):
+            missing = RIGHT-START+end-RIGHT-1+4+sum(b-a for a,b in spans)
+            raw = b"".join(data)
+            base = [(len(data), traces[0].steps-missing, sha256(raw).hexdigest()),
+                    (len(data)+1, traces[1].steps-missing-4, sha256(raw+late).hexdigest())]
+            return reconcile(data+[late], base, LEFT, RIGHT, traces, 2*W+3, copy, probes)
+
+        for k in (0, 1, 2):
+            added, first, stops = run(rows, PROBES[:k])
+            self.assertEqual(first, (end+1, end+5))
+            self.assertEqual(added, end-START-1+sum(b-a for a,b in spans[:k]))
+            kept = rows[2]+b"".join(rows[3+k:])
+            for i, trace in enumerate(traces):
+                left = 4+4*i+sum(b-a for a,b in spans[k:])
+                self.assertEqual(stops[i], (trace.steps-left, 3+i-k, sha256(kept+late*i).hexdigest()))
+        for bad in (PROBES[::-1], PROBES*2, PROBES[1:]):
+            with self.assertRaises(AssertionError):
+                run(rows, bad)
+        with self.assertRaises(AssertionError):
+            run(rows, PROBES, 1)
+        for key in (b"793", b"product-interior"):
+            with self.assertRaises(AssertionError):
+                run(rows[:-1]+[rows[-1].replace(key, b"bad")], PROBES)
+        traces[1].column_passes = lambda: iter([None]*49+[(ENTRY+1, FIRST)])
+        with self.assertRaises(AssertionError):
+            run(rows, PROBES)
 
     def test_bad_return(self):
         for p in PROBES:

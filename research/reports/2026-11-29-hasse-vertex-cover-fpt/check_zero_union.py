@@ -9,12 +9,15 @@ runs in full. Supply --point LOG to extend the next gap with a serial
 point-transfer prefix, or --completed-move for the published two legs.
 With --completed-move, --copy LOG also consumes a chronological prefix
 of the subsequent fork and restores. Use --completed-copy to assume the
-published copy by digest. Historical inputs count only for accounting.
+published copy by digest. Add --product LOG [LOG] to include the first
+product probes after the copy. Historical inputs count only for accounting.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
+from itertools import islice
 from pathlib import Path
 
+import check_product_probe as product
 from check_outside_order import indexed_match
 from check_paired_index import paired_index
 from check_point_copy import completed_copy, receipts as copy_receipts
@@ -87,7 +90,23 @@ def trim_point(line, count, traces, copy=0):
     return outside(start+count, end, suffix) if suffix else None
 
 
-def reconcile(lines, expected, pairs, stop, traces, point=0, copy=0):
+def product_gaps(probes, traces):
+    """Locate each logged interior in both orders of the paired program."""
+    if not probes:
+        return {}
+    assert tuple(probes) == product.PROBES[:len(probes)]
+    for trace in traces:
+        assert next(islice(trace.column_passes(), 49, None)) == (product.ENTRY, product.FIRST)
+    gaps = {}
+    for p in probes:
+        a, b, *_ = product.interval(p)
+        for trace in traces:
+            assert trace.word(a) == trace.word(b-1) == 793
+        gaps[a] = (b, f"{a} {b} product-interior T1:793*{b-a}/0\n".encode("ascii"))
+    return gaps
+
+
+def reconcile(lines, expected, pairs, stop, traces, point=0, copy=0, products=()):
     """The entire interval at the first line can disappear, or split."""
     old, new = sha256(), sha256()
     old_end = new_end = -1
@@ -95,7 +114,10 @@ def reconcile(lines, expected, pairs, stop, traces, point=0, copy=0):
     first = None
     assert not point or (pairs == LEFT and stop == RIGHT)
     assert not copy or point == 2*W+3
+    assert not products or copy == 3*(W+1)
+    pending = product_gaps(products, traces)
     added = 2*pairs + stop-ORIGIN + point + copy
+    added += sum(b-a for a, (b, _) in pending.items())
     stops = []
     for i, line in enumerate(lines, 1):
         a, b = bounds(line)
@@ -109,6 +131,9 @@ def reconcile(lines, expected, pairs, stop, traces, point=0, copy=0):
         if i == 2 and point:
             suffix = trim_point(line, point, traces, copy)
             kept = [suffix] if suffix else []
+        if a in pending:
+            assert pending.pop(a) == (b, line)
+            kept = []
         for row in kept:
             x, y = bounds(row)
             assert new_end < x < y and a <= x and y <= b
@@ -124,7 +149,8 @@ def reconcile(lines, expected, pairs, stop, traces, point=0, copy=0):
             limit = traces[len(stops)].steps
             assert old.hexdigest() == digest and b <= limit and limit-missing == count
             assert limit-left == count+added
-            assert gaps == n-1+int(pairs < LEFT)+int(stop < RIGHT)-int(copy == 3*(W+1))
+            assert not pending
+            assert gaps == n-1+int(pairs < LEFT)+int(stop < RIGHT)-int(copy == 3*(W+1))-len(products)
             stops.append((limit-left, gaps, new.hexdigest()))
     assert len(stops) == len(expected) == 2 and first
     return added, first, stops
@@ -145,7 +171,7 @@ def audit(stream, pair_log, finish_log, checkpoint, stop, point=0, copy=0):
     combined(stream, checkpoint, counts[0], cut, point, copy)
 
 
-def recover(stream, checkpoint, point=0, copy=0):
+def recover(stream, checkpoint, point=0, copy=0, products=()):
     """Assume the two complete runs identified by the published SHA-256s.
 
     Recompute the digests at their original slice sizes, never producing
@@ -162,13 +188,13 @@ def recover(stream, checkpoint, point=0, copy=0):
     assert left.hexdigest() == "f2c8e1300133b2e28e7625abd07231d69fee1365add95a55267f6b8db81a25d6"
     assert right.hexdigest() == "848daf266e16def871a52139acd71cae1b6a2e38952a9c8794180ffa13b10210"
     print("Assuming the two complete historical logs", left.hexdigest(), right.hexdigest())
-    combined(stream, checkpoint, LEFT, RIGHT, point, copy)
+    combined(stream, checkpoint, LEFT, RIGHT, point, copy, products)
 
 
-def combined(stream, checkpoint, pairs, stop, point=0, copy=0):
+def combined(stream, checkpoint, pairs, stop, point=0, copy=0, products=()):
     traces = [paired_index(full) for full in (False, True)]
     with stream.open("rb") as f:
-        added, first, stops = reconcile(f, BASES[checkpoint], pairs, stop, traces, point, copy)
+        added, first, stops = reconcile(f, BASES[checkpoint], pairs, stop, traces, point, copy, products)
     print("Added to checkpoint", added, "first remaining gap", *first)
     for terms, (distinct, gaps, digest) in zip((2,49), stops, strict=True):
         print("Terms", terms, "distinct", distinct, "gaps", gaps, "SHA-256", digest)
@@ -194,7 +220,10 @@ if __name__ == "__main__":
     copies.add_argument("--copy", type=Path, help="serial copyWord log after --completed-move")
     copies.add_argument("--completed-copy", action="store_true",
                         help="assume the entire published copyWord by digest")
+    parser.add_argument("--product", type=Path, nargs="+", help="complete product logs from probe 196")
     args = parser.parse_args()
+    if args.product and not (args.historical and args.completed_copy):
+        parser.error("--product requires --historical --completed-move --completed-copy")
     copy = 0
     if args.copy or args.completed_copy:
         if not args.completed_move:
@@ -223,7 +252,8 @@ if __name__ == "__main__":
     if args.historical:
         if args.pair_log or args.finish_log or args.stop is not None:
             parser.error("--historical requires the full gap and takes no logs or --stop")
-        recover(args.stream, args.checkpoint, point, copy)
+        products = tuple(product.receipts(args.product)) if args.product else ()
+        recover(args.stream, args.checkpoint, point, copy, products)
     else:
         if not (args.pair_log and args.finish_log):
             parser.error("provide both logs or select --historical")
