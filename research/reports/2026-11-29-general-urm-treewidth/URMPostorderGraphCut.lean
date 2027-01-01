@@ -7,7 +7,8 @@ searches and transition budgets. Run until the terminal control mode.
 -/
 set_option autoImplicit false
 namespace URMBitRun.Graph.Residual
-open URMSeparator VertexCut Node Links (Tape node flat)
+open URMSeparator VertexCut Node
+open Links (Tape node flat)
 variable {p r M : Nat} {es : List Edge}
 
 def beginRound (p : Nat) (es : List Edge) (r : Nat) : Code :=
@@ -45,7 +46,7 @@ theorem roundStart (h : Valid p es) (r : Nat) :
     (after p es r)
   rw [cons,show words p [] = [] from rfl,List.append_nil] at d
   refine Ticks.le (Ticks.seq (go rfl) (Ticks.seq (copy (flat p es) [] _
-    (flatLen _ (Nat.le_refl _))) (Ticks.seq (double source [] _) ?_))) (by omega)
+    (flatLen _ (Nat.le_refl _))) (Ticks.seq (double source [] _) (n := (es.length+1)*allowance es.length) ?_))) (by omega)
   simp only [List.append_nil]
   exact d
 
@@ -61,23 +62,25 @@ theorem complete (h : Valid p es) (r : Nat) :
     rw [e] at out
     dsimp only
     rw [Flow.decideCut,e]
-    obtain ⟨hit,todo,xs,hist⟩ := run es
-    obtain ⟨_,vx,vh,lt,lx,lh⟩ := g
-    have begin := Nat.le_refl es.length
+    generalize hx : run es = state at g a out ⊢
+    obtain ⟨hit,todo,xs,hist⟩ := state
+    dsimp only [Good] at g
+    obtain ⟨vt,vx,vh,lt,lx,lh⟩ := g
+    have startLen := Nat.le_refl es.length
     cases hit
     case false =>
       refine ⟨?_,fun ys he => ?_⟩
       · refine Ticks.le (Ticks.seq (a _) (Ticks.seq (removeArcs _ _ lt)
-          (Ticks.seq (removeArcs _ _ begin) (Ticks.seq (removeArcs _ _ lh)
+          (Ticks.seq (removeArcs _ _ startLen) (Ticks.seq (removeArcs _ _ lh)
           (Ticks.seq (forget source _) (forget sink _)))))) ?_
-        rw [Nat.succ_mul]; unfold bill; omega
+        rw [Nat.succ_mul _ (bill es.length)]; unfold bill; omega
       · cases Option.some.inj he
         exact ⟨vx,lx⟩
     case true =>
       first
       | refine ⟨?_,fun ys he => nomatch he⟩
         refine Ticks.le (Ticks.seq (a 0) (Ticks.seq (removeArcs _ _ lt)
-          (Ticks.seq (removeWords _ _ lx) (Ticks.seq (removeArcs _ _ begin)
+          (Ticks.seq (removeWords _ _ lx) (Ticks.seq (removeArcs _ _ startLen)
           (Ticks.seq (removeArcs _ _ lh) (Ticks.seq (forget source _) (forget sink _))))))) ?_
         rw [Nat.one_mul]; unfold bill; omega
       | rename_i n ih
@@ -88,16 +91,18 @@ theorem complete (h : Valid p es) (r : Nat) :
         obtain ⟨t,le⟩ := ih (es := table es hist sink) vp
         rw [sz] at t
         refine ⟨?_,?_⟩
-        · refine Ticks.le (Ticks.seq (a (n+1)) (Ticks.seq (removeArcs _ _ lt)
-            (Ticks.seq (removeWords _ _ lx) (Ticks.seq (double sink [] _) ?_)))) ?_
+        · let replay := (path hist sink).length*(2*es.length*11+11)+1
+          let rest := replay + (n+1)*bill es.length
+          refine Ticks.le (Ticks.seq (a (n+1)) (Ticks.seq (removeArcs _ _ lt)
+            (Ticks.seq (removeWords _ _ lx) (Ticks.seq (double sink [] _) (n := 9*hist.length+1+(2+rest)) ?_)))) ?_
           · simp only [List.append_nil]
-            refine Ticks.seq (backtrack vh sink (sink_ok _) [] _) ?_
+            refine Ticks.seq (backtrack vh sink (sink_ok _) [] _) (n := 2+rest) ?_
             rw [List.append_nil]
-            refine Ticks.seq (forget _ _) ?_
-            exact (pushPath (M := 2*es.length) h fit (by omega) _).seq t
+            refine Ticks.seq (forget _ _) (n := rest) ?_
+            exact Ticks.seq (pushPath (M := 2*es.length) h fit (by omega) _) t
           · have le' := Nat.mul_le_mul_right (2*es.length*11+11) (Nat.le_trans plen lh)
-            rw [Nat.succ_mul]
-            unfold bill at *
+            rw [Nat.succ_mul _ (bill es.length)]
+            unfold rest replay bill
             omega
         · intro ys he
           have l := le ys he

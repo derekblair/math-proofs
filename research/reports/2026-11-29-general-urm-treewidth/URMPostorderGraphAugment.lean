@@ -6,7 +6,8 @@ occurrence. Lengths below are in units of a single node transfer.
 -/
 set_option autoImplicit false
 namespace URMBitRun.Graph.Residual
-open URMSeparator VertexCut Node Links (Tape node flat)
+open URMSeparator VertexCut Node
+open Links (Tape node flat)
 open Code
 variable {p n M : Nat} {es hist : List Edge} {xs : List Node} {x y : Node}
 
@@ -48,7 +49,7 @@ theorem discovery (h : Valid p es) (a : OK p xs) (size : es.length = n)
     subst es
     unfold allowance
     refine Ticks.le (Ticks.seq (go rfl) (first [] _ (frontier a) h)) ?_
-    simp; omega
+    simp
   | succ n ih =>
     have budget : es.length*(12*xs.length+4+9)+10 ≤ allowance M := by
       have one : es.length ≤ M := by omega
@@ -67,7 +68,7 @@ theorem discovery (h : Valid p es) (a : OK p xs) (size : es.length = n)
         (Ticks.seq (double y _ _) (Ticks.seq (place y _ _)
           (Ticks.seq (place x _ _) (n := (n+1)*allowance M) ?_)))) (by omega)
       by_cases hit : y = sink
-      · simp only [hit,decide_true,ite_true]
+      · simp only [hit,decide_true,ite_true,issue,cons,arc]
         exact (idle _).le (Nat.zero_le _)
       · simp only [hit,decide_false,Bool.false_eq_true,ite_false]
         have len : (es.erase (x,y)).length = n := by
@@ -94,7 +95,7 @@ theorem backtrack (h : Valid p hist) (t : Node) (ok : Fits p t)
     obtain ⟨hx,hy⟩ := h _ List.mem_cons_self
     rw [arc,List.length_cons,path,root]
     refine Ticks.le (Ticks.seq (go rfl) (n := 9*es.length+9) ?_) (by omega)
-    rw [tracePath,nonempty,if_neg (by decide)]
+    rw [tracePath,nonempty,ite_eq_right (by decide)]
     refine Ticks.le (Ticks.seq (get x _ _) (Ticks.seq (get y _ _)
       (Ticks.seq (compare hy ok _) (n := 9*es.length+6) ?_))) (by omega)
     by_cases eq : t = y
@@ -113,7 +114,9 @@ private theorem findPair (es : List Edge) (e : Edge) :
   · rename_i h
     cases hit : es.find? (fun z => decide (z = e)) with
     | none => exact False.elim (List.find?_eq_none.mp hit e h (by simp))
-    | some f => exact congrArg some (of_decide_eq_true (List.find?_some hit))
+    | some f =>
+      have eq := List.find?_some hit
+      exact congrArg some (of_decide_eq_true eq)
   · rename_i h
     apply List.find?_eq_none.mpr
     intro z hz
@@ -125,17 +128,22 @@ theorem reverseOne (h : Valid p es) (hx : Fits p x) (hy : Fits p y)
     Ticks p (augment (flat p es) (node p x ++ (node p y ++ o)) k)
       (es.length*11+10)
       (.push (flat p (Flow.flip es (x,y))) o k) := by
-  rw [augment,nonempty,if_neg (by decide)]
+  rw [augment,nonempty,ite_eq_right (by decide)]
   refine Ticks.le (Ticks.seq (get x _ _) (Ticks.seq (get y _ _)
     (Ticks.seq (first es _ (exactPair hx hy) h) (n := 6) ?_))) (by omega)
   rw [findPair,Flow.flip,arc]
   split
   · rw [answer,List.nil_append]
-    exact (forget x _).seq ((forget y _).seq ((place x _ _).seq (place y _ _)))
+    refine Ticks.seq (n := 4) (forget x _) ?_
+    refine Ticks.seq (n := 2) (forget y _) ?_
+    refine Ticks.seq (n := 1) (place x _ _) ?_
+    exact place y _ _
   · rename_i miss
     rw [answer,List.nil_append,List.erase_of_not_mem miss]
-    exact (dropTape (n := 1) [] _ (by simp)).seq
-      ((dropTape (n := 1) [] _ (by simp)).seq ((place x _ _).seq (place y _ _)))
+    refine Ticks.seq (n := 4) (dropTape (n := 1) [] _ (by simp)) ?_
+    refine Ticks.seq (n := 2) (dropTape (n := 1) [] _ (by simp)) ?_
+    refine Ticks.seq (n := 1) (place x _ _) ?_
+    exact place y _ _
 
 /-- Each call processes one path edge. A reversed copy goes at the
 front and just the first forward copy is erased. -/
@@ -144,7 +152,9 @@ theorem pushPath (h : Valid p es) (v : Valid p hist)
     Ticks p (.push (flat p es) (flat p hist) k) (hist.length*(M*11+11)+1)
       (k (flat p (hist.foldl Flow.flip es))) := by
   induction hist generalizing es with
-  | nil => exact go rfl
+  | nil =>
+    rw [List.length_nil,Nat.zero_mul]
+    exact go rfl
   | cons e hist ih =>
     obtain ⟨x,y⟩ := e
     obtain ⟨hx,hy⟩ := v _ List.mem_cons_self

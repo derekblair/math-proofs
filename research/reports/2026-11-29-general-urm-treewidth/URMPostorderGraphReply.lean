@@ -11,7 +11,8 @@ They are not supplied as counters to the machines.
 -/
 set_option autoImplicit false
 namespace URMBitRun.Graph.Reply
-open URMSeparator VertexCut Trial Links (flat)
+open URMSeparator VertexCut Trial
+open Links (flat)
 variable {p w : Nat}
 
 def ids (xs : List (BitVec p)) := xs.map BitVec.toNat
@@ -88,7 +89,7 @@ theorem cut (es : List (Row p w)) (r : Nat) (nd : (ids U).Nodup)
   have eq := Survivors.cut_eq (Build.graph names es) U (U.take q) s r
   rw [VertexCut.search,Option.isSome_map] at eq
   refine ⟨eq,?_⟩
-  rw [input_eq es r nd len,← eq]
+  rw [input_eq es r nd len,ids,ids,← eq]
   exact Residual.pass (network_valid _ (live U q s)
     (terminals U q s true) (terminals U q s false) r) r
 

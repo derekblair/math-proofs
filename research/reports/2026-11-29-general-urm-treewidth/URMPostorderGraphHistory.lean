@@ -87,20 +87,24 @@ def result (es : List Edge) (s : Search) : List Node ⊕ List Edge :=
 theorem visit_eq (n : Nat) (todo : List Edge) (fresh : sink ∉ xs) (es hist : List Edge) :
     result es (visit n todo xs hist) = Flow.explore sink n todo xs (table es hist) := by
   induction n generalizing todo xs hist with
-  | zero => rw [Flow.explore,if_neg fresh]; rfl
+  | zero => rw [Flow.explore,ite_eq_right fresh]; rfl
   | succ n ih =>
-    rw [Flow.explore,if_neg fresh,visit]
+    rw [Flow.explore,ite_eq_right fresh,visit]
     unfold crossing
     split
-    · rfl
+    · rename_i miss
+      rw [miss]
+      rfl
     · rename_i e he
+      rw [he]
+      dsimp only
       split
       · rename_i hit
         have mem : sink ∈ e.2 :: xs := List.mem_cons.mpr (.inl hit.symm)
-        rw [← extend]
-        cases n <;> rw [Flow.explore,if_pos mem] <;> rfl
+        rw [← extend es hist e]
+        cases n <;> rw [Flow.explore,ite_eq_left mem] <;> rfl
       · rename_i miss
-        rw [← extend]
+        rw [← extend es hist e]
         exact ih _ (by simp [Ne.symm miss,fresh]) _
 
 def run (es : List Edge) := visit es.length es [source] []
@@ -125,11 +129,14 @@ private theorem visit_good {n M : Nat} (h : Valid p es) (a : OK p xs) (v : Valid
     (b : es.length = n) (d : n+xs.length ≤ M+1) (z : n+hist.length ≤ M) :
     Good p M (visit n es xs hist) := by
   induction n generalizing es xs hist with
-  | zero => exact ⟨h,a,v,by simp [b],by omega,by omega⟩
+  | zero =>
+    simp only [visit,Good]
+    exact ⟨h,a,v,by omega,by omega,by omega⟩
   | succ n ih =>
     rw [visit]
     split
-    · exact ⟨h,a,v,by omega,by omega,by omega⟩
+    · simp only [Good]
+      exact ⟨h,a,v,by omega,by omega,by omega⟩
     · rename_i e hit
       have m := List.mem_of_find?_eq_some hit
       obtain ⟨u,w⟩ := h e m
@@ -137,7 +144,8 @@ private theorem visit_good {n M : Nat} (h : Valid p es) (a : OK p xs) (v : Valid
       have l := addNode w a
       have g : Valid p (e::hist) := v.cons u w
       split
-      · exact ⟨h.erase _,l,g,by omega,by simp; omega,by simp; omega⟩
+      · simp only [Good]
+        exact ⟨h.erase _,l,g,by omega,by simp; omega,by simp; omega⟩
       · exact ih (h.erase _) l g len (by simp; omega) (by simp; omega)
 
 theorem run_good (h : Valid p es) : Good p es.length (run es) :=
