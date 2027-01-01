@@ -25,6 +25,7 @@ python3 -IB partner108.py "$scratch/scan" "$2/67.g"
 python3 -IB twins108.py
 python3 -IB ring108.py --check
 python3 -IB short108.py --check
+python3 -IB last108.py
 if [[ ${3-} == --quick ]]; then exit 0; fi
 g++ -std=c++17 "${flags[@]}" -march=native -fopenmp cut108.cpp -o "$scratch/cut"
 python3 -IB cores108.py "$2/1940.cores" |
