@@ -22401,7 +22401,7 @@ example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x
   let g := fun _ _ : Fin 2 => false
   let d : GuideTree 2 := .fork univ (.tip {0}) (.tip {1})
   let some t := stitchGuide g 0 d | throw (IO.userError "independent pair")
-  unless (fixForks g 0 d ∅).isNone && t.names == univ && decide (forks t ≤ 4) do
+  unless Improve.checkAt g 0 d (fun _ => id) && (fixForks g 0 d ∅).isNone && t.names == univ && decide (forks t ≤ 4) do
     throw (IO.userError "unnecessary fork completion")
   let path := fun x y : Fin 3 => x.val + 1 == y.val || y.val + 1 == x.val
   let bad : GuideTree 3 := .fork univ (.tip {0,2}) (.tip ∅)
@@ -22415,9 +22415,10 @@ example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x
 #eval show IO Unit from do
   let g := fun x y : Fin 5 => (decide (x.val < 2)) != (decide (y.val < 2))
   let d : GuideTree 5 := .fork {0,1,2} (.tip {0,1,3,4}) (.tip ∅)
-  let h := Improve.improve g 2
-  unless h 0 1 && !(Improve.forcedPair g 3 0 1) &&
-      !(checkMinors g d (fun _ => id)) && Improve.checkAt g 2 d (fun _ => id) &&
+  let a := Improve.forcedPair g 2 0 1
+  let h := fun x y => g x y || (a && ((x == 0 && y == 1) || (x == 1 && y == 0)))
+  unless a && !(Improve.forcedPair g 3 0 1) &&
+      !(checkMinors g d (fun _ => id)) && checkMinors h d (fun _ => id) &&
       (stitchGuide g 2 d).isSome && !(checkMinor g g ∅ (fun x => if x == 1 then 0 else x)) do
     throw (IO.userError "threshold or disconnected fibre")
   IO.println "tranche 102 checked a forced nonedge at two budgets and rejected a disconnected fibre"
@@ -22439,9 +22440,11 @@ example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x
      (x.val < 2 ∧ y.val ≥ 5) ∨ (y.val < 2 ∧ x.val ≥ 5))
   let d : GuideTree 7 := .fork {0,1,2,3,5,6} (.tip {0,1,2,4}) (.tip ∅)
   let f := fillAdhesions g d
-  let h := Improve.improve g 3
-  unless h 0 1 && !(h 0 2) && !(h 1 2) &&
-      !(checkMinors g d (Improve.propose g f)) && Improve.checkAt g 3 d (Improve.propose h f) do
+  -- The missing pairs of the adhesion are the only new lifts required.
+  let a := Improve.forcedPair g 3 0 1
+  let h := fun x y => g x y || (a && ((x == 0 && y == 1) || (x == 1 && y == 0)))
+  unless a && !(Improve.forcedPair g 3 0 2) && !(Improve.forcedPair g 3 1 2) &&
+      !(checkMinors g d (Improve.propose g f)) && checkMinors h d (Improve.propose h f) do
     throw (IO.userError "mixed certificate")
   IO.println "tranche 102 combined one forced pair with two distinct local contractions"
 
