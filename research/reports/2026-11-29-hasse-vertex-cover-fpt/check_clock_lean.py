@@ -17,7 +17,8 @@ the visit checks and their independent consequences. It retains all
 subsequent stages. --grid-last inserts the groups and their sum between
 before-batches and the first grid check. --sparse takes explicit group
 numbers, checks both tables on the sparse rows and prices the selected
-groups on the common retained interval. This script never runs Lean.
+groups on the common retained interval and all four actual grids.
+This script never runs Lean.
 """
 from argparse import ArgumentParser
 from contextlib import redirect_stdout
@@ -292,7 +293,11 @@ def residual_check(selected, bits):
         gaps.append((start, 256-start))
     join = combine(parts)
     if not gaps:
-        return [f"example : totalJobs Job.count = {bits} := Span.complete {join}"]
+        return ["set_option maxHeartbeats 2000000 in",
+                f"example : totalJobs Job.count = {bits} := by",
+                f"  have h := {join}",
+                "  norm_num only [Nat.reduceAdd] at h",
+                "  exact Span.complete h"]
 
     variables = [f"x{b}" for b, _ in gaps]
     return [
@@ -312,17 +317,55 @@ def residual_check(selected, bits):
 SPARSE = (31, 47, 55, 59, 61, 62, 63)
 
 
+def grid_check(groups, shared, visits):
+    """Propose each full-width contribution. Lean checks the complement as well."""
+    from check_grid_setup import dimensions
+
+    cols = list(map(sum, zip(*(visits[4*g+i] for g in groups for i in range(4)), strict=True)))
+    assert cols[8:] == [0, 0]
+    charges = []
+    for n in range(3, 7):
+        _, _, width, points = dimensions(2, n)
+        extension = (width-320)*(cols[2]+(points-20)*cols[3])
+        charges.append(shared+sum(cols[4:n+2])+extension)
+
+    def selection(items):
+        return "({"+", ".join(map(str, items))+"} : Finset ℕ)"
+
+    chosen = selection(groups)
+    lines = [
+        "set_option maxRecDepth 8000 in",
+        "set_option maxHeartbeats 4000000 in",
+        "example (k : Fin 4) : Layout.gridInspections 2 (k.val+3) =",
+        f"    (∑ r ∈ Finset.range 64 \\ {chosen}, Sparse.portion k.val r) +",
+        f"      ({charges} : List ℕ).getD k.val 0 := by",
+        f"  have incl : {chosen} ⊆ Finset.range 64 := by decide",
+        "  rw [Sparse.grid_partition k.val k.isLt, ← Finset.sum_sdiff incl]",
+        "  refine congrArg (_ + ·) ?_",
+    ]
+    for j, g in enumerate(groups[:-1]):
+        rest = selection(groups[j+1:])
+        lines.append(f"  rw [Finset.sum_insert (by decide : {g} ∉ {rest})]")
+    lines.append("  rw [Finset.sum_singleton]")
+    for g in groups:
+        lines.append(f"  rw [Sparse.portion_eq k.val k.isLt {SPARSE.index(g)} "
+                     f"(r := {g}) (by decide) span{g:02}]")
+    lines.append("  fin_cases k <;> decide +kernel")
+    return lines
+
+
 def sparse_scope(groups):
     """Join the selected positive spans and check their actual signed inspection cost."""
     import check_edge_certificates as cert
     import check_edge_tails as tails
+    import check_edge_inspections as visits
 
     if not __debug__:
         raise RuntimeError("enable assertions for certificate source checks")
     if not groups or len(groups) != len(set(groups)) or not set(groups) <= set(SPARSE):
         raise ValueError(f"choose distinct groups from {SPARSE}")
     groups = sorted(groups)
-    roots = ["HasseEdgeSparseCosts", *(f"HasseEdgeProof{g:02}" for g in groups)]
+    roots = ["HasseEdgeGridShares", *(f"HasseEdgeProof{g:02}" for g in groups)]
     base = scope(roots)
     with redirect_stdout(sys.stderr):
         rows = cert.ordered()
@@ -350,7 +393,7 @@ def sparse_scope(groups):
         checks.append(f"  have h{g} := Sparse.charge_eq {i} span{g:02}")
         checks.append(f"  rw [show Sparse.first {i} = {4*g} by decide] at h{g}")
     checks.extend(["  rw ["+", ".join(f"h{g}" for g in groups)+"]", "  decide +kernel",
-                   f"end {cert.NAMESPACE}"])
+                   *grid_check(groups, bits+extra, visits.batches()), f"end {cert.NAMESPACE}"])
     subtotal = (f"Groups {groups}, jobs {jobs}, slices {jobs*cert.COUNT}, "
                 f"{bits} proposed bits, {bits+extra} proposed inspections")
     print(subtotal, file=sys.stderr)

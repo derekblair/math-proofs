@@ -296,6 +296,7 @@ import HasseEdgeLines
 import HasseEdgeVisitData
 import HasseEdgeSparseRows
 import HasseEdgeSparseCosts
+import HasseEdgeGridShares
 import HasseEdgeVisitChecks
 import HasseEdgeInspections
 import HasseEdgeGridTotals
@@ -877,6 +878,7 @@ open Lean
     `HasseEdgeVisitData,
     `HasseEdgeSparseRows,
     `HasseEdgeSparseCosts,
+    `HasseEdgeGridShares,
     `HasseEdgeVisitChecks,
     `HasseEdgeInspections,
     `HasseEdgeGridTotals,
@@ -1310,7 +1312,7 @@ open Lean
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Replay scope {checked-companions} eligible, {companions} recursive companions"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 4353 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 4355 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -4635,6 +4637,8 @@ end
 #print axioms HasseCounting.Stack.Minor.Tails.certify
 #print axioms HasseCounting.Stack.Minor.Sparse.checked
 #print axioms HasseCounting.Stack.Minor.Sparse.charge_eq
+#print axioms HasseCounting.Stack.Minor.Sparse.grid_partition
+#print axioms HasseCounting.Stack.Minor.Sparse.portion_eq
 #print axioms HasseCounting.Stack.Minor.Tails.span00
 #print axioms HasseCounting.Stack.Minor.Tails.span01
 #print axioms HasseCounting.Stack.Minor.Tails.span02

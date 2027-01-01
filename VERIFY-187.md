@@ -532,6 +532,7 @@ proof names `Residue.batch`. Applying `Span.complete` directly to the
 join caused recursion into the closed sum. The driver now reduces the
 additions on the span indices first.
 
+At commit `6ccf78eadf` this driver ended after the signed cost check.
 Group 31 has three pairs with total depth 1,453,326,378, ten singles
 and no initial exceptions. The generated Lean example checked
 $54,100,238,557 + 3(19,498,795,974) - 1,453,326,378 = 111,143,300,101$
@@ -552,20 +553,86 @@ entries and the same axiom union. Its source SHA-256 was
 and the log SHA-256 was
 `106d8780ffe257b03bc7d117913c5337f85cd618bde99b25b20d109cfda5d873`.
 
+### Full-width inspection costs by group
+
+The [grid proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeGridShares.lean)
+proves two statements. For $k=0,1,2,3$, `Sparse.grid_partition`
+expresses `Layout.gridInspections 2 (k+3)` as the sum of 64
+contributions. For any of the seven groups, `Sparse.portion_eq`
+turns a four-batch positive certificate into that group's contribution.
+It leaves every other group unchanged. Neither proof imports a full
+grid calculation.
+
+Write $v_j$ for column $j$ of a checked visit row. In addition to
+the common 321-bit price, the row contributes
+
+$$
+v_4 + \sum_{i=0}^{k-1}v_{5+i}
++ (666108475+11k)\bigl(v_2+(60555248+k)v_3\bigr).
+$$
+
+The first term charges the rejected point, the next charges the extra
+endpoints, and the last counts the replicated sign bits. The sign
+count is constant from point 21 onward. The proof splits off the first
+point at a symbolic length before substituting 60,555,267. Direct
+rewrites at the literal length caused excessive reduction. Three draft
+compiler runs were interrupted and two others failed on recursion or
+rewriting. The corrected module took 8.717 seconds and peaked at
+6,724,876 KiB with the same profiler settings as group 31.
+
+[Group 47](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof47.lean)
+contributed 55,286,334,151 positive set bits in 160 slices. Its build
+took 458.922 seconds and peaked at 13,319,912 KiB. For `FirstGrids`,
+replace `HasseEdgeSparseCosts` in `PriceAudit` with
+`HasseEdgeGridShares` and insert `HasseEdgeProof47`. Keep the roots
+in alphabetical order. This audit checked 505 modules with 3,646
+named reports and 3,285 public proofs. It found 18,294 stored entries,
+18,248 declarations, 11,620 theorem entries, 18,104 eligible for replay
+and 144 recursive companions. Both new public proofs and the full
+scope used only the three standard axioms.
+
+| File | SHA-256 |
+| --- | --- |
+| FirstGrids driver | `5c599654dd380075a88513a0e250c5b35ad13b45897bdcdf13a24727ce4b672b` |
+| Compiler log | `93adb9ecf6a70a5613235dd2cfc295089e53db6b1efdcb09433d3fa80d5d1343` |
+
+With `--sparse 31 47` the generated proof gives **109,386,572,708**
+positive bits and **223,654,361,612** signed inspections at 321 bits.
+At full width the four contributions are 242,018,486,978,541,835,
+242,018,494,971,844,225, 242,018,502,965,146,753 and
+242,018,510,958,449,419 respectively. Each equation retains the sum
+over the other 62 groups. The driver checked 367 modules, 3,135 named
+reports, 2,785 public proofs and 9,593 theorem entries. Its axiom union
+was exactly the three standard axioms.
+
+| File | SHA-256 |
+| --- | --- |
+| `--sparse 31 47` driver | `192c8ef1ccf2955e164161dbe0b63bf78744fccfb255b6df3ee14c4dfa8810c6` |
+| Compiler log | `fcb7f58ebf66c31a6a0a2cfea859dcd0a54e0f14a10e70b56cfc7164b1f059cd` |
+
 ### Tranche 114 static checks
 
-The source plan covers 901 modules and three drivers. It lists 8,917
-names including 1,129 private proofs and 317 private definitions.
-Every one of the 4,353 public proofs has a named request. The complete
-plan has 4,717 requests. The first 620 modules now include all 488
-matched modules. The following hashes identify the planned drivers. These full stages remain open.
+The source plan covers 902 modules and three drivers. It lists 8,926
+names including 1,132 private proofs and 319 private definitions.
+Every one of the 4,355 public proofs has a named request. The complete
+plan has 4,719 requests. The first 621 modules include all 488 matched
+modules. The following hashes identify the planned drivers. These full
+stages remain open.
 
-| Grid-last stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| BeforeBatchesAudit | 823 | 4,572 | 4,208 | 8 | `480fd448b260eaf5bcebb817997b18046ccd5db4dbe3f6327a3a9ebc38f0cdf2` |
-| CountAuditpositive | 888 | 4,637 | 4,273 | 73 | `5a27569ad59304e49d7fa98be18bf9f78b513d0b089bca12ea01f45285d0dc18` |
-| BeforeTailsAudit | 895 | 4,686 | 4,322 | 27 | `4f83218225dcb92b00d6546916f1941c45ca5af4338773e8f204e33defa0ab93` |
-| CompleteAudit | 901 | 4,717 | 4,353 | 49 | `7e27add68d1265900989767b0c0d79f62142716f0d78ab340b10caaa0d067de0` |
+| Order | Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `--defer-batches` | BeforeBatchesAudit | 824 | 4,574 | 4,210 | 8 | `85659be0ffbcce343805c3d9d17b5f3b014006aa24fb29ff3b2df7ab1854e493` |
+| `--defer-batches` | BeforeTailsAudit | 831 | 4,623 | 4,259 | 27 | `071e0f2d90e1c9ff0a719b0b470f874a78d1e8df96494ce34a4ad03ed340bebb` |
+| `--defer-batches` | IndependentAudit | 836 | 4,646 | 4,282 | 40 | `b8eb7fe7cc195e9eb74dfa5bfc4dd0ce03bcd2126cc5a03da59bb4ba6c5abf12` |
+| `--defer-batches` | CompleteAudit | 902 | 4,719 | 4,355 | 49 | `77be7c8a67d51ada56270d10f116c1ea132ad31d850e570437f344895fa5d39c` |
+| `--grid-last` | BeforeBatchesAudit | 824 | 4,574 | 4,210 | 8 | `85659be0ffbcce343805c3d9d17b5f3b014006aa24fb29ff3b2df7ab1854e493` |
+| `--grid-last` | CountAuditpositive | 889 | 4,639 | 4,275 | 73 | `b48781efd9ac1332f16ae2a29a6c3176ea55c07d0cc7eb91f1574bd66a824b49` |
+| `--grid-last` | BeforeTailsAudit | 896 | 4,688 | 4,324 | 27 | `7f3af5562c93a0cc6e876b42daf7fdc9e5170a3af23da109b83e00786fce2635` |
+| `--grid-last` | CompleteAudit | 902 | 4,719 | 4,355 | 49 | `2bbae3ba1b36204b496983fa6a21b457097283e775a379ca904ae92d7efc7869` |
+| `--counts-first` | PrerequisiteAudit | 363 | 3,130 | 2,782 | 0 | `effe484c35c922f65ac40039fd2c8c2cb7d086023ed2c8aa508be7895e4c66ba` |
+| `--counts-first` | CountAuditpositive | 428 | 3,195 | 2,847 | 65 | `1e690811e63a82368134febf6251073923a57fa9c6e130b51efdbbdb4f08940b` |
+| `--counts-first` | ExactAudit | 497 | 3,447 | 3,086 | 9 | `4a1ba99b6728654892e805118725679e2dcf44505f448a189015ba2d7abb023f` |
+| `--counts-first` | CompleteAudit | 902 | 4,719 | 4,355 | 49 | `6c1a3dd4c95e24f25c0272cce251fa1af1a27e8536d3b3664d41f9c7246c36a7` |
 
 ### Probe 121 and restart 91
 
