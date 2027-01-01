@@ -42,3 +42,36 @@ void balance(unsigned length, unsigned blocks, const uint32_t *masks,
     for (unsigned j = 0; j <= 6; ++j)
         _mm256_storeu_si256((__m256i *)(table+8*j), row[j]);
 }
+
+/* Walk consecutive arguments, counting only the upper parts in the
+   prefix. Count entire values after the cut. Four little-endian limbs
+   suffice for the positive jobs. Higher differences may wrap. */
+void remaining(unsigned degree, uint32_t cut, uint32_t length,
+               const uint32_t *drop, uint64_t *table, uint64_t *out) {
+    assert(degree <= 6 && cut <= length && cut % 8 == 0);
+    uint64_t row[7][4] = {0}, totals[9] = {0};
+    for (unsigned r = 0; r < 8; ++r) assert(drop[r] < 64);
+    for (unsigned j = 0; j <= degree; ++j)
+        for (unsigned k = 0; k < 4; ++k)
+            row[j][k] = table[4*j+k];
+    for (uint32_t i = 0; i < length; ++i) {
+        unsigned r = i < cut ? i % 8 : 8;
+        unsigned skip = r < 8 ? drop[r] : 0;
+        totals[r] += __builtin_popcountll(row[0][0] >> skip)
+                   + __builtin_popcountll(row[0][1])
+                   + __builtin_popcountll(row[0][2])
+                   + __builtin_popcountll(row[0][3]);
+        for (unsigned j = 0; j < degree; ++j) {
+            uint64_t carry = 0;
+            for (unsigned k = 0; k < 4; ++k) {
+                __uint128_t s = (__uint128_t)row[j][k] + row[j+1][k] + carry;
+                row[j][k] = (uint64_t)s;
+                carry = s >> 64;
+            }
+        }
+    }
+    for (unsigned j = 0; j <= degree; ++j)
+        for (unsigned k = 0; k < 4; ++k)
+            table[4*j+k] = row[j][k];
+    for (unsigned r = 0; r < 9; ++r) out[r] = totals[r];
+}

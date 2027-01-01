@@ -145,3 +145,34 @@ class SuffixTests(TestCase):
         job = ((0, 0, 1), 2, 60555268)
         with patch.object(suffix, "residues", return_value=([0]*4, 0)), self.assertRaises(AssertionError):
             suffix.split(None, job)
+
+
+@skipUnless(os.environ.get("HASSE_BALANCE_LIB"), "compiled forward counter required")
+class DirectTests(TestCase):
+    def test_shifted_words(self):
+        from check_edge_suffix import direct, load_remaining
+        scan = load_remaining(Path(os.environ["HASSE_BALANCE_LIB"]))
+        drops = (0, 63, 6, 23, 24, 25, 31, 1)
+        for p in ((2**256-1,), (1, -3, 2), (1, -3, 2, 0, 2**90, 0, 2**180)):
+            for cut, n in ((0, 35), (8, 8), (128, 131)):
+                result = direct(scan, (p, 2, n+1), cut, drops)
+                expected = [0]*9
+                for i in range(n):
+                    r = i%8 if i < cut else 8
+                    value = at(p, i+2)
+                    expected[r] += (value >> (drops[r] if r < 8 else 0)).bit_count()
+                self.assertEqual(tuple(expected), result)
+
+    def test_guards(self):
+        from check_edge_suffix import direct
+        for p, cut, shifts in (((1,), 4, [6]*8), ((2**256,), 8, [6]*8),
+                               ((1,), 8, [64]*8), ((1,), 16, [6]*8), ((1,), 8, [6]*7)):
+            with self.assertRaises(AssertionError):
+                direct(None, (p, 2, 9), cut, shifts)
+
+    def test_difference_corruption(self):
+        from check_edge_suffix import direct
+        def broken(degree, cut, n, shifts, table, totals):
+            table[0] ^= 1
+        with self.assertRaises(AssertionError):
+            direct(broken, ((1,), 2, 9), 8, [6]*8)
