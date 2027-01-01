@@ -15434,17 +15434,19 @@ would be needed to infer the unrestricted sharper bound this way.
 
 \subsection{Verification scope}
 
-The uncompiled \lean{Detour.Patch} drafts cover the multi-terminal
+The \lean{Detour.Patch} modules cover the multi-terminal
 finder, maximal packings, prefix coverage on a chosen order,
 the matrix factorization given its trace identities and the
 weighted test against a reference sum using the wide search.
-The \lean{Corridor} drafts use these hypotheses to recover both
+The \lean{Corridor} modules use these hypotheses to recover both
 minima. They use a separate jump computation. Their unconditional
 fallback allows $n$ centres per side and an exhaustive reviewer.
-The guide count recurrence, its unranking, the construction of
-the trace identities from a graph, the basis algorithm and the
-complete running time are written arguments. No part of this
-section has fresh Lean verification.
+The predecessor intervals in this guide recurrence, the
+construction of the trace identities from a graph, the basis
+algorithm and the complete running time are written arguments.
+For the compilation of the original drafts see tranche 94.
+Section~\ref{sec:trace-count} gives a separate Lean counter
+and rank reader for the same family.
 
 The count replay compared all ordered triples in 11,982 cases
 including forced joins. The simultaneous replay checked 5,232
@@ -17222,7 +17224,11 @@ The guide used for the count need have no relation to the blocks.
 Write $a$ for its maximum bag size, $d$ for its number of positions,
 $b$ for the allowance outside a block and $m$ for the number of
 blocks. Use near sets as in Section~\ref{sec:select}, with cutoff
-$3b$. Fix any list of prescribed membership bits in $S\cup X$
+$3b$. To recover the unrestricted family of
+Section~\ref{sec:patch-count} set $b=k$ and use no blocks.
+Every separator passing the size test then passes the near
+test, so the initial count is precisely $c_k(U)$.
+Fix any list of prescribed membership bits in $S\cup X$
 and $S\cup Y$. Even conflicting bits are permitted.
 
 \begin{lemma}\label{lem:trace-count}
@@ -17451,8 +17457,7 @@ of children of $p_i$, or the singleton $(p_i)$ when $p_i$ is
 nonterminal. The latter alternative repeats a position with
 just one active successor for this input. A finite subtree cannot
 equal one of its strict descendants, so the two alternatives are
-disjoint. Thus a
-complete match reads each position a positive number of times,
+disjoint. Thus a complete match reads each position a positive number of times,
 with only the last copy carrying its children.
 
 Let $l_i$ be the load at the chosen input position, zero for
@@ -17513,8 +17518,9 @@ a nonempty run of record positions. Replace the corresponding
 local position by a path of copies of its $U$-bag long enough
 for every such run, using a single copy if no input needs more.
 Pad shorter runs by their last position. For a terminal input
-position retain only the first copy for that input. Indeed
-no name of that adhesion first appears strictly below it. Every
+position retain only the first copy for that input. A terminal group has just one
+position. Otherwise its last edge would lead to an unchanged
+mask with no new occurrence below it, contrary to retention. Every
 nonterminal position can repeat through the added unary steps
 because a fresh name still occurs below. The original successors
 leave the last copy. These choices obey the active-edge and
@@ -17725,6 +17731,22 @@ when computed. This replay tests the local closure and the
 two-side comparison. The general proof and cost bounds here
 are written arguments.
 
+A further test examines the \emph{outgoing table} of the left
+fork on its own. Use boundary $5$, all $128$ subsets of the
+seven allowed edges and capacities one through three.
+For each of the $22$ shapes of the boundary catalogue,
+consider every assignment of typical load words fitting the masks,
+using a single load at a terminal. Compare two tests. Does some
+composed record of this shape lie below the proposal? Does the
+direct leaf reader on the five-name union accept the proposal?
+At each subtree of a shape, merge assignments only if both their
+complete leaf row sets and the sets of matching subtrees of the
+composed records agree. These sets determine both tests at
+the next group. Multiply multiplicities across children and check
+their sum against the product of the numbers of word choices.
+The $19\,248$ final classes represented $3\,585\,602\,816$
+proposals across the graphs and capacities, with agreement on
+every class and $1\,114\,034\,068$ acceptances by multiplicity.
 
 A separate replay tried all $6\,505$ width guesses on all graphs
 through five names. It compared the maximum width after clique
