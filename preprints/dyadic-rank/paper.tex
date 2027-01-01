@@ -32007,4 +32007,606 @@ the comparisons actually run. The finite checks do not
 establish the open bounds of Section 708.
 \endgroup
 
+\page{One program for all collision words}
+\begingroup\normalsize
+The grouped caller of Sections 658--670 can now start with
+a graph instead of a program. This construction uses the old
+two-edge walks and the doubled weight grid. It gives an
+unconditional correctness result at positive arity. The faster
+construction using the sibling factors of Sections 698--710
+is still open.
+
+\head{Data and answers.}
+Let $N$ be a loopless directed graph on $n$ vertices, given
+by lists with $e$ target occurrences. Keep one copy of each
+arc. Fix $p>0$ and give each of the $p+2$ roles an integer
+weight at each vertex, of absolute value at most $M$. The
+answer is the sum over ordered injective assignments of the
+two endpoints and $p$ intermediate vertices, with an arc
+along each step from left to right. An assignment contributes
+the product of all its weights. Each pin restricts this sum
+to assignments sending a specified role to a specified vertex.
+The total and all pins occupy one signed result array.
+
+\head{Size.}
+Let $W$ count the two-edge walks after deduplication, including
+returns. Of these let $U$ have different endpoints, forming
+$A$ distinct ordered endpoint pairs. Put $m=(p+2)n$.
+For $n>0$ the new program uses
+\[
+ G=pU+(p+2)A\quad\text{binary gates},\qquad
+ C=1+4m+6G\quad\text{words}.
+\]
+The same gates serve every partition and every prime. Only
+their encoding and the port values have to be specialized.
+At one prime we install the gates once. Section 724 gives a
+second compiler that shares some of their products.
+\endgroup
+
+\page{A sum with a copy as its seed}
+\begingroup\normalsize
+Choose an anchor $a<n$ and write $a'=n+a$. Let $T_{xy}$
+list, once each, the vertices $z$ with $x\to z\to y$.
+Visit only pairs with $x\ne y$ and $T_{xy}\ne\varnothing$.
+The program reads a grid $v$ with $p+2$ rows and $2n$
+columns. Its expression is
+\[
+ v_{0,a'}+\sum_{x,y}
+ v_{0,x}v_{1,y}\prod_{i=0}^{p-1}
+ \left(\sum_{z\in T_{xy}}v_{i+2,z}+v_{i+2,a'}\right).
+\]
+A copy of a left endpoint has weight zero. It supplies the
+outer seed, even for the empty sum. The inner seed can be
+one or zero. These are port reads, so neither seed needs a
+literal record.
+
+\head{Why this suffices.}
+The neighbors of the extra anchor in the doubled host include
+every old vertex in both directions. It can therefore serve
+every vacant middle role. All endpoint copies have weight
+zero, and the other copies are never needed. A legal word of
+positive length has at least one active middle row. An old
+endpoint pair with no two-edge walk would have a zero factor
+with zero tangent in that row. Omitting such pairs is valid
+for all the required loads. For arbitrary grid values the
+display specifies precisely which pairs are visited.
+
+\head{Counting.}
+For one pair there are $p|T_{xy}|$ inner additions, one
+endpoint product, $p$ further products and one addition to
+the outer sum. Thus the number of products is
+$Z=(p+1)A$. Taking the sum of the gate counts gives $G$
+in Section 711.
+\endgroup
+
+\page{From an expression to stable addresses}
+\begingroup\normalsize
+For row $i$ and column $x$ the port index and value address
+are
+\[
+ k=i(2n)+x,\qquad j=1+2k .
+\]
+Its adjoint is at $j+1$. There are $2m$ ports. Their prefix
+ends at $1+4m$, the first free address. A gate appends four
+header words and a result pair. Operand expressions are
+emitted from left to right before the gate itself. The sum
+and product chains associate to the right. Word zero is
+reserved for the end of the link chain during this phase.
+
+\head{Translation.}
+Use the expression emitter of Section 616 with the new
+starting address. For each emitted gate keep the two operand
+addresses. Use the product tag for multiplication and the
+affine tag with coefficient one for addition. No gap is
+needed between consecutive records. The cursor advances by
+six in both descriptions. Induction on the record list
+preserves every earlier live slot. In the base case every
+odd address $j$ with $j+1<1+4m$ is the address of a port.
+
+Thus the translated program satisfies the legality and
+spacing conditions on an all-zero prefix, and its output
+is live. This includes a body of length zero returning the
+seed. Substitution permits every later load. Only the values
+are changed by this substitution. The initial header links
+are restored by the end of every invocation.
+\endgroup
+
+\page{Following a mark through the gates}
+\begingroup\normalsize
+Work modulo a prime $q$. Pair a value with its directional
+derivative. The two operations are componentwise addition
+and
+\[
+ (x,h)(y,k)=(xy,hy+kx).
+\]
+Reduction of integer pairs commutes with both operations.
+In particular the statement holds in characteristic two.
+
+\head{Arbitrary directions.}
+For a port value array $v$ indexed from zero and a direction
+$d$ indexed by word address, start the expression evaluator
+at address $j$ with
+\[
+ (v_{\lfloor(j-1)/2\rfloor},d_j).
+\]
+At every live address the record evaluator and its forward
+derivative give the two coordinates of this evaluation.
+For a port this follows from the index calculation and the
+leaf rule. At a new destination use the operand identities
+and the displayed product rule, or the affine rule with
+coefficient one. At any earlier live address neither
+coordinate changes. Two identical operands pose no exception.
+
+\head{One return pass.}
+The result applies to every choice of $d$, even though the
+machine runs only one reverse pass for a given load.
+Pairing its returned old adjoints with a direction supported
+on the old half gives the second coordinate. Copy adjoints
+may themselves be nonzero. Discarding them is justified by
+the zero directions there. No property of a particular
+assignment, or of an inverse weight, enters the gate proof.
+\endgroup
+
+\page{A product for each active row}
+\begingroup\normalsize
+Use a collision word $u$ of length $p$ in the stored order.
+The labels of its middle roles form exactly
+$0,\ldots,o(u)-1$, where $o(u)$ is the number opened.
+Indeed every label is smaller than $o(u)$, and the rule for
+opening a new one forbids a gap. List
+$I_i=\{k:u_k=i\}$ in increasing order of position $k$.
+
+On the old half, put the two original endpoint weights
+in rows zero and one. In row $i+2$ for $i<o(u)$ put
+\[
+ v_{i+2,z}=\prod_{k\in I_i}w_{k+2,z}.
+\]
+Its copy seed is zero. For $i\ge o(u)$ put zero in every
+old column and one at the copy seed. This last convention
+avoids giving a vacant row the size of the middle list.
+All directions on a vacant row vanish.
+
+\head{Tangents.}
+Mark an original site by pairing its weight with itself
+and every other weight with zero tangent. The old active
+load pairs the product with its product-rule derivative.
+To see this, filtering positions in the word by their
+label produces exactly the corresponding list of roles
+after adding two to each position. Multiplying the marked
+pairs along the list gives the two recursions for the
+product and its change. The argument works when one or more
+weights vanish. Each active factor in Section 712 is now
+the sum of the marked block products over the bucket.
+Each vacant factor is $(1,0)$.
+\endgroup
+
+\page{Both coordinates of the grouped sum}
+\begingroup\normalsize
+For the graph interpretation, define a loose assignment to
+have distinct endpoints and the two required arcs for every
+middle role. A word $u$ imposes equality of middle images
+inside each block. It permits further equalities between
+blocks. Write $L_u$ for this set of assignments and $L_u(j)$
+for the subset using site $j$. For assignment $f$, let
+$w(f)$ denote its weight product.
+
+\head{Expansion.}
+The numerical order of active rows differs in general from
+the order in which the bucket expansion of Section 617 lists
+the blocks. The two orders are permutations. Adjacent
+exchanges leave the product of marked pairs unchanged.
+Expand that product over the active rows. For fixed endpoints
+one independently chooses one member of the bucket per
+block. The encoding of Section 617 visits every member of
+$L_u$ once. Positive arity ensures that its endpoints were
+indeed visited. Each role occurs exactly once in each product.
+Consequently marking $j$ retains precisely those products
+using $j$. The generated output pair is
+\[
+ \left(\sum_{f\in L_u}w(f),\ \sum_{f\in L_u(j)}w(f)\right)
+ \pmod q.
+\]
+
+\head{Cancellation.}
+The controller weights the calls by the collision coefficients
+of Section 605. Summing the two coordinates cancels repeated
+middle images. Looplessness separates the middle images
+from both endpoints. The resulting scalar is the injection
+total, and the second coordinate is its weighted pin at $j$.
+This discharges the grouped hypothesis for the generated
+body. The caller does not need a list of marked programs.
+\endgroup
+
+\page{How many gradient contributions arrive}
+\begingroup\normalsize
+The caller reads the $m$ old adjoints in descending address
+order. A response at an active middle position generates
+one update for each member of that block. Each endpoint
+response generates one. A vacant row generates none.
+For each response the product rule supplies the coefficient
+to add at the original weight. Scaling by the collision
+coefficient does not change the length of the update list.
+
+\head{Exact length.}
+Let $d_i$ be the number of original roles assigned to row
+$i$. The first two lengths are one, and the remaining
+lengths are the fiber sizes, including zeros. Each position
+in $u$ chooses exactly one label below $p$, so
+\[
+ \sum_{i=0}^{p+1}d_i=2+p.
+\]
+Consider the prefix of the doubled grid ending after $r$
+whole rows and $j$ further entries, $0\le j\le2n$. The
+number of emitted updates is
+\[
+ n\sum_{i<r}d_i+\min(j,n)d_r
+\]
+when row $r$ exists. The descending query gives the same
+recurrence by removing the last grid entry. Its address
+decodes to that entry even when the previous one was in
+the copy half. Appending one whole row therefore adds
+$n d_r$ updates.
+
+Each word gives exactly $m$ updates. Every destination is
+an old role and vertex, including for signed or zero
+coefficients. For $F$ collision words the combined list
+has length $Fm$, with $F\le p!$.
+\endgroup
+
+\page{Reusing the bank for signed output}
+\begingroup\normalsize
+When the last call at a prime is over, there is no further
+need for its links or ports. Write the combined scalar at
+word zero and clear words $1$ through $m$. A site with
+original role number $i$ and vertex $x$ uses
+\[
+ j=1+in+x .
+\]
+Different sites give different addresses by quotient and
+remainder. All of these words fit even when there are no
+gate records. For an update $(j,g)$ fetch the coefficient
+at $j$, add $g$ in the field and write the reduced result
+back at $j$. This uses the same bit bank as the calls.
+
+\head{One watched destination.}
+Fix a site and a scalar $a$. Multiply the final contents
+at that site by $a$. The result equals $a$ times its initial
+contents plus the pairing of all updates with the direction
+equal to $a$ at that site and zero elsewhere. Induct over
+the list. A matching update adds $ag$, and every other
+update preserves the watched word. The scalar at word zero
+is preserved throughout. The proof permits arbitrarily many
+updates to the same destination.
+
+Taking $a$ to be the original weight now gives the pin.
+For word zero use multiplier one. The reconstruction
+routine performs these multiplications. This avoids
+scanning the list once per request. The exact number
+of additional word transfers per prime is
+\[
+ D=m+1+2Fm .
+\]
+The bank can start dirty. The packed reduction overwrites
+the beginning of the program only after its final use.
+\endgroup
+
+\page{A compact shared reconstruction}
+\begingroup\normalsize
+Write $\beta(x)=\lceil\log_2(x+1)\rceil$. At radius
+$B=(nM)^{p+2}$ put
+\[
+ t=\beta(2B),\qquad
+ b=\beta\bigl(8(t+2)(\beta(t+1)+1)\bigr),\qquad
+ k=bt+1 .
+\]
+The screened primes are the first $t$ odd primes.
+Section 598 gives $q<2^b$ for each and
+$2B<\prod q<2^k$. This permits width $k$ for the wide
+arithmetic. It need not be the width of a gate operand.
+
+\head{One visit per prime.}
+The residue provider opens the packed result of Section 718
+and returns two words per site. The first is its multiplier
+and the second is its stored coefficient. Use the extra site
+for the scalar. In reverse prime order form one common
+shift, reciprocal and modulus update. The site loop scales
+the returned pair and performs the correction for the biased
+residue. The same prime and modulus serve all $m+1$ sites.
+The site addresses have no gaps between the scalar and pins.
+
+\head{Readback.}
+At the end each entry represents $B$ plus its target, since
+every target has absolute value at most $B$. The last
+subtraction costs $k$ columns per result. If $M=0$ the
+empty prime list and width one suffice. The proof needs only
+a supplied legal program with the two grouped identities
+at each prime, its cursor and room constraints and a width
+at least $b$. Sections 713--716 give these program properties
+for the generated walk body. No coprimality of a weight
+with the prime is required.
+\endgroup
+
+\page{From an interleaved file}
+\begingroup\normalsize
+Use the signed file of Section 623 with parameters $p,n,M$.
+The first $m$ fields have width $\beta(M)+1$. The code for
+an integer $z$ is $2|z|+[z<0]$. Subsequent pairs use
+$\beta(n)$ bits per field. The order entries and arcs
+may be interleaved. Validity includes a permutation in
+the order entries, the weight bound and the absence of
+loops. Repeated arcs are allowed. This is a correctness
+statement for valid files.
+
+\head{Preparation.}
+Infer $e$ from the file length. Use the packed occurrence
+links of Section 634, then stamps, compact rows and the
+walk survey. Clearing and using the links and fetching the
+input pairs cost
+\[
+ 2(e+n)\beta(n)+(2n+6e)\beta(e+n)
+\]
+bit probes. Recovery gives the same deduplicated row order
+as the expression compiler. Summing the outdegree of each
+successor over these rows gives $W$. The signed field
+reader returns the original weight at every requested site.
+
+\head{Result.}
+For $n>0$ choose vertex zero as anchor. The procedure
+\code{Input.run} also accepts any other anchor and dirty
+link storage of sufficient size. It returns one frame.
+At index zero read the total and at $1+in+x$ read the
+weighted pin of role $i$ at $x$. The theorem
+\code{Input.solve\_spec} includes allocation of the link
+storage. When $n=0$ it gives zero immediately, since
+there is no image for the left endpoint.
+\endgroup
+
+\page{Choosing the bank width}
+\begingroup\normalsize
+The survey permits a reservation before generating a single
+gate. Use
+\[
+ C_*=1+4m+6(2p+2)W,\qquad
+ w=\max(b,\beta(C_*)).
+\]
+The inequalities $A\le U\le W$ give $C\le C_*$. Allocate
+$w C_*$ bits. A header can hold the tag $q$, every operand
+address and the end cursor. Use $k$ from Section 719 for
+the separate reconstruction frame.
+
+\head{Address bound.}
+Set $Q_0=e(n+1)+(n+1)^{p+1}$, and let $H$ be the
+height parameter of the numerical ledger of Section 599.
+We have $W\le ne\le Q_0$ and $n+1\le Q_0$. Thus
+\[
+ m\le 2Q_0(p+1),\qquad (2p+2)W\le2Q_0(p+1).
+\]
+In particular $C_*$ is bounded by
+$2308+2m+20Q_0(p+1)$. Replacing the last term by
+$p!\,Q_0\,10^7(p+1)H^{p+2}$ increases this allowance.
+The resulting ledger bounds the cursor without requiring
+a rank estimate or any clean region outside the allocated
+bank.
+
+With $\lambda=2+\beta(n+e+1)+\beta(M)$, put
+$u=(64+4p+\beta(p!))\lambda$. Both $b$ and the bit
+length of the ledger fit $u$. The earlier address bound
+then gives $wC_*<2^{16u}$. Only the compact widths
+$w$ and $k$ enter the actual packed loops. The larger
+width $(16u)^2$ will be used for pricing.
+\endgroup
+
+\page{Counting the bank transfers}
+\begingroup\normalsize
+Fix one prime and let $F$ be the length of the collision
+list. Every gate of the walk body is binary. The program
+has $G$ records including $Z$ products. The installer writes
+four header words per gate. Each call reloads the $2m$ port
+pairs and reads the $m$ requested adjoints. The two sweeps
+together with the result read and the seed cost
+\[
+ 13G+2Z+1\ \text{reads},\qquad 6G+1\ \text{writes}.
+\]
+These are the Section 632 access identities with no
+literal records. The empty body still needs its result
+read and seed.
+
+\head{Repetition.}
+After a call the same headers are ready for the tail of
+the schedule. Its bank size is unchanged. The next packet
+has the same length as the preceding one. Hence induction
+on that schedule gives exactly $F(19G+2Z+2+5m)$ moves.
+Adding installation and the dense reduction gives
+\[
+ T=4G+F(19G+2Z+2+5m)+D .
+\]
+Here $D$ is the transfer count of Section 718. The charge
+for these transfers in bit probes is $wT$. The separate
+signed scan includes the subsequent reads.
+
+\head{Field allowance.}
+Allow six field operations per gate per invocation.
+Then $T+6FG\le (1+6p!)C+D$ using $Z\le G$.
+The next section separates this charge from the cost of
+the weight products and the work outside the program bank.
+\endgroup
+
+\page{A bound for the recorded costs}
+\begingroup\normalsize
+Write $E=1+n+e+W+m$ and $P=16u$ as in Section 721.
+Use two rates for the surveyed walk compiler.
+The coarse account includes the setup allowance of
+Section 623, $2(n+e)$ input fields, one bucket visit
+allowance at $p$ and $G$ record issues. At each prime add
+$m$ weight loads, $T+6FG$ from Section 722 and
+\[
+ F\bigl((p+6)m+2p+2\bigr)
+\]
+for controller arithmetic. In a block of length $d$ allow
+$d$ products to load it. In the return pass even recomputing
+each suffix uses at most $(p+1)d$ products including the
+two propagations per position. Allow scaling and accumulation
+at every update and at the scalar, and two operations per
+collision digit. These are numerical allowances. The proof
+of the budget does not implement a field processor.
+
+Since $C\le(17+12p)E$, the round charge is at most $c_p E$
+where
+\[
+ c_p=1+(1+6p!)(17+12p)+(2+2p!)+p!(3p+8).
+\]
+The coarse total is at most $(44+8p+c_p)EP$.
+For the fine account add prime search, reconstruction columns,
+array accesses and final reads. Width $k\le P^2$ gives a
+bound of $132EP^4$. Using rates $600P^7$ and $14P^3$
+respectively, both accounts together fit
+\[
+ \bigl(600(44+8p+c_p)+1848\bigr)EP^8 .
+\]
+The result concerns these counters and allowances. Section 727
+describes the missing physical costs.
+\endgroup
+
+\page{Sharing a product across endpoint pairs}
+\begingroup\normalsize
+A second compiler groups consecutive equal middle lists.
+Equality here includes order. For example, if the ordered
+lists for $(x,y)$ and $(s,t)$ agree, the term for their run
+can start with
+\[
+ v_{0,x}v_{1,y}+v_{0,s}v_{1,t}
+\]
+and multiply by the common $p$ row factors just once.
+The endpoints themselves need not be related. No equality
+test on weights or residues is used.
+
+\head{Construction.}
+Process the active pairs from the end. Keep a list of groups,
+each with a middle list and an expression for its endpoint
+coefficient. If the incoming list equals that of the first
+group, prepend the endpoint product by one addition.
+Otherwise start a new group. At the end, place one chain of
+row factors around each coefficient and add the group
+outputs using the same zero port. Comparing a scanned list
+to its neighbor examines at most its own length plus one
+positions. There is no search through the earlier groups.
+
+\head{Proof.}
+The marked product distributes over a marked sum. Induct
+over the row factors to distribute their whole chain.
+Associativity of pair addition then proves that one insertion
+has the effect of adding the original pair term. Induction
+over all insertions preserves both coordinates, even on
+arbitrary port values and directions. Legality is preserved
+because each new coefficient uses only the endpoint ports.
+Thus the shorter program also satisfies the grouped contract
+and supplies the same signed frame.
+\endgroup
+
+\page{Savings from equal middle lists}
+\begingroup\normalsize
+If the incoming list agrees with the next list of length
+$d$, only an endpoint product and one addition are new.
+The original would also have emitted $p(d+1)$ records for
+the row factors and their multiplication. A different list
+saves nothing. Let $S$ be the sum of these discounts.
+The new count $G'$ satisfies
+\[
+ G'+S=G,\qquad
+ G'=2A+p\sum_{\text{runs }R}(|T_R|+1),
+\]
+where $T_R$ is the common list of a run. The new cursor is
+$C'=1+4m+6G'$. This variant allocates after emission,
+using $C'\max(b,\beta(C'))$ bits. It fits within the
+surveyed reservation. The earlier estimate for the primary
+compiler still applies to its own trace.
+
+\head{A family with savings.}
+Take the complete bipartite graph with two consecutive parts
+of size $d\ge2$, both directions present, and all neighbor
+lists increasing. Each source has $d-1$ other possible
+endpoints in its part. Each uses all $d$ vertices of the
+other part as middles, in the same order. There are two
+runs. Consequently
+\[
+ A=2d(d-1),\quad G=A\bigl(p(d+1)+2\bigr),\quad
+ G'=2A+2p(d+1).
+\]
+At $d=3,p=2$ the counts are $120$ and $40$.
+This removes a cubic term in program size for fixed positive
+$p$. The algorithm still visits the $2d^3$ two-edge walks
+to discover the buckets. The savings formula counts
+emitted records.
+\endgroup
+
+\page{Checking signed calls and frames}
+\begingroup\normalsize
+\head{One prime at a time.}
+The reference \code{check\_cut\_bank\_body.py} uses eight
+cases with $1\le p\le4$ and $1\le n\le6$. The $44$ rounds
+include characteristic two, repeated arcs and a complete
+loopless example. The reference checks grouped values and
+marks by expansion and the final total and pins by ordered
+injections. It compares unscaled gradients too. There are
+$45$ nonzero final gradients at zero original weights.
+The $220$ calls use $2{,}840$ installed records and
+$14{,}488$ gate executions. They return $6{,}072$ old
+adjoints.
+\[
+\begin{array}{l|r}
+\text{Operation} & \text{Word transfers}\\ \hline
+\text{Installation} &11{,}360\\
+\text{Calls} &314{,}872\\
+\text{Dense reduction} &13{,}004\\ \hline
+\text{Total} &339{,}236
+\end{array}
+\]
+The comparison covers $206{,}942$ bits before the reduction
+and as many afterwards, including guards.
+
+\head{From bits.}
+The test \code{check\_cut\_bank\_frame.py} uses eight files,
+including the empty host and a file with $M=0$. Two anchors
+on one file bring the nonempty frame count to eight.
+Across $58$ prime rounds the test checks $90$ signed pins
+and eight totals. The $27$ active pairs form $14$ runs.
+Sharing saves $88$ of $194$ records. Both sets of frames
+are compared to the same exact integers. The verification
+record distinguishes the Python checks from the comparisons
+actually run on compiled Lean definitions.
+\endgroup
+
+\page{Scope of the generated body}
+\begingroup\normalsize
+At positive arity the old adjacency lists now determine a
+single doubled-port program, its complete collision schedule,
+the gradient reduction and the signed output. The proof
+does not require the user to certify a grouped primal or a
+tangent for this program. Signs and zero weights are allowed.
+The file validity and dimension requirements of Section 720
+still apply. In particular a problem with no middle roles
+would need a different rule for selecting endpoint pairs.
+
+\head{Where the walk count enters.}
+The old support suffices to specialize the extra half
+of each middle row. Neither the expanded adjacency file
+nor a rank witness is needed on this route. As in Section 619,
+a bound on $W$ can put the priced portion within the desired
+budget. Even a complete loopless host with every nontrivial
+sibling rank one has $n(n-1)^2$ two-edge walks. Sharing
+identical lists after gathering the buckets cannot remove
+this initial expense.
+
+\head{The faster route.}
+The adjacency file of Section 705 supplies factorizations
+of sibling panels. Turning them into a fast arithmetic body
+and proving the two identities for that body remain open.
+The packed output and signed scan can be reused with another
+body satisfying their conditions. The costs in Section 723
+do not give a complete simulation of address arithmetic,
+control, construction of the lists and expressions, movement
+and storage outside the bank or all field operations.
+The unrestricted fast bit-time bound remains open.
+\endgroup
+
 \end{document}

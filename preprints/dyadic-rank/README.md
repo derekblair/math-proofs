@@ -2,6 +2,12 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
+**PARTIAL · [Tranche 123 on bakkie](../../VERIFY-182.md#tranche-123-on-bakkie).** [Sections 711–727](paper.pdf#page=714) construct one [grouped program](../../lean/MathProofs/DyadicRank/StoredBodyGraph.lean) from the original walks for all collision words and moduli. At positive arity the [file procedure](../../lean/MathProofs/DyadicRank/StoredBodyFile.lean) returns the injection total and every signed weighted pin. It uses the extra anchor to fill vacant rows and the first endpoint copy as zero. The [packed reduction](../../lean/MathProofs/DyadicRank/StoredBodyDeposit.lean) adds the original gradient contributions in the spent program bank.
+
+With $m=(p+2)n$ original sites, $U$ nonreturning walks and $A$ active endpoint pairs, the primary body has $G=pU+(p+2)A$ gates and ends at word $1+4m+6G$. [Sharing equal middle lists](../../lean/MathProofs/DyadicRank/StoredBodySharedFrame.lean) shortens the program by $p(d+1)$ gates at each matching boundary of length $d$. Both variants discover the buckets by walking. The [price](../../lean/MathProofs/DyadicRank/StoredBodyBudget.lean) covers specified counters and allowances of the primary route. Compiling from the saved factors, complete physical costs and unrestricted fast bit time remain open.
+
+Two builds of the [730-page paper](paper.pdf) matched. Lean verification of the 31 additions is pending. See the [proof map](../../lean/docs/dyadic-rank.md) and [checks](../../VERIFY-182.md#tranche-123-checks).
+
 **PARTIAL · [Tranche 122 on bakkie](../../VERIFY-182.md#tranche-122-on-bakkie).** [Sections 698–710](paper.pdf#page=701) start with the original length-prefixed lists and permutation. Given an anchor, the [constructor](../../lean/MathProofs/DyadicRank/StoredDoubleStart.lean) writes the doubled adjacency file and order with exactly $w(8n+2e)$ bit probes. Here $w$ is word width, $n$ counts vertices and $e$ counts target occurrences, including repeats. [Construction and preparation](../../lean/MathProofs/DyadicRank/StoredArchiveDouble.lean) together use at most $w(52n+8e)$ probes.
 
 For a prepared host with $m$ vertices, $v$ occurrences and rational sibling ranks at most $r\ge1$, the [traversal](../../lean/MathProofs/DyadicRank/StoredArchiveAll.lean) saves both factors of every directed sibling panel at one prime. The file needs at most $H((2+r)m+v)$ words, where $H$ is the dyadic depth. Including saves, allow $231w(rv+(m+1)r^2)L^3$ probes with $L=2+\beta(m+v+1)$ and binary length $\beta$. Take $(m,v)=(2n,e+2n)$ on the double. See Section 701 for the separate quadratic scratch reservation and width conditions. The [reader](../../lean/MathProofs/DyadicRank/StoredArchiveEntry.lean) uses the saved factors after scratch has been reused.
@@ -545,8 +551,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 697) | `7f375c032cf925f00722f4fb59d085d445898c53f7709ce2f005e0e2f26e93ed` |
-| [paper.pdf](paper.pdf) (Section 697) | `f30a36c813a0b64562b58c14672e8a244ba617adef8eece403a34e522a83b6e9` |
+| [paper.tex](paper.tex) (Section 727) | `ee93da8f9f14cb8aeb1e00cf9c21f70239af0a6a22a77d905c00d05506f203c1` |
+| [paper.pdf](paper.pdf) (Section 727) | `1c94d778bca78bb7e2be11c4e494801c94d04608e18c35b5f013307f5d2185d0` |
 
 ## Citation
 
