@@ -8,7 +8,8 @@ Use --historical with no log arguments to assume both published
 runs in full. Supply --point LOG to extend the next gap with a serial
 point-transfer prefix, or --completed-move for the published two legs.
 With --completed-move, --copy LOG also consumes a chronological prefix
-of the subsequent fork and restores. Historical inputs count only for accounting.
+of the subsequent fork and restores. Use --completed-copy to assume the
+published copy by digest. Historical inputs count only for accounting.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -16,7 +17,7 @@ from pathlib import Path
 
 from check_outside_order import indexed_match
 from check_paired_index import paired_index
-from check_point_copy import receipts as copy_receipts
+from check_point_copy import completed_copy, receipts as copy_receipts
 from check_point_move import (START as POINT, completed_move,
                               receipts as point_receipts, with_checkpoint)
 from check_probe_resume import BASES
@@ -189,14 +190,21 @@ if __name__ == "__main__":
                         help="include the published point prefix before any --point suffix")
     parser.add_argument("--completed-move", action="store_true",
                         help="assume both legs of the published moveWord by digest")
-    parser.add_argument("--copy", type=Path, help="serial copyWord log after --completed-move")
+    copies = parser.add_mutually_exclusive_group()
+    copies.add_argument("--copy", type=Path, help="serial copyWord log after --completed-move")
+    copies.add_argument("--completed-copy", action="store_true",
+                        help="assume the entire published copyWord by digest")
     args = parser.parse_args()
     copy = 0
-    if args.copy:
+    if args.copy or args.completed_copy:
         if not args.completed_move:
-            parser.error("--copy requires --completed-move")
-        with args.copy.open("rb") as rows:
-            copy, units = copy_receipts(rows, W)
+            parser.error("copy accounting requires --completed-move")
+        if args.completed_copy:
+            print("Assuming the complete published point copy")
+            rows = completed_copy()
+        else:
+            rows = args.copy.read_bytes().splitlines(keepends=True)
+        copy, units = copy_receipts(rows, W)
         print("Copy positions", copy, "pages, vectors, bits, literal", *units)
     if args.completed_move and (args.point or args.point_checkpoint):
         parser.error("--completed-move already includes the point test and both transfers")

@@ -5,7 +5,8 @@ VERIFY-187.md before using them in a grouped caller run. Put the retired
 interior records back in reverse order, checking both stops of every
 published restart. With --combined, bind each receipt since restart 66
 to its probe, then check the unions with the zero words and completed
-point move. This accounts for historical observations only. It neither
+point move. Also check both post-copy stops at restart 78 when included.
+This accounts for historical observations only. It neither
 issues native work nor writes replacement logs.
 """
 from argparse import ArgumentParser
@@ -19,6 +20,7 @@ from check_final_order import ENTRY, FINAL, clipped
 from check_final_probes import PARTS, probe
 from check_live_dispatch import replay
 from check_paired_index import paired_index
+from check_point_copy import completed_copy, receipts as copy_receipts
 from check_probe_lean import predictions, sample_clocks
 from check_probe_replay import ORDER
 from check_probe_resume import BASES, LATER, price
@@ -28,6 +30,7 @@ from check_zero_union import (LEFT, RIGHT, W, completed_move, point_receipts,
 
 VERIFY = Path(__file__).resolve().parents[3] / "VERIFY-187.md"
 FIRST_COMBINED = 66
+COPY_RESTART = 78
 
 
 def published(text=None):
@@ -66,6 +69,20 @@ def receipt_tables(text, end):
         assert rows[1:3] == list(stop_rows("Probe-only", stops)), heading
         combined[n] = rows[3:]
     return native, combined
+
+
+def copy_table(text, rows):
+    """Bind the fork, the two restores and both post-copy records to their section."""
+    section, = (s for s in re.split(r"(?m)^#{1,3} ", text) if s.startswith("First point copy\n"))
+    table = [s for s in section.splitlines() if s.startswith(("| Native ", "| Complete copy ", "| With copy,"))]
+    cut = next(i+1 for i, row in enumerate(rows) if int(row.split()[3]) == 5)
+    assert copy_receipts(rows[:cut], W)[0] == W+1
+    assert copy_receipts(rows, W)[0] == 3*(W+1)
+    assert len(table) == 5
+    for name, part, line in zip(("Native fork", "Native restores", "Complete copy"),
+                                (rows[:cut], rows[cut:], rows), table[:3], strict=True):
+        assert line == f"| {name} | `{sha256(b''.join(part)).hexdigest()}` |"
+    return table[3:]
 
 
 def sample_groups(end):
@@ -157,18 +174,20 @@ def compare(rows, limits, expected):
         assert i == len(rows) or limit <= bounds(rows[i])[0]
 
 
-def compare_combined(rows, n, point, expected):
+def compare_combined(rows, n, point, expected, *, copy=0):
     traces = [paired_index(full) for full in (False, True)]
-    _, _, stops = reconcile(rows, BASES[n], LEFT, RIGHT, traces, point)
-    assert expected == list(stop_rows("Combined", stops)), n
+    _, _, stops = reconcile(rows, BASES[n], LEFT, RIGHT, traces, point, copy)
+    assert expected == list(stop_rows("With copy" if copy else "Combined", stops)), n
 
 
-def reverse(rows, limits, end, replies, final, *, tables=None, point=0):
+def reverse(rows, limits, end, replies, final, *, tables=None, point=0, post_copy=None):
     for n in range(end, 0, -1):
         if n in BASES:
             compare(rows, limits, BASES[n])
         if tables and n in tables:
             compare_combined(rows, n, point, tables[n])
+        if n == COPY_RESTART and post_copy is not None:
+            compare_combined(rows, n, point, post_copy, copy=3*(W+1))
         cuts = replies[LATER[n-1]]
         a, b = cuts[0][0], cuts[-1][1]
         assert b-a == price(n)-price(n-1)
@@ -197,7 +216,9 @@ def check(path, end, *, combined=False):
         point, _ = point_receipts(move, W)
         # Recheck the historical zero-word digests once, before the reverse walk.
         recover(path, end, point)
-    machine = replay(replies, point=move)
+    copy = completed_copy() if combined and end >= COPY_RESTART else None
+    post_copy = copy_table(text, copy) if copy else None
+    machine = replay(replies, point=move, copy=copy)
     assert machine.records == list(predictions())
     assert [f"Sample {i} "+' '.join(map(str, row)) for i, row in enumerate(machine.calls)] == list(sample_clocks())
     digest = sha256(("\n".join(machine.records)+"\n").encode("ascii")).hexdigest()
@@ -206,7 +227,9 @@ def check(path, end, *, combined=False):
     assert limits[1] == machine.clock()
     print("Grouped first halt", limits[1], "return stream SHA-256", digest, flush=True)
     rows = path.read_bytes().splitlines(keepends=True)
-    reverse(rows, limits, end, replies, final, tables=tables, point=point)
+    reverse(rows, limits, end, replies, final, tables=tables, point=point, post_copy=post_copy)
+    if post_copy:
+        print("Matched both post-copy stops at restart", COPY_RESTART)
     if combined:
         print("Matched", len(native), "named native receipts and", 2*len(tables),
               "combined stops from restart", FIRST_COMBINED, "through", end)
@@ -219,7 +242,7 @@ if __name__ == "__main__":
     parser.add_argument("stream", type=Path)
     parser.add_argument("--checkpoint", type=int, choices=sorted(BASES), required=True)
     parser.add_argument("--combined", action="store_true",
-                        help="also check historical point move and zero-word unions since restart 66")
+                        help="also check zero words and move from restart 66, then the copy at restart 78")
     args = parser.parse_args()
     if args.combined and args.checkpoint < FIRST_COMBINED:
         parser.error("--combined requires a checkpoint of at least 66")

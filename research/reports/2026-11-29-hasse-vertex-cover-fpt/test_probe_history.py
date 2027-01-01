@@ -77,6 +77,17 @@ class HistoryTests(TestCase):
         with self.assertRaises(AssertionError):
             history.samples(end, hashes, wrong)
 
+    def test_copy_receipts(self):
+        text = history.VERIFY.read_text()
+        rows = history.completed_copy()
+        table = history.copy_table(text, rows)
+        self.assertEqual(len(table), 2)
+        for name in ("Native fork", "Native restores", "Complete copy"):
+            with self.assertRaises(AssertionError):
+                history.copy_table(text.replace("| "+name+" |", "| Wrong |"), rows)
+        with patch("check_point_copy.record", return_value="bad"), self.assertRaises(AssertionError):
+            history.completed_copy()
+
     def test_wrong_section_or_stop(self):
         text = history.VERIFY.read_text()
         start = text.index("### Probe 89 and restart 67\n")
@@ -118,6 +129,12 @@ class HistoryTests(TestCase):
         with patch.dict(history.BASES, {66: base}), \
                 patch.object(history, "paired_index", side_effect=lambda full: traces[full]):
             history.compare_combined(rows, 66, point, expected)
+            copied = [(end, 0, sha256(b"").hexdigest()), (end+1, 1, sha256(rows[2]).hexdigest())]
+            table = list(history.stop_rows("With copy", copied))
+            history.compare_combined(rows, 66, point, table, copy=3*(W+1))
+            for wrong in (expected, table[::-1], table[:1]):
+                with self.assertRaises(AssertionError):
+                    history.compare_combined(rows, 66, point, wrong, copy=3*(W+1))
             for i in (0, 1):
                 for field in (0, 1, 2):
                     wrong = [list(stop) for stop in stops]

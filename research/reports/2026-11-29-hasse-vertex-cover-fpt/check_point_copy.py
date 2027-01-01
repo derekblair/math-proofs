@@ -7,6 +7,7 @@ prefix is checked before issuing any new reads. Only the suffix is output.
 """
 from argparse import ArgumentParser
 from functools import lru_cache
+from hashlib import sha256
 from pathlib import Path
 import subprocess
 
@@ -103,6 +104,20 @@ def receipts(rows, w):
         pos = hi
     assert pos > 0 and pos == 8192*pages+256*vectors+bits+literal
     return pos, (pages, vectors, bits, literal)
+
+
+def completed_copy():
+    """Recover the published run for accounting only, without native reads."""
+    rows = []
+    pos = 0
+    while pos < END-START:
+        word, left = segment(W, pos)
+        stop = pos+min(left, 2**42)
+        heights = [sum(n for _, n in stack) for stack in shape(W, stop)]
+        rows.append(record(pos, stop, word, heights).encode("ascii"))
+        pos = stop
+    assert sha256(b"".join(rows)).hexdigest() == "06464cd1c9c2ffd87960326589f0f08c729e3e9d6b751e711db9bdc1457a5d74"
+    return rows
 
 
 def native(exe, m, w, leg, word, n):

@@ -737,6 +737,101 @@ python3 -B check_probe_resume.py "$t108/direct75" "$work"/probe{101,102,103}.log
 cmp "$work/multi78" "$work/direct78"
 ```
 
+### First point copy
+
+The first [copyWord](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_point_copy.py)
+starts immediately after [the point move](#both-legs-of-the-first-moveword).
+For $W=2{,}329{,}680{,}994{,}297{,}496$, the stack `one` has one
+above $W-1$ zeros. The fork sends that leading one to both `aux` and
+`tmp`. These ones stay buried until each restore has consumed every
+zero above it. The first restore puts the original word back on
+`one`. The second puts the copy on `b`. Each leg ends with an empty
+test. The destination stacks share immutable pages. The
+[native checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_restore.c)
+reads every zero afresh from the source, once per transition even
+in the fork. It returns both destination heights after each fork
+slice. Python transfers the three ones and issues the three empty tests
+directly and checks all four stacks after each return.
+
+| Operation | Actions in order | Exclusive end |
+| --- | --- | ---: |
+| Fork | 199 once, 168 for $W-1$ zeros, 5 once | 31,741,934,303,447,948 |
+| Restore `one` | 33 for $W-1$ zeros, 39 once, 5 once | 34,071,615,297,745,445 |
+| Write `b` | 33 for $W-1$ zeros, 39 once, 5 once | 36,401,296,292,042,942 |
+
+The fork logged 532 rows in 31:05.81. Resuming from that
+prefix logged 1,064 rows in 25:08.91. On the half-open
+interval $[29412253309150451,36401296292042942)$ the three legs
+read 853,154,660,997 complete 8,192-bit pages, 18 more vectors and
+453 individual zero bits. With the six literal steps this covers
+**6,989,042,982,892,491** positions. The live caller with the fork
+prefix reproduced the restart 77 caller rows. With all 1,596 copy
+rows it matched the restart 78 caller through all 49 calls and
+first halt. A separate check after the first restore matched all
+9,800 return records with the first 1,064 copy rows. Both totals
+below include the historical zero
+words, the point move and this whole copy.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native fork | `dd03cff865bc65f0b52168ab1279991b8692542eb4b113b66fa62ed8e86f42f8` |
+| Native restores | `6d1d8833a21ba97935ae95e5b3a7ba020d92f196ff6f47c912f0f14a1cc330fd` |
+| Complete copy | `06464cd1c9c2ffd87960326589f0f08c729e3e9d6b751e711db9bdc1457a5d74` |
+| With copy, two terms, 179,039,921,206,188,267 positions, 6,707 gaps | `bcbac95e713aa02d857d640d0c47f0b39507f7f612760ae95317fe3f01e1537d` |
+| With copy, first halt, 184,165,342,549,500,219 positions, 72,902 gaps | `2175be5d0d1f5dd566b6560a8505388cc50ba7f4589e1cc6041088caa168995a` |
+
+To reproduce the reads, continue after the division commands in
+the report directory. The fork used four threads and the restores
+used twelve. The restart checks the entire prefix before issuing
+any more reads. Its output contains only the new rows.
+
+```bash
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/check_zero_restore" check_zero_restore.c
+OMP_NUM_THREADS=4 nice -n 10 python3 -Bu check_point_copy.py "$work/check_zero_restore" \
+  --slice-size 4398046511104 --stop 31741934303447948 > "$work/fork.log"
+OMP_NUM_THREADS=12 nice -n 10 python3 -Bu check_point_copy.py "$work/check_zero_restore" \
+  --slice-size 4398046511104 --after-prefix "$work/fork.log" > "$work/restores.log"
+cat "$work"/{fork,restores}.log > "$work/copy.log"
+python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+  --point "$t102/point2.log" --copy "$work/copy.log" --save "$work/copy.rows" > "$work/copy-caller.log"
+cmp "$work/copy.rows" "$t102/live49.rows"
+tail -n+2 "$work/copy-caller.log" | cmp - "$work/mixed103.log"
+python3 -B check_zero_union.py "$work/direct78" --checkpoint 78 --historical --completed-move --copy "$work/copy.log"
+```
+
+### Coverage and next job after restart 78
+
+The three probes added **4,717,696,281,886,089** distinct positions.
+With the copy the increase was **11,706,739,264,778,580**. The
+remaining sample gaps comprise 588 padding gaps, 245 gaps between
+windows and 69 later interiors. Final division still has 12 padding
+gaps and five gaps between windows. The earliest remaining gap is
+$[36401296292042943,57368425240720416)$. Through first halt,
+**54,806,021,878,359,603,082,534,139,036,337,666** positions remain
+unobserved. Calculated entries and shared control leave continuous
+replay open.
+
+On nibbles the probe-only `direct78`, three probe logs, fork, restores,
+complete copy and `restart-sha256.txt` are in
+`/home/derekblair/projects/math/scratch/math-formalize109-187.dtFMX1Hf`.
+To check the accounting without issuing any new native reads, use
+
+```bash
+t109=/home/derekblair/projects/math/scratch/math-formalize109-187.dtFMX1Hf
+(cd "$t109" && sha256sum -c restart-sha256.txt)
+python3 -B check_zero_union.py "$t109/direct78" --checkpoint 78 --historical --completed-move --completed-copy
+python3 -B check_probe_history.py "$t109/direct78" --checkpoint 78 --combined
+```
+
+The next division job is **78, probe 105, sample 26**, a subtraction
+of length 990,145,178,721,089. Probe 104 is already included. Use
+`direct78` unchanged, add the three tranche 109 probe logs to the
+tranche 108 inputs and run `--run-probe 105 --jobs 1` from the live
+caller with fresh output paths. Supply `--copy "$t109/copy.log"`
+alongside the point log. Advance with `--first 78 --end 79`.
+Keep the division restart separate from the zero-word and point
+unions.
+
 ## Tranche 108 on nibbles
 
 **PARTIAL. New Lean work UNVERIFIED.** The clean checkout, fetched PR
