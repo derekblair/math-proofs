@@ -1,5 +1,7 @@
 # PR #179 · Erdős #151 at H = 13
 
+**Tranche 107 · PARTIAL.** A [direct count at 131 edges](#tranche-107-2027-01-01) bounds the number of sixes by two under the two deletion floors. [External checks](preprints/erdos151-h13/checks/tranche107-external.log) exclude both two-blank profiles with 41 incidences under the stated assumptions. Seven profiles remain externally. New Lean and the full chains are **UNVERIFIED**. The [four formal tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-107) and general Erdős #151 remain open. Both PDFs reach §942.
+
 **Tranche 106 · PARTIAL.** [Two critical graphs](#tranche-106-2026-12-31) refute the unrestricted budget-56 premise. The replacement at 132 uses a local order-25 floor with [external evidence](preprints/erdos151-h13/checks/tranche106-external.log). The census through 130 and the 131 comparison have two-floor reductions. All new Lean and the full chains are **UNVERIFIED**. The [four formal tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-106) and general Erdős #151 remain open. Both PDFs reach §930.
 
 **Tranche 105 · PARTIAL.** The [serial replay](#tranche-105-2026-12-31) drops one starting floor at 129 and for short contacts, derives both 131 comparisons given the aggregate gain and rules out the uniform 132 alternative. The [audit](preprints/erdos151-h13/checks/tranche105-lean.log) covers 202 modules and 5,672 constants. Two profiles are excluded externally. The full chains remain UNVERIFIED. The [four formal tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-105) and general Erdős #151 remain open. Both PDFs reach §916.
@@ -12,7 +14,40 @@
 
 **Tranche 101, previous · Copy framework and 19/40 tables verified in Lean · certificates measured · PARTIAL.** The hand-written modules of tranches 99 and 100 pass the pinned Lean 4.35.0 at trust level 0: [Guard100.copy](lean/MathProofs/Erdos151/RamseyGuard100.lean) turns the stages at 25/67 into `Copy67`, [Seed100.of_images](lean/MathProofs/Erdos151/RamseySeed100Bridge.lean) turns the 19/40 images into a known family, and the slope-two 14/23 cover and the 172,534 numbered 19/40 tables are complete. The [build log and axiom audit](preprints/erdos151-h13/checks/tranche101-lean.log) cover 380 modules and 7,683 constants with the standard axioms only. The 19/40 interval pages, the whole 25/67 stage and [the four separate tests](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-101) remain UNVERIFIED or open; one page of each certificate kind was measured. General Erdős #151 is open.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-106) · [Build log, tranche 105](preprints/erdos151-h13/checks/tranche105-lean.log) · [Build log, tranche 104](preprints/erdos151-h13/checks/tranche104-lean.log) · [Build log, tranche 103](preprints/erdos151-h13/checks/tranche103-lean.log) · [Build log, tranche 102](preprints/erdos151-h13/checks/tranche102-lean.log) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [Main PDF](preprints/erdos151-h13/paper.pdf) · [Supplement PDF](preprints/erdos151-h13/active-transfers.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Replay instructions](preprints/erdos151-h13/checks/README.md#replaying-tranche-107) · [Build log, tranche 105](preprints/erdos151-h13/checks/tranche105-lean.log) · [Build log, tranche 104](preprints/erdos151-h13/checks/tranche104-lean.log) · [Build log, tranche 103](preprints/erdos151-h13/checks/tranche103-lean.log) · [Build log, tranche 102](preprints/erdos151-h13/checks/tranche102-lean.log) · [Build log, tranche 101](preprints/erdos151-h13/checks/tranche101-lean.log) · [Build log, tranche 98](preprints/erdos151-h13/checks/tranche98-lean.log)
+
+## Tranche 107 (2027-01-01)
+
+**PARTIAL. All new Lean is UNVERIFIED.** Started clean on nibbles at fetched draft head `8c0d0f928ef304984446873ea21d8bc55aa909c2`. Three CI builds were queued at entry. Reused the predecessor worktree and pushed checkpoints to both `lane/math-formalize107-179` and the existing PR branch.
+
+[Replay](preprints/erdos151-h13/checks/README.md#replaying-tranche-107) · [External log](preprints/erdos151-h13/checks/tranche107-external.log) · [Source inspection](preprints/erdos151-h13/checks/tranche107-static.log) · [Open inputs](lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-107)
+
+### The 131-edge comparison
+
+[RamseyFew107](lean/MathProofs/Erdos151/RamseyFew107.lean) gives a proposed direct proof of `Weak106.Few`. In a triangle-free graph of order 34 with independence cap eight and 131 edges, assume the closed deletion floors 76 at seven and 69 at eight. If three sixes span e edges, the vertices outside their closed neighborhoods must carry load at least 22 + 4e and at most 20 + 4e. The internal correction cancels. The argument uses neither enumeration nor a minimum degree. [The arithmetic check](preprints/erdos151-h13/checks/few107.py) covers the 37 linear bounds, 35 internal graph and loss combinations, 255 witness vectors and 182 spare inequalities.
+
+In [finish107.py](preprints/erdos151-h13/checks/finish107.py) the first application, `endpoint131_107`, retains `Tied105`, `Next 55`, `Orders106` for the four forty-incidence profiles and the tests on 4 + 11 other profiles. It drops the separate small graph premise of tranche 106. The second application, `endpoint131_rows`, splits the eleven into two new profiles, the two from §§914–915 and the seven remaining externally. **For the two new profiles** this application also takes the 84-edge floor at degree six and `Targets107`. The latter asks for a six with too many unresolved targets in any passing layer. [RamseyWitness107](lean/MathProofs/Erdos151/RamseyWitness107.lean) counts common neighbors in the frozen layer to rule out such a six. The finite inputs and numbered coverage still need formal proofs.
+
+### External exclusions at two blanks and 41 incidences
+
+The combined run rebuilt the scanners. All 68 output lines agreed byte for byte with the separate calculations. The four additional scalar lines also reproduced. These are conditional on the preceding cut, copy and numbering assumptions.
+
+* [Order 24](preprints/erdos151-h13/checks/marks107.cpp) uses eight branches at 58 edges. The regenerated 8,652 inputs at 18/33 agree by SHA-256. The 2,704,891 exact lists give 373,066 minimum roots counting ties. None of 881,225,860 independent quadruples leaves at most two blanks. This raises the floor to 59 with the earlier exclusions at 56 and 57.
+* [Orders 25 and 26](preprints/erdos151-h13/checks/windows107.py) give floors 68 and 76 here. The shorter deletion at order 25 has length at most seven, so six neighbors of the second mark suffice. All 318 placements on the 613,285 numbered 25/67 tables were tested. The 24,679 lists of six passing the pair test all fail a larger subset. At order 26 the 62, 1,625 and 23,409 tables at 73, 74 and 75 edges leave at least four, four and three blanks respectively.
+* [The inventory check](preprints/erdos151-h13/checks/rows107.py) compares 29 and 68 orbits against direct enumeration. [The graph search](preprints/erdos151-h13/checks/rows107.cpp) tries 1,416 choices including the position of the spare unit. With and without the early row test it reaches 5,915,504 and 221,356,374 leaves. Both runs give 41,109 first passes and the same twelve records after the signed sum. Each spare double has three unresolved targets and excess one. No case passes the witness bound. This excludes (2,23,41) and (2,24,41) externally, reducing nine profiles to seven.
+
+### Verification limits and paper
+
+Available memory was 21,996,892 KiB against 29,360,128 KiB required for the 24 GiB cap and margin. Free disk was 91,076,740 KiB, below the lane floor. The cgroup limit was 12,884,901,888 bytes. No Lean process was launched. There is **no fresh build or axiom audit**. No lower cap, installation, new worktree or large build tree was used.
+
+With `ERDOS151_TRANCHE=107`, [replay106.sh](preprints/erdos151-h13/checks/replay106.sh) generated twelve isolated sources and scanned 211 modules twice with identical results. The scan found zero `sorry`, `sorryAx`, `admit` or `native_decide` tokens. The default source run still matches the recorded tranche 106 output. A serial `-M24576` build and axiom audit are outstanding for the new scope. The full generated `RamseyCopy100` and original `RamseyCopy67Bridge`, `RamseyContact100` and `RamseyEndpoint100` remain UNVERIFIED. The tied intervals, raw maps, cut pages, joins, 25/68 budgets and the inputs in the proof map remain open.
+
+Both PDFs reach §942. Pycairo passed page bounds and glyph checks. Cached Tectonic produced no overfull or underfull boxes or missing characters. The order-free theorem and two-vertex extension from tranche 98 are unchanged. All four formal tests and general Erdős #151 remain open.
+
+| PDF | Pages | SHA-256 |
+| --- | ---: | --- |
+| [Main](preprints/erdos151-h13/paper.pdf) | 478 | `e387b768fd27d674e7e267c4e7364dcf8a4df6bf847916ee6eab56969ec4c660` |
+| [Supplement](preprints/erdos151-h13/active-transfers.pdf) | 248 | `e31006d9c87e926bd6e05a06928ffa7fa92a119f3f50d33e8bd4844676390e85` |
 
 ## Tranche 106 (2026-12-31)
 

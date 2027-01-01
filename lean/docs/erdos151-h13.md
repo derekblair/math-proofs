@@ -1,6 +1,29 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §930](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-106-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §942](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-107-2027-01-01) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+
+## Tranche 107 · A direct bound on sixes and two profile exclusions
+
+**PARTIAL. New Lean is UNVERIFIED.** [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-107) · [Source inspection](../../preprints/erdos151-h13/checks/tranche107-static.log) · [External checks](../../preprints/erdos151-h13/checks/tranche107-external.log)
+
+[RamseyFew107](../MathProofs/Erdos151/RamseyFew107.lean) counts the vertices outside a set that miss it, bounds each neighborhood there using the linear edge floor and reverses the loss sum. For three sixes spanning e edges the load lies between 22 + 4e and 20 + 4e, a contradiction. [few107](../../preprints/erdos151-h13/checks/finish107.py) would discharge `Weak106.Few` in the comparison for forty incidences. This needs the degree-seven and degree-eight floors of §919 and uses no minimum degree.
+
+### Four Lean hypotheses after tranche 107
+
+| Open hypothesis | Reduction and outstanding inputs |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | [Contact105.two_floors](../../preprints/erdos151-h13/checks/reduced105.py) requires 76 and 67 at degrees seven and eight at 129–130, `Tied105`, `Next 54` and the five tests at 131–135 using §910. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | [sparse105](../../preprints/erdos151-h13/checks/four105.py) needs the tied 25/67 stage and the thirteen 25/68 branches at budget 54. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | [endpoint131_107](../../preprints/erdos151-h13/checks/finish107.py) needs `Tied105`, `Next 55`, `Orders106` for four profiles and the tests on `other` and `remaining` (4 + 11). The separate `endpoint131_rows` application splits those eleven as described below. Seven profiles remain externally. |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | [endpoint132_local](../../preprints/erdos151-h13/checks/result106.py) needs `Local132` under the endpoint hypotheses. Sections 926–927 require 68 edges at order 25 through a good six. The larger search in §935 also covers these placements. Formal numbering and exclusion are outstanding. The counterexamples to the unrestricted budget 56 still apply. |
+
+For the alternate **131** reduction retain `Tied105`, `Next 55`, `Orders106` and the four profiles in `other`. The partition `split107` separates the eleven remaining inputs.
+
+* **Two blanks, 41 incidences.** Add `SixFloor104` (84 edges after a degree-six deletion) and `Targets107`. The latter requires a six with more unresolved low targets than the excess on eights in any passing layer of these two profiles. [RamseyWitness107](../MathProofs/Erdos151/RamseyWitness107.lean) would contradict this directly from the frozen layer. Formal proofs of the [order-24 search](../../preprints/erdos151-h13/checks/marks107.cpp), [orders 25–26](../../preprints/erdos151-h13/checks/windows107.py), their numbered covers and the [row and label calculation](../../preprints/erdos151-h13/checks/rows107.py) are missing.
+* **Three blanks, 41 incidences.** The test on `three107` requires the two exclusions of §§914–915. They have [external evidence](../../preprints/erdos151-h13/checks/tranche105-linked.log).
+* **The seven remaining external profiles.** The test on `seven107` covers (0,24,44), (1,23,43), (1,24,42), (1,24,43), (2,22,42), (2,23,42) and (2,24,42). Each triple gives blanks, private vertices and incidences.
+
+No fresh kernel build or axiom audit ran. The full `RamseyCopy100`, `RamseyCopy67Bridge`, `RamseyContact100` and `RamseyEndpoint100` chains remain **UNVERIFIED**. The order-free result in tranche 98 is unchanged. General Erdős #151 is open.
 
 ## Tranche 106 · Two floors and the local test at 132
 

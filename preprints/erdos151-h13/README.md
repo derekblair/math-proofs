@@ -1,10 +1,18 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 472 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-106-2026-12-31)
+[Manuscript, 478 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-107-2027-01-01)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §930. The TeX supplement has 243 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §942. The TeX supplement has 248 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 107 · Counting losses outside three neighborhoods
+
+**PARTIAL. New Lean is UNVERIFIED.** At 131 edges the degree-seven and degree-eight deletion floors alone force at most two vertices of degree six. For three such vertices, the load on the vertices missed by all three would exceed its upper bound by at least two. Sections 931–932 give the [direct argument](../../lean/MathProofs/Erdos151/RamseyFew107.lean).
+
+Sections 933–940 use the additional degree-six floor and the stated numbered covers. The stronger restoration bounds at orders 24, 25 and 26 exclude (2,23,41) and (2,24,41) externally. Each of the twelve final cases has three targets requiring common neighbors and one unit of excess. [Seven profiles](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-107) remain externally. All four formal tests and general Erdős #151 remain open.
+
+[Replay instructions](checks/README.md#replaying-tranche-107) · [External checks](checks/tranche107-external.log) · [Static inspection](checks/tranche107-static.log) · [Verification](../../VERIFY-179.md#tranche-107-2027-01-01)
 
 ## Tranche 106 · A local proof at 132 edges
 

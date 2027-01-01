@@ -1,5 +1,42 @@
 # Independent finite checks
 
+## Replaying tranche 107
+
+[Verification](../../../VERIFY-179.md#tranche-107-2027-01-01) · [External evidence](tranche107-external.log) · [Source inspection](tranche107-static.log) · [Open inputs](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-107)
+
+### External calculations for §§931–940
+
+Run here with Python assertions enabled. Use the existing numbered `67.g` in the absolute directory `$prior` from [replay99.sh](replay99.sh). Supply a fresh absolute path `$scratch` outside the checkout. [replay107.sh](replay107.sh) builds four small scanners there using one OpenMP thread. No new 25/67 stream is needed.
+
+```bash
+set -euo pipefail
+umask 077
+sha256sum few107.py marks107.{py,cpp} windows107.py rows107.{py,cpp} replay107.sh
+python3 -IB few107.py
+bash replay107.sh "$scratch" "$prior/67.g"
+```
+
+Compare the combined standard output to the [record](tranche107-external.log) after its two header lines.
+
+* [few107.py](few107.py) reads the cap-eight table and checks the arithmetic on three sixes, the witness charges and the nonblank spare deductions.
+* [marks107.py](marks107.py) uses the smaller inputs of §730 and checks the digest of the 8,652 cores restored by [outer96.py](outer96.py) and [restore94.cpp](restore94.cpp). [marks107.cpp](marks107.cpp) runs the exact-budget subset search in [replay74.cpp](replay74.cpp) before counting quadruples on every minimum including ties. The file `24` must be empty. There must be eight branch records in `log24`.
+* [windows107.py](windows107.py) scans the 26-vertex literals and uses [few106.cpp](few106.cpp) and [few106.py](few106.py) on **all** 318 placements at 25/67. It checks the stream and scanner digests, every maximal row and the larger subsets of every six passing the pair tests. All placement results depend on the previous coverage assumptions.
+* [rows107.py](rows107.py) checks the inventory orbits against a separate subset enumeration and pipes 97 representatives to [rows107.cpp](rows107.cpp) twice. The second invocation uses `--full` to omit the early row pruning. Both must agree on all counts after the first test and the full twelve candidate records. Python recounts missing targets from each adjacency list. The two output digests include the records in order. These checks require the stated floors and the frozen layer conditions.
+
+### Lean status and replay
+
+[finish107.py](finish107.py) imports both handwritten modules and applies the isolated declarations from tranche 106. Use [replay106.sh](replay106.sh) with the selector below. The default remains the previous scope. Keep the isolated declarations separate from original declarations with the same names. Use a distinct unused absolute directory outside the checkout for each mode.
+
+```bash
+ERDOS151_TRANCHE=107 bash replay106.sh "$sources" --sources
+```
+
+**UNVERIFIED.** Only the source mode ran. It generates twelve isolated files and scans 211 modules. It does not build or audit Lean. When resources allow, use the pinned Lean 4.35.0 executable and manifest dependencies alone on `LEAN_PATH` as in tranche 106. The full mode uses a single worker at `-M24576`, trust zero and warnings as errors, followed by the named and transitive axiom audit.
+
+```bash
+ERDOS151_TRANCHE=107 bash replay106.sh "$fresh"
+```
+
 ## Replaying tranche 106
 
 [Verification](../../../VERIFY-179.md#tranche-106-2026-12-31) · [External evidence](tranche106-external.log) · [Source inspection](tranche106-static.log) · [Open inputs](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-106)
