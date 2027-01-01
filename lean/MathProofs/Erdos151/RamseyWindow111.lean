@@ -56,7 +56,7 @@ theorem extend (h : Thin A univ 8) (m : mass A univ = 262)
       simp only [S,mem_neighbors,mem_inter,mem_erase,mem_dual,mem_univ,true_and]
       have no : A.Adj y z → ¬ A.Adj x z := fun f g =>
         h.tf (mem_univ x) (mem_univ y) (mem_univ z) adj g f
-      tauto
+      exact ⟨fun ⟨⟨⟨ne,_⟩,k⟩,f⟩ => ⟨ne,k,f⟩, fun ⟨ne,k,f⟩ => ⟨⟨⟨ne,no f⟩,k⟩,f⟩⟩
     have z : x ∈ neighborsIn A (lowSet A) y :=
       mem_neighbors.mpr ⟨(mem_filter.mp i).1,adj.symm⟩
     rw [eq,card_erase_of_mem z,allY y j]

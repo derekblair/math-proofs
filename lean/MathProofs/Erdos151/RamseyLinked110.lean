@@ -53,7 +53,7 @@ theorem fours (h : Thin A S 6) (n : S.card = 22) (sub : T ⊆ S) (inc : M ⊆ S)
     (deg : ∀ y ∈ T, (neighborsIn A S y).card = 4)
     (hit : ∀ y ∈ T, (neighborsIn A M y).Nonempty) : T.card ≤ M.card := by
   have low := sum_le_sum (s := T) fun y j => Nat.succ_le_of_lt (card_pos.mpr (hit y j))
-  rw [sum_const,smul_eq_mul,mul_one] at low
+  rw [sum_const,smul_eq_mul,Nat.succ_eq_add_one,zero_add,mul_one] at low
   change T.card ≤ links A T M at low
   rw [links_flip] at low
   have line (z) (u : z ∈ M) : (neighborsIn A T z).card ≤ 1 := by

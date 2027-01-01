@@ -48,6 +48,7 @@ theorem matching (size : mass G univ = 16) (da : freq G a = 2) (db : freq G b = 
   have first : links G W univ = 6 := by
     change (∑ x ∈ insert a ({b,c} : Finset Mark), freq G x) = 6
     rw [sum_insert out,sum_insert (by simp [ne]),sum_singleton,da,db,dc]
+    rfl
   have inner : 4 ≤ mass G W := by
     have p : ({b,c} : Finset Mark) ⊆ neighborsIn G W a :=
       insert_subset (mem_neighbors.mpr ⟨by simp [W],e⟩)
@@ -180,7 +181,7 @@ theorem Data.side (h : Data G P) (g : Good G a) (db : freq G b = 2) (e : G.Adj a
         P a c + freq G c + (if c = b then 14 else 0) := by
     by_cases eq : c = b
     · subst c
-      simp only [ite_eq_left e,ite_eq_left (show b = b from rfl),db]
+      simp only [ite_eq_left e,ite_true,db]
       omega
     simp only [ite_eq_right eq,add_zero]
     exact h.line g (mem_erase.mp i).1 fun f dc =>

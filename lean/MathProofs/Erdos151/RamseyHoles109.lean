@@ -147,19 +147,21 @@ theorem obstruction (h : Thin A (C ∪ O) (C.card + 2)) (dis : Disjoint C O)
   rw [sdiff_union_of_subset incl,links_flip A O F,links_self] at total
   change 2 * O.card ≤ 2 * F.card + (C.biUnion P).card + links A O C at count
   change (C.biUnion P).card ≤ C.card * 3 at t
-  have cases : F.card = 4 ∨ F.card = 5 := by omega
+  have cases : F.card = 4 ∨ F.card = 5 := by dsimp only [F,P] at *; omega
   rcases cases with f|f
   · have u := sum_le_sum (s := C) fun x i => (line x i).2.1 f
     rw [← mul_sum,← card_biUnion part,sum_add_distrib,← links_groups part,sum_const,
       smul_eq_mul] at u
     rw [f] at e space
     change 4 ≤ mass A F at e
+    dsimp only [F,P] at *
     omega
   have u := sum_le_sum (s := C) fun x i => (line x i).2.2 f
   rw [← mul_sum,← card_biUnion part,sum_add_distrib,← links_groups part,sum_const,
     smul_eq_mul] at u
   rw [f] at e space
   change 10 ≤ mass A F at e
+  dsimp only [F,P] at *
   omega
 
 theorem seventeen {S : Finset V} {v : V} (h : Thin A S 5) (n : S.card = 17)
@@ -193,7 +195,6 @@ theorem seventeen {S : Finset V} {v : V} (h : Thin A S 5) (n : S.card = 17)
       have z : ¬ (neighborsIn A C y).Nonempty :=
         fun m => (mem_sdiff.mp e).2 (mem_filter.mpr ⟨j,m⟩)
       rw [not_nonempty_iff_eq_empty.mp z,card_empty]
-      exact le_rfl
     simpa only [add_zero] using line y j
   have total := sum_le_sum slot
   rw [sum_add_distrib,← card_filter,filter_mem_eq_inter,
