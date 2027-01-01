@@ -26,6 +26,7 @@ theorem total (h : Thin A univ 8) (m : mass A univ = 262)
   rw [sum_add_distrib,← count,← mul_sum,Few107.bank h m] at t
   have cost (y : V) (_ : y ∈ univ) :
       expense A y + 2 = load A y + loss A y * (loss A y - 1) := by
+    unfold expense
     apply Nat.sub_add_cancel
     by_cases large : 7 ≤ deg A y
     · exact (need y large).trans (Nat.le_add_right _ _)
@@ -117,7 +118,7 @@ theorem near_cost (A : SimpleGraph V) {x : V} (six : deg A x = 6) :
       ∑ y ∈ neighborsIn A univ x, expense A y := by
   let R := dual A univ x \ remote A x
   let N := neighborsIn A univ x
-  have hit (z) (i : z ∈ R) : loss A z ≤ ∑ y ∈ neighborsIn A N z, loss A z := by
+  have hit (z) (i : z ∈ R) : loss A z ≤ ∑ _y ∈ neighborsIn A N z, loss A z := by
     rw [sum_const,smul_eq_mul]
     by_cases zero : loss A z = 0
     · simp [zero]
