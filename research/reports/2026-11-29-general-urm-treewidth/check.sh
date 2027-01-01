@@ -362,6 +362,7 @@ LEAN
         URMRadixScoreRows \
         URMRadixScoreTable \
         URMRadixScoreFields \
+        URMForestWires \
         URMStaticGates \
         URMStaticTerm \
         URMStaticRows \

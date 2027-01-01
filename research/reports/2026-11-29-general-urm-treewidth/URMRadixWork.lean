@@ -40,7 +40,7 @@ theorem work_bound (X : R) (t : Tree b) : work X t ≤ 2^workBits b := by
   obtain ⟨cut,keyCap,state⟩ := trials b
   let N := 2^(attemptBits b + trialBits b)
   have factor : N = 2^attemptBits b * 2^trialBits b := pow_add _ _ _
-  have pos : 1 ≤ N := by unfold N; positivity
+  have pos : 1 ≤ N := Nat.pow_pos (by decide)
   have cap : attempts b ≤ N := (attempts_power b).trans
     (Nat.pow_le_pow_right (by decide) (Nat.le_add_right _ _))
   have sq : states b * states b ≤ attempts b := by
@@ -58,7 +58,7 @@ theorem work_bound (X : R) (t : Tree b) : work X t ≤ 2^workBits b := by
     exact Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul (attempts_power b) cut)
       (Nat.mul_le_mul (attempts_power b) keyCap)) (Nat.mul_le_mul (attempts_power b) state)
   have values := value_bound X 1 1 t
-  have expand : 2^workBits b = N * 16 := by rw [workBits,pow_add] <;> rfl
+  have expand : 2^workBits b = N * 16 := by rw [workBits,pow_add]; rfl
   rw [work,expand]
   omega
 

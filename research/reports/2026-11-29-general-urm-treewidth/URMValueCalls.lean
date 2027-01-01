@@ -17,6 +17,8 @@ theorem products_eq (xs : Rows K R) (g : K → Rows K R) :
     rw [List.map_cons,List.sum_cons,List.flatMap_cons,List.length_append,ih]
     simp only [extend,List.length_map]
 
+variable [DecidableEq K]
+
 def timesCalls : Plan K R → ℕ
   | .leaf _ => 0
   | .unary g t => products (table t) g
@@ -35,7 +37,6 @@ theorem times_bound (t : Plan K R) : timesCalls t ≤ 2*(incoming t).length := b
       simp only [products_eq]
     rw [timesCalls,eq,products_eq,incoming,two_mul]
 
-variable [DecidableEq K]
 
 def hitKey (k : K) : Rows K R → ℕ
   | [] => 0
@@ -48,8 +49,8 @@ theorem hit_length (k : K) (x : Value R) (xs : Rows K R) :
   | cons y ys ih =>
     obtain ⟨j,v⟩ := y
     by_cases h : k = j
-    · simp only [hitKey,put,if_pos h,List.length_cons]; omega
-    · simp only [hitKey,put,if_neg h,List.length_cons]; omega
+    · simp only [hitKey,put,ite_eq_left h,List.length_cons]; omega
+    · simp only [hitKey,put,ite_eq_right h,List.length_cons]; omega
 
 def bestCalls : Rows K R → ℕ
   | [] => 0

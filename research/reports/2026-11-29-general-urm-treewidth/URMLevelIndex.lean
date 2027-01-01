@@ -28,10 +28,16 @@ noncomputable def tableCount (a : Input V) (t : ℕ) (td : NiceTD V) (w : ℤ)
     | some v => if v.1 = w then readSize v.2 size else 0
   else 0
 
+open scoped Classical
+
 theorem restricted_at (G : SimpleGraph V) (a : Input V) (w : ℤ) (Q D : Finset (Sym2 V)) :
     uniqueAt G (restrictInput a Q D) w = fiber (uniqueAt G a w) Q D := by
   ext M
-  simp only [uniqueAt,candidatesAt,fiber,mem_filter,restrictInput]
+  have mem (b : Input V) : M ∈ uniqueAt G b w ↔
+      (M ∈ (univ.filter fun N => IsMatching G N ∧ signedWeight b.weight N = w) ∧
+        b.required ⊆ M ∧ M ⊆ b.allowed) ∧ IsUniquelyRestricted G M := by
+    rw [uniqueAt,candidatesAt,fiber,mem_filter,mem_filter]
+  rw [fiber,mem_filter,mem,mem]
   constructor
   · rintro ⟨⟨obj,lo,hi⟩,hu⟩
     exact ⟨⟨⟨obj,fun _ h => lo (mem_union_left _ h),
@@ -40,6 +46,7 @@ theorem restricted_at (G : SimpleGraph V) (a : Input V) (w : ℤ) (Q D : Finset 
   · rintro ⟨⟨⟨obj,lo,hi⟩,hu⟩,q,d⟩
     exact ⟨⟨obj,union_subset lo q,fun _ h => mem_inter.mpr ⟨hi h,d h⟩⟩,hu⟩
 
+omit [Fintype V] in
 theorem restricted_size (S : Finset (Finset (Sym2 V))) (k : Option ℕ) (Q D : Finset (Sym2 V)) :
     fiber (bySize S k) Q D = bySize (fiber S Q D) k := by
   cases k with
@@ -82,7 +89,7 @@ theorem tableCount_card (h : td.RootValid G t)
   · have req : (↑b.required : Set (Sym2 V)) ⊆ G.edgeSet := by
       rw [← h.2.2]
       exact fun _ he => sub he
-    rw [if_pos sub]
+    rw [ite_eq_left sub]
     obtain ⟨absent,found⟩ := solve_histogram h req
     cases run : solve (Polynomial.X : Poly) (instructions b t td) with
     | none => exact (zero (absent.mp run w)).symm
@@ -93,7 +100,7 @@ theorem tableCount_card (h : td.RootValid G t)
         simpa using readSize_eq h req run k
       · have no := fun hw => eq (le_antisymm (below _ hit) (bound w hw))
         simp [eq,zero no]
-  · rw [if_neg sub]
+  · rw [ite_eq_right sub]
     symm
     apply zero
     rintro ⟨M,hM⟩
