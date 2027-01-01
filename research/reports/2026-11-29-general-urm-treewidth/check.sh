@@ -10,6 +10,39 @@ trap 'rm -rf "$olean_dir"' EXIT
   lake env bash -c '
     set -euo pipefail
     export LEAN_PATH="$1:$LEAN_PATH"
+    cat > "$1/ForestRun.lean" <<"LEAN"
+import URMForestDirect
+
+open URMBitRun.Graph
+open URMForestLift.Reduction.Summary.Bits.Program
+open URMBitRun.Trial (Word)
+abbrev Edge := URMBitRun.Graph.Row 2 2
+
+def edge (i j : Nat) (r a : Bool) (w : Int) : Edge :=
+  ((BitVec.ofNat 2 i,BitVec.ofNat 2 j),r,a,BitVec.ofInt 3 w)
+
+def check (es : List Edge) (want : Option (Int × Nat)) : IO Unit := do
+  let tail : Word := [false,true,true]
+  let more : Word := [true,false,true,false]
+  let some (rest,out) := Residue.evaluate (packet es ++ tail) | throw (IO.userError "parse")
+  let R := PacketReply.field es
+  let (ans,suffix) := Residue.consume es.length 2 R (out ++ more)
+  let actual := ans.map fun z => (z.1,z.2.val)
+  unless actual == want && rest == tail && suffix == more && out.length == R+1 do
+    throw (IO.userError s!"{actual} vs {want}, length {out.length} vs {R+1}")
+  IO.println s!"PASS m={es.length} b={width es+1} R={R} score and residue {actual}"
+
+def main : IO Unit := do
+  check [] (some (0,1))
+  check [edge 1 0 false true 0] (some (0,5))
+  check [edge 0 2 true false 1] none
+  check [edge 0 1 true true (-4)] (some (-4,4))
+  check [edge 3 2 false true 3] (some (3,4))
+  check [edge 3 1 false false 2] (some (0,1))
+  check [edge 1 0 false true (-3)] (some (0,1))
+  check [edge 1 0 true true (-4),edge 3 2 true true (-4)] (some (-8,64))
+  check [edge 1 0 false true 0,edge 3 2 false true 0] (some (0,81))
+LEAN
     for file in URMRankRefinement URMSignedRank URMCohort URMBridgeVerifier \
         URMRankCertificate URMRankExistence URMKotzigTransfer URMThresholdCompression \
         URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift \
@@ -309,7 +342,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestGraph URMForestSchedule \
         URMForestPacket \
         URMForestOrdered URMForestTables URMForestReadout URMForestRoom URMForestMass \
-        URMForestResidue URMForestExecute \
+        URMForestRipple URMForestResidue URMForestExecute URMForestDirect \
         URMPostorderGraphPendingGrowth \
         URMPostorderGraphPendingSpace \
         URMRadixMap \
@@ -1500,6 +1533,9 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMSerialExact \
         URMBestOracle; do
       lean --trust=0 -M49152 -j1 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
+      if [[ $file == URMForestDirect ]]; then
+        lean --trust=0 -M49152 -j1 -DwarningAsError=true --run "$1/ForestRun.lean"
+      fi
     done
   ' _ "$olean_dir" "$dir"
 )
