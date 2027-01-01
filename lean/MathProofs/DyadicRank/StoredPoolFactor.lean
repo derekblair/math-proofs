@@ -22,8 +22,8 @@ abbrev Result := ℕ × ℕ × ℕ × Bank × ℕ
 def Correct (q n : ℕ) [Fact q.Prime] (N : Rows) (t : Shore) (xs ys : List ℕ)
     (dst out w : ℕ) (z : Result) :=
   let A := panel (ZMod q) n N t xs
-  let B := panel (ZMod q) n N t ys
   let l := Project.frame N t xs ys out w
+  let B : Matrix (Fin l.a) (Fin n) (ZMod q) := panel (ZMod q) n N t ys
   let c := z.2.2.2.1
   z.1 = ys.length ∧ z.1 = A.rank ∧ Packed dst w c ys ∧
     z.2.1 = (keys N t xs).length ∧ z.2.2.1 = (keys N t ys).length ∧

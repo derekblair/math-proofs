@@ -58,7 +58,7 @@ theorem descend_spec (hd : xs.Nodup) (hn : simple N xs) (hcol : t.2 ≤ n) (hq :
         ((hi.keep hu.window hl).restrict sr) hy (by omega)
         (hl.trans (Nat.le_add_right dst (w*(merge N (pick q) t d (left xs)).chosen.length)))
         (by omega) (hr.restrict hd hb sr) (ht.trans_eq hu.window.size.symm)
-      have z := branch_spec hd' (by rwa [halves]) hq (by rwa [halves]) (by rwa [halves])
+      have z := branch_spec (tmp := tmp) (out := out) hd' (by rwa [halves]) hq (by rwa [halves]) (by rwa [halves])
         hl (by rw [List.length_append,Nat.mul_add]; exact hs) (by rwa [halves]) ht a c hu hv
       dsimp only
       rw [← ea,show xs.length-(left xs).length = (right xs).length by omega,hu.count]

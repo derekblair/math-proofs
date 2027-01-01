@@ -61,15 +61,15 @@ theorem fromRaw_spec (hd : xs.Nodup) (ht : t.2 ≤ n)
     let ys := (merge M (pick q) t d xs).chosen
     let z := fromRaw q n d xs.length raw src names dir dst tmp out w t b
     let A := panel (ZMod q) n N t xs
-    let B := panel (ZMod q) n N t ys
     let l := Project.frame M t xs ys out w
+    let B : Matrix (Fin l.a) (Fin n) (ZMod q) := panel (ZMod q) n N t ys
     let c := z.2.2.2.1
     z.1 = ys.length ∧ z.1 = A.rank ∧ Packed dst w c ys ∧
       z.2.1 = (keys M t xs).length ∧ z.2.2.1 = (keys M t ys).length ∧
       Project.decode q xs.length l c * B = A ∧ Project.Matches l.base w l.m c B ∧
       Window src top b c ∧ z.2.2.2.2 ≤ fullPrice q w d N t xs := by
   obtain ⟨hr,hu,hc⟩ := prepare h
-  obtain ⟨hz,hv,hf⟩ := factor_spec hd (Raw.compact_simple ..) ht hq hw hr d
+  obtain ⟨hz,hv,hf⟩ := factor_spec hd (Raw.compact_simple N xs) ht hq hw hr d
   unfold Correct at hz
   simp only [Raw.compact_panel] at hz
   obtain ⟨ha,hb,hp,hm,hk,he,hg⟩ := hz

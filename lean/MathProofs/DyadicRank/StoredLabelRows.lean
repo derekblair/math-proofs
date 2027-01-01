@@ -52,9 +52,9 @@ theorem rows_spec {G : Route.Input n} (ht : Table o tab w b)
   | nil => exact ⟨Window.refl ..,by simp [Emit.serial,Packed],by simp [volume,relabel]⟩
   | cons x xs ih =>
     let js := G (vertex o ⟨x,hx x List.mem_cons_self⟩)
-    have h₁ : shuffled o G x = pos js := dif_pos (hx x List.mem_cons_self)
+    have h₁ : shuffled o G x = pos js := dite_eq_left (hx x List.mem_cons_self)
     have h₂ : Raw.positioned o G x = js.map (fun y => o.vertices.idxOf y) :=
-      dif_pos (hx x List.mem_cons_self)
+      dite_eq_left (hx x List.mem_cons_self)
     have h₃ : (pos js).length = js.length := List.length_map _
     rw [Emit.serial,h₁,h₃] at hp
     obtain ⟨he,hs⟩ := Emit.packed_cons.mp hp
@@ -75,7 +75,7 @@ theorem rows_spec {G : Route.Input n} (ht : Table o tab w b)
       omega
     · exact (congrArg Fin.val (e.read (k := src) (w := w) (.inl le_rfl))).trans he
     · rw [Emit.packed_append,List.length_map]
-      exact ⟨pu.keep wv (.inl le_rfl),pv⟩
+      exact ⟨pu.keep wv (.inl (by rw [List.length_map])),pv⟩
     · rw [cu,cv]
       ring
 

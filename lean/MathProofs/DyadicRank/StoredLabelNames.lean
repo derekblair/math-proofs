@@ -35,7 +35,8 @@ theorem numbers_spec (hw : i+k ≤ 2^w) (hr : dst+w*k ≤ b.size) :
       Emit.packed_cons.mpr ⟨?_,pv⟩,?_⟩
     · exact (congrArg Fin.val ((hv.read (k := dst) (w := w) (.inl le_rfl)).trans pu)).trans
         (narrow_ok _ _ (by omega))
-    · simp only [put_probes,cv,Nat.add_comm]
+    · simp only [put_probes,cv]
+      exact Nat.add_comm ..
 
 def index (n src ids dir w : ℕ) (b : Bank) :=
   let u := numbers w n 0 ids b
