@@ -1,5 +1,58 @@
 # Independent finite checks
 
+## Replaying tranche 106
+
+[Verification](../../../VERIFY-179.md#tranche-106-2026-12-31) · [External evidence](tranche106-external.log) · [Source inspection](tranche106-static.log) · [Open inputs](../../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-106)
+
+### Finite checks for Sections 917–929
+
+Run from this directory. Set `prior` to the existing absolute directory containing the numbered `67.g` from [replay99.sh](replay99.sh) and `scratch` to an unused absolute path outside the checkout. The 66-edge literals come directly from the repository. Python assertions must be enabled. The checks write their binaries and intermediate files only in scratch.
+
+```bash
+set -euo pipefail
+umask 077
+mkdir "$scratch"
+export TMPDIR="$scratch" OMP_NUM_THREADS=1
+for driver in restore94 spokes94; do
+    g++ -std=c++17 -O3 -march=native -Wall -Wextra -fopenmp "$driver.cpp" -o "$scratch/$driver"
+done
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -mpopcnt few106.cpp -o "$scratch/scan"
+b="$scratch/1830"
+python3 -IB outer96.py 18 30 > "$b.in"
+"$scratch/restore94" < "$b.in" > "$b.g" 2> "$b.log"
+"$scratch/spokes94" --68 < "$b.g" > "$b.out" 2> "$b.cnt"
+python3 -IB branch96.py "$b"
+python3 -IB critical106.py "$b"
+python3 -IB prices106.py
+python3 -IB loss106.py
+python3 -IB few106.py "$scratch/scan" "$prior/67.g"
+python3 -IB charge106.py
+```
+
+* [critical106.py](critical106.py) also runs with no argument, checking the literal graphs and the reference without requiring the 18/30 replay. The prefix adds a check against the first two lists on zero-based table 300. The two graphs refute the unrestricted `Next 56` premise in the alternative of tranche 105.
+* [prices106.py](prices106.py) checks every slope and degree, the pair rates, the row count and all four prior inventory minima. [loss106.py](loss106.py) counts affordable graphs on the low vertices and handles the three equality cases. [charge106.py](charge106.py) checks the truncated load, the independent triple, rounding and the four comparisons. The local example at two sixes asserts no completion.
+* [few106.cpp](few106.cpp) enumerates independent quadruples and emits each placement with at most two blanks. [few106.py](few106.py) checks the 67-edge file digest, tests the four private group sizes, enumerates compatible maximal rows and checks the two-row contradiction independently on the contact graphs. The hashes following each set of counts are of the scanner output, including its last line. The scan checks the supplied families. Coverage of all numberings remains a separate obligation.
+
+### Isolated source generation and kernel replay
+
+Use a fresh absolute path outside the checkout for each mode of [replay106.sh](replay106.sh). The recorded run used only the following mode, which invokes no Lean process.
+
+```bash
+bash replay106.sh "$sources" --sources
+```
+
+[scope104.py](scope104.py) and the previous four generators supply nine isolated prerequisites. [result106.py](result106.py) adds the census, both endpoint applications with individual floors and the proof on the doubles. [weak106.py](weak106.py) uses the charge at eights in the 131 comparison. It retains the small-graph statement `Weak106.Few` explicitly. Keep these isolated declarations separate from original modules that use the same names.
+
+For a future full run use the pinned Lean 4.35.0 executable with only its existing manifest dependencies on `LEAN_PATH`. The driver runs one worker at `-M24576 --trust=0 -j1 -t0 -DwarningAsError=true -DElab.async=false` and calls [audit101.py](audit101.py) with 28 named declarations and the full import list. On nibbles defer under memory or disk pressure. A full run needs a different scratch directory from the source inspection.
+
+```bash
+export LEAN=/absolute/path/to/lean
+export LEAN_PATH=/path/to/mathlib/.lake/build/lib/lean:...
+bash replay106.sh "$fresh"
+```
+
+**UNVERIFIED.** Generating 11 isolated sources, listing 208 modules and checking forbidden tokens establish no kernel or axiom result. The tranche 105 audit applies only to its own scope.
+
 ## Replaying tranche 105
 
 [Verification](../../../VERIFY-179.md#tranche-105-2026-12-31) · [Kernel log](tranche105-lean.log) · [Map counts](tranche105-stream.log) · [Three-blank comparison](tranche105-linked.log)

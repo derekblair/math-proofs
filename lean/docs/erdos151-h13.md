@@ -1,10 +1,29 @@
 # Erdős #151 at H = 13
 
-[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §916](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-105-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
+[Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through §930](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md#tranche-106-2026-12-31) · [Order-free statement](../MathProofs/Erdos151/RamseyAllH13.lean) · [Main](../MathProofs/Erdos151/Main.lean)
 
-## Tranche 106 · Correction at budget 56
+## Tranche 106 · Two floors and the local test at 132
 
-**PARTIAL.** The unrestricted `Next 56` in the alternative below has [two explicit counterexamples](../../preprints/erdos151-h13/checks/critical106.py) from §789. Either would contradict [next_cut](../MathProofs/Erdos151/RamseyStages104.lean) at 132 edges. The conditional Lean implication in tranche 105 still stands. Use the reduction to `Last104 Hot105.Many` or retain an exception for the subgraph on sevens. The examples do not challenge budgets 54 and 55.
+**PARTIAL. All new Lean is UNVERIFIED.** [Replay](../../preprints/erdos151-h13/checks/README.md#replaying-tranche-106) · [Static inspection](../../preprints/erdos151-h13/checks/tranche106-static.log) · [External checks](../../preprints/erdos151-h13/checks/tranche106-external.log)
+
+**Correction to the budget-56 alternative in tranche 105.** Two [literal counterexamples](../../preprints/erdos151-h13/checks/critical106.py) from §789 refute `Test68 132` and therefore the unrestricted `Next 56` by [next_cut](../MathProofs/Erdos151/RamseyStages104.lean). Both are critical at all 132 edges. Each has an eight leaving 68, and a spanning copy would omit an edge. The earlier conditional implication remains valid. The new argument below avoids that premise. The witnesses do not concern budgets 54 and 55.
+
+[RamseyCensus106](../MathProofs/Erdos151/RamseyCensus106.lean) and [census106](../../preprints/erdos151-h13/checks/result106.py) give the written reduction to `Census106.BySize`, `Tied105` and `Next 54` over the whole range 118–130. On residuals without a copy start with 67 at degree eight. At degree seven use 70–75 according to §918 up to 128, or 75 uniformly there, then 76 at 129 and 130. The degree cap suffices at six and below. These inputs remain open.
+
+### Four Lean hypotheses after tranche 106
+
+| Open hypothesis | Reduction and outstanding inputs |
+| --- | --- |
+| [PocketContactTest 258](../MathProofs/Erdos151/RamseyPocket91Test.lean) | Unchanged. [Contact105.two_floors](../../preprints/erdos151-h13/checks/reduced105.py) needs the two starting bounds at 129–130, `Tied105`, `Next 54` and five tests at 131–135 with the geometry of §910. |
+| [MarkSums.Sparse94](../MathProofs/Erdos151/RamseySparse94.lean) | Unchanged. [sparse105](../../preprints/erdos151-h13/checks/four105.py) uses the tied stage on 25/67 and the thirteen 25/68 branches at budget 54. |
+| [Endpoint117 131 forty131](../MathProofs/Erdos151/RamseyForty94.lean) | [endpoint131_two](../../preprints/erdos151-h13/checks/weak106.py) uses `Weak106.Few` from §921, `Tied105`, `Next 55`, `Orders106` for four profiles and the tests on `other` and `remaining` (4 + 11). [endpoint131_local](../../preprints/erdos151-h13/checks/result106.py) retains the 84-edge floor instead of the small count. Both use the individual floors and order cutoff of §924. Nine profiles remain externally. |
+| [Endpoint117 132 only132](../MathProofs/Erdos151/RamseyFloor117Limits.lean) | [endpoint132_local](../../preprints/erdos151-h13/checks/result106.py) needs `Local132` alone in addition to the endpoint hypotheses. In the passing (2,24,40) layer, require 68 edges at order 25 for pairs through a good six. The numbered coverage and [nine placement searches](../../preprints/erdos151-h13/checks/few106.py) still need formal proofs. |
+
+At 131, [RamseyCharge106](../MathProofs/Erdos151/RamseyCharge106.lean) charges sixes missing the low vertices to load above two at eights. The [small graph count](../../preprints/erdos151-h13/checks/loss106.py) bounds the number of sixes by two. The [rounding check](../../preprints/erdos151-h13/checks/charge106.py) supplies witnesses for the preceding comparison, and [RamseyGain106](../MathProofs/Erdos151/RamseyGain106.lean) replaces the inventory enumeration by the distinct partners of each row. The [external arithmetic](../../preprints/erdos151-h13/checks/prices106.py) recovers the four minima.
+
+At 132 the five unions through each good row cost at least 62 links. Sections 714–715 then require nine internal contacts. [RamseyDouble106](../MathProofs/Erdos151/RamseyDouble106.lean) rules this out for two good rows. This route avoids realizing the 72 certificates from §890.
+
+The isolated replay generated 11 sources in a 208-module closure. The static scan found zero forbidden tokens. No new kernel or axiom result is claimed. The full `RamseyCopy100`, `RamseyCopy67Bridge`, `RamseyContact100` and `RamseyEndpoint100` remain **UNVERIFIED**. General Erdős #151 remains open.
 
 ## Tranche 105 · Two starting floors and the endpoint comparisons
 

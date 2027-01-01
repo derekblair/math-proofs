@@ -1,10 +1,20 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 465 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-105-2026-12-31)
+[Manuscript, 472 pages](paper.md) · [TeX supplement](active-transfers.tex) · [Main PDF](paper.pdf) · [Supplement PDF](active-transfers.pdf) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md#tranche-106-2026-12-31)
 
-**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §916. The TeX supplement has 237 pages.
+**Tranche 98 · Order-free theorem verified in Lean.** If G is K₄-free and H(n) = 13, a set of at most n − 13 vertices meets every inclusion-maximal clique of size at least two. [The proof](../../lean/MathProofs/Erdos151/RamseyAllH13.lean) has no order assumption. Lean also checked [the extension to two small vertices](../../lean/MathProofs/Erdos151/RamseyTwoCenters.lean) in each undetermined four-clique. Both PDFs reach §930. The TeX supplement has 243 pages.
 
 The [standalone replay](checks/README.md#replaying-the-order-free-proof) replaces the two long interval modules with price proofs of all four block statements. The [log](checks/tranche98-lean.log) gives fresh build results and the axiom audit over all 415 modules. The ordinary whole-project build and the old interval chains remain unverified.
+
+## Tranche 106 · A local proof at 132 edges
+
+**PARTIAL. The new Lean sources are UNVERIFIED.** Sections 917–930 give a two-floor reduction for the census through 130 edges. At 131 they replace the 84-edge input to the forty-incidence comparison by a count on the vertices below eight, and recover the aggregate gain directly from the individual restoration floors. Nine profiles remain externally.
+
+At 132 edges the unrestricted budget-56 assumption in the previous alternative is false. [Two explicit graphs](checks/critical106.py) show why. The replacement argument needs a 68-edge floor only for order-25 restorations through a good six. Among the numbered tables there are nine placements to test. [None extends](checks/few106.py) to seven compatible rows. That floor forces two good rows to have more contacts than the eight doubles can support. The argument depends on the stated table coverage and endpoint hypotheses.
+
+[Replay instructions](checks/README.md#replaying-tranche-106) · [External checks](checks/tranche106-external.log) · [Static source scan](checks/tranche106-static.log) · [Four open tests](../../lean/docs/erdos151-h13.md#four-lean-hypotheses-after-tranche-106)
+
+The full copy, bridge, contact and endpoint chains remain **UNVERIFIED**. General Erdős #151 is open.
 
 ## Tranche 105 · Two starting floors and a weighted deletion count
 
