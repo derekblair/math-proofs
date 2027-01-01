@@ -27781,4 +27781,358 @@ moves agree traversal by traversal with the instrumented sorts.
 The separate sort of the original edges is excluded.
 \endgroup
 
+\page{Cancellation one middle role at a time}
+\begingroup\normalsize
+\head{Computing the multiplier.}
+Use the reversed restricted words of Section 597. Give the empty
+word weight one. When the next role opens a block, keep the
+weight. When it joins a block of size $m$, multiply by $-m$.
+Every identifier below the next unused identifier occurs, by
+induction on the word. Thus in the second case $m>0$, and
+\[
+ (-1)^m m!=(-m)(-1)^{m-1}(m-1)! .
+\]
+The target \code{mu\_blocks} identifies this recurrence with
+$\mu$ of Section 580 in any commutative ring. It needs no
+division, even for a prime dividing a block factorial.
+
+\head{Fix an assignment.}
+Write $y$ for the list of images in the same order as the roles.
+A word $w$ is compatible if some map on its block identifiers
+gives $y$. The map is then determined on the identifiers used.
+Associate $\mu(w)$ to a compatible word and zero to any other.
+For a new image $x$, a new block is always possible from a
+compatible parent. An existing block is possible exactly when its
+image is $x$. Their sizes sum to the number $d_y(x)$ of occurrences
+of $x$ in $y$. An incompatible parent has no compatible child.
+Hence the total mass satisfies
+\[
+                 M(x::y)=(1-d_y(x))M(y).
+\]
+This is \code{children\_sum} followed by \code{generation\_sum}.
+
+\head{Only distinct images survive.}
+The empty assignment has mass one. A repeated image in the tail
+already gives zero. Otherwise $d_y(x)$ is zero or one, so the
+next step keeps mass one precisely for a new image. Thus
+\code{cancel} gives the distinctness indicator, including in
+small characteristic. This proof works directly on the generated
+list of words.
+\endgroup
+
+\page{From grouped replies to a marked sum}
+\begingroup\normalsize
+\head{A contract for each site.}
+Let $T$ be a finite list of pairs $(y,z)$ with $|y|=p$ and
+$z\in\mathbb Z$. Repetitions are allowed. A grouped reply for $w$
+has marked tangent equal, modulo $q$, to the sum of the $z$ for
+which $w$ is compatible with $y$. Denote this sum by $B_T(w)$.
+Write $\Pi_p$ for the generated partition list. Interchanging the two finite sums and applying Section 605 gives
+\[
+ \sum_{w\in\Pi_p}\mu(w) B_T(w)
+      = \sum_{(y,z)\in T,\ y\ \mathrm{distinct}} z =: D(T).
+\]
+The target \code{weighted\_sum} gives this identity in the ring.
+The list $T$ specifies what the grouped answers mean. The program
+does not enumerate it.
+
+\head{Appending to a job.}
+In the setting of Section 601, take a legal prefix, an output
+address $j$ and one live source address per partition. Issue the
+record $v_j-v_j$ with equal parents to make a fresh zero. Then
+issue one affine record per word with coefficient $\mu(w)$ and
+the current accumulator as first parent. Each step preserves
+all old live values and tangents. The new tangent is the old
+accumulator tangent plus $\mu(w)$ times the source tangent.
+A source may be reused. For $L$ words this suffix adds
+\[
+            6(L+1)\ \text{words},\qquad
+            17(L+1)\ \text{word accesses}.
+\]
+The count includes playback. The seed is already in the old
+charge. A zero multiplier still issues a record.
+
+\head{Interpretation.}
+By \code{finish\_spec} the final marked tangent is $D(T)$
+modulo $q$. With this contract at every selected prime and
+$|D(T)|\le B$, \code{recover\_distinct} returns the signed sum.
+The next construction replaces the first record by a literal.
+\endgroup
+
+\page{Allocating a leaf after an operation}
+\begingroup\normalsize
+\head{A second kind of command.}
+Reserve word zero for the null address and start the cursor at
+one. Either command may skip $g$ words for unrelated data. At
+the next free word a leaf writes $(v,0)$, leaves the head link
+alone and advances by two. A gate writes the six words of
+Section 581 and points the head at the new value. The last
+command of a prefix can be a leaf. In particular, the head link
+and the most recent value address can differ.
+For $l$ leaves and $m$ gates the end cursor is
+\[
+                     1+\sum g+2l+6m .
+\]
+Only gates need live parents. Every earlier live value and its
+adjoint lie strictly below the cursor.
+
+\head{Where to count the leaf.}
+Keep a mathematical input set of all the leaves and a live set
+of all values. Mark one leaf address $i$ by its value. At every
+other leaf insert tangent zero. To apply Section 581 after
+allocating a new leaf $j$, extend both files at $j$, which lies
+outside the old live set. All earlier gate recurrences still hold.
+Insert $j$ into both sets of the validity statement. This is
+\code{insert\_leaf}, proved by induction over the old records.
+At each step the old destination differs from $j$, and the
+two insertions commute. There is no need to move a physical word.
+
+\head{Any live seed.}
+The gate case now uses the same extension argument as Section 600.
+The target \code{valid} gives all recurrences on the final files.
+The marked leaf is unchanged, so for any live output $k$,
+\code{weighted} identifies $v_i$ times the final adjoint at $i$
+with the marked tangent at $k$. This includes seeding an input,
+a late literal or an earlier gate.
+\endgroup
+
+\page{Six consecutive words on a bit array}
+\begingroup\normalsize
+\head{Word operations.}
+At word $j$ use the $W$ bits beginning at $jW$, low bit first,
+in one array of one-bit words. The array can start dirty. A fetch
+and a store each make exactly $W$ probes by \code{probes}.
+If $(j+1)W$ fits the array and $x<2^W$, storing $x$ there
+preserves the length, returns $x$ on a read and leaves every
+other word unchanged. This follows from the disjoint intervals
+in \code{set\_spec}. Iterating it gives \code{write\_spec} for
+a contiguous list, preserving all words before its start.
+
+\head{One relation for the three views.}
+For each command require its value and adjoint to occupy words
+$j,j+1$ and to equal the canonical residues of those two fields.
+For a gate also require
+\[
+       (b_{j-4},b_{j-3},b_{j-2},b_{j-1})
+            =(\text{old head},x,y,c).
+\]
+Here $b_h$ denotes a word of the bank. The tag $c=q$ specifies a
+product. All other emitted tags are residues below $q$.
+The relation \code{View} puts no conditions on skipped words.
+A change at $i+1$ for a live $i$ affects only its adjoint field.
+Indeed an earlier adjoint ends before the current command begins.
+The newest adjoint follows its own value and the entire old
+prefix. These two cases prove \code{View.change}.
+
+\head{Filling the array.}
+Assume live operands, $q,c_{\rm end}<2^W$ and at least
+$c_{\rm end}W$ bits. A gate takes its two operands from the bank.
+Earlier links and operands are below the cursor, so all fields
+fit. The new write preserves the prefix relation and initializes
+the new adjoint to zero. By \code{fill\_spec} this holds after
+every command. The pass returns the cursor, head and gate count.
+\endgroup
+
+\page{Watching a leaf during packed playback}
+\begingroup\normalsize
+\head{Walking the physical chain.}
+At address $j$ read the four preceding words. Decode tag $q$
+as a product and every smaller tag as its coefficient. Read the
+adjoint at $j+1$. For a product also read the two parent values.
+Add each contribution to its parent in turn, reading the current
+adjoint immediately before writing the sum. The second read must
+see the first update when the parents coincide. Continue at the
+saved predecessor, using the gate count returned by the forward
+pass as fuel.
+
+\head{A leaf outside the prefix.}
+Fix the address $i$ to be read at the end. In addition to the
+relation on the remaining prefix, keep the two words at $i,i+1$
+equal to their mathematical fields. Either $i$ is a leaf in the
+prefix or $i$ is at or above its cursor. On passing a leaf the
+prefix shrinks without consuming any fuel. If that was the
+watched leaf, the second alternative now holds. On passing a
+gate, both parents are in the shorter prefix. In the first
+alternative use the new prefix relation to recover the watched
+words. In the second, both updated adjoints lie below $i$.
+This gives \code{pull\_spec} and then \code{back\_spec} by
+induction, even for literals between gates.
+
+\head{Result.}
+Seed a live address $k$ by writing one to its adjoint. For $m$
+records including $z$ products, playback and seed use
+$1+9m+2z$ accesses. By \code{play\_spec} the product of the
+two final fields at any leaf equals its marked output tangent.
+The loop needs only the bank, width, modulus, count and head.
+The proof uses the list to justify the decoded addresses. The
+loop has no error guarantee for a corrupted bank.
+\endgroup
+
+\page{Sharing the signed scan across sites}
+\begingroup\normalsize
+\head{The site loop.}
+Keep $N$ words of width $W$ in a separate array, initially zero.
+Take the selected moduli in reverse list order. Let $m$ denote
+the product already processed and $X_i$ the current word at
+site $i$. Once per prime $q$ form the residues of $B$ and $m$,
+invert the latter, and compute $mq$. Given a value and adjoint
+pair $(v_i,g_i)$ in the field, process the sites in ascending
+order. Read $X_i$ before replacing it by
+\[
+ X_i+m d_i,\qquad
+ d_i=\big[(v_i g_i+B-X_i)m^{-1}\big]_q .
+\]
+Here brackets denote the canonical residue. The update uses
+the modular multiplier for scaling, the shared seed for the
+digit, wide multiplication and a ripple addition. The old
+word is below $m$, hence the new one is below $mq<2^W$.
+The assignment affects no other site. By \code{scan\_spec},
+each entry equals the scalar mixed-radix state on the same
+processed primes.
+
+\head{Readback.}
+Issue a zero leaf after all grouped replies, then one linear
+gate per partition, with sources as in Section 606. This
+uses $2+6L$ words beyond the supplied prefix. The targets
+\code{total\_distinct} and \code{pairs\_eq} identify the
+scaled result for a site with $D(T_i)$ in the field. Supply
+enough bits for the completed program at each prime, within
+the ceiling of Section 599. The word width covers all tags
+and word addresses by \code{word\_fit}.
+
+Under the contract of Section 606 at every prime and
+$|D(T_i)|\le B$, the final word is the nonnegative integer
+$D(T_i)+B$, since the modulus product exceeds $2B$.
+Subtracting $B$ gives \code{serve} for all $N$ sites. The
+bank of CRT words is distinct from the bit array of Section 608.
+\endgroup
+
+\page{The combined charge}
+\begingroup\normalsize
+\head{The packed program.}
+In addition to the playback charge of Section 609, allow
+two writes per leaf, eight accesses per gate and six field
+operations per gate for both passes. Thus
+\[
+  2l+8m+1+9m+2z+6m\le5c_{\rm end}.
+\]
+Each word transfer uses $W$ bit probes. The step tariff
+dominates $W(1+A)$ by \code{transfer\_le}.
+
+\head{The signed array.}
+Write $b$ for the residue width, $t$ for the number of primes
+and $P=4(b+1)b$. The shared and per-site column counts are
+\[
+ \begin{aligned}
+ C&=8(b+1)W+2bP+2W(b+1),\\
+ S&=3P+4(b+1)W+4(b+1)+2Wb+W .
+ \end{aligned}
+\]
+These include the digit calculation and weight scaling.
+With $b+1,t\le A$ and $W=A^2$, they are at most
+$18A^3$ and $23A^3$. Count the clears, a prime read, two
+operand reads and two bank accesses per site per prime,
+and a final read and subtraction at each site. The resulting
+charge in columns and word accesses satisfies
+\[
+ t(C+NS)+N+t(1+4N)+N(W+1)\le32(N+1)A^4.
+\]
+
+\head{Across all primes.}
+Let $D=16F$ and use $J$ of Section 602. Assume
+$N\le(p+2)n$, $p\ge1$, the cursor bound of Section 602 and
+the group and $Q$ bounds of Section 604. The target
+\code{combined\_bits} bounds the total of the preceding charges,
+screening columns and grouped batch charges, priced at the
+step tariff, by
+\[
+ \big[68F^4+(p+4)(5J+9p!)+32(p+2)D^4\big]
+ \,600D^7 Q\lambda^{p+10}.
+\]
+This is an account of specified operations. It excludes the cost
+of producing the supplied prefix, source tables and coefficients.
+\endgroup
+
+\page{A graph interpretation of the signed pins}
+\begingroup\normalsize
+\head{Assignments.}
+Take a loopless directed graph on $n$ vertices given by neighbor
+lists. Use two special roles $s,t$ and a role $u_i$ for each
+$i\in\{0,\ldots,p-1\}$. Require the edges
+$s\to u_i$ and $u_i\to t$. For a requested role and vertex,
+take all assignments respecting these edges and the request,
+with distinct images at $s,t$. Allow the middle images to repeat.
+List membership tests each edge, so duplicates in a row do not
+multiply its contribution.
+
+Form $T$ by pairing each list of middle images, in role order,
+with the product of the $p+2$ selected integer weights. Each
+assignment contributes once, including when two pairs are equal.
+The grouped mass for $w$ is the sum over these assignments
+that are constant on each block of $w$. By \code{branch\_mass}
+its reduction modulo $q$ is exactly the contract in Section 606.
+
+\head{Identifying the surviving assignments.}
+Looplessness separates every middle image from both endpoints.
+As the endpoints are distinct, the list of middle images has no
+repeat exactly when the whole assignment is injective.
+The target \code{tighten} gives equality with the injective
+assignment set of \code{Raw.maps}. Restricting either side to
+the requested pin gives \code{distinct\_target}. If each weight
+has magnitude at most $M$, the reference mass bound gives
+\[
+            |D(T)|\le n^{p+2}M^{p+2}=(nM)^{p+2}.
+\]
+No separate assumption on the signed answer is needed.
+
+\head{The graph theorem.}
+Take any finite list of requests. For each selected prime assume
+a legal prefix with live grouped replies whose marked tangents
+are the grouped masses at the requested leaves. Under the capacity
+conditions of Section 610, \code{graph\_pins} returns all the
+signed weighted injection pins. Deriving the prefix and its marked
+tangents from the interleaved file remains open.
+\endgroup
+
+\page{Checking the packed trace and the site loop}
+\begingroup\normalsize
+\head{Packed graph runs.}
+The test \code{check\_cut\_bit\_packed.py} uses little-endian
+17- and 19-bit words over bytes filled initially with unrelated
+bits. For three loopless graphs with $(n,p)=(5,3),(6,4),(4,3)$,
+it scans endpoint pairs directly and contracts one block at a
+time. It adds each completed block-partition reply to the
+accumulator immediately. Extra gates test equal parents with
+a nonzero effect, using
+$((a+1)^2-a^2-1)/2=a$ at odd primes.
+Of 67 seeded runs, 38 seed an earlier value.
+\[
+\begin{array}{lr@{\qquad}lr}
+ \text{Grouped calls}&605&\text{Literal pairs}&2{,}138\\
+ \text{Records}&39{,}799&\text{Products}&21{,}166\\
+ \text{Equal parents}&239&\text{Modular pins}&1{,}877\\
+ \text{Heap bits read}&7{,}273{,}826&\text{Heap bits written}&5{,}880{,}504
+\end{array}
+\]
+The weighted sums and all 81 signed pins agree with independent
+enumeration of injections. Four corruption controls cover a short
+chain, a cycle, a tag above the modulus and a legal tag with
+wrong semantics. The last fault needs a value check.
+
+\head{Arithmetic runs.}
+In \code{check\_cut\_bit\_pins.py} use the pin of $x^2+cx$
+at $x$ with $c$ chosen to hit signed test values, including
+the two endpoints of the interval. Run actual adder columns at
+width $bt+1$ and check the larger $A^2$ bound numerically.
+Across 19 cases with 135 prime rounds, the 694 updates and
+72 signed reads used 8,760,762 columns and 3,055 accesses,
+as predicted. Empty banks and empty prime lists are included.
+
+\head{Boundary.}
+The tests use Python for control. The fast factors, contractions,
+input preparation, other arrays and stack traffic still need a
+common implementation proof. The unrestricted bit bound and
+the analogous integration on the doubled host remain open.
+\endgroup
+
 \end{document}
