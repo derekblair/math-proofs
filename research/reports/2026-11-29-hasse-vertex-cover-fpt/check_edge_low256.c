@@ -1,7 +1,7 @@
 /* Backwards differences modulo 2^256. At b the table contains
    nabla^k p(b) as four little-endian 64-bit words per entry. Subtract in
    order of increasing k, then count p(b-1). Return the popcount of each
-   word and the sum of the top words as a 128-bit total. */
+   word and its own 128-bit sum. Each sum fits in 96 bits. */
 #ifdef NDEBUG
 #error "enable assertions"
 #endif
@@ -27,31 +27,42 @@ static inline __attribute__((always_inline))
 void run(unsigned d, uint32_t n, uint64_t *table, uint64_t *out) {
     uint64_t row[MAX_DEGREE+1][LIMBS];
     uint64_t count[LIMBS] = {0, 0, 0, 0};
-    dword tops = 0;
+    dword sums[LIMBS] = {0, 0, 0, 0};
     for (unsigned j = 0; j <= d; ++j)
         for (unsigned i = 0; i < LIMBS; ++i)
             row[j][i] = table[LIMBS*j+i];
     for (uint32_t i = 0; i < n; ++i) {
         for (unsigned j = 0; j < d; ++j)
             subtract(row[j], row[j+1]);
-        for (unsigned i = 0; i < LIMBS; ++i)
+        for (unsigned i = 0; i < LIMBS; ++i) {
             count[i] += __builtin_popcountll(row[0][i]);
-        tops += row[0][LIMBS-1];
+            sums[i] += row[0][i];
+        }
     }
     for (unsigned j = 0; j <= d; ++j)
         for (unsigned i = 0; i < LIMBS; ++i)
             table[LIMBS*j+i] = row[j][i];
-    for (unsigned i = 0; i < LIMBS; ++i)
+    for (unsigned i = 0; i < LIMBS; ++i) {
         out[i] = count[i];
-    out[LIMBS] = (uint64_t)tops;
-    out[LIMBS+1] = (uint64_t)(tops >> 64);
+        out[LIMBS+2*i] = (uint64_t)sums[i];
+        out[LIMBS+2*i+1] = (uint64_t)(sums[i] >> 64);
+    }
 }
 
-void low256(unsigned degree, uint32_t n, uint64_t *table, uint64_t *out) {
+void low256_sums(unsigned degree, uint32_t n, uint64_t *table, uint64_t *out) {
     assert(degree >= 2 && degree <= MAX_DEGREE);
     switch (degree) {
 #define CASE(d) case d: run(d, n, table, out); break
         CASE(2); CASE(3); CASE(4); CASE(5); CASE(6);
 #undef CASE
     }
+}
+
+/* Preserve the six-word output used by earlier callers. */
+void low256(unsigned degree, uint32_t n, uint64_t *table, uint64_t *out) {
+    uint64_t full[3*LIMBS];
+    low256_sums(degree, n, table, full);
+    for (unsigned i = 0; i < LIMBS; ++i) out[i] = full[i];
+    out[LIMBS] = full[3*LIMBS-2];
+    out[LIMBS+1] = full[3*LIMBS-1];
 }

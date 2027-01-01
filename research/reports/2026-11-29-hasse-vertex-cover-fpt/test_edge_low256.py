@@ -4,7 +4,8 @@ from pathlib import Path
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
-from check_edge_low256 import LIMBS, MOD, TOP, above, at, backward, load, residues, total, words
+from check_edge_low256 import (LIMBS, MOD, above, at, backward, check_slices,
+                               load, residues, slices, total, words)
 
 
 class BoundTests(TestCase):
@@ -45,10 +46,29 @@ class BoundTests(TestCase):
             residues(damage, (1, 1, 1), 0, 1)
 
     def test_damaged_sum(self):
-        def damage(d, n, table, out):
-            out[LIMBS] += 1
-        with self.assertRaises(AssertionError):
-            residues(damage, (1, 1, 1), 0, 5)
+        # All-zero data leave the endpoint table unchanged. Each of the
+        # eight sum fields must still be checked, including the top carry.
+        for index in range(LIMBS, 3*LIMBS):
+            def damage(d, n, table, out):
+                out[index] = 1
+            with self.subTest(index=index), self.assertRaises(AssertionError):
+                residues(damage, (0, 0, 0), 0, 5)
+
+    def test_bad_slice_range(self):
+        for job in [((MOD, 1, 1), 0, 40), ((3, -20, 1), 0, 40), ((0, 0, 1), 1, 2)]:
+            with self.subTest(job=job), self.assertRaises(AssertionError):
+                slices(None, job)
+
+    def test_slice_errors_cannot_cancel(self):
+        job = ((1, 2, 1), 2, 60555268)
+        records = [([i+2, 0, 0, 0], 0) for i in range(16)]
+        altered = list(range(2, 18))
+        altered[0] += 1
+        altered[1] -= 1
+        with patch("check_edge_low256.load"), patch("check_edge_low256.ordered", return_value=[[job]]), \
+                patch("check_edge_low256.slices", return_value=records), \
+                patch("check_edge_low256.read", return_value={job: altered}), self.assertRaises(AssertionError):
+            check_slices(None, 1, 2)
 
 
 @skipUnless(os.environ.get("HASSE_LOW256_LIB"), "compile check_edge_low256.c")
@@ -89,6 +109,19 @@ class NativeTests(TestCase):
         for p in ((1, 2, 1), (17, -8, 5, 12, 2**36), (1, 0, 0, -1606078125,
                   247898272500000, -96383658412800000, 208971104256000000)):
             self.check_interval(p, 60555269-33333, 60555269)
+
+    def test_slice_boundaries(self):
+        # Use short slices including an unequal last slice. Each native
+        # run starts from scratch, including differences at the right edge.
+        p = (2**192-15, 15, 2**104, -12, 111)
+        job = p, 2, 278
+        with patch("check_edge_certificates.STEP", 17):
+            results = slices(self.scan, job)
+        for i, (counts, amount) in enumerate(results):
+            first = 2+17*i
+            values = [at(p, x) for x in range(first, first+17 if i < 15 else 279)]
+            self.assertEqual(sum(counts), sum(x.bit_count() for x in values))
+            self.assertEqual(amount, sum(values))
 
     def test_bits_above_the_word(self):
         # Here the higher contribution is positive and must be bounded.
