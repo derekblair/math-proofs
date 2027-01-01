@@ -78,7 +78,8 @@ def Strike108 : Prop :=
 
 theorem clean108 (strike : Strike108) (base : Tied105) (more : Next 55)
     {X : Point → Finset Point} (r : ResidualGraph 131 131 X) (out : ¬ Contains34 X)
-    (cut : Cuts76 r.graph) (old : Cuts67 r.graph) : ∀ x, 7 ≤ deg r.graph x := by
+    (cut : Cuts76 r.graph) (old : Cuts67 r.graph) :
+    (∀ x, 7 ≤ deg r.graph x) ∧ (∀ x, 2 ≤ Parity104.load r.graph x) := by
   have m : mass r.graph univ = 262 := r.mass_eq.trans (le_antisymm r.upper r.lower)
   have firstCut : Copy67 := copy105 base
   have nextCut : Endpoint99.At131 := fun s v c => CutFloor104.next_cut more s v c
@@ -88,13 +89,22 @@ theorem clean108 (strike : Strike108) (base : Tied105) (more : Next 55)
     obtain ⟨_,even⟩ := mass_even r.graph (dual r.graph univ x)
     by_contra! small
     exact out (nextCut r x ⟨d,by omega⟩)
-  refine Radius108.seven r.thin34 m ?_ eight
-  intro x d
-  have := cut x d
-  obtain ⟨_,even⟩ := mass_even r.graph (dual r.graph univ x)
-  by_contra! small
-  obtain ⟨u,du,bad⟩ := strike X r x d (by omega)
-  have := eight u du
+  have seven : CutFloor103.At r.graph 7 154 := by
+    intro x d
+    have := cut x d
+    obtain ⟨_,even⟩ := mass_even r.graph (dual r.graph univ x)
+    by_contra! small
+    obtain ⟨u,du,bad⟩ := strike X r x d (by omega)
+    have := eight u du
+    omega
+  have low := Radius108.seven r.thin34 m seven eight
+  refine ⟨low,?_⟩
+  intro x
+  have := low x
+  have cap : deg r.graph x ≤ 8 := r.thin34.deg (mem_univ x)
+  have split := Parity104.split r.thin34 x
+  have at7 := seven x
+  have at8 := eight x
   omega
 
 theorem labels108 {A : SimpleGraph Point} {L : Point → Label}
@@ -127,7 +137,7 @@ set_option synthInstance.maxSize 2048 in
 theorem endpoint131_radius (strike : Strike108) (base : Tied105) (more : Next 55)
     (test : Endpoint117 131 nine108) : Endpoint117 131 forty131 := by
   intro X r out L inv listed shape degree p budget cut old price sat upper floor charge contacts
-  have n := labels108 (clean108 strike base more r out cut old) degree
+  have n := labels108 (clean108 strike base more r out cut old).1 degree
   exact test X r out L inv (filter108.2 _ listed n)
     shape degree p budget cut old price sat upper floor charge contacts
 
