@@ -1,8 +1,9 @@
 """Compare the Lean projection bank with dense simultaneous elimination.
 
 Run with python3 -B and --emit, then give the Lean stdout to --verify.
-The generated test supplies both sorted key files and the basis names.
-It supplies neither a pivot transcript nor any expected output.
+By default the test supplies two sorted key files and the basis names.
+Add --rows to both invocations to start from length-prefixed rows and
+names instead. Neither input includes a pivot transcript or any answers.
 """
 import argparse
 import json
@@ -42,8 +43,26 @@ def cases():
             yield q, n, rows, basis, names, w, base
 
 
-def emit():
-    print('''import MathProofs.DyadicRank.StoredProjectResult
+def serial(n, rows):
+    # Two misses bracket the descending in-range targets in each row.
+    return [z for row in rows for z in [len(row)+2, n-1, *sorted(row, reverse=True), 0]]
+
+
+def emit(use_rows=False):
+    if use_rows:
+        module = 'StoredProjectRows'
+        layout = '''let src := base
+        let basis := src+w*(m+3*x)
+        let names := basis+w*(hits+3*a)
+        let dst := names+w*a
+        let l : Frame := ⟨a,hits,dst+w*m,w⟩
+        let size := max (max (dst+2*w*m) (l.base+2*w*l.m)) (limit l+w*x*a)'''
+        call = '(Project.fromRows q n x a src basis names dst w (2,n-2) b).2.2'
+    else:
+        module = 'StoredProjectResult'
+        layout = 'let l : Frame := ⟨a,hits,base+w*m,w⟩'
+        call = 'Project.solve q n x m base l b'
+    print('''import MathProofs.DyadicRank.MODULE
 open DyadicRank
 open DyadicRank.Sieve.Pinned.Discovery.Bitmap.Slab
 open DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine
@@ -53,21 +72,24 @@ def checkProjection (chunks : List String) : IO Unit := do
     for line in chunk.splitOn "," do
       match (line.splitOn " ").map String.toNat! with
       | q :: n :: x :: m :: base :: a :: hits :: w :: input =>
-        let l : Frame := ⟨a,hits,base+w*m,w⟩
-        let dirty := Array.replicate (limit l+w*x*a+7) (Arena.narrow 1 1)
+        LAYOUT
+        let dirty := Array.replicate (SIZE+7) (Arena.narrow 1 1)
         let b := input.zipIdx.foldl (fun z u =>
           store (base+w*u.2) (Arena.narrow w u.1) z) dirty
-        let r := Project.solve q n x m base l b
+        let r := CALL
         IO.println r.2
         IO.println (r.1.toList.map Fin.val)
       | _ => throw (IO.userError "malformed panel")
 
-#eval checkProjection [''')
+#eval checkProjection ['''.replace('MODULE', module).replace('LAYOUT', layout)
+          .replace('SIZE', 'size' if use_rows else 'limit l+w*x*a').replace('CALL', call))
     inputs = []
     for q, n, rows, basis, names, w, base in cases():
         xs, ys = keys(rows), keys(basis)
         header = [q, n, len(rows), len(xs), base, len(basis), len(ys), w]
-        inputs.append(' '.join(map(str, header+xs+ys+names)))
+        files = serial(n, rows)+serial(n, basis) if use_rows else xs+ys
+        assert all(0 <= u < 1 << w for u in files+names)
+        inputs.append(' '.join(map(str, header+files+names)))
     print(',\n'.join('  "' + ','.join(inputs[i:i+64]) + '"'
                      for i in range(0, len(inputs), 64)) + ']')
 
@@ -125,7 +147,55 @@ def comparisons(file, target, stats):
     return count
 
 
-def reference(q, n, rows, basis, names, w, base, stats):
+def merge_sort(bank, lo, hi, tmp):
+    """Return word transfers, sharing one scratch start across the tree."""
+    if hi-lo <= 1:
+        return 0
+    mid = (lo+hi+1)//2
+    cost = merge_sort(bank, lo, mid, tmp) + merge_sort(bank, mid, hi, tmp)
+    i, j = lo, mid
+    for k in range(hi-lo):
+        cost += (i < mid) + (j < hi) + 1
+        if j == hi or (i < mid and bank[i] <= bank[j]):
+            bank[tmp+k] = bank[i]
+            i += 1
+        else:
+            bank[tmp+k] = bank[j]
+            j += 1
+    bank[lo:hi] = bank[tmp:tmp+hi-lo]
+    return cost + 2*(hi-lo)
+
+
+def prepare(n, rows, basis, names, w, words, stats):
+    """Overlay the two sorts and final projection in execution order."""
+    m, hits = len(keys(rows)), len(keys(basis))
+    bank = [(1 << w)-1] * max(2*m, m+2*hits, len(words))
+    source = serial(n, rows) + serial(n, basis)
+    file = iter(source)
+    pos = sorting = 0
+    for pool in (rows, basis):
+        start = pos
+        for i in range(len(pool)):
+            for _ in range(next(file)):
+                j = next(file)
+                if 2 <= j < n-2:
+                    bank[pos] = j*len(pool)+i
+                    pos += 1
+        sorting += merge_sort(bank, start, pos, pos)
+        assert bank[start:pos] == keys(pool)
+    assert next(file, None) is None and pos == m+hits
+    bank[pos:pos+len(names)] = names
+    pos += len(names)
+    assert bank[:pos] == words[:pos]
+    bank[pos:len(words)] = words[pos:]
+    emission = len(source)+m+hits
+    copy = 2*len(names)
+    stats.update(emit_probes=w*emission, sort_probes=w*sorting, copy_probes=w*copy,
+                 emitted=m+hits, skipped=2*(len(rows)+len(basis)))
+    return source+names+bank, emission+sorting+copy
+
+
+def reference(q, n, rows, basis, names, w, base, stats, use_rows=False):
     x, a = len(rows), len(basis)
     xs, ys = keys(rows), keys(basis)
     tape, _ = scan(basis, q, Counter())
@@ -144,35 +214,40 @@ def reference(q, n, rows, basis, names, w, base, stats):
                 searches += comparisons(ys, j*a+k, stats)
     projection = x*(a+a*(1+4*a)) + searches
     words = xs + ys + names + workspace + [u for v in c for u in v]
+    preparation = 0
+    if use_rows:
+        words, preparation = prepare(n, rows, basis, names, w, words, stats)
     assert all(0 <= z < 1 << w for z in words)
     bits = [1]*base + [z >> k & 1 for z in words for k in range(w)] + [1]*7
+    probes = w*(preparation+selection+projection)
     stats.update(runs=1, drops=a < rank(rows, range(n)), zero_rank=a == 0,
                  coefficients=x*a, bits=len(bits), guard_bits=base+7,
                  selection_probes=w*selection, projection_probes=w*projection,
-                 search_probes=w*searches, probes=w*(selection+projection))
-    return w*(selection+projection), bits
+                 search_probes=w*searches, probes=probes)
+    return probes, bits
 
 
-def verify(path):
+def verify(path, use_rows=False):
     stats = Counter()
     with path.open() as lines:
         for i, case in enumerate(cases()):
-            probes, bits = reference(*case, stats)
+            probes, bits = reference(*case, stats, use_rows)
             assert int(next(lines)) == probes, ('probes', i, case)
             assert json.loads(next(lines)) == bits, ('bank', i, case)
         assert next(lines, None) is None
-    print('factor', dict(sorted(stats.items())))
+    print('rows' if use_rows else 'factor', dict(sorted(stats.items())))
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rows', action='store_true', help='use length-prefixed row inputs')
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--emit', action='store_true')
     mode.add_argument('--verify', type=Path)
     args = parser.parse_args()
     if args.emit:
-        emit()
+        emit(args.rows)
     else:
-        verify(args.verify)
+        verify(args.verify, args.rows)
