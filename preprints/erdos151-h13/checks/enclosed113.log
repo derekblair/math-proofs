@@ -1,0 +1,15 @@
+Envelope witness data SHA-256 158477f31e69bb815be4dcfcc63483e8478a566d602ee08802ed77b48d353c4b
+distinct 67 cuts, graphs at 129, 130, 131 5 1 3 7
+25/67 layouts, packs, rejected 5 9 1
+Enclosed by edge count [(131, 8)] distinct images 7
+All 132 edges critical by (layout, critical graph) []
+Passing packs and maps SHA-256 a89b02acd428ef94aefa784a80c0521c043e4b0256d953a9622dcb4602993a73
+graphs, cuts, cumulative layouts 1 12 2
+graphs, cuts, cumulative layouts 13 120 11
+graphs, cuts, cumulative layouts 66 420 29
+graphs, cuts, cumulative layouts 166 348 29
+graphs, cuts, cumulative layouts 2 8 31
+25/68 layouts, packs, rejected 31 92 30
+Enclosed by edge count [(132, 58)] distinct images 32
+All 132 edges critical by (layout, critical graph) [((14, 0), 1), ((14, 1), 2), ((16, 0), 1)]
+Passing packs and maps SHA-256 5fce85dcb586408300a84b03adf16778ce11377c69092c3a30998ad1d3466a27
