@@ -11,6 +11,9 @@ open Degree Rival
 open Simple (records)
 variable {p w t : Nat} {d : Script.Code p w t} {g h : Choice p w}
 
+private theorem conjTrue {x y : Bool} : (x && y) = true ↔ x = true ∧ y = true := by
+  rw [Bool.and_eq_true]
+
 def Fresh (d : Script.Code p w t) := ((records d).map Simple.key).Nodup
 
 theorem glue {xs ys : List (Row p w)} (nd : ((xs ++ ys).map Simple.key).Nodup)
@@ -56,7 +59,7 @@ theorem sound (f : Choice p w) (nd : Fresh d) (x : Entry t) (m : x ∈ raw f d) 
     obtain ⟨y,my,rfl⟩ := m
     rw [List.mem_filter,normal_iff,decide_eq_true_eq] at my
     obtain ⟨g,pass,rfl⟩ := ih nd y my.1.2
-    exact ⟨g,Bool.and_eq_true.mpr ⟨pass,decide_eq_true my.2⟩,rfl⟩
+    exact ⟨g,conjTrue.mpr ⟨pass,decide_eq_true my.2⟩,rfl⟩
   | edge e i j d ih =>
     rw [raw,alternatives,List.mem_flatMap] at m
     obtain ⟨y,my,m⟩ := m
@@ -83,7 +86,7 @@ theorem sound (f : Choice p w) (nd : Fresh d) (x : Entry t) (m : x ∈ raw f d) 
     obtain ⟨k,el,er⟩ := glue nd g h
     obtain ⟨al,_,cl,ul⟩ := local_eq f el
     obtain ⟨ar,_,cr,ur⟩ := local_eq f er
-    refine ⟨k,Bool.and_eq_true.mpr ⟨cl.trans a,cr.trans b⟩,?_⟩
+    refine ⟨k,conjTrue.mpr ⟨cl.trans a,cr.trans b⟩,?_⟩
     simp only [witness,run,agree,al,ar,ul,ur]
     rfl
 
@@ -98,7 +101,7 @@ theorem bit (f : Choice p w) (ok : (run f d).ok = true) (i : Fin (t+1)) :
     · exact Nat.zero_le _
     exact ih ok
   | edge | join =>
-    exact of_decide_eq_true (List.all_eq_true.mp (Bool.and_eq_true.mp ok).2 i (List.mem_finRange _))
+    exact of_decide_eq_true (List.all_eq_true.mp (conjTrue.mp ok).2 i (List.mem_finRange _))
 
 /-- For a matching candidate, no bounded rival that has passed the
 drop tests can have overflowed at an earlier stage. -/
@@ -121,13 +124,13 @@ theorem complete (f g : Choice p w) (ok : (run f d).ok = true) (pass : same f g 
   | edge e i j d ih =>
     have old (k : Fin (t+1)) : (run g d).load k ≤ 1 :=
       Nat.le_trans (Nat.le_add_right _ _) (le k)
-    have yes := (Bool.and_eq_true.mp (Bool.and_eq_true.mp ok).1).1
+    have yes := (conjTrue.mp (conjTrue.mp ok).1).1
     have m : g e ∈ [false,true] := by cases g e <;> simp
     exact (normal_iff _ _).mpr ⟨le,List.mem_flatMap.mpr
       ⟨_,ih yes pass old,List.mem_map.mpr ⟨_,m,rfl⟩⟩⟩
   | join l r il ir =>
-    have a := Bool.and_eq_true.mp (Bool.and_eq_true.mp ok).1
-    have b := Bool.and_eq_true.mp pass
+    have a := conjTrue.mp (conjTrue.mp ok).1
+    have b := conjTrue.mp pass
     have left := il a.1 b.1 (fun k => Nat.le_trans (Nat.le_add_right _ _) (le k))
     have right := ir a.2 b.2 (fun k => Nat.le_trans (Nat.le_add_left _ _) (le k))
     exact (normal_iff _ _).mpr ⟨le,List.mem_flatMap.mpr

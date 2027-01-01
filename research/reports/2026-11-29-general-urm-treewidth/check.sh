@@ -275,6 +275,11 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphWitnesses \
         URMPostorderGraphWinners \
         URMPostorderGraphPending \
+        URMPostorderGraphPendingCost \
+        URMPostorderGraphTariff \
+        URMPostorderGraphStrategy \
+        URMPostorderGraphPendingFuel \
+        URMPostorderGraphWork \
         URMRadixMap \
         URMRadixDigits \
         URMRadixSolve \

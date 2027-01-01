@@ -24,30 +24,30 @@ instance loadEq : DecidableEq (Load t) := fun f g =>
 def loads (t : Nat) : List (Load t) :=
   (subfiles (List.finRange (t+1))).map fun xs i => if i ∈ xs then 1 else 0
 
-def universe (t : Nat) : List (Entry t) :=
+def catalog (t : Nat) : List (Entry t) :=
   (loads t).map (·,true) ++ (loads t).map (·,false)
 
-def normal (xs : List (Entry t)) := (universe t).filter fun a => decide (a ∈ xs)
+def normal (xs : List (Entry t)) := (catalog t).filter fun a => decide (a ∈ xs)
 
-def keys (t : Nat) := (loads t).flatMap fun x => (subfiles (universe t)).map (x,·)
+def keys (t : Nat) := (loads t).flatMap fun x => (subfiles (catalog t)).map (x,·)
 
 def capacity (b : Nat) := 2^b * 2^(2*2^b)
 
 theorem sizes (t : Nat) :
-    (loads t).length = 2^(t+1) ∧ (universe t).length = 2*2^(t+1) ∧
+    (loads t).length = 2^(t+1) ∧ (catalog t).length = 2*2^(t+1) ∧
     (keys t).length = capacity (t+1) := by
   have l : (loads t).length = 2^(t+1) := by rw [loads,List.length_map,size,List.length_finRange]
-  have u : (universe t).length = 2*2^(t+1) := by
-    rw [universe,List.length_append,List.length_map,List.length_map,l,Nat.two_mul]
+  have u : (catalog t).length = 2*2^(t+1) := by
+    rw [catalog,List.length_append,List.length_map,List.length_map,l,Nat.two_mul]
   refine ⟨l,u,?_⟩
   have len (xs : List (Load t)) :
-      (xs.flatMap fun x => (subfiles (universe t)).map (x,·)).length =
+      (xs.flatMap fun x => (subfiles (catalog t)).map (x,·)).length =
         xs.length * 2^(2*2^(t+1)) := by
     induction xs with
     | nil => simp
     | cons a xs ih =>
       rw [List.flatMap_cons,List.length_append,List.length_map,size,u,ih,
-        List.length_cons,Nat.succ_mul,Nat.add_comm]
+        List.length_cons,Nat.succ_mul xs.length,Nat.add_comm]
   rw [keys,len,l,capacity]
 
 private theorem filtered {α : Type} (f : α → Bool) (xs : List α) :
@@ -64,6 +64,7 @@ theorem loads_iff (f : Load t) : f ∈ loads t ↔ ∀ i, f i ≤ 1 := by
   rw [loads,List.mem_map]
   constructor
   · rintro ⟨xs,_,rfl⟩ i
+    change (if i ∈ xs then 1 else 0) ≤ 1
     split <;> decide
   · intro le
     refine ⟨_,filtered (fun i => decide (f i = 1)) _,?_⟩
@@ -72,13 +73,13 @@ theorem loads_iff (f : Load t) : f ∈ loads t ↔ ∀ i, f i ≤ 1 := by
     have := le i
     split <;> omega
 
-theorem universe_iff (x : Entry t) : x ∈ universe t ↔ ∀ i, x.1 i ≤ 1 := by
+theorem catalog_iff (x : Entry t) : x ∈ catalog t ↔ ∀ i, x.1 i ≤ 1 := by
   obtain ⟨f,b⟩ := x
-  cases b <;> simp [universe,loads_iff]
+  cases b <;> simp [catalog,loads_iff]
 
 theorem normal_iff (x : Entry t) (xs : List (Entry t)) :
     x ∈ normal xs ↔ (∀ i, x.1 i ≤ 1) ∧ x ∈ xs := by
-  rw [normal,List.mem_filter,universe_iff,decide_eq_true_eq]
+  rw [normal,List.mem_filter,catalog_iff,decide_eq_true_eq]
 
 theorem listed (f : Load t) (le : ∀ i, f i ≤ 1) (xs : List (Entry t)) :
     (f,normal xs) ∈ keys t :=
@@ -115,6 +116,6 @@ end URMBitRun.Graph.Profiles
 
 #print axioms URMBitRun.Graph.Profiles.sizes
 #print axioms URMBitRun.Graph.Profiles.loads_iff
-#print axioms URMBitRun.Graph.Profiles.universe_iff
+#print axioms URMBitRun.Graph.Profiles.catalog_iff
 #print axioms URMBitRun.Graph.Profiles.normal_iff
 #print axioms URMBitRun.Graph.Profiles.listed
