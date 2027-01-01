@@ -1,0 +1,17 @@
+Tranche 104, nibbles, 2026-12-31. Assertions enabled, single-threaded.
+Python 3.12.3, GCC 13.3.0.
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -mpopcnt linked104.cpp -o "$scratch/linked104"
+python3 -IB linked104.py "$scratch/linked104" "$prior/67.g"
+
+b6b3a68fe30c11699a3c42383e52784134cf2e7531169d55186101fc2e538913  linked104.cpp
+c16f2c0e341dbd3c60e239f187dfb9fc6746eb52a5d9cfb204b3b71aea6cc9f2  linked104.py
+
+External placement and row bounds, no Lean decisions.
+67.g 7be5f1b8a450c2d3237cc20b86b29770baefda8ddf50dfbd1e8eda7f7a478727
+edges tables quadruples three-blanks records keys
+66 21493 56589545 979 875 436
+67 613285 1574090642 121234 100381 9605
+private alternatives one-six two-sixes after §879 and after joint test
+21 84927 245 324 230 171
+22 109185 324 174 163 47
+Exit 0. Both profiles survive. 401 + 210 = 611 representatives, down from 810.
