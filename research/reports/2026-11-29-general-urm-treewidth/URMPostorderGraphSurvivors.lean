@@ -45,18 +45,24 @@ def blank (i : Tape) : Bank := ⟨i,[],[],[],[],[],0,0,[],[],[],[],0⟩
 def flag (r : Role) (b : Bank) : Bank :=
   match r with
   | some none => {b with z := b.z+1}
-  | _ => {b with n := b.n+1, m := b.m+1, terminal := r.isSome :: b.terminal,
-          free := r.isNone :: b.free,
-          a := if r = some (some true) then true :: b.a else b.a,
-          c := if r = some (some false) then true :: b.c else b.c}
+  | _ => {b with
+      n := b.n+1
+      m := b.m+1
+      terminal := r.isSome :: b.terminal
+      free := r.isNone :: b.free
+      a := if r = some (some true) then true :: b.a else b.a
+      c := if r = some (some false) then true :: b.c else b.c}
 
 /-- Used with a singleton tape in one transition. -/
 def send (r : Role) (t : Tape) (b : Bank) : Bank :=
   match r with
   | some none => {b with input := t ++ b.input, gone := t ++ b.gone}
-  | _ => {b with input := t ++ b.input, live := t ++ b.live, twin := t ++ b.twin,
-          left := if r = some (some true) then t ++ b.left else b.left,
-          right := if r = some (some false) then t ++ b.right else b.right}
+  | _ => {b with
+      input := t ++ b.input
+      live := t ++ b.live
+      twin := t ++ b.twin
+      left := if r = some (some true) then t ++ b.left else b.left
+      right := if r = some (some false) then t ++ b.right else b.right}
 
 structure State where
   pc : Mode
@@ -94,8 +100,11 @@ def step (s : State) : Option State :=
     | 0 => some {s with pc := .rewind}
     | k+1 => match s.tape with
       | [] => none
-      | x::xs => some {s with clock := k, spent := s.spent+1, tape := xs,
-                       out := send r [x] s.out}
+      | x::xs => some {s with
+          clock := k
+          spent := s.spent+1
+          tape := xs
+          out := send r [x] s.out}
   | .rewind => match s.spent with
     | 0 => some {s with pc := .pick}
     | k+1 => some {s with clock := s.clock+1, spent := k}
@@ -130,6 +139,7 @@ def credit (s : State) := cells s + 5*s.due + 5*s.via.length + 3*s.roles.length 
     | .debit | .tag | .fill | .turn => 6*s.out.input.length
     | _ => 0
 
+set_option maxHeartbeats 1000000 in
 theorem conserve (s t : State) (e : step s = some t) : credit t ≤ credit s := by
   obtain ⟨pc,l,k,d,n,w,v,rs,tape,b⟩ := s
   cases pc
@@ -139,7 +149,7 @@ theorem conserve (s t : State) (e : step s = some t) : credit t ≤ credit s := 
   case' write r => rcases r with _ | (_ | (_ | _))
   all_goals simp only [step] at e <;> repeat' split at e
   all_goals simp only [Option.some.injEq, reduceCtorEq] at e
-  all_goals first | contradiction | (subst t; simp [credit,cells,*,flag,send] <;> omega)
+  all_goals first | contradiction | (subst t; simp [credit,cells, *,flag,send] <;> omega)
 
 private theorem bound {s t : State} {n K : Nat} (h : Run step s n t) (le : credit s ≤ K) :
     Span step cells K s n t := by
@@ -281,7 +291,7 @@ theorem route (U : List (BitVec p)) (f : BitVec p → Role) (w : Stack) (n : Nat
   have last : Run step ⟨.pick,p,0,0,U.length,w,[],[],[],output U f⟩ 1
       (finish p U.length w (output U f)) := .one rfl
   refine bound (retime ((a.append b).append last) ?_) ?_
-  · simp only [time,Nat.mul_add,Nat.mul_left_comm _ 3 p,Nat.mul_left_comm _ 2 p]
+  · simp only [time,Nat.mul_add,Nat.mul_left_comm U.length 3 p,Nat.mul_left_comm U.length 2 p]
     omega
   · simp only [start,blank,credit,cells,space,Dict.length_file,List.length_nil]
     omega
@@ -417,9 +427,43 @@ theorem names (U W : List (BitVec p)) (w : Stack) :
     apply List.filter_congr
     intro x hx
     have mem : x.toNat ∈ U.map BitVec.toNat := List.mem_map.mpr ⟨x,hx,rfl⟩
-    simp [Function.comp_def,mark,Limits.deleted,mem]
+    apply Bool.eq_iff_iff.mpr
+    simp only [Function.comp_apply,mark,decide_eq_true_eq,Limits.deleted,List.mem_filter,
+      mem,true_and,Option.isNone_iff_eq_none]
   · intro b
-    simp only [side,mark,List.filter_map,Function.comp_def]
+    rw [side,List.filter_map]
+    apply congrArg (List.map BitVec.toNat)
+    apply List.filter_congr
+    intro x _
+    apply Bool.eq_iff_iff.mpr
+    simp only [Function.comp_apply,mark,decide_eq_true_eq]
+
+/-- The extra bit stream flags precisely the free vertices for recovery. -/
+theorem free_eq (U W : List (BitVec p)) (w : Stack) :
+    let A := (side W w true).map BitVec.toNat
+    let C := (side W w false).map BitVec.toNat
+    (result U W w).free =
+      ((survivors U W w).map BitVec.toNat).map (fun x => decide (x ∉ A ∧ x ∉ C)) := by
+  have mem (x : BitVec p) (ys : List (BitVec p)) :
+      x.toNat ∈ ys.map BitVec.toNat ↔ x ∈ ys := by
+    simp [List.mem_map,BitVec.toNat_inj]
+  dsimp only [result,bundle]
+  rw [List.map_map]
+  apply List.map_congr_left
+  intro x _
+  apply Bool.eq_iff_iff.mpr
+  simp only [Function.comp_apply,Bool.not_eq_true',decide_eq_false_iff_not,decide_eq_true_eq,
+    not_or,mem]
+
+/-- Using exactly these three surviving name lists implements the
+logical cut query at the residual budget. -/
+theorem cut_eq (adj : Nat → Nat → Bool) (U W : List (BitVec p)) (w : Stack) (r : Nat) :
+    (URMSeparator.VertexCut.search adj ((survivors U W w).map BitVec.toNat)
+      ((side W w true).map BitVec.toNat) ((side W w false).map BitVec.toNat) r).isSome =
+      Limits.cut adj (U.map BitVec.toNat) (W.map BitVec.toNat) w r := by
+  obtain ⟨_,live,colors⟩ := names U W w
+  rw [live,colors,colors]
+  rfl
 
 theorem pass (nd : ((W ++ R).map BitVec.toNat).Nodup) (len : w.length = W.length) :
     Span step cells (space p (W ++ R).length w.length)
@@ -437,6 +481,23 @@ theorem prefix_pass (U : List (BitVec p)) (q : Nat) (nd : (U.map BitVec.toNat).N
   have r := pass (W := U.take q) (R := U.drop q) (by rw [List.take_append_drop]; exact nd) len
   rwa [List.take_append_drop] at r
 
+/-- Trace evaluation for executable checks. Neither the total transition
+count nor the logical lists are inputs to the step function. -/
+def eval : Nat → State → State
+  | 0, s => s
+  | k+1, s => eval k ((step s).getD s)
+
+theorem eval_exact {s t : State} {n : Nat} (h : Run step s n t) : eval n s = t := by
+  induction h with
+  | nil => rfl
+  | next e _ ih => rw [eval,e]; exact ih
+
+theorem eval_prefix (U : List (BitVec p)) (q : Nat) (nd : (U.map BitVec.toNat).Nodup)
+    (len : w.length = (U.take q).length) :
+    eval (time p U.length w.length) (start p U.length (Dict.file U) w) =
+      finish p U.length w (result U (U.take q) w) :=
+  eval_exact (prefix_pass U q nd len).run
+
 end URMBitRun.Graph.Survivors
 
 #print axioms URMBitRun.Graph.Survivors.step
@@ -447,5 +508,9 @@ end URMBitRun.Graph.Survivors
 #print axioms URMBitRun.Graph.Survivors.route
 #print axioms URMBitRun.Graph.Survivors.output_eq
 #print axioms URMBitRun.Graph.Survivors.names
+#print axioms URMBitRun.Graph.Survivors.free_eq
+#print axioms URMBitRun.Graph.Survivors.cut_eq
 #print axioms URMBitRun.Graph.Survivors.pass
 #print axioms URMBitRun.Graph.Survivors.prefix_pass
+#print axioms URMBitRun.Graph.Survivors.eval_exact
+#print axioms URMBitRun.Graph.Survivors.eval_prefix

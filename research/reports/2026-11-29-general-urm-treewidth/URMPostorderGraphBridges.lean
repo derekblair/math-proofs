@@ -102,8 +102,9 @@ def step (k : Kind) (s : State) : Option State :=
     | 0 => some {s with pc := .right b}
     | c+1 => match s.src with
       | [] => none
-      | z::zs => some {s with clock := c, src := zs,
-                       lo := mask (leftNamed k) z :: s.lo, hi := mask (rightNamed k) z :: s.hi}
+      | z::zs => some {s with
+          clock := c, src := zs
+          lo := mask (leftNamed k) z :: s.lo, hi := mask (rightNamed k) z :: s.hi}
   | .right b => match s.hi with
     | z::zs => some {s with hi := zs, clock := s.clock+1, out := emit b [z] s.out}
     | [] => some {s with pc := .rightTag b, out := emit b [Dict.copy (leftNamed k)] s.out}
@@ -221,8 +222,7 @@ private theorem result_cons (k : Kind) (f : Nat → Bool) (x : BitVec p) (xs : L
     result k f (x::xs) o =
       result k f xs (emit (f x.toNat) (Copies.block p (edge k x.toNat)) o) := by
   cases h : f x.toNat <;>
-    simp [result, List.filter_cons, h, Links.flat_append, Links.flat_cons,
-      flat_nil, emit, Copies.block]
+    simp [result, h, Links.flat_append, Links.flat_cons, flat_nil, emit, Copies.block]
 
 def time (p n : Nat) := n*(3*p+6)+1
 
@@ -239,7 +239,7 @@ theorem call (k : Kind) (f : Nat → Bool) (xs : List (BitVec p)) (o : Bank) :
     have a := one k (f x.toNat) ((xs.map BitVec.toNat).map f) (Dict.entry x) (Dict.file xs) o
     rw [Dict.length_entry, words_eq] at a
     rw [result_cons, List.length_cons, List.map_cons, List.map_cons]
-    exact retime (a.append (ih _)) (by unfold time; rw [Nat.succ_mul]; omega)
+    exact retime (a.append (ih _)) (by unfold time; rw [Nat.succ_mul xs.length]; omega)
 
 theorem result_size (k : Kind) (f : Nat → Bool) (xs : List (BitVec p)) (o : Bank) :
     size (result k f xs o) = xs.length*Copies.width p + size o := by
@@ -354,6 +354,129 @@ theorem network_pass (es : List (Row p w)) (U A C : List (BitVec p)) (r : Nat) :
   simpa only [List.length_map] using
     Copies.network_pass es U (A.map BitVec.toNat) (C.map BitVec.toNat) r
 
+/-! ### One controller for all three lists
+
+The active input is one of three fixed pairs of stacks. Relabel the
+next pair by changing the kind at a phase boundary. No symbol moves in
+the switch. Count the pending inputs in the storage bound.
+-/
+
+abbrev Feed := List Bool × Tape
+
+structure Program where
+  kind : Kind
+  live : State
+  outlet : Feed
+  through : Feed
+  deriving DecidableEq, Repr
+
+def empty : Feed := ([],[])
+
+def dispatch (s : Program) : Option Program :=
+  match step s.kind s.live with
+  | some t => some {s with live := t}
+  | none => match s.live with
+    | ⟨.done,p,[],[],[],[],o⟩ => match s.kind with
+      | .inlet => some ⟨.outlet, start p s.outlet.1 s.outlet.2 o, empty, s.through⟩
+      | .outlet => some ⟨.through, start p s.through.1 s.through.2 o, s.outlet, empty⟩
+      | .through => none
+    | _ => none
+
+def feedSize (a : Feed) := a.1.length+2*a.2.length
+
+def total (s : Program) := cells s.live + feedSize s.outlet + feedSize s.through
+def reserve (s : Program) := credit s.live + feedSize s.outlet + feedSize s.through
+
+private theorem dispatch_mono (s t : Program) (e : dispatch s = some t) :
+    reserve s ≤ reserve t := by
+  unfold dispatch at e
+  split at e
+  · rename_i v h
+    cases e
+    exact Nat.add_le_add_right (Nat.add_le_add_right (monotone _ _ _ h) _) _
+  · split at e
+    · split at e <;> first | contradiction |
+        (cases e; simp only [reserve, *, credit, start, cells, empty, feedSize, List.length_nil]; omega)
+    · contradiction
+
+private theorem dispatch_bound {s t : Program} {n : Nat} (h : Run dispatch s n t) :
+    Span dispatch total (reserve t) s n t ∧ reserve s ≤ reserve t := by
+  have covered (x : Program) : total x ≤ reserve x :=
+    Nat.add_le_add_right (Nat.add_le_add_right (Nat.le_add_right _ _) _) _
+  induction h with
+  | nil => exact ⟨.stop (covered _),Nat.le_refl _⟩
+  | next e _ ih =>
+    have le := Nat.le_trans (dispatch_mono _ _ e) ih.2
+    exact ⟨.next (Nat.le_trans (covered _) le) e ih.1,le⟩
+
+private theorem dispatch_run {k : Kind} {s t : State} {n : Nat} (a b : Feed)
+    (h : Run (step k) s n t) : Run dispatch ⟨k,s,a,b⟩ n ⟨k,t,a,b⟩ := by
+  induction h with
+  | nil => exact .nil _
+  | next e _ ih => exact .next (by simp only [dispatch,e]) ih
+
+def beginRun (p : Nat) (a c u : Tape) (as cs us : List Bool) : Program :=
+  ⟨.inlet, start p as a ([],[]), (cs,c), (us,u)⟩
+
+def endRun (p : Nat) (o : Bank) : Program :=
+  ⟨.through, finish p o, empty, empty⟩
+
+def launch (U A C : List (BitVec p)) :=
+  beginRun p (Dict.file A) (Dict.file C) (Dict.file U)
+    (List.replicate A.length true) (List.replicate C.length true) (flags U A C)
+
+theorem launch_halt (p : Nat) (o : Bank) : dispatch (endRun p o) = none := rfl
+
+private theorem stage (k : Kind) (f : Nat → Bool) (xs : List (BitVec p)) (o : Bank) :
+    let bs := (xs.map BitVec.toNat).map f
+    let z := output k p bs (Dict.file xs) o
+    Run (step k) (start p bs (Dict.file xs) o) (time p xs.length) (finish p z) ∧
+      size z = xs.length*Copies.width p + size o := by
+  dsimp only
+  rw [output_eq]
+  exact ⟨call k f xs o, result_size k f xs o⟩
+
+theorem launch_run (U A C : List (BitVec p)) :
+    let n := A.length+C.length+U.length
+    Run dispatch (launch U A C) (n*(3*p+6)+5) (endRun p (stacks U A C)) ∧
+    size (stacks U A C) = n*Copies.width p := by
+  let i := output .inlet p (List.replicate A.length true) (Dict.file A) ([],[])
+  let j := output .outlet p (List.replicate C.length true) (Dict.file C) i
+  have a := stage .inlet (fun _ => true) A ([],[])
+  have b := stage .outlet (fun _ => true) C i
+  have d := stage .through (fun x => decide (x ∈ A.map BitVec.toNat ∨ x ∈ C.map BitVec.toNat)) U j
+  dsimp only at a b d ⊢
+  rw [List.map_const', List.length_map] at a b
+  rw [← flags_eq] at d
+  constructor
+  · let u := (flags U A C, Dict.file U)
+    let c := (List.replicate C.length true, Dict.file C)
+    have x := dispatch_run c u a.1
+    have y := dispatch_run empty u b.1
+    have z := dispatch_run empty empty d.1
+    rw [show (A.length+C.length+U.length)*(3*p+6)+5 =
+          time p A.length+(time p C.length+(time p U.length+1)+1) by
+          simp only [time,Nat.add_mul]; omega]
+    exact x.append (.next rfl (y.append (.next rfl z)))
+  · have ni : size i = A.length*Copies.width p + size ([],[]) := a.2
+    have nj : size j = C.length*Copies.width p + size i := b.2
+    change size (output .through p (flags U A C) (Dict.file U) j) = _
+    rw [d.2, nj, ni, show size ([],[]) = 0 from rfl, Nat.add_mul, Nat.add_mul]
+    omega
+
+theorem launch_pass (U A C : List (BitVec p)) :
+    let n := A.length+C.length+U.length
+    Span dispatch total (space p n 0) (launch U A C) (n*(3*p+6)+5)
+      (endRun p (flat p (Copies.terminals (U.map BitVec.toNat) (A.map BitVec.toNat)
+        (C.map BitVec.toNat)).reverse, flat p ((free (U.map BitVec.toNat)
+          (A.map BitVec.toNat) (C.map BitVec.toNat)).map bridge).reverse)) := by
+  obtain ⟨run,eq⟩ := launch_run U A C
+  have h := (dispatch_bound run).1
+  have peakEq : reserve (endRun p (stacks U A C)) = space p (A.length+C.length+U.length) 0 := by
+    simp [reserve,endRun,finish,credit,cells,empty,feedSize,space,eq]
+  rw [peakEq, stacks_eq] at h
+  exact h
+
 /-! ### Clocks and initial flow keys
 
 The arc clock advances once per step. Build one node width on the way
@@ -384,14 +507,17 @@ def finish (p : Nat) : Registers :=
 def step (s : Registers) : Option Registers :=
   match s.pc with
   | .count => match s.clock with
-    | c+1 => some {s with clock := c, spent := s.spent+1, node := s.node+1,
-                   arc := s.arc+1, source := (false,false)::s.source, sink := (false,false)::s.sink}
-    | 0 => some {s with pc := .restore, node := s.node+1, arc := s.arc+1,
-                 source := (false,false)::s.source, sink := (true,true)::s.sink}
+    | c+1 => some {s with
+        clock := c, spent := s.spent+1, node := s.node+1, arc := s.arc+1
+        source := (false,false)::s.source, sink := (false,false)::s.sink}
+    | 0 => some {s with
+        pc := .restore, node := s.node+1, arc := s.arc+1
+        source := (false,false)::s.source, sink := (true,true)::s.sink}
   | .restore => match s.spent with
     | c+1 => some {s with clock := s.clock+1, spent := c, arc := s.arc+1}
-    | 0 => some {s with pc := .first, node := s.node+1, arc := s.arc+1,
-                 source := (false,false)::s.source, sink := (false,false)::s.sink}
+    | 0 => some {s with
+        pc := .first, node := s.node+1, arc := s.arc+1
+        source := (false,false)::s.source, sink := (false,false)::s.sink}
   | .first => some {s with pc := .last, arc := s.arc+1}
   | .last => some {s with pc := .done, arc := s.arc+1}
   | .done => none
@@ -479,6 +605,11 @@ end URMBitRun.Graph.Bridges
 #print axioms URMBitRun.Graph.Bridges.flags_eq
 #print axioms URMBitRun.Graph.Bridges.stacks_eq
 #print axioms URMBitRun.Graph.Bridges.network_pass
+#print axioms URMBitRun.Graph.Bridges.dispatch
+#print axioms URMBitRun.Graph.Bridges.total
+#print axioms URMBitRun.Graph.Bridges.launch_halt
+#print axioms URMBitRun.Graph.Bridges.launch_run
+#print axioms URMBitRun.Graph.Bridges.launch_pass
 #print axioms URMBitRun.Graph.Bridges.Clocks.step
 #print axioms URMBitRun.Graph.Bridges.Clocks.cells
 #print axioms URMBitRun.Graph.Bridges.Clocks.halt

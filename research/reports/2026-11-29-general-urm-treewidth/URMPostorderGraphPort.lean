@@ -150,8 +150,10 @@ private theorem compareWords (x y u v : Tape) (e : Bool) (k : Bool → Tape → 
     | nil => simp at len
     | cons w y =>
       rw [List.reverse_cons,List.reverse_cons,List.append_assoc,List.append_assoc,
-        List.singleton_append,List.singleton_append,List.cons.injEq,decide_and,← Bool.and_assoc]
-      rw [← beq_eq_decide_eq]
+        List.singleton_append,List.singleton_append]
+      have eq : decide (z::x = w::y) = ((z == w) && decide (x=y)) := by
+        apply Bool.eq_iff_iff.mpr; simp
+      rw [eq,← Bool.and_assoc]
       exact .next rfl (ih y (z::u) (w::v) _ (by simpa using len))
 
 private theorem restoreWords (u v x y : Tape) (e : Bool) (k : Bool → Tape → Tape → α)

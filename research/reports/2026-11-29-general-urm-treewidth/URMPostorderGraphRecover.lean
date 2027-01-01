@@ -186,6 +186,9 @@ private theorem hit (x : BitVec p) (v : Node) (hv : num v < 2^p) :
   rw [show decide (Dict.entry x = name p v) = decide (x.toNat = num v) by
     apply Bool.eq_iff_iff.mpr; simp only [decide_eq_true_eq, eq]]
   cases v <;> simp [kind, blank, gate, bits, num]
+  all_goals
+    apply Bool.eq_iff_iff.mpr
+    simp only [decide_eq_true_eq]
 
 private theorem oneNode (x : BitVec p) (v : Node) (us park xs back ans : Tape)
     (fs : List Bool) (a : Pair) (hv : num v < 2^p) :
@@ -313,7 +316,7 @@ private theorem flush (p : Nat) (park xs ans out : Tape) :
     rw [List.length_cons,List.reverse_cons,List.append_assoc,List.singleton_append]
     exact .next rfl (ih (a::out))
 
-private theorem recall (p : Nat) (us park xs out : Tape) :
+private theorem recallNames (p : Nat) (us park xs out : Tape) :
     Run step ⟨.recall,p,0,us,[],park,xs,[],[],[],out,blank,blank⟩ (park.length+1)
       (finish p (park.reverse ++ us) xs out) := by
   induction park generalizing us with
@@ -336,7 +339,7 @@ theorem call (us : List (BitVec p)) (A C : List Nat) (xs : List Node)
   simp only [List.append_nil] at h
   have a := flush p (Dict.file us).reverse (tape p xs) out.reverse []
   rw [List.length_reverse,len,List.reverse_reverse,List.append_nil] at a
-  have b := recall p [] (Dict.file us).reverse (tape p xs) out
+  have b := recallNames p [] (Dict.file us).reverse (tape p xs) out
   rw [List.length_reverse,Dict.length_file,List.reverse_reverse,List.append_nil] at b
   exact retime (h.append (.next rfl (a.append b))) (by
     rw [time, show xs.length*(3*p+6)+3*p+6 = cost p xs.length+p+1 by unfold cost; omega,
@@ -366,3 +369,55 @@ theorem eval_exact {s t : State} {n : Nat} (h : Run step s n t) : eval n s = t :
   induction h with
   | nil => rfl
   | next e _ ih => rw [eval, e]; exact ih
+
+/-! ### Interpreting the two columns -/
+
+/-- Read deletion flags against the restored dictionary. -/
+def decode : List Nat → Tape → List Nat
+  | x::us, a::as => if a.1 then x :: decode us as else decode us as
+  | _, _ => []
+
+theorem decode_results (U A C : List Nat) (xs : List Node) :
+    decode U (results U A C xs) = deleted U A C (fun v => decide (v ∈ xs)) := by
+  induction U with
+  | nil => rfl
+  | cons x us ih =>
+    rw [show results (x::us) A C xs = result (isFree A C x) (bits x xs) :: results us A C xs
+      from rfl, decode, ih]
+    by_cases h : x ∉ A ∧ x ∉ C <;>
+      simp [deleted, free, List.filter_cons, h, result, bits, isFree]
+
+theorem side_results (U A C : List Nat) (xs : List Node) :
+    (results U A C xs).map Prod.snd = U.map (fun x => decide (Node.input x ∈ xs)) := by
+  rw [results, List.map_map]
+  rfl
+
+/-- On a successful cut, the first column decodes to the exact list
+returned by the search. The second is its side function on every
+surviving name, including the names chosen for deletion. -/
+theorem search_eq (adj : Nat → Nat → Bool) (us : List (BitVec p)) (A C : List Nat)
+    (r : Nat) (xs : List Node) (fit : ∀ v ∈ xs, num v < 2^p)
+    (h : Flow.decideCut (network adj (us.map BitVec.toNat) A C r) .source .sink r = some xs) :
+    let U := us.map BitVec.toNat
+    let initial := start p (Dict.file us) (tape p xs) (flags U A C)
+    let out := (eval (time p us.length xs.length) initial).out
+    (search adj U A C r).map (fun y => (y.1, U.map y.2)) =
+      some (decode U out, out.map Prod.snd) := by
+  dsimp only
+  rw [eval_exact (call us A C xs fit), search, h]
+  simp only [finish, decode_results, side_results, Option.map_some]
+
+end URMBitRun.Graph.Recover
+
+#print axioms URMBitRun.Graph.Recover.step
+#print axioms URMBitRun.Graph.Recover.halt
+#print axioms URMBitRun.Graph.Recover.monotone
+#print axioms URMBitRun.Graph.Recover.bounded
+#print axioms URMBitRun.Graph.Recover.tape_length
+#print axioms URMBitRun.Graph.Recover.call
+#print axioms URMBitRun.Graph.Recover.peak
+#print axioms URMBitRun.Graph.Recover.pass
+#print axioms URMBitRun.Graph.Recover.eval_exact
+#print axioms URMBitRun.Graph.Recover.decode_results
+#print axioms URMBitRun.Graph.Recover.side_results
+#print axioms URMBitRun.Graph.Recover.search_eq
