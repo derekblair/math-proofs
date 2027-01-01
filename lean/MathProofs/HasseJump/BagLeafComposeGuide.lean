@@ -12,6 +12,8 @@ of local directories and mask prices is safe for this one direction.
 namespace HasseJump.Frontier.Detour.Leaf.Port.Interior
 open Finset Guide
 
+abbrev Offer (n : ℕ) := Target n × Area n
+
 variable {n k : ℕ} {G : Fin n → Fin n → Bool} {U P Z : Area n}
   {d l r : GuideTree n} {s : Offer n}
 
@@ -22,8 +24,6 @@ abbrev Pools (n : ℕ) := Config n → Target n → Target n → List (Cell n)
 def site (G : Fin n → Fin n → Bool) (k : ℕ) (price : Prices n) (P U : Area n)
     (l r : GuideTree n) : Config n :=
   ⟨G,U,U ∩ l.bag,U ∩ r.bag,P ∩ U,price (GuideTree.fork U l r).names (P ∩ U),k+1⟩
-
-abbrev Offer (n : ℕ) := Target n × Area n
 
 def relay (pool : Pools n) (c : Config n) (x y : Offer n) :=
   ((roots c (pool c x.1 y.1) x.1 y.1).filter fun v =>

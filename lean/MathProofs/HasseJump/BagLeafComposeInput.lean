@@ -17,7 +17,7 @@ variable {n k d i j : ℕ} {c : Config n} {pool : List (Cell n)}
 
 inductive Matched (k : ℕ) : Slot n → Slot n → Prop where
   | absent : Matched k none none
-  | present {u v} : Mate k u v → Matched k (some u) (some v)
+  | present {u v : Target n} : Mate k u v → Matched k (some u) (some v)
 
 theorem Matched.expand (hl : Matched k l p) (hr : Matched k r q)
     (fit : C.card + i + j ≤ k+1) :

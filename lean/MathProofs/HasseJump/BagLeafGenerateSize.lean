@@ -61,6 +61,7 @@ theorem stage_bound (cheap : Cheap c μ) (sub : C ⊆ c.outgoing)
     Nat.add_mul,Nat.add_mul]
   refine Nat.add_le_add (Nat.add_le_add ((letters_bound (cheap _ sub)).trans
     (Nat.le_mul_of_pos_right _ (Nat.pow_pos pos))) mv) ?_
+  rw [Nat.mul_assoc (wordsLimit μ)]
   refine (flat_bound _ _ ((1 + budget c.outgoing)*b^d) ?_).trans
     (Nat.mul_le_mul_right _ (groups_bound (cheap _ sub)))
   intro w _

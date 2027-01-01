@@ -24037,14 +24037,14 @@ end Tranche105
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.relay_fork
 
 -- BagLeafComposeGuide
+#check HasseJump.Frontier.Detour.Leaf.Port.Interior.Offer
+#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.Offer
 #check HasseJump.Frontier.Detour.Leaf.Port.Interior.Prices
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.Prices
 #check HasseJump.Frontier.Detour.Leaf.Port.Interior.Pools
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.Pools
 #check HasseJump.Frontier.Detour.Leaf.Port.Interior.site
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.site
-#check HasseJump.Frontier.Detour.Leaf.Port.Interior.Offer
-#print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.Offer
 #check HasseJump.Frontier.Detour.Leaf.Port.Interior.relay
 #print axioms HasseJump.Frontier.Detour.Leaf.Port.Interior.relay
 #check HasseJump.Frontier.Detour.Leaf.Port.Interior.guideRecords

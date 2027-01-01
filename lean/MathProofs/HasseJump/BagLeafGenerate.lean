@@ -90,9 +90,12 @@ theorem generated (h : Packed c p i) (sub : C ⊆ c.outgoing)
           exact List.mem_append_left _ (List.mem_append_left _
             (List.mem_map.mpr ⟨_,(mem_sort _).mpr ok.2,rfl⟩))
         | one _ ok l b =>
+          rw [mask] at sub
+          have step := ih l sub (d := d) (by omega) (by omega)
           exact List.mem_append_right _ (List.mem_flatMap.mpr ⟨_,(mem_sort _).mpr ok.2,
-            List.mem_append_left _ (List.mem_map.mpr ⟨_,ih l sub (by omega) (by omega),rfl⟩)⟩)
+            List.mem_append_left _ (List.mem_map.mpr ⟨_,step,rfl⟩)⟩)
         | @two D w l r a b _ _ ok left right both =>
+          rw [mask] at sub
           let k := a + gap D (mask l)
           have small : k ≤ d := by unfold k; omega
           have ml := ih left sub (d := k) le_rfl (by omega)

@@ -14,13 +14,13 @@ open Finset Slack Discovery
 variable {n d e i : ℕ} {c : Config n} {C : Area n} {p : Head n}
 
 inductive Packed (c : Config n) : Head n → ℕ → Prop where
-  | tip {C i d} : C ⊆ c.outgoing → Ready c.price c.cap (.tip C i) →
+  | tip {C : Area n} {i d : ℕ} : C ⊆ c.outgoing → Ready c.price c.cap (.tip C i) →
       1 ≤ d → Packed c (.tip C i) d
-  | one {C w} {p : Head n} {j d} : C ⊆ c.outgoing →
+  | one {C : Area n} {w : List ℕ} {p : Head n} {j d : ℕ} : C ⊆ c.outgoing →
       Ready c.price c.cap (.fork C w p.target (.tip ∅ 0)) →
       Packed c p j → j + gap C (mask p) + 1 ≤ d →
       Packed c (.fork C w p.target (.tip ∅ 0)) d
-  | two {C w} {p q : Head n} {j k d} : C ⊆ c.outgoing →
+  | two {C : Area n} {w : List ℕ} {p q : Head n} {j k d : ℕ} : C ⊆ c.outgoing →
       Ready c.price c.cap (.fork C w p.target q.target) →
       Packed c p j → Packed c q k →
       (j + gap C (mask p)) + (k + gap C (mask q)) + 1 ≤ d →
@@ -38,7 +38,7 @@ theorem Packed.unary (h : Packed c p d) (sub : C ⊆ c.outgoing)
   · subst C
     cases h with
     | tip s r =>
-      exact .one s ok (.tip s r le_rfl) (by simp [mask]; exact base)
+      exact .one (p := .tip _ _) s ok (.tip s r (le_refl 1)) (by simp [mask]; exact base)
     | one s _ l b =>
       simp only [mask,Head.unary,ite_true,Head.shorten] at ok ⊢
       exact .one s ok l (b.trans le)

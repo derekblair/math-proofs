@@ -73,9 +73,11 @@ theorem output_admits (sym : ∀ u z, c.graph u z = c.graph z u) (cap : c.cap = 
     (h : Builds (system c pool) d v w) : Admits c c.outgoing k v v.out.target := by
   induction h with
   | old _ ih => exact ih
-  | tip _ m => exact output_step sym cap m (blank_ready c) (blank_ready c)
+  | tip _ m =>
+    exact output_step sym cap m (blank_ready c) (blank_ready c)
       (empty_output c k) (empty_output c k)
-  | one _ m b ih => exact output_step sym cap m (output_ready b) (blank_ready c) ih
+  | one _ m b ih =>
+    exact output_step sym cap m (output_ready b) (blank_ready c) ih
       (empty_output c k)
   | two _ m f g il ir => exact output_step sym cap m (output_ready f) (output_ready g) il ir
 
