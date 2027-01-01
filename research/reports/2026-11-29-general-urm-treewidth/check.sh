@@ -309,6 +309,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMForestGraph URMForestSchedule \
         URMForestPacket \
         URMForestOrdered URMForestTables URMForestReadout URMForestRoom URMForestMass \
+        URMForestResidue URMForestExecute \
         URMPostorderGraphPendingGrowth \
         URMPostorderGraphPendingSpace \
         URMRadixMap \
