@@ -109,6 +109,8 @@ COST_PROOFS = {
                "HasseCounting.Stack.SampleSweep.Segment.edge_grid_residues",
                "HasseCounting.Stack.SampleSweep.Segment.edge_residues_49",
                "HasseCounting.Stack.SampleSweep.Segment.edge_residues_46",
+               "HasseCounting.Stack.Minor.Tails.Balance.count_split",
+               "HasseCounting.Stack.SampleSweep.Segment.edge_residual_iff",
                "HasseCounting.Stack.Minor.Tails.Balance.count_interval",
                "HasseCounting.Stack.edge_tail_balanced",
                "HasseCounting.Stack.SampleSweep.Segment.edge_leading_4",
@@ -1522,7 +1524,7 @@ def source_state():
         "check_edge_low256.py", "check_edge_low256.c", "check_edge_join.py", "check_edge_packed.py",
         "check_edge_sweep.c", "check_edge_sweep.py", "check_edge_last.py", "check_edge_advance.py", "check_edge_thresholds.py",
         "check_edge_windows.py", "check_edge_allocations.py",
-        "check_edge_balance.py", "check_edge_balance.c", "le-vertex-cover-fpt.py"))
+        "check_edge_balance.py", "check_edge_balance.c", "check_edge_suffix.py", "le-vertex-cover-fpt.py"))
     root = LEAN.parent
     return {"HEAD": git_head(root),
             "sources": {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest()

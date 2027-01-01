@@ -161,6 +161,7 @@ def check(native=None, workers=1):
     pairs, depth, jobs, early, prefix, fields = map(sum, zip(*tails()))
     assert jobs*N-early == 612032081495
     low, high = ones*LENGTH, fields-zeros*LENGTH
+    statement(code, "count_split", f"totalJobs Job.count = {low} + totalJobs residual")
     statement(code, "count_interval", f"{low} ≤ totalJobs Job.count ∧ totalJobs Job.count ≤ {high}")
     print("Positive interval", low, high)
     _, _, first, steady, *charges_at, _, affine = map(sum, zip(*visits()))
@@ -181,6 +182,8 @@ def check(native=None, workers=1):
         target = int(row["grid"])-fixed_grid-charge
         assert row["n"] == n and target == 189863551316776
         positive = target-known
+        statement(code, "edge_residual_iff",
+                  f"Minor.Tails.totalJobs Minor.Tails.Balance.residual = {positive-low} ↔ GridResidues")
         residue = positive % (1 << 45)
         statement(code, "edge_positive_residue",
                   f"Minor.Tails.totalJobs Minor.Tails.Job.count % 2^45 = {residue} ↔ GridResidues")

@@ -151,6 +151,9 @@ class MilestoneTests(TestCase):
         balance = DRIVER["dependency_closure"](graph, ["HasseEdgeBalance"])
         self.assertNotIn("HasseEdgePositiveTotal", balance)
         self.assertFalse(any(name.startswith("HasseEdgeProof") for name in balance))
+        self.assertIn("Minor.Tails.Balance.count_split", self.early.source)
+        self.assertIn("edge_residual_iff", self.early.source)
+        self.assertNotIn("edge_residual_iff", visits.source)
         self.assertIn(":= edge_residues_45", self.early.source)
         self.assertNotIn("edge_residues_45", visits.source)
         self.assertNotIn("edge_tail_tight", visits.source)
@@ -277,7 +280,7 @@ class MilestoneTests(TestCase):
                           "IndependentAudit", "CompleteAudit"])
         _, graph, _ = self.plan
         previous = set()
-        for (_, audit), n, requests in zip(stages[:3], (265,618,724), (2682,4002,4315), strict=True):
+        for (_, audit), n, requests in zip(stages[:3], (265,618,724), (2682,4002,4317), strict=True):
             self.assertEqual(audit.files, self.early.files[:n])
             roots = re.findall(r"^import (\w+)$", audit.source, re.M)
             self.assertEqual(DRIVER["dependency_closure"](graph, roots), {p.stem for p in audit.files})

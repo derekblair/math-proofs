@@ -95,3 +95,53 @@ class NativeBalanceTests(TestCase):
             args[-1][8] -= 1
         with self.assertRaises(AssertionError):
             measure(change, ((0, 0, 1), 2, 60555268))
+
+
+class SuffixTests(TestCase):
+    def test_high_words(self):
+        from unittest.mock import patch
+        import check_edge_suffix as suffix
+
+        # Fifteen short slices and nine remaining arguments at reduced width.
+        with patch.object(suffix, "LENGTH", 4), patch.object(
+                suffix, "progression", lambda p, a: progression(p, a, 2)):
+            for p in ((0, 0, 1), (1, -1, 2), (0, 0, 2, 4)):
+                job = (p, 2, 40)
+                values = [at(p, x) for x in range(2, 41)]
+                full = [x.bit_count() for x in values]
+                parts = [sum(full[i:i+2]) for i in range(0, 30, 2)] + [sum(full[30:])]
+                low = high = 0
+                for i, value in enumerate(values[:32]):
+                    d, _, variable = progression(p, 2+i%8, 2)
+                    top, bottom = divmod(value, 8 << (d+variable))
+                    low += bottom.bit_count()
+                    high += top.bit_count()
+                self.assertEqual(suffix.residual(job, parts, full[30:32], full[32:]),
+                                 (low, high, sum(full[32:])))
+                with self.assertRaises(AssertionError):
+                    suffix.residual(job, parts, full[30:31], full[32:])
+
+    @skipUnless(os.environ.get("HASSE_LOW256_LIB"), "compiled 256-bit counter required")
+    def test_two_sides(self):
+        from unittest.mock import patch
+        from check_edge_low256 import load as load256
+        import check_edge_suffix as suffix
+
+        scan = load256(os.environ["HASSE_LOW256_LIB"])
+        p = (1, -3, 2)
+        with patch.object(suffix, "LENGTH", 4), patch.object(suffix, "bounds", return_value=(32, 41)):
+            pair = suffix.split(scan, (p, 2, 40))
+            for part, a, b in zip(pair, (32, 34), (34, 41), strict=True):
+                xs = [at(p, x) for x in range(a, b)]
+                self.assertEqual(part, ([sum(x.bit_count() for x in xs), 0, 0, 0], sum(xs)))
+            for first in (0, 9):
+                with self.assertRaises(AssertionError):
+                    suffix.split(scan, (p, first, 40))
+
+    def test_value_sum(self):
+        from unittest.mock import patch
+        import check_edge_suffix as suffix
+
+        job = ((0, 0, 1), 2, 60555268)
+        with patch.object(suffix, "residues", return_value=([0]*4, 0)), self.assertRaises(AssertionError):
+            suffix.split(None, job)

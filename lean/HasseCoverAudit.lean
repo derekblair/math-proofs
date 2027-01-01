@@ -1304,7 +1304,7 @@ open Lean
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Replay scope {checked-companions} eligible, {companions} recursive companions"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 4345 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 4347 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -4588,6 +4588,11 @@ example : 152584961755931 ≤ edgeTail ∧ edgeTail ≤ 230547687755321 := edge_
 example : Leading 0 edgePaired3 15 := edge_leading_3
 example : EdgeResidues 0 edgePaired3 (2^46) ∧ EdgeResidues 1 edgePaired4 (2^46) ∧
     EdgeResidues 2 edgePaired5 (2^46) ∧ EdgeResidues 3 edgePaired6 (2^46) := edge_residues_46
+example : Minor.Tails.totalJobs Minor.Tails.Job.count =
+    5725672701952 + Minor.Tails.totalJobs Minor.Tails.Balance.residual :=
+  Minor.Tails.Balance.count_split
+example : Minor.Tails.totalJobs Minor.Tails.Balance.residual = 31552916858893 ↔ GridResidues :=
+  edge_residual_iff
 example : 158310634457883 ≤ edgeTail ∧ edgeTail ≤ 224352018124345 := edge_tail_balanced
 example : Minor.Tails.totalJobs Minor.Tails.Job.count % 2^45 = 2094217472013 ↔ GridResidues :=
   edge_positive_residue
@@ -5485,6 +5490,8 @@ end
 #print axioms HasseCounting.Stack.edge_tail_tight
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_leading_3
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_residues_46
+#print axioms HasseCounting.Stack.Minor.Tails.Balance.count_split
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_residual_iff
 #print axioms HasseCounting.Stack.Minor.Tails.Balance.count_interval
 #print axioms HasseCounting.Stack.edge_tail_balanced
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_leading_4

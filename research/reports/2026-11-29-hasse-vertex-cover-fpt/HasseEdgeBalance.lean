@@ -150,7 +150,8 @@ private theorem progression (a : ℤ) (p : List ℤ) :
       Finset.sum_const, Finset.card_range, smul_eq_mul, Nat.mul_assoc]
 
 private theorem truncate {z : ℤ} {k w : ℕ} (hz : 0 < z) (fit : z < 2^w) (hk : k ≤ w) :
-    low k z ≤ ones z.toNat ∧ ones z.toNat + k ≤ w + low k z := by
+    ones z.toNat = low k z + ones (z.toNat / 2^k) ∧
+      ones z.toNat + k ≤ w + low k z := by
   have size : z.toNat < 2^w := by
     have h : (z.toNat : ℤ) < 2^w := by rwa [Int.toNat_of_nonneg hz.le]
     exact_mod_cast h
@@ -182,18 +183,30 @@ private theorem bit_bound {x : ℤ} {j : Job} (ok : fits x j = true) {i : ℕ}
     exact h.2.1
   exact Affine.ones_upper (x := z.toNat) (w := j.width) (by exact_mod_cast fit)
 
+private def upperPart (j : Job) (r : ℕ) :=
+  let a := ((j.first+r : ℕ) : ℤ)
+  let k := width (depth (slope a j.coeffs))
+  ∑ i ∈ Finset.range period, ones ((Pivot.value (a+8*(i:ℤ)) j.coeffs).toNat / 2^k)
+
+/-- Only the high parts on the complete blocks and the full values in
+the shorter suffix. No subtraction of an assumed subtotal. -/
+def residual (j : Job) :=
+  (∑ r ∈ Finset.range 8, upperPart j r) +
+    ∑ i ∈ Finset.range (j.size - period*8), j.bits (period*8+i)
+
 private theorem class_bounds {x : ℤ} {j : Job} (ok : fits x j = true)
     (long : period*8 ≤ j.size) (wide : 25 ≤ j.width) {r : ℕ} (hr : r < 8) :
     let n := ∑ i ∈ Finset.range period, j.bits (r+8*i)
-    period * (give j r).1 ≤ n ∧ n + period * (give j r).2 ≤ period*j.width := by
+    n = period * (give j r).1 + upperPart j r ∧ n + period * (give j r).2 ≤ period*j.width := by
   let a := ((j.first+r : ℕ) : ℤ)
   let d := depth (slope a j.coeffs)
   let g := fun i : ℕ => low (width d) (Pivot.value (a+8*(i:ℤ)) j.coeffs)
+  let top := fun i : ℕ => ones ((Pivot.value (a+8*(i:ℤ)) j.coeffs).toNat / 2^(width d))
   have small : width d ≤ j.width := by
     unfold width d depth
     split_ifs <;> omega
   have one (i : ℕ) (hi : i ∈ Finset.range period) :
-      g i ≤ j.bits (r+8*i) ∧ j.bits (r+8*i) + width d ≤ j.width + g i := by
+      j.bits (r+8*i) = g i + top i ∧ j.bits (r+8*i) + width d ≤ j.width + g i := by
     have le := Finset.mem_range.mp hi
     unfold Job.size at long
     have h := price_at ok (Nat.le_add_right j.first (r+8*i)) (by omega)
@@ -201,45 +214,46 @@ private theorem class_bounds {x : ℤ} {j : Job} (ok : fits x j = true)
       unfold a
       push_cast
       ring
-    unfold g Job.bits
+    unfold g top Job.bits
     rw [eq]
     exact truncate h.1 h.2.1 small
-  have lower := Finset.sum_le_sum (s := Finset.range period) (fun i hi => (one i hi).1)
+  have parts := Finset.sum_congr (rfl : Finset.range period = _) (fun i hi => (one i hi).1)
   have upper := Finset.sum_le_sum (s := Finset.range period) (fun i hi => (one i hi).2)
   have known : (∑ i ∈ Finset.range period, g i) = period * credit d (Pivot.value a j.coeffs) :=
     progression a j.coeffs
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.sum_const,
     Finset.card_range, smul_eq_mul, smul_eq_mul, known] at upper
-  rw [known] at lower
+  rw [Finset.sum_add_distrib, known] at parts
   have cap := Finset.sum_le_sum (s := Finset.range period) (fun i hi =>
     bit_bound ok (i := r+8*i) (by have h := Finset.mem_range.mp hi; omega))
   rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at cap
-  change period * credit d (Pivot.value a j.coeffs) ≤ _ ∧
+  change _ = period * credit d (Pivot.value a j.coeffs) + upperPart j r ∧
     _ + period * (width d - credit d (Pivot.value a j.coeffs)) ≤ _
   rw [Nat.mul_sub]
-  exact ⟨lower, by omega⟩
+  exact ⟨parts, by omega⟩
 
 private def gained (j : Job) := ((List.range 8).map fun r => (give j r).1).sum
 private def saved (j : Job) := ((List.range 8).map fun r => (give j r).2).sum
 
 private theorem job_bounds {x : ℤ} {j : Job} (ok : fits x j = true)
     (long : period*8 ≤ j.size) (wide : 25 ≤ j.width) :
-    period * gained j ≤ j.count ∧ j.count + period * saved j ≤ j.size * j.width := by
-  have lower := Finset.sum_le_sum (s := Finset.range 8) fun r hr =>
+    j.count = period * gained j + residual j ∧ j.count + period * saved j ≤ j.size * j.width := by
+  have parts := Finset.sum_congr (rfl : Finset.range 8 = _) fun r hr =>
     (class_bounds ok long wide (r := r) (Finset.mem_range.mp hr)).1
   have upper := Finset.sum_le_sum (s := Finset.range 8) fun r hr =>
     (class_bounds ok long wide (r := r) (Finset.mem_range.mp hr)).2
-  rw [← Finset.mul_sum, Finset.sum_comm] at lower
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_comm] at parts
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_comm,
     Finset.sum_const, Finset.card_range, smul_eq_mul] at upper
   have head : (∑ i ∈ Finset.range (period*8), j.bits i) =
       ∑ q ∈ Finset.range period, ∑ r ∈ Finset.range 8, j.bits (r+8*q) := Det.sum_blocks _ _ _
-  rw [← head] at lower upper
+  rw [← head] at parts upper
   obtain ⟨m, size⟩ := Nat.exists_eq_add_of_le long
   have tail := Finset.sum_le_sum (s := Finset.range m) fun i hi =>
     bit_bound ok (i := period*8+i) (by have lt := Finset.mem_range.mp hi; omega)
   rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at tail
-  rw [Job.count, size, Finset.sum_range_add, gained, saved, sum_range_list, sum_range_list,
+  have rest : j.size - period*8 = m := by omega
+  rw [residual, rest, Job.count, size, Finset.sum_range_add, gained, saved, sum_range_list, sum_range_list,
     Nat.add_mul, show period*8*j.width = 8*(period*j.width) by ring]
   omega
 
@@ -367,7 +381,8 @@ private theorem row (b : ℕ) (hb : b ∈ Finset.range 256) : valid b = true := 
 
 private theorem bounds (xs : List ℤ) (ok : xs.all (fun x => fits x (job x)) = true)
     (size : xs.all (fun x => enough (job x)) = true) :
-    period * (xs.map fun x => gained (job x)).sum ≤ (xs.map fun x => (job x).count).sum ∧
+    (xs.map fun x => (job x).count).sum = period * (xs.map fun x => gained (job x)).sum +
+      (xs.map fun x => residual (job x)).sum ∧
     (xs.map fun x => (job x).count).sum + period * (xs.map fun x => saved (job x)).sum ≤
       (xs.map fun x => (job x).size * (job x).width).sum := by
   induction xs with
@@ -383,7 +398,8 @@ private theorem bounds (xs : List ℤ) (ok : xs.all (fun x => fits x (job x)) = 
 
 private theorem batch_bounds (b : ℕ) (hb : b ∈ Finset.range 256) :
     let n := ((Residue.singleCodes b).map fun x => (job x).count).sum
-    period * (sample b).1 ≤ n ∧ n + period * (sample b).2 ≤ metric b 5 := by
+    n = period * (sample b).1 + ((Residue.singleCodes b).map fun x => residual (job x)).sum ∧
+      n + period * (sample b).2 ≤ metric b 5 := by
   have h := row b hb
   simp only [valid, Bool.and_eq_true, decide_eq_true_eq] at h
   have prices := bounds (Residue.singleCodes b) (Bool.and_eq_true_iff.mp (codes_valid b hb)).2 h.1
@@ -396,16 +412,21 @@ private theorem credits :
   rw [← sum_range_list, ← sum_range_list]
   decide +kernel
 
+/-- The selected low bits contribute this exact amount before checking any slice. -/
+theorem count_split : totalJobs Job.count = 5725672701952 + totalJobs residual := by
+  have parts := Finset.sum_congr (rfl : Finset.range 256 = _) fun b hb => (batch_bounds b hb).1
+  have a : (∑ b ∈ Finset.range 256, (sample b).1) = 780061 := congrArg Prod.fst credits
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, a, period] at parts
+  exact parts
+
 /-- Both bounds are independent of the proposed positive bit counts. -/
 theorem count_interval :
     5725672701952 ≤ totalJobs Job.count ∧ totalJobs Job.count ≤ 71767056368414 := by
-  have lo := Finset.sum_le_sum (s := Finset.range 256) fun b hb => (batch_bounds b hb).1
+  have lo := count_split
   have hi := Finset.sum_le_sum (s := Finset.range 256) fun b hb => (batch_bounds b hb).2
-  have a : (∑ b ∈ Finset.range 256, (sample b).1) = 780061 := congrArg Prod.fst credits
   have c : (∑ b ∈ Finset.range 256, (sample b).2) = 844093 := congrArg Prod.snd credits
-  rw [← Finset.mul_sum, a, period] at lo
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, c, period, width_total] at hi
-  unfold totalJobs
+  unfold totalJobs at lo ⊢
   omega
 
 end Minor.Tails.Balance
@@ -432,6 +453,12 @@ theorem edge_positive_residue :
   · intro h
     rw [h]
     decide
+
+/-- An alternative target that does not count the selected bits again. -/
+theorem edge_residual_iff :
+    Minor.Tails.totalJobs Minor.Tails.Balance.residual = 31552916858893 ↔ GridResidues := by
+  rw [edge_windows_iff, edge_remainder_iff, Minor.Tails.Balance.count_split]
+  omega
 
 /-- The balanced digits also fix one more leading digit for each
 four-label clock. -/
