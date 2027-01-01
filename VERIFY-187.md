@@ -11,25 +11,27 @@ readout. The original paired controller first halts after
 on the output stack and everything else empty. A continuous physical
 run through halt remains open.
 
-[Tranche 110](#tranche-110-on-nibbles) closed the remaining scheduled
-interiors in sample 26 with probes [105](#probe-105-and-restart-79),
-[106](#probe-106-and-restart-80) and [107](#probe-107-and-restart-81).
-Two more scans covered the [forward](#product-probe-196-at-restart-79)
-and [rewind](#product-probe-197-at-restart-81) interiors in the
-first product. The five intervals added **7,086,266,805,033,860**
-distinct positions. [Physical coverage](#coverage-and-next-job-after-restart-81)
-reaches **191,251,609,354,534,079** positions with **72,897 gaps**.
+[Tranche 111](#tranche-111-on-nibbles) closed the remaining scheduled
+interiors in sample 27 with probes [109](#probe-109-and-restart-82),
+[110](#probe-110-and-restart-83) and [111](#probe-111-and-restart-84).
+The three scans added **4,717,696,281,886,668** distinct positions.
+[Physical coverage](#coverage-and-next-job-after-restart-84) reaches
+**195,969,305,636,420,747** positions with **72,894 gaps**.
+The [reverse audit](#reverse-audit-through-restart-84) matched all
+79 published restarts.
 
 **New Lean work UNVERIFIED.** The 12 GiB cgroup blocked `-M24576`.
 The [last combined audit](#tranche-97-verification-totals) covers
-488 modules. The full audit of 896 modules and exact one-edge
-clocks remain open. The proposed [doubling proof](#doubling-budgets-before-grid-reductions)
-avoids both long grid reductions. Under the field-width bounds,
-[one predicted residue](#one-clock-residue-for-all-eight-predictions)
-modulo $2^{46}$ would determine all eight clocks. Numerical checks
-matched [exact-width counts](#exact-packing-across-all-slices) on
-all 159,520 distinct slices. Two builds of the
-[updated paper](#tranche-110-manuscript) gave identical PDFs.
+488 modules. The full audit of 897 modules and exact one-edge
+clock proofs remain open. Before either grid reduction,
+[133 low bits](#four-inspection-sums-from-133-bits) of four inspection
+sums recovered all eight predictions numerically. This is
+[sharp for the stated inequalities](#testing-every-distribution-of-132-bits).
+The proposed Lean proof still assumes the four residues. With the
+stronger bounds from both reductions, [one 46-bit residue](#one-clock-residue-for-all-eight-predictions)
+would suffice. Numerical checks matched [exact-width counts](#exact-packing-across-all-slices)
+on all 159,520 distinct slices. Two builds of the
+[updated paper](#tranche-111-manuscript) gave identical PDFs.
 
 The [degree-six computation](#the-last-degree-six-job)
 proves a subtotal of 6,150,368,727 set bits. The
@@ -43,7 +45,7 @@ is $2^{2472}$ for both machines.
 The coordinator reported **VERIFIED PARTIAL** on bakkie for
 `verify-20261228a` at `9b4c7b7c517d` with `wrap49152` and `-M49152`,
 return code 0, 207 axiom dependency lines, zero errors and zero
-`sorryAx`. This receipt precedes tranches 89 through 110. Earlier
+`sorryAx`. This receipt precedes tranches 89 through 111. Earlier
 status statements concern their own revisions.
 
 The checked results include the [exact count](#exact-count) from the original
@@ -660,6 +662,169 @@ the same 71,723,636 bytes with 9,961 interiors and 46,748 runs.
 | Probe-only, first halt, 167,974,381,614,954,280 positions, 72,898 gaps | `0157426e36b0bf2b7a6856d21d7705ae08f4cc9783fd2c3ca54dad48946a40b5` |
 | With product, two terms, 190,843,884,293,108,795 positions, 6,699 gaps | `821c54450ea68ebf09910b21af3edef3cc4c71f1a89b0114559feb2d8faed45c` |
 | With product, first halt, 195,969,305,636,420,747 positions, 72,894 gaps | `397e3716ab5de71e390f52aff6da358e9cd79a9dd84a0d5fa636e0284540d062` |
+
+### Reproducing restarts 82 through 84
+
+The three division scans together read 575,890,659,344 pages,
+2,016 vectors and 24,524 individual bits per source.
+Advancing the three logs in one invocation gave the same 71,723,636
+bytes as both the successive restarts and the independent reconstruction.
+The [union checker](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_zero_union.py)
+matched both combined stops at every restart with the original product
+logs and separately with `--completed-product`.
+
+Run in the report directory. The inputs below extend the
+[restart 78 list](#reproducing-restarts-79-through-81) with division
+probes 105 through 107 and product probes 196 and 197. The first
+block loads existing inputs on nibbles. For a restart, skip the block
+that runs the native scans and use the saved logs below.
+
+```bash
+set -euo pipefail
+base=/home/derekblair/projects/math
+t111="$base/scratch/math-formalize111-187.4IBKhPRH"
+source "$t111/inputs"
+(cd "$t110" && sha256sum -c restart-sha256.txt)
+```
+
+For a fresh reproduction, set `work` to an empty private directory.
+The live run and the log replay below each produce the 9,800 records.
+The independent rebuild can read the original order while a scan runs.
+
+```bash
+ulimit -c 0
+export TMPDIR="$work" OMP_NUM_THREADS=12 OMP_WAIT_POLICY=PASSIVE
+cc -O3 -mavx2 -std=c11 -Wall -Wextra -Werror -fopenmp -o "$work/check_div_gap" check_div_gap.c
+src="$t110/direct81"
+for p in 109 110 111; do
+  start=$((p-28))
+  end=$((start+1))
+  nice -n 8 python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    "${points[@]}" --run-probe "$p" --exe "$work/check_div_gap" --jobs 1 \
+    --log "$work/probe$p.log" --save "$work/live$p.rows" > "$work/live$p.log"
+  cmp "$t102/live49.rows" "$work/live$p.rows"
+  sed -n "s/^ProbeReturn $p /Division $p /p" "$work/live$p.rows" | cmp - "$work/probe$p.log"
+  later+=("$work/probe$p.log")
+  python3 -Bu check_live_dispatch.py --initial "${first[@]}" --native "${later[@]}" \
+    "${points[@]}" --save "$work/mixed$p.rows" > "$work/mixed$p.log"
+  cmp "$work/live$p.rows" "$work/mixed$p.rows"
+  tail -n+5 "$work/mixed$p.log" | cmp - <(tail -n+6 "$work/live$p.log")
+  python3 -B check_probe_resume.py "$src" "$work/probe$p.log" \
+    --first "$start" --end "$end" --save "$work/direct$end"
+  python3 -B check_probe_checkpoint.py "$ordered90" --first "$start" --end "$end" \
+    --logs "$work/probe$p.log" --save "$work/rebuilt$end"
+  src="$work/direct$end"
+  cmp "$src" "$work/rebuilt$end"
+  python3 -B check_zero_union.py "$src" --checkpoint "$end" --historical \
+    --completed-move --completed-copy --product "$t110"/product{196,197}.log
+done
+python3 -B check_probe_resume.py "$t110/direct81" "$work"/probe{109,110,111}.log \
+  --first 81 --end 84 --save "$work/multi84"
+cmp "$work/multi84" "$work/direct84"
+```
+
+### Coverage and next job after restart 84
+
+The three disjoint intervals add **4,717,696,281,886,668** positions.
+Through first halt, **195,969,305,636,420,747** positions have been
+observed. The **72,894 gaps** contain
+**54,806,021,878,359,603,070,730,175,949,417,138** positions.
+The first gap remains $[36401296292042943,57368425240720416)$.
+The entry states were calculated and the scans shared control.
+Continuous physical replay remains open.
+
+| Stage | Padding | Between windows | Interiors | Total gaps |
+| --- | ---: | ---: | ---: | ---: |
+| Sample divisions | 588 | 245 | 63 | 896 |
+| Products | 29,694 | 14,847 | 9,896 | 54,437 |
+| Final division | 12 | 5 | 0 | 17 |
+| Outside these stages | | | | 17,544 |
+
+The nibbles directory contains the probe-only `direct84`, three
+division logs and their checksum manifest. All four checksums matched.
+To check the saved restart without issuing any native work, run the
+following in the report directory.
+
+```bash
+set -euo pipefail
+base=/home/derekblair/projects/math
+t111="$base/scratch/math-formalize111-187.4IBKhPRH"
+source "$t111/inputs"
+(cd "$t111" && sha256sum -c restart-sha256.txt)
+later+=("$t111"/probe{109,110,111}.log)
+python3 -B check_zero_union.py "$t111/direct84" --checkpoint 84 --historical \
+  --completed-move --completed-copy --completed-product
+python3 -B check_probe_history.py "$t111/direct84" --checkpoint 84 --combined \
+  --initial "${first[@]}" --native "${later[@]}"
+```
+
+The next job is **84, probe 113, sample 28**, the subtraction of
+length 990,145,178,721,273. Probe 112 is already included. Use the
+arrays above with `--run-probe 113 --jobs 1`, including
+`"${points[@]}"` for the move, copy and both product logs. Advance
+from `direct84` with `--first 84 --end 85` and fresh output paths.
+Only division probes belong in the restart file.
+
+### Reverse audit through restart 84
+
+The [audit](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+now accepts the same `--initial` and `--native` division inputs as
+the caller. It compares their bytes to the reconstructed returns
+whose digests appear in the published tables. The grouped replay
+then uses the supplied fields wherever available. The initial logs
+must cover all 49 samples. Later logs must be ordered and include
+the last probe at the chosen checkpoint. The audit lists probes
+for which it uses only reconstructed returns.
+
+Of 6,272 sample returns, 5,040 came from the logs and 1,232 from
+the reconstruction of 22 earlier probes. The audit also reconstructed
+224 final division returns. The grouped run matched all 49 call
+clocks, the first halt and the 9,800-record digest. Reinstating
+retired gaps recovered both stops of all 79 published restarts
+and both original orders. The check matched 19 named division
+logs by digest and 38 combined stops from restart 66 onward,
+both post-copy stops at restart 78 and four product stops at
+restarts 79 and 81. This audit adds no physical observations.
+
+### Tranche 111 focused checks
+
+**277 distinct tests passed without skips.** The runs covered 85
+phase and receipt checks, 134 numerical, clock and queue checks,
+47 caller, point, product and restart checks, and 11 zero-word
+checks. The queue tests used synthetic logs. The native tests
+used the compiled executables. The [allocation tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_bounds.py)
+include signed lifts and comparisons with the unfiltered search.
+The [history tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_probe_history.py)
+reject truncated, reordered and duplicated inputs, a missing final
+probe, altered bytes and incorrect product stops. The restart
+tests were repeated after each new pair of stops.
+
+The [time check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-time-bounds.py)
+matched 94 size bindings and fields, 229 definitions and 50
+polynomial differences with 11,316 nonzero coefficients.
+Both shell drivers passed `bash -n`. None of these checks ran Lean.
+
+### Tranche 111 manuscript
+
+The [source](preprints/hasse-vertex-cover-fpt/paper.tex) and
+[paper](preprints/hasse-vertex-cover-fpt/paper.pdf) now include
+the sample 27 scans in the coverage total and report the numerical
+reconstruction of eight clock predictions from four inspection sums.
+The final note distinguishes the earlier Lean subtotal from the
+remaining grid and certificate checks.
+
+Two Tectonic builds from the tracked source in separate private
+output directories used `SOURCE_DATE_EPOCH=1797292800` and
+`--only-cached --untrusted --keep-logs`. They gave byte-identical
+57,867-byte PDFs and identical layout text. Both PDFs have four
+US Letter pages and 14 embedded fonts. Neither log reported
+warnings, errors or bad boxes. Pages 1 through 3 matched the
+preceding paper at 90 dpi. Page 4 was inspected after rendering.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `0bd31a1cf313a89eff3c6e6cca3ef3e17126c687de00aea0d930ba12021fd5d7` |
+| `paper.pdf` | `2c1563420ae10192855970c331433be77ac24f25fb47de3b6b34b3ba55deda5e` |
 
 ## Tranche 110 on nibbles
 

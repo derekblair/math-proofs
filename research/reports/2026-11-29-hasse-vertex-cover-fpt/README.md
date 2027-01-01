@@ -221,9 +221,9 @@ program returns one after exactly 54,806,021,878,359,603,266,699,481,585,837,885
 steps. The [probe check](../../../VERIFY-187.md#scoped-lean-checks)
 also verifies the trace with arbitrary unused branch code.
 
-Native checks cover **191,251,609,354,534,079** distinct positions on empty input.
-The **72,897** [remaining gaps](#individual-coverage-in-tranche-110)
-include 66 later sample interiors, 9,896 product interiors and 17 gaps
+Native checks cover **195,969,305,636,420,747** distinct positions on empty input.
+The **72,894** [remaining gaps](#individual-coverage-in-tranche-111)
+include 63 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
 The [combined audit](../../../VERIFY-187.md#tranche-97-verification-totals)
 covers 488 freshly built modules with 3,292 named checks.
@@ -3938,6 +3938,27 @@ Recover coverage at restart 81 with [check_zero_union.py](check_zero_union.py)
 and `--checkpoint 81 --historical --completed-move --completed-copy --completed-product`.
 The [reverse audit](check_probe_history.py) with `--combined` checks the
 published stops before and after the copy and each multiplication scan.
+
+### Individual coverage in tranche 111
+
+[Probes 109 through 111](../../../VERIFY-187.md#reproducing-restarts-82-through-84)
+closed the second rewind, subtraction and first rewind in sample 27.
+Probe 108 was already included. The [live caller](check_live_dispatch.py)
+handed all six tapes between successive cuts in each scan. The three
+scans added **4,717,696,281,886,668** distinct positions. The
+[restart](check_probe_resume.py) matched both the independent rebuild
+and the single advance from restart 81. Through first halt the combined
+total is **195,969,305,636,420,747** positions with **72,894 gaps**.
+Calculated entries and shared control leave continuous replay open.
+
+The [reverse audit](check_probe_history.py) can now read the caller's
+division logs with `--initial` and `--native`. At restart 84 it used
+5,040 logged sample returns and reconstructed the other 1,232.
+It matched [all 79 restarts](../../../VERIFY-187.md#reverse-audit-through-restart-84).
+Use the [saved inputs](../../../VERIFY-187.md#coverage-and-next-job-after-restart-84)
+and `direct84` for **job 84, probe 113**, the subtraction in sample 28.
+Advance with `--first 84 --end 85`. Keep the move, copy and product
+logs separate from the division list.
 
 ## Near-optimal jump score histograms
 
