@@ -105,7 +105,7 @@ def divide (xs : File) : File × File :=
 
 theorem divide_code (a : Shape Nat) (trim : a.Trim) (live : a ≠ .nil) (r : File) :
     divide (code a ++ r) = (code a,r) := by
-  rw [divide,eval_run (pass a trim live r).run rfl (by
+  rw [divide,eval_run (n := time (code a ++ r)) (pass a trim live r).run rfl (by
     simp only [time,List.length_append]; omega)]
 
 /-- Read just the positional leaves. Forks never occupy an address. -/

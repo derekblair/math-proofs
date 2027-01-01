@@ -21,6 +21,7 @@ def space (t j h R D C : Nat) :=
 private theorem lookup (a : Table) (bound : Switch.size a ≤ frame j R) :
     Lookup.time a j ≤ (2*j+3)*frame j R+2*frame j R+2 := by
   have len : a.length ≤ (Lookup.encode a).length := by
+    clear bound
     induction a with
     | nil => exact Nat.zero_le _
     | cons u a ih =>
@@ -56,10 +57,10 @@ theorem computes (lim : Limited best branch R) (w h D C : Nat) :
     Dispatch.Computes (worker w h best branch) cells best branch w h R D C
       (space t j h R D C) (time j h R) := by
   intro e x s live u len y
-  have a := (Teller.capacity cells w e x false).1.trans (Teller.reserve s)
+  have a := Nat.le_trans (Teller.capacity cells w e x false).1 (Teller.reserve s)
   have updated : Valid w j R D C e y :=
     {s with acc := Ledger.update lim s.acc e h (value u)}
-  have z := (Teller.capacity cells w e y (decide (value u = 0))).2.trans
+  have z := Nat.le_trans (Teller.capacity cells w e y (decide (value u = 0))).2
     (Teller.reserve updated)
   let cs := Trial.Cursor.file w e.1
   let B := u.length+space t j h R D C
@@ -79,7 +80,7 @@ theorem computes (lim : Limited best branch R) (w h D C : Nat) :
   obtain ⟨n,le,run⟩ := Lookup.call j h (args e).1 (args e).2.1 u len
   have rate := lookup _ l
   have rate' := lookup _ r
-  have route := fetch w h best branch cs (t+1) (parked e x) run (by
+  have route := fetch w h best branch cs (t+1) (parked e x) (L := B) run (by
     unfold B space Lookup.space
     unfold Switch.size at l r
     omega) out

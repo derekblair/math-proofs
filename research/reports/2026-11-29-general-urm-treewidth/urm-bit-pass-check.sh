@@ -153,6 +153,7 @@ modules=(
     URMPostorderGraphMeters
     URMPostorderGraphZeroProbe
     URMPostorderGraphPacketReply
+    URMPostorderGraphOrdinal
 )
 roots=(
     URMPostorderFlowWork URMPostorderComponents URMPostorderGrouping
@@ -255,6 +256,7 @@ roots=(
     URMPostorderGraphMeters
     URMPostorderGraphZeroProbe
     URMPostorderGraphPacketReply
+    URMPostorderGraphOrdinal
 )
 
 check_lean() {
@@ -393,6 +395,7 @@ import URMPostorderGraphRuler
 import URMPostorderGraphMeters
 import URMPostorderGraphZeroProbe
 import URMPostorderGraphPacketReply
+import URMPostorderGraphOrdinal
 import URMPostorderGraphEdits
 import URMPostorderGraphDress
 open Lean
@@ -413,7 +416,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 164 do throwError "unexpected module count"
+  unless nmods == 165 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -2639,3 +2642,48 @@ def main : IO Unit := do
   IO.println s!"44 meter traces, {count} zero-key probes in {total} steps"
 LEAN
 check_lean "$out/RulerTest.log" -DwarningAsError=true --run "$out/RulerTest.lean"
+cat > "$out/OrdinalTest.lean" <<'LEAN'
+import URMPostorderGraphOrdinal
+open URMBitRun URMBitRun.Graph URMBitRun.Graph.Script
+
+def codec : Typed.Codec (BitVec 2) Bool 2 := ⟨id,fun v => [v],fun _ _ e => e⟩
+def fmt : Ordinal.Format codec 1 :=
+  ⟨some,List.head?,fun _ => rfl,fun _ => rfl,fun _ => rfl⟩
+
+def main : IO Unit := do
+  let mut cases := 0
+  let mut probes := 0
+  let mut terms := 0
+  for n in [:4] do
+    for i in [:8^n] do
+      let xs : Typed.Rows (BitVec 2) Bool := (List.range n).map fun j =>
+        let z := i / 8^j
+        (BitVec.ofNat 2 (z%4),decide (z%8 ≥ 4))
+      let a : Typed.Algebra (BitVec 2) Bool 0 :=
+        ⟨fun x y => x && !y,fun x y => !x || y,xs,
+          fun _ k => [(k,true),(k+1,false),(k,false)],
+          fun k l => if k == l then [] else [(l,false),(k,true)]⟩
+      let b := Ordinal.best fmt a
+      let f := Ordinal.branch fmt a
+      let left : Code 0 0 0 := .add 1 0 .leaf
+      let right : Code 0 0 0 := .drop 1 0 left
+      let ds := [URMSeparator.Slots.Tree.leaf,left,right,.join left right]
+      unless (List.range 4).filterMap (f .leaf [] []) == xs.map (Typed.encode codec) do
+        throw (IO.userError "branch order")
+      for d in ds do
+        let ys := Typed.solve a d
+        unless table (Keyed.rules b f) 2 d == ys.map (Typed.row codec) do
+          throw (IO.userError "ordered table")
+        for q in [:4] do
+          let k := BitVec.ofNat 2 q
+          let expected := match Typed.probe k ys with
+            | some v => [true,v]
+            | none => [false,false]
+          unless Readout.answer b f 2 k 1 d == expected do
+            throw (IO.userError "typed answer")
+          probes := probes+1
+        terms := terms+ys.length
+        cases := cases+1
+  IO.println s!"{cases} typed tables with {terms} rows and {probes} probes"
+LEAN
+check_lean "$out/OrdinalTest.log" -DwarningAsError=true --run "$out/OrdinalTest.lean"

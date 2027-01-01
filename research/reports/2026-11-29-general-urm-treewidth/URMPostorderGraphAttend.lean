@@ -68,12 +68,12 @@ theorem fetch (cs : Lookup.Tape) (b : Nat) (s : Switch.State) {a z : Fetch}
     refine .next ?_ ?_ (.stop last)
     · simp only [used,Dispatch.cost,inside,Handoff.cells,Commit.bits,cells,extra] at *
       omega
-    · simp only [Dispatch.step,inside,worker,e,if_true]
+    · simp only [Dispatch.step,inside,worker,e,ite_true]
   | more ok e _ ih =>
     refine .next ?_ ?_ ih
     · simp only [used,Dispatch.cost,inside,Handoff.cells,Commit.bits,cells,extra] at *
       omega
-    · simp only [Dispatch.step,inside,worker,e,Bool.false_eq_true,if_false]
+    · simp only [Dispatch.step,inside,worker,e,Bool.false_eq_true,ite_false]
 
 def parked (e : Env t) (x : Table) : Switch.State :=
   {Commit.bank e x with l := [], r := []}

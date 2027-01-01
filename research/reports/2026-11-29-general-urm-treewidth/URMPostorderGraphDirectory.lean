@@ -46,7 +46,7 @@ theorem lookup (x : Nat) (j : List Nat) (s : Map t) (h : x ∈ j) :
     rw [show Allot.words s (y::ys) = Packet.unary (s y).val ++ Allot.words s ys from rfl,
       find,split]
     by_cases eq : x = y
-    · subst y; simp only [if_true,Tape.slot]
+    · subst y; simp [Tape.slot]
     · exact (if_neg eq).trans (ih ((List.mem_cons.mp h).resolve_left eq))
 
 def requests (d : Book) : List Nat → Word
