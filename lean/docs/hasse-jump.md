@@ -2250,6 +2250,47 @@ The first fresh compile of each module below failed. The repairs keep the statem
 
 **Remaining steps.** The linked decomposition, guide construction, the complete leaf procedures, the fast counts and the end-to-end time bounds remain written arguments. The build ran at the default trust level, so the imports were not rechecked by the kernel. The continuous integration runs for this pull request have stayed queued.
 
+## Tranche 101
+
+The [leaf search](../../preprints/hasse-jump-treewidth/paper.pdf#page=222) now returns the expanded target, the retained bags and the full tree. There are two ways to compute the accepted keys. The first keeps all partial unions and supports backtracking. The second stores one message per attainable bag and tests omitted components separately. The two return the same set of roots at each target. All declarations below are in `HasseJump.Frontier.Detour.Leaf`, with the last seven modules in its `Direction` namespace.
+
+### Witnesses for the direct test
+
+| Module | Result |
+|---|---|
+| [BagLeafTrace](../MathProofs/HasseJump/BagLeafTrace.lean) | `Book.Records` requires the original keys and a correct reader on every key. `Book.back_spec` selects a compatible pair by first minimizing the left key among those with a partner, then the right key. |
+| [BagLeafBranches](../MathProofs/HasseJump/BagLeafBranches.lean) | `Book.Records.pair` lifts a row transition. `branches_spec` reconstructs a small valid tree at every unrestricted row. |
+| [BagLeafSize](../MathProofs/HasseJump/BagLeafSize.lean) | `fork_charge` bounds the sum of the child weights by the parent weight. `branch_cost` bounds the unfolded fork count at round $j$ by $j$ times the number of names off the root. `branches_cost` gives $3^{\lvert U\rvert}\lvert U\rvert$ for the final table. |
+| [BagLeafRecover](../MathProofs/HasseJump/BagLeafRecover.lean) | `outputBags_hidden` characterizes the union of all roots without enumerating profiles. `recoverAt_some` and `recoverAt_exists` handle a required subset of the root. |
+| [BagLeafReceipt](../MathProofs/HasseJump/BagLeafReceipt.lean) | `Receipt.Good` checks expansion, fit, grafts, validity and the key. `add_spec` checks the duplicate left root and the right boundary. `merge_spec` handles both a first fork and an extra copy. |
+| [BagLeafWitness](../MathProofs/HasseJump/BagLeafWitness.lean) | `witnesses_spec` proves the invariant on every partial row. `witnessAt_iff` and `witnessAt_some` give success and the realized trees for a specified root. `witness_none` and `witness_some` cover free root selection. |
+
+### Guide substitution
+
+| Module | Result |
+|---|---|
+| [BagLeafGuideProject](../MathProofs/HasseJump/BagLeafGuideProject.lean) | `project_from_bag` reroots a global tree at a host of the parent bag, then intersects all bags with one leaf. |
+| [BagLeafGuide](../MathProofs/HasseJump/BagLeafGuide.lean) | `fixForks` replaces each tip by a local tree with the parent intersection at its root. `fixForks_preserves` tracks edges witnessed in a subtree, including when the subtree alone does not cover the whole induced graph. |
+| [BagLeafGuideComplete](../MathProofs/HasseJump/BagLeafGuideComplete.lean) | `fixForks_iff` gives exact width decision on the graph completed on every fork of a linked covering guide spanning all names. `fixForks_cliques` gives the original graph when the fork bags are cliques. The path in [Lemma 16.6 and its discussion](../../preprints/hasse-jump-treewidth/paper.pdf#page=222) explains the restriction. |
+
+### Directional leaf computation
+
+| Module | Result |
+|---|---|
+| [BagLeafClip](../MathProofs/HasseJump/BagLeafClip.lean) | `Valid.clip` preserves coverage when the retained names are closed off the root. `Fixed.clip` preserves fits when the restriction keeps all boundary names present. |
+| [BagLeafSpread](../MathProofs/HasseJump/BagLeafSpread.lean) | `forced` uses bounded graph growth. `clip_child` restricts a child to the least possible union closed off its parent and containing the forced set. |
+| [BagLeafMessage](../MathProofs/HasseJump/BagLeafMessage.lean) | `messages_unique` and `messages_card` give one message per attainable bag and at most $(\lvert U\setminus A\rvert+1)^{k+1}$ in total. `target_messages` restores any partial row. `child_messages` handles a prescribed ceiling on the union. |
+| [BagLeafSide](../MathProofs/HasseJump/BagLeafSide.lean) | `Correct` specifies exactly the unrestricted row query. `side_complete` shows that a successful child can send a smaller union. `offers_eq` generates just the private choices needed. |
+| [BagLeafTransition](../MathProofs/HasseJump/BagLeafTransition.lean) | `step_sound` and `step_complete` prove the parent test. Both child unions can shrink without introducing an overlap off the parent. `mount_origin` removes trailing grafts from the projection. |
+| [BagLeafDirections](../MathProofs/HasseJump/BagLeafDirections.lean) | `scan_eq` proves the direct scan computes exactly the projected messages, including positive repetitions under the smaller budget. `solve_eq` gives all roots with any correct query. |
+| [BagLeafDirectory](../MathProofs/HasseJump/BagLeafDirectory.lean) | `directory_card` and `layer_card` bound the number of bag and component pairs by $\lvert U\rvert(\lvert U\rvert+1)^{k+1}$. Each layer reads only its predecessor. |
+| [BagLeafExpose](../MathProofs/HasseJump/BagLeafExpose.lean) | `expose` descends to the first bag touching a component and retains the edge conditions at the original root through every skipped bag. |
+| [BagLeafPieces](../MathProofs/HasseJump/BagLeafPieces.lean) | `pieces_iff` reduces an arbitrary query to one query per residual component present, requiring the whole component and rejecting a partial intersection. |
+| [BagLeafOracle](../MathProofs/HasseJump/BagLeafOracle.lean) | `query_complete` pays one layer for each remaining name off the root. `oracle_correct` and `directional_eq` remove the query hypothesis using $\lvert U\rvert$ layers. |
+| [BagLeafFast](../MathProofs/HasseJump/BagLeafFast.lean) | `profiles_eq` shares the component directory across the full catalogue. `allRoots_eq` and `allRoots_width` bypass target enumeration for the root projection and whole-graph decision. `directional_witness` connects a reported root to the direct reader. |
+
+**Limits.** This is a component-based directional test. The original arrow formulation has a separate written proof. The direct reader still uses wide tables. The fixed-fork construction does not implement general profile operations. The weighted prefix count, end-to-end time bounds and unrestricted sharper simultaneous bound remain incomplete. See the [checks](../../VERIFY-196.md#tranche-101-checks).
+
 ## Tranche 100
 
 **The leaf catalogue in Section 16.3.** For a symmetric Boolean graph on numbered names, a vertex set $U$, a boundary $A\subseteq U$ and a width $k$, the [catalogue](../MathProofs/HasseJump/BagLeafCatalogue.lean) computes accepted pairs of a pruned shape and a typical target. The [root projection](../MathProofs/HasseJump/BagLeafComplete.lean) recovers exactly the bags that can root a linked binary decomposition on $U$ at that width. For the whole graph and every boundary, `leafTest_width` identifies nonemptiness with `TreewidthLE` in the original forest model.

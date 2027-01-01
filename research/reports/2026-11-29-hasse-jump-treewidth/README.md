@@ -1498,6 +1498,25 @@ python3 -B jump_width_disjoint_replay.py
 
 **Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. It does not compute either count by the fast method, which remains on paper.
 
+## Tranche 101 replays
+
+Run these four scripts with assertions enabled in this directory. The [proof map](../../../lean/docs/hasse-jump.md#tranche-101) and [verification record](../../../VERIFY-196.md#tranche-101-checks) distinguish finite tests from formal results.
+
+```sh
+python3 -B jump_leaf_guide_replay.py
+python3 -B jump_leaf_witness_replay.py
+python3 -B jump_leaf_direction_replay.py
+python3 -B jump_leaf_directory_replay.py
+```
+
+**[Guide substitution](jump_leaf_guide_replay.py).** Enumerate connected placements on a single tip and a single fork through four names, and on both ordered trees with two forks through three names. For each placement try every graph it covers. All 326,619 capacity trials on 96,227 guide–graph pairs from 12,000 guides agreed with elimination after completing the fork bags. The independent tree checker accepted all 144,536 outputs. In 79,694 rejections completion raised the width above the budget. The script also checks the three-name obstruction in the paper and two clique forks on a six-name path.
+
+**[Reconstruction](jump_leaf_witness_replay.py).** For every graph through three names, test tips and forks with loads zero or one, then six additional cases including forced repetitions. A separate set-valued table gave the same keys. On 145,530 targets the checker inspected 45,080 partial rows including 32,743 complete ones, and 1,146,703 possible root lookups. Recovered trees passed the expansion, fit, graft, comparison, occurrence, width and edge checks. There were 118 receipts with repetitions, 19,726 with grafts and three with both.
+
+**[Directional scan](jump_leaf_direction_replay.py).** Reconstruct all partial rows from the smaller messages and compare with the original table. The independent piece test tries one new name together with all contacts, then recurses on the remaining components. Through four names the 2,313 catalogues represent 11,485,249,274 assignments counted with multiplicity, of which 3,046,110,598 pass. Counting each distinct table pair once per graph, boundary and capacity, the 22,490 pairs contain 89,788 wide rows and 51,196 messages. There are 12,677 strict reductions. All 35,840 nested-fork targets on five names agree too, with 1,818 successes and 5,832 feasible root bags counted across the targets. The 17,977 table pairs give 47,718 rows and 38,534 messages. On paths of five through eight names each test fails without repetitions and succeeds with them.
+
+**[Component directory](jump_leaf_directory_replay.py).** On every induced subset of every labelled graph through four names, at capacities one to three, compare each query with the unrestricted first-derivation table. The test checks sound entries and completeness up to the current layer's budget before comparing all pairs of masks at the final layer. Of 123,168 queries across 3,297 tables, 28,205 passed and 13,818 were rejected for including only part of a component. Another 87,040 queries on four paths gave 308 successes. The last strict increase on the paths occurred at layer seven.
+
 ## Tranche 100 replays
 
 Run the three scripts here with assertions enabled. They supplement the 56 earlier regressions. The [proof map](../../../lean/docs/hasse-jump.md#tranche-100) and [verification record](../../../VERIFY-196.md#tranche-100-checks) separate the mathematical tests from the Lean results.
