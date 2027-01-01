@@ -89,6 +89,9 @@ modules=(
     URMPostorderGraphExpand
     URMPostorderGraphFrame
     URMPostorderGraphAgenda
+    URMPostorderGraphTraversal
+    URMPostorderGraphDescent
+    URMPostorderGraphGrow
     URMPostorderGraphRun
     URMPostorderGraphVacant
     URMPostorderGraphReslot
@@ -139,6 +142,9 @@ roots=(
     URMPostorderGraphExpand
     URMPostorderGraphFrame
     URMPostorderGraphAgenda
+    URMPostorderGraphTraversal
+    URMPostorderGraphDescent
+    URMPostorderGraphGrow
 )
 
 check_lean() {
@@ -240,6 +246,9 @@ import URMPostorderGraphChildren
 import URMPostorderGraphExpand
 import URMPostorderGraphFrame
 import URMPostorderGraphAgenda
+import URMPostorderGraphTraversal
+import URMPostorderGraphDescent
+import URMPostorderGraphGrow
 open Lean
 run_cmd do
   let env ← getEnv
@@ -258,7 +267,7 @@ run_cmd do
         total := total + 1
       nmods := nmods + 1
       logInfo m!"{mn} {data.constants.size}"
-  unless nmods == 106 do throwError "unexpected module count"
+  unless nmods == 109 do throwError "unexpected module count"
   logInfo m!"PASS {total} declarations, {nmods} modules, dependencies {seen.toList}"
 LEAN
 cat > "$out/Test.lean" <<'LEAN'
@@ -1840,10 +1849,10 @@ def synthetic : IO Unit := do
       count := count+1
   check (count == 864) "side-mask coverage"
   -- Synthetic repeated zero-width names exercise counters without data bits.
-  let zero ← writer 0 1 [0,0,0,0,0] [] [] (fun _ => true)
+  let emptyWidth ← writer 0 1 [0,0,0,0,0] [] [] (fun _ => true)
   let a ← writer 3 2 u [6,1] [] (fun x => x.testBit 2)
   let b ← writer 4 2 (u++[12,9]) [] [2,12] (fun x => x.testBit 0)
-  IO.println s!"PASS {count+3} synthetic writers including width zero, {ticks+zero+a+b} exact steps, all credits and counted files"
+  IO.println s!"PASS {count+3} synthetic writers including width zero, {ticks+emptyWidth+a+b} exact steps, all credits and counted files"
 
 def expand {p : Nat} (k : Nat) (U : List (BitVec p)) (edges : List (Nat × Nat))
     (cuts : Option (List Nat × List Nat)) : IO (Nat × Nat) := do
