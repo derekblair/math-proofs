@@ -269,4 +269,12 @@ and groups 63 and 62. [Five new groups](../../VERIFY-187.md#five-new-certificate
 bring the total to seven. The order and restart tests use synthetic logs.
 The [510-module audit](../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
 and the earlier 512-module audit agree in their overlap. Together
-they cover 520 distinct modules. The complete audit remains open.
+they covered 520 distinct modules.
+
+The [first deferred stage](../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks)
+passed on all 824 modules with eight typed examples. Adding
+[group 15](../../VERIFY-187.md#certificate-group-15) gives a joint
+audit of 825 modules and 4,577 named reports. The seven earlier groups
+bring coverage to 832 distinct modules. The 70 remaining modules are
+56 group proofs, twelve modules for the two grid calculations, the
+positive total and the exact clocks.

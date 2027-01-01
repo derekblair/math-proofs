@@ -368,6 +368,8 @@ On three through six labels, [129 selected bits](../../VERIFY-187.md#selecting-1
 
 The 504 live returns in [samples 31 through 33](../../VERIFY-187.md#reproducing-restarts-94-through-102) added 14,153,088,845,663,625 positions. The [reverse audit](../../VERIFY-187.md#reverse-audit-through-restart-102) matched all 97 published restarts. Calculated entries and shared control leave continuous physical replay open. Two [paper builds](../../VERIFY-187.md#tranche-115-manuscript) matched byte for byte.
 
+The [joint Lean audit](../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks) covers 825 modules with only the three standard axioms. Including the seven earlier groups, overlapping audits cover 832 of 902 modules.
+
 ## Reproduction
 
 The [Lean build record](../../VERIFY-187.md#all-input-machine-checks) gives the exact compiler flags, import lists, audit commands and hashes. The three scopes cover the headline types, production definitions and sharpness proof.

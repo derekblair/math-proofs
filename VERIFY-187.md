@@ -42,7 +42,9 @@ set bits to the seven earlier certificates. The [eight groups](#eight-groups-and
 cover 32 batches in both tables with **578,533,053,370 positive set bits**
 and **1,381,072,007,314 signed inspections** at 321 bits. There are
 56 groups, 224 batches per table and four remaining residue matches.
-The full 902-module audit remains open.
+The [joint audit](#auditing-all-824-modules-before-the-batch-checks)
+passed on **825 modules**. Overlapping checks cover **832 of 902**.
+All [317 focused tests](#tranche-115-focused-checks) passed.
 
 The [direct scalar count](#direct-signed-inspection-count) and a
 [256-bit residue count](#the-whole-positive-total-in-one-word)
@@ -890,6 +892,62 @@ before substituting the route points. With `-DElab.async=false` and
 profiling enabled the module compiled in 3.229 seconds. We used the
 same transparency for the [drain placement](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGuideSites.lean).
 
+### Auditing all 824 modules before the batch checks
+
+The first [deferred stage](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py) passed
+on bakkie with eight typed examples, all 4,576 named reports and
+the declaration audit. We checked the saved log against a freshly
+generated driver. From the report directory use
+
+```sh
+python3 -B check_clock_lean.py --defer-batches --stage before-batches --driver
+python3 -B check_clock_lean.py --defer-batches --stage before-batches --check "$log"
+```
+
+In the [guide entry proof](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGuideEntry.lean),
+Lean could not infer both block lengths. We supplied
+`Packed.expand_block true I.n` and `Packed.expand_block true 66283`
+explicitly. On empty input, [`unchanged_plan`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGuideAcceptance.lean)
+proves that the original packet list reaches the end of the width
+calculation at step 10,774,805,354,764,982. For every prefix of the
+350 doubling slices, [`width_eq`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGuideObservation.lean)
+equates the packet observer with a chronological fold over the log
+through that point. These proofs add no physical replay positions.
+
+For `PreGrid`, add `HasseEdgeProof15` to those 824 modules and use
+the [alphabetical order of maximal imports](#expanding-the-audit-before-the-batch-checks).
+The resulting 83 roots give a single audit of **825 modules**, 337
+compiled in this tranche and 488 matched to the earlier build.
+Every source, object and local compiler log was checked against its
+receipt. All new builds used `-M49152`, one process at a time.
+The source scan found no `sorry`, `admit`, `native_decide` or added
+axioms. The only dependencies in the axiom union were
+`Classical.choice`, `Quot.sound` and `propext`.
+
+| Scope | Modules | Requests | Public proofs | Stored entries | Declarations | Theorem entries | Replay eligible | Companions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BeforeBatchesAudit | 824 | 4,576 | 4,212 | 23,718 | 23,574 | 15,215 | 23,356 | 218 |
+| PreGrid | 825 | 4,577 | 4,213 | 24,547 | 24,403 | 16,044 | 24,185 | 218 |
+
+| Scope | Driver SHA-256 | Compiler log SHA-256 |
+| --- | --- | --- |
+| BeforeBatchesAudit | `114ba138524050630688b8678568158cc03eb299f8853af4e0182abf6e251700` | `c24a7596da5449a09f8f8d3ac4f0d5b2b60e8f2483466313969670b313da1c1c` |
+| PreGrid | `c99fed37aca8b2c0b312fe24a95c489f1f4149af14cccfa0840e61b74e77adc8` | `adedf4b3b4e95c79b8950908fcb6fa566ca57f572577a9ad80b0dbfe5c28faaf` |
+
+We repeated the [overlap check](#eight-groups-and-the-four-grids)
+against the 507 unchanged modules of `SevenAudit`. The 500 common
+modules agreed on all 6,351 names and all 3,640 common axiom reports.
+The two scopes together cover **832 distinct modules**, 8,460
+names and 4,584 requests, including 4,220 public proofs. The seven
+older groups retain their separate verification.
+
+The other **70 modules** comprise 56 group proofs, the visit check
+and six dependents, the tail check and four dependents, the joined
+positive total and the exact clock theorem. In the deferred order
+the next module is [the visit check](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeVisitChecks.lean).
+The next group by source size is [group 30](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof30.lean).
+The complete 902-module audit remains open.
+
 ### Tranche 115 focused checks
 
 **317 distinct tests passed without skips.** We repeated the
@@ -917,18 +975,18 @@ A driver hash alone does not verify a plan.
 
 | Order | Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `--defer-batches` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `48a865cfc7f6aa4eb1d467cce5a9188e29e66d09a2369be959bf9750b5b05860` |
-| `--defer-batches` | BeforeTailsAudit | 831 | 4,625 | 4,261 | 27 | `d14b1aff060106f51e2fe9d0b72ec70c87c19be710e03237cee710c309a48958` |
-| `--defer-batches` | IndependentAudit | 836 | 4,648 | 4,284 | 40 | `3d4a631be65dc0f840fe8ea50587cc73795eb3a45ac66d3539a619ccfd4c016c` |
-| `--defer-batches` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `69977db699e00f52ee40655cfd77d45194269f368c3fa26cb2b5bcc3a0a9ec7d` |
-| `--grid-last` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `48a865cfc7f6aa4eb1d467cce5a9188e29e66d09a2369be959bf9750b5b05860` |
-| `--grid-last` | CountAuditpositive | 889 | 4,641 | 4,277 | 73 | `c1429ec373e1665222dcd9f79a23104c0c5b3966778f6f692811e1f9b8857b22` |
-| `--grid-last` | BeforeTailsAudit | 896 | 4,690 | 4,326 | 27 | `f7711ffdb4e2612dd8c280bfc3e4a9d9fd3f20149970006d7624e05ab80648f3` |
-| `--grid-last` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `1c14da350c109f7897ce8e40c8461df6e5fdaf5e4efeb2225b24988a8a6641a7` |
+| `--defer-batches` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `114ba138524050630688b8678568158cc03eb299f8853af4e0182abf6e251700` |
+| `--defer-batches` | BeforeTailsAudit | 831 | 4,625 | 4,261 | 27 | `ed7b42fbeb44e816a71063c869d0f0a85d92fc5928cd70ce9787af85cb3f8537` |
+| `--defer-batches` | IndependentAudit | 836 | 4,648 | 4,284 | 40 | `bdba3140d25f52f569764a0d69e2be1259f224cf2f0521b5590d53011b9c57be` |
+| `--defer-batches` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `a478133cf489d677b18ceb1c27e67c5c7fedcb7bc847dc3b87bda85fda2ea3ac` |
+| `--grid-last` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `114ba138524050630688b8678568158cc03eb299f8853af4e0182abf6e251700` |
+| `--grid-last` | CountAuditpositive | 889 | 4,641 | 4,277 | 73 | `0659707978139a5d51828cc34591103b9cce8eedb13720785539725ba4e08e21` |
+| `--grid-last` | BeforeTailsAudit | 896 | 4,690 | 4,326 | 27 | `ff7af19d4a001cc393590a7ede2086ecd1976d32d29d83f1ae495800454e4824` |
+| `--grid-last` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `f8e97846388939809f2de8a4a35d550b3d01bc4f433c06a25b2a782d391d6a91` |
 | `--counts-first` | PrerequisiteAudit | 363 | 3,130 | 2,782 | 0 | `effe484c35c922f65ac40039fd2c8c2cb7d086023ed2c8aa508be7895e4c66ba` |
 | `--counts-first` | CountAuditpositive | 428 | 3,195 | 2,847 | 65 | `1e690811e63a82368134febf6251073923a57fa9c6e130b51efdbbdb4f08940b` |
 | `--counts-first` | ExactAudit | 497 | 3,448 | 3,087 | 9 | `96044513f32d954b57168ec1aa62f3f6ad2d828f4b1c9b14059b42ad21b8fb78` |
-| `--counts-first` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `a632a8f4965362031457b4c1b8350fb46647fcdac4319248e4a18e3cef681630` |
+| `--counts-first` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `c47d179515bf0a63726ca626e7964c851ebbb5172dd305dc09e7c6b16ededf93` |
 
 ### Probe 125 and restart 94
 

@@ -225,8 +225,8 @@ Native checks cover **224,275,483,327,745,939** distinct positions on empty inpu
 The **72,876** [remaining gaps](#individual-coverage-in-tranche-115)
 include 45 later sample interiors, 9,896 product interiors and 17 gaps
 in the final division.
-The [tranche 113 audit](../../../VERIFY-187.md#batches-248-through-255)
-covers 512 modules and 3,662 named reports. It combines 24 fresh
+The [joint audit](../../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks)
+covers 825 modules and 4,577 named reports. It combines 337 fresh
 builds and 488 matched dependencies.
 These include the [degree-six subtotal](#the-degree-six-job-in-batch-252),
 [initial zero words](#the-first-gap-outside-division) and the
@@ -273,7 +273,9 @@ that set. The 12 GiB limit on nibbles prevented a fresh Lean build at `-M24576`.
 On bakkie the [scoped builds](../../../VERIFY-187.md#tranche-113-on-bakkie)
 used `-M49152` in a 48 GiB user scope. The [tranche 114 audit](../../../VERIFY-187.md#seven-groups-and-the-remaining-clock-tests)
 covers 510 modules under the same limit. The two scopes together
-cover 520 distinct modules.
+cover 520 distinct modules. The [latest audit](../../../VERIFY-187.md#auditing-all-824-modules-before-the-batch-checks)
+includes all 824 modules of the first deferred stage and group 15.
+With the seven earlier groups the total is **832 distinct modules**.
 
 To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks),
 start a new serial queue with `--counts-first --milestones`. The
