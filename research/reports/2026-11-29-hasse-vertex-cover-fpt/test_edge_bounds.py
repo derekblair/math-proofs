@@ -6,6 +6,40 @@ from unittest import TestCase, main
 
 from check_edge_bounds import HERE, check_amounts, check_clocks, extrema, ranges
 from check_edge_thresholds import threshold
+from check_edge_windows import candidates, window
+
+
+class WindowTests(TestCase):
+    def test_all_small_residues(self):
+        for lo in range(10):
+            for hi in range(lo, 24):
+                for d in range(1, 20):
+                    for r in range(d):
+                        matches = [j for j in range(lo, hi+1) if j % d == r]
+                        self.assertEqual(candidates(lo, hi, r, d),
+                                         (matches[0], matches[-1]) if matches else None)
+
+    def test_least_modulus(self):
+        for a in (0, 1, 5, 2**3472-11):
+            for b in range(a, a+20):
+                for t in range(a, b+1):
+                    d, k = window(a, b, t)
+                    for m in range(1, b-a+3):
+                        self.assertEqual(candidates(a, b, t % m, m) == (t, t), m >= d)
+                    self.assertLessEqual(d, 2**k)
+                    self.assertTrue(k == 0 or 2**(k-1) < d)
+
+    def test_distance_requires_strict_inequality(self):
+        center = 189863551316776
+        a, b = 152584961755931, 230547687755321
+        d, k = window(a, b, center)
+        self.assertEqual((d, k), (40684136438546, 46))
+        self.assertLess(d, b-a)
+        self.assertEqual(candidates(a, b, center % (1 << 45), 1 << 45),
+                         (center-2**45, center+2**45))
+        for t in (a-1, b+1):
+            with self.assertRaises(AssertionError):
+                window(a, b, t)
 
 
 class ThresholdTests(TestCase):

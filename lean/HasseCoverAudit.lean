@@ -1300,7 +1300,7 @@ open Lean
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Replay scope {checked-companions} eligible, {companions} recursive companions"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 4331 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 4334 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -4459,6 +4459,8 @@ example (rest : edgeRemainder = 186901709434827) :
     EdgeBudgets 0 edgePaired3 ∧ EdgeBudgets 1 edgePaired4 ∧
     EdgeBudgets 2 edgePaired5 ∧ EdgeBudgets 3 edgePaired6 :=
   edge_absolute_predictions rest
+example : EdgeResidues 0 edgePaired3 (2^49) ∧ EdgeResidues 1 edgePaired4 (2^49) ∧
+    EdgeResidues 2 edgePaired5 (2^49) ∧ EdgeResidues 3 edgePaired6 (2^49) := edge_residues_49
 example : edgeVisits 1 zeroVisit = 5 := Minor.Residue.first_zeros
 example : 1575950823675 ≤ edgeTail ∧ edgeTail ≤ 505880214399675 := edge_tail_bounds
 example : gridTicks 2 3 = 710165170465262000342192978781978 + edgeTail := edge_grid_3
@@ -4522,6 +4524,8 @@ end
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_leading
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_increases
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_absolute_predictions
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_residues_of_bounds
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_residues_49
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_unsigned_3
 #print axioms HasseCounting.Stack.Minor.one_bit
 #print axioms HasseCounting.Stack.Minor.split_bits
@@ -4567,6 +4571,8 @@ example : EdgeDrain 0 edgePaired3 4810 ∧ EdgeDrain 1 edgePaired4 9323 ∧
 example : edgeBitTest 4096 = true ↔ edgeRemainder = 186901709434827 := edge_bit_test_iff _
 example : 152584961755931 ≤ edgeTail ∧ edgeTail ≤ 230547687755321 := edge_tail_tight
 example : Leading 0 edgePaired3 15 := edge_leading_3
+example : EdgeResidues 0 edgePaired3 (2^46) ∧ EdgeResidues 1 edgePaired4 (2^46) ∧
+    EdgeResidues 2 edgePaired5 (2^46) ∧ EdgeResidues 3 edgePaired6 (2^46) := edge_residues_46
 -- End tail checks
 end
 
@@ -5454,6 +5460,7 @@ end
 #print axioms HasseCounting.Stack.Minor.Tails.count_upper
 #print axioms HasseCounting.Stack.edge_tail_tight
 #print axioms HasseCounting.Stack.SampleSweep.Segment.edge_leading_3
+#print axioms HasseCounting.Stack.SampleSweep.Segment.edge_residues_46
 #print axioms HasseCounting.Stack.Minor.Tails.codes_valid
 #print axioms HasseCounting.Stack.Minor.Tails.tail_totals
 #print axioms HasseCounting.Stack.Minor.Tails.width_total

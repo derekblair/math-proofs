@@ -53,5 +53,12 @@ namespace SampleSweep.Segment
 theorem edge_leading_3 : Leading 0 edgePaired3 15 :=
   leading_of_bounds edge_tail_tight edge_prediction_3 (by decide) (by decide) (by decide)
 
+/-- Once the field widths are known, matching the low 46 bits of any one
+clock suffices for all eight budgets via edge_absolute_predictions. -/
+theorem edge_residues_46 :
+    EdgeResidues 0 edgePaired3 (2^46) ∧ EdgeResidues 1 edgePaired4 (2^46) ∧
+    EdgeResidues 2 edgePaired5 (2^46) ∧ EdgeResidues 3 edgePaired6 (2^46) :=
+  edge_residues_of_bounds edge_tail_tight (by decide) (by decide)
+
 end SampleSweep.Segment
 end HasseCounting.Stack

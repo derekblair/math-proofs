@@ -82,4 +82,51 @@ theorem edge_absolute_predictions (rest : edgeRemainder = 186901709434827) :
   exact ⟨restore edge_prediction_3 (by decide), restore edge_prediction_4 (by decide),
     restore edge_prediction_5 (by decide), restore edge_prediction_6 (by decide)⟩
 
+/- A residue can identify the prediction even when the whole interval is
+longer than the modulus. Only the two distances from the prediction matter. -/
+private theorem residue_window {x y d : ℕ} (lo : x < y+d) (hi : y < x+d) :
+    x % d = y % d ↔ x = y := by
+  have side (a b : ℕ) (lt : b < a+d) (same : a % d = b % d) : b ≤ a := by
+    have ha := Nat.mod_add_div a d
+    have hb := Nat.mod_add_div b d
+    have le : b / d ≤ a / d := by
+      by_contra h
+      have step := Nat.mul_le_mul_left d (Nat.succ_le_of_lt (lt_of_not_ge h))
+      rw [Nat.mul_succ] at step
+      omega
+    have step := Nat.mul_le_mul_left d le
+    omega
+  exact ⟨fun h => le_antisymm (side y x lo h.symm) (side x y hi h),
+    fun h => congrArg (fun z => z % d) h⟩
+
+/-- Either observation alone is equivalent to the common missing equality. -/
+def EdgeResidues (m p d : ℕ) : Prop :=
+  ((pairedLiteral (oneEdge m)).result.last % d = p % d ↔ edgeRemainder = 186901709434827) ∧
+  ((adaptiveLiteral (oneEdge m)).result.last % d = (p+11) % d ↔ edgeRemainder = 186901709434827)
+
+theorem edge_residues_of_bounds {a b d : ℕ} (bounds : a ≤ edgeTail ∧ edgeTail ≤ b)
+    (lo : b < 189863551316776 + d) (hi : 189863551316776 < a + d) :
+    EdgeResidues 0 edgePaired3 d ∧ EdgeResidues 1 edgePaired4 d ∧
+    EdgeResidues 2 edgePaired5 d ∧ EdgeResidues 3 edgePaired6 d := by
+  have one {m p : ℕ} (h : EdgeBudgets m (edgeAdjusted p)) (hp : 189863551316776 ≤ p) :
+      EdgeResidues m p d := by
+    have shifted (k : ℕ) :
+        (edgeAdjusted p + k) % d = (p+k) % d ↔ edgeRemainder = 186901709434827 := by
+      unfold edgeAdjusted
+      have left : p - 189863551316776 + edgeTail + k < p + k + d := by omega
+      have right : p + k < p - 189863551316776 + edgeTail + k + d := by omega
+      rw [residue_window left right, edge_tail_split]
+      omega
+    obtain ⟨paired, adaptive⟩ := edge_clocks h
+    rw [EdgeResidues, paired, adaptive]
+    exact ⟨shifted 0, shifted 11⟩
+  exact ⟨one edge_prediction_3 (by decide), one edge_prediction_4 (by decide),
+    one edge_prediction_5 (by decide), one edge_prediction_6 (by decide)⟩
+
+/-- The visit count suffices here. No tail table is needed. -/
+theorem edge_residues_49 :
+    EdgeResidues 0 edgePaired3 (2^49) ∧ EdgeResidues 1 edgePaired4 (2^49) ∧
+    EdgeResidues 2 edgePaired5 (2^49) ∧ EdgeResidues 3 edgePaired6 (2^49) :=
+  edge_residues_of_bounds edge_tail_bounds (by decide) (by decide)
+
 end HasseCounting.Stack.SampleSweep.Segment
