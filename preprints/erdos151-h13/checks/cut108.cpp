@@ -88,7 +88,15 @@ struct Check {
                 chosen[used] = rows[i];
                 if (used==6) {
                     ++stats.packs;
-                    if (accepts()) ++stats.passed;
+                    if (accepts()) {
+                        ++stats.passed;
+                        #pragma omp critical(trace108)
+                        {
+                            for (auto x : g) std::cerr << x << ' ';
+                            for (auto x : chosen) std::cerr << x << ' ';
+                            std::cerr << '\n';
+                        }
+                    }
                     continue;
                 }
                 Set next;
@@ -186,5 +194,5 @@ int main() {
         for (auto x : stats.places) std::cout << ' ' << x;
         std::cout << ' ' << stats.packs << ' ' << stats.passed << std::endl;
     }
-    return std::cin.eof() && std::cout ? 0 : 1;
+    return std::cin.eof() && std::cout && std::cerr ? 0 : 1;
 }

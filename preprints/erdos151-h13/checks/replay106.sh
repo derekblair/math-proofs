@@ -18,10 +18,15 @@ mkdir gen
 drivers=(four104 four105 ledger105 reduced105 result106 weak106)
 root=RamseyWeak106
 audit=Audit106
-if [[ ${ERDOS151_TRANCHE-106} == 107 ]]; then
+if [[ ${ERDOS151_TRANCHE-106} == 10[78] ]]; then
     drivers+=(finish107)
     root=RamseyFinish107
     audit=Audit107
+fi
+if [[ ${ERDOS151_TRANCHE-106} == 108 ]]; then
+    drivers+=(weakfinish108 orders108 pattern108 ring108)
+    root=RamseyRing108
+    audit=Audit108
 fi
 for driver in "${drivers[@]}"; do
     python3 -IB "$checks/$driver.py" > "gen/Ramsey${driver^}.lean"
@@ -33,8 +38,11 @@ if [[ ${2-} == --sources ]]; then
     echo 'Forbidden tokens in this import closure: 0'
     sha256sum modules gen/*.lean
     (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Census,Charge,Double,Gain}106.lean)
-    if [[ $audit == Audit107 ]]; then
+    if [[ $audit == Audit10[78] ]]; then
         (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/Ramsey{Few,Witness}107.lean)
+    fi
+    if [[ $audit == Audit108 ]]; then
+        (cd "$checkout/lean" && sha256sum MathProofs/Erdos151/RamseyRadius108.lean)
     fi
     exit 0
 fi
@@ -61,9 +69,16 @@ named=(Erdos151.Census106.{below,censusBySize,census} Erdos151.census106
        Erdos151.Charge106.{charge,payment}
        Erdos151.Weak106.{no_low,limits,Limits.budget,estimates}
        Erdos151.MarkSums.{Accounts106.lower,Endpoint100.upper106,nineteen106,endpoint131_charged,endpoint131_two})
-if [[ $audit == Audit107 ]]; then
+if [[ $audit == Audit10[78] ]]; then
     named+=(Erdos151.Few107.{room,capacity,bank,reverse,inequality,few}
             Erdos151.Witness107.{payment,targets,layer}
             Erdos151.few107 Erdos151.MarkSums.{endpoint131_107,split107,endpoint131_rows})
+fi
+if [[ $audit == Audit108 ]]; then
+    named+=(Erdos151.Radius108.{total,minimum,slots,far_cost,near_cost,no_six,seven}
+            Erdos151.MarkSums.{limits108,rows_of_targets108,endpoint131_rows108}
+            Erdos151.MarkSums.{order_range108,floors108,orders108,forty108,endpoint131_prices108}
+            Erdos151.MarkSums.Pattern108.{private_hits,quiet,total,consequence,comparison}
+            Erdos151.MarkSums.{endpoint132_pattern,clean108,labels108,filter108,endpoint131_radius})
 fi
 python3 -IB "$checks/audit101.py" --scratch "$scratch" --lean "$lean" --name "$audit" --roots "$root" --list "modules" --named "$(IFS=,; echo "${named[*]}")" | tee audit.out
