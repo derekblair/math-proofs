@@ -74,12 +74,18 @@ theorem offer_mem (linked : OpenLinked G W) (fit : W.card ≤ K)
 theorem composes (linked : OpenLinked G W) (fit : W.card ≤ K)
     (link : d.Linked) (lift : P ∩ d.names ⊆ d.bag) (inside : d.Inside G P)
     (small : ∀ S ∈ adhesions d P, S.card ≤ a) : Composes a K W d P := by
+  have m := offer_mem (d := d) (P := P) linked fit lift inside small
+  revert m
   induction d generalizing P with
   | tip U =>
+    intro m
     rw [Composes]
-    exact step_of_le ((card_le_card inter_subset_left).trans fit)
-      (offer_mem linked fit lift inside small) (le_reserve _ _ _)
+    rw [GuideTree.bag] at m
+    apply step_of_le ((card_le_card inter_subset_left).trans fit) m
+    exact le_reserve a (K-W.card) (amount W U (P ∩ U))
   | fork U l r il ir =>
+    intro m
+    rw [GuideTree.bag] at m
     obtain ⟨ll,lr,upL,upR,both⟩ := link
     have el : l.Inside G U := inside.child (r := r) rfl rfl lift both
     have er : r.Inside G U := inside.child (r := l)
@@ -90,15 +96,15 @@ theorem composes (linked : OpenLinked G W) (fit : W.card ≤ K)
     have sr : ∀ S ∈ adhesions r U, S.card ≤ a :=
       fun _ m => small _ (mem_insert_of_mem (mem_union_right _ m))
     rw [Composes]
-    refine ⟨?_,il ll upL el sl,ir lr upR er sr⟩
+    refine ⟨?_,il ll upL el sl (offer_mem (d := l) linked fit upL el sl),
+      ir lr upR er sr (offer_mem (d := r) linked fit upR er sr)⟩
     intro i j hi hj
     have sep : l.names ∩ r.names ⊆ U ∩ r.bag := by
       intro x hx
       exact mem_inter.mpr ⟨both hx,upR (mem_inter.mpr ⟨both hx,(mem_inter.mp hx).2⟩)⟩
     have one := other_small linked (edge_guard upL el) (inter_subset_right.trans l.bag_subset_names)
       (sl _ (incoming_mem l U)) sep
-    refine step_of_le ((card_le_card inter_subset_left).trans fit)
-      (offer_mem linked fit lift inside small) ?_
+    refine step_of_le ((card_le_card inter_subset_left).trans fit) m ?_
     change _ ≤ reserve a (K-W.card) (amount W (GuideTree.fork U l r).names (P ∩ U))
     rw [fork_amount (U := U) (l := l) (r := r) W P ⟨ll,lr,upL,upR,both⟩]
     exact fork_le one hi hj
