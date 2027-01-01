@@ -21738,6 +21738,76 @@ end Tranche100
 #check HasseJump.Frontier.Detour.Leaf.Direction.solve_hidden
 #print axioms HasseJump.Frontier.Detour.Leaf.Direction.solve_hidden
 
+-- BagLeafDirectory
+#check HasseJump.Frontier.Detour.Leaf.Direction.smallBags
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.smallBags
+#check HasseJump.Frontier.Detour.Leaf.Direction.mem_smallBags
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.mem_smallBags
+#check HasseJump.Frontier.Detour.Leaf.Direction.pieces
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.pieces
+#check HasseJump.Frontier.Detour.Leaf.Direction.directory
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.directory
+#check HasseJump.Frontier.Detour.Leaf.Direction.mem_directory
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.mem_directory
+#check HasseJump.Frontier.Detour.Leaf.Direction.directory_card
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.directory_card
+#check HasseJump.Frontier.Detour.Leaf.Direction.query
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.query
+#check HasseJump.Frontier.Detour.Leaf.Direction.query_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.query_iff
+#check HasseJump.Frontier.Detour.Leaf.Direction.layer
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.layer
+#check HasseJump.Frontier.Detour.Leaf.Direction.layer_card
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.layer_card
+#check HasseJump.Frontier.Detour.Leaf.Direction.mem_layer
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.mem_layer
+
+-- BagLeafExpose
+#check HasseJump.Frontier.Detour.Leaf.Direction.expose
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.expose
+
+-- BagLeafPieces
+#check HasseJump.Frontier.Detour.Leaf.Direction.pieces_iff
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.pieces_iff
+
+-- BagLeafOracle
+#check HasseJump.Frontier.Detour.Leaf.Direction.join_piece
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.join_piece
+#check HasseJump.Frontier.Detour.Leaf.Direction.Sound
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.Sound
+#check HasseJump.Frontier.Detour.Leaf.Direction.Sound.query_mem
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.Sound.query_mem
+#check HasseJump.Frontier.Detour.Leaf.Direction.layer_sound
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.layer_sound
+#check HasseJump.Frontier.Detour.Leaf.Direction.exposed_drop
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.exposed_drop
+#check HasseJump.Frontier.Detour.Leaf.Direction.query_complete
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.query_complete
+#check HasseJump.Frontier.Detour.Leaf.Direction.oracle
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.oracle
+#check HasseJump.Frontier.Detour.Leaf.Direction.oracle_correct
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.oracle_correct
+#check HasseJump.Frontier.Detour.Leaf.Direction.directional
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.directional
+#check HasseJump.Frontier.Detour.Leaf.Direction.directional_eq
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.directional_eq
+
+-- BagLeafFast
+#check HasseJump.Frontier.Detour.Leaf.Direction.profiles
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.profiles
+#check HasseJump.Frontier.Detour.Leaf.Direction.profiles_eq
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.profiles_eq
+#check HasseJump.Frontier.Detour.Leaf.Direction.directional_witness
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.directional_witness
+#check HasseJump.Frontier.Detour.Leaf.Direction.allRoots
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.allRoots
+#check HasseJump.Frontier.Detour.Leaf.Direction.mem_allRoots
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.mem_allRoots
+#check HasseJump.Frontier.Detour.Leaf.Direction.allRoots_eq
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.allRoots_eq
+#check HasseJump.Frontier.Detour.Leaf.Direction.allRoots_width
+#print axioms HasseJump.Frontier.Detour.Leaf.Direction.allRoots_width
+
 namespace Tranche101
 open Finset HasseJump HasseJump.Frontier HasseJump.Frontier.Detour Leaf Guide
 
@@ -21757,7 +21827,7 @@ example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x
   let s : Target 2 := .tip ∅ 0
   let some p := witnessAt edge univ ∅ 1 s ∅ | throw (IO.userError "missing hidden edge")
   unless p.retained.names == ∅ && p.tree.names == univ && p.tree.bag == ∅ &&
-      p.tree.bags.contains univ && (witness edge univ ∅ 0 s).isNone &&
+      decide (univ ∈ p.tree.bags) && (witness edge univ ∅ 0 s).isNone &&
       (witnessAt edge univ ∅ 1 s {0}).isNone do
     throw (IO.userError "wrong receipt, capacity or root")
   IO.println "tranche 101 reconstructed a hidden edge and rejected two impossible requests"
@@ -21780,6 +21850,22 @@ example {n k : ℕ} {G : Fin n → Fin n → Bool} (sym : ∀ x y, G x y = G y x
       (witness (fun _ _ : Fin 0 => false) univ ∅ 0 (.tip ∅ 0)).isSome do
     throw (IO.userError "completion or empty leaf")
   IO.println "tranche 101 checked a strict completion gap and the empty leaf"
+
+#eval show IO Unit from do
+  let path := fun x y : Fin 3 => x.val + 1 == y.val || y.val + 1 == x.val
+  let U : Area 3 := univ
+  let q := Direction.oracle path U 1
+  let H := hidden path U 1
+  unless decide (∀ B ∈ U.powerset, ∀ F ∈ U.powerset, q B F = true ↔ (B,F) ∈ H) do
+    throw (IO.userError "component directory")
+  let s : Target 3 := .fork {0} 1 (.tip {2} 1) (.tip ∅ 0)
+  let answers := Direction.directional path U {0,2} 1 s
+  unless decide ({0,1} ∈ answers) && answers == roots path U {0,2} 1 s &&
+      decide ({0,2} ∉ Direction.allRoots path U 1) &&
+      Direction.profiles (fun _ _ : Fin 1 => false) univ univ 0 ==
+        catalogue (fun _ _ : Fin 1 => false) univ univ 0 do
+    throw (IO.userError "small-bag catalogue")
+  IO.println "tranche 101 checked 64 component queries, path roots and a singleton catalogue"
 
 end Tranche101
 
@@ -21805,5 +21891,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1361 || decls == 0 then throwError "Expected 1361 project modules, found {mods}"
+  if mods != 1366 || decls == 0 then throwError "Expected 1366 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

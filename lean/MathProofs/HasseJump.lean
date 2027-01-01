@@ -1234,3 +1234,8 @@ import MathProofs.HasseJump.BagLeafMessage
 import MathProofs.HasseJump.BagLeafSide
 import MathProofs.HasseJump.BagLeafTransition
 import MathProofs.HasseJump.BagLeafDirections
+import MathProofs.HasseJump.BagLeafDirectory
+import MathProofs.HasseJump.BagLeafExpose
+import MathProofs.HasseJump.BagLeafPieces
+import MathProofs.HasseJump.BagLeafOracle
+import MathProofs.HasseJump.BagLeafFast

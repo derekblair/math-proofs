@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 31 December 2026 \quad (math-proofs PR \#196, tranche 100)}
+\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 101)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -16417,11 +16417,89 @@ vertex set, equivalence with the forest definition of feasible
 width. Each closure uses polynomially many scans in $D$ and the
 graph size per position. For example, nested rounds for attachments
 and repetitions cost only a product of the round bounds. This
-is a written operation bound. The Lean procedure returns profiles
-and root bags and proves the existence of realizing trees. It
-does not implement backtracking through the unrestricted branch
-table. The component version above can still be used for producing
-the witnesses in the running-time argument.
+is a written operation bound.
+
+\paragraph{Returning all three trees.}
+For a proposed target and a specified root bag $B$,
+\lean{witnessAt} either reports failure or returns an expanded
+target, its retained tree of actual bags and the full tree with
+attachments. The first tree expands the proposal. The second fits
+the first, and its actual loads compare below the proposal. The
+third is obtained from the second by grafts, has root $B$, covers
+the graph on $U$ and has linked occurrences and width at most $k$.
+Failure is equivalent to $B$ being absent from the reported roots
+(\lean{witnessAt\_iff}, \lean{witnessAt\_some}). Without a
+specified root, \lean{witness} selects any complete row by the
+same ordering and fails exactly when the target fails.
+
+Here is the reconstruction. A table keeps the former row set and
+a reader defined on those keys. At a union use the earlier reader
+on the intersection. At a join the output row determines the
+parent bag. Select the least left key with a compatible right key
+producing that output, then the least such right key, ordering
+sets by their sorted lists and pairs lexicographically. At an
+attachment require also that the left root is the parent bag and
+the right subtree has no boundary name outside that bag. Read the
+two keys in their input tables. An attachment extends just the
+full tree. A retained fork joins all three trees, using the proposed
+mask and load in the first and the selected bag in the other two.
+An extra copy uses the previous round as the left input and a
+mounted padding tip on the right. Induction over the iterations
+and the target proves the three assertions even at partial rows
+(\lean{witnesses\_spec}). Full coverage then follows from the
+second coordinate of a complete row.
+
+The use of both predecessors in the unrestricted table merits a
+size bound. For a key $(B,F)$ put $w=|F\setminus B|$. At round
+$j$ its first derivation unfolds to a tree with at most $jw$ forks.
+The seed has no forks. The names counted by the two child weights
+are disjoint and are all counted by the parent, by linkedness.
+A new row has positive weight since every legal $(B,B)$ was a
+seed. Thus the two bounds at round $j$ pay for the subtrees and
+the extra unit in $(j+1)w$ pays for the fork. This proves a bound
+of $D|U|$ forks per unrestricted tree (\lean{branches\_cost}).
+For the whole witness each proposed position contributes at most
+$D+1$ retained copies, at most one padding tip per extra copy and
+at most $D$ grafts at each resulting position. Consequently the
+unfolded witness has size polynomial in $D$, $|U|$ and the target
+size. This last count and the running time of reading the tables
+are written bounds.
+
+\begin{lemma}\label{lem:fixed-guide}
+Let $d$ be any binary guide with linked occurrences covering all
+vertices and edges of $G$. Keep every fork bag fixed and replace
+each tip $U$ by a decomposition of $G[U]$ whose root contains
+$U\cap P$, for parent bag $P$ (empty above a single tip).
+This succeeds at width $k$ exactly when the graph obtained by
+completing each fork bag to a clique has treewidth at most $k$.
+\end{lemma}
+\begin{proof}
+Use the unrestricted table at each tip, selecting a complete
+row whose bag contains the required intersection. These are
+exactly the possible roots by \lean{outputBags\_hidden}.
+Check the size of every fork. Each replacement preserves the
+names below it and covers every old edge witnessed there.
+A name shared with the parent occurs at the new root. Names
+shared by two subtrees still occur at the fork. Induction gives
+a linked covering tree, and the unchanged forks cover the added
+edges.
+
+Conversely take a decomposition of the completed graph. Every
+fork bag is a clique, hence is contained in a bag of this
+decomposition. This proves the size checks. For each tip
+separately reroot at a bag containing its parent bag, and
+intersect every bag with $U$. The restriction preserves linked
+occurrences and coverage of the induced graph and puts all
+required names at the root. With no parent use any root.
+This proves the equivalence (\lean{fixForks\_iff}).
+\end{proof}
+
+Clique forks therefore give an exact test on the original graph.
+The restriction matters even when every fork fits. On the path
+$0,1,2$ take a fork $\{0,2\}$ with tips $\{0,1,2\}$ and
+$\{0,2\}$. The fork fits at width one, but completing it gives a
+triangle. Thus this substitution alone cannot replace the profile
+operations of Section~\ref{sec:profile-steps} on arbitrary guides.
 
 \paragraph{A test using bags of size at most $K$.}
 We next avoid guessing a subset of the whole private set.
@@ -16503,6 +16581,132 @@ once at a neutral position. Its contacts are real there. All
 edges are covered, occurrences are connected and the retained
 boundary masks are unchanged. This realizes the target.
 \end{proof}
+
+\paragraph{Computing with forced components.}
+Here is a second way to compute directional information, using
+only the bags and the graph. It gives the entire partial table
+implicitly, which also permits comparison with the direct test.
+Write $H=G[U]$. For a bag $B$ and a set $N$ let $S_B(N)$ be the
+union of components of $H-B$ meeting $N\setminus B$. In a target
+subtree let $N$ be the union of its masks.
+
+\begin{lemma}\label{lem:forced-messages}
+At any attainable root bag $B$ of a partial target the least
+attainable union is
+\[
+             D_B=B\cup S_B(N).
+\]
+For this bag the row $(B,F)$ is attainable exactly when
+$D_B\subseteq F$, $F\cap A\subseteq D_B$ and
+$(B,B\cup(F\setminus D_B))$ belongs to the unrestricted table.
+One message $(B,D_B)$ per attainable bag suffices to compute
+the messages at the parent, including all positive repetitions.
+\end{lemma}
+\begin{proof}
+A row contains every neighbour in $H$ of any of its names off
+the root bag. Thus its union consists of that bag and entire
+components off it. Repetitions and attachments preserve the
+union of the masks, so $F\cap A=N$. This forces $D_B$.
+Intersect every bag with $D_B$. The mask at every retained
+position stays the same, loads can only decrease and occurrences
+stay linked. Every required edge still has both ends in the
+restriction, so its old covering bag still covers it. This
+gives $(B,D_B)$. Restriction to $B\cup(F\setminus D_B)$ gives
+the required unrestricted row, since this set too consists of
+whole components off $B$. Conversely attach the latter branch
+at a duplicate of $B$. The two unions intersect just in $B$,
+and the extra names avoid $A$. This proves the row criterion
+(\lean{target\_messages}).
+
+For a parent bag $P$, try a child message $(B,D_B)$ with union
+\[
+             E=D_B\cup S_P(D_B).
+\]
+Test the row criterion at $E$ and the ordinary child conditions
+$P\cap E\subseteq B$ and closure of $E$ off $P$. Every usable
+child union $F$ contains $E$, by closure off $P$. Moreover
+$P\cap F\subseteq B\subseteq D_B$. A neighbour of a name
+of $E\setminus P$ stays in its component off $P$ or belongs
+to $P\cap F$, so $E$ is closed off $P$. It is also closed off
+$B$, since $P\cap E\subseteq B$. Restrict the child tree to
+$E$ as above. This proves that the least choice works whenever
+any choice works (\lean{clip\_child}). Decreasing both child
+unions preserves the requirement that their intersection lie
+in $P$. Hence a successful pair suffices to emit the parent
+message, and no successful pair is lost. Grafts at the parent
+leave its key unchanged. At a tip every permissible bag works,
+starting with its own union.
+
+Enumerate the private part of each bag by lists of length at
+most $K=k+1$, padding with a blank. The mask is prescribed, so
+there are at most $(m+1)^K$ messages. Start an entry with the
+two-child rule. Close under the same rule with a padding tip
+on the right and the preceding messages on the left. By the
+cardinality bound $(m+1)^K$ rounds suffice. Induction on the
+wide table's rounds puts its projection inside this closed set.
+Conversely each new message comes from an actual pair of child
+rows and hence from a wide row. This proves equality even if
+the two iterations stabilize at different rounds
+(\lean{Direction.scan\_eq}). At the root test the row criterion
+with $F=U$ (\lean{Direction.solve\_eq}).
+\end{proof}
+
+\paragraph{Answering the unrestricted queries.}
+The directional scan accepts any correct unrestricted query
+procedure. Here is an implementation avoiding the ternary
+table even for these queries. Keep a directory indexed by pairs
+$(B,C)$ where $B$ is a bag of size at most $K$ and $C$ is one
+component of $H-B$. The entry asks for the unrestricted row
+$(B,B\cup C)$. Reject a general query $(B,F)$ unless
+$B\subseteq F\subseteq U$ and $|B|\le K$. For each component
+$C$ of $H-B$ meeting $F$, require $C\subseteq F$ and a positive
+directory entry. This criterion is exact. Necessity follows by
+closure and restriction as before. For sufficiency start with
+a tip $B$ and join the successful trees at copies of $B$, since
+distinct components are disjoint (\lean{Direction.pieces\_iff}).
+
+Start with no positive entries. In the next layer enter $(B,C)$
+if some bag $Q\subseteq B\cup C$ of size at most $K$ meets $C$
+and passes the following tests.
+\begin{enumerate}
+\item The row $(Q,Q\cup C)$ passes the ordinary child conditions
+at $B$.
+\item The general query $(Q,Q\cup C)$ succeeds using the
+previous layer.
+\end{enumerate}
+Every positive entry gives a tree, by putting a root $B$ above
+this child and an additional tip $B$. For completeness consider
+a witness to $(B,B\cup C)$. Follow any name in $C$ down until
+the first bag $Q$ meeting $C$. Every skipped bag lies in $B$,
+so the child conditions at $B$ persist. Indeed a name in $B$
+still present must occur along the entire descent, and a name
+off $B$ is off every skipped bag. Closure therefore keeps the
+whole component $C$ in this subtree. Its union is exactly
+$Q\cup C$ (\lean{Direction.expose}). Now $|C\setminus Q|<|C|$.
+Induction on $j$ proves that a general query with at most $j$
+names outside its root is exact using layer $j$. Layer zero
+handles just the root for this guarantee. Hence $|U|$ layers
+suffice (\lean{Direction.oracle\_correct}).
+
+There are at most $|U|(|U|+1)^K$ keys per layer, using padded
+lists for the bags and one representative per component.
+The resulting \lean{Direction.directional} gives exactly the
+original roots for every proposal. The same directory can be
+shared by the whole catalogue (\lean{Direction.profiles\_eq}).
+If only the possible roots over all profiles are needed, query
+$(B,U)$ once per small bag (\lean{Direction.allRoots\_eq}).
+These are executable decisions. The witness reader above still
+uses the wide tables.
+
+For the small-bag time bound, $a=O(K)$ in the application below
+with $t\le K$. Each directory layer uses polynomially many scans
+in the number of small bags and the graph size. For $m\ge K$
+use $|U|=m+O(K)$ in the padded-list bound. For $m<K$ the
+generated sets at each list length form a subfamily of the
+powerset of $O(K)$ names. In both cases the directory takes
+$(m+2)^{O(K)}$ time up to polynomial factors. This running-time
+argument is separate from the Lean cardinality and correctness
+proofs.
 
 \paragraph{Computing with unknown repetitions.}
 For the direction test, the boundary names off the mask have
@@ -16689,10 +16893,14 @@ the compatible-tree hypothesis from layout recovery. It also
 treats the two counters and a given retained tree with every
 positive repetition of its nonterminal entries. Tranche 100
 proves the direct leaf decision and catalogue of
-Lemma~\ref{lem:leaf-catalogue}. See the start of the paper for
-the build status. Executable witness reconstruction, the directional
-leaf procedure, fast weighted counts and end-to-end time bounds
-still require further work.
+Lemma~\ref{lem:leaf-catalogue}. Tranche 101 adds executable
+reconstruction there, the fixed-fork substitution of
+Lemma~\ref{lem:fixed-guide} and the directional alternative of
+Lemma~\ref{lem:forced-messages} with a bounded component directory.
+See the start of the paper for the build status. The original
+arrow formulation, small-bag witness recovery, integration through
+unrestricted guide operations, fast weighted counts and end-to-end
+time bounds still require further work in Lean.
 
 In finite tests the hereditary search matched both minima and
 the tie tag on $5\,232$ shuffled orders through six names.
@@ -16771,6 +16979,28 @@ test agreed on all $35\,247$ proposed roots of $2\,313$ catalogues.
 The replay grouped assignments only when their entire tables
 agreed. There were $1\,050$ empty catalogues and $1\,055$ rejections
 of bags within capacity on feasible graphs.
+
+For the readers, $145\,530$ targets gave $45\,080$ partial rows,
+of which $32\,743$ covered the whole leaf. The replay checked
+the returned trees, including $118$ uses of repetition and
+$19\,726$ of grafts, with three using both. Across $12\,000$
+guides, $326\,619$ trials agreed with elimination on the graph
+completed at the forks. All $144\,536$ returned trees were
+checked separately. Completion alone caused $79\,694$ rejections
+at widths feasible on the original graph.
+
+The component directory agreed with unrestricted closure on
+$123\,168$ queries on induced sets through four names and
+$87\,040$ more on paths of five to eight names. A separate
+implementation of the directional scan used a recursive test
+on components, trying one new name together with all contacts
+at each step. It restored every partial row on the $2\,313$
+catalogues above. Counting distinct pairs of tables once per
+instance, $89\,788$ wide rows required $51\,196$ messages.
+The same comparison on $35\,840$ nested forks on five names
+gave $47\,718$ rows and $38\,534$ messages. On four paths with
+boundary endpoints, allowing repetitions changed rejection to
+acceptance in every case.
 
 \section{Scope of verification and open problems}\label{sec:open}
 
