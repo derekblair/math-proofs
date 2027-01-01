@@ -147,9 +147,29 @@ in lockstep and keeps the disjunction in exactly $dd'+1$ steps with the
 start as the peak at $2dd'+1$ bits; `decode` of the output is the
 symmetrized table in row-major order, the order in which `links`
 visits the pairs, and `sym_mem` identifies each entry with the
-membership question that `links` asks. The physical planner still has
-to run the terminal enumeration, the vertex cuts and the rest of the
-search on that table, group the records, assign slots and write the
+membership question that `links` asks.
+
+The [link writer](URMPostorderGraphLinks.lean) consumes one such
+table for the surviving names. It restores both dictionaries and
+pushes each retained arc in $4p+8$ extra steps. The [copy pass](URMPostorderGraphCopies.lean)
+reverses arc order while preserving the order of the cells within an
+arc. It writes $r+1$ copies of each link, prepends the protected
+terminal arcs with the same multiplicity and finally prepends the
+free bridges once each. This gives the exact encoding of
+`VertexCut.network` given the two further arc stacks and unary clocks.
+
+The [terminal controller](URMPostorderGraphTerminals.lean) uses one
+reply bit per trial. For $q$ terminal positions it takes at most
+$3c+q-2$ steps and $2q+2$ bits to issue the same number $c$ of trials
+and retain the first successful assignment. On failure it uses exactly
+$3c-2$ steps for $c=3^q$. When both lists have no repetitions and the vertex list
+contains every terminal, [online counters](URMPostorderGraphLimits.lean) check
+the three size limits during the same transitions. Given unary
+allowances $k,2k,2k$, the combined storage is at most $5k+3q+2$ bits.
+A passing assignment leaves the residual budget on the deletion
+counter. The physical planner must still supply the surviving names, terminal and
+bridge arcs and clocks, compute the flow and recover the cut. It
+must finish the recursion, group the records, assign slots and write the
 preorder file of the numbered tree, clearing its own data. The [serial pass](URMPostorderGraphSerial.lean) turns that file
 into the reverse script and the unary slot count. The [clock passes](URMPostorderGraphClocks.lean)
 start there.

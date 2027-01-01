@@ -9,7 +9,7 @@ dossier outside the default Lake targets. The 30 December build
 with Lean 4.35.0 through `URMPostorderTreewidth` covered 247 local
 modules, including 235 from the dossier and 12 from the canonical development.
 The [graph interpretation](#the-graph-interpretation) applies to the source and graph readers.
-A separate 70-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
+A separate 74-module build covers [packet decoding, numbered plans and trial execution](#direct-bit-algorithm-from-graph-input).
 
 ## What the program computes
 
@@ -208,7 +208,7 @@ library. The [separator construction](../../research/reports/2026-11-29-general-
 gives an edge shape of width $w\le 4(t+1)$ without a supplied width.
 It can stop below the last guess. It need not find an optimal shape.
 
-The [70-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+The [74-module check](../../research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
 runs on Lean 4.35.0 over `Init`. It does not import the Mathlib graph
 development. The packet determines the script and operand order.
 Given key and proposal widths $J,H$, first-hit insertion bounds every
@@ -249,6 +249,10 @@ reader calls $u$ its `w` field. In the paper $w$ is the junction width.
 | [Cursor.run, take, give, stall](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCursor.lean) | A unary clock of $p$ marks delimits one name on a dictionary-format tape that may hold many. The pop phase reverses the doubled name onto a turn stack and the push phase reverses it again onto the target, so the low bit is on top again. One move takes exactly $2p+2$ steps, the start is the peak, and a source shorter than the clock stalls. Loading the top dictionary name into a register and storing it back are the two orientations. Rearming the pass between moves and exchanging the tape roles is left to the controller. |
 | [Sweep.sweep, call, table_eq, answer_eq, stall, form_stall](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSweep.lean) | Two dictionary-format tapes are enumerated pair by pair. The left dictionary is consumed once, each name being loaded into the left register and parked; for every left name the right dictionary is consumed onto a parked tape, each name being taken into the right register, asked by the query pass and parked, and the right names are returned before the next row; finally the left dictionary is recalled. The clock of $p$ marks is never consumed: popped symbols park a mark on a spent stack and pushed symbols return it. Name counts are unary marks whose in-flight mark is carried between the source and target counts, so zero-bit names are enumerated by their marks. Every move conserves storage and takes exactly $2p+2$ steps. For $d$ and $d'$ names and $m$ records the sweep takes exactly $d(d'(8p+m(3p+4)+12)+6p+8)+2$ steps and at most $m+2mp+5+p+(d+d')(2p+1)+4+dd'$ bits at every prefix, the halt being the peak. The answer stack is the reversed row-major table of the directed occurrence predicate, and each answer is the adapter of the checked search. A source shorter than its count stalls in the move and unequal registers stall in the formation. |
 | [Matrix.pass, sym_eq, sweep_transpose, sym_mem, search_congr](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphMatrix.lean) | `VertexCut.links` keeps an arc from $x$ to $y$ when either orientation is an edge. `Build.search_congr` proves that two oracles with the same symmetric closure give the same trial count, guess and tree, and `Build.search_symmetric` instantiates this for the closure. The aligned transpose of the directed table is the sweep of the packet with the two names of every record exchanged, whose pair probe is the same two endpoint columns paired the other way (`tape_swap`, `sweep_transpose`). The matrix pass pops both answer stacks in lockstep and keeps the disjunction in exactly $dd'+1$ steps with the start as the peak at $2dd'+1$ bits. The output is the symmetrized table in row-major order, the order in which `links` visits the pairs, and `sym_mem` identifies each entry with the membership question that `links` asks. Unequal stacks stall. |
+| [Links.packet_pass, links_out, links_unique](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLinks.lean) | Consume the table, restore both dictionaries and write one tagged arc per hit. For $h$ hits the exact time is $d(d'(6p+7)+6p+8)+2+(4p+8)h$. The start plus $(4p+8)h$ bits covers every prefix. Pairing a dictionary with itself gives precisely the reversed list of links. The tape determines that list among arc lists with names below $2^p$. |
+| [Copies.pass, peak, packet_pass, network_pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCopies.lean) | Restore arc order and expand each capacity in place above an output tail of $s$ cells. With supplied unary $b=2(p+2)$ and $r$, copying $a$ arcs takes $a(1+(r+1)(2b+2)+r+1)+1$ steps. The final $b+r+2b(r+1)a+2s+3$ bits are the peak. Use the links output, then the supplied protected terminal arcs at the same multiplicity and the free bridges at unit multiplicity. The encoding agrees with the full split network. |
+| [Terminals.enumerate, search, peak](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTerminals.lean) | For $q$ terminal positions and $c$ trials, take at most $3c+q-2$ control steps and $2q+2$ bits. Given the trial reply at each leaf, the offer count and first success agree with the logical walk. Exhaustion takes exactly $3\cdot 3^q-2$ steps and returns all unary marks. |
+| [Limits.reply, advance, search](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLimits.lean) | With distinct vertices and distinct terminals drawn from them, update six unary stacks alongside enumeration. Size rejection takes no extra transitions. Only a passing leaf needs a cut reply, with the unused deletion marks as budget. Storage including the controller is at most $5k+3q+2$ bits from supplied allowances. |
 
 The observer's fuel bounds evaluation of a trace. The transitions do
 not inspect this number. Query words are produced by a charged pass
@@ -260,9 +264,12 @@ endpoint columns paired the other way gives the aligned transpose, and
 the matrix pass reads both tables in lockstep and keeps the
 disjunction, so the search receives its symmetrized table in the order
 in which `links` visits the pairs. The search depends on the adjacency
-only through that closure (`Build.search_congr`). The separator search
-itself, the vertex cut and the subsequent plan construction remain
-executable list computations outside the charged traces.
+only through that closure (`Build.search_congr`). The link writer consumes that
+table. The copy pass supplies the parallel arcs in the order expected
+by the flow search. Each admissible assignment still needs a client to
+prepare the surviving names and the other arc stacks,
+run flow and recover a cut. These costs and the rest of the planner
+remain outside the charged traces.
 
 ### A checked search from records
 
@@ -482,8 +489,8 @@ $$
 The service must still implement the scheduled keyed events,
 preserve the client invariant and meet the local bounds.
 
-**Remaining formal work.** Enumerate the dictionary into registers
-and name tapes, run separator search, group the records, assign slots
+**Remaining formal work.** Implement the trial client and the remaining
+separator recursion, group the records, assign slots
 and write the preorder file of the numbered tree at bit cost,
 clearing the dictionary and the planner's own data. Derive the row layout and integrate classification, branch execution,
 forest tests, canonicalization, signed arithmetic, insertion and the

@@ -2895,8 +2895,7 @@ the formation mode and move nothing.
 with $m$ records, and \texttt{Query.adj\_eq} identifies the answer with
 the adapter \texttt{Probe.adj} that the checked search uses on natural
 names. Moving one name between the dictionary and a register is
-charged on page~\pageref{sec:cursor}; the search itself and the
-planner's traversal remain uncharged.
+charged on page~\pageref{sec:cursor}.
 
 \paragraph{Moving one name between dictionary tapes.}
 \label{sec:cursor}
@@ -2921,8 +2920,7 @@ dictionary onto a register stack one by one and giving them back in
 reverse order restores the dictionary. Between two moves the controller
 resets the clock and exchanges the tape roles; this rearming is not a
 transition of this pass. Enumerating both dictionaries is charged on
-page~\pageref{sec:sweep}; the search itself and the planner's
-traversal remain uncharged.
+page~\pageref{sec:sweep}.
 
 \paragraph{Enumerating both dictionaries.}
 \label{sec:sweep}
@@ -2999,10 +2997,102 @@ unread pair, one per output bit and one mode bit.
 \texttt{Matrix.sym\_eq} identifies the output with the row-major
 symmetrized table, and \texttt{Matrix.sym\_mem} identifies each entry
 with the membership question that \texttt{links} asks of the ordered
-pairs of the two dictionaries. Unequal stacks stall. The terminal
-enumeration, the vertex cuts and the rest of the search on that
-table, the grouping, slot assignment and the planner's traversal
-remain uncharged.
+pairs of the two dictionaries. Unequal stacks stall.
+
+\paragraph{Writing the links of the split network.}
+\label{sec:links}
+For a fixed list of surviving vertices, the flow construction needs
+an arc from the output of $x$ to the input of $y$ for every set entry
+of the symmetrized table. The two dictionaries may also be different.
+Let $h$ count the set entries among their $dd'$ pairs. A node occupies
+$p+2$ two-bit cells, with two tag cells above the name, low bit first.
+The tags distinguish source, sink, input and output. Each hit pushes
+the input of $y$ first and the output of $x$ second. The resulting
+stack reverses the order of the arcs while preserving the order of
+cells inside each arc.
+
+The pass uses three moves per left name (load, park and recall) and
+three per pair for the right name, each costing $2p+2$ steps. Add one
+read per pair, two exits per row and two final exits. Each hit copies
+both registers through the turn stack and writes four tags, adding
+$4p+8$ steps. Thus \texttt{Links.packet\_pass} consumes the table
+and restores the dictionaries in exactly
+\[
+ d\bigl(d'(6p+7)+6p+8\bigr)+2+(4p+8)h
+\]
+steps. At every prefix the clock, name counts, dictionaries, table,
+output and mode need at most
+$p+(d+d')(2p+1)+dd'+(4p+8)h+6$ bits together.
+For two copies of the same dictionary, \texttt{Links.links\_unique}
+identifies the ordered list as \texttt{VertexCut.links} among all
+arc lists whose names fit in $p$ bits. This preserves multiplicity
+even for repeated names.
+
+\paragraph{Parallel copies.}
+\label{sec:copies}
+Each protected arc has capacity $r+1$ in the unit-arc implementation.
+Supply unary clocks for $b=2(p+2)$ cells and $r$ extra copies. Turn
+one arc onto a temporary stack, then pop it to the output. During
+each of the first $r$ copies, push the same cells back onto the input
+in parallel. The last copy consumes the arc. Rewind the extra-copy
+clock and check for another arc. For $a$ arcs the exact step count is
+\[
+ a\bigl(1+(r+1)(2b+2)+r+1\bigr)+1.
+\]
+Storage never decreases. With $s$ cells already on the output,
+the peak at the halt is $b+r+2b(r+1)a+2s+3$ bits.
+\texttt{Copies.pass} proves these bounds and restores both clocks.
+\texttt{Copies.packet\_pass} uses the links stack directly. Prepend
+the protected terminal arcs with the same multiplicity and then the
+free bridges with zero extra copies. Given these two further stacks
+in reverse arc order, \texttt{Copies.network\_pass} yields the
+encoding of \texttt{VertexCut.network} in its actual list order.
+Producing those stacks and running flow on the result are separate
+costs.
+
+\paragraph{Enumerating terminal assignments.}
+\label{sec:terminals}
+Start with $q$ unary marks for the terminal positions. Descending one
+level exchanges one mark for a two-bit choice. On backtracking, change
+the top choice from the first side to the second, then to deletion,
+then pop it and return its mark. At a leaf a client sees the choices
+with the last position on top and supplies one success bit. All
+positions together occupy at most $2q$ bits, plus two mode bits.
+
+For $c$ calls the controller takes at most $3c+q-2$ transitions.
+In fact a failed subtree with $c$ leaves takes exactly $3c-2$.
+A single failed leaf takes one step. A failed internal node adds four
+steps to the three subtree costs, one descent, two changes and one
+pop. For a success, each preceding failed subtree followed by a
+change costs $3c_i-1$ for its $c_i$ leaves. Allowing one descent per
+level on the successful path gives the stated bound.
+\texttt{Terminals.search} proves agreement with
+\texttt{TerminalSearch.run} in both the number of calls and the
+first successful result, including calls rejected on size alone.
+Success retains the witness stack. Failure restores all $q$ marks
+after $3^q$ calls.
+
+\paragraph{Testing the three limits during enumeration.}
+\label{sec:limits}
+For a deletion budget $k$ the three allowances are $k$ for deletion
+and $2k$ for each side. Supply these in unary. Each choice has two
+stacks for unused allowance and excess. With allowance $l$ and $j$
+positions of that kind, their heights are
+$\max(l-j,0)$ and $\max(j-l,0)$. Pushing a choice uses one available
+mark or adds one excess mark. Popping reverses this operation. A
+change of choice updates two distinct pairs of stacks in parallel.
+Their total height never exceeds $5k+q$.
+
+Assume the current vertex and terminal lists have no repetitions
+and the second is a sublist up to order. Only terminals receive a
+deletion mark. Thus the three counts on the complete choice stack
+equal the lengths tested by \texttt{TerminalSearch.trial}, even when
+the vertices occur in a different order. A nonempty excess stack
+gives immediate rejection. Otherwise the unused deletion marks give
+the residual cut budget. \texttt{Limits.search} proves the same
+schedule with these tests in at most $5k+3q+2$ bits. The external
+reply now concerns only the cut at a passing leaf. Preparing the
+induced graph and computing this reply are still separate costs.
 
 \paragraph{Checked separator search and record grouping.}
 \label{sec:checkedgroup}
@@ -3322,9 +3412,10 @@ and two bits per remaining script symbol including the current
 command. The local theorem \texttt{Close.transfer} combines these
 bounds independently of the row values.
 
-The open bit costs include the terminal enumeration, the vertex cuts
-and the rest of the separator search on the symmetrized table, slot
-and script construction, deriving row layouts, branch generation,
+The open bit costs include preparing the surviving vertices and
+terminal arcs for each assignment, supplying the clocks, running
+flow and recovering a cut, the remaining separator recursion,
+grouping, slot assignment and preorder emission, deriving row layouts, branch generation,
 forest and canonical tests, arithmetic, insertion and the reply. The local
 handoff still needs integration with the event service. Identifying
 the keyed rules with the matching solver is also open. The overall
@@ -9400,9 +9491,11 @@ page~\pageref{sec:query}, one name moves between tapes on
 page~\pageref{sec:cursor}, both dictionaries are enumerated pair
 by pair on page~\pageref{sec:sweep}, and the enumerated pairs are
 symmetrized in the order the search reads them on
-page~\pageref{sec:matrix}. The terminal enumeration, the vertex cuts,
-the intervening planner and the
-remaining local operations still require bit bounds.
+page~\pageref{sec:matrix}. Pages~\pageref{sec:links}--\pageref{sec:terminals}
+give the link writer, parallel copies and terminal controller.
+Page~\pageref{sec:limits} includes the size tests.
+Input preparation, the cut computation, the rest of the planner
+and the remaining local operations still require bit bounds.
 Separate drafts for indexing
 still require checks of the schedule-wide incidence maps and the fixed circuits,
 register programs, direct assembly, serialization,

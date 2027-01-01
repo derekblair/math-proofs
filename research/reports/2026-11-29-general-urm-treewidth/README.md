@@ -733,7 +733,7 @@ processes a proposal as soon as its index is offered. Pages 38–41 of
 the [paper](../../../preprints/general-urm-treewidth/paper.pdf#page=38)
 give the written bit-time and global storage argument.
 
-The separate [70-module check](urm-bit-pass-check.sh) starts with
+The separate [74-module check](urm-bit-pass-check.sh) starts with
 the [packet reader and column tapes](URMPostorderGraphSetup.lean).
 It verifies a [restoring adjacency query](URMPostorderGraphAdjacency.lean)
 for the [separator search](URMPostorderGrouping.lean).
@@ -786,11 +786,33 @@ steps and at most $2dd'+1$ bits at every prefix, the start being the
 peak; its output is the symmetrized table in row-major order, the
 order in which `links` visits the pairs, and `sym_mem` identifies each
 entry with the membership question that `links` asks. Unequal stacks
-stall. The terminal enumeration, the vertex cuts and the rest of the
-search on that table, the grouping, slot assignment and the planner's
-traversal remain uncharged.
+stall.
+
+The [link writer](URMPostorderGraphLinks.lean) consumes that table
+and restores both dictionaries. With $h$ hits the exact charge is
+$d(d'(6p+7)+6p+8)+2+(4p+8)h$ steps. The initial storage plus
+$(4p+8)h$ bits covers every prefix. Each hit writes the output node
+above the input node. For a dictionary paired with itself the
+result determines the entire list of links, last arc on top.
+The [copy pass](URMPostorderGraphCopies.lean) turns one arc at a time
+and writes $r+1$ parallel copies. Given unary clocks, the reversed
+protected terminal arcs and the reversed free bridges, three runs
+write the complete split network in list order.
+
+The [terminal controller](URMPostorderGraphTerminals.lean) starts
+with $q$ unary marks and explores the three choices per terminal.
+Each trial returns one bit. The number $c$ of trials and the first
+successful result agree with the list search. The controller uses
+at most $3c+q-2$ steps and $2q+2$ bits. On failure it restores all
+marks after exactly $3^q$ trials. The [online size tests](URMPostorderGraphLimits.lean)
+maintain unused and excess marks for each choice during the same
+transitions. Assume both lists have no repetitions and all terminals
+belong to the vertex list. Only trials within all three limits need
+an external cut reply. The combined bound is $5k+3q+2$ bits given unary
+allowances.
+
 The [serial pass](URMPostorderGraphSerial.lean) turns the preorder
-file of that tree into the reverse script. A leaf costs four steps,
+file of the numbered tree into the reverse script. A leaf costs four steps,
 a unary command twice its word length plus four and a join eight;
 the output tape is the reversed script and the unary header fills the
 slot count. The [clock passes](URMPostorderGraphClocks.lean) then
@@ -798,11 +820,12 @@ clear the reader, turn the reverse script and build both clocks from
 the unary slot count and script alone. [Clocks.produce](URMPostorderGraphClocks.lean)
 charges the serial pass at $3N+s+2C+2b+X+30$ bits with no planner step.
 
-[Pages 41–48](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
+[Pages 41–50](../../../preprints/general-urm-treewidth/paper.pdf#page=41)
 give the bounds. The [machine theorem](URMPostorderGraphRun.lean)
 still needs a physical planner from the symmetrized table to the
-preorder file of the numbered tree, including the terminal
-enumeration, the vertex cuts and the rest of the separator search,
+preorder file of the numbered tree, including preparation
+of the surviving names, clocks and other arc stacks, residual flow,
+cut recovery and the rest of the separator search,
 grouping, slot assignment and the dictionary cleanup, and an event
 service. The [edge alternatives](URMPostorderTrialBranches.lean)
 preserve skip and select order given the finished branch results.
@@ -823,11 +846,12 @@ prices taking those names onto a register stack and giving them back.
 It prices the whole sweep on those names from the record count and
 name width alone and compares the row-major answer bits. It prices
 the second sweep on the transposed view and the matrix pass on those
-names at $dd'+1$ steps and compares the symmetrized bits. The
-[corruption check](urm-column-corrupt.py) feeds the audit altered
-receipts: one extra query, move, sweep or matrix step, a flipped,
-dropped or swapped query, sweep or matrix answer, and a receipt cut
-back to the earlier fields; every one is rejected.
+names at $dd'+1$ steps and compares the symmetrized bits. It derives
+the links step count and both bits of every output cell directly from
+the packet. The [corruption check](urm-column-corrupt.py) tests
+altered charges, damaged answer bits, truncated receipts and changes
+to tags, endpoint order and arc order, including a spurious arc on an
+empty output.
 
 The [driver](urm-bit-pass-check.sh) writes Lean trees and groupings
 to `groups.jsonl` in its output directory. Pass that file to

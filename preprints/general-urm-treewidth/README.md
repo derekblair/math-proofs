@@ -7,7 +7,7 @@ including signed binary objectives. The [forest report](../../research/reports/2
 explains the certificate and state reductions. The [counting companion](../../research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
 explains cancellation, histograms and indexing.
 
-The 129-page PDF gives the terminal comparison on pages 14–17,
+The 132-page PDF gives the terminal comparison on pages 14–17,
 the optimum and labelled histogram proof on pages 26–28, and
 the postorder resource estimates on pages 29–33. Pages 33–35
 give the graph input format, path construction and additional costs.
@@ -40,7 +40,7 @@ order. The paper bounds both bit-time and total peak storage by
 $2^{O((t+1)\log(t+2))}N^{O(1)}$ for $N$ graph bits. The full bit bound
 remains a **written proof**.
 
-[Pages 41–48](paper.pdf#page=41) separate the proved bit passes
+[Pages 41–50](paper.pdf#page=41) separate the proved bit passes
 from the remaining work. The [incident dictionary](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
 is built in at most $6N^2+8N+3$ steps from the raw packet. The
 [query pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphQuery.lean)
@@ -66,6 +66,20 @@ columns paired the other way, and the pass keeps the disjunction of
 the two answer stacks in exactly $dd'+1$ steps with the start as the
 peak at $2dd'+1$ bits, the output being the symmetrized table in
 row-major order.
+
+On [pages 44–45](paper.pdf#page=44) the [link writer](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLinks.lean)
+turns the set entries into the ordered arcs of the split network,
+last arc on top. The [copy pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCopies.lean)
+restores arc order and implements capacities by parallel copies.
+It takes the two remaining arc stacks and the unary clocks as inputs.
+The [terminal controller](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphTerminals.lean)
+uses at most $3c+q-2$ transitions and $2q+2$ bits for $c$ trials
+on $q$ terminal positions. The [size tests](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphLimits.lean)
+run alongside it in a combined $5k+3q+2$ bits with supplied unary
+allowances. Only assignments within the three limits require a cut
+reply. Preparing the induced graph, generating the other arcs and
+computing the cut still need bit bounds.
+
 The [serial pass](../../research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSerial.lean)
 turns a preorder file of the numbered tree into the reverse script
 and the unary slot count in polynomial time and space. Given those,
@@ -90,7 +104,8 @@ replays the scripts with name annotations and checks their erasure
 against the emitted commands. It also checks the incident list,
 clock lengths and transition counts for the separate physical passes,
 and derives the reverse script tape and the serial transition count
-from the replayed instructions.
+from the replayed instructions. For the first three incident names
+it checks every bit of the tagged link stack and the exact step count.
 The switch tests use synthetic tables. A [second audit](../../research/reports/2026-11-29-general-urm-treewidth/urm-group-audit.py)
 uses the Lean shapes in Python signed tables and compares the resulting
 histograms with direct enumeration.
