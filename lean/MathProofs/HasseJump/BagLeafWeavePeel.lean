@@ -34,8 +34,8 @@ theorem again (c : B ∈ choices U A k C i) (p : Realizes U A k (.fork C i s t) 
   exact ⟨_,.more a,.fork c f h⟩
 
 inductive Core (U A : Area n) (k : ℕ) : Target n → GuideTree n → Prop where
-  | tip {B C i} : B ∈ choices U A k C i → Core U A k (.tip C i) (.tip B)
-  | fork {B C i s t l r} : B ∈ choices U A k C i →
+  | tip {B C : Area n} {i : ℕ} : B ∈ choices U A k C i → Core U A k (.tip C i) (.tip B)
+  | fork {B C : Area n} {i : ℕ} {s t : Target n} {l r : GuideTree n} : B ∈ choices U A k C i →
       Realizes U A k s l → Realizes U A k t r → Core U A k (.fork C i s t) (.fork B l r)
 
 theorem peel {P : GuideTree n → Prop} (p : Realizes U A k s g)

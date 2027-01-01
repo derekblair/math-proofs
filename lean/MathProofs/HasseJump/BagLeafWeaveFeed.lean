@@ -64,7 +64,7 @@ theorem route (ok : follows s p q = true) (hl : Reads p a) (hr : Reads q b)
     change Core L A k (.tip ∅ 0) g at f
     cases f
     exact ⟨_,_,split_tip sub⟩
-  | some u => exact divide (B := u.mask) (i := load (some u)) f link sub
+  | some u => exact divide (a := a) (b := b) (B := u.mask) (i := load (some u)) f link sub
 
 /-- This elimination rule works also for an inactive slot. Its padding
 can carry private branches but contributes no name at the root. -/

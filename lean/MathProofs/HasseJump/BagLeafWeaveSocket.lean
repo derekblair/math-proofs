@@ -31,18 +31,18 @@ theorem Socket.lift {w : GuideTree n} (m : Socket B l r z) (h : Lift z w) :
 theorem socket (ll : l.Linked) (lr : r.Linked) (gate : Gate B l r) :
     Socket B l r (.fork B l r) :=
   ⟨rfl,rfl,⟨ll,lr,gate⟩,
-    fun W m => ⟨_,mem_insert_of_mem (mem_union_left _ m),subset_rfl⟩,
-    fun W m => ⟨_,mem_insert_of_mem (mem_union_right _ m),subset_rfl⟩⟩
+    fun _ m => ⟨_,mem_insert_of_mem (mem_union_left _ m),subset_rfl⟩,
+    fun _ m => ⟨_,mem_insert_of_mem (mem_union_right _ m),subset_rfl⟩⟩
 
 theorem socket_more (base : g.bag = B) (all : g.names = B ∪ l.names)
     (link : g.Linked) (keep : Keeps l g) (lr : r.Linked) (gate : Gate B l r) :
     Socket B l r (.fork g.bag g r) := by
   have ok : Gate g.bag g r := by
-    rw [base,all,union_inter_distrib_right]
+    rw [Gate,base,all,union_inter_distrib_right]
     exact ⟨inter_subset_left,gate.2.1,union_subset inter_subset_left gate.2.2⟩
   have h := socket link lr ok
   refine ⟨base,?_,h.linked,keep.trans h.left,h.right⟩
-  rw [h.names,base,all,← union_assoc,← union_assoc,union_idempotent]
+  rw [h.names,base,all,← union_assoc,← union_assoc,union_idempotent,union_assoc]
 
 def Output (U A B : Area n) (k : ℕ) (g : GuideTree n) : Slot n → Prop
   | none => Small k g ∧ g.names ∩ A ⊆ B
@@ -91,7 +91,7 @@ theorem mount_copy (c : B ∈ choices U A k s.mask (load (some s)))
   cases s with
   | tip C i =>
     have off : l.names ∩ A ⊆ B := by
-      rw [boundary a,Target.boundary,← (mem_filter.mp c).2.1]
+      rw [boundary a,Target.boundary,← (show B ∩ A = C from (mem_filter.mp c).2.1)]
       exact inter_subset_left
     exact mount_none c ⟨small a,off⟩ b ll lr gate
   | fork C i s t =>
