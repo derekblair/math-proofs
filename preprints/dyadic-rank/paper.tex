@@ -30928,4 +30928,566 @@ These finite checks do not establish an unrestricted
 running time.
 \endgroup
 
+\page{A factor call from the original adjacency lists}
+\begingroup\normalsize
+Section 671 starts partway through the computation. It asks for
+the selected names and their rows in the order chosen at a given
+prime. This section gives a procedure that obtains those files
+on the same bit bank as the factors.
+
+\head{Input.}
+Number the vertices from zero. In this original order write one
+length word per vertex followed immediately by its target words.
+A separate array lists the vertices in the desired dyadic order.
+Allow repeated targets, empty rows and asymmetric adjacency.
+Write $e$ for the number of target words, counting repetitions.
+
+Prepare this bank once. A call specifies a source interval of
+$x$ consecutive positions, a target interval $[l,h)$, the column
+count $n$, a prime $q$, and a source recursion depth $d$. Both
+intervals lie in $[0,n)$. The caller supplies addresses and a word
+width $w>0$ as in Sections 685 and 692. Require $n,q,hx\le 2^w$.
+
+\head{Result.}
+Let $A$ be the $x$ by $n$ indicator panel in the given order,
+with zeros outside $[l,h)$. One or more occurrences give an entry
+of one. Over the field of order $q$ the call returns the names
+of $a$ source rows in selection order, a packed index for their
+panel $B$, and the coefficients $C$ in source order, with
+\[
+                      a=\rk A,\qquad CB=A.
+\]
+It obtains $a$ and both hit counts itself. The selected order is
+exactly that of the source recursion of Section 650 at depth $d$
+on the compacted rows. The prepared host remains available for
+the next call.
+
+Sections 685--695 give the construction and charge its probes.
+The grouped arithmetic program and the physical costs of control,
+arithmetic and addressing are separate questions.
+\endgroup
+
+\page{Two uses of a directory}
+\begingroup\normalsize
+A directory is a word array indexed by names. Each occupied
+word contains the absolute bit address of a length header.
+Take a stream of $s$ rows of volume $v$ and $s$ distinct
+identifiers in matching order. The stream uses $s+v$ words.
+Neither the rows nor the directory need start at a multiple
+of $w$.
+
+\head{Construction.}
+Let $D$ be the first bit of the directory, with both inputs
+ending by $D$. At each step read the next name $x$ and
+the length $k$ at the current row address $p$. Write $p$
+at $D+wx$. Advance the name pointer by $w$ and the row
+pointer by $w(1+k)$. All header addresses fit if $D\le 2^w$,
+since they are strictly below $D$. Reserve the entire word
+of every name that occurs. Names need not be consecutive.
+
+The loop costs $3ws$ probes. A later write has a distinct
+index, so it preserves both the earlier pointer and the
+row it designates. Every unmentioned cell keeps its initial
+contents.
+
+\head{Gathering.}
+Given a sequence of names in the directory, read each name,
+its pointer and the length at that pointer. Copy the complete
+block, including the length, to the current destination and
+advance by its word count. Put the destination after the
+names and the directory. For $s$ requested rows of volume
+$v$ the charge is at most
+\[
+                         w(6s+3v).
+\]
+Indeed the one-sided merge used to copy a word is allowed
+three word transfers. It actually performs one read and one
+write. This gives $w(5s+2v)$ probes in the comparisons below.
+The row lengths determine all positions in the output, even
+when consecutive rows have length zero.
+\endgroup
+
+\page{Applying the supplied permutation}
+\begingroup\normalsize
+Write $\pi_i$ for the original name in position $i$.
+The prepared host occupies successive regions for consecutive
+names, an original directory, the inverse permutation, the
+reordered rows and a position directory. They need $5n+e$
+words in all, in addition to the input. Gaps are allowed.
+Both directory starts satisfy Section 685.
+
+\head{Names and row order.}
+Write $0,\ldots,n-1$ to the first region. Use these names
+to index the original rows. Gather in the order $\pi$.
+At this point the row in position $i$ still refers to
+targets by their original names.
+
+\head{Target order.}
+Read each permutation word once and write $i$ in cell
+$\pi_i$ of the inverse table. For a suffix starting at $i$
+the value scattered under each member is $i$ plus its
+index within the suffix. Induction proves this assertion
+because the first cell is distinct from every cell in
+the tail. On the full permutation every lookup is defined.
+
+Read each gathered header once. Overwrite its targets in
+place by their inverse lookups. At each step the read and
+write concern the same position. The header, inverse table
+and unread suffix survive. A target $j$ in row $i$ is now
+present exactly when $\pi_j$ occurs in the original row
+of $\pi_i$, with multiplicity preserved.
+
+\head{Last directory.}
+Index the resulting file by the consecutive names.
+In word transfers allow
+\[
+       n+3n+(6n+3e)+2n+(n+3e)+3n=16n+6e .
+\]
+Here and below each transfer costs $w$ probes. Preparation
+is independent of the prime and of the cut.
+\endgroup
+
+\page{Extracting a source interval}
+\begingroup\normalsize
+Let the prepared name array start at bit $I$. A request
+for $x$ rows starting at position $i$ uses the name array
+at $I+wi$. Its $j$th name is $i+j$ for $0\le j<x$.
+The assumption $i+x\le n$ keeps this entire slice below
+the position directory.
+
+\head{Access.}
+Apply the gather of Section 685 to these names and the
+position directory. Let $v$ be the raw volume of the
+requested interval. The result is an $x+v$ word file
+with the requested repetitions and no other rows. The
+allowance is $w(6x+3v)$ probes. A single row at the end
+of a long list of rows costs the same as that row at the
+beginning. No preceding length needs to be read.
+
+\head{Reuse.}
+The destination lies beyond the position directory.
+The rest of the call writes only at or beyond the end of
+the extracted file. Thus the entire earlier region is
+unchanged. In particular every stored pointer still leads
+to its correct row, and both input files are preserved.
+One can make further calls in any order using this same
+prepared host. If the same output region is used again,
+the preceding factors must first have been consumed or
+saved separately.
+
+\head{Empty intervals.}
+At $x=0$ the slice contains no names. Its extraction uses
+no probes. At $l=h$ every nonempty row consists entirely
+of misses. The construction still traverses the source
+interval. These two cases have different charges, although
+both panels have rank zero.
+\endgroup
+
+\page{Compacting repeated targets}
+\begingroup\normalsize
+Consider a row of length $k$. Reserve its new header and
+copy the payload to the next $k$ words. Sort that copy by
+Section 674 using the following $k$ words as the spare run.
+Scan the sorted payload in place with a read cursor and
+a write cursor, initially equal.
+
+\head{Threshold rule.}
+Start $p=0$. On reading $j$, write $j$ at the write
+cursor if $p\le j$, advancing that cursor only on a
+write. Replace $p$ by $\max(p,j+1)$ and advance the read
+cursor. The comparison uses a natural number in the loop
+state. In particular $j=2^w-1$ can set $p=2^w$.
+
+On any sorted suffix entered with threshold $p$, the
+output consists of one copy of every value at least $p$.
+For the induction, if the first value $j$ qualifies, the
+new threshold excludes all its further copies and allows
+every larger value. If it fails, $j+1\le p$ and the
+threshold stays unchanged. At most one write follows
+each read, so every unread word is preserved.
+
+\head{Backpatching.}
+Write the number emitted into the reserved header. It fits
+since it is at most $k$. Advance the output file by the
+compacted block length. The next row can use all the space
+beyond this prefix, including the spare run. For $x$ rows
+of total raw volume $v$ it suffices to reserve $x+2v$ words.
+The probes are bounded by
+\[
+                  w\bigl(2x+(5+6\beta(v))v\bigr)
+\]
+with $\beta$ the binary length. Allow two header transfers,
+three transfers per copy, two per scan item and the sort
+allowance of Section 674. Membership is unchanged, hence
+so is every indicator panel, over every field.
+\endgroup
+
+\page{Preparing a pool from its identifiers}
+\begingroup\normalsize
+Construct a local directory on the compacted file, using
+the original slice of consecutive names as its keys.
+Only the $x$ occupied cells are written. This takes $3wx$
+probes, even if the array reserves $n$ cells.
+In a call on an independently supplied panel, the identifiers
+can instead be any distinct representable names with
+reserved cells.
+
+\head{One node.}
+Let $P$ be the current list of $s$ names, let $u$ be its
+compacted volume and let $m$ count its interval hits.
+Gather its rows into a temporary file. Apply the selector
+of Section 675 to this file and the names of $P$.
+The selector emits the keys, determines $m$, sorts and
+copies the identifiers into the selector layout.
+Each row has been compacted. No row contributes twice
+to one target column.
+
+The packed result specifies an ordered list by the
+identifier in each successive transcript entry. The
+list length is the return value of the selector. Its
+contents agree with the modular pivot rule, including
+its row tie breaking. Keeping an arbitrary basis with
+the same span would leave the order of the coefficient
+columns undetermined.
+
+\head{Transfer.}
+For $k$ selected names, copy the first $k$ words of the
+selected array at word offset
+\[
+                       m+s+s^2+s
+\]
+from the selector base. The entry at transcript position
+$j$ contains precisely the $j$th selected name there.
+Induct on the transcript to obtain the packed prefix.
+The other $s-k$ words may be dirty. This copy uses at most
+$3wk\le3ws$ probes. Its destination may coincide with the
+input names of $P$ because all reads of those names have
+finished.
+\endgroup
+
+\page{Two return cursors in the source recursion}
+\begingroup\normalsize
+The postorder procedure takes a source length $x$, a depth
+$d$, an input name pointer and a return pointer. The row
+directory and two shared buffers are fixed for the whole
+recursion. Reserve $x$ return words. At depth zero or
+$x<2$ apply Section 689 directly to the input names.
+
+\head{Internal call.}
+Split after $b=\lfloor x/2\rfloor$ names. Run the first
+child with depth one smaller and the same two pointers.
+Let $k$ be the number returned. For the second child
+advance the input by $b$ words and the return pointer
+by $k$ words. Run it on the right $x-b$ names.
+If it returns $j$ names, call Section 689 on the prefix
+of $k+j$ words starting at the original return pointer,
+and send the new result to that pointer.
+
+\head{Invariant.}
+The return prefix is exactly the ordered result of the
+mathematical merge, and all bits below the return pointer
+and beyond the reserved workspace are unchanged.
+The base case follows from Section 689. In the induction
+step $k\le b$, so $x-k$ remaining slots suffice for
+$x-b$ names. The second child's write window excludes
+the first $k$ slots. The two returned lists are therefore
+adjacent and constitute the next pool. They have distinct
+names since they are individually distinct and come from
+disjoint halves. Every row remains available through the
+directory. The last selector gives the ordered parent
+result by the definition of the merge.
+
+The induction includes $k=0$, $j=0$ and an empty parent
+pool. No hit count, rank or list of selected names enters
+as advice.
+\endgroup
+
+\page{Completing the factor call}
+\begingroup\normalsize
+Write $X$ for the source slice, $Y$ for the list returned
+by Section 690 and $a=|Y|$. The selected names are still
+in the return slots, before the temporary buffer.
+Gather once more, this time using $Y$. This is necessary
+because the last node's input file describes its candidates,
+which need not be its selected list.
+
+\head{Three inputs recovered.}
+The local directory and its compacted source file have
+survived every node. The new gather supplies the compacted
+rows of $Y$ in order, while leaving the return prefix
+unchanged. The three files required by Section 671 now
+precede the shared selector base. They are obtained from
+the raw rows and names on this bank.
+
+\head{Last scan and coefficients.}
+Apply Section 678 at this base. The last scan is on $Y$,
+whose rows are independent by Section 650. The returned
+counts are the hit counts for $X$ and $Y$ after compaction.
+They determine the positions of the sorted support file
+for $B$ and of the coefficient table. The sorted support
+remains queryable after the table has been written. The
+coefficient columns follow the order of $Y$, even if the
+last scan examines its pivots in another order.
+
+By Section 688 the compacted and repeated inputs have
+identical indicator matrices. Thus $CB=A$ also holds for
+the original interpretation of the lists, and $a=\rk A$.
+For $a=0$ the table has zero columns and the product
+vanishes. This completes the correctness argument of
+Section 684.
+\endgroup
+
+\page{An explicit reusable workspace}
+\begingroup\normalsize
+The following layout gives a sufficient capacity using
+only input bounds. In order after the prepared region,
+reserve these word counts for a directed call.
+\[
+\begin{array}{l|r}
+\text{Extracted raw file}&x+v\\
+\text{Compaction with spare space}&x+2v\\
+\text{Local directory}&n\\
+\text{Returned names}&x\\
+\text{Temporary row file}&x+v\\
+\text{Selector and factors}&3v+3x^2+4x
+\end{array}
+\]
+Here $v$ can be replaced throughout the reservations by
+any upper bound on the raw volume of this interval.
+The local directory start must fit the condition of
+Section 685. The algorithm needs the starts, not the
+logical sizes of the files it will produce.
+
+\head{Shared upper region.}
+Every pool is a list of distinct members of the source
+interval. Summing nonnegative row lengths shows that
+its compacted volume is at most $v$. The temporary row
+file therefore fits. For $s\le x$ candidates and $m\le v$
+hits, Section 675 uses at most
+$\max(2m,m+2s^2+4s)$ words. Children finish their copies
+before a parent reuses this space.
+
+For the last call write $m_0,m_1$ for the full and
+selected hit counts. Its sort ends are at offsets
+$2m_0$ and $m_0+2m_1$. The table ends at
+\[
+                     m_0+m_1+2a^2+4a+ax.
+\]
+All three offsets fit the last row of the table above.
+The proof uses no zero initialization of unused slots.
+The quadratic reservation is sufficient even at depth
+zero. This space estimate is independent of the rank
+sensitive probe count.
+\endgroup
+
+\page{Probe charges for the recursive calls}
+\begingroup\normalsize
+Use $r\ge1$ and suppose the peak of the source merge is
+at most $r$. Assume $1\le x\le2^d$ and
+$L\ge\beta(v)$. At every source depth there are at
+most $x$ nodes. Their candidate counts $s$ sum to at
+most $x$, and each is at most $2r$. Indeed a leaf has
+one initial name and an internal pool takes the two
+child outputs. The source intervals at a common depth
+are disjoint. Hence the compacted volumes $u$ sum to
+at most $v$, and so do the hit counts $m$.
+
+\head{One level.}
+Use the charge of Section 675, including the input name
+copy. Add $w(6s+3u)$ for gathering and $3ws$ to return
+the selected names. The total divided by $w$ is at most
+\[
+                 13x+(2+6L)v+\sum\operatorname{meter}(s,m).
+\]
+Here $\operatorname{meter}$ denotes the transfer allowance
+of the packed pivot scan. The terms $sm$ sum to at most
+$2rv$ and the cubes $s^3$ to at most $4r^2x$. The sum
+of the merge move allowances is at most $2vL$. Thus
+the last sum is at most
+\[
+                  18(x+2rv+4r^2x+2vL)+5v.
+\]
+Even an empty candidate pool has been allowed one node.
+
+\head{Aggregation.}
+Put
+\[
+ D(x,v)=w\bigl((49+2L)r^2x+(9+48L)v+18rv\bigr).
+\]
+The level total is at most $3D(x,v)$, using $r^2x\ge x$.
+The charge adds over concatenation of batch lists.
+At depth zero it prices the parent, and each subsequent
+level adds the corresponding child charges. Thus it
+bounds the transfers of the postorder procedure, regardless
+of the different traversal order used to form the sum.
+\endgroup
+
+\page{Paying for the complete directed call}
+\begingroup\normalsize
+Maintain the assumptions and notation of Section 693.
+There are at most $d+1$ source levels. The operations
+outside them can all be charged at the original volume,
+including every repeated target. The following estimates
+bound separate parts of the call.
+
+\head{Extraction.}
+The first gather from the position directory takes at
+most $w(6x+3v)\le D(x,v)$ probes.
+
+\head{Compaction, local directory and last gather.}
+The selected rows have volume at most $v$ and there
+are at most $x$ of them. Sections 685 and 688 bound
+these three costs together by
+\[
+          w\bigl(2x+(5+6\beta(v))v+3x+6x+3v\bigr)
+          \le D(x,v).
+\]
+
+\head{Factors.}
+The argument of Section 679 applies with $a\le r$.
+Its input volume can be increased to $v$ on the right
+hand side. The full and selected hit counts are bounded
+by the respective compacted volumes, and $L$ bounds
+both binary lengths. This contributes at most $D(x,v)$
+and includes the last pivot scan and every coefficient.
+
+\head{Sum.}
+Consequently the price of the directed call after host
+preparation is at most
+\[
+                         (3(d+1)+3)D(x,v).
+\]
+The last scan occurs once in this sum. The final gather
+is separate from the gather at the root of the recursion.
+This estimate allows each call to compact its own input,
+even when another call has processed the same rows.
+\endgroup
+
+\page{Per-prime charges on both hosts}
+\begingroup\normalsize
+Let $H=\lceil\log_2 n\rceil$ with the zero convention.
+Take $L=2+\beta(n+e+1)+\beta(M)$ and
+$Q=re+(n+1)r^2$ as in Section 681.
+Suppose the rational sibling ranks in both directions
+are bounded by $r\ge1$.
+Compaction of the reordered file preserves membership,
+so the rational bound applies to its indicator host.
+The modular rank argument of Section 654 bounds the
+selection peaks by $r$ for each prime separately.
+
+\head{Summation.}
+Take $d=H$ in each source recursion. At a split the two
+directions use complementary source halves. Their lengths
+and raw volumes add, and $D$ is additive in those two
+variables with $L$ fixed. At any depth, omitted leaves
+can only lower the sum. Thus the directed calls at all
+splits together cost at most
+\[
+ \begin{aligned}
+    H(3(H+1)+3)D(n,e)
+    &\le H(3H+6)\,75wLQ\\
+    &\le 225wQL^3 .
+ \end{aligned}
+\]
+The first inequality follows from $49+2L\le75L$ and
+$9+48L+18r\le75Lr$. The second uses $H+2\le L$.
+Add $w(16n+6e)$ once for host preparation.
+
+\head{Doubled lists.}
+For the doubled input of Section 657, the old rows
+gain one target each and the extra anchor row gains
+$n$. Use $2n,e+2n$ and the same $r$ throughout.
+The doubled raw file and its order are the input to
+this second application.
+
+These sums cover the local bank calls. They exclude
+building the doubled lists, scheduling the calls,
+retaining all outputs simultaneously, generating
+the grouped body and charging complete physical bit time.
+\endgroup
+
+\page{Comparing two inputs to the recursion}
+\begingroup\normalsize
+The programs \code{check\_cut\_bank\_pool.py} and
+\code{check\_cut\_bank\_raw.py} give two tests of
+Sections 688--691. The Python reference uses the
+panels of Section 682, cycling the small cases through
+primes $2,3,5$ and through depths from zero to one
+more than the balanced height. Larger panels use all
+three primes at the balanced height. Each input mode
+gives $767$ cases.
+
+\head{Names and rows.}
+Permute the odd names below $2x$ by taking the odd
+positions first and then the even positions in reverse.
+Alternate rows include two misses. Some rows are empty.
+The second test follows each payload by its reversal
+and by every other element of the original payload,
+starting at position zero or one. This gives $18{,}296$
+targets, of which $10{,}977$ are removed. The compacted
+lengths are checked against sets of the original targets.
+
+\head{Reference results.}
+Each mode visits $3{,}209$ source nodes. Of $1{,}221$
+joins, $15$ have no candidates. Each mode includes
+$16$ rank-zero panels and three modular rank drops.
+Dense elimination on the transposed system supplies
+$7{,}108$ coefficients per mode. The repeated-input
+test also reads the factors back and checks the product
+against the original supports.
+\[
+\begin{array}{l|r|r}
+ &\text{Compacted}&\text{Repeated}\\ \hline
+ \text{Final bits including guards}&712{,}159&1{,}957{,}152\\
+ \text{Compaction probes}&0&3{,}712{,}821\\
+ \text{All probes}&11{,}874{,}902&19{,}332{,}184
+\end{array}
+\]
+The second mode may need wider pointer words.
+The reference bound for its calls starting at
+compaction sums to $30{,}548{,}621$ probes.
+\endgroup
+
+\page{A host reused across all its cuts}
+\begingroup\normalsize
+The test \code{check\_cut\_bank\_order.py} starts
+with an empty host at $q=2$. For each
+$n\in\{1,3,4,5,7\}$ and $q\in\{2,3,5\}$,
+list targets $j$ in descending order with multiplicity
+\[
+                       (i^2+j+2ij+q)\bmod 4
+\]
+in row $i$. Put the odd vertices first in ascending
+order, then the even vertices in descending order.
+Also use the doubled host with anchor at position
+$\lfloor n/2\rfloor$ of this order. The two halves
+use the same permutation.
+
+\head{Runs.}
+For each of the $31$ inputs, load the two files on
+a dirty bank with three leading and seven trailing
+guard bits. Prepare once. At each internal node take
+the two directed calls and then visit its children,
+left first. Reuse the previous bank including scratch.
+The reference checks the selected names and multiplies
+the stored coefficients against rows read from the
+original lists using the permutation. Each call checks
+the whole prepared prefix for unintended writes.
+
+\head{Python totals.}
+The $300$ calls include $108$ with rank zero.
+The test checks $370$ coefficients. Preparation costs
+$97{,}130$ probes. Extraction, compaction and the
+remaining work use respectively $110{,}989$,
+$752{,}022$ and $781{,}378$ probes. The total is
+$1{,}741{,}519$. The reference produces $331$ bank
+images containing $3{,}575{,}404$ bits in total.
+
+Each test can emit a Lean driver for comparison of
+returned counts, probes and complete bank images.
+The verification record reports which comparisons ran.
+These finite tests do not establish the physical cost
+of compiling or running the grouped program.
+\endgroup
+
 \end{document}

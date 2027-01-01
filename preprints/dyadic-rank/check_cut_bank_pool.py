@@ -115,8 +115,10 @@ def reference(q, n, d, w, base, names, blocks, stats):
     return factor(q, n, d, w, base, names, blocks, stats, bank, 0, directory, dst, tmp, out)
 
 
-def factor(q, n, d, w, base, names, blocks, stats, bank, cursor, directory, dst, tmp, out):
+def factor(q, n, d, w, base, names, blocks, stats, bank, cursor, directory, dst, tmp, out,
+           shore=None):
     """Continue on the given bank, preserving words left over from preparation."""
+    lo, hi = (2, n-2) if shore is None else shore
     x, end = len(names), len(bank)
     data = dict(zip(names, blocks))
     for name in names:
@@ -132,7 +134,7 @@ def factor(q, n, d, w, base, names, blocks, stats, bank, cursor, directory, dst,
         stats.update(gathers=1, blocks=len(pool))
 
     def prepare(pool, start):
-        rows = [[j for j in data[name][1:] if 2 <= j < n-2] for name in pool]
+        rows = [[j for j in data[name][1:] if lo <= j < hi] for name in pool]
         seq = [j*len(pool)+i for i, row in enumerate(rows) for j in row]
         stop = start+len(seq)
         bank[start:stop] = seq
