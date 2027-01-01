@@ -10,6 +10,184 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Nibbles math-formalize93-197
+
+**PARTIAL, 31 December 2026.** [First.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphFirst.lean)
+runs the first local separator call from a framed packet with an arbitrary
+suffix. It creates the incident dictionary, vertex count and first guess
+mark, charges every trial from preparation through cleanup, and returns
+a leaf, exhaustion or the first successful split. A success determines
+the parent bag and both ordered child problems. Writing these lists
+and executing the recursion remain open. A local success alone does
+not certify the guess.
+
+The reused checkout was clean after fetching at `e68bc5e4a144` on
+`lane/math-formalize93-197`. Draft PR 197 was mergeable with three
+queued checks. The lane and PR branches received the same checkpoints.
+The installed Lean 4.35.0 toolchain sufficed for the Init build. There
+is no local Mathlib build tree, so the full Mathlib driver received a
+static inventory only.
+
+### From a single launch to the first root call
+
+* `eb3d4730c9` and `9fb7f9c555` add [drainage](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCut.lean)
+  of unused unary search marks on success. For $u$ marks, the $u+1$
+  transitions fit the existing residual bound. The independent
+  [cut model](research/reports/2026-11-29-general-urm-treewidth/urm-residual-audit.py)
+  includes these steps. [Weave](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphWeave.lean)
+  runs the two directed sweeps with explicit column exchanges, builds
+  the symmetric table and writes the links. [Capacity](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphCapacity.lean)
+  consumes the three reversed arc stacks in order, restores the
+  borrowed allowance and supplies a separate budget for search.
+* `37e24041b6` connects these passes in [Preparation.pass](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPreparation.lean).
+  Its inputs are the graph and a counted dictionary of distinct
+  names, a complete choice stack for the terminal prefix and an
+  unused deletion allowance. The output includes the exact ordered
+  network, clocks, keys and data needed for recovery.
+* `474faa181d` composes [one attempt](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphAttempt.lean)
+  with [scratch release](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphScratch.lean)
+  and [resumption](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSchedule.lean).
+  Let $d$ count dictionary entries, $L=d+(k+1)(3d+d^2)$ and $T_L$
+  bound the residual trace on $L$ arcs. With preparation time and
+  space $P,P_*$, one admissible attempt costs at most
+  $A=P+T_L+P_*+3$ steps. The $P_*$ term pays for discarded symbols.
+  With $q$ terminals, $c$ trials take at most $3c+q-2+c(A+1)$ steps.
+  The space bound is independent of $c$. The residual reserve model
+  includes saved tapes and excludes Lean closure representation and
+  compilation of finite control.
+* `21bf9a006b` adds [Separate.leaf and split](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphSeparate.lean).
+  The local call starts with unary $k$, includes initialization,
+  recovery and [final pops](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphReset.lean),
+  and returns the graph, guess, dictionary and answer. The
+  [separator report](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md#from-packet-bits-through-one-separator)
+  gives the time $F(c)$ and space $F_*$.
+* `09bd714fbf` joins packet reading, dictionary extraction,
+  [pairing](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphPairing.lean)
+  and the first call at $k=1$. For $N$ packet bits, $s$ suffix bits,
+  $m$ rows and name width $p$, time is at most
+  $6N^2+8N+3+2mp+4+F(c)$ and every prefix fits
+  $6N+s+29+2mp+F_*+6$ bits. Here $c=0$ at a leaf and at most 81
+  assignments are offered otherwise. The suffix, stride, weight
+  width, masks and scores are retained.
+* `edbbba46ba` strengthens the success invariant. The survivor file
+  is exactly the ordered complement of the initial deletions. Both
+  files have counts even at zero name width. [Index.read_file](research/reports/2026-11-29-general-urm-treewidth/URMPostorderGraphIndex.lean)
+  and `First.children` show that decoding both columns gives the
+  parent bag and both boundary and interior pairs of `Build.grow`.
+  This last result concerns a list observer and has no emission cost
+  theorem.
+
+### Reproduction and evidence
+
+Run from the repository root with a new absolute private output path
+in `out`. The [driver](research/reports/2026-11-29-general-urm-treewidth/urm-bit-pass-check.sh)
+creates the directory. Every Lean invocation used `-M24576 -j1`,
+with `--trust=0` throughout the fresh serial build.
+
+~~~bash
+d=research/reports/2026-11-29-general-urm-treewidth
+tc="$HOME/.elan/toolchains/leanprover--lean4---v4.35.0"
+bash "$d/urm-bit-pass-check.sh" "$tc" "$out"
+python3 -B "$d/urm-column-corrupt.py" "$out/columns.jsonl"
+python3 -B "$d/urm-group-audit.py" "$out/groups.jsonl"
+for check in separator-audit packet-histogram-audit signed-count-replay signed-join-tiny; do
+    python3 -B "$d/urm-$check.py"
+done
+python3 -B "$d/urm-repair-log.py" --self-test
+~~~
+
+Development checks exposed proof errors in the drainage bound,
+composition of trace segments, tape storage and counter arithmetic.
+An unused simplification argument was also removed. After these fixes
+an early replay passed on the 85 modules through `First` before the
+final coverage strengthening.
+
+The fresh run started with `09bd714fbf`. The strengthening landed before
+the driver reached any of the three affected modules (Separate, Index
+and First). All 99 final source hashes and the unchanged driver hash
+matched afterwards. The run exited zero in 9 min 26.14 s with peak RSS
+1,656,236 KiB. The 12 GiB cgroup recorded no changes to its memory event counters.
+
+* All 595 distinct `#print axioms` queries matched the combined log
+  in order. Of these, 538 reported dependencies and 57 had none.
+  No warnings or errors appeared. All 99 sources passed the check for
+  `sorry`, `sorryAx`, `admit`, `native_decide`, `axiom` and `unsafe`.
+* The 10,482 declarations had distinct names. Kernel replay over
+  Init passed for 10,411 eligible declarations, skipping 71 generated
+  unsafe or partial declarations. `Lean.collectAxioms` checked all
+  10,482, including 1,367 from the 11 new modules. Only `propext`,
+  `Classical.choice` and `Quot.sound` appeared. The module counts
+  matched between replay and audit.
+
+| Runtime check | Result |
+|---|---|
+| Launch preparation | 259 complete assignments with name widths zero through three. All 771,727 steps matched the sum of the individual costs. Every peak, recovery input, network bit and restored tape passed. |
+| Packet to root | Two leaves including zero-width cases and nine nonleaf calls. The nonleaves took 1,947,480 steps with 131 offers, 45 launches and clean returns, 1,767 scratch pops and 274 final pops. Eight answers and one exhaustion matched the list search. These fixtures use loops to control incident order. |
+| Additional child checks | A separate local test ran seven loopless graphs on five to seven vertices in both file orders, reversing every edge as well. Ten hits and four exhaustions matched, with 6,981,277 steps and 152 launches. The observer agreed at five prefix lengths per packet, including 4 and $d+1$. |
+| Residual regression | 259 assignments with 252 cuts, 3,739,638 residual steps, 162 recoveries and 14 extra deletions. Another 15 cases exercise rerouting, loops, antiparallel and repeated arcs. The separate 30 controller runs had 168 offers, 67 launches, 23 successes and 1,395,122 steps. |
+| Independent cuts | Exhaustive minima and the separate execution model agreed on 346 directed multigraphs with budgets, 278 successes, 2,808 reached bits and 809,016 steps. The added drain costs 575 steps in this sample. Eight altered receipts were rejected, covering time, decision, order, length and data. |
+| Packet and grouping | All 1,041 packet receipts and 1,029 grouping receipts were byte-identical to tranche 92, along with both input files. The packet audit checked 35,758 instructions, 4,141 joins, 9,228 symmetrized entries and 95,156 output bits for 3,413 arcs. All 33,994 corruptions were rejected. Signed replies on the groupings matched enumeration, including 17 infeasible cases, 379 ties and 4,133 joins. |
+
+Independent Python comparisons passed on 32,768 six-vertex graphs,
+512 nine-vertex cases, 32 sparse graphs and three malformed lists.
+Histogram checks covered 394 packets with 245 infeasible cases and 78
+ties. Signed replays checked 137 histograms and 113 unrank queries,
+32 optimum histograms and 62 optimum queries, and 120 joins with
+3,913 admissible order merges.
+
+The private receipt directory on nibbles is
+`~/projects/math/math-formalize93-197.3DtU9Z77/`. It retains
+`build.log`, `build.time`, the separate checks, module logs,
+the test sources and receipts in `evidence/`, and a SHA-256 inventory.
+Scratch objects and render directories were removed.
+The SHA-256 of the 150-entry `SHA256SUMS` file is
+`461782ecdf4bd6fadd3cb84af8e63876e3dd23968b71032278ac0016d1959bbb`.
+The additional child test is in `children-test.lean` at the top of
+the receipt directory. After the driver finishes, run it with
+`LEAN_PATH="$out" "$tc/bin/lean" -M24576 -j1 --trust=0 -DwarningAsError=true --run "$receipt/children-test.lean"`,
+where `receipt` is the absolute directory path.
+
+| Final evidence | SHA-256 |
+|---|---|
+| `sources.sha256` | `be46b2dc47defb410669c1321067de514b6f561979056a05c24e36e86ef44d2a` |
+| `checked.log` | `a7051a3c603d5b7fc629a37eb94e7be17d4a277b000ca7b24362f4ad551ca6e7` |
+| `Replay.log` | `385b86f10af347599048583f9057e001deede52f1f70ad6761aab89f86b6e094` |
+| `Audit.log` | `3be58c5142d6399714bf89641f463e9a023e0457c7ec78437a31e54114c36440` |
+| `Test.log` | `0335a6d1453c604c13f87beccb5f73d5eb7fbfe941ee57de302d8d483eac04e2` |
+| `Separate.log` | `dd2f88b22bfdd52250194c5b679baf5dad24d1fc0f3262725e603b6746188c73` |
+| `cuts` | `74eef8a6940cf25896c7252053fb43bf5f6a6e268e3339d97ff482f177a51796` |
+
+**Static checks.** The Init driver lists 99 distinct modules with 133
+ordered local imports. The Mathlib driver lists 1,562 distinct
+modules with 2,197 ordered local imports. Both passed `bash -n`.
+All 120 Python files parsed. The synthetic log tests covered 6,293
+queries with eight accepted examples and 110 rejected. All 3,192
+relative links checked across six documents and the catalogue entry
+resolved. The diff from `e68bc5e4a144` passed `git diff --check`.
+
+**Paper.** `cee606d666` updates the [proof map](lean/docs/general-urm-treewidth.md),
+[separator report](research/reports/2026-11-29-general-urm-treewidth/SEPARATORS.md),
+READMEs, catalogue, [TeX](preprints/general-urm-treewidth/paper.tex)
+and [PDF](preprints/general-urm-treewidth/paper.pdf#page=47).
+Two [cached builds](preprints/general-urm-treewidth/README.md#rebuild)
+with Tectonic 0.17.0 and `SOURCE_DATE_EPOCH=1798632000` produced
+identical 136-page PDFs and identical TeX logs. There were no warnings,
+overfull or underfull boxes or undefined references. Pages 46–49
+and 53 were visually inspected. The new bounds are on pages 47–49.
+The PDF SHA-256 is
+`9bef66d216b4cb9eb830acb79e707fc5cbf8793cde9931def04833f31706e577`.
+
+**Remaining work.** Write and count both child lists, manage pending
+calls and failure, generate later guesses and complete separator
+recursion. Group the records, assign slots, emit the preorder file
+and release planner data. Derive the row layout, integrate
+classification, branches, forest and canonical tests, signed
+arithmetic, insertion and the physical close into the keyed event
+service. Emit the reply and prove equivalence to the matching solver.
+The older exact-width driver retains its factorial search cost.
+[Page 53](preprints/general-urm-treewidth/paper.pdf#page=53) records
+the remaining bit costs.
+
 ## Nibbles math-formalize92-197
 
 **PARTIAL, 31 December 2026.** The terminal controller now runs a
