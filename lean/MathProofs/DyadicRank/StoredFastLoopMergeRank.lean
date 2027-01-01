@@ -11,7 +11,7 @@ theorem picked (hd : xs.Nodup) (hn : simple N xs) (ht : t.2 ≤ n) :
     Basis (ZMod q) n N t xs (pick q t xs (keys N t xs)) :=
   basis_of hd (pick_selects q t xs _) (from_keys q hd hn ht)
 
-def Exact (q n : ℕ) (N : Rows) (t : Shore) (xs : List ℕ) (u : Run) :=
+def Exact (q n : ℕ) [Fact q.Prime] (N : Rows) (t : Shore) (xs : List ℕ) (u : Run) :=
   Basis (ZMod q) n N t xs u.chosen ∧ u.peak = (panel (ZMod q) n N t xs).rank
 
 theorem emit_exact (hd : ys.Nodup) (hn : simple N xs) (ht : t.2 ≤ n) (hs : ys ⊆ xs)
@@ -20,7 +20,7 @@ theorem emit_exact (hd : ys.Nodup) (hn : simple N xs) (ht : t.2 ≤ n) (hs : ys 
     Exact q n N t xs (issue N (pick q) t ys p f) := by
   have hb := picked (q := q) hd (fun x h => hn x (hs h)) ht
   have he := hb.size.trans (rank_eq hm)
-  exact ⟨⟨hb.subset.trans hs,hb.distinct,hb.same.trans hm,he⟩,
+  exact ⟨⟨fun _ h => hs (hb.subset h),hb.distinct,hb.same.trans hm,he⟩,
     (congrArg (fun k => max k p) he).trans (max_eq_left hp)⟩
 
 theorem merge_rank (hd : xs.Nodup) (hn : simple N xs) (ht : t.2 ≤ n) (d : ℕ) :

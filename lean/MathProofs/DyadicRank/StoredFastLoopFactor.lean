@@ -7,7 +7,8 @@ factor uses exactly those original rows. Every left row reuses the
 same numeric transcript and starts from zero. -/
 noncomputable section
 namespace DyadicRank.StoredBit.FastLoop.Pivot
-open Matrix StoredPivot (value)
+open Matrix
+open StoredPivot (value)
 variable {q n : ℕ} [Fact q.Prime] {N : Rows} {t : Shore} {xs ys : List ℕ}
 
 theorem interpolate (hn : simple N ys) (ht : t.2 ≤ n)
@@ -21,7 +22,7 @@ theorem interpolate (hn : simple N ys) (ht : t.2 ≤ n)
   obtain ⟨d,hd⟩ := hr
   refine replay_spec hn ht (List.Subset.refl _) (initial _) (start_cover hn) w 0 d ?_
   intro y
-  rw [one_mul,show value B (0 : Fin ys.length → ZMod q) y = 0 by simp [value], sub_zero]
+  rw [Matrix.one_mul,show value B (0 : Fin ys.length → ZMod q) y = 0 by simp [value], sub_zero]
   exact (congrFun hd y).symm
 
 def project (q n : ℕ) [Fact q.Prime] (N : Rows) (t : Shore) (xs ys : List ℕ) :=

@@ -60,7 +60,7 @@ theorem peak_le (hr : 1 ≤ r) (hn : simple N (List.range n)) (hb : Siblings n N
   induction qs with
   | nil => exact hr
   | cons q qs ih =>
-    haveI : Fact q.Prime := ⟨hq q List.mem_cons_self⟩
+    have : Fact q.Prime := ⟨hq q List.mem_cons_self⟩
     exact max_le (observed_le q hr hn hb) (ih fun j hj => hq j (List.mem_cons_of_mem _ hj))
 
 end DyadicRank.StoredBit.FastLoop.Pivot
