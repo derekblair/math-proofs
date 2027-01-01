@@ -7,7 +7,8 @@ check both stages without compiling any report module twice. --prefix N
 checks just the first N modules before the independent stage, with all
 their public requests. It does not include later typed examples. LOG
 must contain the driver's Lean output alone. --groups N includes the
-first N groups in build order. --stage positive also checks the sum
+first N groups in build order and joins them with the precise missing
+intervals in batch order. --stage positive also checks the sum
 before the final clock module. With --counts-first the stages are
 prerequisites, positive, exact and complete. Each is the smallest
 import closure for its target. --defer-batches adds a before-batches
@@ -270,6 +271,41 @@ def prefix_stages(early, counts, *, stages=None):
         previous = n
 
 
+def residual_check(selected, bits):
+    """Make Lean account for every unselected batch exactly once in the full sum."""
+    from check_edge_certificates import combine
+
+    parts, gaps = [], []
+    start = 0
+    for g in sorted(selected):
+        if not start <= 4*g < 256:
+            raise ValueError("invalid or repeated group")
+        if start < 4*g:
+            parts.append(f"h{start}")
+            gaps.append((start, 4*g-start))
+        parts.append(f"span{g:02}")
+        start = 4*g+4
+    if start < 256:
+        parts.append(f"h{start}")
+        gaps.append((start, 256-start))
+    join = combine(parts)
+    if not gaps:
+        return [f"example : totalJobs Job.count = {bits} := Span.complete {join}"]
+
+    variables = [f"x{b}" for b, _ in gaps]
+    return [
+        "set_option maxHeartbeats 2000000 in",
+        f"example : ∃ {' '.join(variables)} : ℕ,",
+        *(f"    Span {b} {n} x{b} ∧" for b, n in gaps),
+        f"    totalJobs Job.count = {bits} + ({' + '.join(variables)}) := by",
+        "  have gap (b n : ℕ) : ∃ p, Span b n p := by unfold Span; exact ⟨_, rfl⟩",
+        *(f"  obtain ⟨x{b}, h{b}⟩ := gap {b} {n}" for b, n in gaps),
+        "  refine ⟨"+", ".join(variables+[f"h{b}" for b, _ in gaps])+", ?_⟩",
+        f"  have h := Span.complete {join}",
+        "  exact h.trans (by omega)",
+    ]
+
+
 def count_stages(early, complete, counts, *, counts_first=False, grid_last=False):
     """Check each selected group at its exact type, even before the final join.
 
@@ -318,6 +354,8 @@ def count_stages(early, complete, counts, *, counts_first=False, grid_last=False
         if positive:
             declarations.add(f"{cert.NAMESPACE}.positive_bits")
             checks.append(f"example : totalJobs Job.count = {bits} := positive_bits")
+        else:
+            checks.extend(residual_check([g for g, _, _ in groups[:n]], bits))
         checks.append(f"end {cert.NAMESPACE}")
         names = [name for name in complete.names if name in declarations]
         if set(names) != declarations:

@@ -440,6 +440,24 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 114 on bakkie
+
+**PARTIAL.** The clean lane and fetched draft head agreed at
+`5f7f46734b1003410f47b9306b25a18cfb1fefbd`. All three hosted checks
+were queued. All eleven entries in the [restart 90 manifest](#coverage-and-next-job-after-restart-90)
+matched before sample 30 began.
+
+### Accounting for unfinished batches
+
+The [milestone generator](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_lean.py)
+now sorts the selected proofs by batch number and takes one variable
+for the sum over each maximal gap. It joins the known and unknown spans
+in that order, then applies `Span.complete`. The resulting example asks
+Lean to identify the full positive sum as the checked subtotal plus
+exactly those missing sums. For instance, after groups 63, 62 and 31 the
+missing half-open intervals are $[0,124)$ and $[128,248)$. The Python
+inventory alone gives no verification of the generated proof.
+
 ## Tranche 113 on bakkie
 
 **PARTIAL.** The clean worktree and fetched draft head both started at

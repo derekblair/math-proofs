@@ -9,7 +9,7 @@ from unittest import TestCase, main
 from unittest.mock import patch
 
 import check_clock_queue as queue
-from check_clock_lean import DRIVER, audit_tail, count_stages, prefix_stages
+from check_clock_lean import DRIVER, audit_tail, count_stages, prefix_stages, residual_check
 
 
 class MilestoneTests(TestCase):
@@ -43,6 +43,22 @@ class MilestoneTests(TestCase):
         self.assertIn("example : Span 252 4 6150368727 := span63", self.stages[1][1].source)
         self.assertIn("slices 161712, 37278589560845 proposed bits", self.stages[-2][1].subtotal)
         self.assertIn("totalJobs Job.count = 37278589560845 := positive_bits", self.stages[-2][1].source)
+
+    def test_residual_sum(self):
+        # Groups arrive by file size. Join their proofs in batch order.
+        source = "\n".join(residual_check([63, 62, 31], 115750838210))
+        self.assertIn("Span 0 124 x0 ∧", source)
+        self.assertIn("Span 128 120 x128 ∧", source)
+        self.assertIn("totalJobs Job.count = 115750838210 + (x0 + x128)", source)
+        join = source.split("have h := Span.complete ")[1]
+        self.assertEqual(re.findall(r"(?:span|h)\d+", join),
+                         ["h0", "span31", "h128", "span62", "span63"])
+        self.assertIn("Span 4 252 x4 ∧", "\n".join(residual_check([0], 0)))
+        self.assertIn("Span.complete", dict(self.stages)["CountAudit64"].source)
+        self.assertNotIn("have gap (b n", dict(self.stages)["CountAudit64"].source)
+        for bad in ([-1], [64], [0, 0]):
+            with self.assertRaises(ValueError):
+                residual_check(bad, 0)
 
     def test_bad_prefix(self):
         for n in (0, -1, 65, "all"):
