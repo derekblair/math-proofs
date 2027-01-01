@@ -77,8 +77,8 @@ theorem Matches.next {f : Frame k} (h : Matches b k B n y qs f)
   · change f.columns + ((_ + _) + (visit op f.bank n).columns) = _
     simp only [hc, hu, h.columns, List.length_cons, Nat.succ_mul, turnFee]
   · change f.accesses + (1 + 2 * n + (visit op f.bank n).accesses) = _
-    rw [ha, h.accesses, List.length_cons, Nat.succ_mul]
-    omega
+    rw [ha, h.accesses, List.length_cons]
+    ring
   · intro i hi
     exact (he i).trans (ite_eq_left hi)
 

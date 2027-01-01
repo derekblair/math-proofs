@@ -42,7 +42,7 @@ theorem site_step {b q : ℕ} [NeZero q] (k B : ℕ) (hq : q ≤ 2 ^ b)
     p.1 = r.value ∧
       a.columns + p.2 + (c.columns + m.2) = r.columns + Bits.productCost b := by
   simp only [site, Bits.times_spec b hq, Radix.step, digit_split, Bits.productCost]
-  exact ⟨rfl, by omega⟩
+  exact ⟨trivial, by omega⟩
 
 theorem site_spec {b k B q : ℕ} {qs : List ℕ} [NeZero q] (y : Pairs) (i : ℕ)
     (hq : q ≤ 2 ^ b)

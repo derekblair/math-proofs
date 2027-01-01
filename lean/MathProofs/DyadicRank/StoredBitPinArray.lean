@@ -53,6 +53,7 @@ theorem visit_spec (op : ℕ → ℕ → ℕ × ℕ) (a : Bank k) (x : ℕ → �
       exact Nat.mod_eq_of_lt (hx j (Nat.lt_succ_self _))
     · rw [load, Array.getElem?_setIfInBounds_ne h]
       change load (visit op a j).bank i = _
-      rw [hr, show (i < j) = (i < j + 1) from propext (by omega)]
+      rw [hr]
+      split_ifs <;> first | rfl | omega
 
 end DyadicRank.StoredBit.Pins

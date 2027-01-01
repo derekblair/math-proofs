@@ -49,7 +49,7 @@ theorem old_sum {w : List ℕ} (hw : restricted w) (f : ℕ → ℕ) (x : ℕ) :
   have h : ((w.map f).map g).sum = ((w.map f).count x : K) * (-mu K w) := by
     rw [List.sum_map_eq_nsmul_single x g (fun z hz _ => by simp [g, hz]), nsmul_eq_mul]
     simp [g]
-  rw [← h, List.map_map, ← count_sum]
+  rw [← h, List.map_map, ← count_sum K w (g ∘ f)]
   refine congrArg List.sum (List.map_congr_left fun i hi => ?_)
   have hi' := List.mem_range.mp hi
   rw [mass, old_iff (opened_mem hw hi'), mu, ite_eq_right (ne_of_lt hi')]
@@ -98,7 +98,7 @@ theorem cancel (ys : List ℕ) :
       generation_sum K _ (fun w hw => ((mem_partitions _ _).mp hw).2), ih]
     by_cases hn : ys.Nodup
     · by_cases hx : x ∈ ys
-      · simp [hn, hx, hn.count_eq_one_of_mem hx]
+      · simp [hn, hx]
       · simp [hn, hx, List.count_eq_zero.mpr hx]
     · simp [hn]
 

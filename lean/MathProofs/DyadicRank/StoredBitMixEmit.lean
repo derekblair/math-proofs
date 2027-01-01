@@ -28,7 +28,7 @@ theorem step_old {j : Job q} {x : ℕ} (h : j.legal) (hx : x ∈ held j)
     x ∈ held (step j y c) ∧ value (step j y c) x = value j x ∧
       mark (step j y c) i x = mark j i x := by
   have ne : x ≠ (step j y c).out :=
-    fun e => fresh h.1 ⟨0, j.out, y, some c⟩ (e ▸ hx)
+    fun e => fresh h.1 ⟨0, j.out, y, some c⟩ (show (step j y c).out ∈ held j from e ▸ hx)
   exact ⟨Finset.mem_insert_of_mem hx, Function.update_of_ne ne _ _,
     Function.update_of_ne ne _ _⟩
 
@@ -43,7 +43,6 @@ theorem step_cost (j : Job q) (y : ℕ) (c : ZMod q) :
     (step j y c).endPos = j.endPos + 6 ∧ (step j y c).charge = j.charge + 17 := by
   constructor
   · simp only [step, Job.endPos, emit, push, dest]
-    omega
   · unfold Job.charge traffic
     rw [(backward_spec _ _ _ _).2, (backward_spec j.base j.val j.code j.out).2]
     simp only [step, List.length_cons, records, products, record, weight]
