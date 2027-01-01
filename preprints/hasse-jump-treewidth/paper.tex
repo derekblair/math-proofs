@@ -15620,8 +15620,9 @@ shared by the chosen child and its new exterior was in the old root,
 the other child or the old exterior. In the latter two cases it was
 also in the old root by connectedness. Conversely the old exterior
 retains every name it shared with the old root. This accounts for
-both ends of each new edge. The two trees still contain exactly
-the original multiset of bags and the empty tip (\lean{expose}).
+both ends of each new edge. Taken together the two trees have the
+same set of bags and the same number of occurrences at each size
+as the original tree with its empty tip (\lean{expose}).
 
 At the target insert a new fork with bag $W$ above the two trees.
 One child also has bag $W$, at the original occurrence. Apply
@@ -16114,7 +16115,8 @@ runs the search on its cover graph. A failure rules out the
 layout promise. On success apply the selective lists of
 Section~\ref{sec:select} at $5t+1$ to these very blocks. For
 each width budget the test is exact (\lean{guide\_decides}).
-For recovery, scan budgets from zero in the fixed name order.
+For recovery, use the list \lean{List.finRange} of names and
+scan the width budgets from zero.
 At the first success the extension and decomposition are feasible
 and both numbers are minimum. The tape has $2n+1$ records.
 The independent exhaustive reviewer proves this specification
@@ -16236,8 +16238,36 @@ directions. At the root $F=Z$ makes this equivalent to coverage
 of the required graph (\lean{Leaf.accepts\_iff}).
 The sets $M,F\setminus M$ are disjoint subsets of $Z$ and
 determine the row, proving the bound $3^{|Z|}$.
-The choice of $Z$, verification of hidden pieces and the search
-over expansions are separate from this table.
+
+\paragraph{Positive repetitions.}
+We can search all expansions without fixing their lengths.
+Use one position per load entry, with an empty padding child
+when there is just one successor. At a fork first combine
+the two child tables, each already allowing all expansions below
+it. Call the resulting set of rows $R_0$. Let $E(R)$ be the
+rows obtained by putting a new parent with the same mask and load
+above a row of $R$, using an empty tip of load zero for the
+other child. Compute
+\[
+ R_{j+1}=R_j\cup E(R_j),\qquad 0\le j<3^{|Z|}.
+\]
+At a terminal use its original table without this iteration.
+
+Every added row is witnessed by a finite expansion, since
+its two child rows have witnesses that can be chosen independently.
+All these rows together still lie in the same ternary universe.
+An equality between consecutive rounds persists, so a strict
+increase after $3^{|Z|}$ rounds would give more than $3^{|Z|}$
+distinct rows. The last set is therefore closed under $E$.
+Induction on an expansion now puts each of its rows in the table,
+using monotonicity of combination at a fork and closure for each
+additional copy. Thus \lean{Leaf.feasible\_iff} tests whether
+some expansion covers the required graph on $Z$. For example,
+two isolated private names fit in two copies of a unit-load
+fork with empty mask and two empty tips. One copy cannot hold
+both, and an edge between them would prevent every expansion
+at width zero. Choosing $Z$, checking the hidden pieces and
+attaching them are separate steps.
 
 \paragraph{A test using bags of size at most $K$.}
 We next avoid guessing a subset of the whole private set.
@@ -16502,7 +16532,8 @@ deletion finder, the recursive guide construction and an exchange
 argument for the two copies at a deficient root. Tranche 99 treats
 the global argument of Lemma~\ref{lem:layout-linked}, removing
 the compatible-tree hypothesis from layout recovery. It also
-treats the two counters and the fixed retained tree. See the start
+treats the two counters and a given retained tree with every
+positive repetition of its nonterminal entries. See the start
 of the paper for the build status. The fast count, complete leaf
 algorithms and end-to-end time bounds still require further work.
 

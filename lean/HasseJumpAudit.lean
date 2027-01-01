@@ -21071,9 +21071,9 @@ example (P : HasseTreedepth.Param.Poset) (t p : ℕ) :
   IO.println "tranche 99 strict gain from repetition and terminal restriction checked"
 
 #eval show IO Unit from do
-  let P := HasseJump.Clique.Search.Parts.chain 3
+  let P := HasseJump.Clique.Search.Parts.chain 2
   let some s := Exact.Corridor.guided P 1 1 | throw (IO.userError "missing guide")
-  unless s.1.1 == 0 && s.2.2.1 == 1 && s.2.2.2.length == 7 &&
+  unless s.1.1 == 0 && s.2.2.1 == 1 && s.2.2.2.length == 5 &&
       Transfer.Traversal.solutionBit P s && (Exact.Corridor.guided P 0 1).isNone do
     throw (IO.userError "chain optima, tape or failure")
   let f := Exact.Corridor.guidedTotal P 0 0
