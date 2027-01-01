@@ -16,7 +16,7 @@ def totalPrice (q w h : ℕ) (N : Rows) : ℕ → List ℕ → ℕ
     if xs.length < 2 then 0 else
       let u := left xs
       let v := right xs
-      (fullPrice q w h N (span v) u + fullPrice q w h N (span u) v) +
+      (callPrice q w h N (span v) u + callPrice q w h N (span u) v) +
         (totalPrice q w h N d u + totalPrice q w h N d v)
 
 variable {r q h d L : ℕ} {N : Rows} {xs : List ℕ}
@@ -24,7 +24,7 @@ variable {r q h d L : ℕ} {N : Rows} {xs : List ℕ}
 theorem totalPrice_le (hr : 1 ≤ r) (hd : d ≤ h) (hx : xs.length ≤ 2^d)
     (hp : (tree (Raw.compact N) (pick q) h d xs).peak ≤ r)
     (hl : bits (volume N xs) ≤ L) (w : ℕ) :
-    totalPrice q w h N d xs ≤ d*((3*(h+1)+2)*allowance w r L xs.length (volume N xs)) := by
+    totalPrice q w h N d xs ≤ d*((3*(h+1)+3)*allowance w r L xs.length (volume N xs)) := by
   induction d generalizing xs with
   | zero => exact Nat.zero_le _
   | succ d ih =>

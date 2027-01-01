@@ -22,10 +22,13 @@ theorem ends_le (w : ℕ) (hr : 1 ≤ r) (hy : y ≤ x) (hu : u ≤ v) (hl : bit
   rw [show x*(3*w) = w*(3*x) by ring,← Nat.mul_add,← Nat.mul_add,Nat.mul_assoc (49+2*L)]
   exact Nat.mul_le_mul_left _ (by omega)
 
+def callPrice (q w d : ℕ) (N : Rows) (t : Shore) (xs : List ℕ) :=
+  gatherFee w xs.length (volume N xs) + fullPrice q w d N t xs
+
 theorem direction_le (w : ℕ) (hr : 1 ≤ r) (hx : 1 ≤ xs.length)
     (hh : xs.length ≤ 2^h) (hp : (merge (Raw.compact N) (pick q) t h xs).peak ≤ r)
     (hl : bits (volume N xs) ≤ L) :
-    fullPrice q w h N t xs ≤ (3*(h+1)+2)*allowance w r L xs.length (volume N xs) := by
+    callPrice q w h N t xs ≤ (3*(h+1)+3)*allowance w r L xs.length (volume N xs) := by
   let M := Raw.compact N
   let z := merge M (pick q) t h xs
   have hz := merge_good (pick_selects q) hr hx hh hp
@@ -35,12 +38,16 @@ theorem direction_le (w : ℕ) (hr : 1 ≤ r) (hx : 1 ≤ xs.length)
   have hg := layers_le (d := h+1) w hr hz.bounds hv hl
   have hf := Project.budget_le (l := Project.frame M t xs z.chosen 0 w)
     hr hz.width hz.pool.1 hx hu ((hits_le M t xs).trans hv) (hits_le M t z.chosen) hl
-  refine le_trans (le_of_eq ?_) ((Nat.add_le_add (Nat.add_le_add he hg) hf).trans_eq ?_)
-  · unfold fullPrice price setup
-    dsimp only
-    change _ = _ + _ + Project.budget _ _ _ _ _
-    ac_rfl
-  · change _ + _ + allowance w r L xs.length (volume N xs) = _
-    ring
+  have hs : gatherFee w xs.length (volume N xs) ≤ allowance w r L xs.length (volume N xs) :=
+    (Nat.le_add_left ..).trans (ends_le w hr le_rfl le_rfl hl)
+  unfold callPrice
+  have hf' : Project.budget xs.length (keys M t xs).length (volume M xs)
+      (volume M z.chosen) (Project.frame M t xs z.chosen 0 w) ≤
+      allowance w r L xs.length (volume N xs) := hf
+  refine (Nat.add_le_add hs (le_trans (le_of_eq ?_)
+    (Nat.add_le_add (Nat.add_le_add he hg) hf'))).trans_eq (by ring)
+  unfold fullPrice price setup
+  dsimp only
+  ac_rfl
 
 end DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool

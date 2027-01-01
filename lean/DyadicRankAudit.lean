@@ -9003,29 +9003,13 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.Index.restrict
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.Index.keep
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.blocked
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.gather_spec
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.volume_sub
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.hits_le
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.peak_le
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.Room.restrict
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.Room.high
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.names_packed
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.keep_le
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.relocate_spec
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.charge_join
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.charge_one
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.layers_join
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.layers_empty
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.node_spec
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.leaf_spec
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.combined_basis
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.branch_spec
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.descend_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.scatter_cell
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.build_cells
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.build_spec
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.supply_spec
-#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.factor_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.inside
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.scatter_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.Table.keep
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.replace_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Raw.piece_le
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Raw.sift_le
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Raw.mem_sift
@@ -9049,6 +9033,32 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Raw.expanded_volume
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Raw.expanded_bound
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Raw.fee_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.volume_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.serial_eq
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.rows_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.gather_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.numbers_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.index_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.orderRows_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.volume_sub
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.hits_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.peak_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.Room.restrict
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.Room.high
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.names_packed
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.keep_le
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.relocate_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.charge_join
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.charge_one
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.layers_join
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.layers_empty
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.node_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.leaf_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.combined_basis
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.branch_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.descend_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.supply_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.factor_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.prepare
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.fromRaw_spec
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.rate
@@ -9059,6 +9069,10 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.totalPrice_le
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.aggregate_le
 #print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Pool.both_hosts
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.prepare_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.consecutive
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.slice_spec
+#print axioms DyadicRank.StoredBit.FastLoop.Pivot.Access.Machine.Label.call_spec
 
 open Lean
 
@@ -9081,7 +9095,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 2343 && checked > 0 do
+  unless modules == 2351 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

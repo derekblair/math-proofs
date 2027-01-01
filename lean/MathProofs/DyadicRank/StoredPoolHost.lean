@@ -28,7 +28,7 @@ theorem aggregate_le (q w : ℕ) [Fact q.Prime] (hr : 1 ≤ r)
   rw [List.length_range] at ht
   have hh : h+2 ≤ s.logSize := s.data_le.2.2.2
   exact ht.trans ((Nat.mul_le_mul (show h ≤ s.logSize by omega) (Nat.mul_le_mul
-    (show 3*(h+1)+2 ≤ 3*s.logSize by omega) (Project.allowance_le hr hv w))).trans_eq (by ring))
+    (show 3*(h+1)+3 ≤ 3*s.logSize by omega) (Project.allowance_le hr hv w))).trans_eq (by ring))
 
 variable (o : Order (Fin n)) (G : Route.Input n) (a : Fin n)
 
