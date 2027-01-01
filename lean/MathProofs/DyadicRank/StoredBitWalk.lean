@@ -27,7 +27,7 @@ theorem walk_spec (h : Image K) {j : Option ℕ} {rs : List (Record K)}
     obtain ⟨rfl, prev, he, ht⟩ := hl
     obtain ⟨hv, hc⟩ := ih ht (pull h.val g r)
     simp only [List.length_cons, walk, he, sweep, reverseAccesses, Nat.add_assoc, hv, hc]
-    exact ⟨rfl, rfl⟩
+    constructor <;> trivial
 
 def backward (h : Image K) (fuel k : ℕ) :=
   let z := walk h fuel h.top (seed k K)

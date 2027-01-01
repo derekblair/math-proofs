@@ -4,7 +4,7 @@ import MathProofs.DyadicRank.StoredBitPrefix
 /-! A rank-independent ceiling for the numerical ledger in Section 594.
 The larger rank and integer exponent are used for addressing only. -/
 namespace DyadicRank.StoredBit.Shape
-open Batch (bits bits_mono bits_mul)
+open Batch (bits bits_mono bits_mul bits_le)
 
 def height (s : Shape) := Nat.clog 2 s.n + 2
 
@@ -26,7 +26,7 @@ theorem data_le (s : Shape) : bits s.n ≤ s.logSize ∧ bits (s.n + 1) ≤ s.lo
     bits s.e ≤ s.logSize ∧ s.height ≤ s.logSize := by
   have h := bits_mono (show s.n + 1 ≤ s.n + s.e + 1 by omega)
   have he := bits_mono (show s.e ≤ s.n + s.e + 1 by omega)
-  have hn := bits_mono (Nat.le_succ s.n)
+  have hn := bits_mono (show s.n ≤ s.n + 1 by omega)
   have hc : Nat.clog 2 s.n ≤ bits s.n := Nat.clog_mono_right _ (Nat.le_succ _)
   unfold height logSize
   omega

@@ -9,6 +9,7 @@ namespace Heap
 open StoredUniform
 variable {K : Type} [CommRing K]
 
+omit [CommRing K] in
 theorem products_le (rs : List (Record K)) : products rs ≤ rs.length := by
   induction rs with
   | nil => exact le_refl _
