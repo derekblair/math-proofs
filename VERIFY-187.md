@@ -556,6 +556,59 @@ cc -std=c11 -O3 -mavx2 -Wall -Wextra -Werror -fPIC -shared check_edge_balance.c 
 python3 -Bu check_edge_balance.py --native "$work/balance.so" --workers 2
 ```
 
+### Splitting the last slice
+
+The endpoint after $8T=58720256$ values falls inside the last of
+the sixteen slices of every job. The [suffix check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_suffix.py)
+ran [backward differences](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_low256.c)
+from both right boundaries. For each half-open interval it compared
+the final differences to a fresh initialization and checked the
+integer sum of the polynomial against the four limb sums. Only then
+did it read the proposed slice counts. Both parts together matched
+each final entry on all 9,970 distinct jobs. Including repetitions
+there were 19,705,577,472 arguments to the left of the cut in the
+last slice and 18,546,454,103 to the right. The run took 10 minutes
+38.13 seconds with three workers. The ordered records have SHA-256
+`fc2b2caefdafd2ce6cbcadee83cc8036d77d40c37334461497394f1c6fc574f5`.
+
+| Part | Set bits with repetitions | Batch 252 |
+| --- | ---: | ---: |
+| Selected low bits through the seven blocks | 5,725,672,701,952 | 521,142,272 |
+| High bits over the same arguments | 30,375,177,719,127 | 5,434,750,141 |
+| All bits in the suffix | 1,177,739,139,766 | 194,476,314 |
+| Total | 37,278,589,560,845 | 6,150,368,727 |
+
+The full high-bit row uses the earlier fifteen slice entries, the
+new left part and subtraction of the selected low count. The suffix
+row was counted directly. Their sum agrees with the required $U$.
+
+For a direct check on the high-bit row the [forward scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_balance.c)
+advanced four 64-bit limbs in order of increasing argument, skipping
+the low bits specified for each of the eight classes. At $t+8T$ it
+switched to full words. The checker compared the ending difference
+tables with fresh initializations, the suffixes with the backward
+scan and the high parts with the subtraction above.
+
+The selection included all 210 distinct degree-six jobs and the
+first job in each of the 247 nonempty batches. After removing repeats
+there were 27, 54, 70, 56 and 210 jobs of degrees two through six.
+These 417 jobs gave **1,694,037,635,915** high ones and
+**62,745,741,969** suffix ones on 25,251,546,245 arguments.
+All matched. The two-worker run took 7 minutes 44.46 seconds.
+The 417 ordered records have SHA-256
+`835a8aa7cf0c5f777f70f2a02488d348eb035a34171c8bd9d6e5ffbc9cc6f9d0`.
+
+```bash
+set -euo pipefail
+flags=(-std=c11 -O3 -mpopcnt -Wall -Wextra -Werror -fPIC -shared)
+cc "${flags[@]}" -mavx2 check_edge_balance.c -o "$work/combined.so"
+cc "${flags[@]}" check_edge_low256.c -o "$work/tops256.so"
+python3 -Bu check_edge_suffix.py "$work/tops256.so" --workers 3
+python3 -Bu check_edge_suffix.py "$work/tops256.so" --direct "$work/combined.so" --workers 2
+HASSE_BALANCE_LIB="$work/combined.so" HASSE_LOW256_LIB="$work/tops256.so" \
+  python3 -B -m unittest -v test_edge_balance
+```
+
 ### Tranche 112 static checks
 
 The [source scan](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-machine.py)

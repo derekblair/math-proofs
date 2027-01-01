@@ -1499,6 +1499,13 @@ splits $Q$ at these bits. To obtain the four grid predictions, the
 higher bits of these values and all bits of the remaining suffixes
 must contribute exactly **31,552,916,858,893** ones.
 
+The [suffix scan](check_edge_suffix.py) counted 1,177,739,139,766
+set bits after the seven blocks. The high parts account for
+30,375,177,719,127 using the earlier slice entries. A
+[direct check](../../../VERIFY-187.md#splitting-the-last-slice)
+matched both numbers job by job on a subset of 417 distinct jobs
+including all 210 degree-six jobs.
+
 The resulting interval for $S$ is $[158310634457883,224352018124345]$.
 It fixes 1,030 of the 1,044 leading digits for each four-label
 prediction. Matching the low **45 bits** of any one clock would now
