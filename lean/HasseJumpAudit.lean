@@ -22333,6 +22333,44 @@ end Tranche101
 #check HasseJump.Frontier.Detour.Leaf.Improve.search_some
 #print axioms HasseJump.Frontier.Detour.Leaf.Improve.search_some
 
+-- BagLeafThreshold
+#check HasseJump.Frontier.Detour.Leaf.Improve.improve_antitone
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.improve_antitone
+#check HasseJump.Frontier.Detour.Leaf.Improve.checkAt_down
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.checkAt_down
+#check HasseJump.Frontier.Detour.Leaf.Improve.local_through
+#print axioms HasseJump.Frontier.Detour.Leaf.Improve.local_through
+
+-- BagLeafOutput
+#check HasseJump.Frontier.Exact.Corridor.firstTree
+#print axioms HasseJump.Frontier.Exact.Corridor.firstTree
+#check HasseJump.Frontier.Exact.Corridor.firstTree_eq
+#print axioms HasseJump.Frontier.Exact.Corridor.firstTree_eq
+#check HasseJump.Frontier.Exact.Corridor.treeRows
+#print axioms HasseJump.Frontier.Exact.Corridor.treeRows
+#check HasseJump.Frontier.Exact.Corridor.bag_count
+#print axioms HasseJump.Frontier.Exact.Corridor.bag_count
+#check HasseJump.Frontier.Exact.Corridor.treeRows_length
+#print axioms HasseJump.Frontier.Exact.Corridor.treeRows_length
+#check HasseJump.Frontier.Exact.Corridor.treeRows_cover
+#print axioms HasseJump.Frontier.Exact.Corridor.treeRows_cover
+#check HasseJump.Frontier.Exact.Corridor.treeRows_both
+#print axioms HasseJump.Frontier.Exact.Corridor.treeRows_both
+
+-- BagLeafJoint
+#check HasseJump.Frontier.Exact.Corridor.firstGuide
+#print axioms HasseJump.Frontier.Exact.Corridor.firstGuide
+#check HasseJump.Frontier.Exact.Corridor.firstGuide_spec
+#print axioms HasseJump.Frontier.Exact.Corridor.firstGuide_spec
+#check HasseJump.Frontier.Exact.Corridor.viaGuide
+#print axioms HasseJump.Frontier.Exact.Corridor.viaGuide
+#check HasseJump.Frontier.Exact.Corridor.viaGuide_both
+#print axioms HasseJump.Frontier.Exact.Corridor.viaGuide_both
+#check HasseJump.Frontier.Exact.Corridor.automaticGuide
+#print axioms HasseJump.Frontier.Exact.Corridor.automaticGuide
+#check HasseJump.Frontier.Exact.Corridor.automaticGuide_both
+#print axioms HasseJump.Frontier.Exact.Corridor.automaticGuide_both
+
 namespace Tranche102
 open Finset HasseJump HasseJump.Frontier HasseJump.Frontier.Detour Leaf Guide
 
@@ -22431,5 +22469,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 1392 || decls == 0 then throwError "Expected 1392 project modules, found {mods}"
+  if mods != 1395 || decls == 0 then throwError "Expected 1395 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

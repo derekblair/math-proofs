@@ -30,10 +30,12 @@ theorem Grafts.trim (d : Grafts A k b g) (D : Area n) :
     Grafts A k (Select.Fatness.copy D ∅ b) (Select.Fatness.copy D ∅ g) := by
   induction d with
   | tip => exact .tip _
-  | fork _ _ il ir => exact .fork il ir
+  | fork _ _ il ir =>
+    simp only [Select.Fatness.copy,inter_empty,union_empty]
+    exact .fork il ir
   | @hide _ t u _ sm mask ih =>
     have eq : (Select.Fatness.copy D ∅ t).bag = t.bag ∩ D := by rw [copy_bag,inter_empty,union_empty]
-    rw [Select.Fatness.copy D ∅ (.fork _ _ _),inter_empty,union_empty,← eq]
+    rw [Select.Fatness.copy,inter_empty,union_empty,← eq]
     refine .hide ih (sm.project D) ?_
     rw [copy_names,union_empty,eq]
     intro x hx

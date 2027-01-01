@@ -65,8 +65,7 @@ theorem stitch_spec (sym : ∀ x y, G x y = G y x) (sub : B ⊆ U) (cap : B.card
       exact (disjoint_left.mp apart ((mem_union.mp hit).resolve_left xb)
         ((mem_union.mp a).resolve_left xb)).elim
     have left : allows G U B (row (stitch r B L)) = true := by
-      rw [bag]
-      exact (child_valid valid.1 valid.2.1 inter_subset_left valid.2.2).2
+      simpa only [← bag] using (child_valid valid.1 valid.2.1 inter_subset_left valid.2.2).2
     rw [stitch,step]
     refine ⟨⟨small_fork.mpr ⟨cap,small,sm⟩,
       (valid_fork sym).mpr ⟨sub,valid,v,left,edge,meet⟩,Prod.ext rfl ?_⟩,?_⟩

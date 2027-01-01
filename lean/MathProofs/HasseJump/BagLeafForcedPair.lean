@@ -16,15 +16,15 @@ variable {n k : ℕ} {G : Fin n → Fin n → Bool} {x y : Fin n} {P : Area n}
   {g : GuideTree n}
 
 def trial (G : Fin n → Fin n → Bool) (k : ℕ) (x y : Fin n) :=
-  Flow.run source sink (k+1) (network G univ {x,y} k ∅ {y})
+  Flow.run Guide.source Guide.sink (k+1) (Guide.network G univ {x,y} k ∅ {y})
 
 def forcedPair (G : Fin n → Fin n → Bool) (k : ℕ) (x y : Fin n) :=
   (trial G k x y).1.isNone
 
 theorem trial_cost : (trial G k x y).2.2 ≤ (k+1) * scanBound n k := by
-  apply (Flow.run_cost source sink (k+1) _).trans
+  apply (Flow.run_cost Guide.source Guide.sink (k+1) _).trans
   rw [card_port,scanBound]
-  exact Nat.mul_le_mul_left _ (Nat.mul_le_mul (by omega) (Nat.succ_le_succ (network_length _ _ _ _ _ _)))
+  exact Nat.mul_le_mul_left _ (Nat.mul_le_mul (by omega) (Nat.succ_le_succ (Guide.network_length _ _ _ _ _ _)))
 
 theorem boundary_cut (edges : g.Inside G P) (cap : P.card ≤ k+1) (xp : x ∈ P)
     (out : x ∉ g.names) (hy : y ∈ g.names) (yp : y ∉ P) : forcedPair G k x y = false := by
@@ -53,9 +53,9 @@ theorem boundary_cut (edges : g.Inside G P) (cap : P.card ≤ k+1) (xp : x ∈ P
     rw [mem_singleton.mp q] at h
     exact (mem_sdiff.mp h).2 (mem_sdiff.mpr ⟨hy,yp⟩)
   obtain ⟨T,a,b,c⟩ := shore.network_cut
-  have res := (Flow.run_spec source sink (k+1) (network G univ {x,y} k ∅ {y})).1
+  have res := (Flow.run_spec Guide.source Guide.sink (k+1) (Guide.network G univ {x,y} k ∅ {y})).1
   unfold forcedPair trial
-  cases e : (Flow.run source sink (k+1) (network G univ {x,y} k ∅ {y})).1 with
+  cases e : (Flow.run Guide.source Guide.sink (k+1) (Guide.network G univ {x,y} k ∅ {y})).1 with
   | some => rfl
   | none =>
     rw [e] at res

@@ -1265,3 +1265,6 @@ import MathProofs.HasseJump.BagLeafPairCut
 import MathProofs.HasseJump.BagLeafImprove
 import MathProofs.HasseJump.BagLeafCertified
 import MathProofs.HasseJump.BagLeafAdaptive
+import MathProofs.HasseJump.BagLeafThreshold
+import MathProofs.HasseJump.BagLeafOutput
+import MathProofs.HasseJump.BagLeafJoint

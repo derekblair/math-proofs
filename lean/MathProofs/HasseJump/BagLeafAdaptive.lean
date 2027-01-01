@@ -75,7 +75,7 @@ theorem adaptive_iff (sym : ∀ x y, G x y = G y x)
   | none =>
     have no : ¬ obstruction G k d maps = true := fun h => obstruction_sound sym h width
     obtain ⟨t,l,a,c,s⟩ := Select.Fatness.from_treewidth (G := G) (fun _ _ e => e) width
-    simpa only [if_neg no] using smallRoot_exists sym l a c s (empty_subset _)
+    simpa only [ite_eq_right no] using smallRoot_exists sym l a c s (empty_subset _)
 
 theorem adaptive_local (sym : ∀ x y, G x y = G y x) (pass : checkAt G k d maps = true) :
     adaptive G k d maps = stitchGuide G k d := by

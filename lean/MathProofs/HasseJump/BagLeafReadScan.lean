@@ -27,7 +27,7 @@ theorem readTips_spec :
   have eq : forced G U B C = B := by
     simp [forced,spread,sdiff_eq_empty_iff_subset.mpr sub]
   refine ⟨rfl,⟨.tip _ _,.tip m,.tip _,Valid.tip (mem_powerset.mp (mem_filter.mp m).1),
-    Prod.ext rfl eq⟩,le_rfl,le_rfl⟩
+    Prod.ext rfl eq⟩,le_rfl,by simp [readTips,forks]⟩
 
 def nextCopy (G : Fin n → Fin n → Bool) (U A : Area n) (k : ℕ) (H : Reader n)
     (C : Area n) (i : ℕ) (s t : Target n) (T : Book n (Receipt n)) :=
@@ -46,7 +46,7 @@ theorem readRounds_spec (sym : ∀ x y, G x y = G y x) (ok : Reader.Sound G U k 
         (rounds (repeatStep G U A k H.test C i s t) L j)
         (Stored G U A k (.fork C i s t) (d+j+1)) :=
       ⟨ih.1,fun v m => (ih.2 v m).weaken (Nat.le_succ _)⟩
-    refine old.keep (readStep_spec sym ok ih readTips_spec ?_)
+    refine old.keep (readStep_spec (d := d+j) (e := 0) sym ok ih readTips_spec ?_)
     intro p q a b
     cases b
     exact .more a

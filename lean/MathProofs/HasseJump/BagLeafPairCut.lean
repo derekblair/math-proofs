@@ -50,9 +50,9 @@ theorem Gap.blocks (h : Gap G k x y I O) (ne : x ≠ y) : forcedPair G k x y = f
       exact (mem_sdiff.mp (sub hv)).2 h.inside
     simpa only [card_empty,Nat.sub_zero] using (card_le_card sub).trans h.size
   obtain ⟨T,a,b,c⟩ := shore.network_cut
-  have res := (Flow.run_spec source sink (k+1) (network G univ {x,y} k ∅ {y})).1
+  have res := (Flow.run_spec Guide.source Guide.sink (k+1) (Guide.network G univ {x,y} k ∅ {y})).1
   unfold forcedPair trial
-  cases e : (Flow.run source sink (k+1) (network G univ {x,y} k ∅ {y})).1 with
+  cases e : (Flow.run Guide.source Guide.sink (k+1) (Guide.network G univ {x,y} k ∅ {y})).1 with
   | some => rfl
   | none =>
     rw [e] at res
@@ -65,10 +65,10 @@ theorem Gap.blocks (h : Gap G k x y I O) (ne : x ≠ y) : forcedPair G k x y = f
 
 theorem gap_of_false (ne : x ≠ y) (miss : forcedPair G k x y = false) :
     ∃ I O, Gap G k x y I O := by
-  let es := network G univ {x,y} k ∅ {y}
-  obtain ⟨res,count,_⟩ := Flow.run_spec source sink (k+1) es
-  change (Flow.run source sink (k+1) es).1.isNone = false at miss
-  cases e : (Flow.run source sink (k+1) es).1 with
+  let es := Guide.network G univ {x,y} k ∅ {y}
+  obtain ⟨res,count,_⟩ := Flow.run_spec Guide.source Guide.sink (k+1) es
+  change (Flow.run Guide.source Guide.sink (k+1) es).1.isNone = false at miss
+  cases e : (Flow.run Guide.source Guide.sink (k+1) es).1 with
   | none => simp [e] at miss
   | some T =>
     rw [e] at res
@@ -76,7 +76,7 @@ theorem gap_of_false (ne : x ≠ y) (miss : forcedPair G k x y = false) :
     have low : Flow.cap T es ≤ k := by omega
     have high : Flow.cap T (highArcs G univ {x,y} ∅ {y}) = 0 := by
       unfold es at low
-      rw [network,Flow.cap_append,cap_repeatArcs] at low
+      rw [Guide.network,Flow.cap_append,cap_repeatArcs] at low
       by_contra bad
       have h := Nat.mul_le_mul_left (k+1) (Nat.one_le_iff_ne_zero.mpr bad)
       rw [mul_one] at h

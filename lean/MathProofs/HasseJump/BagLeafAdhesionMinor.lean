@@ -94,12 +94,12 @@ theorem connectedBit_iff (sym : ∀ x y, G x y = G y x) :
   exact path.trans (Link.edge hit) mx
 
 def checkMinor (G H : Fin n → Fin n → Bool) (U : Area n) (f : Fin n → Fin n) : Bool :=
-  decide ((∀ y, connectedBit G (univ.filter fun x => f x = y) = true) ∧
-    ∀ x ∈ U, ∀ y ∈ U, H x y = true → ∃ a b, f a = x ∧ f b = y ∧ G a b = true)
+  decide ((∀ y ∈ (univ : Area n), connectedBit G (univ.filter fun x => f x = y) = true) ∧
+    ∀ x ∈ U, ∀ y ∈ U, H x y = true → ∃ a ∈ (univ : Area n), ∃ b ∈ (univ : Area n), f a = x ∧ f b = y ∧ G a b = true)
 
 theorem checkMinor_iff (sym : ∀ x y, G x y = G y x) :
     checkMinor G H U f = true ↔ MinorMap G H U f := by
-  simp only [checkMinor,decide_eq_true_eq,connectedBit_iff sym,MinorMap,ConnectedFibres]
+  simp only [checkMinor,decide_eq_true_eq,connectedBit_iff sym,MinorMap,ConnectedFibres,mem_univ,true_and,true_implies]
 
 def checkMinors (G : Fin n → Fin n → Bool) (d : GuideTree n) (maps : Area n → Fin n → Fin n) :
     Bool :=

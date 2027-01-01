@@ -68,11 +68,11 @@ theorem spliceAt_spec (link : g.Linked) (child : h.Linked)
   | fork B l r il ir =>
     rw [spliceAt]
     by_cases here : S ⊆ B
-    · rw [if_pos here]
+    · rw [ite_eq_left here]
       exact at_root link child share here up
-    rw [if_neg here]
+    rw [ite_eq_right here]
     by_cases left : ∃ W ∈ l.bags, S ⊆ W
-    · rw [if_pos left]
+    · rw [ite_eq_left left]
       have part := il link.1 (fun _ m => share (mem_inter.mpr
         ⟨mem_union_right _ (mem_union_left _ (mem_inter.mp m).1),(mem_inter.mp m).2⟩)) left
       obtain ⟨W,m,sub⟩ := left
@@ -80,9 +80,8 @@ theorem spliceAt_spec (link : g.Linked) (child : h.Linked)
       · rw [GuideTree.names,GuideTree.names,part.names]
         ac_rfl
       ext Q
-      simp only [GuideTree.bags,part.bags,mem_insert,mem_union]
-      tauto
-    rw [if_neg left]
+      simp only [GuideTree.bags,part.bags,mem_insert,mem_union,or_assoc,or_comm,or_left_comm]
+    rw [ite_eq_right left]
     have right : ∃ W ∈ r.bags, S ⊆ W := by
       obtain ⟨W,m,sub⟩ := host
       rcases mem_insert.mp m with rfl | h
@@ -101,7 +100,6 @@ theorem spliceAt_spec (link : g.Linked) (child : h.Linked)
     · rw [GuideTree.names,GuideTree.names,part.names]
       ac_rfl
     ext Q
-    simp only [GuideTree.bags,part.bags,mem_insert,mem_union]
-    tauto
+    simp only [GuideTree.bags,part.bags,mem_insert,mem_union,or_comm,or_left_comm]
 
 end HasseJump.Frontier.Detour.Leaf

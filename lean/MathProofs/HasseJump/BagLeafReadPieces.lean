@@ -71,7 +71,7 @@ theorem readLayer_spec (sym : ∀ x y, G x y = G y x) (j : ℕ) :
   | succ j ih =>
     constructor
     · ext ⟨W,V⟩
-      simp only [readLayer,ih.1,mem_filter,mem_layer,children,image_nonempty,Finset.Nonempty]
+      simp only [readLayer,ih.1,mem_filter,mem_layer,children,image_nonempty,filter_nonempty_iff]
     rintro ⟨W,V⟩ m
     obtain ⟨_,D,a,b,c,d,e⟩ := mem_layer.mp m
     have hit : (children G U k (layer G U k j) W V).Nonempty :=
@@ -79,6 +79,7 @@ theorem readLayer_spec (sym : ∀ x y, G x y = G y x) (j : ℕ) :
     simp only [readLayer,ih.1]
     obtain ⟨Q,h,eq⟩ := mem_image.mp (firstRow_mem hit)
     obtain ⟨_,inside,meet,allow,pass⟩ := mem_filter.mp h
+    unfold children
     rw [← eq]
     obtain ⟨⟨sm,v,rowEq⟩,cost⟩ := assembleRow_spec sym ih pass
     refine ⟨sm,v,rowEq ▸ allow,?_,cost.trans_lt (exposed_drop meet)⟩
