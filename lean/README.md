@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–613. [Tranche 114](../VERIFY-182.md#tranche-114-on-nibbles) adds 24 modules and 88 named theorem queries. [StoredBitGraph](MathProofs/DyadicRank/StoredBitGraph.lean) recovers weighted injection pins from a packed program with a supplied prefix. [StoredBitCombined](MathProofs/DyadicRank/StoredBitCombined.lean) bounds its record, screening, grouped batch and reconstruction charges. Construction of that prefix and the unrestricted time bound remain open. The scoped audit and kernel replay cover 222 modules. The last full run was [tranche 112](../VERIFY-182.md#tranche-112-on-nibbles).
+For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–622. [Tranche 115](../VERIFY-182.md#tranche-115-on-nibbles) constructs a direct prefix from neighbor rows. [StoredWalkBlocks](MathProofs/DyadicRank/StoredWalkBlocks.lean) supplies live sources and marked values. [StoredWalkCover](MathProofs/DyadicRank/StoredWalkCover.lean) relates terms to raw grouped assignments and [StoredWalkTraffic](MathProofs/DyadicRank/StoredWalkTraffic.lean) bounds the data-access formulas. The link to [packed graph pins](MathProofs/DyadicRank/StoredBitGraph.lean) and the unrestricted bit-time proof remain open. The last full run was [tranche 112](../VERIFY-182.md#tranche-112-on-nibbles).
 
 ## Building the Lean library
 
