@@ -567,6 +567,33 @@ the same 71,724,185 bytes with 9,966 interiors and 46,753 runs.
 | With copy, two terms, 180,030,066,384,909,356 positions, 6,706 gaps | `f044a6da463fcbdaed98b5581a85396170777e7156f60b1ea74c5d37d3fedf9b` |
 | With copy, first halt, 185,155,487,728,221,308 positions, 72,901 gaps | `1c1c3fe38ca283e86fcba21924a4126bac9683fec60c68c89d2f1aeaa2e64b5e` |
 
+### Product probe 196 at restart 79
+
+After 49 divisions the caller enters the first reconstruction
+product at step $1063773052897491537699116015143854$, with factors
+1 and 2. The [product check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_product_probe.py)
+locates the interior from the absolute clock, checks the actual
+six tapes and threads each returned state into the next read.
+The unconsumed factor has one buried bit, the saved operand ends
+in the digits 10 and the quotient is empty. The grouped steps
+between interiors use the same tapes through the failed dispatch.
+Only the native intervals count toward new coverage.
+
+The first scan crossed row 388,280,165,703,050 on
+$[1065582190742493696649787882672641,1065582190742493697251652895672005)$.
+Across 56 serial returns it read 73,469,850,216 pages, 112 vectors
+and 1,220 individual bits per source. It took 24:17.71 with four
+OpenMP threads. The caller used the restart 78 logs, including
+4,704 division returns, and reproduced the 9,800 records above.
+Adding this interval to the post-copy stops at restart 79 covers
+**601,865,012,999,364** more distinct positions at both stops.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native product probe 196 | `982ae5b25808dd8ad0d2ac8e01fab2234c0dc9a7c64220232bbfb6c124829f41` |
+| With product, two terms, 180,631,931,397,908,720 positions, 6,705 gaps | `b322a2d0ac3ecddecd17b44e994a78acd64e11dc897bab891c57e1b16f70038e` |
+| With product, first halt, 185,757,352,741,220,672 positions, 72,900 gaps | `5b65a8b4a32a688f8bfc5a948634cd39eba98fd88749df6c67aa718114c1db6b` |
+
 ## Tranche 109 on nibbles
 
 **PARTIAL. Fresh Lean verification blocked.** The clean lane and

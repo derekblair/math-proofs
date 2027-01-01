@@ -88,6 +88,23 @@ class HistoryTests(TestCase):
         with patch("check_point_copy.record", return_value="bad"), self.assertRaises(AssertionError):
             history.completed_copy()
 
+    def test_product_receipts(self):
+        text = history.VERIFY.read_text()
+        end = max(history.BASES)
+        tables = history.product_tables(text, end)
+        published = history.product.PUBLISHED
+        self.assertEqual(list(tables), [n for n, _ in published.values()])
+        for p, (n, digest) in published.items():
+            self.assertNotIn(p, history.product.completed(n-1))
+            self.assertEqual(len(history.product.completed(n)[p]), history.product.PARTS)
+            heading = f"Product probe {p} at restart {n}"
+            for broken in (text.replace(digest, digest[::-1]), text.replace(heading, "Wrong"),
+                           text.replace(tables[n][0], ""), text+"\n### "+heading+"\n"):
+                with self.assertRaises(AssertionError):
+                    history.product_tables(broken, end)
+            with patch.dict(published, {p: (n, digest[::-1])}), self.assertRaises(AssertionError):
+                history.product.completed(n)
+
     def test_copy_boundary(self):
         text = history.VERIFY.read_text()
         # Simulate the switch one checkpoint earlier to test both sides

@@ -6,6 +6,7 @@ the factor test through the two probes and the final failed dispatch. Only
 fresh native reads between cuts can extend physical coverage.
 """
 from dataclasses import dataclass
+from hashlib import sha256
 
 from check_affine import START, W, packed, seed
 from check_affine_focus import seek
@@ -18,6 +19,10 @@ ENTRY = 1063773052897491537699116015143854
 FIRST = Columns(False, W, 1, 2)
 PROBES = (196, 197)
 PARTS = 56
+# Division restart and digest of each published product log.
+PUBLISHED = {
+    196: (79, "982ae5b25808dd8ad0d2ac8e01fab2234c0dc9a7c64220232bbfb6c124829f41"),
+}
 
 
 def interval(p):
@@ -57,6 +62,26 @@ def expected(p):
         left = right
 
 
+def decode(lines):
+    result = []
+    for line in lines:
+        left, right, _, phase, _, *fields = map(int, line.split()[3:])
+        result.append((left, right, phase, tuple(fields)))
+    return result
+
+
+def completed(checkpoint):
+    """Recover only published bytes, for accounting without native work."""
+    rows = {}
+    for p, (n, digest) in PUBLISHED.items():
+        if n <= checkpoint:
+            lines = list(expected(p))
+            assert sha256("".join(lines).encode("ascii")).hexdigest() == digest
+            rows[p] = decode(lines)
+    assert tuple(rows) == PROBES[:len(rows)]
+    return rows
+
+
 def receipts(logs):
     """Accept complete logs in order. Never infer an observation from a cut."""
     assert 1 <= len(logs) <= len(PROBES)
@@ -64,10 +89,7 @@ def receipts(logs):
     for p, path in zip(PROBES, logs):
         lines = path.read_bytes().splitlines(keepends=True)
         assert lines == [line.encode("ascii") for line in expected(p)], p
-        rows[p] = []
-        for line in lines:
-            left, right, _, phase, _, *fields = map(int, line.split()[3:])
-            rows[p].append((left, right, phase, tuple(fields)))
+        rows[p] = decode(lines)
     return rows
 
 

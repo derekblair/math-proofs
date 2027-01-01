@@ -6,7 +6,8 @@ interior records back in reverse order, checking both stops of every
 published restart. With --combined, bind each receipt since restart 66
 to its probe, then check the unions with the zero words and completed
 point move. Restart 78 has separate stops before and after the first
-point copy. All later combined receipts include that copy.
+point copy. All later combined receipts include that copy. Separate
+product receipts also include the named multiplication probes.
 This accounts for historical observations only. It neither
 issues native work nor writes replacement logs.
 """
@@ -16,6 +17,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
+import check_product_probe as product
 from check_div_gaps import record
 from check_final_order import ENTRY, FINAL, clipped
 from check_final_probes import PARTS, probe
@@ -86,6 +88,23 @@ def copy_table(text, rows):
                                 (rows[:cut], rows[cut:], rows), table[:3], strict=True):
         assert line == f"| {name} | `{sha256(b''.join(part)).hexdigest()}` |"
     return table[3:]
+
+
+def product_tables(text, end):
+    """Bind product observations to the division restart used for each union."""
+    sections = re.split(r"(?m)^#{1,3} ", text)
+    tables = {}
+    for p, (n, digest) in product.PUBLISHED.items():
+        if n > end:
+            continue
+        heading = f"Product probe {p} at restart {n}\n"
+        matches = [section for section in sections if section.startswith(heading)]
+        assert len(matches) == 1 and n not in tables, heading
+        rows = [row for row in matches[0].splitlines()
+                if row.startswith(("| Native product ", "| With product,"))]
+        assert len(rows) == 3 and rows[0] == f"| Native product probe {p} | `{digest}` |", heading
+        tables[n] = rows[1:]
+    return tables
 
 
 def sample_groups(end):
@@ -177,13 +196,15 @@ def compare(rows, limits, expected):
         assert i == len(rows) or limit <= bounds(rows[i])[0]
 
 
-def compare_combined(rows, n, point, expected, *, copy=0):
+def compare_combined(rows, n, point, expected, *, copy=0, products=()):
     traces = [paired_index(full) for full in (False, True)]
-    _, _, stops = reconcile(rows, BASES[n], LEFT, RIGHT, traces, point, copy)
-    assert expected == list(stop_rows("With copy" if copy else "Combined", stops)), n
+    _, _, stops = reconcile(rows, BASES[n], LEFT, RIGHT, traces, point, copy, products)
+    label = "With product" if products else "With copy" if copy else "Combined"
+    assert expected == list(stop_rows(label, stops)), n
 
 
-def reverse(rows, limits, end, replies, final, *, tables=None, point=0, post_copy=None):
+def reverse(rows, limits, end, replies, final, *, tables=None, point=0, post_copy=None,
+            post_product=None):
     for n in range(end, 0, -1):
         if n in BASES:
             compare(rows, limits, BASES[n])
@@ -191,6 +212,9 @@ def reverse(rows, limits, end, replies, final, *, tables=None, point=0, post_cop
             compare_combined(rows, n, point, tables[n], copy=3*(W+1) if n > COPY_RESTART else 0)
         if n == COPY_RESTART and post_copy is not None:
             compare_combined(rows, n, point, post_copy, copy=3*(W+1))
+        if post_product and n in post_product:
+            compare_combined(rows, n, point, post_product[n], copy=3*(W+1),
+                             products=tuple(product.completed(n)))
         cuts = replies[LATER[n-1]]
         a, b = cuts[0][0], cuts[-1][1]
         assert b-a == price(n)-price(n-1)
@@ -219,10 +243,13 @@ def check(path, end, *, combined=False):
         point, _ = point_receipts(move, W)
     copy = completed_copy() if combined and end >= COPY_RESTART else None
     post_copy = copy_table(text, copy) if copy else None
+    products = product.completed(end) if combined else {}
+    post_product = product_tables(text, end) if combined else {}
     if combined:
         # Recheck the historical zero words and show the current combined stop.
-        recover(path, end, point, 3*(W+1) if copy else 0)
-    machine = replay(replies, point=move, copy=copy)
+        recover(path, end, point, 3*(W+1) if copy else 0, tuple(products))
+    machine = replay(replies, point=move, copy=copy,
+                     product=product.Product(products) if products else None)
     assert machine.records == list(predictions())
     assert [f"Sample {i} "+' '.join(map(str, row)) for i, row in enumerate(machine.calls)] == list(sample_clocks())
     digest = sha256(("\n".join(machine.records)+"\n").encode("ascii")).hexdigest()
@@ -231,7 +258,11 @@ def check(path, end, *, combined=False):
     assert limits[1] == machine.clock()
     print("Grouped first halt", limits[1], "return stream SHA-256", digest, flush=True)
     rows = path.read_bytes().splitlines(keepends=True)
-    reverse(rows, limits, end, replies, final, tables=tables, point=point, post_copy=post_copy)
+    reverse(rows, limits, end, replies, final, tables=tables, point=point,
+            post_copy=post_copy, post_product=post_product)
+    if products:
+        print("Matched", len(products), "product receipts and", 2*len(post_product),
+              "product stops at restarts", *post_product)
     if post_copy:
         print("Matched both post-copy stops at restart", COPY_RESTART)
     if combined:
@@ -246,7 +277,7 @@ if __name__ == "__main__":
     parser.add_argument("stream", type=Path)
     parser.add_argument("--checkpoint", type=int, choices=sorted(BASES), required=True)
     parser.add_argument("--combined", action="store_true",
-                        help="also check zero words and move from restart 66, plus the copy from restart 78")
+                        help="also check zero words, move, copy and published product probes")
     args = parser.parse_args()
     if args.combined and args.checkpoint < FIRST_COMBINED:
         parser.error("--combined requires a checkpoint of at least 66")

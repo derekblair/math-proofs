@@ -10,7 +10,8 @@ point-transfer prefix, or --completed-move for the published two legs.
 With --completed-move, --copy LOG also consumes a chronological prefix
 of the subsequent fork and restores. Use --completed-copy to assume the
 published copy by digest. Add --product LOG [LOG] to include the first
-product probes after the copy. Historical inputs count only for accounting.
+product probes after the copy, or --completed-product for the digests
+published by this checkpoint. Historical inputs count only for accounting.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -220,10 +221,13 @@ if __name__ == "__main__":
     copies.add_argument("--copy", type=Path, help="serial copyWord log after --completed-move")
     copies.add_argument("--completed-copy", action="store_true",
                         help="assume the entire published copyWord by digest")
-    parser.add_argument("--product", type=Path, nargs="+", help="complete product logs from probe 196")
+    products = parser.add_mutually_exclusive_group()
+    products.add_argument("--product", type=Path, nargs="+", help="complete product logs from probe 196")
+    products.add_argument("--completed-product", action="store_true",
+                          help="assume product probes already published at this division restart")
     args = parser.parse_args()
-    if args.product and not (args.historical and args.completed_copy):
-        parser.error("--product requires --historical --completed-move --completed-copy")
+    if (args.product or args.completed_product) and not (args.historical and args.completed_copy):
+        parser.error("product accounting requires --historical --completed-move --completed-copy")
     copy = 0
     if args.copy or args.completed_copy:
         if not args.completed_move:
@@ -252,8 +256,14 @@ if __name__ == "__main__":
     if args.historical:
         if args.pair_log or args.finish_log or args.stop is not None:
             parser.error("--historical requires the full gap and takes no logs or --stop")
-        products = tuple(product.receipts(args.product)) if args.product else ()
-        recover(args.stream, args.checkpoint, point, copy, products)
+        if args.completed_product:
+            probes = tuple(product.completed(args.checkpoint))
+            if not probes:
+                parser.error("no product probes published at this restart")
+            print("Assuming published product probes", *probes)
+        else:
+            probes = tuple(product.receipts(args.product)) if args.product else ()
+        recover(args.stream, args.checkpoint, point, copy, probes)
     else:
         if not (args.pair_log and args.finish_log):
             parser.error("provide both logs or select --historical")
