@@ -1,5 +1,6 @@
-/* One moveAll loop on a uniform source. Default to the zeroWord
-   restore (ones). --zeros selects the first point's moveWord.
+/* One uniform run of moveAll or forkAll. Default to the zeroWord
+   restore (ones). --zeros selects a move and --fork-zeros a copy.
+   The fork has already copied the low one to both destinations.
    The destination shares the immutable page. Read one source bit
    afresh per live position, including on every reuse of the page.
    Python handles the empty tests and the change of control. */
@@ -85,7 +86,30 @@ static void transfer(uint64_t n, int64_t fault, int bit) {
     }
 }
 
+/* Register order one, aux, tmp. Both destinations have one buried
+   bit. The source has only zeros left. Check both pushes but read
+   the input once, as in the parsed forkAll instruction. */
+static int fork_zeros(void) {
+    uint64_t width, n, one, aux, tmp;
+    int src, a, b, bit, next, word;
+    int64_t fault;
+    assert(scanf("%" SCNu64 "%" SCNu64, &width, &n) == 2);
+    assert(scanf("%" SCNu64 "%" SCNu64 "%" SCNu64, &one, &aux, &tmp) == 3);
+    assert(width <= (UINT64_C(1)<<60) && n && n <= one && one < width);
+    assert(aux == width-one && tmp == aux);
+    assert(scanf("%d%d%d%d%d%d", &src, &a, &b, &bit, &next, &word) == 6);
+    assert(src == 0 && a == 1 && b == 2 && bit == 0 && next == 1);
+    assert(word == ((5+1)*5+3)*5+3);
+    assert(scanf("%" SCNd64, &fault) == 1);
+    assert(fault == -1 || (fault >= 0 && (uint64_t)fault < n));
+    transfer(n, fault, 0);
+    printf("%" PRIu64 " %d %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
+           n, word, one-n, aux+n, tmp+n);
+    return 0;
+}
+
 int main(int argc, char **argv) {
+    if (argc == 2 && !strcmp(argv[1], "--fork-zeros")) return fork_zeros();
     assert(argc == 1 || (argc == 2 && !strcmp(argv[1], "--zeros")));
     uint64_t width, first, n, dst_height, src_height;
     int src, dst, bit, next, word;
