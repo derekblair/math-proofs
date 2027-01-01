@@ -62,6 +62,11 @@ of all 62 published restarts.
   The new [`row252`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeProof63.lean)
   identifies that sum with `Job.count` on the singleton batch and
   supplies `Span 252 1 6150368727`. This step is **UNVERIFIED**.
+* [`certify`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeCertificates.lean)
+  now checks the fit of the single codes in each ordinary row.
+  This removes the visit and tail reductions from the imports of the
+  positive sum. [`split_remainder`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeRemainder.lean)
+  still needs both to price all nonlinear visits.
 * The [64 certificate groups](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgePositiveTotal.lean)
   feed `positive_bits`, then [`edge_tail_exact` and `edge_grids_exact`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeExact.lean).
   That complete Lean reduction is **open**. The [scalar computation](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_scalar.py)
@@ -97,14 +102,17 @@ original fourteen proof failures and the latest errors in
 [`HasseRestoreWindow`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRestoreWindow.lean),
 [`HasseWidthResume`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWidthResume.lean)
 and [`HasseWitnessCompact`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWitnessCompact.lean).
-The last scan skipped 245 importers. The 12 GiB lane blocked a fresh
-`-M24576` build on resume. **All new Lean work remains UNVERIFIED.**
+The [static review](../../VERIFY-187.md#static-review-of-the-skipped-proofs)
+matched all 621 public proofs in the 245 skipped importers to driver
+requests and found a reserved word and shadowed names in 15 files.
+The 12 GiB lane blocked a fresh `-M24576` build on resume.
+**All new Lean work remains UNVERIFIED.**
 
 | [Serial queue](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py) order | First scheduled audit without optional prefixes | Later checks |
 | --- | --- | --- |
 | [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 830 modules before the 64 certificate groups | Positive sum at 895, exact clocks at 896 |
-| [`--defer-batches`](../../VERIFY-187.md#auditing-before-the-batch-reductions) | 817 modules with 4,559 named requests before `HasseEdgeVisitChecks` and `HasseEdgeTailChecks` | Rejoins the default scope at 830 |
-| [`--counts-first`](../../VERIFY-187.md#checking-the-bit-total-before-unrelated-imports) | 369 prerequisites of the 64 groups | Positive sum at 434, exact clocks at 494 |
+| [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 818 modules with 4,562 named requests before `HasseEdgeVisitChecks` | 826 modules with 4,608 requests and 24 typed examples before `HasseEdgeTailChecks`, then the default scope at 830 |
+| [`--counts-first`](../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks) | 363 prerequisites of the 64 groups | Positive sum at 428, exact clocks at 494 |
 
 Each order finishes with the same 896 modules and 38 typed examples.
 With `--milestones` the queue also checks typed `Span` examples after

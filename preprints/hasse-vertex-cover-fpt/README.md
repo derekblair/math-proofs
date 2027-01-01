@@ -292,6 +292,12 @@ The [fresh counts-first queue](../../VERIFY-187.md#fresh-lean-under-the-12-gib-c
 
 The [source repairs](../../VERIFY-187.md#accounting-for-the-scan) address the original fourteen proof failures, the four errors in the last pass and the outstanding linter reports. Two batch reductions reached the watchdog and 245 importers were skipped. The [new audit order](../../VERIFY-187.md#auditing-before-the-batch-reductions) can check 817 modules before those reductions and retains all 896 in the final stage. The 12 GiB lane blocked a fresh `-M24576` build on resume. **New Lean work is UNVERIFIED.** The [last combined audit](../../VERIFY-187.md#rechecking-prior-receipts) covers 488 modules.
 
+### Tranche 106
+
+The [proposed certificate proof](../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks) checks each row's polynomial bounds locally. This lets the 64 groups and the positive sum run before either grid reduction. The numerical check matched 161,712 slice entries across 10,107 jobs with repetitions. The exact clocks still require both grid reductions.
+
+The [deferred audit](../../VERIFY-187.md#audits-before-visits-and-before-tails) now schedules 818 modules before the visit check and 826 before the tail check. The [review of all 245 skipped modules](../../VERIFY-187.md#static-review-of-the-skipped-proofs) was static. The 12 GiB limit prevented a fresh Lean run at `-M24576`. **New Lean work remains UNVERIFIED.** The last combined Lean receipt covers 488 of 896 modules.
+
 ## Reproduction
 
 The [Lean build record](../../VERIFY-187.md#all-input-machine-checks) gives the exact compiler flags, import lists, audit commands and hashes. The three scopes cover the headline types, production definitions and sharpness proof.

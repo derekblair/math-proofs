@@ -254,18 +254,19 @@ Module 618 finishes the shortest build prefix that includes the
 previous 488 modules. It adds 130 modules and 388 public proofs outside
 that set. The 12 GiB lane limit prevented a fresh Lean build at `-M24576`.
 
-To [check the bit total earlier](../../../VERIFY-187.md#checking-the-bit-total-before-unrelated-imports),
+To [check the bit total earlier](../../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks),
 start a new serial queue with `--counts-first --milestones`. The
-prerequisites end at module 369. Optional prefixes must end earlier.
-The positive sum comes at 434 and the exact clocks at 494. The final
+prerequisites end at module 363. Optional prefixes must end earlier.
+The positive sum comes at 428 and the exact clocks at 494. The final
 driver retains all 896 modules and all 4,695 named requests. The
 ordering and restart tests passed with simulated compiler output.
 
-To [audit before the two batch reductions](../../../VERIFY-187.md#auditing-before-the-batch-reductions),
+To [audit before each batch reduction](../../../VERIFY-187.md#audits-before-visits-and-before-tails),
 use `--defer-batches --prefix 265 --prefix 594 --milestones`. This
-keeps the first 594 files in default order and checks 817 modules
-before the visit and tail checks. The next 13 modules restore the
-830-module scope. The final 66 include all 64 certificate groups, the
+keeps the first 594 files in default order and schedules 818 modules
+before the visit check. The visit branch adds eight modules and
+allows 24 typed examples before the tail check. Four more modules
+restore the 830-module scope. The final 66 include all 64 certificate groups, the
 positive sum and the exact clocks. Each order needs its own directory.
 
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
@@ -1365,8 +1366,12 @@ also handles a short first block and an empty interval. The count
 splits into 16 slices per job, starting a fresh table at each boundary.
 
 Each [certificate](HasseEdgeCertificates.lean) contains the polynomial,
-first point and 16 proposed counts. The source compares the whole ordered
-job list with the uncancelled codes. Groups 0 through 62 compare
+first point and 16 proposed counts. For each ordinary row, `certify`
+compares the ordered job list with the uncancelled codes and checks
+that each polynomial fits its code and field width. These local tests
+let the positive sum stand independently of the visit and tail tables.
+The [remainder identity](HasseEdgeRemainder.lean) still needs both.
+Groups 0 through 62 compare
 each full natural count with its 29-bit entry by kernel decision.
 The [smallest group](HasseEdgeProof63.lean) has one job and three empty
 batches. It reuses the [degree-six subtotal](#the-degree-six-job-in-batch-252).
