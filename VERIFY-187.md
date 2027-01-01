@@ -685,6 +685,34 @@ reports matched. These scopes cover **521 distinct modules**.
 | Sparse15 | `2d09bcb1b68f28be1c1e2357c397be0d16f06bd684ed9118d5fc59daadb21d20` | `45f071411f2addeaad897960f0c8fc087a0d26811f1e8d4a3ee1399fbe0221ee` |
 | Eight | `943e5fc378a5d57787ac71fcd8db44ae6af75c4ab925f9dc7dd453583bfbe4b9` | `6b6e34d0153692e1712d941bf9db2b7507389bb76efdf226ffc18da9d4e766e4` |
 
+### Expanding the audit before the batch checks
+
+Starting at `Grids`, we took the first 594 modules of the
+[deferred order](#auditing-before-the-batch-reductions) and compiled
+each missing module whose imports were ready. This added 100 builds.
+The `FirstExpansion` driver uses the union of `Grids` and that prefix
+except for `HasseActionBalance`, which failed on two unreachable tactics.
+For these unions take the maximal imports in alphabetical order and
+run `check_clock_lean.py` with these names and `--driver` or
+`--check LOG`. We compared the generated text and the combined reports
+against the actual compiler outputs. The resulting axiom union
+was exactly `Classical.choice`, `Quot.sound` and `propext`.
+
+| Scope | Modules | Requests | Public proofs | Stored entries | Declarations | Theorem entries | Replay eligible | Companions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| FirstExpansion | 614 | 3,963 | 3,599 | 21,761 | 21,645 | 14,198 | 21,456 | 189 |
+
+| Scope | Driver SHA-256 | Compiler log SHA-256 |
+| --- | --- | --- |
+| FirstExpansion | `69e0c4badf9698b287693c18f16f01e81f010b24ccaa37e31d869939a8496afa` | `1db677530a6e5e045e8549e336e452e7af0c4138d360f5010a9d4daf42199c5c` |
+
+The 614-module scope includes 126 fresh builds. With the seven
+previously verified groups it covers 621 distinct modules. In
+[`HasseActionBalance`](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseActionBalance.lean)
+simplification already closes all Boolean cases for pushes and pops.
+Removing the two redundant `omega` calls let it compile on retry with
+the same strict flags. Its result is excluded from `FirstExpansion`.
+
 ### Tranche 115 static checks
 
 The source check covers 902 modules and three drivers. It lists 8,936
@@ -695,18 +723,18 @@ A driver hash alone does not verify a plan.
 
 | Order | Stage | Modules | Requests | Public proofs | Examples | Driver SHA-256 |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `--defer-batches` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `451e12458fca389d6c779dea8cc3eb2ef0401778ab52feccd0f8aac14d50cb3d` |
-| `--defer-batches` | BeforeTailsAudit | 831 | 4,625 | 4,261 | 27 | `e4d67f2cf0163f11383c65339bbf95f49bcdc029b5067684da1de9c3cd53dd2c` |
-| `--defer-batches` | IndependentAudit | 836 | 4,648 | 4,284 | 40 | `d5f6d2bbf29e333904ccabda0d2342b84bf6bc10f510256a2a25ce34762dda71` |
-| `--defer-batches` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `9b700503a5d64d418944699d320a9d9ad6c97bc0dd31cb6d46c3f922c4772b19` |
-| `--grid-last` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `451e12458fca389d6c779dea8cc3eb2ef0401778ab52feccd0f8aac14d50cb3d` |
-| `--grid-last` | CountAuditpositive | 889 | 4,641 | 4,277 | 73 | `7d35627312bd0e227e3f41dddc903e0871a7cd25219411ec450c4582c4be18bc` |
-| `--grid-last` | BeforeTailsAudit | 896 | 4,690 | 4,326 | 27 | `e937d756a423a92e1d003e168ff6b1204ca194756cc8263cc2ef404af67db663` |
-| `--grid-last` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `50b0262b38b863dae54524c6e53967bc9fd7fb7b7ee09bf50dc4b178ef871374` |
+| `--defer-batches` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `b9ff330b48c9f62b1f6f0c0667a5ad3996a2544bb93cf47280af0402dc9b2b3b` |
+| `--defer-batches` | BeforeTailsAudit | 831 | 4,625 | 4,261 | 27 | `f9de4ea680c6d16d07c181197b7723bde49bdb7bca1159e949c4ec7bccb88c83` |
+| `--defer-batches` | IndependentAudit | 836 | 4,648 | 4,284 | 40 | `249441ef3658c6b04cc630ca4b50ed9338eedd4da84ec96dd2db33aef5a51b6c` |
+| `--defer-batches` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `e46f37f923efa6dd88a4499dc7bcf3de4f9354d0468c283b42cc52549d945e95` |
+| `--grid-last` | BeforeBatchesAudit | 824 | 4,576 | 4,212 | 8 | `b9ff330b48c9f62b1f6f0c0667a5ad3996a2544bb93cf47280af0402dc9b2b3b` |
+| `--grid-last` | CountAuditpositive | 889 | 4,641 | 4,277 | 73 | `2aed9e9605faf05585aa11b6b5f68b4988c64a6aeec079e309010c132e1f9819` |
+| `--grid-last` | BeforeTailsAudit | 896 | 4,690 | 4,326 | 27 | `72227b1b43e3169a2b3b4686dcad45058fb88c9cdf1b877961da114039ae4d48` |
+| `--grid-last` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `e34d63a262043228b8bdee60049e1c5de7794f5aa434efa4e2d850248d0a5973` |
 | `--counts-first` | PrerequisiteAudit | 363 | 3,130 | 2,782 | 0 | `effe484c35c922f65ac40039fd2c8c2cb7d086023ed2c8aa508be7895e4c66ba` |
 | `--counts-first` | CountAuditpositive | 428 | 3,195 | 2,847 | 65 | `1e690811e63a82368134febf6251073923a57fa9c6e130b51efdbbdb4f08940b` |
 | `--counts-first` | ExactAudit | 497 | 3,448 | 3,087 | 9 | `96044513f32d954b57168ec1aa62f3f6ad2d828f4b1c9b14059b42ad21b8fb78` |
-| `--counts-first` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `0664447d1a2a609c20527a4fcd835125c04cf0c617aebb21bbff08fe040c4682` |
+| `--counts-first` | CompleteAudit | 902 | 4,721 | 4,357 | 49 | `078a853a6d15cafa69bdf7adfce85884423923b5774fee6d4211e7d592e8ce0d` |
 
 ### Probe 125 and restart 94
 
