@@ -8,8 +8,8 @@ ordered pairs of the vertex list in row-major order. The links pass
 reads the symmetrized table, first pair on top, together with the two
 dictionaries it was produced from, and pushes the arc of every set
 entry. The arcs therefore leave in the order of the table with the
-latest on top, as the sweep's answers do, so a consumer that pushes
-them onto its own tape gets the first arc on top.
+latest on top. A consumer must reverse the arc order while preserving
+the cell order inside each arc.
 
 The enumeration is the sweep's. The left dictionary is consumed once,
 each name being loaded into the left register and parked; for every
@@ -83,9 +83,6 @@ theorem length_arc (p : Nat) (x y : BitVec p) : (arc p x y).length = 2*(p+2) := 
   simp [arc, length_node]
   omega
 
-theorem num_lt (p : Nat) (x : BitVec p) : num (Node.output x.toNat) < 2^p ∧ num (Node.input x.toNat) < 2^p :=
-  ⟨x.isLt, x.isLt⟩
-
 /-- The node word determines the node among names below $2^p$. -/
 theorem node_injective {p : Nat} {a b : Node} (ha : num a < 2^p) (hb : num b < 2^p)
     (h : node p a = node p b) : a = b := by
@@ -131,6 +128,13 @@ theorem flat_cons (p : Nat) (a : Node × Node) (as : List (Node × Node)) :
 theorem arcs_links (adj : Nat → Nat → Bool) (xs : List (BitVec p)) :
     arcs adj xs xs = links adj (xs.map BitVec.toNat) := by
   simp only [arcs, links, List.flatMap_map, List.filter_map, Function.comp_def, List.map_map]
+
+theorem arcs_fit (adj : Nat → Nat → Bool) (xs ys : List (BitVec p)) :
+    ∀ e ∈ arcs adj xs ys, num e.1 < 2^p ∧ num e.2 < 2^p := by
+  intro e h
+  obtain ⟨x, _, hrow⟩ := List.mem_flatMap.mp h
+  obtain ⟨y, _, rfl⟩ := List.mem_map.mp hrow
+  exact ⟨x.isLt, y.isLt⟩
 
 theorem filter_length_count {α : Type} (f : α → Bool) (l : List α) :
     (l.filter f).length = (l.map f).count true := by
@@ -212,8 +216,6 @@ theorem join_map {α : Type} (f g : α → Bool) (ys : List α) :
 
 theorem sym_cons (es : List (Row p w)) (x : BitVec p) (xs ys : List (BitVec p)) :
     sym es (x :: xs) ys = bits (Build.graph names es) x ys ++ sym es xs ys := by
-  have h1 := Sweep.table_cons es x xs ys
-  have h2 := Sweep.table_cons (es.map Matrix.swap) x xs ys
   have hl : (ys.map (answer es x)).length = (ys.map (answer (es.map Matrix.swap) x)).length := by simp
   have sw : ∀ y, answer (es.map Matrix.swap) x y = answer es y x := fun y => Matrix.answer_swap es x y
   unfold sym
@@ -388,10 +390,10 @@ def step (s : State) : Option State :=
       some ⟨.pop .return, c, 0, na, nb+1, ne, np, g, t, [], tab, o⟩
   | ⟨.push .recall, c, 0, na, nb, ne+1, np, g, t, [], tab, o⟩ =>
       some ⟨.pop .recall, c, 0, na+1, nb, ne, np, g, t, [], tab, o⟩
-  | ⟨.read, c, _, na, nb, ne, np, g, t, v, false::tab, o⟩ =>
-      some ⟨.pop .park, c, 0, na, nb, ne, np, g, t, v, tab, o⟩
-  | ⟨.read, c, _, na, nb, ne, np, g, t, v, true::tab, o⟩ =>
-      some ⟨.cpop .right, c, 0, na, nb, ne, np, g, t, v, tab, o⟩
+  | ⟨.read, c, k, na, nb, ne, np, g, t, v, false::tab, o⟩ =>
+      some ⟨.pop .park, c, k, na, nb, ne, np, g, t, v, tab, o⟩
+  | ⟨.read, c, k, na, nb, ne, np, g, t, v, true::tab, o⟩ =>
+      some ⟨.cpop .right, c, k, na, nb, ne, np, g, t, v, tab, o⟩
   | ⟨.cpop sd, c+1, k, na, nb, ne, np, g, t, v, tab, o⟩ =>
       match T.reg sd t with
       | (x,_)::xs => some ⟨.cpop sd, c, k+1, na, nb, ne, np, g, T.putReg sd t xs, (x,x)::v, tab, o⟩
@@ -435,10 +437,10 @@ def row (p d' : Nat) := d'*(pair p + move p) + 2*(move p) + 2
 exits and one copy per set entry. -/
 def time (p d d' L : Nat) := d*(row p d') + d*(move p) + 2 + (hit p)*L
 
-/-- The start plus one arc per set entry: the clock and the tag clock,
+/-- The start plus one arc per set entry: the width clock,
 the name counts, both dictionaries, the table, the arcs and six mode bits. -/
 def space (p d d' : Nat) (tab : List Bool) :=
-  (p + 2) + (d + d') + 2*(d*p + d'*p) + tab.length + (hit p)*tab.count true + 6
+  p + (d + d') + 2*(d*p + d'*p) + tab.length + (hit p)*tab.count true + 6
 
 /-- The start: both dictionaries, the table, the left load due. -/
 def start (p : Nat) (xs ys : List (BitVec p)) (tab : List Bool) : State :=
@@ -683,8 +685,7 @@ private theorem cpushAux (s : Side) (v : Tape) : ∀ (d : Tape) (t : T) (c k na 
   | nil =>
     intro d t c k na nb ne np g tab o K hreg le
     have ht : T.putReg s t d = t := by rw [← hreg]; exact T.putReg_reg s t
-    simp only [List.map_nil, List.reverse_nil, List.nil_append, List.length_nil, Nat.add_zero,
-      List.length_append, List.length_reverse, List.length_map, ht]
+    simp only [List.map_nil, List.reverse_nil, List.nil_append, List.length_nil, Nat.add_zero, ht]
     exact .stop (by omega)
   | cons z v ih =>
     intro d t c k na nb ne np g tab o K hreg le
@@ -817,7 +818,7 @@ private theorem takeSpan (x y : BitVec p) (a bt f e : Tape) (na nb ne np g : Nat
   have c1 := h1.bound h1.run (Nat.le_refl _)
   have c2 : cells ⟨.read, p, 0, na, nb, ne, np, g+1, ⟨a, bt, f, e, Dict.entry x, Dict.entry y⟩, [], tab, o⟩ ≤ K := by
     have := c1
-    simp only [cells, T.len, List.length_append, Dict.length_entry, List.length_nil] at this ⊢
+    simp only [cells, T.len, Dict.length_entry, List.length_nil] at this ⊢
     omega
   exact Span.retime (h1.append (.next c1 rfl (.stop c2))) (by unfold move; omega)
 
@@ -854,14 +855,14 @@ private theorem hitSpan (x y : BitVec p) (a bt f e : Tape) (na nb ne np g : Nat)
       ⟨.pop .park, p, 0, na, nb, ne, np, g, ⟨a, bt, f, e, Dict.entry x, Dict.entry y⟩, [], tab,
         arc p x y ++ o⟩ := by
   have ule := le
-  simp only [cells, T.len, List.length_append, Dict.length_entry, hit] at ule
+  simp only [cells, T.len, Dict.length_entry, hit] at ule
   have hr : T.reg .right ⟨a, bt, f, e, Dict.entry x, Dict.entry y⟩ = Dict.entry y := rfl
   have hl : T.reg .left ⟨a, bt, f, e, Dict.entry x, Dict.entry y⟩ = Dict.entry x := rfl
   have c1 : Span step cells K ⟨.cpop .right, p, 0, na, nb, ne, np, g, ⟨a, bt, f, e, Dict.entry x, Dict.entry y⟩,
       [], tab, o⟩ (2*p+2)
       ⟨.tag2 .right, p, 0, na, nb, ne, np, g, ⟨a, bt, f, e, Dict.entry x, Dict.entry y⟩, [], tab,
         Dict.entry y ++ o⟩ := copySpan .right y ⟨a, bt, f, e, Dict.entry x, Dict.entry y⟩ na nb ne np g tab o hr (by
-    simp only [cells, T.len, List.length_append, Dict.length_entry]
+    simp only [cells, T.len, Dict.length_entry]
     omega)
   have c2 : Span step cells K ⟨.tag2 .right, p, 0, na, nb, ne, np, g, ⟨a, bt, f, e, Dict.entry x, Dict.entry y⟩,
       [], tab, Dict.entry y ++ o⟩ 2
@@ -970,7 +971,7 @@ theorem pair_hit_cells (x y : BitVec p) (a bt f e : Tape) (na nb ne np g : Nat) 
   simp only [cells, T.len, List.length_append, Dict.length_entry, List.length_cons, length_arc, hit]
   omega
 
-/-- The arc of a hit sits below the earlier arcs of its row. -/
+/-- The arc of a hit sits below the later arcs of its row. -/
 theorem flat_reverse_cons (p : Nat) (x y : BitVec p) (as : List (Node × Node)) (o : Tape) :
     flat p ((Node.output x.toNat, Node.input y.toNat) :: as).reverse ++ o =
       flat p as.reverse ++ (arc p x y ++ o) := by
@@ -1421,6 +1422,20 @@ theorem links_out (es : List (Row p w)) (xs : List (BitVec p)) :
   rw [← arcs_links (Build.graph names es) xs]
   exact packet_out es xs xs
 
+/-- Among lists whose node names fit, the output identifies the entire
+ordered link list, including repeated occurrences. -/
+theorem links_unique (es : List (Row p w)) (xs : List (BitVec p)) (as : List (Node × Node))
+    (fits : ∀ e ∈ as, num e.1 < 2^p ∧ num e.2 < 2^p) :
+    (eval (time p xs.length xs.length (links (Build.graph names es) (xs.map BitVec.toNat)).length)
+      (start p xs xs (sym es xs xs))).out = flat p as.reverse ↔
+      links (Build.graph names es) (xs.map BitVec.toNat) = as := by
+  rw [links_out, ← arcs_links (Build.graph names es) xs]
+  refine ⟨fun h => ?_, fun h => by rw [h]⟩
+  have rev := flat_injective
+    (fun e he => arcs_fit (Build.graph names es) xs xs e (List.mem_reverse.mp he))
+    (fun e he => fits e (List.mem_reverse.mp he)) h
+  simpa only [List.reverse_reverse] using congrArg List.reverse rev
+
 /-- A source shorter than its count stalls in the move. -/
 theorem stall (c k na nb ne np g : Nat) (b f e l r v : Tape) (tab : List Bool) (o : Tape) :
     step ⟨.pop .load, c+1, k, na+1, nb, ne, np, g, ⟨[], b, f, e, l, r⟩, v, tab, o⟩ = none := rfl
@@ -1450,6 +1465,7 @@ end URMBitRun.Graph.Links
 #print axioms URMBitRun.Graph.Links.node_injective
 #print axioms URMBitRun.Graph.Links.flat_injective
 #print axioms URMBitRun.Graph.Links.arcs_links
+#print axioms URMBitRun.Graph.Links.arcs_fit
 #print axioms URMBitRun.Graph.Links.outgo_length
 #print axioms URMBitRun.Graph.Links.grid_length
 #print axioms URMBitRun.Graph.Links.arcs_length
@@ -1467,6 +1483,7 @@ end URMBitRun.Graph.Links
 #print axioms URMBitRun.Graph.Links.packet_call
 #print axioms URMBitRun.Graph.Links.packet_out
 #print axioms URMBitRun.Graph.Links.links_out
+#print axioms URMBitRun.Graph.Links.links_unique
 #print axioms URMBitRun.Graph.Links.stall
 #print axioms URMBitRun.Graph.Links.copy_stall
 #print axioms URMBitRun.Graph.Links.read_stall
