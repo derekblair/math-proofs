@@ -14,7 +14,7 @@ private def accept (p : Recorder I keep) (r : Jump Bus (Label pairedBody.Lbl))
       r.1 (memory r.2.1 0) r.2.2.expand)
     (quiet : r.2.2.quiet keep = true) (len z : ℕ) (flat : r.2.2.expand = List.replicate len z) :
     Passage p :=
-  let q : Recorder I keep := ⟨deposit p.state.acc r,p.rev,p.valid.skip (r := r) path quiet⟩
+  let q : Recorder I keep := ⟨Replay.Batch.deposit p.state.acc r,p.rev,p.valid.skip (r := r) path quiet⟩
   ⟨q,[.repeated len z],by
     obtain ⟨tail,split,rest⟩ := path.cut p.valid.path.remaining
     have eq := (rest.unique q.valid.path.remaining rfl rfl).1

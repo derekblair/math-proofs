@@ -12,13 +12,13 @@ set_option maxHeartbeats 4000000
 variable {I : Input} {l : Label pairedBody.Lbl} {v : File Bus} {a : Tally} {A : Type}
 
 private theorem advance_aligned (depth : ℕ) (h : Aligned I ⟨some l,v,a⟩) :
-    Aligned I (deposit a (offer pairedCode pairedMatch depth l v).2) := by
+    Aligned I (Replay.Batch.deposit a (offer pairedCode pairedMatch depth l v).2) := by
   rw [offer_eq]
   exact h.deposit (r := advance pairedCode pairedMatch depth l v)
     (advance_ok pairedCode pairedMatch depth l v).1
 
 private theorem advance_less (depth : ℕ) (h : Aligned I ⟨some l,v,a⟩) :
-    (pairedLog I).length - (deposit a (offer pairedCode pairedMatch depth l v).2).acc.steps <
+    (pairedLog I).length - (Replay.Batch.deposit a (offer pairedCode pairedMatch depth l v).2).acc.steps <
       (pairedLog I).length - a.steps := by
   have bound : a.steps < (pairedLog I).length :=
     lt_of_le_of_ne h.le (fun e => by cases h.halt_iff.mpr e)
@@ -34,7 +34,7 @@ def sendViews (I : Input) (depth : ℕ) (see : A → PairedView → A) :
   | ⟨some j,w,b⟩, h, u, z =>
     let y := offer pairedCode pairedMatch depth j w
     let x := viewTile pairedCode pairedMatch j w y.2.2.2 y.1
-    sendViews I depth see (deposit b y.2) (advance_aligned depth h)
+    sendViews I depth see (Replay.Batch.deposit b y.2) (advance_aligned depth h)
       (acceptPacket pairedCode pairedMatch u (y.1,y.2.2.2)) (see z x)
 termination_by s _ _ _ => (pairedLog I).length - s.acc.steps
 decreasing_by exact advance_less depth h
@@ -52,7 +52,7 @@ theorem send_views (depth : ℕ) (see : A → PairedView → A)
   | some j =>
     let y := offer pairedCode pairedMatch depth j w
     let x := viewTile pairedCode pairedMatch j w y.2.2.2 y.1
-    let next := deposit b y.2
+    let next := Replay.Batch.deposit b y.2
     let reader := acceptPacket pairedCode pairedMatch u (y.1,y.2.2.2)
     dsimp only
     rw [sendViews,sendPackets,driveViews]

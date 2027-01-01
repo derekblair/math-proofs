@@ -60,7 +60,7 @@ theorem many_zeros (code : P l = .take X f) (second : f (some false) = .take Y g
     simp [prepend,dst,out,*]
   have pos : a.positive 0 = true := by simp [a,Span.positive,Span.val,hn]
   have full := (compiledIssue_eq P l 0 a v (Span.pos pos le_rfl)).trans path
-  have ret : back eq l (some l) = true := same
+  have ret : Replay.Batch.back eq l (some l) = true := same
   refine ⟨dst,?_⟩
   rw [many,ite_eq_left pos,full]
   exact ite_eq_left ret
@@ -77,7 +77,7 @@ structure Ready (p : Recorder I keep) (k : ℕ) : Prop where
     Zeros (right k-left k) (read X p.state.stacks) ∧
     Zeros (right k-left k) (read Y p.state.stacks)
 
-theorem accepted (h : k < 49) (ready : Ready p k) : accepts p k = true := by
+theorem accepted (h : k < 49) (ready : Ready p k) : DivisionGaps.accepts p k = true := by
   obtain ⟨l,X,Y,U,V,f,g,pc,same,code,second,backTo,ne,hx,hy⟩ := ready.branch
   have pos := Nat.sub_pos_of_lt (address k h).2.2.2.2.1
   obtain ⟨v,hit⟩ := many_zeros code second backTo same ne pos hx hy

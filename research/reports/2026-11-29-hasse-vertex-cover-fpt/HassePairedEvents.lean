@@ -12,7 +12,7 @@ set_option maxHeartbeats 4000000
 structure Recorder (I : Input) (keep : ℕ → Bool) where
   state : Active
   rev : Events
-  valid : Tracks pairedCode (pairedLog I) (slots [] [] [] (encodeCount (count I))) keep state rev
+  valid : Replay.Batch.Tracks pairedCode (pairedLog I) (slots [] [] [] (encodeCount (count I))) keep state rev
 
 namespace Recorder
 variable {I : Input} {keep : ℕ → Bool}
@@ -32,21 +32,21 @@ theorem seek_time (p : Recorder I keep) (depth gap : ℕ) :
   exact (p.valid.monitor pairedMatch depth gap).2
 
 theorem recorded (p : Recorder I keep) :
-    p.rev.reverse = marked keep 0 ((walkPaired I capture []).1.2.reverse.take p.state.acc.steps) := by
+    p.rev.reverse = Replay.Batch.marked keep 0 ((walkPaired I capture []).1.2.reverse.take p.state.acc.steps) := by
   rw [(capture_all I).1]
   exact p.valid.prefix
 
 theorem remainder (p : Recorder I keep) :
-    p.rev.reverse ++ marked keep p.state.acc.steps ((allCodes I).drop p.state.acc.steps) =
-      marked keep 0 (allCodes I) := by
+    p.rev.reverse ++ Replay.Batch.marked keep p.state.acc.steps ((allCodes I).drop p.state.acc.steps) =
+      Replay.Batch.marked keep 0 (allCodes I) := by
   have eq := p.valid.order
   simp only [allCodes,codes,List.map_drop] at eq ⊢
   exact eq
 
 private theorem extend (p : Recorder I keep) (len : ℕ) :
     let r := p.checkpoint.observe len
-    let zs := marked keep p.state.acc.steps r.2
-    Tracks pairedCode (pairedLog I) (slots [] [] [] (encodeCount (count I)))
+    let zs := Replay.Batch.marked keep p.state.acc.steps r.2
+    Replay.Batch.Tracks pairedCode (pairedLog I) (slots [] [] [] (encodeCount (count I)))
       keep r.1.state (zs.reverse ++ p.rev) := by
   let r := p.checkpoint.observe len
   have spec := p.checkpoint.observe_spec len
@@ -76,7 +76,7 @@ private theorem extend (p : Recorder I keep) (len : ℕ) :
 
 def observe (p : Recorder I keep) (len : ℕ) : Recorder I keep × List ℕ :=
   let r := p.checkpoint.observe len
-  let zs := marked keep p.state.acc.steps r.2
+  let zs := Replay.Batch.marked keep p.state.acc.steps r.2
   (⟨r.1.state,zs.reverse ++ p.rev,p.extend len⟩,r.2)
 
 theorem observe_spec (p : Recorder I keep) (len : ℕ) :

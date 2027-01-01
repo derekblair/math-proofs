@@ -33,7 +33,7 @@ theorem retain_eq (eq : rows.map decode = (gaps stop xs).map (reference I))
     (retain n rows).map decode = (gaps stop (xs ++ windows n)).map (reference I) := by
   have filtered := congrArg (List.filter fun r : (ℕ × ℕ) × List ℕ => !DivisionGaps.chosen n r.1) eq
   rw [List.filter_map,List.filter_map] at filtered
-  rw [remaining le old valid holes]
+  rw [DivisionGaps.remaining le old valid holes]
   exact filtered
 
 /-- A relative lookup is a compiled action. At or beyond the

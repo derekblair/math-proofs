@@ -80,7 +80,7 @@ theorem width_return {I : Input} (h : (Exec.core I).length = 0)
     {x y : PairedShot} (a : CompiledAt I (widthBoundary I.n+i) x)
     (b : CompiledAt I (widthBoundary I.n+j) y) :
     let route := widthRoute 66283 I.n (widthRest I)
-    back pairedMatch x.label (some y.label) = true ↔ (route.point j).1 = (route.point i).1 := by
+    Replay.Batch.back pairedMatch x.label (some y.label) = true ↔ (route.point j).1 = (route.point i).1 := by
   dsimp only
   rw [label_at h hi a,label_at h hj b]
   let route := widthRoute 66283 I.n (widthRest I)
@@ -95,7 +95,7 @@ theorem strict_returns (I : Input) (h : (Exec.core I).length = 0) (a b depth : �
     let route := widthRoute 66283 I.n (widthRest I)
     ∀ i < finishCost 66283 I.n, ∀ j < finishCost 66283 I.n,
       ∃ x y, get i = some x ∧ get j = some y ∧
-        (back pairedMatch x.label (some y.label) = true ↔
+        (Replay.Batch.back pairedMatch x.label (some y.label) = true ↔
           (route.point j).1 = (route.point i).1) := by
   obtain ⟨_,_,_,_,_,hit⟩ := strict_width I h a b depth
   dsimp only

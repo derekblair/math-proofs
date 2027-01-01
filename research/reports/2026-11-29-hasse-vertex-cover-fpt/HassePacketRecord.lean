@@ -35,7 +35,7 @@ private theorem collect_packets {I : Input} (depth fuel : ℕ)
     | some l =>
       let y := offer pairedCode pairedMatch depth l w
       let x : Packet := (y.1,y.2.2.2)
-      let next := deposit b y.2
+      let next := Replay.Batch.deposit b y.2
       have step : acceptPacket pairedCode pairedMatch (some ⟨some l,w,b⟩) x = some next :=
         offer_accept pairedCode pairedMatch depth l w b
       have path := (advance_ok pairedCode pairedMatch depth l w).1
@@ -43,7 +43,7 @@ private theorem collect_packets {I : Input} (depth fuel : ℕ)
       have valid : Aligned I next := h.deposit (r := y.2) path
       have unfoldStep : collectTiles depth (n+1) ⟨some l,w,b⟩ acc =
           collectTiles depth n next (x.2 :: acc) := by
-        change collectTiles depth n (deposit b (advance pairedCode pairedMatch depth l w))
+        change collectTiles depth n (Replay.Batch.deposit b (advance pairedCode pairedMatch depth l w))
           ((advance pairedCode pairedMatch depth l w).2.2 :: acc) = _
         rw [← offer_eq]
       rw [unfoldStep] at halt ⊢

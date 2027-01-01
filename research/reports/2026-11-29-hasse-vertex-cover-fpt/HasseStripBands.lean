@@ -41,7 +41,7 @@ private theorem repeated {ds : Path K} {u w : File K}
     band P eq m l v = some (some l,w,strip n (word ds)) := by
   have pos : (Span.mk n 0).positive m = true := by simp [Span.positive,Span.val,hn]
   have full := (compiledIssue_eq P l m ⟨n,0⟩ v (Span.pos pos (Nat.zero_le m))).trans whole
-  have ret : back eq l (some l) = true := same
+  have ret : Replay.Batch.back eq l (some l) = true := same
   by_cases one : n = 1
   · subst n
     rw [band,show compiledIssue P l m Span.one v = some (some l,w,ds) from full]

@@ -53,7 +53,7 @@ theorem band_counter {rem : Tape} (code : P l = .take X f)
     rw [compiledIssue_eq P l m Span.one v (by decide),code,issue,hx]
     change prepend Span.one X 2 (issue m Span.one (f (some true)) (writeTape X rem v)) = _
     rewrite [go,issue,strip_read_other ne.symm]; rfl
-  have short : ¬ (1 < (capacity v [(X,2),(Y,4)]).base ∧ back eq l (some j) = true) :=
+  have short : ¬ (1 < (capacity v [(X,2),(Y,4)]).base ∧ Replay.Batch.back eq l (some j) = true) :=
     fun h => diff (eq.sound h.2)
   rw [band,first]
   dsimp only

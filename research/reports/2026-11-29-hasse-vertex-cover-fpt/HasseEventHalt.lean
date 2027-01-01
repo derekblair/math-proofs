@@ -12,7 +12,7 @@ variable {I : Input} {keep : ℕ → Bool}
 
 def finish (p : Recorder I keep) : Active × List ℕ × Events :=
   let r := p.checkpoint.ending
-  (r.1,r.2,p.rev.reverse ++ marked keep p.state.acc.steps r.2)
+  (r.1,r.2,p.rev.reverse ++ Replay.Batch.marked keep p.state.acc.steps r.2)
 
 theorem finish_spec (p : Recorder I keep) :
     let r := p.finish
@@ -20,10 +20,10 @@ theorem finish_spec (p : Recorder I keep) :
       r.1.acc.steps = pairedTicks I ∧
       (∀ z, r.1.acc.hits z = ((allCodes I).filter (· == z)).length) ∧
       r.2.1 = (allCodes I).drop p.state.acc.steps ∧
-      r.2.2 = marked keep 0 (walkPaired I capture []).1.2.reverse := by
+      r.2.2 = Replay.Batch.marked keep 0 (walkPaired I capture []).1.2.reverse := by
   obtain ⟨halt,last,time,hits,words⟩ := p.checkpoint.ending_spec
   refine ⟨halt,last,time,hits,words,?_⟩
-  change p.rev.reverse ++ marked keep p.state.acc.steps p.checkpoint.ending.2 = _
+  change p.rev.reverse ++ Replay.Batch.marked keep p.state.acc.steps p.checkpoint.ending.2 = _
   rw [words,(capture_all I).1]
   exact p.remainder
 
@@ -45,7 +45,7 @@ theorem run_spec (I : Input) (keep : ℕ → Bool) (depth budget : ℕ) :
     let r := run I keep depth budget
     r.1.pc = none ∧ memory r.1.stacks 0 = slots [] [] [] (encodeCount (count I)) ∧
       r.1.acc.steps = pairedTicks I ∧ r.2.1 = (allCodes I).drop budget ∧
-      r.2.2 = marked keep 0 (walkPaired I capture []).1.2.reverse := by
+      r.2.2 = Replay.Batch.marked keep 0 (walkPaired I capture []).1.2.reverse := by
   let p := (start I keep).seek depth budget
   obtain ⟨halt,last,time,_,words,events⟩ := p.finish_spec
   have cut : p.state.acc.steps = min budget (pairedTicks I) := by
@@ -66,7 +66,7 @@ theorem empty_run (keep : ℕ → Bool) (depth : ℕ) :
     let I := Points.antichain 0
     let r := run I keep depth (pairedMinimum-94)
     r.1.pc = none ∧ r.1.acc.steps = 54806021878359603266699481585837885 ∧
-      r.2.1.length = 94 ∧ r.2.2 = marked keep 0 (walkPaired I capture []).1.2.reverse := by
+      r.2.1.length = 94 ∧ r.2.2 = Replay.Batch.marked keep 0 (walkPaired I capture []).1.2.reverse := by
   let I := Points.antichain 0
   have clock : pairedTicks I = pairedMinimum := (paired_minimum I).2.mpr rfl
   obtain ⟨halt,_,time,tail,events⟩ := run_spec I keep depth (pairedMinimum-94)

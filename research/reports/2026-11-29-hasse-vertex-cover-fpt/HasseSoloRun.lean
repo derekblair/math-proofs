@@ -27,7 +27,7 @@ private theorem projection {I : Input} (depth fuel : ℕ) (s : Active) (h : Alig
     | none => rw [sendPackets,walk]
     | some l =>
       let y := offer pairedCode pairedMatch depth l v
-      let next := deposit a y.2
+      let next := Replay.Batch.deposit a y.2
       let x : Packet := (y.1,y.2.2.2)
       have path := (advance_ok pairedCode pairedMatch depth l v).1
       rw [← offer_eq] at path
@@ -38,7 +38,7 @@ private theorem projection {I : Input} (depth fuel : ℕ) (s : Active) (h : Alig
           (fuel+1) ⟨some l,v,a⟩ =
           walk pairedCode pairedMatch depth Tally.visit (fun _ _ => false) fuel next := by
         change walk pairedCode pairedMatch depth Tally.visit (fun _ _ => false) fuel
-          (deposit a (advance pairedCode pairedMatch depth l v)) = _
+          (Replay.Batch.deposit a (advance pairedCode pairedMatch depth l v)) = _
         rw [← offer_eq]
       rw [first] at halt ⊢
       rw [sendPackets]

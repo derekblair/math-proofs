@@ -13,8 +13,8 @@ variable {I : Input} {keep : ℕ → Bool}
 
 private theorem track_supply (p : Recorder I keep) (zs : List ℕ) {u : Active}
     (ok : supply pairedCode zs p.state = some u) :
-    Tracks pairedCode (pairedLog I) (slots [] [] [] (encodeCount (count I))) keep u
-      ((marked keep p.state.acc.steps zs).reverse ++ p.rev) := by
+    Replay.Batch.Tracks pairedCode (pairedLog I) (slots [] [] [] (encodeCount (count I))) keep u
+      ((Replay.Batch.marked keep p.state.acc.steps zs).reverse ++ p.rev) := by
   obtain ⟨valid,time,words⟩ := p.valid.path.supply ok
   have eq := p.valid.order
   rw [words,marked_append,time] at eq
@@ -25,7 +25,7 @@ private theorem track_supply (p : Recorder I keep) (zs : List ℕ) {u : Active}
 def Recorder.feed (p : Recorder I keep) (zs : List ℕ) : Option (Recorder I keep) :=
   match h : supply pairedCode zs p.state with
   | none => none
-  | some u => some ⟨u,(marked keep p.state.acc.steps zs).reverse ++ p.rev,track_supply p zs h⟩
+  | some u => some ⟨u,(Replay.Batch.marked keep p.state.acc.steps zs).reverse ++ p.rev,track_supply p zs h⟩
 
 theorem Recorder.feed_spec {p q : Recorder I keep} {zs : List ℕ}
     (ok : p.feed zs = some q) :
@@ -55,7 +55,7 @@ theorem Recorder.through_halt (p : Recorder I keep) (zs : List ℕ) :
     obtain ⟨u,ok,halt⟩ := p.valid.path.supply_all
     let ws := ((pairedLog I).drop p.state.acc.steps).map (Replay.Actions.edgeStamp pairedCode)
     let q : Recorder I keep :=
-      ⟨u,(marked keep p.state.acc.steps ws).reverse ++ p.rev,track_supply p ws ok⟩
+      ⟨u,(Replay.Batch.marked keep p.state.acc.steps ws).reverse ++ p.rev,track_supply p ws ok⟩
     refine ⟨q,?_,halt⟩
     rw [eq,allCodes,codes,← List.map_drop]
     unfold Recorder.feed

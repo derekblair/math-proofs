@@ -15,12 +15,12 @@ private def proposal (depth : ℕ) (l : Label pairedBody.Lbl) (v : File Bus) :=
   offer pairedCode pairedMatch depth l v
 
 private theorem next_valid (depth : ℕ) (h : Aligned I ⟨some l,v,a⟩) :
-    Aligned I (deposit a (proposal depth l v).2) := by
+    Aligned I (Replay.Batch.deposit a (proposal depth l v).2) := by
   rw [proposal,offer_eq]
   exact h.deposit (r := advance pairedCode pairedMatch depth l v) (advance_ok pairedCode pairedMatch depth l v).1
 
 private theorem fewer (depth : ℕ) (h : Aligned I ⟨some l,v,a⟩) :
-    (pairedLog I).length - (deposit a (proposal depth l v).2).acc.steps <
+    (pairedLog I).length - (Replay.Batch.deposit a (proposal depth l v).2).acc.steps <
       (pairedLog I).length - a.steps := by
   have bound : a.steps < (pairedLog I).length :=
     lt_of_le_of_ne h.le (fun e => by cases h.halt_iff.mpr e)
@@ -35,7 +35,7 @@ def sendPackets (I : Input) (depth : ℕ) :
   | ⟨none,w,b⟩, _, u => (⟨none,w,b⟩,u)
   | ⟨some j,w,b⟩, h, u =>
     let y := proposal depth j w
-    sendPackets I depth (deposit b y.2) (next_valid depth h)
+    sendPackets I depth (Replay.Batch.deposit b y.2) (next_valid depth h)
       (acceptPacket pairedCode pairedMatch u (y.1,y.2.2.2))
 termination_by s _ _ => (pairedLog I).length - s.acc.steps
 decreasing_by exact fewer depth h
@@ -54,7 +54,7 @@ theorem send_packets (depth : ℕ) (s : Active) (h : Aligned I s) :
   | some j =>
     let y := proposal depth j w
     let x : Packet := (y.1,y.2.2.2)
-    let next := deposit b y.2
+    let next := Replay.Batch.deposit b y.2
     have step : acceptPacket pairedCode pairedMatch (some ⟨some j,w,b⟩) x = some next :=
       offer_accept pairedCode pairedMatch depth j w b
     obtain ⟨halt,same,valid,xs,pass⟩ := send_packets depth next (next_valid depth h)
