@@ -72,7 +72,7 @@ example (M : CostModel)
 
 ## Rebuilding the paper
 
-On an authorized build host with Tectonic 0.17.0 and its cached bundle, use a fresh absolute scratch directory `S` on the project volume. Compare two renders of the current source, inspect the logs and PDF, then refresh the tracked PDF and hashes together.
+On an authorized build host with Tectonic 0.17.0 and its cached bundle, set `S` to a fresh absolute scratch directory. Compare two renders of the current source, inspect the logs and PDF, then refresh the tracked PDF and hashes together.
 
 ```bash
 set -euo pipefail
@@ -82,8 +82,7 @@ export FONTCONFIG_FILE="$S/fonts.conf"
 printf '%s\n' '<fontconfig/>' > "$FONTCONFIG_FILE"
 for run in one two; do
   mkdir "$S/$run"
-  cp "$src/paper.tex" "$S/$run/"
-  (cd "$S/$run" && tectonic --only-cached --untrusted --keep-logs paper.tex)
+  (cd "$src" && tectonic --only-cached --untrusted --keep-logs --outdir "$S/$run" paper.tex)
   pdfinfo "$S/$run/paper.pdf" > /dev/null
 done
 cmp "$S/one/paper.pdf" "$S/two/paper.pdf"
@@ -828,6 +827,16 @@ For the time bound above, [§16.2](paper.pdf#page=213) constructs a guide with o
 **The two counts.** [Section 16.1](paper.pdf#page=210) counts the selected cuts of size above `3t` separately per block. For pairwise disjoint blocks this is an identity: a cut of that size keeps at most `t` names outside at most one block, so the selected cuts are the small cuts plus one disjoint part per block. The module `Detour.Select` proves this for arbitrary weights and candidate families, including the census weights on every prefix. The fast computation of either count remains on paper.
 
 **Open.** The unrestricted sharper bound for both optima, which would improve exact treewidth decision on unrestricted graphs, remains open. The linked decomposition, the guide construction, the complete leaf procedures and the end-to-end time bounds of Section 16 remain written arguments.
+
+## Tranche 101
+
+**[Recovering a leaf](paper.pdf#page=222).** Give the reader a target and optionally an exact root bag. For each successful request it returns the expanded target, the retained bags and the full tree with all hidden branches attached. Earlier rows take precedence at a union. For each new join the reader recovers two compatible predecessors. Each unrestricted branch unfolds to at most $3^{|U|}|U|$ forks.
+
+**[Substitution at guide tips](paper.pdf#page=222).** Hold every fork bag fixed and replace each tip by a tree whose root contains the intersection with its parent. On any linked covering guide this succeeds exactly at the widths feasible after completing the fork bags to cliques. This gives an exact test on the original graph for clique forks. A path of length two shows how even a fork within capacity can raise the required width.
+
+**[A directional test](paper.pdf#page=224).** The masks below a bag force entire components off that bag. Keep just the smallest union for each attainable bag. One query on the extra components then recovers any partial row. The [directory](paper.pdf#page=225) answers those queries using $|U|$ layers of at most $|U|(|U|+1)^{k+1}$ entries each. It gives the same profiles and roots as the direct algorithm. To get all roots together, query each small bag once on the whole leaf.
+
+**Scope.** This variant has a different proof from the arrow test. Witness reconstruction still uses the wide table. General profile operations through a guide, fast weighted prefix counts, end-to-end machine-time proofs and the unrestricted sharper bound for simultaneous recovery remain open. See the [module map](../../lean/docs/hasse-jump.md#tranche-101) and [four finite comparisons](../../research/reports/2026-11-29-hasse-jump-treewidth/README.md#tranche-101-replays).
 
 ## Tranche 100
 
