@@ -15804,9 +15804,9 @@ The contribution is positive exactly for minimal separators.
 Two distinct full components give separated ends reconnected
 by any restored member of $S$, and the converse follows from
 minimality. Thus the sum is exact (\lean{screenWeight\_eq}).
-A submitted family is complete precisely when it passes the
-membership tests and has this sum. Equality of sums alone would
-allow a substitution.
+A duplicate-free submitted family equals the selected family
+precisely when each member passes the tests and its total weight
+agrees. Equality of sums alone would allow a substitution.
 
 A unit of weight is a triple $(S,X,Y)$ with $X,Y$ distinct full
 components in that order. The ordered pair $(S\cup X,S\cup Y)$
@@ -17059,9 +17059,9 @@ and $G\subseteq F$.
 
 Here is a sufficient way to supply maps. At each incident
 adhesion $S$ choose a vertex cover of the pairs in $S$ still
-missing in $G_k$. For each chosen name take a separate connected
-set of $G_k$ beyond that guide edge, off $S$, adjacent to every
-name of $S$. Map the set to the chosen name and otherwise use
+missing in $G_k$. For the chosen names take pairwise
+vertex-disjoint connected sets of $G_k$, one per name, beyond
+that guide edge and off $S$. Each must touch every name of $S$. Map the set to the chosen name and otherwise use
 identity. These sets are disjoint across incident edges by
 linkedness. Each pair added in $U$ belongs to some incident
 adhesion, by following the guide path to an edge responsible for
@@ -17081,7 +17081,11 @@ nonisolated vertices and ten edges. It cannot be obtained by a
 map from the original seven-vertex graph with ten edges. All six
 values are needed, so either an edge is lost outside those values
 or a nontrivial connected fibre consumes an edge. Thus the two
-kinds of certificate genuinely cooperate.
+kinds of certificate genuinely cooperate. The true width is
+three. Contracting $5$ into $0$ and $2$ into $3$ gives a
+four-clique on $0,1,3,4$. For the upper bound use a central
+bag $S\cup\{3\}$ with neighbours $S\cup\{4\}$, $\{0,1,5\}$
+and $\{0,1,6\}$.
 
 \paragraph{An exact algorithm with fallback.}
 First try to assemble the local decompositions. On failure try
@@ -17105,8 +17109,8 @@ guarantees, including tape length $2n+1$.
 
 \begin{corollary}\label{cor:local-simultaneous}
 Suppose the supplied guide has polynomial size and maximum bag
-size $m$, and supplied maps pass Lemma~\ref{lem:local-map} at the
-true width $w$. Then the two optima on a numbered order are
+size $m$, and maps supplied as $n$-entry tables at each bag
+pass Lemma~\ref{lem:local-map} at the true width $w$. Then the two optima on a numbered order are
 obtainable in
 \[
  (m+2)^{O(w+1)}2^{O((w+1)\log(w+2))}(n+1)^{O(1)}
@@ -17139,6 +17143,63 @@ implementation of every Lean function. Nor does it guarantee
 that the automatic proposals pass, even when suitable maps
 exist. Without the promise, the unrestricted call may use $n$
 in place of $m$.
+
+\paragraph{Certifying the answer after the local search.}
+There is a way to avoid supplying any maps, with a condition
+on just one bag. Write $W=\tw(F)$ and call $U$ critical if
+$\tw(F[U])=W$. For a guide edge incident with $U$, take the
+union of the bags on the opposite side of the edge and remove
+$U$. Denote this region by $D$ and the adhesion by $S$.
+
+\begin{corollary}\label{cor:one-critical}
+Keep the guide size assumptions of
+Corollary~\ref{cor:local-simultaneous}. No maps need be supplied
+if $W=0$ or the following holds for some critical $U$.
+For each incident edge, count the components of $G_{W-1}[D]$
+touching every name of $S$ in $G_{W-1}$. Require at least the
+vertex cover number of the graph on $S$ whose edges are the
+pairs missing in $G_{W-1}$. Then $W=w$ and the same time bound
+holds.
+\end{corollary}
+\begin{proof}
+Run only the local assembly up to its first success, keeping the
+tree. This finds $W$ without knowing the true width or the
+critical bag. If $W=0$ we are done. Otherwise repeat the local
+tests at $W-1$ to find all critical bags, or retain these results
+from the preceding trial. Compute $G_{W-1}$ once. For each
+critical bag try the stated test. All adhesions are cliques in
+$F$, so they have size at most $W+1$. We can enumerate their
+vertex covers in time $2^{W+1}$ times a polynomial. There are
+only polynomially many incidences, and direct growth suffices
+for the component tests.
+
+A passing bag yields the map constructed above, using one
+component per chosen name. Extra contacts in the improved graph
+are harmless. Lemma~\ref{lem:local-map} rules out $W-1$ on $G$,
+so the saved tree already has optimum width. Substituting $W=w$
+in the search and testing costs gives the bound. If no bag passes,
+the test gives no lower bound of $W$. One can still try the
+original graph at the smaller budgets.
+\end{proof}
+
+For a strict distinction take a four-cycle and two disjoint
+three-vertex paths, with no edges between these three graphs.
+All are cover graphs of height-two orders. Use the cycle as root
+bag with an empty tip and a second fork containing both paths.
+Its two tips consist respectively of the endpoints of each path.
+Then $W=w=2$. The root passes the test since both incident
+adhesions are empty. The other fork is also critical, but its
+local target consists of two triangles. At two no missing pair
+is forced in the original graph. A map as in
+Lemma~\ref{lem:local-map} for this fork would require two
+vertex-disjoint cycle minors, impossible since the original
+graph has only one cycle. Even arbitrary supplied maps at the
+optimum cannot meet the all-bag hypothesis here.
+
+The search for the critical bag and the time analysis are written
+arguments. The Lean proof of \lean{obstruction\_sound} justifies
+the one-bag rejection once its checked map and failed test
+are available.
 
 \subsection{Examples and limits}\label{sec:layout-examples}
 
@@ -17364,6 +17425,14 @@ rule. In $1\,427$ searches the proposed maps passed everywhere
 at the optimum. Reusing those maps passed all $2\,114$ earlier
 budget checks.
 
+The test of Corollary~\ref{cor:one-critical} and the exact fallback
+agreed with elimination on $96\,227$ guide--graph pairs. There
+were $4\,304$ zero-width answers and $45\,300$ positive widths
+certified at the preceding budget. In $4\,380$ of these some
+other bag failed the map test. Of the remaining $46\,623$ pairs,
+$9\,708$ had equal widths and $36\,915$ had strict excess from
+completing the adhesions.
+
 \section{Scope of verification and open problems}\label{sec:open}
 
 The following distinctions matter when applying the results.
@@ -17391,8 +17460,9 @@ Theorem~\ref{thm:layout} allows large blocks with small cuts
 between them. Even well-linked separators can be too numerous
 on these inputs, so the algorithm can instead test directions
 on a prescribed tree of positions. Corollary~\ref{cor:local-simultaneous}
-provides another sufficient condition, using a guide with local
-maps at the optimum budget.
+uses a guide with local maps at the optimum budget.
+Corollary~\ref{cor:one-critical} instead tests a single critical
+bag at the preceding budget, with no supplied maps.
 The unrestricted sharper bound and formalization of the entire
 decision procedure and its cost remain open here.
 

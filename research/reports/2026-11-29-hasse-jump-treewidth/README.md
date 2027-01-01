@@ -1498,11 +1498,11 @@ python3 -B jump_width_disjoint_replay.py
 |---|---|---|
 | [Selected cuts as a disjoint union](jump_width_disjoint_replay.py) | Beyond size $3b$ a selected cut keeps at most $b$ names outside one block. Check that at most one of the pairwise disjoint blocks has this property, that the selected family equals the small cuts plus the disjoint union of the cuts charged to the blocks, and that both the weighted sum and the count split accordingly. A control with two overlapping blocks is charged twice. On graphs the weights are $f(S)(f(S)-1)$ for the $f(S)$ full sides of each genuine minimal separator. | Every family of pairwise disjoint blocks on up to six names (1,155 families) at three budgets, with all candidate sets and three random subfamilies under random weights: 190,803 candidate sets in the full families. On the 1,100 labelled graphs through five vertices, 6,794 layouts from recursive bisection with crossing covers of size $b\le2$ and blocks of size $p\le3$; 3,106 parameter choices admit no such layout. The 40,089 budget decisions cover 65,153 minimal separators, of which 357 are charged to a block. |
 
-**Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. It does not compute either count by the fast method, which remains on paper.
+**Scope.** The identity is a Lean statement for arbitrary weights and candidate families, so the replay checks the reading of the blocks and the census weights rather than the proof. The fast method was a written argument at this checkpoint. The [partition replay](jump_select_partition_replay.py) now implements it.
 
 ## Tranche 102 replays
 
-Run these seven scripts from this directory with assertions enabled. The [proof map](../../../lean/docs/hasse-jump.md#tranche-102) and [verification record](../../../VERIFY-196.md#tranche-102-checks) distinguish these comparisons from formal results.
+Run these eight scripts from this directory with assertions enabled. The [proof map](../../../lean/docs/hasse-jump.md#tranche-102) and [verification record](../../../VERIFY-196.md#tranche-102-checks) distinguish these comparisons from formal results.
 
 ```sh
 python3 -B jump_select_screen_replay.py
@@ -1512,13 +1512,14 @@ python3 -B jump_leaf_adhesion_replay.py
 python3 -B jump_leaf_forced_replay.py
 python3 -B jump_leaf_adaptive_replay.py
 python3 -B jump_leaf_joint_replay.py
+python3 -B jump_leaf_critical_replay.py
 ```
 
 ### Prefix weights
 
 [Direct screen](jump_select_screen_replay.py) generates the offers inside the prefix, counts full components and compares with connected sets grouped by their external neighbourhoods. The 44,290 queries include overlapping blocks. Membership checks rejected 2,205 substitutions preserving the total weight. Screened rows sufficed on all 1,100 labelled graphs through five names and on 692 shuffled orders through six.
 
-[Counting and random access](jump_select_partition_replay.py) uses a supplied ordinary guide. Each table records the two connectivity partitions, closed sides, contacts and the two size counters. Cumulative predecessor counts select a history by rank. At a join the two indices are the quotient and remainder. The small-cut pass and the passes for large cuts charged to individual blocks require disjoint blocks. Overlap is rejected. All 13,212 ranks, including 1,342 charged ranks, were checked against explicit ordered triples across 10,931 queries. Tests include all induced sets through four names and forced joins on seven and eight names.
+[Counting and random access](jump_select_partition_replay.py) uses a supplied ordinary guide. Each table records the two connectivity partitions, closed sides, contacts and the two size counters. Cumulative predecessor counts select a history by rank. At a join the two indices are the quotient and remainder. The small-cut pass works for arbitrary blocks. Adding the large-cut passes without double-counting requires disjoint blocks, so this implementation rejects overlap. All 13,212 ranks, including 1,342 charged ranks, were checked against explicit ordered triples across 10,931 queries. Tests include all induced sets through four names and forced joins on seven and eight names.
 
 On 24 paths of eight edges, separating the blocks gives 1,848 triples. Bundling the common ends and all but two arms gives 383,162,462,761,132,830,650. The difference is twice $7^{24}$. Five ranks were read in the bundled table, including both sides of the boundary between the two contributions. This is a Python implementation of the partition algorithm. The Lean screen still lists offers.
 
@@ -1543,6 +1544,10 @@ On 24 paths of eight edges, separating the blocks gives 1,848 triples. Bundling 
 For 8,128 of the certified rejections some other bag lacked a passing map. A single certified local failure suffices. The controls also reject a disconnected fibre and an uncovered edge.
 
 [Both optima](jump_leaf_joint_replay.py) runs increasing budgets on 5,232 shuffled orders through six names. It mixes computed guides, the single-bag default and supplied guides that can cause excess fill. The first success gave 1,457 locally assembled trees and 3,775 fallback trees. Their bag subsets sufficed for the independent tape computation. The replay checked the measured width and $2n+1$ records, then compared the tagged cover computation on the tape with every linear extension. In 1,427 searches all proposed maps passed at the optimum. Holding these maps fixed passed all 2,114 earlier trials.
+
+[One critical bag](jump_leaf_critical_replay.py) first finds the completed width $W$ by local assembly. At positive $W$ it tests the failing bags at $W-1$ with a fresh minimum vertex cover per incident adhesion and connected sets from the opposite side. It accepts extra contacts in the improved graph. One passing map proves optimality. The fallback checks lower budgets on the original graph.
+
+All 96,227 guide–graph pairs matched elimination. There were 4,304 zero-width cases and 45,300 positive certifications. In 4,380 of those, some bag failed the certificate test. In 4,308 even another critical bag failed it. Among 46,623 inconclusive cases, 9,708 had equal widths and 36,915 had strict excess. One extra control covers a four-cycle and two paths. This search for a certificate is a written result with a Python implementation.
 
 ## Tranche 101 replays
 
