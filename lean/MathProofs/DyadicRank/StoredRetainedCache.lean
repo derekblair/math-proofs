@@ -16,7 +16,7 @@ structure Cache where
 def Cache.index (c : Cache) {n : ℕ} (x : Fin n) := cell c.inverse x.val
 
 def Cache.store (c : Cache) (q : ℕ) {n : ℕ} (o : Order (Fin n)) :=
-  interpret q c.index (depth o) 0 n c.image.tree
+  interpret (n := n) q c.index (depth o) 0 n c.image.tree
 
 def back (p : Plan) (b : Bank) (i : ℕ) :=
   let u := fetch p.w (p.ids+p.w*i) b

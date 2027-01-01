@@ -1,5 +1,7 @@
 # PR #182 · Parallel paths, bicliques and cycles on dyadic cuts
 
+**PARTIAL · [Tranche 124 on bakkie](#tranche-124-on-bakkie).** [Sections 728–745](preprints/dyadic-rank/paper.pdf#page=731) generate arithmetic programs from the retained factors and the original lists for $p\ge3$. The length estimate is independent of the walk count. All 14 Python checks and six Lean comparisons passed. Both 748-page renders matched. The 41 new modules await completion of the serial build, axiom audit and replay. Full physical costs and unrestricted fast bit time remain open.
+
 **PARTIAL · [Tranche 123 on bakkie](#tranche-123-on-bakkie).** [Sections 711–727](preprints/dyadic-rank/paper.pdf#page=714) generate a reusable walk program and recover all signed pins and the total from one file at positive arity. Both 730-page renders matched. All 34 additions compiled. The scoped audit used only standard axioms and the kernel replay covered all 6,380 theorems in 320 fresh modules. The enlarged whole family remains **UNVERIFIED**. The fast compiler from retained factors, complete physical costs and unrestricted bit time remain open.
 
 **PARTIAL · [Tranche 122 on bakkie](#tranche-122-on-bakkie).** [Sections 698–710](preprints/dyadic-rank/paper.pdf#page=701) construct the doubled adjacency lists and permutation and retain every sibling factorization for one prime. Both builds of the 713-page paper matched. All 20 additions compiled. The [scoped audit](#tranche-122-evidence) found only standard axioms in 11,047 declarations across 345 fresh modules. Kernel replay passed all 6,639 theorems. [Ten checks](#tranche-122-checks) passed, including two complete Lean–Python comparisons. The enlarged whole family remains **UNVERIFIED**. The grouped body, complete physical costs and unrestricted bit time remain open.
@@ -2289,6 +2291,87 @@ The one-line output with trailing newline has SHA-256 `6779a3b43a59824ef23ebd949
 
 **Paper through Section 497.** At `000c8cab0`, two fresh runs using the [paper recipe](preprints/dyadic-rank/README.md#reproduction) produced identical 501-page, 1,457,814-byte PDFs. Both passed `qpdf --check`. No TeX warnings, missing glyphs or box diagnostics remained. The renderer printed system Fontconfig warnings. Pages 63, 271, 353, 354 and 497–501 were inspected. TeX SHA-256 `67ad6f6de46e50115db23a6bcd7c5c3b4fddc756face14d34ff18f4a8a68c5e1`, PDF SHA-256 `fb1163488650710d7107b4f60aa31fa938771daae57b116aecc9593991c2e71f`.
 
+## Tranche 124 on bakkie
+
+**PARTIAL.** Started clean at fetched draft head `57f2e9dc57cdf15828c3842f250916b9c5ef4baa`. All three incoming CI jobs were queued. The [proof map](lean/docs/dyadic-rank.md) covers the 41 additions. The [paper](preprints/dyadic-rank/paper.pdf#page=731) adds Sections 728–745.
+
+**Input and decoding.** Take loopless outgoing lists with $e$ entries including repeats, a permutation, a rational sibling rank bound $r\ge1$ in both directions, $p\ge3$ and weights bounded in magnitude by $M$. For a nonempty host the [list interface](lean/MathProofs/DyadicRank/StoredRetainedLists.lean) fixes an anchor and writes $2n+e$ original words at width $w=2(6+\beta(n+e+2^b+1))$, where $b$ is the screened field width. The empty host returns zero. For $m=2n$, $v=e+2n$ and $h=\lceil\log_2 m\rceil$, the [packed procedure](lean/MathProofs/DyadicRank/StoredRetainedDouble.lean) doubles, prepares and factors the host and copies the thin arrays and the inverse permutation. The latter use at most $m+2hmr$ entries, excluding headers and tree structure. The per-prime bit probes from the packed lists are at most
+$$
+ w(52n+8e)+231w(rv+(m+1)r^2)(2+\beta(m+v+1))^3
+ +4w(m-1)+2hmr\,w(w+1)+3wm .
+$$
+
+**Program.** The [traversal](lean/MathProofs/DyadicRank/StoredRetainedVisit.lean) specializes the rank-48 moment compiler to the retained field strips. It uses the lists for internal adjacency actions. The [grouped identity](lean/MathProofs/DyadicRank/StoredRetainedGrouped.lean) uses the walk formula in the proof. It needs positive arity. The [emitter](lean/MathProofs/DyadicRank/StoredRetainedProgram.lean) uses $p\ge3$ and odd primes. With $E=p-\lfloor p/2\rfloor/5$ the length $g_q$ and scratch count are each bounded by
+$$
+ L=4(er+(n+1)\lceil r^E\rceil) H(h),
+$$
+where $H(h)$ is the Section 473 factor `StoredNet.allowance (n+n) p b`. The [translation](lean/MathProofs/DyadicRank/StoredRetainedPlan.lean) uses one initial zero and one six-word record per assignment including constants. It handles overwritten and aliased operands. For $u=(p+2)n$ original sites the exact cursor is $1+4u+6(g_q+1)$. One pass uses at most $2u+4L+1$ table accesses per prime, counting the output lookup.
+
+**Delivery.** [Saving the plans](lean/MathProofs/DyadicRank/StoredRetainedQueue.lean) for $t$ screened primes uses at most $t(L+1)$ body elements. Measure the maximum cursor $C$ with default zero. [Playback](lean/MathProofs/DyadicRank/StoredRetainedPlayback.lean) uses the same $C\max(b,\beta(C))$ bits across all primes. The [signed procedure](lean/MathProofs/DyadicRank/StoredRetainedSolve.lean) gives the injective total and every weighted pin. With $F$ collision words and $a_q$ binary gates, the program transfers plus $6F\sum_q a_q$ field allowance are at most $t((1+6p!)C+u+1+2Fu)$. The [signed frame bound](lean/MathProofs/DyadicRank/StoredRetainedPrice.lean) for columns, accesses, final reads and delivery is $32(u+2)D^4$ for the precision $D$ from Section 742.
+
+**Open.** Issued size and these separate counters leave the cost of generating, storing and moving all instructions, constructing and using internal adjacency actions, setting up both banks, addressing, control, remaining arithmetic and off-bank data movement open. Initializing all of the quadratic scratch reservation can already exceed the target. The unrestricted fast bit-time claim remains open.
+
+### Tranche 124 evidence
+
+The 41 new modules await completion of the serial build, axiom audit and replay.
+
+**Paper.** Both fresh offline untrusted renders with cached Tectonic and `SOURCE_DATE_EPOCH=1797292800` gave identical 2,024,019-byte PDFs. Both and the checked-in copy passed qpdf. All 25 fonts are embedded. The TeX logs have no warnings, box issues or missing characters. Fontconfig emitted host configuration warnings. The extracted layout text of pages 1–730 matched the incoming PDF. Sections 728–745 occupy pages 731–748, one section per page.
+
+```text
+2bdfcf0ce866d9bc23015457a3ed96a90496d59b00764f57f95e678156e7f20d  paper.tex
+716cb81fd4b820937f06eea568f6349bb6a480ba267e9557c569dae118af841c  paper.pdf
+```
+
+### Tranche 124 checks
+
+**Reader.** With `python3 -B` and assertions enabled the [decoder check](preprints/dyadic-rank/check_cut_bank_decode.py) and its Lean comparison matched all 120 images including all 1,236 ranks, 1,820 coefficients, 1,820 local support bits, 735 inverse entries, end cursors and probe totals. The 528 rank-zero packets contributed no payload. The image reads cost 88,488 bit probes and the inverse cost 25,776.
+
+**Independent compiler.** The [Python traversal](preprints/dyadic-rank/check_cut_bank_retained.py) uses only the permutation and archive, scatters keys in a sequential pass and evaluates internal actions with subtree matrix-vector products. This is a separate implementation. Seven primes and four hosts at arities 4, 1, 2 and 4 gave 392 packets and 28 programs, with 406,231 gates, 231 grouped calls and 5,957 unscaled adjoints. All 79 signed pins matched, including 45 negative ones. The four totals were $0,-1,24,-1612$. The largest host had peak four at five and three at three. These tests include zero inputs with live adjoints and two vanishing collision coefficients.
+
+All 14 listed Python runs passed. From [the paper directory](preprints/dyadic-rank/) run each script with `python3 -B`. For the six comparisons, save each `--emit` result to private scratch, check it as Lean source with the flags above on the freshly built objects and pass plain stdout to the corresponding `--verify FILE`. The bucket and stamp scripts run only in comparison mode. The table gives SHA-256 digests.
+
+| Script | Script SHA-256 | Python stdout SHA-256 |
+|---|---|---|
+| [check_cut_bank_decode.py](preprints/dyadic-rank/check_cut_bank_decode.py) | `a1c85a49341c4d7951098ead139ba2b4841159241bebd7f415e5cba55bce8a20` | `c2a5b8f16d932ba023a01cc6ed25189aeb4c7000497de2835192db4801491a6d` |
+| [check_cut_bank_retained.py](preprints/dyadic-rank/check_cut_bank_retained.py) | `c6f2a395a2bbb49f7cf2c8fd30971dae3fe8f392c058d42ca265d0d4441a3d5e` | `4f51260a97646abf39f70261f1af2e2fe4f0a5949f29c81e361f668dffe5b2df` |
+| [check_cut_bank_body.py](preprints/dyadic-rank/check_cut_bank_body.py) | `b91ea1ed0cb91615854bd52569e404695aa96db5dfcd0fb912c9c02d90806a09` | `0d1418cc34457739202df58125e0310b4e6217194109b8357ca5df01520b9f96` |
+| [check_cut_bank_frame.py](preprints/dyadic-rank/check_cut_bank_frame.py) | `05fd3e5c79dcc9d5e52e51d3533c82d9abf6030f3d1680b3f2e3affdbd8864dd` | `14f5f6a5aee395730915a30fd0c8a2bb881a25475ad387d8fdc5280879948f42` |
+| [check_cut_bit_pins.py](preprints/dyadic-rank/check_cut_bit_pins.py) | `13c51977dcad0d3bef69787b7bf64d301a68f83e243778673947c0f1311658e8` | `bbb7abc68bec24bbd6eff27ca99302f0e52044a072e8fb88af85690ecbfd622d` |
+| [check_cut_bit_packed.py](preprints/dyadic-rank/check_cut_bit_packed.py) | `0f27dc69e91b41fae1bc6089f79b8f48ef755bcf62d377b3188f7643cbbd63b2` | `04405ab03e81fa71d71b9a4e4489727a3a25ed13cbddedd8b57e91f0299d7c05` |
+| [check_cut_bit_compiler.py](preprints/dyadic-rank/check_cut_bit_compiler.py) | `12e43757066bf5a860c9e8d1f473f17bc63f5b49c0c3644075d57a48e40276cb` | `bde00a690d0b669cc280270324b06820c13d72b07613b59f02b4f787aa1d8214` |
+| [check_cut_bit_rounds.py](preprints/dyadic-rank/check_cut_bit_rounds.py) | `e750637117935931a0fdeeeacbf4d8c27bd0b43fd74449100e42db5f7c513794` | `4a75a3f6219af1753d4a318034dcb3fdff3e8925baed2ecb85ac96fbd217a114` |
+| [check_cut_bit_walk.py](preprints/dyadic-rank/check_cut_bit_walk.py) | `d1fc095847685ecf55efb0d051df7321ce940174101e6fc1d0594f5bea4da247` | `eaaf25517328a8c2ed9ac4811de7f74199b1b06a7850d1bb27cb44a11bc7a90d` |
+| [check_cut_bank_reuse.py](preprints/dyadic-rank/check_cut_bank_reuse.py) | `23e4fe3ebac3b7cb01af50f85761e5d4b416c3e9398d24630d7ab0e04eb48c13` | `798e14d65942e5c222b0b0ed3423758ebce049c44516bf974331f522b43718ef` |
+| [check_cut_bank_lift.py](preprints/dyadic-rank/check_cut_bank_lift.py) | `600a96503489f750c005ca8a209dc3690a7ebada30bb279eb2e1b319ef0441a7` | `c26940de92f2752dc002fdf93fd929feb5f4fb0c74c52edc4d1ed035cb59a062` |
+| [check_cut_bank_fast.py](preprints/dyadic-rank/check_cut_bank_fast.py) | `0850a36ed2d7a43c20365f4b8b4c2a128021bc0cb33d61ee6face4d6ebea34b5` | `75f327e63a31dda982b9a66eb2e6c3a33dee3b60c2ae5cec66b233a40ff18bb0` |
+| [check_cut_bank_double.py](preprints/dyadic-rank/check_cut_bank_double.py) | `9120bda750f94253d980b872a274fc5732341999eb30ccd403cc7d138c868bc2` | `c095c8f8a2cc0a27bd71169a6aaa6c139ad1b0af0ee4fe6da0e0dd991fef83a9` |
+| [check_cut_bank_archive.py](preprints/dyadic-rank/check_cut_bank_archive.py) | `7fa43aeeeabef25dc4ea92a182a7313564e6888c3c9e6dd181699ff1d52fa768` | `f4793d7b2fc4572286c13b1f3044f834508500248b654fa7f7eceb3969a85321` |
+| [check_cut_bit_buckets.py](preprints/dyadic-rank/check_cut_bit_buckets.py) | `54c822897f9e25b7fab4e266cb14777cc002cfa6924ef561fa539ce03dc61320` | Comparison only |
+| [check_cut_bit_stamps.py](preprints/dyadic-rank/check_cut_bit_stamps.py) | `f2e61cbdf119e2e4a0fafd5e375c4a0a2157803562126282084513206b40efef` | Comparison only |
+
+All six comparisons passed. The generated program, Lean stdout and comparison stdout digests follow.
+
+```text
+e0888483d7d99eebf0e339fa4bd67929ba453d0d34b577c377590bb37e1e4e5b  bank_decode.lean
+2136dcd38b5353518b33e2f1853193611e9e722ad1cc3d440144bd854f54570e  logs/bank_decode.log
+e8c26f72d732e9d1aea54b649547ed6873d7947123d856039ad5d1369c0f6557  bank_decode.comparison
+5a4453ce7ff520cf514a3f5b58aa49b473079dc26edcfd6d100421bcb525cdf6  bank_body.lean
+df180f23362c57d7363b9cf61b7b42a145a8b9d333b925a10b723fddd1e0c487  logs/bank_body.log
+694aada53babf6a32039e086a973e8235fd8d12918160152ebe1ccdd65fc3289  bank_body.comparison
+d0741b29b3ea703a08593a5bac47dc66453edad82fc38060d8cd008e72d7d908  bank_frame.lean
+cb6e6a66708b2269b2bf6dcba3d3c584a7caa2e79f9a439016a8ef6f2768da83  logs/bank_frame.log
+487a1a0d39e1eb310b0d9c0d4ee228d055cec89eda7c3f2fe8bde8fa83b82444  bank_frame.comparison
+c6bc2310e0bd9f9b8d89348f4be5b93bb0bf8dbd723bd045beeede0f33e3748f  bit_stamps.lean
+f2de3d0d08228074a00eb5d0405ae83909e445f2edd6fed59bfd359dfe7550c3  logs/bit_stamps.log
+cd7de102c81d9289176bbb544a298e46a4b26ecd857a16a6cae4abb88e46588b  bit_stamps.comparison
+30c5d355a6345f151989073676a1f698cf7c30a2a852642bc19053eb9f8e1db5  bit_buckets.lean
+294b65f41b39b32009d819086bf97364a471acea1bc254299471fc3b2f0ccfc2  logs/bit_buckets.log
+c41af97dffa6139e68ddc5482fdd2b0115acf92d562e7978c2e5dc42c07ee5c0  bit_buckets.comparison
+b830f946ba70c8bdf66328c59bb290f9ba794d8080f5770e0f6518ae413cca9d  bank_archive.lean
+5720ddcab9f2be69b266c5d4f953b1957e9906f67700d8a524eec75adc3605d7  logs/bank_archive.log
+0ebffc49dd9c1313ffb3cebe224b4f30f051fb84347c9dfced11faa2a358db34  bank_archive.comparison
+```
+
 ## Tranche 123 on bakkie
 
 **PARTIAL.** Started clean at fetched draft head `c41b8ce4170ca0ecce5868b961c82ec33c078a45`. All three incoming checks were queued. The [proof map](lean/docs/dyadic-rank.md) links 34 additions for [Sections 711–727](preprints/dyadic-rank/paper.pdf#page=714).
@@ -4097,6 +4180,8 @@ printf '%s\n' MathProofs.DyadicRank.Stored{BankStrip,BankHost,BankPrimes,BankRou
 **Paper through Section 502.** Two fresh cached, untrusted Tectonic 0.17.0 runs at `SOURCE_DATE_EPOCH=1797292800` produced the same 506-page, 1,471,194-byte [PDF](preprints/dyadic-rank/paper.pdf). Both and the repository copy passed `qpdf --check`. All 24 fonts are embedded. No box diagnostics or missing characters appeared. Fontconfig warned about the system `49-sansserif.conf` file. See [reproduction and hashes](preprints/dyadic-rank/README.md#reproduction).
 
 ## Remaining proof obligations
+
+**After tranche 124.** For the new retained route, bound actual generation time of the tiled and adjacency instructions and the physical storage and retrieval of all plans. Replace or price the quadratic initial fill, back the thin arrays and name table, and complete control, arithmetic, addressing and storage through input, prime screening, signed reconstruction and output. Establish a joint bit-time bound. The earlier walk route still needs physical bucket, stamp and related control costs.
 
 **After tranche 120.** Implement permutation and compaction from the raw file. Connect the source merge on the bank, collecting child outputs, transferring the matching rows and identifiers in order and reusing storage under a proved bound. Choose widths and allocate all files. Generate legal moment and grouped programs within the cursor bound independently of the walk count. For the doubled host build the ordered rows and spaced descriptors, prove the generated body's grouped forward contract and pack the packets, coefficients, updates and signed reconstruction. Charge arithmetic, addresses, control and all storage. The direct file still needs physical stamp, bucket, stack, directory, prime and CRT loops. Build, audit and replay the enlarged family together.
 

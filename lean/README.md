@@ -5,7 +5,7 @@ They are organized in a single library grouped by mathematical discipline (`Math
 
 See the [Comparator README](ComparatorChallenges/README.md) for more information about how to verify exported theorem statements against trusted challenge files, [`docs/`](docs/) for per-family formalization scope documents, and [`formalization.yaml`](formalization.yaml) for the machine-readable catalogue.
 
-For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–727. [Tranche 123](../VERIFY-182.md#tranche-123-on-bakkie) adds a [generated grouped program](MathProofs/DyadicRank/StoredBodyGraph.lean), [signed file procedure](MathProofs/DyadicRank/StoredBodyFile.lean), [bank reuse across primes](MathProofs/DyadicRank/StoredBodySeries.lean), [cost bound](MathProofs/DyadicRank/StoredBodyBudget.lean) and [product sharing](MathProofs/DyadicRank/StoredBodySharedFrame.lean). The cost depends on the number of two-edge walks. The fast rank-based implementation remains open. [Tranche 112](../VERIFY-182.md#tranche-112-on-nibbles) remains the last whole-family run.
+For PR #182 the [proof map](docs/dyadic-rank.md) covers Sections 1–745. [Tranche 124](../VERIFY-182.md#tranche-124-on-bakkie) connects the [packet reader](MathProofs/DyadicRank/StoredRetainedCache.lean), [moment compiler](MathProofs/DyadicRank/StoredRetainedProgram.lean), [grouped identity](MathProofs/DyadicRank/StoredRetainedController.lean), [saved plans](MathProofs/DyadicRank/StoredRetainedPlayback.lean) and [signed answers](MathProofs/DyadicRank/StoredRetainedSolve.lean). For $p\ge3$ the issued length depends on the sibling ranks and list sizes. Pricing all physical operations remains open. The 41 new modules await completion of the serial build, axiom audit and replay.
 
 ## Building the Lean library
 

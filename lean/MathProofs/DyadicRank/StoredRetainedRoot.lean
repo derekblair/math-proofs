@@ -36,7 +36,7 @@ theorem root (hG : ∀ x, x ∉ G x) (hf : Inverse o f)
   have he : depth o = p.depth := by rw [depth,Arena.length_eq]; rfl
   have hw := load_probes p.w z.bank p.depth 0 p.n p.top
   rw [show (cuts p.depth 0 p.n).length = _ from p.count] at hw
-  unfold read
+  dsimp only [read]
   rw [he,load_next]
   refine ⟨hs,congrArg Prod.fst hz.scan_end,hw.trans ?_⟩
   exact Nat.add_le_add (le_of_eq (by ring)) (Nat.mul_le_mul_right _ hs.words)
