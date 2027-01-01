@@ -31,8 +31,8 @@ theorem call_spec (hi : Pool.Index N (List.range n) idx w (idx+w*n) b)
     let ys := (merge M (pick q) t d xs).chosen
     let z := call q n d ids idx i a raw src dir dst tmp out w t b
     let A := panel (ZMod q) n N t xs
-    let B := panel (ZMod q) n N t ys
     let l := Project.frame M t xs ys out w
+    let B : Matrix (Fin l.a) (Fin n) (ZMod q) := panel (ZMod q) n N t ys
     let c := z.2.2.2.1
     z.1 = ys.length ∧ z.1 = A.rank ∧ Packed dst w c ys ∧
       z.2.1 = (keys M t xs).length ∧ z.2.2.1 = (keys M t ys).length ∧
@@ -56,7 +56,7 @@ theorem call_spec (hi : Pool.Index N (List.range n) idx w (idx+w*n) b)
       rw [List.mem_range'_1] at hx
       exact (inside dir w (⟨x,by omega⟩ : Fin n)).trans hn
   have v := Pool.fromRaw_spec List.nodup_range' ht hq (by rwa [List.length_range']) e d
-  rw [List.length_range'] at v
+  rw (occs := .pos [1]) [List.length_range'] at v
   obtain ⟨hv,hv',py,hm,hk',hz,hm',hw',cv⟩ := v
   refine ⟨hv,hv',py,hm,hk',hz,hm',(hu.widen le_rfl (hs.trans hs')).trans
     (hw'.widen ((Nat.le_add_right ..).trans hs) le_rfl),?_⟩

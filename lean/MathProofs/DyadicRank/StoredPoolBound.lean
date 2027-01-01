@@ -43,7 +43,12 @@ theorem direction_le (w : ℕ) (hr : 1 ≤ r) (hx : 1 ≤ xs.length)
   unfold callPrice
   have hf' : Project.budget xs.length (keys M t xs).length (volume M xs)
       (volume M z.chosen) (Project.frame M t xs z.chosen 0 w) ≤
-      allowance w r L xs.length (volume N xs) := hf
+      allowance w r L xs.length (volume N xs) := by
+    refine le_trans ?_ hf
+    unfold Project.budget Sort.fee
+    exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add
+      (Nat.mul_le_mul_left _ (Nat.add_le_add (Nat.add_le_add_left hv _) le_rfl))
+      le_rfl) le_rfl) le_rfl
   refine (Nat.add_le_add hs (le_trans (le_of_eq ?_)
     (Nat.add_le_add (Nat.add_le_add he hg) hf'))).trans_eq (by ring)
   unfold fullPrice price setup

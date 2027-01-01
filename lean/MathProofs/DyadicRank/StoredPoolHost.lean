@@ -23,7 +23,7 @@ theorem aggregate_le (q w : ℕ) [Fact q.Prime] (hr : 1 ≤ r)
   have hx : (List.range s.n).length ≤ 2^h := by
     rw [List.length_range]
     exact Nat.le_pow_clog (by decide) s.n
-  have hp := generated_le q (Raw.compact_simple ..) hb
+  have hp := generated_le q (Raw.compact_simple N (List.range s.n)) hb
   have ht := totalPrice_le hr (le_refl h) hx hp (le_refl (bits (volume N (List.range s.n)))) w
   rw [List.length_range] at ht
   have hh : h+2 ≤ s.logSize := s.data_le.2.2.2
