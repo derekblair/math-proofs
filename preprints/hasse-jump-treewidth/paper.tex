@@ -39,7 +39,7 @@
 \title{Counting minimum-jump extensions\\
 is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 107)}
+\date{Preprint, 1 January 2027 \quad (math-proofs PR \#196, tranche 108)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -323,8 +323,16 @@ Tranche 107 treats direct joint reconstruction without the
 root filter and gives a sharp bound for local first reads
 (Sections~\ref{sec:weave} and~\ref{sec:local-tape}).
 The compact scan accepts exactly the finite certificates
-defined there. Deriving certificates from arbitrary feasible
-instances and charging the entire algorithm remain open in Lean.
+defined there.
+
+Tranche 108 proves that every feasible instance supplies such
+certificates. The same conclusion holds for a direct scan at
+arbitrary degree (Theorem~\ref{thm:common-projection}). The
+new machine bound covers an entire binary fork after indexing
+and pricing. Section~\ref{sec:terminal-pieces} gives a split
+tree for all lower thresholds and a sufficient condition for
+guide recovery. The end-to-end time bound and the unrestricted
+sharper simultaneous bound remain open in Lean.
 
 We use the cost model from the Hasse-treedepth paper of PR~\#191.
 Its running-time laws hold for a concrete tree machine, and its
@@ -19383,9 +19391,8 @@ the two children in order.
 
 The executable \lean{Weave.search} instantiates the lemma with
 the computed minimum prices and compact lists. Its failure
-excludes certificates for these tests. Proving that a suitable
-global optimum always induces such a certificate still requires
-the converse projection and comparison argument. The lemma
+excludes certificates for these tests. The converse projection
+argument appears in Section~\ref{sec:common-projection}. The lemma
 makes no running-time claim for the fitting trials or the
 recursive search.
 
@@ -19469,8 +19476,8 @@ table, including duplicate rows. Composing the list programs
 and Lemma~\ref{lem:local-tape} now produces the first tape in
 polynomial time in the coded input size
 (\lean{Program.lookup\_eq}, \lean{Program.lookup\_time}).
-Implementing the cell primitives for the profile encoding
-and generating the initial list still require separate bounds.
+Section~\ref{sec:local-components} implements the cell tests
+and generates this list from separate components.
 
 To recover the labels, map each index back to its cell in
 the ordered list, retaining the arity. Every position of a
@@ -19511,8 +19518,9 @@ upwards and rules out competing demands from siblings. With
 $a\le w$ and original bag sizes at most $m$, the fibre and crossing
 arguments then give a layout with parameters $3a,m$
 (\lean{Nested.Undivided.layout}). The proof assumes the minor map
-and the condition at unmarked edges. Deriving both through the
-sequence of splits remains a written argument.
+and the condition at unmarked edges.
+Section~\ref{sec:terminal-pieces} proves both through the
+sequence of splits under a separation hypothesis.
 
 \paragraph{Local bounds for many inputs.}
 For Lemma~\ref{lem:many-ports}, \lean{Many.simultaneous}
@@ -19538,8 +19546,475 @@ of choices by
 This counts both local subsets, one generated output and each
 incoming record with its slot, including inactive slots and
 duplicate scripts. The bound concerns list sizes before testing.
-The full many-input scan, attachment of hidden branches across
-blocks and the machine time of the algorithm remain unproved in Lean.
+Section~\ref{sec:many-read} uses these lists for direct reconstruction.
+
+\subsection{Computing all roots from separate component lists}\label{sec:local-components}
+
+\begin{lemma}\label{lem:local-components}
+For a fixed pair of incoming targets, supply the local graph,
+interfaces, capacity and blank padding record, the list of
+priced bags, two lists of indexed incoming subtrees and a
+priced output alphabet. The tree machine returns all attainable
+roots with their first labelled tapes in time polynomial in
+the total coded input size. Attainability allows derivations
+over any finite local directory.
+\end{lemma}
+\begin{proof}
+List each mask in increasing order. Represent a bag $B$ by
+its list and the price of $B\cap S$ for outgoing interface
+$S$. Use zero for an absent input. Number the other records
+by first occurrence in root-first order, identifying equal
+subtrees even at different positions. Each record gives the
+root mask, load and fork bit. At a fork include both child
+numbers and a bit saying whether the right child is the empty
+terminal of load zero. Thus two active successors must have
+the ordered child numbers. A sole active successor may repeat
+this fork, or take its left child if the bit is set. The empty
+terminal itself is active when selected. These tests recover
+the precise incoming relation (\lean{Local.next\_eq}).
+
+Write $H$ for the number of output heads. Number them from one,
+again reserving zero for absence. A header gives the mask and
+price, the terminal or fork bit, and the load or exposed word.
+It also gives numbers for the represented target and, at a
+fork, the two saved descendants, using a shared index in
+which the empty terminal has number zero. To form a new fork
+with two children, use the two represented target numbers.
+For a unary extension of a fork retaining the same mask,
+prepend the new load and shorten the word. The saved numbers
+then stay unchanged. In every other unary case use the child
+target and the empty terminal.
+
+For shortening, convert loads to ranks. Enumerate ordered index
+pairs and test each bracket by a scan of the intervening ranks.
+Apply the first permissible deletion, leaving the list fixed
+if none exists. The initial length suffices as a loop bound.
+Each intermediate length is at most the initial one, and every
+rank at most the original maximum. The resulting quadratic
+bound on intermediate code sizes suffices for a polynomial
+fold. Decode the ranks (\lean{Local.pts\_compress}).
+
+For each head $h$ of mask $C$, enumerate permitted loads by
+filtering $0,\dots,K-|C|$ with the two interval tests. List the
+tuples $(h,i,x,y)$ for which sending load $i$ with active
+heads $x,y$ gives $h$. Compare the bit, word and saved numbers
+as the result mask is already fixed. First indices separate
+each listed descendant from all other targets. This procedure
+constructs the exact dictionary (\lean{Local.build\_eq}).
+If prices are at most $\mu$, the dictionary has at most
+$2H(\mu+1)(H+1)^2$ rows (\lean{Local.dictionary\_bound}).
+For a candidate with $C=B\cap S$, add the two input loads
+to $|B|-|C|$, round at the stated price and look up this
+tuple with inactive children replaced by zero. The capacity
+test ensures that the rounded load is permitted.
+
+Take the ordered product of bags, seen sets from the same
+mask list, the two slot lists and the heads. Filter by
+inclusion, capacity and output mask. This recovers the compact
+list in order (\lean{Local.generate\_eq}). Inclusions use
+membership scans, unions use concatenation with equality by
+mutual inclusion, and the edge test scans the supplied arcs.
+The tests implement the hypotheses of
+Section~\ref{sec:local-tape} (\lean{Local.correct}).
+Filter for the full seen set and prescribed root indices
+and return the first tape for each success. The compact-list
+transfer makes this exhaustive even over arbitrary original
+directories (\lean{Local.machine\_iff}). The list operations
+and tape bound give the time claim, even if queries are
+repeated (\lean{Local.machine\_time}).
+\end{proof}
+
+At one guide fork supply the two lists of child offers separately,
+each with its root bag and indexed subtrees. For every pair
+run the procedure above and concatenate the left root bag, the
+local bag and the right root bag. Read this list as a union,
+and the output head number as its represented target. Each
+result carries the local tape. The two list traversals preserve
+polynomial time even when the dictionary is rebuilt for every
+pair. If the supplied lists represent the child offer sets, the
+decoded results represent exactly the parent offer set
+(\lean{Local.fork\_iff}, \lean{Local.combine\_time}).
+
+This charge includes transition generation, directory formation,
+rule compilation, closure and local reconstruction. It starts
+after preparation of the separate lists and their shared
+indices and ends before assembly across the guide.
+
+\subsection{Joint reconstruction at arbitrary degree}\label{sec:many-read}
+
+The following positive result uses a finite output alphabet at
+each node. It applies to the generated lists above and also to
+shorter supplied lists. The alphabets must include the proposed
+\emph{intermediate} outputs of a successful local derivation.
+
+\begin{lemma}\label{lem:many-read}
+At each node of a supplied rooted guide let $U$ be the local
+bag, $S_0\subseteq U$ the outgoing adhesion and $D_1,\ldots,D_m$
+the child regions. Assume $D_i\cap D_j\subseteq U$ for distinct
+children. Each edge in the region must have both ends in $U$
+or both ends in one $D_i$. Use $S_i=D_i\cap U$ on the edge to
+child $i$. The following scan and reader recover a single
+width-$k$ decomposition realizing any returned top target.
+They succeed exactly when there is a compatible family of finite
+local derivations for these tests and alphabets.
+\end{lemma}
+\begin{proof}
+The edge condition holds for ordinary linked guide bags covering
+the graph. An edge with both ends in a child region may be covered
+at the parent or in another branch. In either case both ends
+occur in the parent and hence at the child root. Thus each
+child guide covers its own induced graph. Induction supplies the
+conditions throughout the guide (\lean{Many.Rose.build}).
+
+For fixed child targets enumerate a bag $B$ and a seen set $F$
+in $U$, an output target in the alphabet, and for each input
+either an inactive slot or a subtree of its target. Use the
+local graph tests of Section~\ref{sec:weave}, trying zero, one
+or two successors, with an absent successor contributing the
+empty state. Test $B\subseteq F$. An active slot has root mask
+contained in $B$ and boundary union contained in $F$.
+Check the ordered successor relation separately on every slot.
+With incoming loads $q_i$, zero when inactive, require
+$|B|+\sum_i q_i\le k+1$. Round
+$|B\setminus S_0|+\sum_i q_i$ at the price of $B\cap S_0$.
+Drop a successor on output when its seen set meets $S_0$
+only in $B$. Require the resulting target to compare below
+the proposed output. To decide this comparison try matching
+both forks, advancing only the first, or advancing only the
+second, with the prescribed empty padding in a one-sided
+step. The sum of the two fork counts decreases strictly
+(\lean{Many.compareOut\_iff}).
+
+At the root require $F=U$ and all incoming slots equal to the
+full child targets. Starting there, each successor test
+preserves membership in the corresponding list of slots.
+Consequently every derivation on any finite list over the same
+output alphabet transfers unchanged to this directory.
+First discovery gives the reverse implication
+(\lean{Many.mem\_solve}). Keep one copy of each successful
+target. Induction from degree zero gives the claimed certificate
+equivalence (\lean{Many.records\_iff}).
+
+For reconstruction, recover the first compatible tuple of child
+targets and root label, then read the first local derivation.
+Fit the child trees to its projections. At each position process
+the inputs in index order. Peel extra copies and hidden branches
+as in Section~\ref{sec:weave}. Changing one input leaves all
+previous splits intact. At an absent common successor the padding
+trees have empty roots and no local names, so their private
+branches can all hang at an empty root. Otherwise recurse on
+the two vectors of successor trees. A local name in the union
+bag or union of seen sets lies in $B$ or $F$, respectively.
+Every other name belongs to a unique input. Thus the local
+tests and that input's linkedness give the three connectedness
+conditions at the common fork. The private contributions fit
+the tested charges.
+
+Restore the peeled branches in reverse order. Only one root
+changes at a time. A returning branch meets every other input
+only in $U$, hence only through its own attachment. The same
+holds for its intersection with $S_0$. The copy construction
+therefore preserves the output realization and all old bags up
+to enlargement. Fit to the proposed output. Every local and
+child edge is covered in this one tree (\lean{Many.together}).
+Applying this construction at every level proves the assertion
+(\lean{Many.search\_sound}).
+\end{proof}
+
+Before removing duplicates, the sum of directory lengths over
+all tuples from the generated alphabets is the product of the
+corresponding list lengths, weighting each input by its slots.
+Distribute the product of slot counts over the incoming lists,
+including repetitions. Thus the same cubic exponent bounds
+the sum over all generated tuples (\lean{Many.count\_bound}).
+The actual child lists are duplicate-free subsets of the
+respective alphabets. Each child contributes at most its original
+sum of slot counts (\lean{Many.available\_bound}).
+The finite replay checked $21\,844$ joint trees for zero to
+six inputs on two local names, including $61\,896$ attachments
+under padding. The next section establishes when such certificates exist.
+The directory bound leaves open the machine cost of the
+scan and the restoration of copies.
+
+\subsection{From a feasible tree to compatible certificates}\label{sec:common-projection}
+
+\begin{theorem}\label{thm:common-projection}
+Fix a symmetric graph, a threshold $k$ and any linked guide
+covering all names and edges. Use the minimum mask prices.
+For a binary guide use the compact search of
+Lemma~\ref{lem:joint-guide}. For a guide of arbitrary finite
+degrees use Lemma~\ref{lem:many-read} with the generated
+output alphabets, including at degree zero. Each search
+returns a decomposition if and only if the graph has treewidth
+at most $k$. No location of an adhesion at the root of the
+returned tree is prescribed.
+\end{theorem}
+
+\begin{proof}
+The readers give the forward implications. For the converses,
+choose one feasible tree $T$ with all bags open-linked by
+Lemma~\ref{lem:layout-linked}. We will use this same tree
+on every edge, even when the accepting derivations have
+different lengths.
+
+\paragraph{The reference targets.}
+Put $K=k+1$. At a region $D$ with interface $S$, mark
+each bag $W$ of $T$ with mask $W\cap S$ and load
+\[
+ p+\begin{cases}
+ K-|W| & \text{if } |W\setminus D|<p,\\
+ 0 & \text{otherwise},
+ \end{cases}
+ \qquad p=|(W\cap D)\setminus S|.
+\]
+Retain a successor precisely if some name of $S$ below it
+is absent from the current bag. Form the corresponding target,
+placing a sole retained child on the left with empty padding
+on the right. The union of masks is the set of interface
+names occurring in the subtree, since each deleted branch
+contributes only names already in the current mask. A terminal has no such names
+beyond its mask. Hence a retained child cannot be a terminal
+of empty mask, at any load.
+
+Write $s\preceq t$ for the comparison of
+Section~\ref{sec:many-read}. Call a target padded if every
+right child that is a terminal of empty mask has load zero.
+In particular all the reference targets are padded.
+If $s\preceq t\preceq u$ and $u$ is padded, then
+$s\preceq u$ (\lean{Weave.compare\_into}). Induct on the
+total number of forks. One-sided steps on the outside
+can be taken first. Two steps advancing just the middle
+tree cancel. For two simultaneous steps compose the
+corresponding child comparisons. In a mixed step an
+entry below empty padding must itself be empty padding.
+An entry above empty padding at the right of $u$ must
+also be padding, by the hypothesis. This permits the
+one-sided step on the remaining pair.
+
+The restriction on the final target matters. Write $p$ for
+the empty tip of load zero, $q$ for the empty tip of load one
+and $[a,b]$ for a fork with empty mask and load zero.
+For a singleton tip $a$ of load zero put $s=[a,p]$.
+Then $s$ compares below $[s,p]$ and $[s,p]$ below $[s,q]$,
+but $s$ does not compare below $[s,q]$. Matching both
+children would compare a tip with a fork. Advancing only
+the first side has the same obstruction, and advancing
+only the second requires $q=p$. The finite replay on
+$2\,116$ targets found $1\,280$ failed compositions,
+all with unpadded destinations. All $37\,288$ compositions
+into padded destinations passed.
+
+\paragraph{Aligning the inputs.}
+At a site with bag $U$ and a position of $T$ with bag
+$W$ and subtree union $F$, prescribe local bag $W\cap U$
+and seen set $F\cap U$. Each incoming slot is active
+with a target below its reference, or inactive with a
+terminal reference. The root mask in an active slot agrees
+with the reference mask and its boundary union agrees too.
+Its charge is at most the corresponding allowance. Inactive
+slots cost zero. The simultaneous rounding result therefore
+gives capacity and an outgoing charge at most the reference
+load, for every such tuple (\lean{Many.Converse.pays}).
+
+Inspect the last comparison rule at an active input.
+It gives a legal move to slots below the retained children
+in their original positions, or it consumes an extra unary
+fork on the input side (\lean{Weave.advance}). In the first
+case a sole right successor can take the saved left child.
+When both successors were retained, the right one cannot be
+padding. A discarded successor can use an inactive slot,
+since every interface name there occurs at the parent and
+hence at the successor root by linkedness.
+
+If one input needs an extra fork, repeat the local position,
+advance that input along its unary edge and let the other
+inputs wait. A waiting fork stays fixed and a terminal
+becomes inactive. The sum of the remaining input fork counts
+strictly decreases (\lean{Many.Converse.align\_all}). The
+repeated position has the same seen set. On output it either
+collapses to a terminal or adds a unary copy comparing below
+the original reference (\lean{Weave.copy\_out}). Once no
+input needs such a step, descend in $T$ at all inputs at once.
+This is induction first on the subtree of $T$, then on the
+sum of fork counts at a position.
+
+\paragraph{Keeping the output in the list.}
+Intersecting the graph tests with $U$ preserves them.
+For each incident interface, the test for a fresh name
+gives the same result before and after restriction since
+the interface lies in $U$. In the binary scan delete a
+successor seeing only names in the current local bag.
+Its contribution to the seen union is redundant and all
+its ports are inactive. If just the right successor remains,
+the unary rule accepts it in the single available position.
+
+Combine the obtained child outputs and the rounded charge.
+By the comparisons on the children and the allowance at this
+position, the raw result compares below the reference.
+The compressed head compares in both directions with the raw
+result. Thus it passes the local output test and compares below
+the reference by padded composition. To see membership in the
+generated alphabet at every intermediate step of the
+many-input scan, represent the sum of the incoming charges
+temporarily by a single empty-mask terminal with that load.
+Only this sum enters the output calculation. The binary
+bound on the head and its construction script now applies
+unchanged (\lean{Many.Converse.packed\_step}). All incoming
+tests still use the original vector. Generation depends on
+the outgoing interface, prices and capacity, so using the
+whole region in place of the local bag when listing the heads
+gives the same alphabet. This proves the induction for any
+number of inputs, starting with the empty vector
+(\lean{Many.Converse.answers}).
+
+\paragraph{Induction up the guide.}
+A binary leaf uses its own catalogue. Restrict $T$ to the
+leaf region, initially keeping the exact counts $p$.
+The retained tree admits a clean labelling. Two retained
+children each introduce a name missing in the other branch
+and their fresh sets are disjoint. A single live branch
+uses the unary construction, and a wholly hidden subtree
+gives a terminal. The leaf shortening lemma preserves the
+root bag and gives a catalogue entry below this exact
+profile (\lean{Weave.exact\_offer}). Increasing the loads
+to the displayed allowances gives the desired comparison.
+
+At an internal site take the child records furnished by
+induction. Start with all their slots active at the root
+of $T$. The seen set is then all of $U$. The construction
+produces an actual record below the outgoing reference.
+For the binary scan this gives a compatible certificate
+(\lean{Weave.project\_certificate}). For arbitrary degrees
+the tuple occurs in the product of the child lists, and
+removing duplicates preserves the resulting target
+(\lean{Many.Converse.available}). Applying these statements
+at the empty top interface proves the converses
+(\lean{Weave.search\_iff}, \lean{Many.Converse.exact\_width}).
+\end{proof}
+
+For the directory bound start with the trivial cut of the
+whole graph. At a child, a crossing edge covered within the
+parent region meets the child adhesion by the edge and
+intersection conditions. An edge leaving the parent region
+meets its outgoing interface inside the parent bag and hence
+also meets the child adhesion. Thus all prices are bounded by
+the respective adhesion sizes. The cubic exponent of
+Section~\ref{sec:layout-steps} applies to the sum of the actual
+directory lengths at each site (\lean{Many.Converse.node\_bound}).
+
+On a numbered order, try thresholds from zero through the
+number of names. The first success has optimum Hasse width.
+Use subsets of its bags for the tape and the separate jump
+algorithm for the extension. This gives both optima and tape
+length $2n+1$ (\lean{compactReport\_both},
+\lean{roseReport\_both}). The binary algorithm may use the
+earlier guide finder, which returns a single bag containing
+all names if its bounded search fails. The correctness
+argument allows this large bag. A time bound must account
+for finding the guide, its bag and interface sizes and the
+work done after the first successful trial.
+
+\subsection{Terminal pieces at almost-clique intersections}\label{sec:terminal-pieces}
+
+The two assumptions of \lean{Nested.Undivided.layout} can be
+discharged for the following part of Theorem~\ref{thm:nested-price}.
+The order of the splits and the choice of exceptional names are free.
+
+\begin{lemma}\label{lem:terminal-pieces}
+Let $G$ have width at most $k$ and a binary guide with bags of
+size at most $m$. Suppose $a\le k$. At each guide edge whose empty-mask
+price in $G$ exceeds $a$, suppose the intersection is an almost-clique
+in $G_k$. Starting from $G_k$, split at eligible sets until none
+remain. At each split one may use any exception set of size $d$
+leaving a clique, provided there are at least $\max(2,d+1)$ full
+components. Then every final piece has a layout with crossing covers
+of size at most $3a$ and blocks of size at most $m$. On giving
+retired names singleton blocks the guide search succeeds at
+$3a,\max(1,m)$. At every threshold $t\le k$, $G$ passes the width
+test exactly when all final pieces pass. Including the leaves, the tree
+has at most $1+2q$ nodes for $q$ missing unordered pairs in $G_k$.
+\end{lemma}
+\begin{proof}
+For each child, discard its component from the list of full
+components if present. Inject the exceptions into the remaining list.
+Contract each assigned component onto its exception. Each such
+component touches the whole separator and misses the retained open
+side, so the distinct surviving images of edges give exactly the
+edges after completion. Use a total map fixing all other names.
+A deleted name outside the child stays retired. Before the next
+contraction isolate these names. To see that fibres of the composite
+are connected, propagate reachability through one old fibre at a
+time, using a lift of each intermediate edge to reach the next fibre
+(\lean{Nested.Piece.project}).
+
+Every child loses a vertex, even for an empty cut. Conversely take
+a tree for each child and expose the completed separator at its
+root. Join the trees by a chain of forks carrying just that separator.
+Different children share only separator names, and every original
+edge lies in a child. This proves the width identity at one split
+(\lean{Nested.Eligible.width}). At $t\le k$ a failed forcing test
+at $t$ provides a separating shore still affordable at $k$.
+Consequently $G\subseteq G_k\subseteq G_t$, so the identity passes
+to $G$ itself by Lemma~\ref{lem:forced-trial}
+(\lean{Nested.Sweep.trial}).
+
+Count missing pairs in both orders. At a split at $X$, assign each
+ordered pair to the component of its first name if that name lies
+outside $X$, otherwise to that of its second name if possible.
+A missing pair in a child is assigned to that child, since $X$
+has become a clique. Each child also receives at least one pair
+from its own component to another component. This pair disappears
+in the child and pays for the incoming tree edge. Summing down the
+tree gives the node bound (\lean{Nested.Sweep.count}).
+
+Fix an expensive edge with intersection $S$. If an added edge
+joined different components of $G-S$, each component would touch
+more than $k$ names of $S$, since its contacts give a separating
+shore. Drop the possible exception. The two contact sets now have
+at least $k$ names each and their union is a clique in $G_k$.
+Their union has size at most $k$, since the two components together
+are connected in $G_k$ and touch that whole clique. Thus the sets
+coincide. Contract just the first component to one vertex.
+The other now touches a clique of size $k+1$, again impossible
+at width $k$ (\lean{Nested.contact\_conflict}).
+Hence $S$ still separates the open sides
+(\lean{Nested.Almost.preserve}).
+
+More generally, it suffices here that each opposite pair be
+separated in $G_k$ by some almost-clique subset of $S$.
+Choose preimages of two purported opposite names in a final piece.
+The surviving image of their separating subset remains an almost-clique.
+Any path avoiding it lifts by joining successive edge lifts inside
+the fibres, avoiding the original subset. Shrink the separating
+image to an inclusion-minimal cut. The two endpoint components
+are full, so this is an eligible split, a contradiction.
+Now apply the host and layout argument of
+Section~\ref{sec:layout-steps}. Retired singleton blocks have
+empty crossing covers (\lean{Nested.Sweep.guides} and
+\lean{Nested.Sweep.screened\_guides}).
+\end{proof}
+
+For example, take a cycle of length $4s$, numbered from zero,
+with $s\ge2$. Put the even names in both bags, the names congruent
+to one modulo four in the first bag and those congruent to three
+in the second. An empty tip supplies binary branching. Improvement
+at two adds no edges. The empty-mask price is $s$, by the $s$
+disjoint paths $(4i+1,4i+2,4i+3)$ and deletion of all first
+endpoints. The intersection is independent with no full component,
+so it is neither an almost-clique nor eligible. Yet each opposite
+pair is separated by the two neighbours of its first endpoint,
+an almost-clique in the intersection. This comparison concerns
+the same given guide throughout.
+
+On all $1\,100$ labelled graphs through five vertices the finite
+check tried every qualifying set of exceptions, child and assignment
+of discarded full components. It checked $37\,179$ child maps,
+$8\,570$ width identities and $215\,225$ terminal cut conditions,
+identifying repeated states with the same live set, edge set and total
+map. On $K_{3,3}$ with and without a pendant vertex, $162$ of the
+$262$ child maps used several exceptions. The case of an expensive
+intersection known only to be eligible still requires the additional
+persistence argument of Section~\ref{sec:abundant}.
 
 \subsection{Verification scope}
 
@@ -19590,10 +20065,15 @@ and~\ref{lem:local-tape}. The machine proof includes rule
 enumeration given coded cell comparisons and tests of the stated
 cost. Section~\ref{sec:layout-steps} gives the precise hypotheses
 for extracting the layout and the local many-input bounds.
-The general completeness argument for the binary scan, the
-split algorithm producing those layout hypotheses, full
-many-input composition and the end-to-end machine bounds
-for search and both optima remain to be formalized.
+Tranche 108 proves Lemmas~\ref{lem:local-components},
+\ref{lem:many-read} and~\ref{lem:terminal-pieces} and
+Theorem~\ref{thm:common-projection}. This includes both
+directions of the width tests and correctness of both
+optimization outputs. Remaining machine costs include
+preparing the priced and indexed lists, guide search,
+assembly across levels and both optimization passes.
+For general eligible intersections the persistence argument
+through splitting remains to be formalized.
 The unrestricted sharper simultaneous bound remains open.
 
 In finite tests the hereditary search matched both minima and
@@ -19778,8 +20258,9 @@ small empty-mask prices without a supplied guide.
 Corollary~\ref{cor:many-ports} gives a separate criterion using
 distinct neighbourhoods and covers the second family of
 Lemma~\ref{lem:layout-limit}.
-The unrestricted sharper bound and formalization of the entire
-decision procedure and its cost remain open here.
+Theorem~\ref{thm:common-projection} verifies the decisions
+on linked guides. The unrestricted sharper bound and formal
+machine costs for the entire algorithm remain open here.
 
 \item \textbf{Counting with a small deletion parameter.}
 The joint proof gives a nonadaptive reduction, including the cost
