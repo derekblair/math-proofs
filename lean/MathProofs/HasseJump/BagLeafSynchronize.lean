@@ -36,17 +36,21 @@ theorem zip_fixed {s t : Target n} {g h : GuideTree n} (m : Mate k s t) (a : Fix
   clear_value fuel
   induction fuel generalizing s t g h with
   | zero =>
-    cases a <;> cases b <;> try (simp only [forks] at room; omega)
-    cases m with
-    | @tip C i j cap =>
-      rename_i B f D q
-      refine ⟨.tip (B ∪ D),rfl,rfl,trivial,small_tip.mpr (joint_cap f q cap),?_,?_,rfl⟩
-      · intro X p
-        rw [mem_singleton.mp p]
-        exact ⟨_,mem_singleton_self _,subset_union_left⟩
-      intro X p
-      rw [mem_singleton.mp p]
-      exact ⟨_,mem_singleton_self _,subset_union_right⟩
+    cases a with
+    | fork | hide => simp only [forks] at room; omega
+    | @tip W _ _ f =>
+      cases m with
+      | tip cap =>
+        cases b with
+        | hide => simp only [forks] at room; omega
+        | @tip D _ _ q =>
+          refine ⟨.tip (W ∪ D),rfl,rfl,trivial,small_tip.mpr (joint_cap f q cap),?_,?_,rfl⟩
+          · intro X i
+            rw [mem_singleton.mp i]
+            exact ⟨_,mem_singleton_self _,subset_union_left⟩
+          intro X i
+          rw [mem_singleton.mp i]
+          exact ⟨_,mem_singleton_self _,subset_union_right⟩
   | succ fuel ih =>
     cases a with
     | hide f sm off =>

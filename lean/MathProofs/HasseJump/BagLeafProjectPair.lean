@@ -20,7 +20,9 @@ theorem project_grafts (d : Grafts A k g h) (U : Area n) :
   unfold restrictTree
   induction d with
   | tip => exact .tip _
-  | fork _ _ il ir => exact .fork il ir
+  | fork _ _ il ir =>
+    simp only [Select.Fatness.copy,inter_empty,union_empty]
+    exact .fork il ir
   | @hide _ a b _ sm off ih =>
     have root : (Select.Fatness.copy U ∅ a).bag = a.bag ∩ U := by
       rw [copy_bag,inter_empty,union_empty]
@@ -120,7 +122,7 @@ theorem projects (eq : A = L ∩ R) (lab : Labels k false q s) : Projects L R A 
     cases f with
     | tip m =>
       obtain ⟨cap,ml,mr⟩ := split_choice eq m
-      rw [restrictTree,restrictTree,Select.Fatness.copy,Select.Fatness.copy,inter_empty,union_empty]
+      simp only [restrictTree,Select.Fatness.copy,inter_empty,union_empty]
       exact ⟨_,_,.tip cap,.tip ml,.tip mr⟩
   | fork _ ne _ _ _ _ il ir =>
     intro g f

@@ -1,5 +1,6 @@
 import MathProofs.HasseJump.BagLeafPort
 import MathProofs.HasseJump.BagLeafSize
+import MathProofs.HasseJump.BagLeafMove
 
 /-! # Lifting a realization through a further expansion
 
@@ -72,7 +73,7 @@ theorem lift_fixed {s t : Target n} {g : GuideTree n} (e : Expansion s t) (f : F
     cases e with
     | tip => exact ⟨g,f,⟨rfl,rfl,link,.refl _⟩,rfl⟩
     | @more C i a b u z =>
-      obtain ⟨h,fit,p,c⟩ := ih z f link (by simp only [volume,forks] at room ⊢; omega)
+      obtain ⟨h,fit,p,c⟩ := ih z f link (by simp only [volume] at room ⊢; omega)
       have choice : h.bag ∈ choices U A k C i := by rw [p.root]; exact f.root
       exact ⟨_,.fork choice fit (.tip (by simp [choices])),p.more,
         by simp only [forks,volume] at c ⊢; omega⟩
