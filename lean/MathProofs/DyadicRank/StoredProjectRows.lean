@@ -68,6 +68,7 @@ theorem fromRows_spec (hd : xs.Nodup) (hn : simple N xs) (ht : t.2 ≤ n) (d : �
     (h₃.trans (hr.trans_eq (wv.size.trans wu.size).symm))
   unfold fromRows
   dsimp only
+  rw [show l.base = dst+w*(keys N t xs).length from rfl] at ev
   rw [eu,ev]
   exact ⟨rfl,rfl,he,hf,hg,((wu.widen le_rfl h₁).trans (wv.widen hl h₂)).trans
     (wz.widen hl h₃),Nat.add_le_add (Nat.add_le_add cu cv) cz⟩

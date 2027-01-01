@@ -21,7 +21,7 @@ theorem allowance_le (hr : 1 ≤ r) (hv : v ≤ s.e) (w : ℕ) :
   have hb := (bits_mono hv).trans s.data_le.2.2.1
   have hx : (49+2*bits v)*r^2*s.n ≤ 75*s.logSize*((s.n+1)*r^2) := by
     refine (Nat.mul_le_mul (Nat.mul_le_mul_right (r^2)
-      (show 49+2*bits v ≤ 75*s.logSize by omega)) (Nat.le_succ s.n)).trans_eq (by ring)
+      (show 49+2*bits v ≤ 75*s.logSize by omega)) (show s.n ≤ s.n+1 by omega)).trans_eq (by ring)
   have he : (9+48*bits v)*v + 18*r*v ≤ 75*s.logSize*(r*s.e) := by
     have hr' := Nat.le_mul_of_pos_right s.logSize hr
     have hl' := Nat.le_mul_of_pos_left r (show 0 < s.logSize by omega)
@@ -38,7 +38,7 @@ theorem combined_le (q w : ℕ) [Fact q.Prime] (hr : 1 ≤ r)
     combined q w s N ≤ 254*w*scale s r*s.logSize^3 := by
   have ha := Nat.le_mul_of_pos_right (s.n+1) (Nat.one_le_pow 2 r hr)
   have he := Nat.le_mul_of_pos_left s.e hr
-  have hq := Nat.mul_le_mul_left (r^2) (Nat.le_succ s.n)
+  have hq := Nat.mul_le_mul_left (r^2) (show s.n ≤ s.n+1 by omega)
   rw [Nat.mul_comm (r^2) (s.n+1)] at hq
   have hg := grid_cost_le (s := s) (Q := scale s r) w (pick_selects q) hr
     (generated_le q hn hb) hv (ha.trans (Nat.le_add_left ..)) (he.trans (Nat.le_add_right ..))
