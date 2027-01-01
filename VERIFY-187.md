@@ -552,6 +552,28 @@ The live replay uses calculated states for the earlier jobs 0 through
 | Combined, two terms, 158,887,934,556,359,230 positions, 6,716 gaps | `18b800677f40b2f62bc1c89f2f9fac49dd8e1d0b38aa4afda75e0ec4d19b7002` |
 | Combined, first halt, 164,013,355,899,671,182 positions, 72,911 gaps | `d6880e31c921187a8282b4072589da1d87d49b7d03f81c6a6c2762ee0e02b8e1` |
 
+### Probe 94 and restart 71
+
+The caller used the returns from probe 93 before job 70, the
+subtraction in sample 23. The 56 serial slices took 12 minutes
+51 seconds with 12 threads. Both tapes covered
+$[511986010153014798462591591931009,511986010153014800035157019226161)$.
+Each source gave 191,963,553,096 pages, 1,288 vectors and 2,992
+single reads. The gain was **1,572,565,427,295,152** positions.
+
+Replaying 4,312 logged division returns and 2,123 point rows gave
+the same 9,800 caller rows and all 49 sample clocks. Starting from
+restart 69, restart 70 or the tranche 90 stream gave the same
+71,725,062 bytes with 9,974 interiors and 46,761 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 94 | `5fe7977183a9c4bb7982b8457e502b390de19db210fcdfcfc0e7d20066d09f55` |
+| Probe-only, two terms, 141,823,189,468,227,880 positions, 6,716 gaps | `cf3d9d46528ec6836dae398f8b352b7e6e60d437627b166544d2ae41155b2625` |
+| Probe-only, first halt, 146,948,610,811,539,832 positions, 72,911 gaps | `e1632d703afea11006c703ac8f7e463ea751afff24f2ebcd2e5263fe0528e279` |
+| Combined, two terms, 160,460,499,983,654,382 positions, 6,715 gaps | `c1f545ac4db462ab473b82e32c7891756c45a42a04202fbf758fe2a4f148101c` |
+| Combined, first halt, 165,585,921,326,966,334 positions, 72,910 gaps | `d708fb42a53a283350e0f65aea173a4f0d05430a0c9f2c1062698a7acadde5e3` |
+
 ## Tranche 106 on nibbles
 
 **PARTIAL. New Lean work UNVERIFIED.** The worktree and fetched PR

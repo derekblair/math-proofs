@@ -269,6 +269,16 @@ allows 24 typed examples before the tail check. Four more modules
 restore the 830-module scope. The final 66 include all 64 certificate groups, the
 positive sum and the exact clocks. Each order needs its own directory.
 
+To [check the largest scope before each grid reduction](../../../VERIFY-187.md#running-both-grid-reductions-last),
+use `--grid-last --prefix 265 --prefix 594 --milestones`. The first
+818 modules are the same as in the deferred order. The next 65
+provide the positive sum, giving 883 modules before the visit check
+and 891 before the tail check. The 883-module driver checks six
+prerequisite examples, all 64 group statements and the joint sum.
+The [ownership check](../../../VERIFY-187.md#checking-the-recursive-exclusions)
+also requires both names of each recursive exclusion to occur as
+non-theorems in the same module of the log.
+
 The [exact one-edge clocks](HasseEdgeExact.lean) still require large
 kernel reductions for the [positive bit sum](#positive-bit-counts).
 The one-edge lower bound used for sharpness avoids those reductions.

@@ -82,8 +82,15 @@ value: **37,278,589,560,845** set bits, with the low half equal to the
 **33,825,839,405,707** ones of the 128-bit count. Every job total
 equals its certificate amount, and the inspection interval is the
 single point that reproduces every digit of each prediction for three
-through six labels on both machines. This is a numerical identity with
-the scalar count, not a Lean proof.
+through six labels on both machines. This agreement is numerical.
+
+The [signed batch check](../../VERIFY-187.md#signed-batches-and-the-one-edge-predictions)
+expands the last column of each minor and matches the signs and
+multiplicities before pairing. The 256 rows give 189,863,551,316,776
+common inspections using the submitted counts. The proposed Lean
+step [`edge_tail_split`](../../research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeInspections.lean)
+applies the affine split to the left side only. The unchanged sum
+on the right still prices the nonlinear case.
 
 ## Declaration audit
 
@@ -96,7 +103,9 @@ and axioms recorded for compiled constants. The
 remains the last combined Lean result. All three
 [fingerprints](../../VERIFY-187.md#rechecking-prior-receipts) match.
 The two tranche 104 queues chained 334 and 351 modules in overlapping
-orders. The 265-module driver reported only standard axioms.
+orders. The 265-module driver reported only standard axioms. Its
+log also passed the [stricter ownership check](../../VERIFY-187.md#checking-the-recursive-exclusions)
+for both names in each of the 54 recursive exclusions.
 
 [Tranche 105](../../VERIFY-187.md#tranche-105-on-nibbles) addressed the
 original fourteen proof failures and the latest errors in
@@ -114,6 +123,7 @@ The 12 GiB lane blocked a fresh `-M24576` build on resume.
 | --- | --- | --- |
 | [Default](../../VERIFY-187.md#coverage-of-the-declaration-audit) | 830 modules before the 64 certificate groups | Positive sum at 895, exact clocks at 896 |
 | [`--defer-batches`](../../VERIFY-187.md#audits-before-visits-and-before-tails) | 818 modules with 4,562 named requests before `HasseEdgeVisitChecks` | 826 modules with 4,608 requests and 24 typed examples before `HasseEdgeTailChecks`, then the default scope at 830 |
+| [`--grid-last`](../../VERIFY-187.md#running-both-grid-reductions-last) | 818 modules with six typed examples before the certificate groups | Positive sum at 883 with 71 examples, visit branch at 891 with 24 examples, exact clocks at 896 |
 | [`--counts-first`](../../VERIFY-187.md#separating-the-positive-sum-from-the-grid-checks) | 363 prerequisites of the 64 groups | Positive sum at 428, exact clocks at 494 |
 
 Each order finishes with the same 896 modules and 38 typed examples.
