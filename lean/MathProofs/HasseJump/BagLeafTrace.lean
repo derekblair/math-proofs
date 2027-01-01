@@ -59,8 +59,8 @@ theorem Records.run {next : Book n α → Book n α} {step : Rows n → Rows n}
 
 /-- The right-hand side may depend on the left row, as at a graft. -/
 def back (G : Fin n → Fin n → Bool) (U : Area n) (T : Book n α) (S : Book n β)
-    (ok : Row n → Row n → Bool) (make : Area n → α → β → γ) (v : Row n) : γ :=
-  let right := fun a => S.keys.filter fun b => ok a b = true ∧ v ∈ combine G U v.1 a b
+    (ok : Area n → Row n → Row n → Bool) (make : Area n → α → β → γ) (v : Row n) : γ :=
+  let right := fun a => S.keys.filter fun b => ok v.1 a b = true ∧ v ∈ combine G U v.1 a b
   let x := firstRow (T.keys.filter fun a => (right a).Nonempty)
   make v.1 (T.read x) (S.read (firstRow (right x)))
 
@@ -70,14 +70,14 @@ theorem combine_bag (m : v ∈ combine G U B a b) : v.1 = B := by
   · rw [mem_singleton.mp m]
   exact (notMem_empty _ m).elim
 
-theorem back_spec {S : Book n β} {ok : Row n → Row n → Bool} {make : Area n → α → β → γ}
-    (ha : a ∈ T.keys) (hb : b ∈ S.keys) (e : ok a b = true)
+theorem back_spec {S : Book n β} {ok : Area n → Row n → Row n → Bool} {make : Area n → α → β → γ}
+    (ha : a ∈ T.keys) (hb : b ∈ S.keys) (e : ok B a b = true)
     (m : v ∈ combine G U B a b) :
-    ∃ x ∈ T.keys, ∃ y ∈ S.keys, ok x y = true ∧ v ∈ combine G U B x y ∧
+    ∃ x ∈ T.keys, ∃ y ∈ S.keys, ok B x y = true ∧ v ∈ combine G U B x y ∧
       back G U T S ok make v = make B (T.read x) (S.read y) := by
   unfold back
   rw [combine_bag m]
-  let right := fun x => S.keys.filter fun y => ok x y = true ∧ v ∈ combine G U B x y
+  let right := fun x => S.keys.filter fun y => ok B x y = true ∧ v ∈ combine G U B x y
   have ne : (T.keys.filter fun x => (right x).Nonempty).Nonempty :=
     ⟨a,mem_filter.mpr ⟨ha,b,mem_filter.mpr ⟨hb,e,m⟩⟩⟩
   obtain ⟨hx,hit⟩ := mem_filter.mp (firstRow_mem ne)
