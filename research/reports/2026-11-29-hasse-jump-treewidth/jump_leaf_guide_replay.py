@@ -50,25 +50,27 @@ def check(tree, vertices, edges, cap, guide=None):
     assert all(any(e & b == e for b in bags) for e in edges)
 
 
+def row_key(row):
+    # Sorted one-bit names have the same order as their vertex indices.
+    return tuple(bits(row[0])), tuple(bits(row[1]))
+
+
+def allows(local, parent, bag, seen):
+    return (not parent & seen & ~bag
+            and not any(e & seen & ~parent and e & ~seen for e in local))
+
+
 @cache
-def roots(u, local, cap):
+def hidden(u, local, cap):
     """Replay Book.keep and Book.back, retaining the first tree for each row."""
     small = [b for b in subsets(u, 0) if b.bit_count() <= cap]
     table = {(b, b): (b,) for b in small}
 
-    def key(row):
-        # Sorted one-bit names have the same order as their vertex indices.
-        return tuple(bits(row[0])), tuple(bits(row[1]))
-
-    def allows(parent, bag, seen):
-        return (not parent & seen & ~bag
-                and not any(e & seen & ~parent and e & ~seen for e in local))
-
     while True:
-        previous = sorted(table, key=key)
+        previous = sorted(table, key=row_key)
         fresh = {}
         for b in small:
-            choices = [v for v in previous if allows(b, *v)]
+            choices = [v for v in previous if allows(local, b, *v)]
             # The lexicographically first pair picks the least viable left
             # row followed by the least right row compatible with that left.
             for l, r in product(choices, repeat=2):
@@ -85,7 +87,12 @@ def roots(u, local, cap):
     for (b, seen), tree in table.items():
         assert tree[0] == b
         check(tree, seen, [e for e in local if e & seen & ~b], cap)
-    return [(b, table[b, seen]) for b, seen in previous if seen == u]
+    return {v: table[v] for v in previous}
+
+
+@cache
+def roots(u, local, cap):
+    return [(b, t) for (b, seen), t in hidden(u, local, cap).items() if seen == u]
 
 
 def fix(guide, edges, cap, parent=0):
