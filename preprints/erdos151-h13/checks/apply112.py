@@ -12,6 +12,7 @@ import endpoint132_110
 import four104
 import four105
 import result106
+import ring108
 from endpoint103 import _defs
 from focus103 import block, replace
 
@@ -88,8 +89,68 @@ open Frozen
 def Local132_112''' + start + '\n\n' + proof + '\n'
 
 
+def unmarked():
+    strike = ring108.SOURCE.split('def Strike108', 1)[1].split('theorem clean108', 1)[0]
+    return '''import MathProofs.Erdos151.RamseyTests112
+import MathProofs.Erdos151.RamseyWindow112
+
+noncomputable section
+open Finset
+open scoped Classical
+namespace Erdos151
+section
+variable {lo hi : ℕ} {X : Fin 34 → Finset (Fin 34)}
+''' + block('Regular119', 'theorem ResidualGraph.thin34') + '''
+end
+end Erdos151
+
+namespace Erdos151.MarkSums
+open Parity104 (deg)
+open Quiet111
+
+def Strike108''' + strike + '''def Copies112 : Prop :=
+  ∀ {Y : Point → Finset Point} (r : ResidualGraph 131 131 Y) (x : Point),
+    deg r.graph x = 8 → (mass r.graph (dual r.graph univ x) = 134 ∨
+      mass r.graph (dual r.graph univ x) = 136) → Contains34 Y
+
+set_option synthInstance.maxSize 2048 in
+theorem endpoint131_112 (copies : Copies112) (strike : Strike108)
+    (floors : SixFloor 19 37 ∧ SixFloor 20 44 ∧ SixFloor 21 51)
+    (first : Exclude strictEarly) (last : Exclude strictLate)
+    (at33 : Exclude [(7,33)]) (at41 : FourSixes) : Endpoint117 131 forty131 := by
+  intro Y r out M inv listed shape degree p budget cut old
+  have m : mass r.graph univ = 262 := r.mass_eq.trans (le_antisymm r.upper r.lower)
+  have eight : CutFloor103.At r.graph 8 138 := by
+    intro x d
+    have := old x d
+    obtain ⟨_,even⟩ := mass_even r.graph (dual r.graph univ x)
+    by_contra! small
+    exact out (copies r x d (by omega))
+  have seven : CutFloor103.At r.graph 7 154 := by
+    intro x d
+    have := cut x d
+    obtain ⟨_,even⟩ := mass_even r.graph (dual r.graph univ x)
+    by_contra! small
+    obtain ⟨u,du,bad⟩ := strike Y r x d (by omega)
+    have := eight u du
+    omega
+  have low := Radius108.seven r.thin34 m seven eight
+  have need (x) : 2 ≤ Parity104.load r.graph x := by
+    have := low x
+    have cap : deg r.graph x ≤ 8 := r.thin34.deg (mem_univ x)
+    have split := Parity104.split r.thin34 x
+    have a : deg r.graph x = 7 → 154 ≤ mass r.graph (dual r.graph univ x) := seven x
+    have b : deg r.graph x = 8 → 138 ≤ mass r.graph (dual r.graph univ x) := eight x
+    omega
+  exact (impossible112 r.thin34 m low need floors first last at33 at41).elim
+
+end Erdos151.MarkSums
+'''
+
+
 def emit(folder):
-    for stem, fn in [('Tests', definitions), ('Prices', prices), ('Apply', source)]:
+    for stem, fn in [('Tests', definitions), ('Prices', prices), ('Apply', source),
+                     ('Unmarked', unmarked)]:
         with (folder / f'Ramsey{stem}112.lean').open('x') as out:
             out.write(fn())
 

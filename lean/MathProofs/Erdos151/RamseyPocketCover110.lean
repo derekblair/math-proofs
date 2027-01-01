@@ -14,7 +14,7 @@ variable {V : Type} {G : SimpleGraph V} {S M P : Finset V} {z : V}
 
 /-- A new vertex whose neighbors are independent must meet every
 independent seven. The nonzero part of the spoke test rules this out. -/
-theorem no_blank {g : List ℕ} {f : ℕ → V} {d : ℕ}
+theorem no_blank [Fintype V] {g : List ℕ} {f : ℕ → V} {d : ℕ}
     (h : Thin G S 7) (i : z ∈ S) (r : Layout G (S.erase z) g f)
     (ok : spokeCheck 7 d g = true) : False := by
   have sub : neighborsIn G S z ⊆ S.erase z := by
@@ -57,11 +57,16 @@ theorem blank [Fintype V] (cover : Through80) (h : Blank110.Data G S M z)
   obtain ⟨g,f,r,ok⟩ := cover cut (h.erase hit)
   exact no_blank h.thin (mem_sdiff.mp h.member).1 r ok
 
+private theorem transport {d e : DecidableEq V} (cut : @Cut V d G S M P) :
+    @Cut V e G S M P := by
+  cases Subsingleton.elim d e
+  exact cut
+
 theorem contact (cover : Through80) (m : ℕ) : PocketContactTest m := by
   intro G B z p _ _ _ _ _ window
   have bound : mass G (dual G univ z) ≤ 160 := by
     rcases window with lo|⟨eq,_⟩ <;> omega
-  obtain ⟨g,f,r,ok⟩ := cover (of_pair p) bound
+  obtain ⟨g,f,r,ok⟩ := cover (transport (of_pair p)) bound
   exact (not_lt_of_ge p.cut.1.ge) (r.spoke_bound p.thin (mem_univ z) ok)
 
 end Erdos151.PocketCover110

@@ -16,14 +16,15 @@ from endpoint103 import LEAN
 
 FLAGS = ['-M49152', '--trust=0', '-j1', '-t0', '-DwarningAsError=true', '-DElab.async=false']
 ROOTS = ['RamseyApply112', 'RamseyQuiet111', 'RamseyPriority112', 'RamseyBlank110',
-         'RamseyCharge106', 'RamseyWindow112']
+         'RamseyCharge106', 'RamseyWindow112', 'RamseyBlank111', 'RamseyUnmarked112']
 NAMED = [
-    'Few107.few', 'Radius108.seven', 'Quiet111.many', 'Quiet111.nonseven',
+    'PocketCover110.no_blank', 'PocketCover110.contact', 'Blank111.four', 'Blank111.price',
+    'Charge106.payment', 'Few107.few', 'Radius108.seven', 'Quiet111.many', 'Quiet111.nonseven',
     'Quiet111.extend', 'Quiet111.priority', 'Quiet111.high_minimum', 'Quiet111.select',
     'Quiet111.impossible112', 'Blank110.Data.five', 'LinkedRows110.Data.nine',
     'Separation111.degree_sum', 'Contacts112.five', 'Contacts112.upper',
     'Restore112.labels', 'Restore112.balance', 'Restore112.capacity', 'Restore112.impossible',
-    'MarkSums.Bridge132_110.prices', 'MarkSums.endpoint132_112',
+    'MarkSums.Bridge132_110.prices', 'MarkSums.endpoint132_112', 'MarkSums.endpoint131_112',
 ]
 
 

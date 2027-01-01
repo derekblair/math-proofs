@@ -9,7 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from endpoint103 import LEAN, _defs
-from focus103 import block
+from focus103 import block, contact
 
 
 def emit(folder, name, deps, *items):
@@ -42,6 +42,23 @@ variable {A : SimpleGraph (Fin 34)} {L : Fin 34 → Finset (Fin 6)}
          block('Contact', 'theorem Frozen.Rows.full_contacts'),
          _defs('Contact', 'Frozen.offRow'),
          block('FullPartners', 'theorem Frozen.Rows.full_price', 'theorem Frozen.Rows.full_star'))
+
+    emit(folder, 'MaximalRows', ['Links'], 'namespace ActiveCuts',
+         block('MaximalRows', 'variable {V : Type*}', 'variable [Fintype V]'), 'end ActiveCuts')
+    emit(folder, 'CutComplete', ['RowCheck'], 'namespace ActiveCuts.RowMasks.CutSearch',
+         block('CutComplete', 'variable {V : Type*}', 'def Encoded'),
+         'end ActiveCuts.RowMasks.CutSearch')
+    definitions = contact().split('namespace Erdos151\nnamespace Frozen', 1)[1]
+    emit(folder, 'Contact110', ['SpokeBound'],
+         _defs('ShortDual', 'Frozen.pocket'),
+         'namespace Frozen' + definitions.split('namespace Contact100', 1)[0].rstrip(),
+         'namespace Frozen.PocketSum\nvariable {A : SimpleGraph (Fin 34)} '
+         '{B : Finset (Fin 34)} {z x : Fin 34}',
+         _defs('PocketSumSets', 'privatePart'),
+         block('PocketSumSets', 'theorem centers_only', 'theorem keep_private'),
+         'end Frozen.PocketSum\nnamespace Contact109',
+         block('Contact109', 'structure Cut'), block('Contact109', 'theorem of_pair'),
+         'end Contact109')
 
 
 if __name__ == '__main__':
