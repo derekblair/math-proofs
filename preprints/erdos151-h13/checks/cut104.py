@@ -20,7 +20,7 @@ def emit(folder, name, deps, body):
     print(name, len(text.encode()), sha256(text.encode()).hexdigest(), flush=True)
 
 
-def generate(path, folder, i):
+def prepare(path, folder, i):
     if not __debug__ or not 0 <= i < TABLES:
         raise ValueError('require assertions and a valid table index')
     if not folder.is_absolute() or folder.resolve().is_relative_to(FAMILY.parents[2]):
@@ -42,6 +42,11 @@ def generate(path, folder, i):
     assert f'def sig{i} : List ℕ := [' + ','.join(map(str, xs)) + ']' in page
     prefix, tail = page.split(f'theorem check{i} :')
     emit(folder, 'RamseyRows104', ['RamseyGuard100', 'RamseyColor103'], prefix)
+    return xs, mm, tail
+
+
+def generate(path, folder, i):
+    xs, mm, tail = prepare(path, folder, i)
     blocks = [xs[j:j+24] for j in range(0, len(xs), 24)]
     emit(folder, 'RamseyMasks104', ['RamseyRows104', 'RamseyBlocks104'], f"""def blocks{i} : List (List ℕ) := {blocks}
 
