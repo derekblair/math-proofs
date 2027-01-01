@@ -1,0 +1,52 @@
+               Counting parallel paths on dyadic cuts
+                      Rational rank, signed weights and injective bicliques
+
+                 Math Proofs Project      ·         Veriﬁcation note 182          ·   December 2026
+
+                                                      Abstract
+         A weighted path sum can have a nonsymmetric matrix even on an undirected host. We
+     factor its two directed sibling blocks separately and pair two matrices of moments. We prove an
+     exact contraction identity, bound its dimensions by the sibling ranks of the original adjacency
+     matrix, and remove collisions in K2,p by a signed recurrence. A separate support inversion
+     checks simple cycles, and corrected sixth, seventh and eighth traces count six-, seven- and eight-
+     cycles exactly. We also give an exact signed modular reference construction for totals and all role
+     proﬁles, and separate the cost of that construction from the proposed fast bounds. A recursive
+     transform modulo Fermat numbers multiplies integers with an explicit count of adders, and
+     Newton iteration on it divides, so the remainder trees that screen primes run at an implemented
+     rate. The memory traﬃc, addresses, control and frames of both recursions are charged on the
+     schedule. The leaf contraction runs on values that count their own ring operations, at the
+     traversal price of the schedule and at the column price of the modular arithmetic. The sparse
+     plan of each residue, the word eliminations of every merge and the tile products of the integer
+     projection given the adjugates, is priced in residue words at the word rate of the modular
+     arithmetic, and the path construction at the column price, so every residue of the signed run
+     stays within a word budget. The support probes of the plan are charged as well: each Gram
+     entry is a tally on the integers, at most two ring operations per membership test, and at the
+     column price of a count the Gram entries of every plan of the host stay within the probe term
+     of the ﬁrst line.
+
+
+1    What is counted
+Let G be a simple undirected graph with n vertices, m edges, a ﬁxed order and adjacency matrix
+A. Bisect each interval of size at least two after its ﬁrst bS/2c vertices, where S is its size. Let
+H = dlog2 ne for n ≥ 1 and H = 0 otherwise. Write r ≥ 1 for an upper bound on the rational
+ranks of the sibling rectangles A[X, Y ]. There is no search over orders.
+  Take p labeled paths from role a to role b, with pairwise disjoint internal roles. Allow at most
+one single-edge path in a simple pattern. Each role has a rational weight function on vertices.
+The weight of an assignment is its product of role weights and edge entries. A zero weight can
+implement a forbidden assignment. The homomorphism sum includes collisions, even a = b in the
+image. For path j with internal weights wj,1 , . . . , wj,ℓj −1 in order, set
+
+                                Kj = A diag(wj,1 )A · · · diag(wj,ℓj −1 )A.
+
+A single edge has kernel A. With endpoint weights u, v the sum is
+                                           X                   Y
+                                                               p
+                                     Z=             u(x)v(y)         Kj (x, y).                            (1)
+                                              x,y              j=1
+
+Indeed, expanding the ﬁrst step of each path gives a sum over the next vertex. Iteration gives the
+product of all edge and internal weights on that path. For ﬁxed endpoints the internal choices are
+independent, so distributing the product in (1) enumerates every assignment once.
+
+                                                          1
+

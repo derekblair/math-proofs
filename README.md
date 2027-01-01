@@ -20,6 +20,7 @@ The catalogued collection covers **15 result families** across **12 dated prepri
 - The [`preprints/`](preprints/) directory contains PDFs, LaTeX sources (`build/main.tex`), bibliographies (`build/references.bib`), and manuscript-specific citation and build instructions.
 - The [Lean library](lean/README.md), [per-family scope documents](lean/docs/), and [formalization catalogue](lean/formalization.yaml) describe the available formal proofs, their associated papers, and verification configurations. See the [Comparator instructions](lean/ComparatorChallenges/README.md) for statement-identity checking instructions. All 15 catalogued result families (100%) have Lean formalizations (13 families with `[PROVED]` flagship theorems and 2 `[CONDITIONAL]` classification/assembly families).
 - Updates and disclosed corrections are described in the [history](history.md).
+- The draft [dyadic rank paper](preprints/dyadic-rank/) studies signed counts of parallel two-edge paths. [Sections 728–745](preprints/dyadic-rank/paper.pdf#page=731) use saved sibling factors to generate a program for the injective total and every weighted pin when $p\ge3$. The length bound is independent of the number of walks. The [proof map](lean/docs/dyadic-rank.md) and [verification record](VERIFY-182.md#tranche-124-on-bakkie) distinguish program length from the open bit-time bound.
 - Working research dossiers and audit reports live in [`research/`](research/).
 
 ### Highlights and explicitly scoped kernels

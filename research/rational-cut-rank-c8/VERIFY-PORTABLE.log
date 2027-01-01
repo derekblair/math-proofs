@@ -1,0 +1,43 @@
+QUOTIENT 8 3 2 1 TENSOR (8, ((0, 1), (0, 2), (1, 3), (2, 4), (3, 5), (4, 6), (5, 7), (6, 7)))
+QUOTIENT 7 4 3 -8 TENSOR (7, ((0, 6), (1, 2), (1, 3), (2, 4), (3, 5), (4, 6), (5, 6)))
+QUOTIENT 8 5 4 -8 TENSOR (7, ((0, 1), (0, 2), (1, 3), (2, 6), (3, 6), (4, 5), (4, 6), (5, 6)))
+QUOTIENT 8 5 4 -4 TENSOR (7, ((0, 1), (0, 2), (1, 6), (2, 6), (3, 4), (3, 5), (4, 6), (5, 6)))
+QUOTIENT 6 3 2 8 TENSOR (6, ((0, 1), (0, 2), (1, 3), (2, 4), (3, 5), (4, 5)))
+QUOTIENT 7 5 4 24 TENSOR (6, ((0, 1), (0, 2), (1, 4), (2, 5), (3, 4), (3, 5), (4, 5)))
+QUOTIENT 7 5 4 12 TENSOR (6, ((0, 1), (0, 4), (1, 5), (2, 3), (2, 4), (3, 5), (4, 5)))
+QUOTIENT 8 7 6 24 theta1223 (6, ((0, 1), (0, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5), (4, 5)))
+QUOTIENT 6 4 3 8 TENSOR (6, ((0, 1), (1, 5), (2, 3), (2, 4), (3, 5), (4, 5)))
+QUOTIENT 7 6 5 16 two_triangles_noncenter_leaf (6, ((0, 4), (1, 2), (1, 5), (2, 5), (3, 4), (3, 5), (4, 5)))
+QUOTIENT 7 5 4 4 TENSOR (6, ((0, 1), (0, 4), (1, 4), (2, 3), (2, 5), (3, 5), (4, 5)))
+QUOTIENT 6 5 4 8 TENSOR (6, ((0, 4), (1, 5), (2, 3), (2, 4), (3, 5), (4, 5)))
+QUOTIENT 6 5 4 -32 TENSOR (5, ((0, 1), (0, 3), (1, 4), (2, 3), (2, 4), (3, 4)))
+QUOTIENT 7 6 5 -64 double_triangle_edge_weight (5, ((0, 2), (0, 4), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)))
+QUOTIENT 6 5 4 16 TENSOR (6, ((0, 5), (1, 5), (2, 3), (2, 4), (3, 5), (4, 5)))
+QUOTIENT 8 7 6 2 K24 (6, ((0, 4), (0, 5), (1, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)))
+QUOTIENT 5 4 3 -96 TENSOR (5, ((0, 4), (1, 2), (1, 3), (2, 4), (3, 4)))
+QUOTIENT 6 5 4 -16 TENSOR (5, ((0, 3), (0, 4), (1, 3), (1, 4), (2, 3), (2, 4)))
+QUOTIENT 6 6 5 -96 diamond_hub_leaf (5, ((0, 4), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)))
+QUOTIENT 7 6 5 16 two_triangles_center_leaf (6, ((0, 5), (1, 2), (1, 5), (2, 5), (3, 4), (3, 5), (4, 5)))
+QUOTIENT 6 5 4 -72 TENSOR (5, ((0, 1), (0, 4), (1, 4), (2, 3), (2, 4), (3, 4)))
+QUOTIENT 6 5 4 -24 TENSOR (5, ((0, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)))
+QUOTIENT 6 5 4 4 TENSOR (6, ((0, 4), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5)))
+QUOTIENT 4 3 2 -4 TENSOR (5, ((0, 2), (1, 3), (2, 4), (3, 4)))
+QUOTIENT 4 3 2 73 TENSOR (4, ((0, 1), (0, 2), (1, 3), (2, 3)))
+QUOTIENT 5 5 4 272 TENSOR (4, ((0, 2), (0, 3), (1, 2), (1, 3), (2, 3)))
+QUOTIENT 6 5 4 22 TENSOR (4, ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)))
+QUOTIENT 4 4 3 64 TENSOR (4, ((0, 3), (1, 2), (1, 3), (2, 3)))
+QUOTIENT 4 4 3 -16 TENSOR (5, ((0, 3), (1, 4), (2, 4), (3, 4)))
+QUOTIENT 3 3 2 48 TENSOR (4, ((0, 2), (1, 3), (2, 3)))
+QUOTIENT 3 3 2 -112 TENSOR (3, ((0, 1), (0, 2), (1, 2)))
+QUOTIENT 4 4 4 -12 TENSOR (5, ((0, 4), (1, 4), (2, 4), (3, 4)))
+QUOTIENT 3 3 3 72 TENSOR (4, ((0, 3), (1, 3), (2, 3)))
+QUOTIENT 2 2 2 -132 TENSOR (3, ((0, 2), (1, 2)))
+QUOTIENT 1 1 1 36 TENSOR (2, ((0, 1),))
+PASS all 35 quotient coefficients and widths {1: 1, 2: 1, 3: 7, 4: 6, 5: 14, 6: 4, 7: 2}
+CHECKPOINT 4 host graphs
+CHECKPOINT 8 host graphs
+CHECKPOINT 16 host graphs
+CHECKPOINT 24 host graphs
+CHECKPOINT 36 host graphs
+PASS 13239 width-five Strassen contractions on four complete matching quotient vectors
+PASS 36 full simple C8 checks; 280 literal hom checks and 48 specialized/tensor cross-checks; two exact CRT fixtures
