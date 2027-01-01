@@ -47,29 +47,30 @@ structure State where
   input : Mask.Tape
   flags : Word
   out : File
+  sep : Bool := false
 
-def start (i : Mask.Tape) : State := ⟨.scan false [],i,[],[]⟩
-def finish (o : File) : State := ⟨.done,[],[],o⟩
+def start (i : Mask.Tape) : State := ⟨.scan false [],i,[],[],false⟩
+def finish (o : File) : State := ⟨.done,[],[],o,false⟩
 
 def step : State → Option State
-  | ⟨.scan a u,.row b::t,f,o⟩ => some ⟨.scan (b || a) (b::u),t,f,o⟩
-  | ⟨.scan a u,.head false::t,f,o⟩ => some ⟨.attach a false u,t,f,o⟩
-  | ⟨.scan a u,.head true::t,l::f,o⟩ => some ⟨.right a l u,t,f,o⟩
-  | ⟨.right a l u,t,r::f,o⟩ => some ⟨.attach a (l || r) u,t,f,link l r o⟩
-  | ⟨.attach a b u,t,f,o⟩ => some ⟨.turn u [] 0,t,(a || b)::f,link a b o⟩
-  | ⟨.turn (b::u) v k,t,f,o⟩ => some ⟨.turn u (b::v) (k+1),t,f,o⟩
-  | ⟨.turn [] v k,t,f,o⟩ => some ⟨.emit v k false,t,f,o⟩
-  | ⟨.emit (false::v) (k+1) a,t,f,o⟩ => some ⟨.emit v k a,t,f,o⟩
-  | ⟨.emit (true::v) (k+1) a,t,f,o⟩ => some ⟨.ticks v k 0 a,t,f,some false::o⟩
-  | ⟨.ticks v (k+1) j a,t,f,o⟩ => some ⟨.ticks v k (j+1) a,t,f,some true::o⟩
-  | ⟨.ticks v 0 j a,t,f,o⟩ => some ⟨.back v 0 j a,t,f,o⟩
-  | ⟨.back v k (j+1) a,t,f,o⟩ => some ⟨.back v (k+1) j a,t,f,o⟩
-  | ⟨.back v k 0 a,t,f,o⟩ => some ⟨.emit v k true,t,f,link true a o⟩
-  | ⟨.emit [] 0 _,t,f,o⟩ => some ⟨.scan false [],t,f,o⟩
-  | ⟨.scan false [],[],_::f,o⟩ => some ⟨.done,[],f,o⟩
+  | ⟨.scan a u,.row b::t,f,o,z⟩ => some ⟨.scan (b || a) (b::u),t,f,o,z⟩
+  | ⟨.scan a u,.head false::t,f,o,z⟩ => some ⟨.attach a false u,t,f,o,z⟩
+  | ⟨.scan a u,.head true::t,l::f,o,z⟩ => some ⟨.right a l u,t,f,o,z⟩
+  | ⟨.right a l u,t,r::f,o,z⟩ => some ⟨.attach a (l || r) u,t,f,link l r o,z⟩
+  | ⟨.attach a b u,t,f,o,_⟩ => some ⟨.turn u [] 0,t,(a || b)::f,o,a && b⟩
+  | ⟨.turn (b::u) v k,t,f,o,z⟩ => some ⟨.turn u (b::v) (k+1),t,f,o,z⟩
+  | ⟨.turn [] v k,t,f,o,z⟩ => some ⟨.emit v k false,t,f,o,z⟩
+  | ⟨.emit (false::v) (k+1) a,t,f,o,z⟩ => some ⟨.emit v k a,t,f,o,z⟩
+  | ⟨.emit (true::v) (k+1) a,t,f,o,z⟩ => some ⟨.ticks v k 0 a,t,f,some false::o,z⟩
+  | ⟨.ticks v (k+1) j a,t,f,o,z⟩ => some ⟨.ticks v k (j+1) a,t,f,some true::o,z⟩
+  | ⟨.ticks v 0 j a,t,f,o,z⟩ => some ⟨.back v 0 j a,t,f,o,z⟩
+  | ⟨.back v k (j+1) a,t,f,o,z⟩ => some ⟨.back v (k+1) j a,t,f,o,z⟩
+  | ⟨.back v k 0 a,t,f,o,z⟩ => some ⟨.emit v k true,t,f,link true a o,z⟩
+  | ⟨.emit [] 0 _,t,f,o,z⟩ => some ⟨.scan false [],t,f,link true z o,false⟩
+  | ⟨.scan false [],[],_::f,o,z⟩ => some ⟨.done,[],f,o,z⟩
   | _ => none
 
-/-- Two bits per symbol. Three extra cells cover mode and flags. -/
+/-- Two bits per symbol. Three extra cells cover control, including a deferred join. -/
 def size : Mode → Nat
   | .scan _ u | .right _ _ u => u.length
   | .attach _ _ u => u.length+1
