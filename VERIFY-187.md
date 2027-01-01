@@ -652,6 +652,27 @@ stages remain open.
 | `--counts-first` | ExactAudit | 497 | 3,447 | 3,086 | 9 | `4a1ba99b6728654892e805118725679e2dcf44505f448a189015ba2d7abb023f` |
 | `--counts-first` | CompleteAudit | 902 | 4,719 | 4,355 | 49 | `6c1a3dd4c95e24f25c0272cce251fa1af1a27e8536d3b3664d41f9c7246c36a7` |
 
+### Tranche 114 focused checks
+
+**313 distinct tests passed without skips.** There were 45 for the
+audit and serial queue, 107 for edge calculations, 66 for the caller,
+points, products, probes and zero words, and 95 phase, resource, input
+and receipt tests. We used the [tranche 113 selection](#tranche-113-focused-checks)
+with the expanded clock suites. The ownership test initially expected
+the old 8,910 names. It now checks the new private and public counts.
+The queue tests use simulated objects and logs. The native tests used
+local binaries and seven arithmetic libraries. Both shell drivers passed
+`bash -n`. The [time-bound check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check-time-bounds.py)
+checked 94 size bindings and fields, 229 definitions and 50 polynomial
+differences.
+
+The command-line checker regenerated the `RowsAudit`, `PriceAudit`
+and `FirstGrids` drivers byte for byte and accepted all three logs.
+The [512-module audit](#batches-248-through-255) and `FirstGrids`
+share 500 modules. In the overlap all 6,351 named source entries
+agreed on owner, theorem status and dependencies. The 3,640 named
+reports in common agreed as well.
+
 ### Probe 121 and restart 91
 
 Job 90 checked the subtraction in sample 30 in 9m50.590s. The caller used
