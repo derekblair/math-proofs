@@ -35,7 +35,7 @@ theorem difference (x y : ZMod q) :
 
 theorem read_cell {n : ℕ} (f : Fin n → ℕ) (k : ℕ) (hk : k < n) :
     cell (Array.ofFn f) k = f ⟨k,hk⟩ := by
-  simp [cell, Array.getElem?_eq_getElem, hk]
+  simp [cell, hk]
 
 def Holds (m : Array ℕ) (P : Matrix (Fin a) (Fin a) (ZMod q)) :=
   ∀ x y : Fin a, cell m (x.val*a+y.val) = (P x y).val
@@ -43,7 +43,7 @@ def Holds (m : Array ℕ) (P : Matrix (Fin a) (Fin a) (ZMod q)) :=
 theorem initial (a : ℕ) : Holds (identity a) (1 : Matrix (Fin a) (Fin a) (ZMod q)) := by
   intro x y
   rw [identity, read_cell _ _ (hit_key_lt (le_refl _) x.isLt y.isLt)]
-  simp only [hit_key_div (by omega : 0 < a) y.isLt, hit_key_mod y.isLt, Matrix.one_apply,
+  simp only [hit_key_div (Nat.zero_lt_of_lt y.isLt) y.isLt, hit_key_mod y.isLt, Matrix.one_apply,
     ← Fin.ext_iff]
   split <;> simp [ZMod.val_one'' hq.out.ne_one]
 
@@ -55,7 +55,7 @@ theorem advance {m v : Array ℕ} {P : Matrix (Fin a) (Fin a) (ZMod q)}
   unfold update
   simp only [hv i, inverse_eq _ hi]
   rw [read_cell _ _ (hit_key_lt (le_refl _) x.isLt y.isLt)]
-  simp only [hit_key_div (by omega : 0 < a) y.isLt, hit_key_mod y.isLt, hm x y, hv x]
+  simp only [hit_key_div (Nat.zero_lt_of_lt y.isLt) y.isLt, hit_key_mod y.isLt, hm x y, hv x]
   rw [read_cell _ _ y.isLt]
   simp only [hm i y, ← ZMod.val_mul, difference, StoredPivot.update, Matrix.of_apply,
     div_eq_mul_inv]

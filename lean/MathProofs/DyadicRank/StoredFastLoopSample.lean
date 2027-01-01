@@ -42,7 +42,7 @@ theorem sample_eq {m : Array ℕ} {P : Matrix (Fin xs.length) (Fin xs.length) (Z
     cell (sample q xs.length m c) i.val = ((P * panel (ZMod q) n N t xs) i j).val := by
   let f := fun k => coeff (q := q) m xs.length i.val (k%xs.length)
   have he (k : ℕ) : (f k).val = cell m (i.val*xs.length + k%xs.length) := by
-    let y : Fin xs.length := ⟨k%xs.length, Nat.mod_lt _ (by omega)⟩
+    let y : Fin xs.length := ⟨k%xs.length, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
     change ((cell m (i.val*xs.length+y.val) : ZMod q)).val = cell m (i.val*xs.length+y.val)
     rw [hm i y, ZMod.natCast_zmod_val]
   have h := fold_eq f 0 c

@@ -29,8 +29,8 @@ theorem rows_mono (h : xs ⊆ ys) : rows K n N t xs ≤ rows K n N t ys :=
 
 theorem rows_join (xs ys : List ℕ) :
     rows K n N t (xs ++ ys) = rows K n N t xs ⊔ rows K n N t ys := by
-  refine le_antisymm (rows_le ?_) (sup_le (rows_mono List.subset_append_left)
-    (rows_mono List.subset_append_right))
+  refine le_antisymm (rows_le ?_) (sup_le (rows_mono (List.subset_append_left _ _))
+    (rows_mono (List.subset_append_right _ _)))
   intro x hx
   rcases List.mem_append.mp hx with hx|hx
   · exact Submodule.mem_sup_left (row_mem hx)
@@ -56,7 +56,7 @@ theorem basis_of (hd : xs.Nodup) (hh : ∃ zs, (ys ++ zs).Perm xs)
     (he : Enough xs (panel K n N t xs) ys) : Basis K n N t xs ys := by
   obtain ⟨zs,hp⟩ := hh
   have hs : ys ⊆ xs := fun _ hy => hp.mem_iff.mp (List.mem_append_left _ hy)
-  have hu := (List.nodup_append.mp (hp.nodup_iff.mpr hd)).1
+  have hu := (List.nodup_append'.mp (hp.nodup_iff.mpr hd)).1
   have hm : rows K n N t ys = rows K n N t xs := by
     refine le_antisymm (rows_mono hs) (rows_le ?_)
     intro x hx

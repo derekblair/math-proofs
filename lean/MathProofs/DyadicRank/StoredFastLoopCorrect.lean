@@ -14,8 +14,13 @@ theorem transformed (P : Matrix (Fin xs.length) (Fin xs.length) (ZMod q))
     let A := P * panel (ZMod q) n N t xs
     StoredPivot.update P (fun x => A x j) (fun y => P i y / A i j) *
       panel (ZMod q) n N t xs = residual A i j := by
-  simpa only [StoredPivot.sample_eq, panel] using
-    StoredPivot.update_eq (fun u : Fin xs.length => supports n N t (xs.get u)) P i j
+  let R := fun u : Fin xs.length => supports n N t (xs.get u)
+  have hs : StoredPivot.sample R P j =
+      fun x => (P * StoredPivot.mat (ZMod q) R) x j :=
+    funext (StoredPivot.sample_eq R P j)
+  have hu := StoredPivot.update_eq R P i j
+  rw [hs] at hu
+  exact hu
 
 set_option maxHeartbeats 800000 in
 theorem correct (hd : xs.Nodup) (hn : simple N xs) (ht : t.2 ≤ n)

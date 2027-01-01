@@ -31,11 +31,10 @@ theorem missing {ks : List ℕ} (h : ∀ c ∈ columns a ks, label a c ≠ q) :
 variable [Fact q.Prime]
 
 theorem start_cover (hn : simple N xs) :
-    Covered (1 * panel (ZMod q) n N t xs) (columns xs.length (keys N t xs)) := by
+    Covered ((1 : Matrix (Fin xs.length) (Fin xs.length) (ZMod q)) * panel (ZMod q) n N t xs) (columns xs.length (keys N t xs)) := by
   intro j hj i
-  rw [← dot hn (initial _) i j, missing hj, List.map_nil, List.sum_nil]
+  rw [← dot (t := t) hn (initial (q := q) _) i j, missing hj, List.map_nil, List.sum_nil]
 
-omit [Fact q.Prime] in
 theorem pass_cover {A : Matrix (Fin a) (Fin n) (ZMod q)}
     (h : Covered A (c :: cs)) {j : Fin n} (hj : j.val = label a c)
     (hz : ∀ x, A x j = 0) : Covered A cs := by

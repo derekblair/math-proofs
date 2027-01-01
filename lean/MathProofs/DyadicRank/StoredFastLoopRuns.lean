@@ -31,10 +31,11 @@ theorem blocks (h : ks.Pairwise (· ≤ ·)) : Blocks a (runs a ks) := by
       obtain ⟨hn,hc,hl,hs⟩ := hb
       have hk : k/a ≤ label a c :=
         Nat.div_le_div_right (hle _ (hf ▸ List.mem_append_left _ (head_mem hn)))
+      dsimp only
       split
       · rename_i heq
         change k/a = label a c at heq
-        refine ⟨List.cons_ne_nil .., ?_, ?_, hs⟩
+        refine ⟨List.cons_ne_nil _ _, ?_, ?_, hs⟩
         · intro x hx
           rcases List.mem_cons.mp hx with rfl | hx
           · rfl
@@ -43,7 +44,7 @@ theorem blocks (h : ks.Pairwise (· ≤ ·)) : Blocks a (runs a ks) := by
           exact heq.trans_lt (hl x hx)
       · rename_i hne
         have hlt : k/a < label a c := lt_of_le_of_ne hk hne
-        refine ⟨List.cons_ne_nil .., by simp [label], ?_, hn,hc,hl,hs⟩
+        refine ⟨List.cons_ne_nil _ _, by simp [label], ?_, hn,hc,hl,hs⟩
         intro x hx
         rw [List.flatten_cons] at hx
         rcases List.mem_append.mp hx with hx | hx

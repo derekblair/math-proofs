@@ -20,24 +20,24 @@ theorem single (t : Shore) (ys : List ℕ) (j : ℕ) (hn : ys.Nodup) (hb : b < a
   induction ys with
   | nil => simp [fibre,hit]
   | cons y ys ih =>
-    obtain ⟨hy,hn⟩ := List.nodup_cons.mp hn
+    obtain ⟨hy,htail⟩ := List.nodup_cons.mp hn
     by_cases hj : y = j
     · subst y
       by_cases h : t.1 ≤ j ∧ j < t.2
-      · simp only [List.filter_cons, decide_eq_true_eq, h, ↓reduceIte, List.map_cons]
-        rw [fibre, List.filter_cons_of_pos (by simp [hit_key_div (by omega) hb])]
+      · simp only [List.filter_cons, decide_eq_true_eq, h, and_self, ↓reduceIte, List.map_cons]
+        simp only [fibre, List.filter_cons, hit_key_div (by omega) hb, decide_eq_true_eq, eq_self, ↓reduceIte]
         unfold fibre at ih
-        rw [ih hn]
+        rw [ih htail]
         simp [hit,hy,h]
       · simp only [List.filter_cons, decide_eq_true_eq, h, ↓reduceIte]
-        rw [ih hn]
+        rw [ih htail]
         simp [hit,h]
     · by_cases h : t.1 ≤ y ∧ y < t.2
-      · simp only [List.filter_cons, decide_eq_true_eq, h, ↓reduceIte, List.map_cons]
-        rw [fibre, List.filter_cons_of_neg (by simp [hit_key_div (by omega) hb,hj])]
-        exact (ih hn).trans (by simp [hit,Ne.symm hj])
+      · simp only [List.filter_cons, decide_eq_true_eq, h, and_self, ↓reduceIte, List.map_cons]
+        simp only [fibre, List.filter_cons, hit_key_div (by omega) hb, decide_eq_true_eq, hj, ↓reduceIte]
+        exact (ih htail).trans (by simp [hit,Ne.symm hj])
       · simp only [List.filter_cons, decide_eq_true_eq, h, ↓reduceIte]
-        exact (ih hn).trans (by simp [hit,Ne.symm hj])
+        exact (ih htail).trans (by simp [hit,Ne.symm hj])
 
 theorem fibre_sum {K : Type} [AddCommMonoid K] (f : ℕ → K) (j : ℕ) (t : Shore)
     (hn : simple N xs) (hb : b + xs.length ≤ a) :
@@ -55,9 +55,12 @@ theorem fibre_sum {K : Type} [AddCommMonoid K] (f : ℕ → K) (j : ℕ) (t : Sh
     rw [ht]
     have hs := single t (N x) j (hn x List.mem_cons_self) h
     unfold fibre at hs
-    rw [hs, Fin.sum_univ_succ]
+    rw [hs]
+    erw [Fin.sum_univ_succ (n := xs.length)]
     simp only [List.get_cons_zero, Fin.val_zero, Nat.add_zero, List.get_cons_succ',
       Fin.val_succ, show ∀ i, b+1+i = b+(i+1) by intro i; omega]
-    split <;> simp [hit_key_mod h, *]
+    by_cases he : hit t (N x) j
+    · simp [he,hit_key_mod h]
+    · simp [he]
 
 end DyadicRank.StoredBit.FastLoop.Pivot
