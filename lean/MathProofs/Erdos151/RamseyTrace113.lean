@@ -36,9 +36,9 @@ theorem checked : records.all (fun r => decide (26 ≤ cost r.1 r.2)) = true := 
 
 noncomputable section
 open scoped Classical
-variable {G : SimpleGraph W} {T M : Finset W} {g : List ℕ} {f : ℕ → W} {mask : ℕ}
+variable {V : Type} {G : SimpleGraph V} {T M : Finset V} {g : List ℕ} {f : ℕ → V} {mask : ℕ}
 
-private theorem image (r : Layout G T g f) (sub : M ⊆ T) (c : Codes f g.length mask M) :
+theorem image (r : Layout G T g f) (sub : M ⊆ T) (c : Codes f g.length mask M) :
     (support g.length mask).image f = M := by
   ext x
   constructor
@@ -48,6 +48,12 @@ private theorem image (r : Layout G T g f) (sub : M ⊆ T) (c : Codes f g.length
   intro i
   obtain ⟨j,v,eq⟩ := r.onto x (sub i)
   exact mem_image.mpr ⟨j,mem_filter.mpr ⟨mem_range.mpr v,(c j v).mpr (eq.symm ▸ i)⟩,eq⟩
+
+theorem size_eq (r : Layout G T g f) (sub : M ⊆ T) (c : Codes f g.length mask M) :
+    (support g.length mask).card = M.card := by
+  have inj : Set.InjOn f ↑(support g.length mask) :=
+    fun i a j b => r.inj i (mem_range.mp (mem_filter.mp a).1) j (mem_range.mp (mem_filter.mp b).1)
+  rw [← image r sub c,card_image_of_injOn inj]
 
 theorem cost_eq (r : Layout G T g f) (sub : M ⊆ T) (c : Codes f g.length mask M) :
     cost g mask = links G M T := by
