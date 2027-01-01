@@ -426,6 +426,67 @@ Tranche 96 [checks these machine witnesses](#all-input-machine-checks).
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 109 on nibbles
+
+**PARTIAL. Fresh Lean verification blocked.** The clean lane and
+fetched draft branch both started at `e9ab8b597c4dc1568d24928f71806d8c764d8ed1`.
+All three CI jobs were queued. The [serial guard](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_clock_queue.py)
+reported `cgroup limit 12884901888 bytes is below -M24576`.
+The host reported 32,386,544 KiB total and 21,500,772 KiB available.
+No Lean process started. No cap was lowered. The last combined Lean
+audit covers 488 modules. The 896-module audit, both grid reductions
+and all 64 groups together remain **UNVERIFIED**. With less than 100 GB
+free, native builds and intermediate comparisons used private tmpfs.
+
+### Two projections of every packed slice
+
+The [packed initializer check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_edge_packed.py)
+uses the actual cuts and field widths of [Job.interval](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEdgeSlices.lean).
+For each polynomial $f$ of degree $d$, let $q=2^w$ be its field radix.
+A block of length $B$ starting at $a$ represents
+$\sum_{i<B}q^i f(a+i)$. Modulo $q-1$ its value is the sum of the
+fields. Modulo $q+1$ the signs alternate. To check both at once, the
+[geometric recurrence](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseGridGeometric.lean)
+can start with $q^B$ reduced modulo $(q^2-1)(q-1)^{d+1}$. Each of the
+$d+1$ exact divisions consumes at most one factor of $q-1$. The
+program checked every remainder before continuing.
+
+An independent calculation sums the even and odd fields separately.
+Telescoping $(x+2)^k-x^k$ supplies the power sums in order of increasing
+degree. Both projections agreed for each of the $d+1$ consecutive
+block values used to initialize the difference table. For $n$ blocks
+of length 16,384, the initial difference of order $k$ contributes
+$\binom{n}{k+1}$ times its value to the sum of the row heads. The
+alternating sign stays fixed between these even-length blocks. The
+short block comes **first**, so an odd remainder reverses the sign of
+the whole-block part. The check compares each segment and the entire
+slice with the stride-two calculation.
+
+| Scope | Count |
+| --- | ---: |
+| Distinct jobs | 9,970 |
+| Distinct slices | 159,520 |
+| Slices with repetitions | 161,712 |
+| Block values used for initialization | 789,943 |
+| Whole blocks represented in the sums | 36,848,975 |
+| Short blocks, of which 9,668 have odd length | 9,917 |
+
+The ordered projections have SHA-256
+`2061d22b7d0bbbeb7779e0346c6df2f266fa01b9c1a13bde5ff341ac92685fab`.
+All 65 generated sources matched. The full run took 99.73 seconds
+with peak RSS 50,512 KiB. The [ten tests](research/reports/2026-11-29-hasse-vertex-cover-fpt/test_edge_packed.py)
+include a changed cut, a shifted origin, corruption visible in only
+one projection and edits to Lean definitions. This checks the packing
+arithmetic numerically. It does not determine popcounts or verify
+kernel reductions. For the independent popcounts see the [backward
+scan](#backward-counts-for-the-middle-degrees). Run in the report
+directory with
+
+```bash
+python3 -B -m unittest -v test_edge_packed
+python3 -Bu check_edge_packed.py
+```
+
 ## Tranche 108 on nibbles
 
 **PARTIAL. New Lean work UNVERIFIED.** The clean checkout, fetched PR
