@@ -10,10 +10,12 @@ from functools import cache
 from hashlib import sha256
 from itertools import combinations
 import json
+import re
 
+from check_clock_lean import DRIVER
 from check_edge_bounds import baselines
 from check_edge_certificates import compare, ordered, read
-from check_edge_inspections import BASE, affine, bit_sum, cost, table, visits
+from check_edge_inspections import BASE, affine, bit_sum, cost, visits
 from check_edge_scalar import differences
 from check_edge_tails import END, HERE, N, decode, dyadic, normalized, shift
 from check_grid import valuation_sum
@@ -204,6 +206,66 @@ def price(row, jobs, amounts):
     return visit, tails, positive, visit[9]+paired+tails[4]+positive
 
 
+def source(module):
+    return DRIVER["source"](HERE / f"HasseEdge{module}.lean")
+
+
+def data_rows(module):
+    code = source(module)
+    data, = re.findall(r"^private def data : List \(List ℕ\) :=\s*(.*?)^def sample ", code, re.M | re.S)
+    rows = json.loads(data)
+    assert len(rows) == 256 and all(type(x) is int and x >= 0 for row in rows for x in row)
+    return rows
+
+
+def statement(code, name, expected):
+    """Compare the named conclusion, ignoring whitespace and excluding proof bodies."""
+    found = re.findall(rf"^theorem {name}\s*:\s*(.*?)\s*:=", code, re.M | re.S)
+    assert [" ".join(t.split()) for t in found] == [expected], (name, expected, found)
+
+
+def check_columns(visit, tail, positive, common):
+    """Follow the sixteen column sums into the intermediate Lean statements."""
+    v, t = source("VisitChecks"), source("TailChecks")
+    for text, predicate, size in ((v, "checkBatch", 10), (t, "checkRow", 6)):
+        groups = re.findall(r"^private theorem group(\d+) \(i : Fin 16\) : "
+                            + predicate + r" \(16\*(\d+)\+i.val\) = true :=", text, re.M)
+        assert groups == [(str(i), str(i)) for i in range(16)]
+        assert re.findall(r"· exact group(\d+) i$", text, re.M) == list(map(str, range(16)))
+        assert re.findall(r"\(collected (\d+) ", text) == list(map(str, range(size)))
+
+    statement(v, "visit_count", f"edgeVisits 1 (fun _ => 1) = {visit[0]}")
+    statement(v, "first_zeros", f"edgeVisits 1 zeroVisit = {visit[1]}")
+    statement(v, "edge_signs", "EdgeSigns")
+    signs = source("Signs")
+    assert (f"structure EdgeSigns : Prop where\n"
+            f"  early : (∑ j ∈ Finset.range 20, edgeVisits (j+1) negative) = {visit[2]}\n"
+            f"  nextNeg : edgeVisits 21 negative = {visit[3]}\n") in signs
+    for i, point in enumerate((1, END+1, END+2, END+3)):
+        name = "first_charge" if i == 0 else f"last_charge_{3+i}"
+        statement(v, name, f"edgeVisits {point} (inspection 320) = {visit[4+i]}")
+    statement(v, "affine_count", f"total (fun x => if Affine.selected x then 1 else 0) = {visit[8]}")
+    statement(v, "affine_charge", f"total Affine.charge = {visit[9]}")
+    columns = [f"(∑ b ∈ Finset.range 256, metric b {i}) = {n}" for i, n in enumerate(tail)]
+    statement(t, "tail_totals", " ∧ ".join(columns[:5]))
+    statement(t, "width_total", columns[5])
+
+    r = source("Remainder")
+    pairs, depths, singles, prefix, early, _ = tail
+    price = pairs*322*N-depths
+    nonlinear = price+early+positive
+    assert visit[9]+nonlinear == common
+    statement(r, "tail_size", f"totalJobs Job.size = {singles*N-prefix}")
+    statement(r, "pair_total", f"(∑ b ∈ Finset.range 256, pairPrice b) = {price}")
+    statement(r, "split_remainder", f"edgeRemainder = {price+early} + totalJobs Job.count")
+    statement(r, "edge_remainder_iff",
+              f"edgeRemainder = {nonlinear} ↔ Tails.totalJobs Tails.Job.count = {positive}")
+    statement(source("Inspections"), "edge_tail_split", f"edgeTail = {visit[9]} + edgeRemainder")
+    exact = source("Exact")
+    statement(exact, "edge_remainder_exact", f"edgeRemainder = {nonlinear}")
+    statement(exact, "edge_tail_exact", f"edgeTail = {common}")
+
+
 def check():
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -214,12 +276,12 @@ def check():
     ledger = [price(row, js, amounts) for row, js in zip(rows, jobs, strict=True)]
     visits_data, tail_data, positive, totals = zip(*ledger, strict=True)
     check_cancellation(jobs, tail_data)
-    assert table(visits_data) in (HERE / "HasseEdgeVisitData.lean").read_text()
-    tail_table = '[\n' + ',\n'.join('    ' + ', '.join(map(str, tail_data[i:i+4]))
-                                      for i in range(0, len(rows), 4)) + ']'
-    assert tail_table in (HERE / "HasseEdgeTailData.lean").read_text()
+    assert list(visits_data) == data_rows("VisitData")
+    assert list(tail_data) == data_rows("TailData")
     charges = list(map(sum, zip(*visits_data, strict=True)))
     common = sum(totals)
+    check_columns(charges, list(map(sum, zip(*tail_data, strict=True))), sum(positive), common)
+    print("Matched both group schedules, all sixteen columns and the intermediate charges.")
     print("Signed visits", charges[0], "batches", len(ledger), "positive", sum(positive),
           "nonlinear", common-charges[9], "common inspections", common)
     print("Batch rows SHA-256", sha256("".join(f"{r}\n" for r in ledger).encode()).hexdigest())
@@ -232,10 +294,8 @@ def check():
         assert base == prices["grid"]
         clocks.append(dict(n=n, **{key: str(value+common) for key, value in prices.items()}))
     assert clocks == json.loads((HERE / "clock-predictions.json").read_text())["one_edge"]
-    exact = (HERE / "HasseEdgeExact.lean").read_text()
-    assert f"edgeRemainder = {common-charges[9]}" in exact and f"edgeTail = {common}" in exact
-    for clock in clocks:
-        assert f"gridTicks 2 {clock['n']} = {clock['grid']}" in exact
+    statement(source("Exact"), "edge_grids_exact",
+              " ∧ ".join(f"gridTicks 2 {c['n']} = {c['grid']}" for c in clocks))
     print("Matched all four grids and eight halt predictions from the signed rows.")
 
 

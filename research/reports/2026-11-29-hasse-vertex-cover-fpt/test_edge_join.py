@@ -1,10 +1,12 @@
 """Check the signed batch calculation independently of submitted prices."""
 from collections import Counter
 from itertools import product
+from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from check_edge_join import (BASE, END, N, at, cancel, check_cancellation, negate,
+from check_edge_join import (BASE, END, N, at, cancel, check_cancellation, check_columns,
+                             data_rows, negate,
                              normalized, price, signed_depth, signed_rows, visits)
 
 
@@ -83,3 +85,36 @@ class JoinTests(TestCase):
                           ({p: 1}, [normalized((2, 0, 1))])):
             with self.subTest(row=row, jobs=jobs), self.assertRaises(AssertionError):
                 price(Counter(row), jobs, {job: [10]})
+
+
+class ColumnTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.visit = list(map(sum, zip(*data_rows("VisitData"), strict=True)))
+        cls.tail = list(map(sum, zip(*data_rows("TailData"), strict=True)))
+
+    def check(self):
+        check_columns(self.visit, self.tail, 37278589560845, 189863551316776)
+
+    def test_conclusions(self):
+        self.check()
+
+    def test_reject_changed_conclusions_and_schedules(self):
+        read = Path.read_text
+        for target, old, new in (
+                ("VisitChecks", "checkBatch (16*8+", "checkBatch (16*7+"),
+                ("TailChecks", "exact group12 i", "exact group13 i"),
+                ("VisitChecks", "collected 5 (by", "collected 6 (by"),
+                ("Signs", "negative = 7926", "negative = 7927"),
+                ("TailChecks", "metric b 3) = 2074", "metric b 3) = 20740"),
+                ("Remainder", "149623119873982", "149623119873983"),
+                ("Exact", "edgeTail = 189863551316776", "edgeTail = 1898635513167760")):
+            def change(path, **kwargs):
+                text = read(path, **kwargs)
+                if path.stem != "HasseEdge"+target:
+                    return text
+                # Leave the old literal in a comment.
+                return text.replace(old, new) + "\n/- " + text + " -/\n"
+            with self.subTest(target=target, old=old), patch.object(Path, "read_text", change), \
+                    self.assertRaises(AssertionError):
+                self.check()
