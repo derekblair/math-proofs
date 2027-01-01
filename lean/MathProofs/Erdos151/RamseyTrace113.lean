@@ -60,7 +60,7 @@ theorem cost_eq (r : Layout G T g f) (sub : M ⊆ T) (c : Codes f g.length mask 
     intro j b
     rw [r.edge i (mem_range.mp (mem_filter.mp a).1) j b,mem_neighbors]
     exact ⟨fun e => ⟨r.point j b,e⟩,And.right⟩
-  rw [← image r (filter_subset _ _) code,card_image_of_injOn (inj _)]
+  rw [← image r (show neighborsIn G T (f i) ⊆ T from filter_subset _ _) code,card_image_of_injOn (inj _)]
 
 def Cover (n e : ℕ) (rs : List (List ℕ × ℕ)) : Prop :=
   ∀ {G : SimpleGraph W} {T M : Finset W}, Thin G T 7 → T.card = n → mass G T = 2*e →
