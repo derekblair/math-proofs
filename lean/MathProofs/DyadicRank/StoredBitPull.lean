@@ -35,7 +35,7 @@ def decode (q c : ℕ) : Option (ZMod q) := if c = q then none else some (c : ZM
 theorem decode_tag [NeZero q] (c : Option (ZMod q)) : decode q (tag c) = c := by
   cases c with
   | none => simp [tag, decode]
-  | some z => simp [tag, decode, (ZMod.val_lt z).ne, ZMod.natCast_zmod_val]
+  | some z => simp [tag, decode, (ZMod.val_lt z).ne]
 
 def pullAt (q w : ℕ) (b : Bank) (j x y c : ℕ) :=
   let r : Record (ZMod q) := ⟨j, x, y, decode q c⟩

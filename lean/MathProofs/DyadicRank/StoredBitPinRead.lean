@@ -42,9 +42,10 @@ theorem pinRead_eq (y : Pairs) {i n : ℕ} (hi : i < n) :
     s.screen_range.1 (fun _ h => ⟨(s.screened_fit h).1, (s.screened_fit h).2.2.le⟩)
     (by have := s.crt_fit; omega) s.crt_fit.2
   rw [Pins.read, (s.pinScan_spec n y).entries i hi]
-  refine Prod.ext (congrArg Prod.fst h) ?_
-  exact congrArg Prod.snd (Wide.finish_spec _ _ _ (hv.lt.trans (hv.prod.trans_lt s.crt_fit.2))
+  have hf := congrArg Prod.fst h
+  have hc := congrArg Prod.snd (Wide.finish_spec _ _ _ (hv.lt.trans (hv.prod.trans_lt s.crt_fit.2))
     (show s.radius < 2 ^ s.machine.word by have := s.crt_fit; omega))
+  exact Prod.ext hf hc
 
 theorem pinRead_jobs (jobs : (q : ℕ) → Job q) (addr : ℕ → ℕ → ℕ) {i n : ℕ} (hi : i < n) :
     Pins.read s.radius (s.pinScan n (fromJobs jobs addr)) i =
