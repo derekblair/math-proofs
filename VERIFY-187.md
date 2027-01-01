@@ -487,6 +487,40 @@ python3 -B -m unittest -v test_edge_packed
 python3 -Bu check_edge_packed.py
 ```
 
+### Counting the interiors in sample 25
+
+Probe 100 was already represented in the original schedule. Each
+new probe runs the 56 native returns in sequence, with 12 OpenMP
+threads per return. Elapsed times use minutes and seconds. At each
+stop the [live caller](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_live_dispatch.py)
+also used the 2,123 point rows. Replaying with the new log in
+place of the native call gave the identical return stream through
+49 calls and 9,800 slices, SHA-256
+`f8472fd660712cd6284ecf03609c59a1b3ac8bf5e1f82ef798226586500c3df2`.
+The combined rows below include the historical zero words and the
+completed point move. The following copy is accounted for separately.
+The [history check](research/reports/2026-11-29-hasse-vertex-cover-fpt/check_probe_history.py)
+now checks both combined stops from restart 66 onward with
+`--combined`. It binds the section, native log digest, coverage,
+gap count and stream digest at each stop.
+
+### Probe 101 and restart 76
+
+Job 75 closed the second rewind in sample 25. The run took 9:05.19
+and read 120,867,331,368 pages, 560 vectors and 10,974 individual bits per
+source on $[549977904899351585593085455021121,549977904899351586583230633742111)$.
+It added **990,145,178,720,990** distinct positions. The caller replay used
+4,592 logged division returns. Both reconstruction paths gave
+the same 71,724,514 bytes with 9,969 interiors and 46,756 runs.
+
+| Record | SHA-256 |
+| --- | --- |
+| Native probe 101 | `f0f9b195bdf2123928e105a3ab703a890b781db83f9632080845a952c34b4a69` |
+| Probe-only, two terms, 149,686,016,604,704,175 positions, 6,711 gaps | `37a680ff993502a7e1bce0e8feaa55198875b96d4337b5524f9384d5ba5c8196` |
+| Probe-only, first halt, 154,811,437,948,016,127 positions, 72,906 gaps | `275e5c128a7bf0148418c7b252c68de52d429324704ae783f69fdc337f07259c` |
+| Combined, two terms, 168,323,327,120,130,677 positions, 6,710 gaps | `bfa8257c04aaadb6eaabff13afb2cb875c6079770c6d57d5e2d1feb36dac98ba` |
+| Combined, first halt, 173,448,748,463,442,629 positions, 72,905 gaps | `514240f299e4a3c704d583fb53c39347d41a706c915f90a2c499bd3bf00c9787` |
+
 ## Tranche 108 on nibbles
 
 **PARTIAL. New Lean work UNVERIFIED.** The clean checkout, fetched PR
