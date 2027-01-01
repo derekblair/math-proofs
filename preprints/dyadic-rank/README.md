@@ -551,8 +551,8 @@ sha256sum paper.tex "$S/runA/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) (Section 727) | `4063a3a0dbd9f7a0e23c0b5be4c646d5db69a0de370c6ce9d4179a5fcc35617b` |
-| [paper.pdf](paper.pdf) (Section 727) | `6124f4e8a85fa5ae86ceb8c325f21844d83375fb93b1b3fce99e739d924bb78d` |
+| [paper.tex](paper.tex) (Section 744) | `39abd51cb7d57e0f91e70eac8a9807fdeade3b05b9c5c41c8de58f035c846f59` |
+| [paper.pdf](paper.pdf) (Section 744) | `147e52f8c1bd39594f0cc04baa47981f5e61cdc00c1872788efc004a2e5e340f` |
 
 ## Citation
 

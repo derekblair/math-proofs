@@ -32619,4 +32619,665 @@ and storage outside the bank or all field operations.
 The unrestricted fast bit-time bound remains open.
 \endgroup
 
+\page{Compiling the retained factors}
+\begingroup\normalsize
+We now use the output of Section 707 to make the body required
+by the collision controller. Fix a loopless system of outgoing
+lists on $n$ vertices. Write $e$ for the number of entries with
+multiplicity. In the adjacency matrix $A$, each listed target
+has value one regardless of its multiplicity. Fix a permutation
+and a common rational rank bound $r\ge1$ for the two directed
+sibling panels at every split in that order.
+
+\head{Result.}
+Let $p\ge3$ and give every role and vertex an integer weight
+of absolute value at most $M$. The procedure of the next sections
+returns the weighted injective total and every weighted pin.
+For each screened prime it constructs a program using the two
+retained factors at each cut. For
+\[
+  E=p-\lfloor p/2\rfloor/5,\qquad
+  Q=er+(n+1)\lceil r^E\rceil
+\]
+the length of the program is bounded by $Q$ times a factor
+polynomial in the height and field width for fixed $p$. The
+bound has no term for the number of two-edge walks. The
+exponent uses the rank-48 identity of the earlier construction.
+
+\head{Inputs to the compiler.}
+Both the packed file and the ordered lists will be used. The
+file gives the factors. The lists supply incidence information
+for actions internal to a shore. We build the two views from
+the same data. The weights are supplied separately. The result
+for positive $p$ in Section 727 continues to apply at $p=1,2$.
+
+\head{What is bounded.}
+We give separate bounds on bank probes, the sizes of the
+decoded arrays, the arithmetic tape, the table of register
+names, the repeated controller and signed reconstruction.
+Producing a short tape can itself require work. Section 744
+lists the costs still to be established for a bit-time theorem.
+\endgroup
+
+\page{Making the two input views}
+\begingroup\normalsize
+For $n=0$ give the answer zero directly. A map from the
+two endpoint roles into the host cannot exist. Otherwise
+select the vertex with identifier zero as the anchor. Denote
+it by $a$. Write $m=2n$ and $v=e+2n$ for the dimensions of
+the enlarged lists.
+
+\head{Packing the original input.}
+Let $b$ be the common screened field width from Section 598
+and write $\beta$ for binary length. Choose the archive word
+width
+\[
+   w=2\bigl(6+\beta(n+e+2^b+1)\bigr).
+\]
+Start at bit zero. For each identifier in increasing order
+write its row length and then every target in order. Append
+the permutation. Each length is at most $e$, and the same
+width suffices for every identifier. The first $n+e$ words
+are the row stream. The following $n$ words are exactly the
+stored order. The writer makes $w(2n+e)$ bit probes after
+allocation.
+
+\head{The doubled host.}
+Add to every old row a target $n+a$. Give the row $n+a$
+all $n$ old targets and leave the other new rows empty.
+Follow the given permutation by its translate by $n$.
+These are also the lists and order used by the arithmetic
+compiler. The enlarged host is loopless. At the first split
+each cross panel has rank at most one. Below that split
+we see the original panels and zero panels.
+
+\head{Allocation.}
+Apply the layout of Sections 701 and 705 to $(m,v)$
+above the two input streams, using the same $w$. The width
+guarantee for the upper limit $2^b$ suffices at each screened
+prime. The bound $r$ determines the archive reservation.
+The initial array includes the full scratch region. Its
+initial fill is separate from the input writes.
+\endgroup
+
+\page{Two thin arrays from a packet}
+\begingroup\normalsize
+Use positions in the doubled permutation, starting at zero.
+For one direction of a split write $[i,i+x)$ for the source
+interval and $[l,l+y)$ for the target interval. The packet
+header gives a rank $d$ and a count $k$ of support keys.
+There follow $k$ keys and $xd$ coefficient words. The
+successor of the header address $s$ is
+\[
+           s'=s+w(2+k+xd).
+\]
+The second direction can have different counts.
+
+\head{The source array.}
+Copy the $xd$ coefficients in order, using the offset $jd+h$
+for local row $j$ and inner coordinate $h<d$. Reduce the
+stored natural numbers in the field when reading the array.
+
+\head{The target array.}
+For $0\le t<y$ put in position $td+h$ the membership bit
+for the key
+\[
+                    (l+t)d+h.
+\]
+Search the ordered key list of the packet by halving. In
+particular the search uses the global target position.
+The saved offset in the target array is local. A search of
+an empty list reads no key. When $d=0$ neither array
+requires a query.
+
+\head{Probe bound.}
+Count each occupied position in either array as one word,
+even for a membership bit. Header reads take $2w$ probes,
+the coefficient reads take $xdw$, and each of the $yd$
+searches reads at most $w+1$ keys since $k<2^w$. Thus for
+$B=(x+y)d$ the charge is at most
+\[
+                 2w+B w(w+1).
+\]
+This counts bit reads of the bank. Writing and accessing
+the resulting arrays is a separate operation.
+\endgroup
+
+\page{Why the decoded strips represent the host}
+\begingroup\normalsize
+Let $\pi$ send a vertex identifier to its position. For
+a vertex $u$ on the source shore and $z$ on the target
+shore, use the functions
+\[
+   f_h(u)=C[(\pi(u)-i)d+h],\qquad
+   g_h(z)=D[(\pi(z)-l)d+h],
+\]
+where $C,D$ are the source and target arrays. These offsets
+are within the retained lengths. Evaluate the functions only
+on the indicated shores when identifying a panel entry.
+
+\head{Product.}
+Let $B$ be the selected basis matrix of Section 703. The
+key queried for $g_h(z)$ is $\pi(z)d+h$. The stored support
+therefore gives exactly $B_{h,\pi(z)}$. The coefficient
+at $f_h(u)$ comes from row $\pi(u)-i$ of the packet matrix.
+Taking the sum over $h$ gives the selected matrix product at
+that row and column. The packet contract identifies it with
+the membership of $\pi(z)$ in the positioned row $\pi(u)$.
+Injectivity and coverage of the permutation identify this
+with the adjacency entry in the doubled host. The same
+argument proves the reverse direction.
+
+\head{Rank.}
+The packet contract gives the rank of its own panel,
+including when the rank drops in the current characteristic.
+The position and compaction identities identify the panel
+with the one used by modular selection. Its rank is bounded
+by the peak of that selection on the cut. The rational
+bound applied to the doubled order bounds each peak by $r$.
+A bound on the sum of packet lengths alone would not give
+this individual rank guarantee.
+\endgroup
+
+\page{A cursor for the entire hierarchy}
+\begingroup\normalsize
+Set $h=\lceil\log_2 m\rceil$ for the positive doubled host.
+For an interval of length $s\ge2$ read the two packets at
+its split, left to right and right to left. Recurse on the
+first $\lfloor s/2\rfloor$ vertices. The returned cursor
+starts the call on the remaining vertices. An interval of
+length at most one consumes no packet.
+
+\head{Invariant.}
+At entrance the bank contains the packed words for this
+subtree followed by the words for a list of pending jobs.
+Every job in this list and the subtree has the required rank
+and interval bounds. Popping one header and its payload
+leaves the invariant for the remaining jobs. The cursor
+computed by the decoder coincides with the scan of Section
+706 on each initial subtree. The scan through a concatenation
+is the composition of the scans. Hence the induction for the
+left child leaves precisely the assertion needed on the right.
+
+\head{Vertices.}
+The positions of the current list form the consecutive range
+of the current interval. Taking and dropping its first half
+gives the two required ranges. Section 731 verifies both
+strips, and induction gives the two diagonal blocks.
+A singleton can have remaining depth. Fill all its further
+subtrees by zero. Looplessness justifies the diagonal value,
+and all further sibling products have an empty shore.
+
+\head{Footprint.}
+At a split the two directions together use at most $2sr$
+array words. The lengths of its children sum to $s$. Thus
+the decoded arrays occupy at most $2hmr$ words. The end
+address is exactly the start plus $w$ times the used word
+count of the archive. No directory of packet offsets is
+needed by the reader.
+\endgroup
+
+\page{Leaving the archive bank}
+\begingroup\normalsize
+The permutation survives the construction of the archive.
+Read each identifier and write its position in the spent
+identifier area indexed by that identifier. Copy this table
+in increasing order of identifier. Each entry was set exactly
+once by the permutation. The scatter and copy together cost
+$3wm$ probes. These operations can follow the packet reads
+even on a bank with old contents in the scratch area.
+
+\head{Result of one call.}
+After copying, the tree and inverse together have at most
+$m+2hmr$ array entries, apart from ranks and tree structure.
+The two header words in each direction at each of the $m-1$
+splits cost $4w(m-1)$ probes. By Section 730 the entire
+reader including the inverse costs at most
+\[
+        R=4w(m-1)+2hmr\,w(w+1)+3wm .
+\]
+All entries of the represented hierarchy are now functions
+of the copied data and the vertex identifiers.
+
+\head{One prime from the old lists.}
+The doubled construction uses $w(8n+2e)$ probes. Preparation
+and the allowance outside the archive sweep use at most
+$w(16m+6v)$. Let $J$ be the archive charge of Section 705
+including the saved words. The complete bound for probes
+starting with the packed original lists and permutation is
+\[
+        B=w(52n+8e)+J+R.
+\]
+For $\ell=2+\beta(m+v+1)$ one may use
+$J\le231w(rv+(m+1)r^2)\ell^3$. This accounting uses the
+actual two directions at every cut. It includes reading the
+saved packets even if another implementation could pass
+some of their contents directly to the next stage.
+\endgroup
+
+\page{A grouped value in two coordinates}
+\begingroup\normalsize
+Fix a screened prime $q$. Work in
+$\mathbb F_q[\epsilon]/(\epsilon^2)$. A port with value $z$
+and direction $d$ supplies $z+\epsilon d$. Send the field
+elements of both strips to constant dual numbers. This
+preserves every panel identity by the ring homomorphism.
+In this section and the next it suffices to have any correct
+hierarchy on the doubled host.
+
+\head{Expression on the ports.}
+Write $A'$ for the doubled adjacency matrix, $L,R$ for the
+endpoint port rows and $U_i$ for the $p$ middle rows. The
+hierarchical count agrees with
+\[
+ \sum_{x\ne y} L(x)R(y)
+   \prod_{i=0}^{p-1}\left(\sum_z A'_{xz} U_i(z) A'_{zy}\right).
+\]
+Here the indices range over the doubled vertex set. This
+is an identity on arbitrary port contents before imposing
+a particular collision word. In particular it does not
+depend on the internal choice between summing a small
+rectangle directly and using two matrices of moments.
+
+\head{Old endpoints.}
+For distinct old $x,y$, the old middle vertices contribute
+the sum of $U_i$ over the distinct middle vertices in the
+bucket of $(x,y)$. Membership in that bucket is equivalent
+to having both incidences. Its list has no repeated entry.
+The new middle vertices contribute exactly $U_i(n+a)$,
+since only the anchor copy has edges to the old half.
+These two terms are the bucket and its seed in Section 712.
+Multiplication in the dual ring is precisely the value and
+product rule used there.
+\endgroup
+
+\page{The grouped identity on marked loads}
+\begingroup\normalsize
+Load a collision word of length $p>0$ as in Sections
+715 and 716. Put the endpoint rows first. The opened
+middle rows follow them and the unused middle rows occupy
+the remaining positions. We may use arbitrary directions
+on the old inputs and differentiate the loaded products.
+
+\head{Endpoint support.}
+An endpoint in the extra half makes the whole term zero in
+both coordinates. For two distinct old endpoints, an opened
+middle row has zero at the extra anchor. On an unused row
+only the extra anchor contributes, with value one and direction
+zero. Such a row leaves the product unchanged.
+
+\head{The missing buckets.}
+A word of positive length opens at least one row. Its first
+middle row gives zero on a pair with no old middle vertices.
+Thus the sum over every distinct pair is the sum over just
+the nonempty buckets. Their endpoint keys have no repeats.
+The expression of Section 734 equals the walk expression in
+the dual ring. This use of buckets is for the identity.
+The compiler below never constructs them.
+
+\head{A mark.}
+Choose a site $j$ in the original grid. Give that input its
+own weight as direction and give all others direction zero.
+By Section 716 the two coordinates are the grouped mass
+and the grouped mass restricted to assignments through $j$,
+both reduced modulo $q$. Equivalently the second is the
+weighted pin for this collision word. The argument does not
+divide by a weight or require a nonzero collision coefficient.
+The ensuing reverse sweep can retain an unscaled derivative
+even when the coordinate selected by the weighted mark is zero.
+\endgroup
+
+\page{A traversal using the stored strips}
+\begingroup\normalsize
+Use the construction of Section 473 with the following
+change of inputs. At a split, take each list of separated
+pairs from the copied hierarchy. For every value requested
+of one of its functions, use the representative in $[0,q)$
+and the $b$-digit expression for that integer. The expression
+evaluates to the corresponding constant dual number. Its
+size is at most $6b+1$. A strip of length zero gives the
+empty list of pairs.
+
+\head{What is passed down.}
+For each middle row carry the separated contribution of
+middle vertices outside the node. At the root that
+contribution is zero. Passing to a child adds the paths
+through its sibling using the two directed strips.
+The cross rectangles at the current split use the inherited
+contribution and the two actions internal to the shores.
+Those actions still use the ordered host lists. Distinct
+target membership supplies the adjacency coefficients.
+
+\head{Induction.}
+At a node of remaining depth $d$ use a carry of width $k$
+and a common bound $D$ satisfying
+\[
+                    k+(d+1)r+1\le D.
+\]
+Each child adds at most $r$ to the width. The strip product
+and digit identities give the required values on the two
+shores. The child invariant and the two directed rectangle
+identities apply to the same loaded ports. The two children
+and the two cross rectangles partition the ordered endpoint
+pairs. At depth zero there are no distinct endpoints.
+Summing proves the desired expression at the root with
+$D=(h+2)r$. In particular the arithmetic program obtained
+from this traversal satisfies the two marked identities of
+Section 735 for every collision word.
+\endgroup
+
+\page{Length of the issued register program}
+\begingroup\normalsize
+At each rectangle use the direct or shared moment
+construction of Sections 471 and 472. Its hypotheses hold
+for $p\ge3$, $q<2^b$ and $16\ne0$ in the field. The last
+condition follows from screening out two. Every digit
+expression and every carried expression satisfies the same
+size conditions as in Section 473. Correctness of each
+strip and a bound on its length suffice for the induction.
+No choices of pivot rows enter the rectangle construction.
+
+\head{The price recurrence.}
+Induct simultaneously on legality, the cost and the
+rectangle identity of Section 736. The two children use
+the prices at their own lists of vertices. Add both cross
+prices and three scalar joins, each costing five instructions.
+The factor twenty in Section 473 absorbs the joins. With
+its final output copy the construction therefore has
+length and scratch count at most
+\[
+        \bigl(vr+(m+1)\lceil r^E\rceil\bigr) H(h),
+\]
+where $H(h)$ is the displayed factor in that section, with
+the field width $b$ used here.
+
+\head{Returning to the old size.}
+Since $r\ge1$ and $E\ge2$, we have $r\le\lceil r^E\rceil$.
+Substitute $m=2n$ and $v=e+2n$. The last display is at
+most $L=4QH(h)$ with $Q$ as in Section 728. Thus for
+each screened prime, writing $g_q$ for the number of
+assignments and $k_q+1$ for the scratch count including
+the output slot, we have
+\[
+                  g_q\le L,\qquad k_q+1\le L .
+\]
+Neither the real exponent nor its ceiling is needed to
+issue instructions. The program can depend on the prime.
+It is independent of the weights, directions and collision
+word.
+\endgroup
+
+\page{Replacing overwrites by fresh records}
+\begingroup\normalsize
+Let $u=(p+2)n$ be the number of old sites. The doubled
+port grid has $2u$ entries. Number the two endpoint rows
+first, then the middle rows in order, and within a row
+use vertex identifiers. For port number $i$ the value
+address is $1+2i$. The next cursor after the ports is
+$1+4u$.
+
+\head{The table.}
+Keep one current address for every port register and
+every scratch register. Initially each port points to
+its own value. Emit one constant zero with four header
+words and point all scratch names to its value. This
+implements the required simultaneous initial values even
+if many names are read before any write.
+
+\head{Processing an assignment.}
+At the current cursor $s$ translate a literal to a fresh
+leaf, reserving four words before the value. For an addition
+or multiplication first look up the two operand addresses
+in the old table and form the corresponding binary record.
+In either case the new value is at $s+4$ and its adjoint
+at $s+5$. Replace the destination name by $s+4$, advance
+by six and retain the record. In particular, if the
+destination is one of the operands or both operands are
+the same register, all the references still have their
+old meaning.
+
+\head{Output.}
+Read the current name of scratch slot zero after the
+last assignment. The construction returns the body and
+this address. The first zero and all literal assignments
+occupy the same six-word spacing as binary records.
+The cursor after the program is exactly
+\[
+                    C_q=1+4u+6(g_q+1).
+\]
+\endgroup
+
+\page{Preserving directions through the table}
+\begingroup\normalsize
+Fix arbitrary values on the doubled ports. Give directions
+there and require direction zero at every address at or
+above the cursor following the ports. At each stage require
+the following conditions.
+\begin{itemize}
+\item The cursor agrees with the length occupied by the
+ports and the emitted body. The body is legal and has the
+six-word spacing of Section 738.
+\item Every table entry is live. At that address the
+forward value and propagated direction form exactly the
+dual number of the register in the source computation.
+\end{itemize}
+
+\head{Preservation.}
+The initial zero is a leaf outside the direction support.
+It therefore initializes both coordinates of all the
+scratch registers. For a literal step the same observation
+applies with the chosen field value. For a binary step
+both old addresses are live by induction. Addition preserves
+the two coordinates separately. At a product the new
+direction is $x\dot y+\dot x y$. This is the second
+coordinate of the product in the dual ring. In all cases
+every old live address keeps its old value and direction.
+Only the new destination needs the fresh computation.
+
+\head{Applying the invariant.}
+Specialize to the port load for a partition and one of
+the marks of Section 735. All its directions beyond the
+ports are zero. The final live value and direction are
+the two coordinates proved in Section 736. A zero port
+load also gives the legality, spacing and liveness needed
+for installation. Thus the reusable controller receives
+the generated body and a live output with the complete
+grouped contract.
+\endgroup
+
+\page{Measuring a common program bank}
+\begingroup\normalsize
+Let $t$ be the length of the screened list and put
+\[
+       C=\max\bigl(\{0\}\cup\{C_q:q\text{ screened}\}\bigr),
+       \qquad w'=\max\{b,\beta(C)\}.
+\]
+Measure the cursors of the generated programs. Use $Cw'$
+bits on a second bank. This rule is independent of the
+ceiling in Section 728. The uniform estimate of Section 737
+gives $C\le 1+4u+6(L+1)$. Each field representative and
+each cursor fits in $w'$ bits, including when the maximum
+is attained by more than one prime.
+
+\head{Costs of one compilation pass.}
+For a given prime the version table has
+$2u+k_q+1$ entries. Charge one write per initial entry,
+two reads for a binary assignment, one write for every
+assignment and one read to obtain the output address.
+This gives at most
+\[
+        2u+(k_q+1)+3g_q+1\le 2u+4L+1
+\]
+word accesses. The estimate assumes the register numbering
+is available. It counts accesses to the version array
+independently of the record storage.
+
+\head{Summation.}
+For a pass that calls each compiler once, the probes to
+the archive bank sum to at most $tB$ and the version
+table accesses to at most $t(2u+4L+1)$. The original file
+writes of Section 729 are separate. These inequalities
+apply again if a sizing pass is followed by an emission
+pass. The definitions specify a family by its body and
+output functions. They do not establish sharing of their
+computations, or assign a price to retaining all the
+programs between passes.
+\endgroup
+
+\page{From grouped calls to signed answers}
+\begingroup\normalsize
+At a screened prime install its body once and run the
+partition words on the common doubled grid. Let $F$ be
+the number of these words. The reverse sweep returns
+adjoints at the ports. Pull them through the products
+used on loading, multiply by the collision coefficients
+and accumulate at the old sites.
+
+\head{Why one frame suffices.}
+Apply the grouped identity to the scalar and each marked
+direction. The controller is linear in the direction,
+and the inversion over collisions recovers the injective
+mass and the corresponding weighted pins. The old-site
+weights are multiplied into their unscaled residues in
+the reconstruction stage. This is valid for negative
+weights and for weights zero in the field.
+
+\head{Across primes.}
+As in Section 727 pass the spent bank to the next installer
+in reverse list order. Each body meets the controller
+conditions on any initial contents of this fixed size.
+The reduction of Section 718 deposits the scalar and
+$u$ unscaled residues. Feeding those words and their
+multipliers gives the same complete signed frame as
+using a fresh bank of this size at each prime. Induct on
+the list, using the current prime's own body in the step.
+No invariant asserts that two bodies agree.
+
+\head{Reading.}
+For $\rho=(nM)^{p+2}$ the modulus product exceeds $2\rho$,
+and the reconstruction width is $bt+1$. Read the total
+at zero and the weighted pins at successive positive
+positions. Each result is the required integer since
+its absolute value is at most $\rho$. Together with the
+empty case of Section 729 this gives the assertion of
+\code{StoredRetained.solve} on the original lists.
+\endgroup
+
+\page{Charging the repeated calls}
+\begingroup\normalsize
+Write $T$ for the transfers recorded by the program bank
+over the screened list. For each $q$ let $a_q$ count the
+binary records of its body. Set
+\[
+                     P=u+1+2Fu.
+\]
+The first term $u+1$ counts the initial output words of
+the reduction and $2Fu$ charges a read and a write per
+update. Retain a separate allowance of six field operations
+per binary record per call. Then
+\[
+      T+6F\sum_q a_q
+          \ \le\ t\bigl((1+6p!)C+P\bigr).
+\]
+
+\head{Proof.}
+For one body the charge of the repeated controller includes
+installation at four words per body element, the moves of
+all calls and the field allowance. Its bound is
+$(1+6p!)C_q$. The number of calls is the length of the
+partition list, including any whose coefficient vanishes
+in the field. The subsequent reduction adds $P$ transfers.
+At fixed size, starting with the previous contents changes
+neither transfer count. Add the inequalities over the list
+and use $C_q\le C$.
+
+\head{Reconstruction.}
+Let $D$ denote the precision called $P$ in Section 723. The frame
+bound for the sum of the column counter, the array accesses
+and one final signed read and delivery at each of the $u+1$
+positions is
+\[
+                         32(u+2)D^4.
+\]
+The equality of frames in Section 741 preserves these
+counters as well as their output. These quantities are
+reported separately because a field operation, a program
+word transfer, a bit probe and a reconstruction column
+have different implementations.
+\endgroup
+
+\page{Two checks on the compiler boundary}
+\begingroup\normalsize
+The test \code{check\_cut\_bank\_decode.py} takes the
+used prefix of each saved output in Section 710 and its
+permutation. It repacks them starting at a nonzero bit
+offset with initially dirty scratch. Its expected answer
+contains the final cursor, the probe counters, the length
+of the arrays, the entire inverse, all ranks and the
+contents of both arrays at every cut. The reference uses
+120 images with 1,236 packets, including 528 of rank zero.
+The 1,820 mask positions comprise 1,336 hits and 484
+misses. The comparison with Lean is recorded separately
+in the verification log.
+
+\head{A second traversal.}
+The Python test \code{check\_cut\_bank\_retained.py}
+reads the permutation and packets sequentially. It
+scatters the support keys and uses subtree matrix-vector
+products for the internal actions. It therefore needs no
+original lists at its compiler boundary. This differs from
+the list actions of Section 736. It issues arithmetic
+records, executes them on a packed heap and checks grouped
+values and unscaled adjoints against direct evaluations.
+
+\head{Cases.}
+Four hosts with $(n,p)$ equal to $(1,4)$, $(3,1)$,
+$(4,2)$ and $(8,4)$ and seven odd primes give 28 programs.
+The largest case has a peak of four at five and three
+at three. There are 392 packets, 406,231 gates, 231
+grouped calls and 5,957 adjoints in the checks. Signed
+reconstruction gives totals $0,-1,24,-1612$ and 79 pins,
+45 of them negative. These finite tests include smaller
+arities than the length guarantee of Section 737. They
+do not certify the cost of the Python implementation.
+\endgroup
+
+\page{Scope of the retained construction}
+\begingroup\normalsize
+Sections 728--742 establish a rank-dependent bound on
+issued arithmetic programs with the grouped identities
+and the signed output procedure. In particular the
+complete loopless example of Section 727 need no longer
+pay for its walks in the bound on program length. For
+fixed $p$, rank one gives $Q=e+n+1$. The proof uses the
+walk formula as a mathematical identity on the ports.
+
+\head{The unresolved implementation costs.}
+The archive allocation includes a quadratic scratch
+reservation even when the actual rank is small. Charging
+the initial fill of that entire region can exceed the
+proposed running time. A sparse allocation or an
+initialization argument would have to preserve the
+access guarantees used here.
+
+The measured reads do not price construction and use
+of every auxiliary array. A full implementation still
+has to generate the incidence actions, products, tiles,
+indices and instruction stream within the desired time.
+It must charge storage or recomputation when measuring
+the programs, and supply addressing and control for both
+banks, the loaded ports and the prime and signed loops.
+An estimate of the length of a generated list of gates
+alone does not bound the time spent producing that list.
+
+\head{Remaining target.}
+The transfer, field and column counts require a common
+bit-level implementation including arithmetic, addressing,
+movement outside the banks and output. Thus the
+unrestricted fast bit-time bound remains open. The
+exponent here concerns the fixed rank-48 construction.
+Other multiplication exponents would need their own
+uniform construction and cost proof.
+\endgroup
+
 \end{document}
