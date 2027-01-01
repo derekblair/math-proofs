@@ -199,6 +199,7 @@ trap 'rm -rf "$olean_dir"' EXIT
         URMPostorderGraphRepeat \
         URMPostorderGraphPlanner \
         URMPostorderGraphUnpack \
+        URMPostorderGraphRestore \
         URMPostorderGraphRun \
         URMPostorderGraphVacant \
         URMPostorderGraphReslot \
